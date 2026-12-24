@@ -16,8 +16,11 @@ use Modules\Pricing\Domain\BulkPriceRule;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Contracts\ExchangeRates;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Trang làm việc của một bảng giá (đợt 1 — thao tác gọn): mọi SKU đang có trong bảng (tìm, phân trang), tìm sản phẩm để
@@ -45,34 +48,61 @@ final class PriceListWorkspace
         private readonly Settings $settings,
         private readonly PriceVariantSearch $search,
         private readonly PluginPriceWarnings $pluginWarnings,
+        private readonly ExchangeRates $rates,
     ) {}
 
     /**
-     * Cách tính / làm tròn của plugin (EP v3 X4) cho hộp thoại "Áp giá…".
+     * Cách tính / làm tròn thêm (plugin — EP v3 X4; bảng giá ngoại tệ: của Core) cho hộp thoại "Áp giá…".
      *
      * @return array{modes: list<array{code: string, label: string, hint: string}>, roundings: list<array{code: string, label: string}>}
      */
-    public function pluginOptions(): array
+    public function pluginOptions(?PriceList $list = null): array
     {
         return [
-            'modes' => array_values(array_map(fn (BulkPriceMode $mode): array => ['code' => $mode->code(), 'label' => $mode->label(), 'hint' => $mode->hint()], $this->modes())),
-            'roundings' => array_values(array_map(fn (PriceRounding $rounding): array => ['code' => $rounding->code(), 'label' => $rounding->label()], $this->roundings())),
+            'modes' => array_values(array_map(fn (BulkPriceMode $mode): array => ['code' => $mode->code(), 'label' => $mode->label(), 'hint' => $mode->hint()], $this->modes($list))),
+            'roundings' => array_values(array_map(fn (PriceRounding $rounding): array => ['code' => $rounding->code(), 'label' => $rounding->label()], $this->roundings($list))),
         ];
     }
 
     /**
+     * Cách tính của Core cho bảng giá này. Bảng niêm yết ngoại tệ không có giá gốc cùng tiền tệ để giảm.
+     *
+     * @return list<string>
+     */
+    public function coreModes(?PriceList $list = null): array
+    {
+        return $list !== null && $list->isForeignBase() ? ['fixed'] : BulkPriceRule::MODES;
+    }
+
+    /**
+     * Cách tính của plugin dựa trên số tiền ở tiền tệ cửa hàng (vd. giá vốn) nên không dùng cho bảng giá ngoại tệ.
+     *
      * @return array<string, BulkPriceMode>
      */
-    public function modes(): array
+    public function modes(?PriceList $list = null): array
     {
+        if ($list !== null && $list->isForeign()) {
+            $rate = $list->isForeignBase() ? $this->rates->current($list->currency_code) : null;
+
+            return $rate === null ? [] : [ConvertedPriceMode::CODE => new ConvertedPriceMode($rate)];
+        }
+
         return array_filter($this->extensions->implementations(BulkPriceMode::TAG, BulkPriceMode::class), fn (BulkPriceMode $mode): bool => ! in_array($mode->code(), BulkPriceRule::MODES, true));
     }
 
     /**
      * @return array<string, PriceRounding>
      */
-    public function roundings(): array
+    public function roundings(?PriceList $list = null): array
     {
+        if ($list !== null && $list->isForeign()) {
+            $currency = Currency::of($list->currency_code);
+
+            return array_map(fn (string $code): ForeignPriceRounding => new ForeignPriceRounding($code, $currency), [
+                ForeignPriceRounding::CHARM => ForeignPriceRounding::CHARM, ForeignPriceRounding::WHOLE => ForeignPriceRounding::WHOLE,
+            ]);
+        }
+
         return $this->extensions->implementations(PriceRounding::TAG, PriceRounding::class);
     }
 
@@ -104,6 +134,35 @@ final class PriceListWorkspace
     public function variantIds(PriceList $list, string $text = '', ?array $only = null): array
     {
         return $this->search->ordered($this->inList($list, $text, $only))->pluck('i.variant_id')->map(fn (mixed $id): int => (int) $id)->all();
+    }
+
+    /**
+     * SKU đang bán đã có giá niêm yết ở tiền tệ cửa hàng mà chưa có giá trong bảng niêm yết ngoại tệ này: chưa bán được ở
+     * thị trường dùng tiền tệ đó.
+     */
+    private function missing(PriceList $list): Builder
+    {
+        $has = fn (string $alias, ?int $listId) => fn (Builder $prices) => $prices->selectRaw('1')->from("prices as {$alias}")
+            ->whereColumn("{$alias}.variant_id", 'i.variant_id')->where("{$alias}.price_list_id", $listId)->where("{$alias}.min_qty", 1);
+
+        return $this->search->matching()->where('i.status', 'active')
+            ->whereExists($has('b', PriceList::query()->where('code', ListPriceSync::BASE_CODE)->value('id')))
+            ->whereNotExists($has('p', $list->id));
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function missingVariantIds(PriceList $list): array
+    {
+        return $list->isForeignBase()
+            ? $this->search->ordered($this->missing($list))->limit(self::MAX_BULK)->pluck('i.variant_id')->map(fn (mixed $id): int => (int) $id)->all()
+            : [];
+    }
+
+    public function missingCount(PriceList $list): int
+    {
+        return $list->isForeignBase() ? $this->missing($list)->count() : 0;
     }
 
     /**
@@ -183,9 +242,12 @@ final class PriceListWorkspace
         }
         $ids = array_merge([], ...array_values($byProduct));
         $found = $this->variants->find($ids);
-        $base = $this->baseAmounts($ids);
+        // Bảng niêm yết ngoại tệ: so với giá niêm yết ở tiền tệ cửa hàng.
+        $listCurrency = $list->isForeignBase() ? StoreCurrency::code() : $list->currency_code;
+        $base = $this->baseAmounts($ids, $listCurrency);
         $inList = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $ids)->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all();
-        $money = fn (int $amount): string => $this->money->formatAmount($amount, (string) $list->currency_code);
+        $money = fn (int $amount): string => $this->money->formatAmount($amount, $list->currency_code);
+        $listMoney = fn (int $amount): string => $this->money->formatAmount($amount, $listCurrency);
 
         $result = [];
         foreach ($byProduct as $productId => $variantIds) {
@@ -193,18 +255,18 @@ final class PriceListWorkspace
             $amounts = array_values(array_filter(array_map(fn (int $id): ?int => $base[$id] ?? null, $variantIds), fn (?int $amount): bool => $amount !== null));
             $already = count(array_filter($variantIds, fn (int $id): bool => isset($inList[$id])));
             $meta = array_filter([
-                $amounts === [] ? __('pricing::texts.price_list_workspace.no_list_price_yet') : __('pricing::texts.price_list_workspace.list').(min($amounts) === max($amounts) ? $money(min($amounts)) : $money(min($amounts)).' – '.$money(max($amounts))),
+                $amounts === [] ? __('pricing::texts.price_list_workspace.no_list_price_yet') : __('pricing::texts.price_list_workspace.list').(min($amounts) === max($amounts) ? $listMoney(min($amounts)) : $listMoney(min($amounts)).' – '.$listMoney(max($amounts))),
                 $already > 0 ? "{$already}/".count($variantIds).__('pricing::texts.price_list_workspace.skus_already_list') : null,
             ]);
             $result[] = [
                 'id' => (int) $productId, 'code' => (string) $first?->productCode, 'name' => (string) $first?->productName, 'meta' => implode(' · ', $meta),
-                'variants' => array_values(array_filter(array_map(function (int $id) use ($found, $base, $inList, $money): ?array {
+                'variants' => array_values(array_filter(array_map(function (int $id) use ($found, $base, $inList, $money, $listMoney): ?array {
                     $variant = $found[$id] ?? null;
                     if ($variant === null) {
                         return null;
                     }
                     $meta = array_filter([
-                        isset($base[$id]) ? __('pricing::texts.price_list_workspace.list').$money($base[$id]) : null,
+                        isset($base[$id]) ? __('pricing::texts.price_list_workspace.list').$listMoney($base[$id]) : null,
                         isset($inList[$id]) ? __('pricing::texts.price_list_workspace.list_2').$money($inList[$id]) : null,
                     ]);
 
@@ -340,14 +402,14 @@ final class PriceListWorkspace
 
     /**
      * @param  list<int>  $variantIds
-     * @return array<int, array{list_amount: int|null, current_amount: int|null, new_amount: int|null, percent: int|null, warnings: list<string>}>
+     * @return array<int, array{source: string|null, list_amount: int|null, current_amount: int|null, new_amount: int|null, percent: int|null, warnings: list<string>}>
      */
     /**
      * Tính giá mới: cách tính của Core (`BulkPriceRule`) hoặc của plugin (`BulkPriceMode`, EP v3 X4); làm tròn của plugin
      * (`PriceRounding`) thay cho "tới 1.000đ" của Core khi được chọn.
      *
      * @param  list<int>  $variantIds
-     * @return array<int, array{list_amount: int|null, current_amount: int|null, new_amount: int|null, percent: int|null, warnings: list<string>}>
+     * @return array<int, array{source: string|null, list_amount: int|null, current_amount: int|null, new_amount: int|null, percent: int|null, warnings: list<string>}>
      */
     private function compute(PriceList $list, array $variantIds, BulkPriceRule $rule, ?BulkPriceMode $mode = null, ?PriceRounding $rounding = null, float $value = 0): array
     {
@@ -368,7 +430,11 @@ final class PriceListWorkspace
             if ($new !== null && $rounding !== null) {
                 $new = max(0, $rounding->round($new));
             }
+            // Giá niêm yết của bảng ngoại tệ là tiền tệ khác: chỉ trả chữ để đối chiếu, không so phần trăm hay cảnh báo.
+            $source = $list->isForeignBase() ? $listAmount : null;
+            $listAmount = $list->isForeignBase() ? null : $listAmount;
             $rows[$id] = [
+                'source' => $source === null ? null : $this->money->formatAmount($source, StoreCurrency::code()),
                 'list_amount' => $listAmount, 'current_amount' => isset($current[$id]) ? (int) $current[$id] : null, 'new_amount' => $new,
                 'percent' => BulkPriceRule::discountPercent($listAmount, $new),
                 'warnings' => [BulkPriceRule::WARN_NO_BASE],
@@ -404,7 +470,8 @@ final class PriceListWorkspace
             } else {
                 $result[$key] = BulkPriceRule::warnings($item['list_amount'], $amount, $this->capBasisPoints());
             }
-            if ($amount !== null && $item['variant_id'] !== 0) {
+            // Plugin so với số tiền ở tiền tệ cửa hàng (vd. giá vốn): không hỏi cho bảng giá ngoại tệ.
+            if ($amount !== null && $item['variant_id'] !== 0 && ! $list->isForeign()) {
                 $result[$key] = array_values(array_unique($result[$key]));
                 $rows[$key] = ['variant_id' => $item['variant_id'], 'list_amount' => $item['list_amount'], 'amount' => $amount, 'price_list' => $list->code];
             }
@@ -417,28 +484,32 @@ final class PriceListWorkspace
     }
 
     /**
-     * Giá niêm yết (bảng `base`, mua từ 1) theo SKU.
+     * Giá niêm yết (bảng `base` của tiền tệ, mua từ 1) theo SKU.
      *
      * @param  list<int>  $variantIds
      * @return array<int, int>
      */
-    public function baseAmounts(array $variantIds): array
+    public function baseAmounts(array $variantIds, ?string $currencyCode = null): array
     {
-        $baseId = $variantIds === [] ? null : PriceList::query()->where('code', ListPriceSync::BASE_CODE)->value('id');
+        $baseId = $variantIds === [] ? null : PriceList::query()->where('code', ListPriceSync::baseCode($currencyCode))->value('id');
 
         return $baseId === null ? [] : Price::query()->where('price_list_id', $baseId)->where('min_qty', 1)->whereIn('variant_id', $variantIds)
             ->pluck('amount', 'variant_id')->map(fn (mixed $amount): int => (int) $amount)->all();
     }
 
     /**
-     * Giá niêm yết (bảng `base`, mua từ 1) theo SKU. Bảng giá đang xem là `base` thì không so với chính nó, trừ khi cần làm
-     * gốc tính giá (`forceBase`).
+     * Giá niêm yết cùng tiền tệ theo SKU. Bảng giá đang xem là bảng niêm yết thì không so với chính nó, trừ khi cần làm gốc
+     * tính giá (`forceBase`); gốc của bảng niêm yết ngoại tệ là giá niêm yết ở tiền tệ cửa hàng.
      *
      * @param  list<int>  $variantIds
      * @return array<int, int>
      */
     private function listAmounts(array $variantIds, PriceList $list, bool $forceBase = false): array
     {
-        return $list->type === PriceListType::Base && ! $forceBase ? [] : $this->baseAmounts($variantIds);
+        if ($list->type === PriceListType::Base && ! $forceBase) {
+            return [];
+        }
+
+        return $this->baseAmounts($variantIds, $list->isForeignBase() ? null : $list->currency_code);
     }
 }

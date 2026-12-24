@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application\Search;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
@@ -13,6 +14,7 @@ use Modules\Catalog\Contracts\Data\ProductSearchResult;
 use Modules\Catalog\Contracts\PublicationSchedule;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Shared\Domain\Text\VietnameseText;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Tìm kiếm sản phẩm cho storefront bằng SQL (dự án chỉ tìm bằng SQL — không có chỉ mục ngoài), trên read model
@@ -54,7 +56,7 @@ final class ProductSearch
     private function counts(Builder $base, Builder $filtered, ProductSearchQuery $query): array
     {
         $key = 'catalog:search:'.$this->version->current().':'.md5(serialize([$query->text, $query->categoryId, $query->collectionId, $query->attributeValueIds,
-            $query->brandIds, $query->priceMin, $query->priceMax, $query->options]));
+            $query->brandIds, $this->currency($query), $query->priceMin, $query->priceMax, $query->options]));
         $cached = $this->cache->get($key);
         if (is_array($cached) && $cached['from'] <= $query->now && $cached['until'] > $query->now) {
             return $cached['counts'];
@@ -95,11 +97,14 @@ final class ProductSearch
             // Trong trang danh mục: ưu tiên thứ tự merchandising đã ghim.
             $ordered->orderByRaw('(select min(cs.position) from category_product cs where cs.product_id = pl.product_id and cs.category_id = ?) asc', [$query->categoryId]);
         }
+        if (in_array($query->sort, [ProductSearchQuery::SORT_PRICE_ASC, ProductSearchQuery::SORT_PRICE_DESC], true) && ! $this->filtersPrice($query)) {
+            $this->joinPrices($ordered, $query, 'left');
+        }
         match ($query->sort) {
             ProductSearchQuery::SORT_CODE => $ordered->orderBy(DB::table('products')->select('product_code')->whereColumn('products.id', 'pl.product_id')),
             // Theo giá bán khách vãng lai thấy lúc này (gồm sale/chiến dịch đang chạy); sản phẩm chưa có giá luôn xếp cuối.
-            ProductSearchQuery::SORT_PRICE_ASC => $ordered->orderByRaw('pl.sale_price_min is null')->orderBy('pl.sale_price_min'),
-            ProductSearchQuery::SORT_PRICE_DESC => $ordered->orderByRaw('pl.sale_price_min is null')->orderByDesc('pl.sale_price_min'),
+            ProductSearchQuery::SORT_PRICE_ASC => $ordered->orderByRaw('lp.sale_price_min is null')->orderBy('lp.sale_price_min'),
+            ProductSearchQuery::SORT_PRICE_DESC => $ordered->orderByRaw('lp.sale_price_min is null')->orderByDesc('lp.sale_price_min'),
             default => $ordered->orderByDesc('pl.created_at'),
         };
 
@@ -156,16 +161,34 @@ final class ProductSearch
                 $this->whereFacet($scope, "option:{$typeCode}", array_map('strval', $tokens));
             }
         }
-        if ($except !== 'price') {
+        if ($except !== 'price' && $this->filtersPrice($query)) {
+            $this->joinPrices($scope, $query, 'inner');
             if ($query->priceMin !== null) {
-                $scope->where('pl.sale_price_min', '>=', $query->priceMin);
+                $scope->where('lp.sale_price_min', '>=', $query->priceMin);
             }
             if ($query->priceMax !== null) {
-                $scope->where('pl.sale_price_min', '<=', $query->priceMax);
+                $scope->where('lp.sale_price_min', '<=', $query->priceMax);
             }
         }
 
         return $scope;
+    }
+
+    private function currency(ProductSearchQuery $query): string
+    {
+        return $query->currencyCode ?? StoreCurrency::code();
+    }
+
+    private function filtersPrice(ProductSearchQuery $query): bool
+    {
+        return $query->priceMin !== null || $query->priceMax !== null;
+    }
+
+    /** Giá theo tiền tệ đang xem (`lp`): chỉ nối khi truy vấn cần giá; khoá chính bảo đảm không nhân dòng sản phẩm. */
+    private function joinPrices(Builder $builder, ProductSearchQuery $query, string $type): void
+    {
+        $builder->join('product_listing_prices as lp', fn (JoinClause $join) => $join->on('lp.product_id', '=', 'pl.product_id')
+            ->where('lp.currency_code', $this->currency($query)), type: $type);
     }
 
     /**
@@ -188,8 +211,9 @@ final class ProductSearch
      */
     private function priceFacet(Builder $base, ProductSearchQuery $query): ?array
     {
-        $range = $this->scoped($base, $query, except: 'price')->whereNotNull('pl.sale_price_min')
-            ->selectRaw('min(pl.sale_price_min) as lowest, max(pl.sale_price_min) as highest')->first();
+        $scope = $this->scoped($base, $query, except: 'price');
+        $this->joinPrices($scope, $query, 'inner');
+        $range = $scope->selectRaw('min(lp.sale_price_min) as lowest, max(lp.sale_price_min) as highest')->first();
 
         return $range === null || $range->lowest === null ? null : ['min' => (int) $range->lowest, 'max' => (int) $range->highest];
     }

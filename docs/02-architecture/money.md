@@ -79,6 +79,8 @@ Nguyên tắc:
 
 - Bảng `exchange_rates(base_code, quote_code, rate_micros BIGINT, effective_at)`: 1 đơn vị `base` = `rate_micros` / 1.000.000 đơn vị `quote`. Chỉ thêm dòng, nhập tay ở Admin → Cài đặt → Thị trường & tỷ giá. `quote` luôn là tiền tệ cửa hàng.
 - `ExchangeRate::convert()` quy đổi hai chiều, làm tròn nửa lên, tính bằng số nguyên lớn để không tràn 64 bit.
+- Mỗi tiền tệ một bảng giá niêm yết: `base` cho tiền tệ cửa hàng, `base-usd`… cho tiền tệ khác. Trang bảng giá ngoại tệ gợi ý giá từ giá niêm yết và tỷ giá (cộng phần trăm, làm tròn đuôi lẻ hoặc số chẵn); nhân viên xem trước rồi mới áp.
+- `product_listing_prices`: giá bán thấp nhất theo cặp sản phẩm–tiền tệ cho lọc và sắp xếp.
 - `orders.fx_rate_micros`: tỷ giá lúc đặt; trống khi đơn dùng tiền tệ cửa hàng.
 
 ## 5. Kiểm thử

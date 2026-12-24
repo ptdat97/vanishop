@@ -20,6 +20,8 @@ return [
         'total_price_changes' => ':total price changes',
     ],
     'price_lists_form' => [
+        'currency' => 'Currency',
+        'currency_hint' => 'This price list only applies to markets using this currency. It cannot be changed later.',
         'quota' => 'Sales quota',
         'quota_hint' => 'Limit how many units sell at this price list\'s prices (flash sale). When the quota runs out or a customer reaches their limit, the regular price applies.',
         'quota_limit' => 'Total quota',
@@ -61,6 +63,7 @@ return [
         'use' => 'In use',
     ],
     'price_lists_index' => [
+        'currency' => 'Currency',
         'managed' => 'Plugin',
         'active_period' => 'Active period',
         'add_price_list' => 'Add price list',
@@ -85,6 +88,9 @@ return [
         'warnings_running_prices' => 'Warnings on running prices',
     ],
     'price_lists_prices' => [
+        'foreign_base_hint' => 'Prices in :currency are entered separately and do not follow the exchange rate. SKUs without a price here cannot be sold in :currency.',
+        'suggest_missing' => 'Suggest prices for :count SKUs without one',
+        'no_exchange_rate' => 'No :currency exchange rate yet, so prices cannot be suggested. Enter one in Settings → Markets & exchange rates.',
         'open_plugin_screen' => 'Open plugin screen',
         'deactivate_managed' => 'Deactivate price list',
         'managed_by_plugin' => 'This price list is managed by plugin :owner: prices, schedule and status are edited on the plugin screen.',

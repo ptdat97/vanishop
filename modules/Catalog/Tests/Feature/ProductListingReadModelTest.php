@@ -95,12 +95,14 @@ it('giá niêm yết, giá bán (Pricing) và còn hàng (Inventory) ghi vào re
     P::priceList(['code' => 'base'], [$variant->id => [250_000]]);
     event(new AvailabilityChanged([$variant->id])); // chưa có tồn → hết hàng
 
-    expect(($this->listing)())->toMatchObject(['list_price_min' => 250_000, 'sale_price_min' => 250_000, 'in_stock' => 0]);
+    $salePrice = fn (): ?int => DB::table('product_listing_prices')->where('product_id', $this->product->id)->where('currency_code', 'VND')->value('sale_price_min');
+    expect(($this->listing)())->toMatchObject(['list_price_min' => 250_000, 'in_stock' => 0])->and($salePrice())->toBe(250_000);
 
-    DB::table('product_listing')->where('product_id', $this->product->id)->update(['status' => 'x', 'list_price_min' => 1, 'sale_price_min' => 1]);
+    DB::table('product_listing')->where('product_id', $this->product->id)->update(['status' => 'x', 'list_price_min' => 1]);
+    DB::table('product_listing_prices')->update(['sale_price_min' => 1]);
     $this->artisan('vani:catalog:rebuild-listing')->assertSuccessful();
 
-    expect(($this->listing)())->toMatchObject(['status' => 'active', 'list_price_min' => 250_000, 'sale_price_min' => 250_000]);
+    expect(($this->listing)())->toMatchObject(['status' => 'active', 'list_price_min' => 250_000])->and($salePrice())->toBe(250_000);
 });
 
 it('xoá sản phẩm nháp xoá dòng read model', function () {

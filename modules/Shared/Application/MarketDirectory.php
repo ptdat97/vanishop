@@ -67,6 +67,13 @@ final class MarketDirectory implements Markets
         throw new RuntimeException('Bảng markets thiếu thị trường mặc định: chạy lại migration.');
     }
 
+    public function currencies(): array
+    {
+        $configured = array_filter($this->all(), fn (Market $market): bool => $market->countries !== []);
+
+        return array_values(array_unique([StoreCurrency::code(), ...array_map(fn (Market $market): string => $market->currencyCode, $configured)]));
+    }
+
     public function find(string $code): ?Market
     {
         return array_find($this->active(), fn (Market $market): bool => $market->code === $code);

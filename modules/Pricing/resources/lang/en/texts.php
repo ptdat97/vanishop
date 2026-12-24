@@ -36,6 +36,12 @@ return [
             'quota_exhausted' => 'List :list skipped: price quota used up or the customer reached their limit.',
         ],
     ],
+    'foreign_prices' => [
+        'convert' => 'Convert from :currency price',
+        'convert_hint' => '% to add (0 = exact rate)',
+        'rounding_charm' => 'Ends in .99',
+        'rounding_whole' => 'Whole amount',
+    ],
     'price_list_workspace' => [
         'list' => 'list',
         'list_2' => 'in the list',

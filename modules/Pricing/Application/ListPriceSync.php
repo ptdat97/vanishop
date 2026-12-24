@@ -10,15 +10,18 @@ use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\PriceResolver;
+use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Contracts\Markets;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Ghi giá của sản phẩm sang Catalog (`ListPrices`):
  * - giá niêm yết thấp nhất (lọc/sắp xếp trang danh sách) = bảng giá `base`, mức mua từ 1 sản phẩm, thấp nhất trong các
  *   biến thể (kể cả biến thể ngừng bán; lệnh chạy hằng ngày tự sửa lệch);
  * - giá bán thấp nhất (điều kiện khoảng giá của bộ sưu tập) = giá `PriceResolver` cho khách vãng lai lúc này — gồm
- *   bảng giá sale/chiến dịch đang chạy và còn suất — thấp nhất trong các SKU đang bán.
+ *   bảng giá sale/chiến dịch đang chạy và còn suất — thấp nhất trong các SKU đang bán, tính riêng từng tiền tệ (ADR-061).
  * Giá bán đổi theo thời gian không kèm sự kiện nên còn tính lại tại mốc lịch bảng giá (`vani:pricing:sync-sale-prices`)
  * và khi suất giá hết/mở lại (PriceQuotaService).
  */
@@ -28,10 +31,17 @@ final class ListPriceSync
 
     private const int CHUNK = 500;
 
+    /** Mã bảng giá niêm yết của một tiền tệ: `base` cho tiền tệ cửa hàng, `base-usd`… cho tiền tệ khác (ADR-061 §3). */
+    public static function baseCode(?string $currencyCode = null): string
+    {
+        return $currencyCode === null || $currencyCode === StoreCurrency::code() ? self::BASE_CODE : self::BASE_CODE.'-'.strtolower($currencyCode);
+    }
+
     public function __construct(
         private readonly VariantDirectory $variants,
         private readonly ListPrices $listPrices,
         private readonly PriceResolver $prices,
+        private readonly Markets $markets,
     ) {}
 
     /**
@@ -54,13 +64,13 @@ final class ListPriceSync
      */
     public function all(): int
     {
-        $baseId = $this->baseListId();
-        if ($baseId === null) {
+        $baseIds = PriceList::query()->where('type', PriceListType::Base->value)->pluck('id')->all();
+        if ($baseIds === []) {
             return 0;
         }
 
         $count = 0;
-        Price::query()->where('price_list_id', $baseId)->where('min_qty', 1)->select(['id', 'variant_id'])->chunkById(self::CHUNK, function (Collection $prices) use (&$count): void {
+        Price::query()->whereIn('price_list_id', $baseIds)->where('min_qty', 1)->select(['id', 'variant_id'])->chunkById(self::CHUNK, function (Collection $prices) use (&$count): void {
             $count += $prices->count();
             $this->forVariants($prices->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all());
         });
@@ -92,7 +102,9 @@ final class ListPriceSync
         }
 
         $this->listPrices->setMinimums($minimums);
-        $this->listPrices->setSaleMinimums($this->saleMinimums($byProduct, $productIds));
+        foreach ($this->markets->currencies() as $currency) {
+            $this->listPrices->setSaleMinimums($this->saleMinimums($byProduct, $productIds, $currency), $currency);
+        }
     }
 
     /**
@@ -100,7 +112,7 @@ final class ListPriceSync
      * @param  list<int>  $productIds
      * @return array<int, int|null>
      */
-    private function saleMinimums(array $byProduct, array $productIds): array
+    private function saleMinimums(array $byProduct, array $productIds, string $currency): array
     {
         $selling = [];
         foreach ($byProduct as $productId => $variants) {
@@ -110,7 +122,7 @@ final class ListPriceSync
                 }
             }
         }
-        $resolved = $selling === [] ? [] : $this->prices->forVariants(array_keys($selling), new PricingContext(now()->getTimestamp()));
+        $resolved = $selling === [] ? [] : $this->prices->forVariants(array_keys($selling), new PricingContext(now()->getTimestamp(), currencyCode: $currency));
 
         $minimums = array_fill_keys($productIds, null);
         foreach ($resolved as $variantId => $price) {

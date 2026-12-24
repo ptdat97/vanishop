@@ -10,6 +10,7 @@ use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Domain\Money\Currency;
 
 /**
  * Xuất/nhập file của một bảng giá (thao tác gọn — đợt 3). File xuất cũng là mẫu nhập: sửa cột "Giá" (và "Giá gạch") rồi
@@ -44,7 +45,9 @@ final class PriceListFile
         $ids = $this->workspace->variantIds($list);
         $found = $this->variants->find($ids);
         $prices = Price::query()->where('price_list_id', $list->id)->where('min_qty', 1)->whereIn('variant_id', $ids)->get()->keyBy('variant_id');
-        $base = $this->workspace->baseAmounts($ids);
+        $base = $this->workspace->baseAmounts($ids, $list->currency_code);
+        $currency = Currency::of($list->currency_code);
+        $cell = fn (?int $amount): string|int|null => $amount === null || $currency->exponent === 0 ? $amount : number_format($amount / 10 ** $currency->exponent, $currency->exponent, '.', '');
         $rows = [self::HEADER];
         foreach ($ids as $id) {
             $variant = $found[$id] ?? null;
@@ -52,7 +55,7 @@ final class PriceListFile
                 continue;
             }
             $price = $prices->get($id);
-            $rows[] = [$variant->sku, $variant->productName, VariantOptionsText::label($variant->options), $base[$id] ?? null, $price?->amount, $price?->compare_at_amount];
+            $rows[] = [$variant->sku, $variant->productName, VariantOptionsText::label($variant->options), $cell($base[$id] ?? null), $cell($price?->amount), $cell($price?->compare_at_amount)];
         }
 
         return $rows;
@@ -72,6 +75,7 @@ final class PriceListFile
             throw ValidationException::withMessages(['file' => __('pricing::messages.import_header')]);
         }
 
+        $currency = Currency::of($list->currency_code);
         $parsed = [];
         $errors = [];
         foreach (array_slice($rows, 1) as $index => $row) {
@@ -81,9 +85,9 @@ final class PriceListFile
             if ($sku === '' || $amountCell === '') {
                 continue;
             }
-            $amount = $this->money($amountCell);
+            $amount = $this->money($amountCell, $currency);
             $compareCell = $compareColumn === null ? '' : trim((string) ($row[$compareColumn] ?? ''));
-            $compare = $compareCell === '' ? null : $this->money($compareCell);
+            $compare = $compareCell === '' ? null : $this->money($compareCell, $currency);
             if ($amount === null || ($compareCell !== '' && $compare === null)) {
                 $errors[] = __('pricing::messages.import_row_invalid', ['line' => $line, 'sku' => $sku]);
 
@@ -134,15 +138,30 @@ final class PriceListFile
 
     /**
      * "199.000", "199,000 đ", "199000" → 199000. Dấu chấm/phẩy chỉ nhận làm phân cách hàng nghìn (nhóm 3 chữ số) — "199.5",
-     * số âm, chữ → null (VND không có phần lẻ).
+     * số âm, chữ → null (VND không có phần lẻ). Tiền tệ có phần lẻ: "19.99", "19,99", "1,234.50" → số minor unit.
      */
-    private function money(string $cell): ?int
+    private function money(string $cell, Currency $currency): ?int
     {
+        if ($currency->exponent > 0) {
+            return $this->fractionalMoney($cell, $currency);
+        }
         $value = trim((string) preg_replace('/\s|₫|đ|vnd/iu', '', $cell));
         if (preg_match('/^\d{1,13}$/', $value) !== 1 && preg_match('/^\d{1,3}([.,]\d{3})+$/', $value) !== 1) {
             return null;
         }
         $amount = (int) str_replace(['.', ','], '', $value);
+
+        return $amount <= PriceListService::MAX_AMOUNT ? $amount : null;
+    }
+
+    private function fractionalMoney(string $cell, Currency $currency): ?int
+    {
+        $value = trim((string) preg_replace('/\s|\$|'.preg_quote($currency->code, '/').'/iu', '', $cell));
+        $digits = $currency->exponent;
+        if (preg_match('/^(\d{1,10}|\d{1,3}(?:([.,])\d{3})+)(?:([.,])(\d{1,'.$digits.'}))?$/', $value, $match) !== 1 || (($match[2] ?? '') !== '' && ($match[2] === ($match[3] ?? '')))) {
+            return null;
+        }
+        $amount = (int) str_replace(['.', ','], '', $match[1]) * 10 ** $digits + (int) str_pad($match[4] ?? '', $digits, '0');
 
         return $amount <= PriceListService::MAX_AMOUNT ? $amount : null;
     }

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * @property int $id
@@ -48,6 +49,18 @@ final class PriceList extends Model
     public function isInWindowAt(int $now): bool
     {
         return $this->schedule()?->isOpenAt($now, StoreClock::zone()) ?? true;
+    }
+
+    /** Bảng giá của tiền tệ khác tiền tệ cửa hàng (ADR-061). */
+    public function isForeign(): bool
+    {
+        return $this->currency_code !== StoreCurrency::code();
+    }
+
+    /** Bảng giá niêm yết của tiền tệ khác: sửa ngay ở trang bảng giá; bảng niêm yết chính sửa ở sản phẩm. */
+    public function isForeignBase(): bool
+    {
+        return $this->type === PriceListType::Base && $this->isForeign();
     }
 
     /** Do plugin quản lý qua ManagedPriceLists (0.5.115): Admin chỉ xem. */

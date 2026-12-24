@@ -36,6 +36,12 @@ return [
             'quota_exhausted' => 'Bảng :list không xét: hết suất giá hoặc khách đã dùng hết lượt.',
         ],
     ],
+    'foreign_prices' => [
+        'convert' => 'Quy đổi từ giá :currency',
+        'convert_hint' => '% cộng thêm (0 = đúng tỷ giá)',
+        'rounding_charm' => 'Đuôi lẻ (19,99)',
+        'rounding_whole' => 'Số chẵn (20,00)',
+    ],
     'price_list_workspace' => [
         'list' => 'niêm yết ',
         'list_2' => 'trong bảng ',

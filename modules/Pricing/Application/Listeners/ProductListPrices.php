@@ -11,6 +11,7 @@ use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Danh sách sản phẩm Admin (0.3.103): cột "Giá bán" (giá niêm yết, khoảng giá khi các size khác giá, giá gạch) và thao tác
@@ -85,7 +86,7 @@ final class ProductListPrices
             return [];
         }
 
-        $lists = PriceList::query()->where('type', '!=', PriceListType::Base)->whereNull('managed_by')->orderByDesc('id')->get();
+        $lists = PriceList::query()->where('type', '!=', PriceListType::Base)->where('currency_code', StoreCurrency::code())->whereNull('managed_by')->orderByDesc('id')->get();
         $addToList = $lists->isEmpty() ? [] : [$this->applyListAction($lists->all())];
 
         return [...$addToList, [

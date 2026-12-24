@@ -6,6 +6,7 @@ namespace Modules\Pricing\Application\Listeners;
 
 use Modules\Catalog\Events\ProductDuplicated;
 use Modules\Pricing\Application\PriceListService;
+use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
 
@@ -19,15 +20,17 @@ final class CopyDuplicatedPrices
 
     public function handle(ProductDuplicated $event): void
     {
-        $base = PriceList::query()->where('code', 'base')->first();
-        if ($base === null || $event->variantIds === []) {
+        if ($event->variantIds === []) {
             return;
         }
-        $rows = Price::query()->where('price_list_id', $base->id)->where('min_qty', 1)->whereIn('variant_id', array_keys($event->variantIds))->get()
-            ->map(fn (Price $price): array => ['variant_id' => $event->variantIds[$price->variant_id], 'amount' => $price->amount, 'compare_at_amount' => $price->compare_at_amount])
-            ->values()->all();
-        if ($rows !== []) {
-            $this->lists->setPrices($base, $rows);
+        // Mỗi tiền tệ một bảng niêm yết (ADR-061).
+        foreach (PriceList::query()->where('type', PriceListType::Base->value)->orderBy('id')->get() as $base) {
+            $rows = Price::query()->where('price_list_id', $base->id)->where('min_qty', 1)->whereIn('variant_id', array_keys($event->variantIds))->get()
+                ->map(fn (Price $price): array => ['variant_id' => $event->variantIds[$price->variant_id], 'amount' => $price->amount, 'compare_at_amount' => $price->compare_at_amount])
+                ->values()->all();
+            if ($rows !== []) {
+                $this->lists->setPrices($base, $rows);
+            }
         }
     }
 }

@@ -6,6 +6,7 @@ namespace Modules\Pricing\Application;
 
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\VariantUsage;
+use Modules\Pricing\Domain\PriceListType;
 
 /**
  * Ma trận biến thể (variant-matrix §3.2): giá không làm SKU "đã phát sinh"; SKU sắp bị xoá → gỡ giá của nó ở mọi bảng giá (lịch sử giá giữ lại).
@@ -24,7 +25,7 @@ final class PricedVariants implements VariantUsage
     public function used(array $variantIds): array
     {
         return DB::table('prices')->join('price_lists', 'price_lists.id', '=', 'prices.price_list_id')
-            ->whereIn('prices.variant_id', $variantIds)->where('price_lists.code', '!=', ListPriceSync::BASE_CODE)
+            ->whereIn('prices.variant_id', $variantIds)->where('price_lists.type', '!=', PriceListType::Base->value)
             ->distinct()->pluck('prices.variant_id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 

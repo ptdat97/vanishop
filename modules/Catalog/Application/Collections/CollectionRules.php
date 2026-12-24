@@ -12,6 +12,7 @@ use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Shared\Contracts\PageCacheInvalidator;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Điều kiện của bộ sưu tập tự động và thành viên `collection_product` tính từ đó.
@@ -20,7 +21,7 @@ use Modules\Shared\Contracts\PageCacheInvalidator;
  * Admin/storefront, nên "Đầm" gồm cả danh mục con, "màu đen" theo nhóm màu như khách lọc:
  * - `category` / `brand` / `attribute` (giá trị thuộc tính) / `option` (mã lọc của tuỳ chọn): khớp bất kỳ giá trị đã chọn;
  * - `new_within_days`: sản phẩm tạo trong N ngày gần nhất (lệnh hằng ngày cập nhật — `vani:catalog:refresh-collections`);
- * - `price`: giá bán thấp nhất khách vãng lai thấy lúc này (`sale_price_min`, Pricing ghi — gồm sale/chiến dịch đang chạy)
+ * - `price`: giá bán thấp nhất khách vãng lai thấy lúc này (`product_listing_prices`, tiền tệ cửa hàng, Pricing ghi — gồm sale/chiến dịch đang chạy)
  *   trong khoảng `min`–`max` (đơn vị nhỏ nhất, bỏ trống một đầu được); sản phẩm chưa có giá không khớp;
  * - `match`: `all` = khớp mọi điều kiện, `any` = khớp ít nhất một;
  * - `in_stock_only`: chỉ sản phẩm còn hàng (mặc định giữ cả sản phẩm hết hàng — bộ sưu tập không nhảy theo tồn);
@@ -410,9 +411,11 @@ final class CollectionRules
             'attribute' => $facet('attribute:'.($condition['attribute_id'] ?? 0), $condition['ids'] ?? []),
             'option' => $facet('option:'.($optionCodes[$condition['option_type_id'] ?? 0] ?? ''), $condition['tokens'] ?? []),
             'new_within_days' => $query->where('pl.created_at', '>=', now()->subDays((int) ($condition['days'] ?? 0))),
-            'price' => $query->whereNotNull('pl.sale_price_min')
-                ->when(($condition['min'] ?? null) !== null, fn (Builder $inner) => $inner->where('pl.sale_price_min', '>=', $condition['min']))
-                ->when(($condition['max'] ?? null) !== null, fn (Builder $inner) => $inner->where('pl.sale_price_min', '<=', $condition['max'])),
+            // Theo giá ở tiền tệ cửa hàng: bộ sưu tập giống nhau ở mọi thị trường (ADR-061).
+            'price' => $query->whereExists(fn (Builder $exists) => $exists->selectRaw('1')->from('product_listing_prices as lp')
+                ->whereColumn('lp.product_id', 'pl.product_id')->where('lp.currency_code', StoreCurrency::code())
+                ->when(($condition['min'] ?? null) !== null, fn (Builder $inner) => $inner->where('lp.sale_price_min', '>=', $condition['min']))
+                ->when(($condition['max'] ?? null) !== null, fn (Builder $inner) => $inner->where('lp.sale_price_min', '<=', $condition['max']))),
             default => $query->whereRaw('1 = 0'),
         };
     }

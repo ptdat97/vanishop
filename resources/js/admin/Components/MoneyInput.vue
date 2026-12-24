@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { caretAfterFormat, formatMoneyInput, parseMoneyInput } from '@admin/moneyInput';
+import { useMoneyRules } from '@admin/money';
 import { inputClass } from '@admin/styles';
-import type { SharedProps } from '@admin/types';
-import { usePage } from '@inertiajs/vue3';
 import { computed, ref, useAttrs, watch } from 'vue';
 
 /**
  * Ô nhập tiền của Admin: `v-model` là số nguyên minor unit (VND: đồng) hoặc `null` khi rỗng; hiển thị nhóm nghìn khi gõ
- * (1.500.000) và ký hiệu tiền của cửa hàng. Chỉ nhận chữ số (dán số kèm ký hiệu tiền vẫn đọc đúng). `class` (độ rộng) gắn vào khung; thuộc tính khác (`aria-label`,
+ * (1.500.000) và ký hiệu tiền của cửa hàng (hoặc của trang, `provideMoney`). Chỉ nhận chữ số (dán số kèm ký hiệu tiền vẫn đọc đúng). `class` (độ rộng) gắn vào khung; thuộc tính khác (`aria-label`,
  * `disabled`, `id`, `data-*`) gắn vào ô input; `min`/`max` chặn khi rời ô (server vẫn kiểm).
  */
 defineOptions({ inheritAttrs: false });
@@ -21,7 +20,7 @@ const attrs = useAttrs();
 /** `class`/`style` (độ rộng…) cho khung ngoài để ký hiệu tiền bám đúng mép ô; thuộc tính còn lại cho ô input. */
 const inputAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style')));
 
-const rules = computed(() => usePage<SharedProps>().props.app.money);
+const rules = useMoneyRules();
 const text = ref(formatMoneyInput(props.modelValue ?? null, rules.value));
 
 watch(

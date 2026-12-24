@@ -23,9 +23,10 @@ interface ListPrices
     /**
      * Ghi giá bán thấp nhất khách vãng lai thấy lúc này theo sản phẩm (giá `PriceResolver` không khách, gồm bảng giá
      * sale/chiến dịch đang chạy và còn suất; chỉ SKU đang bán). Idempotent. Catalog dùng cho điều kiện khoảng giá của bộ
-     * sưu tập tự động; Pricing tính lại khi giá đổi, tại mốc lịch bảng giá và khi suất giá hết/mở lại.
+     * sưu tập tự động; Pricing tính lại khi giá đổi, tại mốc lịch bảng giá và khi suất giá hết/mở lại. Mỗi tiền tệ ghi
+     * riêng (ADR-061); điều kiện khoảng giá của bộ sưu tập chỉ xét tiền tệ cửa hàng.
      *
      * @param  array<int, int|null>  $minimumByProduct  product id => số tiền (đơn vị nhỏ nhất), null = không có giá bán
      */
-    public function setSaleMinimums(array $minimumByProduct): void;
+    public function setSaleMinimums(array $minimumByProduct, string $currencyCode): void;
 }

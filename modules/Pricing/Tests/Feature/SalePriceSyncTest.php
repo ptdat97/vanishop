@@ -13,7 +13,7 @@ require_once __DIR__.'/../../../Catalog/Tests/Feature/CatalogTestHelpers.php';
 require_once __DIR__.'/PricingTestHelpers.php';
 
 /*
-| Giá bán thấp nhất (`product_listing.sale_price_min`): giá khách vãng lai thấy lúc này — gồm sale/chiến dịch đang chạy,
+| Giá bán thấp nhất (`product_listing_prices.sale_price_min`): giá khách vãng lai thấy lúc này — gồm sale/chiến dịch đang chạy,
 | còn suất; chỉ SKU đang bán. Cập nhật khi giá đổi, tại mốc lịch bảng giá và khi suất hết/mở lại.
 */
 
@@ -21,7 +21,7 @@ beforeEach(function () {
     $this->product = T::product(null, ['product_code' => 'DAM01']);
     [$this->small, $this->large] = P::variants($this->product, ['S', 'L']);
     P::priceList(['code' => 'base'], [$this->small->id => [500_000], $this->large->id => [450_000]]);
-    $this->salePrice = fn (): ?int => DB::table('product_listing')->where('product_id', $this->product->id)->value('sale_price_min');
+    $this->salePrice = fn (): ?int => DB::table('product_listing_prices')->where('product_id', $this->product->id)->where('currency_code', 'VND')->value('sale_price_min');
 });
 
 it('lấy giá thấp nhất khách thấy, gồm bảng giá sale đang chạy, chỉ SKU đang bán', function () {
@@ -67,13 +67,13 @@ it('qua mốc lịch chỉ tính lại sản phẩm có giá trong bảng giá v
     P::priceList(['code' => 'sale', 'type' => 'sale', 'priority' => 10, 'ends_at' => now()->addHour()], [$this->small->id => [300_000]]);
     $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful();
     // Lệch cố ý ở sản phẩm không thuộc bảng giá qua mốc: lệnh không được chạm tới (lệnh hằng ngày mới sửa lệch).
-    DB::table('product_listing')->where('product_id', $other->id)->update(['sale_price_min' => 1]);
+    DB::table('product_listing_prices')->updateOrInsert(['product_id' => $other->id, 'currency_code' => 'VND'], ['sale_price_min' => 1]);
 
     $this->travel(2)->hours();
     $this->artisan('vani:pricing:sync-sale-prices')->assertSuccessful()->expectsOutputToContain('1 bảng giá');
 
     expect(($this->salePrice)())->toBe(450_000)
-        ->and(DB::table('product_listing')->where('product_id', $other->id)->value('sale_price_min'))->toBe(1);
+        ->and(DB::table('product_listing_prices')->where('product_id', $other->id)->value('sale_price_min'))->toBe(1);
 });
 
 it('bảng giá theo lịch tuần: tính lại khi khung giờ mở và đóng', function () {

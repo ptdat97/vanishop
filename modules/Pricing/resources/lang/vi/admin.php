@@ -20,6 +20,8 @@ return [
         'total_price_changes' => ':total lần đổi giá',
     ],
     'price_lists_form' => [
+        'currency' => 'Tiền tệ',
+        'currency_hint' => 'Bảng giá chỉ áp dụng cho thị trường dùng tiền tệ này. Không đổi được sau khi tạo.',
         'quota' => 'Suất bán',
         'quota_hint' => 'Giới hạn số lượng bán theo giá của bảng này (flash sale). Hết suất hoặc khách dùng hết lượt → giá về giá thường.',
         'quota_limit' => 'Tổng suất',
@@ -61,6 +63,7 @@ return [
         'use' => 'Đang dùng',
     ],
     'price_lists_index' => [
+        'currency' => 'Tiền tệ',
         'managed' => 'Plugin',
         'active_period' => 'Hiệu lực',
         'add_price_list' => 'Thêm bảng giá',
@@ -85,6 +88,9 @@ return [
         'warnings_running_prices' => 'Cảnh báo trên giá đang chạy',
     ],
     'price_lists_prices' => [
+        'foreign_base_hint' => 'Giá bán bằng :currency nhập riêng, không tự đổi theo tỷ giá. SKU chưa có giá ở đây không bán được bằng :currency.',
+        'suggest_missing' => 'Gợi ý giá cho :count SKU chưa có',
+        'no_exchange_rate' => 'Chưa có tỷ giá :currency nên chưa gợi ý được. Nhập ở Cài đặt → Thị trường & tỷ giá.',
         'open_plugin_screen' => 'Mở màn hình của plugin',
         'deactivate_managed' => 'Tắt bảng giá',
         'managed_by_plugin' => 'Bảng giá này do plugin :owner quản lý: giá, lịch và trạng thái sửa ở màn hình của plugin.',

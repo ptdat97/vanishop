@@ -11,7 +11,7 @@ import { confirmAction } from '@admin/confirm';
 import { recordOptions } from '@admin/options';
 import { inputClass } from '@admin/styles';
 import { Head, router } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 /**
  * Tạo/sửa bảng giá — thao tác gọn (đợt 2): tạo chỉ cần Loại (Sale / Thành viên), Tên, khung giờ; mã và độ ưu tiên tự sinh
@@ -25,6 +25,8 @@ const props = defineProps<{
         code: string;
         name: string;
         type: string;
+        currency: string;
+        deletable: boolean;
         customer_group_id: number | null;
         priority: number;
         starts_at: string | null;
@@ -37,11 +39,13 @@ const props = defineProps<{
         quota_sold: number | null;
     };
     types: string[];
+    /** Tiền tệ chọn được khi tạo; một tiền tệ thì không hiện ô chọn. */
+    currencies: Array<{ code: string; has_base: boolean }>;
     defaultPriorities: Record<string, number>;
     customerGroups: Array<{ id: number; code: string; name: string }>;
 }>();
 
-const isMainBase = computed(() => props.priceList?.code === 'base' && props.priceList.type === 'base');
+const isBase = computed(() => props.priceList?.type === 'base');
 const typeHelp: Record<string, string> = {
     sale: t('pricing::admin.price_lists_form.time_limited_discounted_prices_end'),
     member: t('pricing::admin.price_lists_form.special_prices_customer_group_vip'),
@@ -53,6 +57,7 @@ const { form, save } = useAdminForm(
         code: props.priceList?.code ?? '',
         name: props.priceList?.name ?? '',
         type: props.priceList?.type ?? 'sale',
+        currency_code: props.priceList?.currency ?? props.currencies[0]?.code ?? '',
         customer_group_id: props.priceList?.customer_group_id ?? (null as number | null),
         priority: props.priceList?.priority ?? (null as number | null),
         starts_at: props.priceList?.starts_at ?? null,
@@ -65,6 +70,11 @@ const { form, save } = useAdminForm(
     },
     { lockVersion: () => props.priceList?.lock_version },
 );
+/** Tiền tệ chưa có bảng niêm yết thì được tạo; mỗi tiền tệ chỉ một bảng. */
+const availableTypes = computed(() => (props.priceList || props.currencies.find((option) => option.code === form.currency_code)?.has_base !== false ? props.types : ['base', ...props.types]));
+watch(availableTypes, (types) => {
+    if (!types.includes(form.type)) form.type = types[0];
+});
 const advanced = ref(Boolean(props.priceList && (form.errors.code || form.errors.priority)));
 
 function submit(): void {
@@ -88,12 +98,15 @@ async function destroy(): Promise<void> {
     </PageHeader>
 
     <form id="price-list-form" class="grid max-w-3xl gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2" @submit.prevent="submit">
+        <FormField v-if="!priceList && currencies.length > 1" for="price-list-currency" :label="t('pricing::admin.price_lists_form.currency')" class="sm:col-span-2" :hint="t('pricing::admin.price_lists_form.currency_hint')" :error="form.errors.currency_code">
+            <Select v-model="form.currency_code" :options="currencies.map((option) => ({ value: option.code, label: option.code }))" id="price-list-currency" />
+        </FormField>
         <FormField :label="t('pricing::admin.price_lists_form.type')" class="sm:col-span-2" :error="form.errors.type">
-            <div v-if="isMainBase" class="text-sm text-slate-600">{{ labels.price_list_type.base }} — {{ typeHelp.base }}</div>
+            <div v-if="isBase" class="text-sm text-slate-600">{{ labels.price_list_type.base }} — {{ typeHelp.base }}</div>
             <div v-else class="grid gap-2 sm:grid-cols-2" role="radiogroup" :aria-label="t('pricing::admin.price_lists_form.price_list_type')">
-                <label v-for="type in types" :key="type" class="flex cursor-pointer gap-2 rounded-md border p-3 text-sm" :class="form.type === type ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200'">
+                <label v-for="type in availableTypes" :key="type" class="flex cursor-pointer gap-2 rounded-md border p-3 text-sm" :class="form.type === type ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200'">
                     <input v-model="form.type" type="radio" :value="type" class="mt-0.5" />
-                    <span><span class="font-medium">{{ type === 'sale' ? 'Sale' : t('pricing::admin.price_lists_form.member') }}</span><span class="block text-xs text-slate-500">{{ typeHelp[type] }}</span></span>
+                    <span><span class="font-medium">{{ type === 'base' ? labels.price_list_type.base : type === 'sale' ? 'Sale' : t('pricing::admin.price_lists_form.member') }}</span><span class="block text-xs text-slate-500">{{ typeHelp[type] }}</span></span>
                 </label>
             </div>
         </FormField>
@@ -127,7 +140,7 @@ async function destroy(): Promise<void> {
             <summary class="cursor-pointer text-slate-500">{{ t('pricing::admin.price_lists_form.advanced_code_priority') }}</summary>
             <div class="mt-3 grid gap-4 sm:grid-cols-2">
                 <FormField :label="t('pricing::admin.price_lists_form.code')" :hint="priceList ? t('pricing::admin.price_lists_form.lowercase_letters_digits') : t('pricing::admin.price_lists_form.leave_empty_generated_from_name')" :error="form.errors.code">
-                    <input v-model="form.code" :class="inputClass" :disabled="isMainBase" />
+                    <input v-model="form.code" :class="inputClass" :disabled="isBase" />
                 </FormField>
                 <FormField :label="t('pricing::admin.price_lists_form.priority')" :hint="t('pricing::admin.price_lists_form.priority_breaks_ties', { type: defaultPriorities[form.type] ?? 10 })" :error="form.errors.priority">
                     <input v-model.number="form.priority" :class="inputClass" type="number" />
@@ -136,5 +149,5 @@ async function destroy(): Promise<void> {
         </details>
 
     </form>
-    <FormSaveBar form="price-list-form" :processing="form.processing" :dirty="form.isDirty" :save-label="priceList ? undefined : t('pricing::admin.price_lists_form.create_price_list')" :deletable="!!priceList && !isMainBase" @delete="destroy" />
+    <FormSaveBar form="price-list-form" :processing="form.processing" :dirty="form.isDirty" :save-label="priceList ? undefined : t('pricing::admin.price_lists_form.create_price_list')" :deletable="priceList?.deletable ?? false" @delete="destroy" />
 </template>

@@ -67,6 +67,7 @@ final class PriceListController
                     'code' => $list->code,
                     'name' => $list->name,
                     'type' => $list->type->value,
+                    'currency' => $list->currency_code,
                     'customer_group' => $groupNames[$list->customer_group_id] ?? null,
                     'priority' => $list->priority,
                     'status' => $list->status,
@@ -152,7 +153,7 @@ final class PriceListController
      * Trang làm việc của bảng giá (đợt 1): mọi SKU trong bảng (tìm, phân trang), sửa giá trong ô, chọn nhiều để áp giá
      * hàng loạt hoặc gỡ; thêm sản phẩm. `?product=` (đường dẫn cũ) được hiểu như ô tìm.
      */
-    public function prices(PriceList $priceList, Request $request, PriceListWorkspace $workspace, AdminScreen $screen, PluginDirectory $plugins): Response
+    public function prices(PriceList $priceList, Request $request, PriceListWorkspace $workspace, AdminScreen $screen, PluginDirectory $plugins, MoneyFormatter $money): Response
     {
         Gate::authorize('pricing.view');
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
@@ -173,8 +174,13 @@ final class PriceListController
             'pagination' => ListPage::props($page),
             'summary' => $workspace->summary($priceList),
             'capPercent' => intdiv($workspace->capBasisPoints(), 100),
-            // Giá niêm yết sửa ở sản phẩm (form, ma trận, danh sách sản phẩm) — trang bảng giá chỉ xem.
-            'readOnly' => $priceList->type === PriceListType::Base || $priceList->isManaged(),
+            // Giá niêm yết ở tiền tệ cửa hàng sửa ở sản phẩm (form, ma trận, danh sách sản phẩm) — trang bảng giá chỉ xem.
+            'readOnly' => $priceList->code === ListPriceSync::BASE_CODE || $priceList->isManaged(),
+            // Ô nhập và số tiền trên trang theo tiền tệ của bảng giá (ADR-061), không theo tiền tệ cửa hàng.
+            'money' => $money->rules($priceList->currency_code, app()->getLocale()),
+            'foreign' => $priceList->isForeign(),
+            'missing' => $workspace->missingCount($priceList),
+            'coreModes' => $workspace->coreModes($priceList),
             'managed' => $priceList->isManaged() ? [
                 'owner' => $priceList->managed_by,
                 'url' => $priceList->managedUrl(),
@@ -185,9 +191,9 @@ final class PriceListController
             'extensions' => $screen->listProps('price_list_item', array_column($page->items(), 'variant_id'), $extensionFilters),
             'skuPickerFilters' => $screen->filters('variant'),
             // Cách tính / làm tròn của plugin cho "Áp giá…" (EP v3 X4).
-            'bulkOptions' => $workspace->pluginOptions(),
+            'bulkOptions' => $workspace->pluginOptions($priceList),
             // Từ danh sách sản phẩm "Đưa vào bảng giá…": sản phẩm đã chọn, mở sẵn hộp thoại cách tính giá.
-            'addProductIds' => $priceList->type === PriceListType::Base ? [] : $this->productIdsFromQuery((string) $request->query('add', '')),
+            'addProductIds' => $priceList->code === ListPriceSync::BASE_CODE ? [] : $this->productIdsFromQuery((string) $request->query('add', '')),
             'canManage' => Gate::allows('pricing.manage'),
         ]);
     }
@@ -352,11 +358,11 @@ final class PriceListController
     }
 
     /**
-     * Giá niêm yết chỉ sửa ở sản phẩm (một chỗ sửa): form/ma trận biến thể, sửa trong ô và "Đổi giá" ở danh sách sản phẩm.
+     * Giá niêm yết ở tiền tệ cửa hàng chỉ sửa ở sản phẩm (một chỗ sửa): form/ma trận biến thể, sửa trong ô và "Đổi giá" ở danh sách sản phẩm.
      */
     private function ensureEditable(PriceList $list): void
     {
-        if ($list->type === PriceListType::Base) {
+        if ($list->code === ListPriceSync::BASE_CODE) {
             throw ValidationException::withMessages(['business' => __('pricing::messages.base_read_only')]);
         }
         $this->ensureNotManaged($list);
@@ -390,6 +396,8 @@ final class PriceListController
                 'code' => $list->code,
                 'name' => $list->name,
                 'type' => $list->type->value,
+                'currency' => $list->currency_code,
+                'deletable' => $list->code !== ListPriceSync::BASE_CODE,
                 'customer_group_id' => $list->customer_group_id,
                 'priority' => $list->priority,
                 'recurrence' => $list->recurrence,
@@ -401,8 +409,10 @@ final class PriceListController
                 'quota_per_customer' => $quota?->perCustomerLimit,
                 'quota_sold' => $quota?->sold,
             ],
-            // Chỉ bảng niêm yết chính là `base`; bảng khác chọn Sale hoặc Thành viên.
-            'types' => $list?->code === ListPriceSync::BASE_CODE ? [PriceListType::Base->value] : [PriceListType::Sale->value, PriceListType::Member->value],
+            // Bảng niêm yết giữ loại; bảng khác chọn Sale hoặc Thành viên.
+            'types' => $list?->type === PriceListType::Base ? [PriceListType::Base->value] : [PriceListType::Sale->value, PriceListType::Member->value],
+            // Tiền tệ chọn lúc tạo; ô chỉ hiện khi có thị trường dùng tiền tệ khác (ADR-061).
+            'currencies' => $list === null ? $this->queries->currencyOptions() : [],
             'defaultPriorities' => array_combine(array_column(PriceListType::cases(), 'value'), array_map(fn (PriceListType $type): int => $type->defaultPriority(), PriceListType::cases())),
             'customerGroups' => app(CustomerGroupDirectory::class)->groups(),
         ]);

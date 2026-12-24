@@ -19,7 +19,7 @@ use Modules\Shared\Contracts\PageCacheInvalidator;
  * giá trị tuỳ chọn trên SKU đang bán). Use case của Catalog gọi `project()` trong transaction của mình; `deferring()` gom
  * nhiều lần gọi (ma trận SKU, nhập file) thành một lần dựng cuối.
  *
- * Không đụng `list_price_min`, `sale_price_min` (Pricing ghi qua ListPrices) và `in_stock` (Inventory ghi qua
+ * Không đụng `list_price_min`, `product_listing_prices` (Pricing ghi qua ListPrices) và `in_stock` (Inventory ghi qua
  * ListingAvailability): dựng lại giữ nguyên các cột này. Sau khi dựng phát `ProductListingProjected` (sau commit) để Inventory tính lại `in_stock`.
  */
 final class ProductListingProjector

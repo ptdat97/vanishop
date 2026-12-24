@@ -167,7 +167,7 @@ class Modules\Catalog\Contracts\Data\ProductSearchQuery
   const MAX_PER_PAGE = 60
   __construct(array $brandIds, int $now, string $text = '', ?int $categoryId = NULL, ?int $collectionId = NULL, array $attributeValueIds = array (
 ), string $sort = 'newest', int $page = 1, int $perPage = 24, ?int $priceMin = NULL, ?int $priceMax = NULL, array $options = array (
-))
+), ?string $currencyCode = NULL)
   offset(): int
   limit(): int
 class Modules\Catalog\Contracts\Data\ProductSearchResult
@@ -209,7 +209,7 @@ interface Modules\Catalog\Contracts\ImageSizeProvider
   sizes(): array
 interface Modules\Catalog\Contracts\ListPrices
   setMinimums(array $minimumByProduct): void
-  setSaleMinimums(array $minimumByProduct): void
+  setSaleMinimums(array $minimumByProduct, string $currencyCode): void
 interface Modules\Catalog\Contracts\ListingAvailability
   setInStock(array $inStockByProduct): void
 interface Modules\Catalog\Contracts\MediaDirectory
@@ -1990,6 +1990,7 @@ interface Modules\Shared\Contracts\Markets
   all(): array
   active(): array
   default(): Modules\Shared\Contracts\Data\Market
+  currencies(): array
   find(string $code): ?Modules\Shared\Contracts\Data\Market
   forLocale(string $locale): Modules\Shared\Contracts\Data\Market
   forCountry(string $countryCode): ?Modules\Shared\Contracts\Data\Market

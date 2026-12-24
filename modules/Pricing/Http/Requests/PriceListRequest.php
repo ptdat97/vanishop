@@ -11,9 +11,11 @@ use Modules\Pricing\Application\ListPriceSync;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Http\Rules\WeeklyScheduleRule;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StoreCurrency;
 
 final class PriceListRequest extends FormRequest
 {
@@ -29,17 +31,19 @@ final class PriceListRequest extends FormRequest
     {
         $list = $this->route('priceList');
         $list = $list instanceof PriceList ? $list : null;
-        $isMainBase = $list?->code === ListPriceSync::BASE_CODE;
-        // Một bảng giá niêm yết duy nhất (mã `base`): tạo mới chỉ Sale/Thành viên; bảng niêm yết chính giữ loại và mã.
-        // Chưa có bảng niêm yết nào (cài mới) thì được tạo, mã luôn là `base`.
-        $baseAllowed = $isMainBase || ($list === null && ! PriceList::query()->where('type', PriceListType::Base)->exists());
+        $isBase = $list?->type === PriceListType::Base;
+        // Mỗi tiền tệ một bảng giá niêm yết (mã `base`, `base-usd`…): đã có thì tạo mới chỉ Sale/Thành viên; bảng niêm yết giữ
+        // loại và mã.
+        $baseAllowed = $isBase || ($list === null && ! PriceList::query()->where('type', PriceListType::Base)->where('currency_code', $this->currency())->exists());
 
         return [
             'code' => ['nullable', 'string', 'max:64', 'regex:/^[a-z0-9][a-z0-9_-]*$/',
                 Rule::unique('price_lists', 'code')->ignore($list?->id),
-                Rule::prohibitedIf($isMainBase && $this->input('code') !== null && $this->input('code') !== ListPriceSync::BASE_CODE)],
+                Rule::prohibitedIf($isBase && $this->input('code') !== null && $this->input('code') !== $list->code)],
             'name' => ['required', 'string', 'max:255'],
-            'type' => ['required', Rule::in($isMainBase ? [PriceListType::Base->value] : array_values(array_filter(
+            // Chỉ nhận lúc tạo; bảng giá đã có giữ nguyên tiền tệ.
+            'currency_code' => ['nullable', 'string', Rule::in(app(Markets::class)->currencies())],
+            'type' => ['required', Rule::in($isBase ? [PriceListType::Base->value] : array_values(array_filter(
                 array_column(PriceListType::cases(), 'value'),
                 fn (string $type): bool => $type !== PriceListType::Base->value || $baseAllowed,
             )))],
@@ -58,6 +62,11 @@ final class PriceListRequest extends FormRequest
         ];
     }
 
+    private function currency(): string
+    {
+        return is_string($this->input('currency_code')) ? $this->input('currency_code') : StoreCurrency::code();
+    }
+
     /**
      * @return array{limit: ?int, per_customer: ?int}
      */
@@ -69,12 +78,16 @@ final class PriceListRequest extends FormRequest
     }
 
     /**
-     * @return array{code: string, name: string, type: string, customer_group_id: ?int, priority: int, starts_at: ?string, ends_at: ?string, recurrence: list<array{days: list<int>, from: string, to: string}>|null, status: string}
+     * @return array{code: string, name: string, type: string, currency_code: string, customer_group_id: ?int, priority: int, starts_at: ?string, ends_at: ?string, recurrence: list<array{days: list<int>, from: string, to: string}>|null, status: string}
      */
     public function toData(): array
     {
+        $list = $this->route('priceList');
+        $currency = $list instanceof PriceList ? $list->currency_code : $this->currency();
+
         return [
-            'code' => $this->validated('type') === PriceListType::Base->value ? ListPriceSync::BASE_CODE : (string) ($this->validated('code') ?? ''),
+            'currency_code' => $currency,
+            'code' => $this->validated('type') === PriceListType::Base->value ? ListPriceSync::baseCode($currency) : (string) ($this->validated('code') ?? ''),
             'name' => (string) $this->validated('name'),
             'type' => (string) $this->validated('type'),
             'customer_group_id' => $this->validated('customer_group_id') === null ? null : (int) $this->validated('customer_group_id'),

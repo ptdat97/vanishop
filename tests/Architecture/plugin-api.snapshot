@@ -75,7 +75,7 @@ class Modules\Catalog\Contracts\Data\ProductSearchQuery
   const MAX_PER_PAGE = 60
   __construct(array $brandIds, int $now, string $text = '', ?int $categoryId = NULL, ?int $collectionId = NULL, array $attributeValueIds = array (
 ), string $sort = 'newest', int $page = 1, int $perPage = 24, ?int $priceMin = NULL, ?int $priceMax = NULL, array $options = array (
-))
+), ?string $currencyCode = NULL)
   offset(): int
   limit(): int
 class Modules\Catalog\Contracts\Data\VariantData

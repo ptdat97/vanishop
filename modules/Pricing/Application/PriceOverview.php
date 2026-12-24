@@ -53,7 +53,8 @@ final class PriceOverview
             ])->values()->all(),
             'upcoming' => $upcoming->map(fn (PriceList $list): array => ['id' => $list->id, 'name' => $list->name, 'starts_at' => StoreClock::format($list->starts_at), 'prices' => (int) $list->prices_count])->values()->all(),
             'missing_base' => $this->missingBase(),
-            'warnings' => $this->warnings($running->all()),
+            // Cảnh báo của plugin so với số tiền ở tiền tệ cửa hàng (vd. giá vốn).
+            'warnings' => $this->warnings($running->reject(fn (PriceList $list): bool => $list->isForeign())->all()),
         ];
     }
 

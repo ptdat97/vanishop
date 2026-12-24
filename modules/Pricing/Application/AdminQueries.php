@@ -7,17 +7,33 @@ namespace Modules\Pricing\Application;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Modules\Pricing\Domain\PriceListType;
 use Modules\Pricing\Persistence\Models\PriceHistory;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Contracts\Markets;
 
 /**
  * Truy vấn đọc cho màn hình Admin của Pricing — controller không tự truy vấn (D4, R9).
  */
 final class AdminQueries
 {
+    public function __construct(private readonly Markets $markets) {}
+
     public function priceList(int $id): PriceList
     {
         return PriceList::query()->findOrFail($id);
+    }
+
+    /**
+     * Tiền tệ chọn được khi tạo bảng giá, kèm việc đã có bảng niêm yết hay chưa (ADR-061).
+     *
+     * @return list<array{code: string, has_base: bool}>
+     */
+    public function currencyOptions(): array
+    {
+        $withBase = PriceList::query()->where('type', PriceListType::Base->value)->pluck('currency_code')->all();
+
+        return array_map(fn (string $code): array => ['code' => $code, 'has_base' => in_array($code, $withBase, true)], $this->markets->currencies());
     }
 
     /**

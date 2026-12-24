@@ -23,6 +23,7 @@ const props = defineProps<{
         code: string;
         name: string;
         type: string;
+        currency: string;
         customer_group: string | null;
         priority: number;
         status: string;
@@ -39,6 +40,7 @@ const columns = [
     { key: 'name', label: t('pricing::admin.price_lists_index.price_lists') },
     { key: 'state', label: t('pricing::admin.price_lists_index.status') },
     { key: 'type', label: t('pricing::admin.price_lists_index.type') },
+    ...(new Set(props.priceLists.map((list) => list.currency)).size > 1 ? [{ key: 'currency', label: t('pricing::admin.price_lists_index.currency') }] : []),
     { key: 'period', label: t('pricing::admin.price_lists_index.active_period'), class: 'text-xs' },
     { key: 'prices_count', label: t('pricing::admin.price_lists_index.skus') },
     { key: 'actions', label: '', align: 'right' as const },

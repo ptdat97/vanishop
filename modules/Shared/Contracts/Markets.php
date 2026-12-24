@@ -27,6 +27,14 @@ interface Markets
 
     public function default(): Market;
 
+    /**
+     * Tiền tệ cần nhập giá: tiền tệ cửa hàng đứng đầu, rồi tiền tệ của thị trường đã chọn nước (kể cả chưa bật, để nhập giá
+     * trước khi mở).
+     *
+     * @return non-empty-list<string>
+     */
+    public function currencies(): array;
+
     /** Thị trường đang bật theo mã; không có hoặc đang tắt → null. */
     public function find(string $code): ?Market;
 

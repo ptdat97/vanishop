@@ -18,7 +18,8 @@ import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { getJson, HttpError, postJson } from '@admin/http';
 import type { SkuPickerProduct } from '@admin/skuPicker';
-import type { ExtensionFilter, ExtensionList, ListPageProps } from '@admin/types';
+import { provideMoney } from '@admin/money';
+import type { ExtensionFilter, ExtensionList, ListPageProps, MoneyRules } from '@admin/types';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, reactive, ref, watch } from 'vue';
@@ -47,13 +48,14 @@ interface PreviewRow {
     name: string;
     sku: string;
     variant_label: string;
+    source: string | null;
     list_amount: number | null;
     current_amount: number | null;
     new_amount: number | null;
     percent: number | null;
     warnings: string[];
 }
-type Scope = { scope: 'variants'; variant_ids: number[] } | { scope: 'products'; product_ids: number[] } | { scope: 'all'; q: string };
+type Scope = { scope: 'variants'; variant_ids: number[] } | { scope: 'products'; product_ids: number[] } | { scope: 'all'; q: string } | { scope: 'missing' };
 
 const props = defineProps<{
     baseUrl: string;
@@ -69,6 +71,13 @@ const props = defineProps<{
     summary: { products: number; variants: number; warnings: Record<string, number> };
     capPercent: number;
     canManage: boolean;
+    /** Quy tắc tiền của bảng giá — có thể khác tiền tệ cửa hàng (ADR-061). */
+    money: MoneyRules;
+    foreign: boolean;
+    /** SKU đang bán chưa có giá trong bảng niêm yết ngoại tệ này. */
+    missing: number;
+    /** Cách tính của Core dùng được cho bảng giá này. */
+    coreModes: string[];
     /** Bảng giá niêm yết: chỉ xem — giá niêm yết sửa ở sản phẩm. */
     readOnly: boolean;
     /** Do plugin quản lý (ManagedPriceLists): chỉ xem, sửa ở màn hình của plugin (hoặc tắt khi plugin đang tắt). */
@@ -83,6 +92,7 @@ const props = defineProps<{
     /** Cách tính / làm tròn của plugin cho "Áp giá…" (EP v3 X4). */
     bulkOptions: { modes: Array<{ code: string; label: string; hint: string }>; roundings: Array<{ code: string; label: string }> };
 }>();
+provideMoney(() => props.money);
 const ext = reactive<Record<string, string>>({ ...props.extensions.filterValues });
 const editable = computed(() => props.canManage && !props.readOnly);
 
@@ -126,9 +136,11 @@ async function removeSelected(ids: number[], clear: () => void): Promise<void> {
 const bulkOpen = ref(false);
 const bulkScope = ref<Scope | null>(null);
 const bulkTitle = ref('');
-const rule = reactive({ mode: 'percent' as string, value: null as number | null, round: true, rounding: '' });
+// Bảng niêm yết ngoại tệ: mặc định quy đổi từ giá niêm yết của cửa hàng, đuôi lẻ; chưa có tỷ giá thì chỉ còn đồng giá.
+const converts = computed(() => props.bulkOptions.modes.some((mode) => mode.code === 'convert'));
+const rule = reactive({ mode: (converts.value ? 'convert' : props.coreModes[0]) as string, value: (converts.value ? 0 : null) as number | null, round: !props.foreign, rounding: props.foreign && isBase.value ? 'charm' : '' });
 const modeOptions = computed(() => [
-    ...Object.entries(props.labels.bulk.modes).map(([code, label]) => ({ code, label, hint: ({ percent: t('pricing::admin.price_lists_prices.list_price'), amount: t('pricing::admin.price_lists_prices.off_list_price'), fixed: t('pricing::admin.price_lists_prices.every_sku') } as Record<string, string>)[code] ?? '' })),
+    ...Object.entries(props.labels.bulk.modes).filter(([code]) => props.coreModes.includes(code)).map(([code, label]) => ({ code, label, hint: ({ percent: t('pricing::admin.price_lists_prices.list_price'), amount: t('pricing::admin.price_lists_prices.off_list_price'), fixed: t('pricing::admin.price_lists_prices.every_sku') } as Record<string, string>)[code] ?? '' })),
     ...props.bulkOptions.modes,
 ]);
 const currentMode = computed(() => modeOptions.value.find((option) => option.code === rule.mode) ?? modeOptions.value[0]);
@@ -136,10 +148,13 @@ const preview = ref<{ rows: PreviewRow[]; summary: { total: number; changed: num
 const previewing = ref(false);
 const applying = ref(false);
 const ruleError = ref('');
+// Đồng giá ở bảng ngoại tệ giữ đúng số nhân viên gõ.
+const canRound = computed(() => !(props.foreign && rule.mode === 'fixed'));
+const rounds = computed(() => canRound.value && rule.rounding !== '');
 const payload = () => ({
     ...(bulkScope.value as Scope), mode: rule.mode, value: rule.value ?? 0,
     round_to: rule.round && !rule.rounding && rule.mode !== 'fixed' ? 1000 : 0,
-    ...(rule.rounding ? { rounding: rule.rounding } : {}),
+    ...(rounds.value ? { rounding: rule.rounding } : {}),
 });
 
 function openBulk(scope: Scope, title: string): void {
@@ -225,13 +240,15 @@ const columns = computed(() => [
     ...(isBase.value ? [] : [{ key: 'percent', label: t('pricing::admin.price_lists_prices.reduce') }]),
     { key: 'compare_at_amount', label: t('pricing::admin.price_lists_prices.compare_price_optional') },
 ]);
-const previewColumns = [
+const previewColumns = computed(() => [
     { key: 'name', label: 'SKU' },
-    { key: 'list_amount', label: t('pricing::admin.price_lists_prices.list'), align: 'right' as const },
+    isBase.value
+        ? { key: 'source', label: t('pricing::admin.price_lists_prices.list'), align: 'right' as const }
+        : { key: 'list_amount', label: t('pricing::admin.price_lists_prices.list'), align: 'right' as const },
     { key: 'current_amount', label: t('pricing::admin.price_lists_prices.current'), align: 'right' as const },
     { key: 'new_amount', label: t('pricing::admin.price_lists_prices.new'), align: 'right' as const },
     { key: 'warnings', label: '' },
-];
+]);
 const warningCount = computed(() => Object.values(props.summary.warnings).reduce((sum, count) => sum + count, 0));
 const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('pricing::admin.price_lists_prices.discount_over_cap_percent', { cap_percent: props.capPercent }) : (props.labels.bulk.warnings[warning] ?? warning));
 </script>
@@ -255,6 +272,13 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
     </div>
     <div v-else-if="readOnly" class="mb-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600" data-read-only>
         {{ t('pricing::admin.price_lists_prices.store_s_regular_selling_price') }}
+    </div>
+    <div v-if="editable && isBase" class="mb-3 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600" data-foreign-base>
+        <span>{{ t('pricing::admin.price_lists_prices.foreign_base_hint', { currency: money.currency }) }}</span>
+        <button v-if="missing" type="button" :class="primaryButton" data-suggest-missing @click="openBulk({ scope: 'missing' }, t('pricing::admin.price_lists_prices.suggest_missing', { count: missing }))">
+            {{ t('pricing::admin.price_lists_prices.suggest_missing', { count: missing }) }}
+        </button>
+        <span v-if="!converts" class="text-amber-700">{{ t('pricing::admin.price_lists_prices.no_exchange_rate', { currency: money.currency }) }}</span>
     </div>
     <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600" data-summary>
         <span><strong>{{ summary.products }}</strong> {{ t('pricing::admin.price_lists_prices.products') }} <strong>{{ summary.variants }}</strong> SKU</span>
@@ -353,8 +377,8 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
                 <MoneyInput v-if="['amount', 'fixed'].includes(rule.mode)" v-model="rule.value" class="max-w-44" :aria-label="currentMode.label" />
                 <input v-else v-model.number="rule.value" :class="inputClass" class="max-w-44" type="number" min="0" :aria-label="currentMode.label" placeholder="30" />
                 <span class="text-sm text-slate-500">{{ currentMode.hint }}</span>
-                <label v-if="rule.mode !== 'fixed' && !rule.rounding" class="flex items-center gap-2 text-sm"><input v-model="rule.round" type="checkbox" /> {{ t('pricing::admin.price_lists_prices.round_1_000') }}</label>
-                <div v-if="bulkOptions.roundings.length" class="w-full sm:w-56"><Select v-model="rule.rounding" :options="bulkOptions.roundings.map((option) => ({ value: option.code, label: option.label }))" :empty-label="t('pricing::admin.price_lists_prices.standard_rounding')" empty-value="" :aria-label="t('pricing::admin.price_lists_prices.rounding')" /></div>
+                <label v-if="rule.mode !== 'fixed' && !rule.rounding && !foreign" class="flex items-center gap-2 text-sm"><input v-model="rule.round" type="checkbox" /> {{ t('pricing::admin.price_lists_prices.round_1_000') }}</label>
+                <div v-if="bulkOptions.roundings.length && canRound" class="w-full sm:w-56"><Select v-model="rule.rounding" :options="bulkOptions.roundings.map((option) => ({ value: option.code, label: option.label }))" :empty-label="t('pricing::admin.price_lists_prices.standard_rounding')" empty-value="" :aria-label="t('pricing::admin.price_lists_prices.rounding')" /></div>
             </div>
             <p v-if="ruleError" class="text-sm text-red-600">{{ ruleError }}</p>
             <button type="button" :class="secondaryButton" :disabled="previewing" data-preview @click="loadPreview">{{ t('pricing::admin.price_lists_prices.preview') }}</button>
@@ -371,13 +395,14 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
                 <div class="max-h-72 overflow-y-auto rounded-md border border-slate-200">
                     <DataTable :columns="previewColumns" :rows="preview.rows" :row-key="(row) => row.variant_id" bare>
                         <template #cell-name="{ row }"><div>{{ row.name }}</div><div class="font-mono text-xs text-slate-400">{{ row.sku }}</div></template>
+                        <template #cell-source="{ row }">{{ row.source ?? '—' }}</template>
                         <template #cell-list_amount="{ row }"><MoneyText v-if="row.list_amount !== null" :amount="row.list_amount" /><template v-else>—</template></template>
                         <template #cell-current_amount="{ row }"><MoneyText v-if="row.current_amount !== null" :amount="row.current_amount" class="text-slate-500" /><template v-else>—</template></template>
                         <template #cell-new_amount="{ row }">
                             <span class="font-medium"><MoneyText v-if="row.new_amount !== null" :amount="row.new_amount" /><template v-else>—</template></span>
                             <span v-if="row.percent !== null" class="ml-1 text-xs text-emerald-700">−{{ row.percent }}%</span>
                         </template>
-                        <template #cell-warnings="{ row }"><StatusBadge v-for="warning in row.warnings" :key="warning" :label="warningLabel(warning)" :tone="warningTone(warning)" /></template>
+                        <template #cell-warnings="{ row }"><div class="flex flex-wrap gap-1"><StatusBadge v-for="warning in row.warnings" :key="warning" :label="warningLabel(warning)" :tone="warningTone(warning)" /></div></template>
                     </DataTable>
                 </div>
                 <p v-if="preview.summary.total > preview.rows.length" class="text-xs text-slate-500">{{ t('pricing::admin.price_lists_prices.showing_first_count_rows_summary', { count: preview.rows.length, total: preview.summary.total }) }}</p>

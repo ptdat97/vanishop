@@ -51,6 +51,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `variant_components`
 - `slug_redirects`
 - `product_listing`
+- `product_listing_prices`
 - `product_facet_values`
 
 Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_stats` — 0.5.183, lượt xem chuyển sang plugin `vani.product-views`.

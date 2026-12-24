@@ -98,7 +98,7 @@ final class BenchSeedCommand extends Command
         $this->step("{$customers} khách", fn () => $this->customers($customers, $now));
         $this->step("{$orders} đơn (×2 dòng)", fn () => $this->orders($orders, $products, $customers));
         $this->step('ANALYZE TABLE', function (): void {
-            foreach (['products', 'product_listing', 'product_facet_values', 'product_translations', 'category_product', 'collection_product', 'product_attribute_values', 'product_options', 'product_option_values', 'variants', 'variant_option_values', 'prices', 'stock_levels', 'customers', 'orders', 'order_lines'] as $table) {
+            foreach (['products', 'product_listing', 'product_listing_prices', 'product_facet_values', 'product_translations', 'category_product', 'collection_product', 'product_attribute_values', 'product_options', 'product_option_values', 'variants', 'variant_option_values', 'prices', 'stock_levels', 'customers', 'orders', 'order_lines'] as $table) {
                 DB::statement("ANALYZE TABLE `{$table}`");
             }
         });
@@ -259,6 +259,7 @@ final class BenchSeedCommand extends Command
     {
         Artisan::call('vani:catalog:rebuild-listing');
         DB::statement('UPDATE product_listing SET list_price_min = 149000 + ((product_id - 1) % 40) * 10000');
+        DB::statement("INSERT INTO product_listing_prices (product_id, currency_code, sale_price_min) SELECT product_id, 'VND', list_price_min FROM product_listing");
         DB::statement("UPDATE product_listing pl SET in_stock = EXISTS (SELECT 1 FROM variants v JOIN stock_levels sl ON sl.variant_id = v.id
             WHERE v.product_id = pl.product_id AND v.status = 'active' AND sl.on_hand > sl.reserved + sl.safety_stock)");
         DB::table('jobs')->where('queue', 'catalog-sync')->delete(); // Inventory tính lại in_stock theo event — đã ghi ở trên

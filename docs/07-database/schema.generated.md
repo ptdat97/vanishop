@@ -37,6 +37,7 @@
 | [`customer_password_reset_tokens`](#customer_password_reset_tokens) | 3 |
 | [`customer_tags`](#customer_tags) | 4 |
 | [`customers`](#customers) | 25 |
+| [`exchange_rates`](#exchange_rates) | 6 |
 | [`external_references`](#external_references) | 7 |
 | [`failed_jobs`](#failed_jobs) | 7 |
 | [`idempotency_keys`](#idempotency_keys) | 11 |
@@ -57,6 +58,8 @@
 | [`link_type_translations`](#link_type_translations) | 4 |
 | [`link_types`](#link_types) | 6 |
 | [`locations`](#locations) | 15 |
+| [`market_countries`](#market_countries) | 2 |
+| [`markets`](#markets) | 9 |
 | [`media`](#media) | 15 |
 | [`media_folders`](#media_folders) | 4 |
 | [`mediables`](#mediables) | 9 |
@@ -76,8 +79,9 @@
 | [`order_labels`](#order_labels) | 2 |
 | [`order_line_components`](#order_line_components) | 11 |
 | [`order_lines`](#order_lines) | 23 |
-| [`orders`](#orders) | 35 |
+| [`orders`](#orders) | 36 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
+| [`payment_authorization_commands`](#payment_authorization_commands) | 10 |
 | [`payment_reconciliation_lines`](#payment_reconciliation_lines) | 10 |
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
 | [`payment_transactions`](#payment_transactions) | 10 |
@@ -96,7 +100,8 @@
 | [`product_facet_values`](#product_facet_values) | 3 |
 | [`product_link_group_items`](#product_link_group_items) | 4 |
 | [`product_link_groups`](#product_link_groups) | 5 |
-| [`product_listing`](#product_listing) | 9 |
+| [`product_listing`](#product_listing) | 8 |
+| [`product_listing_prices`](#product_listing_prices) | 3 |
 | [`product_option_values`](#product_option_values) | 7 |
 | [`product_options`](#product_options) | 6 |
 | [`product_translations`](#product_translations) | 9 |
@@ -676,6 +681,19 @@ Index: index (customer_group_id); unique (email_normalized); index (merged_into_
 
 Khoá ngoại: customer_group_id → customer_groups(id); merged_into_id → customers(id) on delete set null
 
+## exchange_rates
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `base_code` | char(3) |  |  |
+| `quote_code` | char(3) |  |  |
+| `rate_micros` | bigint unsigned |  |  |
+| `effective_at` | datetime |  |  |
+| `created_at` | timestamp | có |  |
+
+Index: index (base_code, quote_code, effective_at); PK (id)
+
 ## external_references
 
 | Cột | Kiểu | Null | Mặc định |
@@ -1011,6 +1029,33 @@ Index: unique (code); PK (id)
 | `priority` | int |  | `0` |
 | `status` | varchar(16) |  | `active` |
 | `lock_version` | int unsigned |  | `0` |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: unique (code); PK (id)
+
+## market_countries
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `country_code` | char(2) |  |  |
+| `market_id` | bigint unsigned |  |  |
+
+Index: index (market_id); PK (country_code)
+
+Khoá ngoại: market_id → markets(id) on delete cascade
+
+## markets
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `code` | varchar(16) |  |  |
+| `currency_code` | char(3) | có |  |
+| `default_locale` | varchar(10) | có |  |
+| `is_default` | tinyint(1) |  | `0` |
+| `is_active` | tinyint(1) |  | `0` |
+| `sort_order` | smallint unsigned |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 
@@ -1371,6 +1416,7 @@ Khoá ngoại: order_id → orders(id) on delete cascade
 | `locale` | varchar(8) | có |  |
 | `customer_id` | bigint unsigned | có |  |
 | `currency_code` | char(3) |  |  |
+| `fx_rate_micros` | bigint unsigned | có |  |
 | `order_status` | varchar(16) |  |  |
 | `payment_status` | varchar(24) |  |  |
 | `fulfillment_status` | varchar(24) |  |  |
@@ -1413,6 +1459,25 @@ Khoá ngoại: assignee_id → staff_users(id) on delete set null; parent_order_
 | `created_at` | timestamp | có |  |
 
 Index: PK (email)
+
+## payment_authorization_commands
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `payment_id` | bigint unsigned |  |  |
+| `action` | varchar(16) |  |  |
+| `status` | varchar(16) |  |  |
+| `reason` | varchar(255) |  |  |
+| `attempts` | smallint unsigned |  | `0` |
+| `next_attempt_at` | datetime |  |  |
+| `last_error` | varchar(255) | có |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: unique (payment_id, action); index (status, next_attempt_at); PK (id)
+
+Khoá ngoại: payment_id → payments(id)
 
 ## payment_reconciliation_lines
 
@@ -1717,13 +1782,24 @@ Khoá ngoại: link_type_id → link_types(id); root_product_id → products(id)
 | `published_to` | datetime | có |  |
 | `brand_id` | bigint unsigned | có |  |
 | `list_price_min` | bigint | có |  |
-| `sale_price_min` | bigint | có |  |
 | `in_stock` | tinyint(1) |  | `1` |
 | `created_at` | datetime |  |  |
 
-Index: PK (product_id); index (brand_id, status); index (status, created_at, product_id); index (status, list_price_min, product_id); index (status, published_from); index (status, sale_price_min, product_id)
+Index: PK (product_id); index (brand_id, status); index (status, created_at, product_id); index (status, list_price_min, product_id); index (status, published_from)
 
 Khoá ngoại: product_id → products(id) on delete cascade
+
+## product_listing_prices
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `product_id` | bigint unsigned |  |  |
+| `currency_code` | char(3) |  |  |
+| `sale_price_min` | bigint |  |  |
+
+Index: PK (product_id, currency_code); index (currency_code, sale_price_min, product_id)
+
+Khoá ngoại: product_id → product_listing(product_id) on delete cascade
 
 ## product_option_values
 

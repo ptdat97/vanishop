@@ -18,6 +18,7 @@ use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceHistory;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Bảng giá: tạo/sửa, gán kênh, nhập giá hàng loạt (ghi lịch sử giá + audit + event).
@@ -50,7 +51,7 @@ final class PriceListService
     }
 
     /**
-     * @param  array{code: string, name: string, type: string, customer_group_id?: ?int, priority: int, starts_at: ?string, ends_at: ?string, recurrence?: list<array{days: list<int>, from: string, to: string}>|null, status: string, managed_by?: string, managed_key?: string, managed_route?: ?string}  $data
+     * @param  array{code: string, name: string, type: string, currency_code?: string|null, customer_group_id?: ?int, priority: int, starts_at: ?string, ends_at: ?string, recurrence?: list<array{days: list<int>, from: string, to: string}>|null, status: string, managed_by?: string, managed_key?: string, managed_route?: ?string}  $data
      */
     public function save(array $data, ?PriceList $list = null, ?int $expectedLockVersion = null): PriceList
     {
@@ -66,7 +67,9 @@ final class PriceListService
                 }
             }
 
-            $list ??= new PriceList(['currency_code' => (string) config('vanishop.currency')]);
+            // Tiền tệ chỉ đặt lúc tạo: đổi sau đó làm sai mọi giá đã nhập.
+            $list ??= new PriceList(['currency_code' => $data['currency_code'] ?? StoreCurrency::code()]);
+            unset($data['currency_code']);
             if ($data['code'] === '') {
                 // Mã tự sinh từ tên khi tạo (vd. "Sale 11.11" → sale-11-11, trùng thì thêm -2…); sửa để trống = giữ mã cũ.
                 $data['code'] = $list->exists ? $list->code : $this->uniqueCode($data['name']);
