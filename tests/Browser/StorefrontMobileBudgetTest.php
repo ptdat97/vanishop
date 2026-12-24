@@ -632,3 +632,20 @@ it('thẻ ảnh chuyển lớp khi hover desktop và bỏ lớp phụ khi dùng 
         ->assertScript("!document.querySelector('{$layer} img').currentSrc.startsWith('http')")
         ->assertNoJavaScriptErrors();
 });
+
+it('chân trang: điện thoại là accordion đóng sẵn, bấm hoặc Enter thì mở; máy tính luôn hiện nội dung', function () {
+    $section = '.vani-site-footer [data-vani-footer-section]';
+    $link = "{$section} a[href$='/tra-cuu-don']";
+
+    visit('/tim-kiem')->resize(375, 667)
+        ->assertMissing($link)
+        ->click("{$section} > summary")
+        ->assertVisible($link)
+        ->keys("{$section} > summary", 'Enter')
+        ->assertMissing($link)
+        ->assertScript("document.querySelector('{$section} > summary').offsetHeight >= 44", true)
+        ->resize(1280, 800)
+        ->assertVisible($link)
+        ->assertMissing("{$section} > summary")
+        ->assertNoJavaScriptErrors();
+});

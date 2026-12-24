@@ -1,8 +1,7 @@
-<nav aria-label="{{ __('vani-cms::storefront.information') }}" class="text-sm">
-    <h2 class="vani-footer-heading">{{ __('vani-cms::storefront.information') }}</h2>
+<x-theme::footer-section as="nav" :title="__('vani-cms::storefront.information')">
     <ul>
         @foreach ($links as $link)
             <li><a href="{{ $link['url'] }}"><span class="vani-hover-underline">{{ $link['label'] }}</span></a></li>
         @endforeach
     </ul>
-</nav>
+</x-theme::footer-section>

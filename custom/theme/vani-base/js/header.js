@@ -25,6 +25,15 @@ export function mountAccountMenu() {
     }
 }
 
+/** Cột chân trang trên máy tính: trình duyệt chưa có ::details-content thì mở sẵn (CSS ẩn <summary>). Điện thoại là accordion đóng sẵn. */
+export function mountFooterSections() {
+    if (CSS.supports('selector(::details-content)')) return;
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    const sync = () => document.querySelectorAll('[data-vani-footer-section]').forEach((section) => (section.open = desktop.matches));
+    sync();
+    desktop.addEventListener('change', sync);
+}
+
 /**
  * Menu chính máy tính, chỉnh trên Basecoat navigation-menu:
  * - Đổi panel thay nội dung ngay: bỏ hiệu ứng kéo giãn từ panel cũ sang panel mới (Basecoat chỉ chạy khi `panel.animate` là hàm),

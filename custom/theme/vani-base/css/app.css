@@ -1455,7 +1455,7 @@ html:has(.vani-modal[open]) {
 }
 
 /*
- * <details> luôn mở trên màn rộng (::details-content), ẩn <summary>: menu tài khoản (≥ md), khung tóm tắt checkout (≥ lg).
+ * <details> luôn mở trên màn rộng (::details-content), ẩn <summary>: menu tài khoản và cột chân trang (≥ md), khung tóm tắt checkout (≥ lg).
  * Trình duyệt chưa có ::details-content: vẫn hiện <summary>, JS (header.js, checkout.js) mở sẵn. Ngoài layer để thắng utility flex.
  */
 @media (width >= 48rem) {
@@ -1464,7 +1464,7 @@ html:has(.vani-modal[open]) {
             display: none;
         }
 
-        [data-vani-account-menu-root]::details-content {
+        :is([data-vani-account-menu-root], [data-vani-footer-section])::details-content {
             content-visibility: visible;
             display: contents;
         }
@@ -1489,15 +1489,30 @@ html:has(.vani-modal[open]) {
     display: flex;
     flex-direction: column; 
 }
+
+@media (width < 48rem) {
+    .vani-footer-columns > .vani-slot {
+        gap: 0;
+    }
+}
+
 @layer components {
     .vani-site-footer .vani-footer-heading,
     .vani-site-footer .vani-panel-title {
-        @apply mb-1 text-xs font-medium leading-5 md:mb-4
+        @apply mb-0 text-xs font-medium leading-5 md:mb-4
                uppercase tracking-heading text-primary;
     }
 
     .vani-site-footer .vani-footer-column {
         @apply min-w-0 text-sm leading-6;
+    }
+
+    /* Điện thoại: mỗi cột (kể cả cột plugin trong slot) là một hàng accordion, ngăn nhau bằng đường kẻ. */
+    @media (width < 48rem) {
+        .vani-footer-columns > * + *,
+        .vani-footer-columns > .vani-slot > * + * {
+            @apply border-t border-border;
+        }
     }
 
     .vani-site-footer nav ul {

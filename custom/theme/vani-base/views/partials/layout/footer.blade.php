@@ -1,47 +1,25 @@
 {{-- Storefront footer --}}
 <footer class="vani-site-footer mt-12 border-t border-border bg-background">
 
-    {{-- Main footer --}}
-    <div class="container py-8 md:py-12 lg:py-16">
-        <div class="grid grid-cols-2 items-start gap-x-6 gap-y-8 text-sm leading-6 text-muted md:gap-x-8 lg:grid-cols-4">
+    {{-- Điện thoại: accordion một cột; từ md: các cột (components/footer-section). --}}
+    <div class="container md:py-12 lg:py-16">
+        <div class="vani-footer-columns text-sm leading-6 text-muted md:grid md:grid-cols-2 md:items-start md:gap-x-8 md:gap-y-8 lg:grid-cols-4">
 
             {{-- Footer navigation --}}
             @forelse ($shell['menus']['footer'] as $location => $items)
-                <nav
-                    class="vani-footer-column min-w-0"
-                    @if (($title = $shell['menus']['footer_titles'][$location] ?? null) !== null)
-                        aria-labelledby="{{ $location }}-heading"
-                    @else
-                        aria-label="{{ $location }}"
-                    @endif
-                    data-menu="{{ $location }}"
-                >
-                    @if ($title !== null)
-                        <h2 id="{{ $location }}-heading" class="vani-footer-heading">{{ $title }}</h2>
-                    @endif
-                    @include('theme::partials.menu-list', [
-                        'items' => $items,
-                    ])
-                </nav>
+                @if (($title = $shell['menus']['footer_titles'][$location] ?? null) !== null)
+                    <x-theme::footer-section as="nav" :title="$title" data-menu="{{ $location }}">
+                        @include('theme::partials.menu-list', ['items' => $items])
+                    </x-theme::footer-section>
+                @else
+                    <nav class="vani-footer-column max-md:py-3" aria-label="{{ $location }}" data-menu="{{ $location }}">
+                        @include('theme::partials.menu-list', ['items' => $items])
+                    </nav>
+                @endif
             @empty
-                <nav
-                    class="vani-footer-column min-w-0"
-                    aria-labelledby="footer-help-heading"
-                >
-                    <h2
-                        id="footer-help-heading"
-                        class="vani-footer-heading"
-                    >
-                        {{ __('theme::layout.help') }}
-                    </h2>
-
-                    <a
-                        href="{{ vani_route('storefront.track') }}"
-                        class="transition-colors hover:text-primary"
-                    >
-                        {{ __('theme::common.track_order') }}
-                    </a>
-                </nav>
+                <x-theme::footer-section as="nav" :title="__('theme::layout.help')">
+                    <a href="{{ vani_route('storefront.track') }}" class="transition-colors hover:text-primary">{{ __('theme::common.track_order') }}</a>
+                </x-theme::footer-section>
             @endforelse
 
             {{-- Plugin columns --}}
@@ -49,12 +27,7 @@
 
             {{-- Contact information --}}
             @if ($contact = $shell['contact'])
-                <div class="vani-footer-column col-span-2 min-w-0 lg:col-span-1">
-
-                    <h2 class="vani-footer-heading">
-                        {{ __('theme::layout.contact') }}
-                    </h2>
-
+                <x-theme::footer-section :title="__('theme::layout.contact')">
                     <address
                         class="flex flex-col items-start not-italic wrap-anywhere"
                         data-vani-footer-contact
@@ -100,8 +73,7 @@
                             </ul>
                         @endif
                     </address>
-
-                </div>
+                </x-theme::footer-section>
             @endif
 
         </div>
@@ -109,7 +81,7 @@
 
     {{-- Footer bottom --}}
     <div class="border-t border-border">
-        <div class="container flex flex-col gap-3 py-5 text-xs leading-5 text-muted md:flex-row md:items-center md:justify-between">
+        <div class="container flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 text-xs leading-5 text-muted md:py-5">
 
             <p>{{ $shell['copyright'] }}</p>
 
