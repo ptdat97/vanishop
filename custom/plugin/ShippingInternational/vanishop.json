@@ -1,0 +1,24 @@
+{
+    "id": "vani.shipping-international",
+    "name": {
+        "vi": "Phí giao quốc tế",
+        "en": "International shipping rates"
+    },
+    "description": {
+        "vi": "Phí giao ra nước ngoài theo nước và khối lượng đơn, nhập bằng tiền tệ của nước đó. Đơn vượt mức cân cao nhất không có phương thức giao.",
+        "en": "International shipping fees by country and order weight, entered in the currency of that country. Orders above the highest weight band have no delivery method."
+    },
+    "version": "0.1.0",
+    "kind": "shipping_rate",
+    "provider": "Plugin\\ShippingInternational\\ShippingInternationalServiceProvider",
+    "requires": {
+        "extension_api": "^1.0",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": ["shipping_international.view", "shipping_international.manage"],
+    "author": "VaniShop Team",
+    "data": {
+        "owned": ["plg_shipping_international_rates"]
+    }
+}

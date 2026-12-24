@@ -1,6 +1,6 @@
 # Danh mục plugin
 
-> Trạng thái: **Partially Implemented** — đối chiếu 2026-12-19 (Core 0.5.248, Extension API 1.110.0): 38 plugin có trong `custom/plugin/`. Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Phiên bản hiện tại của từng plugin: `php artisan vani:plugin:list` hoặc `vanishop.json`; số bản trong bảng là bản ghi nhận mốc tính năng. Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; cách dùng ở README của từng plugin.
+> Trạng thái: **Partially Implemented** — đối chiếu 2026-12-19 (Core 0.5.248, Extension API 1.110.0): 39 plugin có trong `custom/plugin/`. Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Phiên bản hiện tại của từng plugin: `php artisan vani:plugin:list` hoặc `vanishop.json`; số bản trong bảng là bản ghi nhận mốc tính năng. Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; cách dùng ở README của từng plugin.
 
 > Plugin chuyển từ `VaniCommerce/plugins/` (43 plugin của Owner): phân loại, đợt M1–M3 và quy trình đặc tả → viết lại ở [vanicommerce-plugin-migration](vanicommerce-plugin-migration.md). Plugin mới phát sinh từ đó được thêm vào bảng dưới khi bắt đầu đặc tả.
 
@@ -57,6 +57,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 | `vani.ghtk` (chuyển từ VnShipping — [đợt M2](vanicommerce-plugin-migration.md)) | `ShippingCarrier` + `ShippingRateProvider` | P2 |
 | `vani.viettelpost`, `vani.jt`, `vani.ninjavan` | `ShippingCarrier` | P2 |
 | `vani.ahamove` | `ShippingCarrier` | P3 |
+| `vani.shipping-international` ✅ (phí giao ra nước ngoài theo nước và khối lượng, nhập bằng tiền tệ của nước đó; vượt mức cân cao nhất thì không có phương thức giao) | `ShippingRateProvider`, `StoreCountries` | **Implemented** 2026-12-24 ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4) |
 | `vani.carrier-routing` ✅ (quy tắc tỉnh/thu hộ → hãng, lý do vào lịch sử vận đơn) | `CarrierAssignment` | **Implemented** 2026-11-15 (1.0.0, EP v3 X3) |
 | `vani.cost-price` ✅ (giá vốn theo SKU, "Giá vốn + %", giá đẹp đuôi 9.000, cảnh báo dưới giá vốn, giá vốn cho báo cáo lợi nhuận gộp) | `BulkPriceMode`, `PriceRounding`, `vani.pricing.bulk.warnings_batch`, `vani.pricing.unit_costs`, `adminColumn`/`adminTool` | **Implemented** 2026-11-16 (1.1.0, EP v3 X4; A10 0.5.19; 1.2.0 cảnh báo theo lô 0.5.205) |
 | `vani.bank-statement` ✅ (nhập sao kê, tự xác nhận chuyển khoản khớp số đơn + số tiền; chỉ đọc tiền vào, bỏ dòng ghi nợ; khoản của cổng không cho xác nhận tay và dòng lệch vào đối soát chung) | `Payments`, `Reconciliations`, `adminTool` | **Implemented** 2026-11-16 (1.0.0, EP v3 X5) |
