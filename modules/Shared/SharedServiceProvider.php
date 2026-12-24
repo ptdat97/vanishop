@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Factory as ValidationFactory;
+use Modules\Shared\Application\ContextStoreCurrencies;
 use Modules\Shared\Application\DatabaseSettings;
 use Modules\Shared\Application\EloquentLegalEntityDirectory;
 use Modules\Shared\Application\MarketConfiguration;
@@ -45,6 +46,7 @@ use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Contracts\StoreCurrencies;
 use Modules\Shared\Http\LocalizedValidator;
 use Modules\Shared\Http\Middleware\FirstPartySession;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
@@ -86,6 +88,7 @@ final class SharedServiceProvider extends ModuleServiceProvider
         // Thị trường và tỷ giá (ADR-061): nạp một lần mỗi request/job.
         $this->app->scoped(MarketDirectory::class);
         $this->app->alias(MarketDirectory::class, Markets::class);
+        $this->app->bind(StoreCurrencies::class, ContextStoreCurrencies::class);
         $this->app->bind(MarketSetup::class, MarketConfiguration::class);
         $this->app->bind(ExchangeRates::class, MarketConfiguration::class);
         // Định nghĩa cài đặt sống suốt tiến trình; giá trị nạp một lần mỗi request/job (scoped).

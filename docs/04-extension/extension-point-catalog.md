@@ -130,6 +130,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `PageCacheTags`, `PageCacheInvalidator` | Ghi tag dữ liệu đã dùng khi dựng trang; xoá cache trang theo tag, gom lô mỗi phút ([ADR-051](../19-adr/ADR-051-tagged-page-cache.md), experimental). **Implemented** | Shared |
 | `Extensions` | Lấy implementation đang có hiệu lực của một tag; khai số lượng bắt buộc (`Requirement`). **Implemented** | Extension |
 | `PermissionRegistry`, `AuditLogger` | Khai báo quyền (kèm vai trò mẫu); ghi audit. **Implemented** | Identity |
+| `StoreCurrencies` | Đọc: `current()` tiền tệ khách đang xem, `all()` các tiền tệ cửa hàng bán ([ADR-061](../19-adr/ADR-061-cross-border-markets.md), experimental). **Implemented** | Shared |
 | `CurrentContext` | Actor/locale hiện tại; `runAs()` tạm thời đổi context | Shared |
 | `Authorizer` | Kiểm tra quyền ở phạm vi `owner` hoặc `location` | Identity |
 
