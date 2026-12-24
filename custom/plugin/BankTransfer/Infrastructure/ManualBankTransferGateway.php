@@ -42,6 +42,7 @@ final class ManualBankTransferGateway implements PaymentGateway
                 'ttl',
                 config('vani.bank-transfer.ttl', 86_400),
             ),
+            currencies: ['VND'],
         );
     }
 

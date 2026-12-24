@@ -432,7 +432,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         $ids = array_values(array_diff(array_unique([$variantId, ...$inCart]), $this->guarded['checked'] ?? []));
 
         $this->guarded['sellable'] = ($this->guarded['sellable'] ?? []) + $this->catalog->sellableVariants($ids, $this->locale(), $this->now());
-        $this->guarded['prices'] = ($this->guarded['prices'] ?? []) + $this->prices->forVariants($ids, new PricingContext($this->now(), customerId: $cart->customer_id));
+        $this->guarded['prices'] = ($this->guarded['prices'] ?? []) + $this->prices->forVariants($ids, new PricingContext($this->now(), customerId: $cart->customer_id, currencyCode: $cart->currency_code));
         $this->guarded['stock'] = ($this->guarded['stock'] ?? []) + $this->availability->forVariants($ids);
         $this->guarded['checked'] = [...$this->guarded['checked'] ?? [], ...$ids];
     }
@@ -481,7 +481,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         $existing = CartLine::query()->where('cart_id', $into->id)->get()->keyBy(fn (CartLine $line): string => "{$line->variant_id}|{$line->options_hash}");
         $variantIds = $incoming->pluck('variant_id')->all();
         $sellable = $this->catalog->sellableVariants($variantIds, $this->locale(), $this->now());
-        $prices = $this->prices->forVariants($variantIds, new PricingContext($this->now(), customerId: $into->customer_id));
+        $prices = $this->prices->forVariants($variantIds, new PricingContext($this->now(), customerId: $into->customer_id, currencyCode: $into->currency_code));
         $stock = $this->availability->forVariants($variantIds);
         $lineCount = $existing->count();
         // Đủ hàng xét theo tổng của variant trên mọi dòng (khác tuỳ chọn), như khi thêm vào giỏ.

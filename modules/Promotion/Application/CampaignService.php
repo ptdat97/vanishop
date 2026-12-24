@@ -17,6 +17,7 @@ use Modules\Promotion\Contracts\Data\ManagedCampaign;
 use Modules\Promotion\Persistence\Models\Campaign;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Campaign (roadmap Phase 8): gói khuyến mãi + bảng giá sale/member chạy chung lịch. Campaign SỞ HỮU lịch: khi kích hoạt,
@@ -126,7 +127,7 @@ final class CampaignService implements Campaigns
         return new CampaignUsage(
             campaignId: $campaign->id,
             promotionOrderIds: (clone $usages)->distinct()->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->values()->all(),
-            promotionDiscount: (int) (clone $usages)->sum('discount_amount'),
+            promotionDiscount: (int) (clone $usages)->where('currency_code', StoreCurrency::code())->sum('discount_amount'),
             usages: (clone $usages)->count(),
             priceListCodes: array_values(array_map(fn (array $list): string => $list['code'], $this->priceLists->describe($listIds))),
         );

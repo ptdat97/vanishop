@@ -63,7 +63,7 @@ final class CartViewBuilder
 
         $sellable = self::fill($known['sellable'] ?? [], $known['checked'] ?? [], $variantIds, fn (array $ids): array => $this->catalog->sellableVariants($ids, $locale, $now));
         // Giỏ của khách đăng nhập → giá theo nhóm khách (giá thành viên); giỏ vãng lai → giá chung.
-        $prices = self::fill($known['prices'] ?? [], $known['checked'] ?? [], $variantIds, fn (array $ids): array => $this->prices->forVariants($ids, new PricingContext($now, customerId: $cart->customer_id)));
+        $prices = self::fill($known['prices'] ?? [], $known['checked'] ?? [], $variantIds, fn (array $ids): array => $this->prices->forVariants($ids, new PricingContext($now, customerId: $cart->customer_id, currencyCode: $cart->currency_code)));
         $stock = self::fill($known['stock'] ?? [], $known['checked'] ?? [], $variantIds, fn (array $ids): array => $this->availability->forVariants($ids));
 
         $subtotal = Money::zero($cart->currency_code);

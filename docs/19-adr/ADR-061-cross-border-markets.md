@@ -1,6 +1,6 @@
 # ADR-061 — Bán ra nước ngoài: thị trường, hai ngôn ngữ và hai tiền tệ cùng lúc
 
-- Trạng thái: **Accepted** (2026-12-24) — chưa có code; tiến độ theo từng đợt ở §10 · Người quyết định: Owner
+- Trạng thái: **Accepted** (2026-12-24) — tiến độ theo từng đợt ở §10 · Người quyết định: Owner
 - Sửa đổi: [ADR-028](ADR-028-single-store-brand-as-catalog.md) (thêm chiều thị trường; vẫn một cửa hàng), [ADR-011](ADR-011-money-representation.md) và [money §4](../02-architecture/money.md) (đa tiền tệ), [ADR-038](ADR-038-localized-storefront-urls.md) (thị trường mặc định theo URL), [vision §4](../00-overview/vision.md#4-không-nằm-trong-phạm-vi-non-goals).
 - Giữ nguyên: [ADR-033](ADR-033-out-of-scope.md) (phạm vi loại trừ), [ADR-046](ADR-046-staffed-operations-vietnam.md) (ba chốt có người), [ADR-060](ADR-060-launch-gates.md) (bốn cổng mở bán).
 
@@ -112,7 +112,7 @@ Các plugin có số tiền phải được rà trước khi bật `intl`: `vani
 
 | Đợt | Nội dung | Xong khi |
 |---|---|---|
-| 1. Chặn sai tiền | Engine giá lọc theo tiền tệ; cổng khai báo tiền tệ; báo cáo không cộng lẫn | Có bảng giá USD mà giá, giỏ và đơn VND không đổi |
+| 1. Chặn sai tiền ✅ 2026-12-24 | Engine giá lọc theo tiền tệ; cổng khai báo tiền tệ; báo cáo không cộng lẫn | Có bảng giá USD mà giá, giỏ và đơn VND không đổi |
 | 2. Nền thị trường | Bảng `markets`, địa chỉ có nước, giá danh sách theo tiền tệ, tỷ giá, khoá cache | Bốn kết hợp ngôn ngữ và tiền tệ hiển thị đúng; chỉ bật `vn` thì test cũ vẫn đạt |
 | 3. Mua hàng | Đổi thị trường, tính lại giỏ, checkout quốc tế, khuyến mãi theo tiền tệ, hoàn tiền | Đơn USD thử đi hết vòng đặt, trả tiền, giao, hoàn; sổ khớp |
 | 4. Giao và nội dung | Hải quan, thuế, phí giao, CMS tiếng Anh, email tiếng Anh | Nhân viên xử lý được đơn thử, in đủ giấy tờ |

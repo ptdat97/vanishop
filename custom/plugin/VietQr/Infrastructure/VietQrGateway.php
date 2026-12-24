@@ -48,7 +48,7 @@ final class VietQrGateway implements PaymentGateway, ReceivesCallbacks
 
     public function capabilities(): GatewayCapabilities
     {
-        return new GatewayCapabilities(paymentTtlSeconds: $this->ttlSeconds);
+        return new GatewayCapabilities(paymentTtlSeconds: $this->ttlSeconds, currencies: ['VND']);
     }
 
     public function isAvailable(PaymentContext $context): bool

@@ -70,6 +70,11 @@ Schema đã sẵn sàng, tính năng chưa bật:
 - Nếu cần quy đổi (báo cáo hợp nhất): bảng `exchange_rates(base, quote, rate_micros BIGINT, effective_at)`, tỷ giá **snapshot** vào đơn (`fx_rate_micros`) tại thời điểm đặt.
 - Thuế, giảm giá, làm tròn luôn tính theo tiền tệ của đơn; chỉ quy đổi khi báo cáo.
 
+Đã có (ADR-061 đợt 1):
+
+- `PricingContext::$currencyCode`: engine giá chỉ xét bảng giá đúng tiền tệ; không nêu thì dùng tiền tệ cửa hàng. Giỏ hỏi giá theo tiền tệ của giỏ.
+- Báo cáo gộp nhiều đơn chỉ cộng tiền của đơn dùng tiền tệ cửa hàng (`Shared\Support\StoreCurrency::amountSql()`); số đơn và số lượng đếm mọi đơn. Quy đổi làm ở đợt sau.
+
 ## 5. Kiểm thử
 
 - Unit test `Money`: cộng/trừ khác tiền tệ ném lỗi, `allocate` luôn bảo toàn tổng (property-based với dữ liệu ngẫu nhiên), `percentage` làm tròn đúng.

@@ -22,6 +22,7 @@ use Modules\Payment\Contracts\QueriesStatus;
 use Modules\Payment\Contracts\ReceivesCallbacks;
 use Modules\Payment\Contracts\RefundsPayments;
 use Modules\Payment\Contracts\TracksRefunds;
+use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Domain\Money\Money;
 
 /**
@@ -53,6 +54,14 @@ final class PaymentGatewayContract
             it('có mã ổn định và nhãn', function () use ($gateway): void {
                 $instance = $gateway();
                 expect($instance->code())->toMatch('/^[a-z0-9][a-z0-9_.-]*$/')->and($instance->label())->not->toBe('');
+            });
+
+            it('tiền tệ khai báo là mã Core hỗ trợ', function () use ($gateway): void {
+                $currencies = $gateway()->capabilities()->currencies;
+                expect($currencies)->not->toBe([]);
+                foreach ($currencies ?? [] as $code) {
+                    expect(Currency::of($code)->code)->toBe($code);
+                }
             });
 
             it('initiate trả hành động hợp lệ và idempotent', function () use ($gateway, $payment): void {

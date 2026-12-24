@@ -15,6 +15,7 @@ use Modules\Ordering\Contracts\Data\SalesBucket;
 use Modules\Ordering\Contracts\Data\SalesDimension;
 use Modules\Ordering\Contracts\Data\SalesTotals;
 use Modules\Ordering\Contracts\OrderStatistics;
+use Modules\Shared\Support\StoreCurrency;
 
 final class EloquentOrderStatistics implements OrderStatistics
 {
@@ -54,7 +55,7 @@ final class EloquentOrderStatistics implements OrderStatistics
         $this->guardRange($from, $to);
 
         $row = $this->orders($from, $to)
-            ->selectRaw('sum(case when source <> ? then 1 else 0 end) as orders_count, coalesce(sum(total_amount), 0) as revenue, sum(case when source <> ? then discount_amount else 0 end) as discount, coalesce(sum(shipping_amount), 0) as shipping, count(distinct case when source <> ? then customer_id end) as customers_count', array_fill(0, 3, self::EXCHANGE))
+            ->selectRaw('sum(case when source <> ? then 1 else 0 end) as orders_count, coalesce(sum('.$this->money('total_amount').'), 0) as revenue, sum(case when source <> ? then '.$this->money('discount_amount').' else 0 end) as discount, coalesce(sum('.$this->money('shipping_amount').'), 0) as shipping, count(distinct case when source <> ? then customer_id end) as customers_count', array_fill(0, 3, self::EXCHANGE))
             ->first();
 
         $cancelled = $this->db()->table('orders')
@@ -85,7 +86,7 @@ final class EloquentOrderStatistics implements OrderStatistics
 
         $cancelled = OrderStatus::Cancelled->value;
         $rows = collect(array_chunk($orderIds, 1000))->map(fn (array $chunk) => $this->db()->table('orders')->whereIn('id', $chunk)
-            ->selectRaw('sum(case when order_status <> ? and source <> ? then 1 else 0 end) as orders_count, sum(case when order_status <> ? then total_amount else 0 end) as revenue, sum(case when order_status <> ? and source <> ? then discount_amount else 0 end) as discount, sum(case when order_status <> ? then shipping_amount else 0 end) as shipping, sum(case when order_status = ? and source <> ? then 1 else 0 end) as cancelled', [$cancelled, self::EXCHANGE, $cancelled, $cancelled, self::EXCHANGE, $cancelled, $cancelled, self::EXCHANGE])
+            ->selectRaw('sum(case when order_status <> ? and source <> ? then 1 else 0 end) as orders_count, sum(case when order_status <> ? then '.$this->money('total_amount').' else 0 end) as revenue, sum(case when order_status <> ? and source <> ? then '.$this->money('discount_amount').' else 0 end) as discount, sum(case when order_status <> ? then '.$this->money('shipping_amount').' else 0 end) as shipping, sum(case when order_status = ? and source <> ? then 1 else 0 end) as cancelled', [$cancelled, self::EXCHANGE, $cancelled, $cancelled, self::EXCHANGE, $cancelled, $cancelled, self::EXCHANGE])
             ->first());
         $customers = $this->db()->table('orders')->whereIn('id', $orderIds)->where('order_status', '<>', $cancelled)->where('source', '!=', self::EXCHANGE)->whereNotNull('customer_id')->distinct()->count('customer_id');
 
@@ -107,7 +108,7 @@ final class EloquentOrderStatistics implements OrderStatistics
         }
 
         // Nhóm theo ngày ở PHP: hàm ngày/múi giờ khác nhau giữa MySQL và SQLite; chỉ đọc 2 cột, theo con trỏ.
-        foreach ($this->orders($from, $to)->select(['placed_at', 'total_amount', 'source'])->orderBy('placed_at')->cursor() as $order) {
+        foreach ($this->orders($from, $to)->select(['placed_at', 'source'])->selectRaw($this->money('total_amount').' as total_amount')->orderBy('placed_at')->cursor() as $order) {
             $key = (new DateTimeImmutable((string) $order->placed_at, new DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m-d');
             $days[$key] ??= [0, 0];
             $days[$key][0] += $order->source === self::EXCHANGE ? 0 : 1;
@@ -137,7 +138,8 @@ final class EloquentOrderStatistics implements OrderStatistics
             ->where('order_lines.product_id', $productId)
             ->where('orders.source', '!=', self::EXCHANGE)
             ->orderBy('orders.placed_at')
-            ->select(['orders.id', 'orders.placed_at', 'order_lines.quantity', 'order_lines.total_amount'])
+            ->select(['orders.id', 'orders.placed_at', 'order_lines.quantity'])
+            ->selectRaw($this->money('order_lines.total_amount').' as total_amount')
             ->cursor();
         foreach ($rows as $row) {
             $key = (new DateTimeImmutable((string) $row->placed_at, new DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m-d');
@@ -166,7 +168,7 @@ final class EloquentOrderStatistics implements OrderStatistics
             $months[$month->format('Y-m')] = [0, 0];
         }
 
-        foreach ($this->orders($from, $to)->where('customer_id', $customerId)->orderBy('placed_at')->get(['placed_at', 'total_amount']) as $order) {
+        foreach ($this->orders($from, $to)->where('customer_id', $customerId)->orderBy('placed_at')->select(['placed_at'])->selectRaw($this->money('total_amount').' as total_amount')->get() as $order) {
             $key = (new DateTimeImmutable((string) $order->placed_at, new DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m');
             $months[$key] ??= [0, 0];
             $months[$key][0]++;
@@ -189,17 +191,17 @@ final class EloquentOrderStatistics implements OrderStatistics
         $query = match ($dimension) {
             // Đơn đổi 0đ có phương thức `exchange`: không đơn, không doanh thu thì bỏ nhóm.
             SalesDimension::PaymentMethod => $this->orders($from, $to)
-                ->selectRaw('payment_method as bucket_key, max(payment_method) as bucket_label, sum(case when source <> ? then 1 else 0 end) as orders_count, 0 as quantity, coalesce(sum(total_amount), 0) as revenue', [self::EXCHANGE])
+                ->selectRaw('payment_method as bucket_key, max(payment_method) as bucket_label, sum(case when source <> ? then 1 else 0 end) as orders_count, 0 as quantity, coalesce(sum('.$this->money('total_amount').'), 0) as revenue', [self::EXCHANGE])
                 ->groupBy('payment_method')
-                ->havingRaw('sum(case when source <> ? then 1 else 0 end) > 0 or sum(total_amount) > 0', [self::EXCHANGE]),
+                ->havingRaw('sum(case when source <> ? then 1 else 0 end) > 0 or sum('.$this->money('total_amount').') > 0', [self::EXCHANGE]),
             SalesDimension::Source => $this->orders($from, $to)
-                ->selectRaw("{$dimension->value} as bucket_key, max({$dimension->value}) as bucket_label, count(*) as orders_count, 0 as quantity, coalesce(sum(total_amount), 0) as revenue")
+                ->selectRaw("{$dimension->value} as bucket_key, max({$dimension->value}) as bucket_label, count(*) as orders_count, 0 as quantity, coalesce(sum({$this->money('total_amount')}), 0) as revenue")
                 ->groupBy($dimension->value),
             SalesDimension::Product => $this->lines($from, $to)
-                ->selectRaw('order_lines.product_name as bucket_key, max(order_lines.product_name) as bucket_label, count(distinct case when orders.source <> ? then order_lines.order_id end) as orders_count, coalesce(sum(order_lines.quantity), 0) as quantity, coalesce(sum(order_lines.total_amount), 0) as revenue', [self::EXCHANGE])
+                ->selectRaw('order_lines.product_name as bucket_key, max(order_lines.product_name) as bucket_label, count(distinct case when orders.source <> ? then order_lines.order_id end) as orders_count, coalesce(sum(order_lines.quantity), 0) as quantity, coalesce(sum('.$this->money('order_lines.total_amount').'), 0) as revenue', [self::EXCHANGE])
                 ->groupBy('order_lines.product_name'),
             SalesDimension::Brand => $this->lines($from, $to)
-                ->selectRaw("coalesce(order_lines.brand_name, '') as bucket_key, max(order_lines.brand_name) as bucket_label, count(distinct case when orders.source <> ? then order_lines.order_id end) as orders_count, coalesce(sum(order_lines.quantity), 0) as quantity, coalesce(sum(order_lines.total_amount), 0) as revenue", [self::EXCHANGE])
+                ->selectRaw("coalesce(order_lines.brand_name, '') as bucket_key, max(order_lines.brand_name) as bucket_label, count(distinct case when orders.source <> ? then order_lines.order_id end) as orders_count, coalesce(sum(order_lines.quantity), 0) as quantity, coalesce(sum({$this->money('order_lines.total_amount')}), 0) as revenue", [self::EXCHANGE])
                 ->groupByRaw("coalesce(order_lines.brand_name, '')"),
         };
 
@@ -217,7 +219,7 @@ final class EloquentOrderStatistics implements OrderStatistics
         $rows = [];
         // Nhóm theo ngày ở PHP (hàm múi giờ khác nhau giữa MySQL và SQLite); đọc theo con trỏ.
         $lines = $this->lines($from, $to)->where('order_lines.quantity', '>', 0)
-            ->select(['orders.placed_at', 'order_lines.variant_id', 'order_lines.sku', 'order_lines.product_name', 'order_lines.quantity', 'order_lines.total_amount', 'order_lines.meta->unit_cost_at_sale as unit_cost_at_sale'])
+            ->select(['orders.placed_at', 'order_lines.variant_id', 'order_lines.sku', 'order_lines.product_name', 'order_lines.quantity', 'order_lines.total_amount', 'orders.currency_code', 'order_lines.meta->unit_cost_at_sale as unit_cost_at_sale'])
             ->orderBy('order_lines.id');
         foreach ($lines->cursor() as $line) {
             $day = (new DateTimeImmutable((string) $line->placed_at, new DateTimeZone('UTC')))->setTimezone($zone)->format('Y-m-d');
@@ -229,6 +231,10 @@ final class EloquentOrderStatistics implements OrderStatistics
             $rows[$key]['sku'] = (string) $line->sku;
             $rows[$key]['product_name'] = (string) $line->product_name;
             $rows[$key]['quantity'] += (int) $line->quantity;
+            // Giá vốn ghi bằng tiền tệ cửa hàng: đơn tiền tệ khác chỉ đếm số lượng, không vào doanh thu lẫn lãi gộp.
+            if ($line->currency_code !== StoreCurrency::code()) {
+                continue;
+            }
             $rows[$key]['revenue'] += (int) $line->total_amount;
             if (is_numeric($line->unit_cost_at_sale)) {
                 $rows[$key]['costed_quantity'] += (int) $line->quantity;
@@ -297,6 +303,11 @@ final class EloquentOrderStatistics implements OrderStatistics
             ->get()
             ->mapWithKeys(fn (object $row): array => [(int) $row->product_id => (int) $row->sold])
             ->all();
+    }
+
+    private function money(string $column): string
+    {
+        return StoreCurrency::amountSql($column, 'orders.currency_code');
     }
 
     private function orders(DateTimeImmutable $from, DateTimeImmutable $to): Builder

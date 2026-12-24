@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Ordering\Contracts\Data\OrderLineComponent;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Lượng bán theo hàng trong kho (ADR-059): SKU thường tính theo dòng đơn, dòng set tách ra từng món đã chụp lúc đặt. Doanh thu
@@ -37,7 +38,7 @@ final class StockUnitSales
             ->whereNotExists(fn (Builder $query) => $query->from('order_line_components')->whereColumn('order_line_components.order_line_id', 'order_lines.id'))
             ->when($productIds !== null, fn (Builder $query) => $query->whereIn('order_lines.product_id', (array) $productIds))
             ->groupBy('order_lines.variant_id')
-            ->selectRaw('order_lines.variant_id, max(order_lines.product_id) as product_id, max(order_lines.sku) as sku, max(order_lines.product_name) as product_name, sum(order_lines.quantity) as quantity, sum(order_lines.total_amount) as revenue');
+            ->selectRaw('order_lines.variant_id, max(order_lines.product_id) as product_id, max(order_lines.sku) as sku, max(order_lines.product_name) as product_name, sum(order_lines.quantity) as quantity, sum('.StoreCurrency::amountSql('order_lines.total_amount', 'orders.currency_code').') as revenue');
         foreach ($singles->get() as $row) {
             $this->add($sales, $row, (int) $row->quantity, (int) $row->revenue, false);
         }
@@ -48,8 +49,9 @@ final class StockUnitSales
             ->when($productIds !== null, fn (Builder $query) => $query->whereExists(fn (Builder $wanted) => $wanted->from('order_line_components as wanted')
                 ->whereColumn('wanted.order_line_id', 'order_lines.id')->whereIn('wanted.product_id', (array) $productIds)))
             ->orderBy('order_lines.id')->orderBy('order_line_components.id')
-            ->select(['order_lines.id as line_id', 'order_lines.quantity as sets', 'order_lines.total_amount', 'order_line_components.variant_id', 'order_line_components.product_id',
-                'order_line_components.sku', 'order_line_components.product_name', 'order_line_components.quantity', 'order_line_components.list_amount']);
+            ->select(['order_lines.id as line_id', 'order_lines.quantity as sets', 'order_line_components.variant_id', 'order_line_components.product_id',
+                'order_line_components.sku', 'order_line_components.product_name', 'order_line_components.quantity', 'order_line_components.list_amount'])
+            ->selectRaw(StoreCurrency::amountSql('order_lines.total_amount', 'orders.currency_code').' as total_amount');
         /** @var list<object> $line */
         $line = [];
         foreach ($parts->cursor() as $part) {
@@ -77,7 +79,7 @@ final class StockUnitSales
         $units = OrderLineComponent::unitWeights(array_map(fn (object $part): OrderLineComponent => new OrderLineComponent((int) $part->variant_id, (int) $part->product_id, (string) $part->sku,
             (string) $part->product_name, (int) $part->quantity, listAmount: $part->list_amount === null ? null : (int) $part->list_amount), $parts));
         $weights = array_map(fn (object $part): int => $units[(int) $part->variant_id] * (int) $part->quantity, $parts);
-        $shares = Money::of((int) $parts[0]->total_amount, (string) config('vanishop.currency'))->allocate($weights);
+        $shares = Money::of((int) $parts[0]->total_amount, StoreCurrency::code())->allocate($weights);
         foreach ($parts as $index => $part) {
             if ($productIds === null || in_array((int) $part->product_id, $productIds, true)) {
                 $this->add($sales, $part, (int) $part->quantity * (int) $part->sets, $shares[$index]->amount, true);

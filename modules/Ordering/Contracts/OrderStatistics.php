@@ -15,6 +15,7 @@ use Modules\Shared\Contracts\PluginApi;
  * Doanh thu = `total_amount` của đơn **không bị huỷ**, tính theo `placed_at`; khoảng thời gian là [from, to).
  * Đơn thay thế khi đổi hàng (`source = exchange`) không phải một lần mua mới: `totals`, `daily`, `summarize`, `breakdown` không
  * đếm nó vào số đơn, số khách, giảm giá; tiền khách bù chênh vẫn là doanh thu. Riêng `breakdown` theo nguồn đơn giữ số đơn đổi.
+ * Tiền chỉ cộng đơn dùng tiền tệ của cửa hàng; số đơn, số khách, số lượng đếm mọi đơn (ADR-061).
  * Ngày được nhóm theo `$timezone` của cửa hàng. Khoảng tối đa {@see self::MAX_DAYS} ngày.
  */
 #[PluginApi]

@@ -14,6 +14,7 @@ use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Support\StoreCurrency;
 
 final class EloquentReturnStatistics implements ReturnStatistics
 {
@@ -51,7 +52,7 @@ final class EloquentReturnStatistics implements ReturnStatistics
         $storeShipping = DB::table('return_requests')
             ->where('status', ReturnStatus::Resolved->value)->where('return_shipping_payer', 'store')
             ->where('created_at', '>=', $this->utc($from))->where('created_at', '<', $this->utc($to))
-            ->groupBy('reason_code')->selectRaw('reason_code, sum(return_shipping_fee) as fee')->pluck('fee', 'reason_code');
+            ->groupBy('reason_code')->selectRaw('reason_code, sum('.StoreCurrency::amountSql('return_shipping_fee').') as fee')->pluck('fee', 'reason_code');
 
         return $this->lines($from, $to)
             ->selectRaw('return_requests.reason_code, count(distinct return_requests.id) as requests, sum(return_lines.quantity) as quantity')
@@ -90,7 +91,7 @@ final class EloquentReturnStatistics implements ReturnStatistics
             }
             $fees = DB::table('return_requests')->whereIn('order_id', $chunk)
                 ->where('status', ReturnStatus::Resolved->value)->where('return_shipping_payer', 'store')
-                ->groupBy('order_id')->selectRaw('order_id, sum(return_shipping_fee) as fee')->pluck('fee', 'order_id');
+                ->groupBy('order_id')->selectRaw('order_id, sum('.StoreCurrency::amountSql('return_shipping_fee').') as fee')->pluck('fee', 'order_id');
             foreach ($fees as $orderId => $fee) {
                 $result[(int) $orderId] ??= ['store_shipping_fee' => 0, 'lines' => []];
                 $result[(int) $orderId]['store_shipping_fee'] = (int) $fee;
@@ -143,6 +144,8 @@ final class EloquentReturnStatistics implements ReturnStatistics
             $weights = $requestLines->map(fn (object $line): int => (int) $line->refund_amount)->values()->all();
             $expected = array_sum($weights);
             $refund = match (true) {
+                // Báo cáo cộng nhiều yêu cầu: tiền hoàn ở tiền tệ khác không cộng lẫn (ADR-061).
+                $request->currency_code !== StoreCurrency::code() => 0,
                 $request->status === ReturnStatus::Resolved->value && $request->refunded_amount !== null => min($expected, (int) $request->refunded_amount
                     + ($request->return_shipping_payer === ReturnService::SHIPPING_PAYER_CUSTOMER ? (int) $request->return_shipping_fee : 0)),
                 $request->resolution === 'exchange' => 0,

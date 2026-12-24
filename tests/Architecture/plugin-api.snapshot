@@ -886,7 +886,8 @@ class Modules\Payment\Contracts\Data\GatewayCallback
   'ok' => true,
 ))
 class Modules\Payment\Contracts\Data\GatewayCapabilities
-  __construct(bool $partialRefund = false, bool $manualConfirmation = false, ?int $paymentTtlSeconds = NULL, bool $collectsOnDelivery = false)
+  __construct(bool $partialRefund = false, bool $manualConfirmation = false, ?int $paymentTtlSeconds = NULL, bool $collectsOnDelivery = false, ?array $currencies = NULL)
+  acceptsCurrency(string $currencyCode): bool
 enum Modules\Payment\Contracts\Data\GatewayPaymentStatus
   const Paid = \Modules\Payment\Contracts\Data\GatewayPaymentStatus::Paid
   const Failed = \Modules\Payment\Contracts\Data\GatewayPaymentStatus::Failed
@@ -1045,7 +1046,7 @@ class Modules\Pricing\Contracts\Data\PriceQuotaStatus
   __construct(string $scope, int $scopeId, ?int $limit, int $sold, ?int $perCustomerLimit)
   remaining(): ?int
 class Modules\Pricing\Contracts\Data\PricingContext
-  __construct(int $now, ?int $customerGroupId = NULL, ?int $customerId = NULL)
+  __construct(int $now, ?int $customerGroupId = NULL, ?int $customerId = NULL, ?string $currencyCode = NULL)
 class Modules\Pricing\Contracts\Data\ResolvedPrice
   __construct(int $variantId, Modules\Shared\Domain\Money\Money $amount, ?Modules\Shared\Domain\Money\Money $compareAt, ?int $discountPercent, string $priceListCode, ?Modules\Pricing\Contracts\Data\PriceDecision $decision = NULL)
   withDecision(Modules\Pricing\Contracts\Data\PriceDecision $decision): self

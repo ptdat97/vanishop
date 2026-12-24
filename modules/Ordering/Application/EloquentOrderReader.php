@@ -17,6 +17,7 @@ use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Support\Phones;
+use Modules\Shared\Support\StoreCurrency;
 
 final class EloquentOrderReader implements OrderReader
 {
@@ -106,7 +107,7 @@ final class EloquentOrderReader implements OrderReader
             ->where('order_status', '!=', OrderStatus::Cancelled->value)
             // Đơn thay thế khi đổi hàng không phải một lần mua; tiền khách bù chênh vẫn là chi tiêu.
             ->selectRaw(
-                'coalesce(sum(case when source <> ? then 1 else 0 end), 0) as orders_count, coalesce(sum(total_amount), 0) as total_spent, '
+                'coalesce(sum(case when source <> ? then 1 else 0 end), 0) as orders_count, coalesce(sum('.StoreCurrency::amountSql('total_amount').'), 0) as total_spent, '
                 .'min(case when source <> ? then placed_at end) as first_order_at, max(case when source <> ? then placed_at end) as last_order_at',
                 ['exchange', 'exchange', 'exchange'],
             )

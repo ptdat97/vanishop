@@ -50,7 +50,7 @@ final class PaymentService implements Payments
         $methods = [];
         foreach ($this->gateways->all() as $gateway) {
             // Cổng đang ngừng (plugin draining) → không nhận thanh toán mới; cổng lỗi khi kiểm tra → ẩn (không hỏng checkout).
-            if ($this->extensions->acceptsNewTransactions($gateway) && $this->extensions->call($gateway, fn (): bool => $gateway->isAvailable($context), false, 'payment.is_available')) {
+            if ($this->extensions->acceptsNewTransactions($gateway) && $this->extensions->call($gateway, fn (): bool => $gateway->capabilities()->acceptsCurrency($context->amount->currency->code) && $gateway->isAvailable($context), false, 'payment.is_available')) {
                 $methods[] = ['code' => $gateway->code(), 'label' => $gateway->label()];
             }
         }
@@ -94,6 +94,9 @@ final class PaymentService implements Payments
     public function createForOrder(PlacedOrder $order, string $gatewayCode, ?string $clientIp = null): array
     {
         $gateway = $this->gateways->get($gatewayCode) ?? throw PaymentRejected::gatewayUnavailable($gatewayCode);
+        if (! $gateway->capabilities()->acceptsCurrency($order->currencyCode)) {
+            throw PaymentRejected::gatewayUnavailable($gatewayCode);
+        }
         $ttl = $gateway->capabilities()->paymentTtlSeconds;
 
         $payment = Payment::query()->create([
@@ -184,7 +187,7 @@ final class PaymentService implements Payments
                 throw PaymentRejected::expired();
             }
             $target = $gatewayCode ?? $current->gateway_code;
-            if (! $this->records->online($target)) {
+            if (! $this->records->online($target) || $this->gateways->get($target)?->capabilities()->acceptsCurrency($current->currency_code) !== true) {
                 throw PaymentRejected::gatewayUnavailable($target);
             }
             if ($current->status === PaymentStatus::Pending && $target === $current->gateway_code) {

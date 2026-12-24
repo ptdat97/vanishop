@@ -74,12 +74,12 @@ final class VnPayGateway implements CallbackResponder, HandlesReturn, PaymentGat
 
     public function capabilities(): GatewayCapabilities
     {
-        return new GatewayCapabilities(partialRefund: true, paymentTtlSeconds: $this->settings->ttl());
+        return new GatewayCapabilities(partialRefund: true, paymentTtlSeconds: $this->settings->ttl(), currencies: ['VND']);
     }
 
     public function isAvailable(PaymentContext $context): bool
     {
-        return $this->settings->configured() && $context->amount->currency->code === 'VND'
+        return $this->settings->configured()
             && $context->amount->amount >= self::MIN_AMOUNT && $context->amount->amount <= self::MAX_AMOUNT;
     }
 

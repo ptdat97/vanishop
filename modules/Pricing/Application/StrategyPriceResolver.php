@@ -14,6 +14,7 @@ use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Contracts\PricingStrategy;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * PriceResolver dùng PricingStrategy theo cấu hình `core.pricing.strategy` của cửa hàng;
@@ -36,11 +37,14 @@ final class StrategyPriceResolver implements PriceResolver
     {
         // Nhóm khách tra một lần ở đây để mọi strategy (kể cả của plugin) nhận cùng ngữ cảnh.
         if ($context->customerGroupId === null && $context->customerId !== null) {
-            $context = new PricingContext($context->now, $this->groups->groupOf($context->customerId), $context->customerId);
+            $context = new PricingContext($context->now, $this->groups->groupOf($context->customerId), $context->customerId, $context->currencyCode);
+        }
+        if ($context->currencyCode === null) {
+            $context = new PricingContext($context->now, $context->customerGroupId, $context->customerId, StoreCurrency::code());
         }
 
         $prices = $this->readOnly->rememberMany(
-            "pricing.prices:{$context->now}:{$context->customerGroupId}:{$context->customerId}:",
+            "pricing.prices:{$context->now}:{$context->customerGroupId}:{$context->customerId}:{$context->currencyCode}:",
             array_values(array_unique($variantIds)),
             fn (array $missing): array => $this->load($missing, $context),
         );
@@ -55,12 +59,13 @@ final class StrategyPriceResolver implements PriceResolver
     private function load(array $variantIds, PricingContext $context): array
     {
         $strategy = $this->strategy();
-        $resolved = array_map(
-            fn (ResolvedPrice $price): ResolvedPrice => $price->decision === null ? $price->withDecision(new PriceDecision($strategy->code(), PriceDecision::REASON_STRATEGY)) : $price,
-            $strategy->resolve($variantIds, $context),
-        );
+        // Strategy của plugin trả sai tiền tệ → coi như SKU chưa có giá, không để số tiền đi tiếp vào giỏ và đơn.
+        $prices = array_filter($strategy->resolve($variantIds, $context), fn (ResolvedPrice $price): bool => $price->amount->currency->code === $context->currencyCode);
 
-        return $resolved;
+        return array_map(
+            fn (ResolvedPrice $price): ResolvedPrice => $price->decision === null ? $price->withDecision(new PriceDecision($strategy->code(), PriceDecision::REASON_STRATEGY)) : $price,
+            $prices,
+        );
     }
 
     private function strategy(): PricingStrategy

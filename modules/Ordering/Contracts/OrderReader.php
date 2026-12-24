@@ -58,7 +58,7 @@ interface OrderReader
 
     /**
      * Thống kê đơn (không tính đơn đã huỷ) của một khách. Đơn thay thế khi đổi hàng không tính vào số đơn và ngày mua
-     * đầu/cuối; tiền khách bù chênh vẫn cộng vào `total_spent`.
+     * đầu/cuối; tiền khách bù chênh vẫn cộng vào `total_spent`. `total_spent` chỉ cộng đơn dùng tiền tệ của cửa hàng (ADR-061).
      *
      * @return array{orders_count: int, total_spent: int, first_order_at: ?string, last_order_at: ?string}
      */

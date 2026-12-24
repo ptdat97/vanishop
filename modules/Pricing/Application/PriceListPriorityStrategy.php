@@ -17,6 +17,7 @@ use Modules\Pricing\Domain\PriceSelection;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Chiến lược mặc định: bảng giá đang hiệu lực của kênh → PriceSelection (giá thấp nhất, rồi priority; giá gốc).
@@ -46,6 +47,7 @@ final class PriceListPriorityStrategy implements PricingStrategy
             ->where(fn (Builder $query) => $query->whereNull('price_lists.customer_group_id')
                 ->when($context->customerGroupId !== null, fn (Builder $q) => $q->orWhere('price_lists.customer_group_id', $context->customerGroupId)))
             ->where('price_lists.status', 'active')
+            ->where('price_lists.currency_code', $context->currencyCode ?? StoreCurrency::code())
             ->where(fn (Builder $query) => $query->whereNull('price_lists.starts_at')->orWhere('price_lists.starts_at', '<=', $now))
             ->where(fn (Builder $query) => $query->whereNull('price_lists.ends_at')->orWhere('price_lists.ends_at', '>', $now))
             ->whereIn('prices.variant_id', $variantIds)

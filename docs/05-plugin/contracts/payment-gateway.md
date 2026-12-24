@@ -57,6 +57,7 @@ Return URL (trình duyệt quay về) **không** xác nhận thanh toán; chỉ 
 | `manualConfirmation` | Nhân viên xác nhận đã nhận tiền (chuyển khoản tay) |
 | `paymentTtlSeconds` | Hạn thanh toán; `null` = không hết hạn |
 | `collectsOnDelivery` | Thu tiền khi giao: đơn bắt đầu `cod_pending`, vận đơn đầu mang số tiền thu hộ, tiền ghi nhận khi giao thành công. Core **đọc cờ này**, không so mã `'cod'` |
+| `currencies` | Tiền tệ cổng nhận, vd. `['VND']`; `null` = chỉ tiền tệ của cửa hàng. Đơn khác tiền tệ: Core ẩn cổng, từ chối tạo khoản thu và thanh toán lại ([ADR-061](../../19-adr/ADR-061-cross-border-markets.md)) |
 
 ## 4. `verifyCallback()`
 

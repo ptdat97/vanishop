@@ -32,7 +32,7 @@ final class CodGateway implements PaymentGateway
 
     public function capabilities(): GatewayCapabilities
     {
-        return new GatewayCapabilities(collectsOnDelivery: true);
+        return new GatewayCapabilities(collectsOnDelivery: true, currencies: ['VND']);
     }
 
     public function isAvailable(PaymentContext $context): bool
