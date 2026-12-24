@@ -17,9 +17,20 @@ it('không cho tính toán khác tiền tệ', function () {
     Money::vnd(1_000)->add(Money::of(100, 'USD'));
 })->throws(CurrencyMismatch::class);
 
-it('từ chối tiền tệ chưa hỗ trợ', function () {
-    Currency::of('XYZ');
-})->throws(UnsupportedCurrency::class);
+it('từ chối mã không phải tiền tệ ISO 4217 đang lưu hành', function (string $code) {
+    Currency::of($code);
+})->with(['XYZ', 'XAU', 'US', 'D A', ''])->throws(UnsupportedCurrency::class);
+
+it('số chữ số phần lẻ theo ISO 4217', function (string $code, int $exponent) {
+    expect(Currency::of($code)->exponent)->toBe($exponent);
+})->with([['VND', 0], ['JPY', 0], ['USD', 2], ['eur', 2], ['KWD', 3]]);
+
+it('mọi tiền tệ dựng được từ mã, không trùng', function () {
+    $codes = Currency::codes();
+    expect(array_map(fn (string $code): string => Currency::of($code)->code, $codes))->toBe($codes)
+        ->and(array_unique($codes))->toHaveCount(count($codes))
+        ->and(array_diff(array_keys(Currency::unusualExponents()), $codes))->toBe([]);
+});
 
 it('tính phần trăm bằng basis points và làm tròn half-up', function (int $amount, int $basisPoints, int $expected) {
     expect(Money::vnd($amount)->percentage($basisPoints)->amount)->toBe($expected);

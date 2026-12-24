@@ -13,7 +13,7 @@
 | VND | 0 | `159000` |
 | USD | 2 | `1250` |
 
-Bảng `currencies(code, exponent, symbol, rounding_step, active)`; ban đầu chỉ bật VND.
+`Currency` nhận mọi mã ISO 4217 đang lưu hành (0, 2 hoặc 3 chữ số lẻ). Cửa hàng bán bằng tiền tệ nào do thị trường ở Admin quyết định ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) §1). Ký hiệu khai ở `vanishop.locale.money.symbols`, chưa khai thì in mã.
 
 ## 2. Value object
 
@@ -79,7 +79,7 @@ Nguyên tắc:
 
 - Bảng `exchange_rates(base_code, quote_code, rate_micros BIGINT, effective_at)`: 1 đơn vị `base` = `rate_micros` / 1.000.000 đơn vị `quote`. Chỉ thêm dòng, nhập tay ở Admin → Cài đặt → Thị trường & tỷ giá. `quote` luôn là tiền tệ cửa hàng.
 - `ExchangeRate::convert()` quy đổi hai chiều, làm tròn nửa lên, tính bằng số nguyên lớn để không tràn 64 bit.
-- Mỗi tiền tệ một bảng giá niêm yết: `base` cho tiền tệ cửa hàng, `base-usd`… cho tiền tệ khác. Trang bảng giá ngoại tệ gợi ý giá từ giá niêm yết và tỷ giá (cộng phần trăm, làm tròn đuôi lẻ hoặc số chẵn); nhân viên xem trước rồi mới áp.
+- Mỗi tiền tệ một bảng giá niêm yết: `base` cho tiền tệ cửa hàng, `base-usd`… cho tiền tệ khác. Trang bảng giá ngoại tệ gợi ý giá từ giá niêm yết và tỷ giá (cộng phần trăm, làm tròn đuôi lẻ hoặc số chẵn; tiền tệ không có phần lẻ làm tròn theo hàng trăm); nhân viên xem trước rồi mới áp.
 - `product_listing_prices`: giá bán thấp nhất theo cặp sản phẩm–tiền tệ cho lọc và sắp xếp.
 - Trên storefront, nơi hỏi giá không nêu tiền tệ thì dùng tiền tệ của thị trường khách đang xem (`CurrentContext::currencyCode()`); Admin, job và lệnh dùng tiền tệ cửa hàng. Cách chọn thị trường: [storefront §3b](../14-storefront/storefront.md#3b-thị-trường-và-giao-đến).
 - Storefront định dạng số, tiền, ngày theo ngôn ngữ (`vanishop.locale.display`): "19,99 $" ở tiếng Việt, "$19.99" ở tiếng Anh. Admin giữ định dạng cửa hàng.

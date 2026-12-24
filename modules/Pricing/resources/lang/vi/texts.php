@@ -39,7 +39,7 @@ return [
     'foreign_prices' => [
         'convert' => 'Quy đổi từ giá :currency',
         'convert_hint' => '% cộng thêm (0 = đúng tỷ giá)',
-        'rounding_charm' => 'Đuôi lẻ (19,99)',
+        'rounding_charm' => 'Đuôi lẻ (19,99 hoặc 1.999)',
         'rounding_whole' => 'Số chẵn (20,00)',
     ],
     'price_list_workspace' => [

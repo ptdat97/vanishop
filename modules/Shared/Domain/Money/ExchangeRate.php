@@ -31,6 +31,24 @@ final readonly class ExchangeRate
         return new self($base, $quoteAmount->currency, intdiv($quoteAmount->amount * self::SCALE, 10 ** $quoteAmount->currency->exponent));
     }
 
+    /** Dựng từ số thập phân dạng "18.9": số đơn vị `quote` cho 1 đơn vị `base`, tối đa 6 chữ số lẻ. */
+    public static function fromDecimal(string $base, string $quote, string $rate): self
+    {
+        if (preg_match('/^\d+(\.\d{1,6})?$/', $rate) !== 1) {
+            throw new InvalidArgumentException('Tỷ giá phải là số thập phân dương, tối đa 6 chữ số lẻ.');
+        }
+
+        return new self(Currency::of($base), Currency::of($quote), (int) bcmul($rate, (string) self::SCALE, 0));
+    }
+
+    /** Tỷ giá dạng số thập phân, bỏ số 0 thừa: "18.9". */
+    public function decimal(): string
+    {
+        $fraction = rtrim(sprintf('%06d', $this->rateMicros % self::SCALE), '0');
+
+        return intdiv($this->rateMicros, self::SCALE).($fraction === '' ? '' : '.'.$fraction);
+    }
+
     /** Số tiền `quote` cho 1 đơn vị `base`. */
     public function unitAmount(): Money
     {

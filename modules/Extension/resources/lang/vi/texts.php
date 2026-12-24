@@ -160,6 +160,10 @@ return [
         'countries' => 'Nước giao tới',
         'rate' => 'Tỷ giá',
         'rate_saved' => 'Đã lưu tỷ giá mới.',
+        'currency' => 'Tiền tệ',
+        'language' => 'Ngôn ngữ mặc định',
+        'created' => 'Đã thêm thị trường. Chọn nước, nhập tỷ giá rồi bật.',
+        'deleted' => 'Đã xoá thị trường.',
     ],
     'settings_admin' => [
         'storefront_url_required' => 'Nhập URL storefront ngoài để bật chế độ Headless.',

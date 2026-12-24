@@ -33,10 +33,17 @@ final readonly class CommercialInvoice
         return $currencyCode !== StoreCurrency::code() && $status !== OrderStatus::Cancelled;
     }
 
-    /** Thị trường bán bằng tiền tệ của đơn, kể cả đã tắt: quyết định ngôn ngữ và cách viết số trên chứng từ. */
+    /**
+     * Thị trường của đơn, kể cả đã tắt: quyết định ngôn ngữ và cách viết số trên chứng từ. Nhiều thị trường có thể cùng tiền tệ nên
+     * xét nước nhận trước; nước đã chuyển thị trường thì theo tiền tệ.
+     */
     public function market(Order $order): Market
     {
-        return array_find($this->markets->all(), fn (Market $market): bool => $market->currencyCode === $order->currency_code) ?? $this->markets->default();
+        $sameCurrency = array_filter($this->markets->all(), fn (Market $market): bool => $market->currencyCode === $order->currency_code);
+        $country = strtoupper((string) ($order->shipping_address['country_code'] ?? ''));
+
+        return array_find($sameCurrency, fn (Market $market): bool => in_array($country, $market->countries, true))
+            ?? array_first($sameCurrency) ?? $this->markets->default();
     }
 
     /**

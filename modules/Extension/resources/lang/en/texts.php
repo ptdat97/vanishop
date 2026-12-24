@@ -160,6 +160,10 @@ return [
         'countries' => 'Ships to',
         'rate' => 'Exchange rate',
         'rate_saved' => 'New exchange rate saved.',
+        'currency' => 'Currency',
+        'language' => 'Default language',
+        'created' => 'Market added. Choose countries, enter an exchange rate, then turn it on.',
+        'deleted' => 'Market deleted.',
     ],
     'settings_admin' => [
         'storefront_url_required' => 'Enter the external storefront URL to enable Headless mode.',

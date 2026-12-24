@@ -136,7 +136,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 
 > **Implemented** ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 2, 3). Chỉ bật thị trường mặc định thì không có gì ở mục này hiện ra.
 
-- Thị trường của request (`Shared\Http\RequestMarket`), theo thứ tự: header `X-Vani-Market` (chỉ Storefront API) → nước trong cookie `vani_ship_to` → thị trường mặc định của ngôn ngữ. Mã lạ hoặc thị trường đang tắt bị bỏ qua. Trang HTML không đọc header.
+- Thị trường của request (`Shared\Http\RequestMarket`), theo thứ tự: header `X-Vani-Market` (chỉ Storefront API) → nước trong cookie `vani_ship_to` → thị trường mặc định của ngôn ngữ (nhiều thị trường cùng ngôn ngữ thì theo lựa chọn ở Admin). Mã lạ hoặc thị trường đang tắt bị bỏ qua. Trang HTML không đọc header.
 - Thị trường quyết định tiền tệ của giá, lọc và sắp xếp theo giá, giỏ. Giỏ trên website chuyển theo thị trường đang xem ở lần đọc kế tiếp, tính lại giá và báo món chưa bán ở đó; giỏ qua API giữ tiền tệ tới khi gọi `PUT /carts/{id}/market`.
 - Cache trang, cache API và `SharedPageData` tách theo thị trường. Ở chế độ `cdn`, trang chỉ được CDN giữ khi khách xem đúng thị trường mặc định của URL; quy tắc cần đặt ở CDN: [operations](../18-operations/operations.md).
 - Theme: `$shell['ship_to']` (`null` khi chỉ có một thị trường) và `$seo['switcher']`, in ở `partials/layout/preferences`. `js/ship-to.js` ghi cookie rồi tải lại trang; đổi tiền tệ thì bỏ khoảng giá đang lọc.

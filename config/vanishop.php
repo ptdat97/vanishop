@@ -356,7 +356,10 @@ return [
         'money' => [
             'thousands_separator' => '.',
             'decimal_separator' => ',',
-            'symbols' => ['VND' => '₫', 'USD' => '$'],
+            'symbols' => [
+                'VND' => '₫', 'USD' => '$', 'EUR' => '€', 'GBP' => '£', 'JPY' => '¥', 'CNY' => 'CN¥', 'KRW' => '₩', 'THB' => '฿', 'INR' => '₹', 'PHP' => '₱',
+                'AUD' => 'A$', 'CAD' => 'CA$', 'HKD' => 'HK$', 'NZD' => 'NZ$', 'SGD' => 'S$', 'TWD' => 'NT$',
+            ],
         ],
         // Định dạng riêng của storefront theo ngôn ngữ đang xem (ADR-061): khoá không khai thì theo cửa hàng. `symbol_first`:
         // tiền tệ có ký hiệu đứng trước số. Admin luôn dùng định dạng của cửa hàng ở trên.
@@ -364,7 +367,7 @@ return [
             'en' => [
                 'thousands_separator' => ',',
                 'decimal_separator' => '.',
-                'symbol_first' => ['USD'],
+                'symbol_first' => ['USD', 'EUR', 'GBP', 'JPY', 'CNY', 'KRW', 'THB', 'INR', 'PHP', 'AUD', 'CAD', 'HKD', 'NZD', 'SGD', 'TWD'],
                 'formats' => ['date' => 'M j, Y', 'datetime' => 'M j, Y H:i', 'datetime_seconds' => 'M j, Y H:i:s', 'short_datetime' => 'M j H:i'],
             ],
         ],

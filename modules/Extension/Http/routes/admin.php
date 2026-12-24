@@ -28,7 +28,10 @@ Route::prefix('plugins/{plugin}')->where(['plugin' => '[a-z0-9-]+\\.[a-z0-9-]+']
 Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
 // Trước `settings/{group}`: nhóm cài đặt nhận mọi chữ thường.
 Route::get('settings/markets', [MarketController::class, 'index'])->name('settings.markets');
+Route::post('settings/markets', [MarketController::class, 'store'])->name('settings.markets.store');
 Route::put('settings/markets/{market}', [MarketController::class, 'update'])->where('market', '[a-z0-9-]{1,16}')->name('settings.markets.update');
+Route::delete('settings/markets/{market}', [MarketController::class, 'destroy'])->where('market', '[a-z0-9-]{1,16}')->name('settings.markets.destroy');
+Route::post('settings/markets/{market}/prefer', [MarketController::class, 'prefer'])->where('market', '[a-z0-9-]{1,16}')->name('settings.markets.prefer');
 Route::post('settings/markets/{market}/rates', [MarketController::class, 'addRate'])->where('market', '[a-z0-9-]{1,16}')->name('settings.markets.rates');
 Route::get('settings/{group}', [SettingsController::class, 'system'])->where('group', '[a-z]+')->name('settings.system');
 Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');

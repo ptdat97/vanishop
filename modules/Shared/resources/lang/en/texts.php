@@ -38,6 +38,9 @@ return [
         'country_required' => 'Choose at least one country before turning this market on.',
         'locale_unsupported' => 'This market\'s default language (:locale) is not enabled for the store.',
         'rate_required' => 'Enter a :currency exchange rate before turning this market on.',
+        'currency_invalid' => 'Choose a currency other than :currency (the store currency).',
+        'currency_locked' => 'Turn the market off before changing its currency.',
+        'delete_active' => 'Turn the market off before deleting it.',
         'rate_currency' => 'Exchange rates must convert to :currency.',
     ],
     'operations' => [

@@ -46,6 +46,12 @@ export interface MoneyRules {
     compactUnits: string[];
 }
 
+/** Phần khác nhau giữa các tiền tệ ISO 4217: thiếu `exponents` là 2 chữ số lẻ, thiếu `symbols` là in mã. */
+export interface CurrencyDifferences {
+    exponents: Record<string, number>;
+    symbols: Record<string, string>;
+}
+
 /** Múi giờ + mẫu ngày giờ của cửa hàng (`StoreClock`; mẫu theo PHP date()). */
 export interface StoreClockRules {
     timezone: string;
@@ -67,7 +73,7 @@ export interface NavigationTab {
 }
 
 export interface SharedProps {
-    app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: Record<string, MoneyRules>; clock: StoreClockRules; localeUrl: string };
+    app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: CurrencyDifferences; clock: StoreClockRules; localeUrl: string };
     /** Chuỗi giao diện Vue theo `namespace::admin` (ADR-049) — đọc qua `t()`/`tc()` của `@admin/i18n`. */
     adminI18n?: Record<string, Record<string, unknown>>;
     richTextEditor?: string | null;

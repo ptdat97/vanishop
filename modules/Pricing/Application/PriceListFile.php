@@ -145,7 +145,7 @@ final class PriceListFile
         if ($currency->exponent > 0) {
             return $this->fractionalMoney($cell, $currency);
         }
-        $value = trim((string) preg_replace('/\s|₫|đ|vnd/iu', '', $cell));
+        $value = trim((string) preg_replace('/\s|\p{Sc}|đ|'.$currency->code.'/iu', '', $cell));
         if (preg_match('/^\d{1,13}$/', $value) !== 1 && preg_match('/^\d{1,3}([.,]\d{3})+$/', $value) !== 1) {
             return null;
         }
@@ -156,7 +156,7 @@ final class PriceListFile
 
     private function fractionalMoney(string $cell, Currency $currency): ?int
     {
-        $value = trim((string) preg_replace('/\s|\$|'.preg_quote($currency->code, '/').'/iu', '', $cell));
+        $value = trim((string) preg_replace('/\s|\p{Sc}|'.$currency->code.'/iu', '', $cell));
         $digits = $currency->exponent;
         if (preg_match('/^(\d{1,10}|\d{1,3}(?:([.,])\d{3})+)(?:([.,])(\d{1,'.$digits.'}))?$/', $value, $match) !== 1 || (($match[2] ?? '') !== '' && ($match[2] === ($match[3] ?? '')))) {
             return null;

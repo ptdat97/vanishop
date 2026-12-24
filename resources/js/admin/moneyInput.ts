@@ -38,6 +38,24 @@ export function parseMoneyInput(text: string, rules: MoneyInputRules): number | 
     return Number(integer || '0') * 10 ** rules.exponent + Number(fraction.padEnd(rules.exponent, '0') || '0');
 }
 
+/**
+ * Chữ gõ ở ô tỷ giá → số thập phân gửi server: "25.400" → "25400", "18,9" → "18.9" (VN); `null` khi rỗng hoặc không phải số.
+ */
+export function parseDecimalInput(text: string, rules: MoneyInputRules): string | null {
+    const value = text.replace(/\s/g, '').split(rules.thousandsSeparator).join('').replace(rules.decimalSeparator, '.');
+
+    return /^\d+(\.\d+)?$/.test(value) ? value : null;
+}
+
+/** Quy tắc tiền của một mã tiền tệ: dấu phân cách theo cửa hàng, số chữ số lẻ và ký hiệu theo tiền tệ. */
+export function currencyRules<T extends MoneyInputRules & { currency: string; symbol: string }>(
+    code: string,
+    store: T,
+    differences: { exponents: Record<string, number>; symbols: Record<string, string> },
+): T {
+    return code === store.currency ? store : { ...store, currency: code, exponent: differences.exponents[code] ?? 2, symbol: differences.symbols[code] ?? code };
+}
+
 /** Vị trí con trỏ sau khi định dạng lại: giữ nguyên số chữ số đứng trước con trỏ (gõ giữa số không nhảy về cuối). */
 export function caretAfterFormat(formatted: string, digitsBeforeCaret: number): number {
     if (digitsBeforeCaret <= 0) {

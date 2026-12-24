@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // Chạy bằng `npm run test:admin` (tsc biên dịch moneyInput.ts ra node_modules/.cache/vani-admin).
-import { caretAfterFormat, formatMoneyInput, parseMoneyInput } from '../../../../node_modules/.cache/vani-admin/moneyInput.js';
+import { caretAfterFormat, currencyRules, formatMoneyInput, parseDecimalInput, parseMoneyInput } from '../../../../node_modules/.cache/vani-admin/moneyInput.js';
 
 const vnd = { exponent: 0, thousandsSeparator: '.', decimalSeparator: ',' };
 const usd = { exponent: 2, thousandsSeparator: ',', decimalSeparator: '.' };
@@ -31,4 +31,20 @@ test('con trỏ giữ sau cùng số chữ số khi chèn dấu nhóm', () => {
     assert.equal(caretAfterFormat('1.500.000', 4), 5);
     assert.equal(caretAfterFormat('1.500.000', 7), 9);
     assert.equal(caretAfterFormat('1.500.000', 0), 0);
+});
+
+test('tỷ giá: giữ phần lẻ, bỏ dấu nhóm nghìn của cửa hàng', () => {
+    assert.equal(parseDecimalInput('25.400', vnd), '25400');
+    assert.equal(parseDecimalInput('18,9', vnd), '18.9');
+    assert.equal(parseDecimalInput('1,234.5', usd), '1234.5');
+    assert.equal(parseDecimalInput('', vnd), null);
+    assert.equal(parseDecimalInput('abc', vnd), null);
+});
+
+test('quy tắc theo mã tiền tệ: mặc định 2 chữ số lẻ và in mã', () => {
+    const store = { ...vnd, currency: 'VND', symbol: '₫' };
+    const differences = { exponents: { VND: 0, JPY: 0 }, symbols: { VND: '₫', JPY: '¥' } };
+    assert.equal(currencyRules('VND', store, differences), store);
+    assert.deepEqual(currencyRules('JPY', store, differences), { ...store, currency: 'JPY', symbol: '¥' });
+    assert.deepEqual(currencyRules('CHF', store, differences), { ...store, currency: 'CHF', exponent: 2, symbol: 'CHF' });
 });

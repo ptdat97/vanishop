@@ -38,6 +38,9 @@ return [
         'country_required' => 'Chọn ít nhất một nước trước khi bật.',
         'locale_unsupported' => 'Cửa hàng chưa bật ngôn ngữ mặc định của thị trường này (:locale).',
         'rate_required' => 'Nhập tỷ giá :currency trước khi bật.',
+        'currency_invalid' => 'Chọn tiền tệ khác :currency (tiền tệ của cửa hàng).',
+        'currency_locked' => 'Tắt thị trường trước khi đổi tiền tệ.',
+        'delete_active' => 'Tắt thị trường trước khi xoá.',
         'rate_currency' => 'Tỷ giá phải quy về :currency.',
     ],
     'operations' => [

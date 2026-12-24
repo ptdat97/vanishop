@@ -4,11 +4,13 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Pricing\Application\ForeignPriceRounding;
 use Modules\Pricing\Application\PriceListFile;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Contracts\MarketSetup;
+use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Domain\Money\ExchangeRate;
 use Modules\Shared\Domain\Money\Money;
 
@@ -92,3 +94,7 @@ it('nhập và xuất file bảng USD giữ phần lẻ', function () {
 
     $this->post("{$this->base}/{$usd->id}/import", ['text' => "SKU\tGiá\n{$this->s->sku}\t19.999.5\n"])->assertSessionHasErrors('import.0');
 });
+
+it('làm tròn giá theo số chữ số lẻ của tiền tệ; yên và won theo hàng trăm', function (string $currency, string $code, int $amount, int $expected) {
+    expect((new ForeignPriceRounding($code, Currency::of($currency)))->round($amount))->toBe($expected);
+})->with([['USD', 'charm', 1_934, 1_999], ['USD', 'whole', 1_934, 1_900], ['JPY', 'charm', 1_934, 1_999], ['JPY', 'whole', 1_987, 2_000], ['KRW', 'whole', 20, 100]]);

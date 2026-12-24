@@ -30,6 +30,8 @@ Làm sao để một cửa hàng bán cùng lúc bằng hai ngôn ngữ và hai 
 
 Một **thị trường** gồm: mã, danh sách nước giao tới, tiền tệ, ngôn ngữ mặc định, trạng thái. Mỗi nước thuộc tối đa một thị trường. Bảng `markets` do `Shared` sở hữu, module khác đọc qua contract.
 
+Ví dụ hai thị trường có sẵn khi cài; thêm, sửa, xoá ở Admin:
+
 | | `vn` (mặc định) | `intl` |
 |---|---|---|
 | Nước giao tới | Việt Nam | Danh sách Owner chọn, bắt đầu bằng một nước |
@@ -37,7 +39,9 @@ Một **thị trường** gồm: mã, danh sách nước giao tới, tiền tệ
 | Ngôn ngữ mặc định | Tiếng Việt | Tiếng Anh |
 | Thanh toán | Như hiện nay | Trả trước, không COD |
 
-- Đợt này chỉ làm hai ngôn ngữ và hai tiền tệ. Không ghi cứng số hai vào mã hay schema.
+- Số thị trường không giới hạn (Owner 2026-12-24). Nhân viên thêm thị trường ở Admin → Cài đặt → Thị trường & tỷ giá bằng một tiền tệ ISO 4217 bất kỳ và một ngôn ngữ cửa hàng đang hỗ trợ. Các mục dưới viết `intl`, USD là nói thị trường nước ngoài và tiền tệ của nó.
+- Tiền tệ của thị trường nước ngoài phải khác tiền tệ cửa hàng: thuế, hải quan, cổng thanh toán và phí giao nhận ra đơn quốc tế bằng tiền tệ. Nhiều thị trường được dùng chung một tiền tệ, khi đó chung bảng giá và tỷ giá.
+- Chỉ đổi tiền tệ hoặc xoá được thị trường đang tắt. Xoá giữ nguyên đơn, bảng giá và tỷ giá đã có.
 - Thị trường **không** tách catalog, khách hàng, tồn kho, khuyến mãi hay quyền nhân viên.
 - Chỉ bật `vn` thì cửa hàng chạy đúng như hiện nay, không hiện ô chọn thị trường. Bật, tắt và cấu hình ở Admin, không ở `.env`.
 
@@ -51,7 +55,7 @@ Một **thị trường** gồm: mã, danh sách nước giao tới, tiền tệ
 - Cả bốn kết hợp đều dùng được: người Việt ở nước ngoài đọc tiếng Việt và trả USD, người nước ngoài ở Việt Nam đọc tiếng Anh và trả VND.
 - Ngôn ngữ nằm trong URL như ADR-038. Lựa chọn "Giao đến" lưu trong cookie. Không đoán theo IP, không tự chuyển hướng.
 - Máy tìm kiếm không có cookie nên luôn thấy tiền tệ mặc định của URL; dữ liệu có cấu trúc dùng đúng giá đó.
-- Khi `intl` chưa bật, `/en` hiển thị VND.
+- Khi `intl` chưa bật, `/en` hiển thị VND. Nhiều thị trường cùng ngôn ngữ thì nhân viên chọn một thị trường làm mặc định của ngôn ngữ đó; chưa chọn thì là thị trường thêm trước.
 - Storefront API nhận thị trường qua header `X-Vani-Market`; thiếu thì theo ngôn ngữ như trên. Giỏ đã tạo giữ thị trường của nó.
 - Khoá cache trang thêm mã thị trường. Khi dùng CDN, chỉ trang ở thị trường mặc định của URL được cache ở CDN; khách đã đổi thị trường phải đi vòng qua bản CDN.
 
@@ -72,7 +76,7 @@ Một **thị trường** gồm: mã, danh sách nước giao tới, tiền tệ
 
 ### 5. Tỷ giá chỉ dùng cho báo cáo và gợi ý giá
 
-- Bảng `exchange_rates` theo thiết kế ở [money §4](../02-architecture/money.md). Đợt đầu nhân viên nhập tay trong Admin.
+- Bảng `exchange_rates` theo thiết kế ở [money §4](../02-architecture/money.md). Đợt đầu nhân viên nhập tay trong Admin, tối đa 6 chữ số lẻ (1 won bằng 18,9 đồng).
 - Đơn chụp tỷ giá lúc đặt; sửa tỷ giá sau đó không đổi đơn cũ. Chưa có tỷ giá thì không bật được `intl`.
 - Báo cáo hiện số theo từng tiền tệ và tổng quy đổi VND. Không cộng thẳng hai tiền tệ.
 - Chênh lệch tỷ giá thật khi tiền về ngân hàng do kế toán xử lý, ngoài VaniShop.

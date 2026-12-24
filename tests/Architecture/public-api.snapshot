@@ -1997,7 +1997,10 @@ interface Modules\Shared\Contracts\InTransactionEvent
 interface Modules\Shared\Contracts\LegalEntityDirectory
   all(): array
 interface Modules\Shared\Contracts\MarketSetup
-  save(string $code, array $countries, bool $active): void
+  create(string $currencyCode, string $locale): string
+  save(string $code, array $countries, bool $active, ?string $currencyCode = NULL, ?string $locale = NULL): void
+  prefer(string $code): void
+  delete(string $code): void
   addRate(Modules\Shared\Domain\Money\ExchangeRate $rate): void
   rateHistory(string $currencyCode, int $limit = 10): array
 interface Modules\Shared\Contracts\Markets

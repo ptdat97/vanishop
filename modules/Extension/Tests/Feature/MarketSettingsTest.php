@@ -83,7 +83,74 @@ it('cần quyền settings.markets hoặc settings.manage', function () {
     $this->get('/admin/settings/markets')->assertForbidden();
     $this->put('/admin/settings/markets/intl', ['countries' => [], 'is_active' => false])->assertForbidden();
     $this->post('/admin/settings/markets/intl/rates', ['amount' => 25_000])->assertForbidden();
+    $this->post('/admin/settings/markets', ['currency' => 'EUR', 'locale' => 'en'])->assertForbidden();
+    $this->post('/admin/settings/markets/intl/prefer')->assertForbidden();
+    $this->delete('/admin/settings/markets/intl')->assertForbidden();
 
     ($this->as)(['settings.markets']);
     $this->get('/admin/settings')->assertOk()->assertInertia(fn (Assert $page) => $page->where('system', fn (mixed $groups) => collect($groups)->pluck('code')->all() === ['markets']));
+});
+
+it('thêm nhiều thị trường với tiền tệ bất kỳ, tỷ giá có phần lẻ, rồi bán bằng tiền tệ đó', function () {
+    ($this->as)(['settings.markets']);
+    $this->get('/admin/settings/markets')->assertInertia(fn (Assert $page) => $page
+        ->where('currencies', fn (mixed $options): bool => ! collect($options)->pluck('value')->contains('VND') && collect($options)->pluck('label', 'value')->get('KRW') === 'Won Hàn Quốc (KRW)'));
+
+    $create = fn (string $currency, string $locale = 'en') => $this->post('/admin/settings/markets', ['currency' => $currency, 'locale' => $locale]);
+    $create('KRW')->assertSessionHasNoErrors();
+    $create('USD')->assertSessionHasNoErrors();
+    $create('USD')->assertSessionHasNoErrors();
+    expect(array_column(app(Markets::class)->all(), 'code'))->toBe(['vn', 'intl', 'krw', 'usd', 'usd-2']);
+    $create('VND')->assertSessionHasErrors('business');
+    $create('XYZ')->assertSessionHasErrors('business');
+    $create('EUR', 'fr')->assertSessionHasErrors('business');
+
+    foreach (['0', '-1', '1e3', '.5', '1.1234567', 'abc'] as $invalid) {
+        $this->post('/admin/settings/markets/krw/rates', ['amount' => $invalid])->assertSessionHasErrors('amount');
+    }
+    $this->post('/admin/settings/markets/krw/rates', ['amount' => '18.9'])->assertSessionHasNoErrors();
+    $this->put('/admin/settings/markets/krw', ['countries' => ['KR'], 'is_active' => true])->assertSessionHasNoErrors();
+
+    expect(app(ExchangeRates::class)->current('KRW')?->rateMicros)->toBe(18_900_000)
+        ->and(app(Markets::class)->currencies())->toBe(['VND', 'KRW']);
+    $this->get('/admin/settings/markets')->assertInertia(fn (Assert $page) => $page->where('markets.2.rates.0.amount', '18,9 ₫'));
+    $this->getJson('/api/storefront/v1/store', ['X-Vani-Market' => 'krw', 'X-Vani-Locale' => 'en'])->assertOk()
+        ->assertJsonPath('data.currency.currency', 'KRW')->assertJsonPath('data.currency.exponent', 0)->assertJsonPath('data.currency.symbol', '₩');
+});
+
+it('nhiều thị trường cùng ngôn ngữ: thị trường thêm trước là mặc định cho tới khi chọn lại', function () {
+    ($this->as)(['settings.markets']);
+    $this->post('/admin/settings/markets', ['currency' => 'GBP', 'locale' => 'en']);
+    foreach (['intl' => 'US', 'gbp' => 'GB'] as $market => $country) {
+        $this->post("/admin/settings/markets/{$market}/rates", ['amount' => 30_000])->assertSessionHasNoErrors();
+        $this->put("/admin/settings/markets/{$market}", ['countries' => [$country], 'is_active' => true])->assertSessionHasNoErrors();
+    }
+    expect(app(Markets::class)->forLocale('en')->code)->toBe('intl');
+
+    $this->post('/admin/settings/markets/gbp/prefer')->assertSessionHasNoErrors();
+    $markets = app(Markets::class);
+    expect($markets->forLocale('en')->code)->toBe('gbp')->and($markets->forLocale('vi')->code)->toBe('vn')->and($markets->default()->code)->toBe('vn');
+    $this->post('/admin/settings/markets/vn/prefer')->assertSessionHasErrors('business');
+});
+
+it('đổi tiền tệ và xoá chỉ được khi thị trường đang tắt; xoá giữ tỷ giá và trả lại nước', function () {
+    ($this->as)(['settings.markets']);
+    $this->post('/admin/settings/markets/intl/rates', ['amount' => 25_000]);
+    $this->put('/admin/settings/markets/intl', ['countries' => ['US'], 'is_active' => true])->assertSessionHasNoErrors();
+
+    $this->put('/admin/settings/markets/intl', ['countries' => ['US'], 'is_active' => false, 'currency' => 'EUR'])->assertSessionHasErrors('business');
+    $this->delete('/admin/settings/markets/intl')->assertSessionHasErrors('business');
+    $this->delete('/admin/settings/markets/vn')->assertSessionHasErrors('business');
+
+    $this->put('/admin/settings/markets/intl', ['countries' => ['US'], 'is_active' => false])->assertSessionHasNoErrors();
+    // Đổi sang tiền tệ chưa có tỷ giá thì không bật được ngay.
+    $this->put('/admin/settings/markets/intl', ['countries' => ['US'], 'is_active' => true, 'currency' => 'EUR'])->assertSessionHasErrors('business');
+    $this->put('/admin/settings/markets/intl', ['countries' => ['US'], 'is_active' => false, 'currency' => 'EUR', 'locale' => 'vi'])->assertSessionHasNoErrors();
+    expect(DB::table('markets')->where('code', 'intl')->first(['currency_code', 'default_locale']))->toEqual((object) ['currency_code' => 'EUR', 'default_locale' => 'vi']);
+
+    $this->delete('/admin/settings/markets/intl')->assertSessionHasNoErrors();
+    expect(DB::table('markets')->pluck('code')->all())->toBe(['vn'])
+        ->and(DB::table('market_countries')->pluck('country_code')->all())->toBe(['VN'])
+        ->and(DB::table('exchange_rates')->count())->toBe(1)
+        ->and(AuditLog::query()->where('action', 'settings.market_deleted')->count())->toBe(1);
 });

@@ -1,3 +1,4 @@
+import { currencyRules } from '@admin/moneyInput';
 import type { MoneyRules, SharedProps } from '@admin/types';
 import { usePage } from '@inertiajs/vue3';
 import { computed, inject, provide, type ComputedRef, type InjectionKey } from 'vue';
@@ -12,7 +13,7 @@ export function provideMoney(rules: () => MoneyRules): void {
 /** Như {@link provideMoney}, theo mã tiền tệ của đơn/phiếu đang xem. */
 export function provideCurrency(currency: () => string): void {
     const page = usePage<SharedProps>();
-    provide(PAGE_MONEY, () => page.props.app.currencies[currency()] ?? page.props.app.money);
+    provide(PAGE_MONEY, () => currencyRules(currency(), page.props.app.money, page.props.app.currencies));
 }
 
 /**
@@ -23,7 +24,11 @@ export function useMoneyRules(currency?: () => string | null | undefined): Compu
     const page = usePage<SharedProps>();
     const rules = inject(PAGE_MONEY, () => page.props.app.money);
 
-    return computed(() => page.props.app.currencies[currency?.() ?? ''] ?? rules());
+    return computed(() => {
+        const code = currency?.();
+
+        return code ? currencyRules(code, page.props.app.money, page.props.app.currencies) : rules();
+    });
 }
 
 /** Định dạng số tiền minor unit theo quy tắc của cửa hàng — cùng thuật toán với `MoneyFormatter::format()` ở server. */

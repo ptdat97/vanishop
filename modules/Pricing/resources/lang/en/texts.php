@@ -39,7 +39,7 @@ return [
     'foreign_prices' => [
         'convert' => 'Convert from :currency price',
         'convert_hint' => '% to add (0 = exact rate)',
-        'rounding_charm' => 'Ends in .99',
+        'rounding_charm' => 'Ends in 9 (19.99 or 1,999)',
         'rounding_whole' => 'Whole amount',
     ],
     'price_list_workspace' => [

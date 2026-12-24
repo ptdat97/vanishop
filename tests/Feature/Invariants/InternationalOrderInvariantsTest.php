@@ -133,7 +133,7 @@ it('đơn USD: đặt, trả tiền, giao, trả một phần, hoàn tiền; m�
     }
 
     // Admin nhận đúng tiền tệ của từng dòng.
-    $this->get('/admin/orders/orders')->assertInertia(fn (Assert $page) => $page->where('orders.0.currency', 'USD')->where('app.currencies.USD.exponent', 2)->where('app.money.currency', 'VND'));
+    $this->get('/admin/orders/orders')->assertInertia(fn (Assert $page) => $page->where('orders.0.currency', 'USD')->where('app.currencies.symbols.USD', '$')->where('app.currencies.exponents.JPY', 0)->where('app.money.currency', 'VND'));
     $this->get("/admin/orders/orders/{$order->id}")->assertInertia(fn (Assert $page) => $page->where('order.currencyCode', 'USD'));
     $this->get('/admin/payment/payments')->assertInertia(fn (Assert $page) => $page->where('payments.0.currency', 'USD'));
     $this->get('/admin/returns/returns')->assertInertia(fn (Assert $page) => $page->where('returns.0.currency', 'USD'));

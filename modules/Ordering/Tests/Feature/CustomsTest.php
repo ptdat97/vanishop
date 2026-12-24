@@ -8,6 +8,7 @@ use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\ShippingRateProvider;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Ordering\Application\CommercialInvoice;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
@@ -124,4 +125,19 @@ it('đổi size một phần dòng: khối lượng trên chứng từ theo SKU 
     app(OrderCommands::class)->changeLineVariant($order->id, $order->lines->sole()->id, $this->m->id, 1, 'Khách đổi size', $order->fresh()->lock_version);
 
     expect($order->fresh()->lines->mapWithKeys(fn ($line): array => [$line->variant_id => $line->meta['customs']['weight_gram']])->all())->toBe([$this->s->id => 300, $this->m->id => 450]);
+});
+
+it('hai thị trường cùng tiền tệ: hoá đơn thương mại theo thị trường của nước nhận', function () {
+    P::customs([$this->s->id]);
+    $setup = app(MarketSetup::class);
+    $other = $setup->create('USD', 'vi');
+    $setup->save($other, ['AU'], true);
+    $setup->prefer($other);
+    $order = ($this->order)(1);
+    $invoice = app(CommercialInvoice::class);
+
+    expect($invoice->market($order)->code)->toBe('intl');
+    // Nước nhận không còn thuộc thị trường nào: theo tiền tệ của đơn.
+    $setup->save('intl', [], false);
+    expect($invoice->market($order)->code)->toBe($other);
 });

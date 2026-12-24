@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — thêm thị trường và tiền tệ ở Admin ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) §1):** `Money` nhận mọi tiền tệ ISO 4217 (trước: VND, USD). Plugin không được giả định ngoại tệ là USD hay có 2 chữ số lẻ. `MarketSetup` (giữa module) thêm `create()`, `prefer()`, `delete()`, `save()` nhận thêm tiền tệ và ngôn ngữ. **Đổi (Admin):** prop chung `app.currencies` là `{exponents, symbols}`; trang vẫn dùng `useMoneyRules()`, `MoneyInput`, `MoneyText` như cũ.
+
 - **Mới — plugin đọc nước đang bán ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** `Shared\Contracts\StoreCountries::all()` (experimental) trả mã nước, tên và tiền tệ, gồm cả thị trường chưa bật.
 
 - **Mới — bản dịch của `vani.cms` (L1):** trang, bài viết, chuyên mục có bản dịch và đường dẫn theo ngôn ngữ (bảng `plg_cms_translations`). Storefront API `x/vani-cms` trả chữ, `slug`, `url` theo `X-Vani-Locale`; mở được bằng cả đường dẫn gốc lẫn đường dẫn bản dịch.

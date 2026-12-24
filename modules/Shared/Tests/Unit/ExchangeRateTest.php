@@ -21,3 +21,12 @@ it('từ chối tỷ giá không dương và tỷ giá giữa cùng một tiền
     expect(fn () => ExchangeRate::perUnit('USD', Money::vnd(0)))->toThrow(InvalidArgumentException::class)
         ->and(fn () => ExchangeRate::perUnit('VND', Money::vnd(1)))->toThrow(InvalidArgumentException::class);
 });
+
+it('đọc và viết tỷ giá thập phân không mất phần lẻ', function (string $text, int $micros, string $written) {
+    $rate = ExchangeRate::fromDecimal('IDR', 'VND', $text);
+    expect($rate->rateMicros)->toBe($micros)->and($rate->decimal())->toBe($written);
+})->with([['1.55', 1_550_000, '1.55'], ['25400', 25_400_000_000, '25400'], ['0.000001', 1, '0.000001'], ['18.90', 18_900_000, '18.9']]);
+
+it('từ chối tỷ giá thập phân sai dạng', function (string $text) {
+    ExchangeRate::fromDecimal('IDR', 'VND', $text);
+})->with(['1e3', '-1', '1.1234567', '', '0'])->throws(InvalidArgumentException::class);
