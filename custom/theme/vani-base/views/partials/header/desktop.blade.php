@@ -1,5 +1,5 @@
 {{-- Header máy tính (≥ md): logo trái, menu chính giữa, cụm thao tác phải (tìm kiếm, slot plugin, ngôn ngữ, tài khoản, giỏ). --}}
-<div class="container hidden min-h-[4.5rem] grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-center gap-x-4 py-2.5 md:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]" data-vani-header="desktop">
+<div class="container hidden min-h-[4.5rem] grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-center gap-x-4 py-2.5 md:grid lg:grid-cols-[minmax(8rem,1fr)_auto_minmax(max-content,1fr)]" data-vani-header="desktop">
     <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere justify-self-start font-serif text-xl font-normal tracking-[0.04em] text-primary xl:text-2xl">{{ config('app.name') }}</a>
     <nav class="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-1 text-[12px] tracking-heading uppercase wrap-anywhere" aria-label="{{ __('theme::layout.main_menu') }}">
         @if ($shell['menus']['header'] !== null)

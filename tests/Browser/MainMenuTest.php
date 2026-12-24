@@ -140,7 +140,7 @@ it('đổi từ mega-menu sang mục khác: panel hiện ngay đúng cỡ, khôn
         // Lướt qua hai mục bên cạnh rồi vào panel.
         ->hover("{$second} > button")
         ->hover("{$this->nav} li:nth-child(3) > a")
-        ->hover("{$mega} .grid a")->wait(0.3)
+        ->hover("{$mega} ul:last-child li:last-child a")->wait(0.3)
         ->assertVisible($mega)
         ->assertMissing("{$second} > ul")
         // Dừng ở mục không có con: panel đóng.
