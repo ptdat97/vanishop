@@ -180,25 +180,28 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P1-6. Đo tải mức chính thức
 
-> 🟡 Số đo tạm trên Docker 2026-12-24: **chưa đạt**. Cùng SHA, dữ liệu và máy với [P0-3](#p0-3-đo-tải-mức-mở-bán-mềm); đơn vị tải: đơn/phút, trang/giây, API/giây = 500/200/50.
+> 🟡 Đo tạm trên Docker 2026-12-24: **chưa đạt bài 10 phút, và máy đo không đủ sức để kết luận**. Đơn vị tải: đơn/phút, trang/giây, API/giây = 500/200/50. Máy: MacBook Air M4 (không quạt), chạy pin; app 7 CPU, Pulse qua Redis; dữ liệu như [P0-3](#p0-3-đo-tải-mức-mở-bán-mềm).
 >
-> | Cấu hình app | Thời lượng | p95 trang | p95 API | p95 đặt đơn | Lượt rớt |
-> |---|---|---|---|---|---|
-> | 4 CPU, Pulse ghi MySQL | 45 giây (dừng sớm) | 2,22 giây | 2,24 giây | 8,48 giây | 2.951 |
-> | 4 CPU, Pulse qua Redis | 1 phút | 2,20 giây | 2,31 giây | 9,75 giây | 4.341 |
-> | 7 CPU, Pulse qua Redis | 1 phút | 367 ms | 372 ms | 1,42 giây | 0 |
-> | 7 CPU, Pulse qua Redis | **10 phút** | 571 ms | 633 ms | 2,85 giây | 280 |
+> | Lượt | p95 trang | p95 API | p95 đặt đơn | Lượt rớt |
+> |---|---|---|---|---|
+> | Ngưỡng ADR-052 | 300 ms | 200 ms | 1 giây | 0 |
+> | 10 phút, lần 1 | 571 ms | 633 ms | 2,85 giây | 280 |
+> | 10 phút, lần 2 | 304 ms | 329 ms | 1,59 giây | 68 |
+> | 10 phút, lần 3 (bớt bản ghi Pulse) | 1,08 giây | 1,11 giây | 4,89 giây | 325 |
 >
-> Không lượt nào có request lỗi. Sau bài 10 phút: 4.994 đơn, tồn kho và hàng giữ 0 chênh lệch.
+> Không lượt nào có request lỗi. Lần 2 và 3 tạo 5.001 và 4.989 đơn; tồn kho, hàng giữ và thanh toán 0 chênh lệch.
 >
-> **Nguyên nhân đo được:**
+> **Vì sao không đạt:** máy đo quá nhiệt. Trong một lượt 5 phút có theo dõi, áp lực nhiệt macOS báo đi từ 0 lên 2 sau khoảng 1,5 phút; một bài PHP cố định không dính tới app chậm từ 63 lên 100–130 ms CPU, và p95 trang từ khoảng 12 ms vượt 1 giây ở phút cuối. Hai phút đầu của lần 2 và 3 (máy còn nguội) p95 trang phần lớn 11–20 ms, đặt đơn khoảng 180–240 ms, riêng đầu phút cao hơn. Vì vậy không dùng ba lượt trên để so các bản mã với nhau.
+>
+> **Đã đo riêng:**
 > - Mỗi request tốn khoảng 5 ms CPU kể cả khi trúng cache trang, trong đó khoảng 3,5 ms là khởi động app. Với 4 CPU, app chạm trần ở khoảng 310 request/giây; bài đo cần khoảng 480.
-> - Các lệnh `everyMinute` cùng chạy ở đầu phút. Hai lượt 125 giây khi app đã nóng (7 CPU): có scheduler thì p95 trang 36 ms, đặt đơn 381 ms; tắt scheduler thì 15 ms và 194 ms.
+> - Đầu mỗi phút có đợt việc nền và xoá cache trang theo lô. Máy nguội: p95 trang trong 10 giây đó khoảng 40 ms, đặt đơn 330–405 ms, vẫn dưới ngưỡng — chưa cần giãn lệnh nền.
+> - Bỏ khoá cache request nào cũng đọc khỏi Pulse (so cũ–mới–mới–cũ, mỗi lượt 60 giây, máy nguội): bản ghi giảm khoảng 78%, `vani:pulse:digest` từ 6–8 còn khoảng 2 giây; tổng CPU và độ trễ không đổi rõ rệt.
 > - Pulse ghi thẳng MySQL làm các request chờ khoá của nhau; đặt `PULSE_INGEST_DRIVER=redis` ([production §2](../18-operations/production.md#2-biến-môi-trường-production)) thì hết.
+> - Tranh một SKU: tồn 50, 100 khách, 300 lượt → đúng 50 đơn, không bán quá, 0 chênh lệch. Một số lượt đầu bị từ chối vì khoá idempotency của kịch bản quá ngắn, không phải vì hết hàng.
+> - Tăng đột biến 10% → 100% trong 5 giây, giữ 60 giây: p95 trang 11–44 ms, đặt đơn 150–398 ms. Ở 150%: quá tải (trang khoảng 1,5 giây, đặt đơn 6,5 giây, tổng 3.655 lượt rớt) nhưng không có request lỗi, hồi phục sau 5–10 giây, 0 chênh lệch.
 >
-> **Chưa kết luận:** lượt 125 giây có scheduler đạt các ngưỡng độ trễ, còn bài 10 phút cùng cấu hình thì không. Có thể do máy đo (M4 chỉ có 4 nhân nhanh); lượt chạy lại 10 phút bị dừng giữa chừng.
->
-> **Còn lại:** giãn lệnh nền khỏi đầu phút rồi đo lại; đo trên Viettel với app khoảng 8 vCPU (ước lượng từ số trên); tải tăng đột biến; nhiều khách cùng mua một SKU (chưa có lượt hợp lệ).
+> **Còn lại:** chạy đủ 10 phút, tăng đột biến và tranh một SKU trên Viettel với app khoảng 8 vCPU (ước lượng). Không đo lại bài 10 phút trên máy này.
 
 - **Loại:** Must Have trước cổng B.
 - **Vấn đề:** chưa chứng minh 500/200/50.

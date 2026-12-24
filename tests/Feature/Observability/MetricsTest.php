@@ -4,9 +4,11 @@ use App\Livewire\Pulse\CommerceMetricsCard;
 use App\Observability\HealthCheck;
 use App\Observability\MetricsSnapshot;
 use App\Observability\PulseMetrics;
+use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Laravel\Pulse\Facades\Pulse;
+use Laravel\Pulse\Recorders\CacheInteractions;
 use Livewire\Livewire;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -160,4 +162,21 @@ it('hai lần kiểm tra cache đồng thời không ghi đè kết quả của 
     });
 
     expect($health->run()['checks']['cache']['status'])->toBe('ok')->and($nested)->toBe('ok');
+});
+
+it('thẻ Cache của Pulse bỏ khoá mọi request đều đọc, vẫn ghi khoá nghiệp vụ và gom khoá theo khách', function () {
+    Pulse::startRecording();
+    $recorder = app(CacheInteractions::class);
+    foreach ([
+        'vani:page-cache:processed-at', 'vani:page-cache:tag:product:1', 'vani:page:0a1b2c', 'vani:settings:version',
+        'vani:settings:AbCdEfGh12345678:core', 'vani:plugins:enabled', 'vani:plugin-breaker:vani.cod:open',
+        'catalog:listing:version', 'vani:recent:42',
+    ] as $key) {
+        $recorder->record(new CacheHit('array', $key, 1));
+    }
+    Pulse::ingest();
+    Pulse::stopRecording();
+
+    expect(DB::table('pulse_entries')->where('type', 'cache_hit')->orderBy('key')->pluck('key')->all())
+        ->toBe(['catalog:listing:version', 'vani:recent:*']);
 });

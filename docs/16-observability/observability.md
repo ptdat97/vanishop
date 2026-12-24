@@ -59,7 +59,7 @@ Module ghi qua `Modules\Shared\Contracts\Metrics` (`increment`, `gauge`), không
 
 Xem tại Admin → Hệ thống → Pulse (quyền `system.monitor`), thẻ "Thương mại" ở đầu dashboard. Thẻ đỏ các counter lỗi khi > 0.
 
-Production đặt `PULSE_INGEST_DRIVER=redis`: request chỉ ghi vào Redis, scheduler chạy `vani:pulse:digest` mỗi phút để đưa vào DB ([production §2](../18-operations/production.md)). Thẻ Cache của Pulse bỏ khoá phiên bản tag cache trang (`vani:page-cache:tag:*`, hàng chục khoá mỗi lượt xem — tỉ lệ trúng cache trang xem ở `page_cache.requests`) và gom khoá theo trang/khách/phút (`vani:page:*`, `vani:settings:*:{namespace}`, `rate-limiter:*`) để `pulse_aggregates` không phình theo số URL.
+Production đặt `PULSE_INGEST_DRIVER=redis`: request chỉ ghi vào Redis, scheduler chạy `vani:pulse:digest` mỗi phút để đưa vào DB ([production §2](../18-operations/production.md)). Thẻ Cache của Pulse bỏ các khoá gần như mọi request đều đọc (cache trang `vani:page:*`, `vani:page-cache:*`; `vani:settings:*`; `vani:plugins:enabled`; `vani:plugin-breaker:*`) — gần 80% số bản ghi; tỉ lệ trúng cache trang xem ở `page_cache.requests`. Khoá theo khách/phút được gom (`vani:recent:*`, `rate-limiter:*`) để `pulse_aggregates` không phình theo số URL.
 
 ### 4.2 Health check
 
