@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Plugin\Workflow\Application;
 
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 use Modules\Customer\Contracts\CustomerDirectory;
+use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Payment\Contracts\Payments;
 use Modules\Returns\Contracts\ReturnStatistics;
 use Plugin\Workflow\Domain\Triggers;
 use Plugin\Workflow\Persistence\WorkflowRule;
@@ -44,6 +47,8 @@ final readonly class MissedTriggers
         private OrderReader $orders,
         private ReturnStatistics $returns,
         private CustomerDirectory $customers,
+        private Payments $payments,
+        private ShipmentReader $shipments,
     ) {}
 
     /**
@@ -55,7 +60,18 @@ final readonly class MissedTriggers
         $to = CarbonImmutable::now()->subMinutes(self::GRACE_MINUTES);
         $rules = WorkflowRule::query()->where('active', true)->where('run_limit', '!=', WorkflowRule::PER_EVENT)->where('updated_at', '<', $to)->orderBy('id')->get();
 
-        $created = $this->registrations($rules->where('trigger', Triggers::CUSTOMER_REGISTERED), $from, $to)
+        $created = $this->fromSource($rules->where('trigger', Triggers::CUSTOMER_REGISTERED), 'customer_id',
+            fn (int $afterId): array => $this->customers->registeredBetween($from, $to, $afterId, self::CHUNK),
+            fn (array $row): Occurrence => new Occurrence(Triggers::CUSTOMER_REGISTERED, new RunSubject(customerId: $row['customer_id']), "customer:{$row['customer_id']}", CarbonImmutable::parse($row['registered_at'])))
+            + $this->fromSource($rules->where('trigger', Triggers::PAYMENT_CAPTURED), 'payment_id',
+                fn (int $afterId): array => $this->payments->capturedBetween($from, $to, $afterId, self::CHUNK),
+                fn (array $row): Occurrence => new Occurrence(Triggers::PAYMENT_CAPTURED, new RunSubject($row['order_id']), "order:{$row['order_id']}", CarbonImmutable::parse($row['captured_at'])))
+            + $this->fromSource($rules->where('trigger', Triggers::SHIPMENT_STATUS_CHANGED), 'event_id',
+                fn (int $afterId): array => $this->shipments->statusChangesBetween($from, $to, $afterId, self::CHUNK),
+                fn (array $row): Occurrence => new Occurrence(Triggers::SHIPMENT_STATUS_CHANGED, new RunSubject($row['order_id'], shipmentId: $row['shipment_id'], data: ['shipment_to' => $row['to']]), "shipment:{$row['shipment_id']}|to:{$row['to']}", CarbonImmutable::parse($row['at'])))
+            + $this->fromSource($rules->where('trigger', Triggers::RETURN_REQUESTED), 'return_id',
+                fn (int $afterId): array => $this->returns->requestedBetween($from, $to, $afterId, self::CHUNK),
+                fn (array $row): Occurrence => new Occurrence(Triggers::RETURN_REQUESTED, new RunSubject($row['order_id'], data: ['return_id' => $row['return_id']]), "return:{$row['return_id']}", CarbonImmutable::parse($row['requested_at'])))
             + $this->orders($rules->whereIn('trigger', self::ORDER_TRIGGERS), $from, $to);
         if ($created > 0) {
             Log::warning('Luật tự động hoá bị lỡ sự kiện, đã tạo lượt bù.', ['runs' => $created]);
@@ -65,19 +81,22 @@ final readonly class MissedTriggers
     }
 
     /**
+     * Đọc lần lượt từng lô của một nguồn trong Core. Khách của đơn để trống, chỉ đọc khi thật sự phải tạo lượt.
+     *
+     * @template TRow of array<string, mixed>
+     *
      * @param  Collection<int, WorkflowRule>  $rules
+     * @param  string  $cursor  cột id của nguồn, truyền lại làm `afterId`
+     * @param  Closure(int): list<TRow>  $read
+     * @param  Closure(TRow): Occurrence  $occurrence
      */
-    private function registrations(Collection $rules, CarbonImmutable $from, CarbonImmutable $to): int
+    private function fromSource(Collection $rules, string $cursor, Closure $read, Closure $occurrence): int
     {
         $created = 0;
         $afterId = 0;
-        while ($rules->isNotEmpty() && ($page = $this->customers->registeredBetween($from, $to, $afterId, self::CHUNK)) !== []) {
-            $occurrences = [];
-            foreach ($page as $row) {
-                $afterId = $row['customer_id'];
-                $occurrences[] = new Occurrence(Triggers::CUSTOMER_REGISTERED, new RunSubject(customerId: $afterId), "customer:{$afterId}", CarbonImmutable::parse($row['registered_at']));
-            }
-            $created += $this->createMissing($rules, $occurrences);
+        while ($rules->isNotEmpty() && ($page = $read($afterId)) !== []) {
+            $afterId = (int) $page[array_key_last($page)][$cursor];
+            $created += $this->createMissing($rules, array_map($occurrence, $page));
         }
 
         return $created;
@@ -156,9 +175,9 @@ final readonly class MissedTriggers
         $runs = WorkflowRun::query()->whereIn('rule_id', $rules->modelKeys())->where(fn (Builder $query): Builder => $query
             ->whereIn('order_id', array_values(array_unique(array_filter(array_map(fn (Occurrence $occurrence): ?int => $occurrence->subject->orderId, $occurrences)))))
             ->orWhereIn('customer_id', array_values(array_unique(array_filter(array_map(fn (Occurrence $occurrence): ?int => $occurrence->subject->orderId === null ? $occurrence->subject->customerId : null, $occurrences)))))
-        )->get(['rule_id', 'trigger', 'order_id', 'customer_id', 'subject']);
+        )->get(['rule_id', 'trigger', 'order_id', 'customer_id', 'shipment_id', 'subject']);
         foreach ($runs as $run) {
-            $received[Occurrence::identity($run->rule_id, $run->trigger, new RunSubject($run->order_id, $run->customer_id, data: $run->subject ?? []))] = true;
+            $received[Occurrence::identity($run->rule_id, $run->trigger, new RunSubject($run->order_id, $run->customer_id, $run->shipment_id, data: $run->subject ?? []))] = true;
         }
 
         $created = 0;
@@ -167,10 +186,22 @@ final readonly class MissedTriggers
                 if ($rule->updated_at === null || $occurrence->at->lte($rule->updated_at) || isset($received[Occurrence::identity($rule->id, $occurrence->trigger, $occurrence->subject)])) {
                     continue;
                 }
-                $created += $this->intake->start($rule, $occurrence->subject, $occurrence->subjectKey, '') === null ? 0 : 1;
+                $subject = $this->withCustomer($occurrence->subject);
+                $created += $subject === null || $this->intake->start($rule, $subject, $occurrence->subjectKey, '') === null ? 0 : 1;
             }
         }
 
         return $created;
+    }
+
+    /** Khách của đơn đọc lại qua `OrderReader`, như listener; đơn không còn thì null. */
+    private function withCustomer(RunSubject $subject): ?RunSubject
+    {
+        if ($subject->orderId === null || $subject->customerId !== null) {
+            return $subject;
+        }
+        $order = $this->orders->find($subject->orderId);
+
+        return $order === null ? null : new RunSubject($order->id, $order->customerId, $subject->shipmentId, $subject->data);
     }
 }

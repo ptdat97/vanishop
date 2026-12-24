@@ -24,7 +24,8 @@ final readonly class Occurrence
     {
         $target = match ($trigger) {
             Triggers::CUSTOMER_REGISTERED => "customer:{$subject->customerId}",
-            Triggers::RETURN_RESOLVED => 'return:'.($subject->data['return_id'] ?? ''),
+            Triggers::SHIPMENT_STATUS_CHANGED => "shipment:{$subject->shipmentId}|to:".($subject->data['shipment_to'] ?? ''),
+            Triggers::RETURN_REQUESTED, Triggers::RETURN_RESOLVED => 'return:'.($subject->data['return_id'] ?? ''),
             default => "order:{$subject->orderId}",
         };
 

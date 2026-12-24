@@ -9,11 +9,22 @@ use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Fulfillment\Application\FulfillmentService;
+use Modules\Fulfillment\Domain\ShipmentStatus;
+use Modules\Fulfillment\Events\ShipmentStatusChanged;
+use Modules\Fulfillment\Persistence\Models\Shipment;
+use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderStatus;
+use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Events\OrderPlaced;
+use Modules\Payment\Events\PaymentCaptured;
+use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
+use Modules\Returns\Events\ReturnRequested;
 use Modules\Returns\Events\ReturnResolved;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
 use Plugin\Workflow\Application\RuleService;
 use Plugin\Workflow\Console\CatchUpCommand;
 use Plugin\Workflow\Persistence\WorkflowRule;
@@ -150,4 +161,42 @@ it('đổi trả: đơn có hai yêu cầu đã xong thì chỉ bù yêu cầu b
 
     expect(WorkflowRun::query()->where('rule_id', $rule->id)->orderBy('id')->pluck('dedupe_key')->all())
         ->toBe(["rule:{$rule->id}|return:71", "rule:{$rule->id}|return:72"]);
+});
+
+it('mất sự kiện thanh toán, vận đơn, yêu cầu đổi/trả: bù đúng phần bị mất, giữ trạng thái vận đơn cho điều kiện và khách của đơn', function () {
+    C::autoConfirmCod();
+    $paid = ($this->note)('payment_captured', WorkflowRule::PER_CUSTOMER);
+    $picked = ($this->note)('shipment_status_changed', conditions: [['type' => 'shipment_status_in', 'value' => ['picked_up']]]);
+    $requested = ($this->note)('return_requested');
+    $this->travel(1)->minutes();
+    $deliverAndReturn = function (string $phone): OrderData {
+        $order = W::placeOrder($this, $this->s->id, $phone);
+        app(CurrentContext::class)->runAs(ContextScope::system('test'), function () use ($order): void {
+            $shipment = Shipment::query()->where('order_id', $order->id)->sole();
+            $service = app(FulfillmentService::class);
+            $service->book($shipment->id, "T{$shipment->id}");
+            $service->updateStatus($shipment->id, ShipmentStatus::PickedUp, 'picked', 'staff');
+            $service->updateStatus($shipment->id, ShipmentStatus::Delivered, 'delivered', 'staff'); // thu COD
+            $line = app(OrderReader::class)->lines($order->id)[0];
+            app(Returns::class)->request($order->id, [$line->id => 1], 'wrong_size', null, 'staff');
+        });
+
+        return $order;
+    };
+    $received = $deliverAndReturn('0912345101');
+    $before = WorkflowRun::query()->where('order_id', $received->id)->count();
+    expect($before)->toBe(5); // thanh toán, 3 trạng thái vận đơn, đổi/trả
+    $missed = Event::fakeFor(fn (): OrderData => $deliverAndReturn('0912345102'), [PaymentCaptured::class, ShipmentStatusChanged::class, ReturnRequested::class]);
+    expect(WorkflowRun::query()->where('order_id', $missed->id)->count())->toBe(0);
+    $this->travel(11)->minutes();
+
+    ($this->catchUp)(5);
+    ($this->catchUp)(0);
+
+    $shape = fn (OrderData $order): array => WorkflowRun::query()->where('order_id', $order->id)->get()
+        ->map(fn (WorkflowRun $run): string => implode('|', [$run->rule_id, $run->subject['shipment_to'] ?? '', $run->status, $run->customer_id === $order->customerId ? 'đúng khách' : 'sai khách']))->sort()->values()->all();
+    expect($missed->customerId)->not->toBeNull()
+        ->and($shape($missed))->toBe($shape($received))
+        ->and(WorkflowRun::query()->where('order_id', $received->id)->count())->toBe($before)
+        ->and(WorkflowRun::query()->where('order_id', $missed->id)->where('status', WorkflowRun::DONE)->orderBy('rule_id')->pluck('rule_id')->all())->toBe([$paid->id, $picked->id, $requested->id]);
 });
