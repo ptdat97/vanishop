@@ -17,6 +17,7 @@ return [
     'choose_remaining' => 'Vui lòng chọn đủ các tuỳ chọn còn lại.',
     'choose_variant' => 'Vui lòng chọn phân loại sản phẩm.',
     'issue_unavailable' => 'Sản phẩm đã ngừng bán.',
+    'issue_not_in_market' => 'Chưa bán ở nơi giao đang chọn.',
     'issue_insufficient_stock' => 'Không đủ hàng cho số lượng này.',
     'issue_price_changed' => 'Giá đã thay đổi so với lúc thêm vào giỏ.',
     'voucher_applied' => 'Đã áp dụng mã :code.',

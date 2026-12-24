@@ -234,6 +234,11 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         });
     }
 
+    public function useCurrency(CartKey $key, string $currencyCode): CartView
+    {
+        return $this->views->cached($this->inCurrency($this->find($key), $currencyCode), $this->locale(), $this->now());
+    }
+
     public function forCustomer(int $customerId, string $currencyCode): CartView
     {
         return $this->views->cached($this->customerCart($customerId, $currencyCode), $this->locale(), $this->now());
@@ -249,7 +254,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         return array_map(strval(...), $this->find($key)->voucher_codes ?? []);
     }
 
-    public function revision(CartKey $key): ?int
+    public function revision(CartKey $key, ?string $currencyCode = null): ?int
     {
         try {
             $cart = $this->find($key);
@@ -257,13 +262,43 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
             return null;
         }
 
-        return $cart->status->isOpen() ? (int) $cart->lock_version : null;
+        if (! $cart->status->isOpen()) {
+            return null;
+        }
+
+        return (int) ($currencyCode === null ? $cart : $this->inCurrency($cart, $currencyCode))->lock_version;
+    }
+
+    /** Giỏ ở đúng tiền tệ; khác thì khoá giỏ, đổi tiền tệ và chụp lại giá từng dòng. Giỏ đã đóng giữ nguyên. */
+    private function inCurrency(Cart $cart, string $currencyCode): Cart
+    {
+        if ($cart->currency_code === $currencyCode || ! $cart->status->isOpen()) {
+            return $cart;
+        }
+
+        return DB::transaction(function () use ($cart, $currencyCode): Cart {
+            $locked = Cart::query()->whereKey($cart->id)->lockForUpdate()->firstOrFail();
+            if ($locked->currency_code === $currencyCode || ! $locked->status->isOpen()) {
+                return $locked;
+            }
+            $variantIds = CartLine::query()->where('cart_id', $locked->id)->distinct()->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->all();
+            $prices = $variantIds === [] ? [] : $this->prices->forVariants($variantIds, new PricingContext($this->now(), customerId: $locked->customer_id, currencyCode: $currencyCode));
+            foreach ($variantIds as $variantId) {
+                CartLine::query()->where('cart_id', $locked->id)->where('variant_id', $variantId)
+                    ->update(['unit_price_snapshot' => isset($prices[$variantId]) ? $prices[$variantId]->amount->amount : null]);
+            }
+            $this->touch($locked, ['currency_code' => $currencyCode]);
+
+            return $locked;
+        }, attempts: 3);
     }
 
     private function customerCart(int $customerId, string $currencyCode): Cart
     {
         return $this->readOnly->remember(self::MEMO.'customer:'.$customerId, function () use ($customerId, $currencyCode): Cart {
-            return $this->openCartOf($customerId) ?? Cart::query()->create([
+            $open = $this->openCartOf($customerId);
+
+            return $open !== null ? $this->inCurrency($open, $currencyCode) : Cart::query()->create([
                 'public_id' => (string) Str::ulid(),
                 'token_hash' => hash('sha256', Str::random(48)), // không ai giữ token: chỉ truy cập qua phiên khách
                 'customer_id' => $customerId,
@@ -505,7 +540,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
             CartLine::query()->updateOrCreate(
                 ['cart_id' => $into->id, 'variant_id' => $line->variant_id, 'options_hash' => $line->options_hash],
-                ['quantity' => $quantity, 'unit_price_snapshot' => $current->unit_price_snapshot ?? $line->unit_price_snapshot, 'meta' => $current->meta ?? $line->meta],
+                ['quantity' => $quantity, 'unit_price_snapshot' => $current->unit_price_snapshot ?? ($from->currency_code === $into->currency_code ? $line->unit_price_snapshot : $prices[$line->variant_id]->amount->amount), 'meta' => $current->meta ?? $line->meta],
             );
             $lineCount += $current === null ? 1 : 0;
         }

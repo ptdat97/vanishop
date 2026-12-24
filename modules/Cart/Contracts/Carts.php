@@ -88,8 +88,15 @@ interface Carts
     public function merge(CartKey $source, CartKey $target): CartView;
 
     /**
-     * Giỏ đang mở của khách hàng trên kênh hiện tại (tạo mới nếu chưa có). Giỏ của khách truy cập bằng
-     * phiên đăng nhập (CurrentContext là actor customer), không cần token giỏ.
+     * Chuyển giỏ sang tiền tệ khác (khách đổi nơi giao, ADR-061 §4): tính lại giá mọi dòng theo bảng giá của tiền tệ đó. Dòng
+     * chưa có giá thì ở lại giỏ với `CartLineView::ISSUE_NOT_IN_MARKET`, không được chọn thanh toán. Cùng tiền tệ → không ghi.
+     */
+    public function useCurrency(CartKey $key, string $currencyCode): CartView;
+
+    /**
+     * Giỏ đang mở của khách hàng trên kênh hiện tại (tạo mới nếu chưa có), chuyển sang `$currencyCode` nếu đang ở tiền tệ khác
+     * ({@see self::useCurrency()}). Giỏ của khách truy cập bằng phiên đăng nhập (CurrentContext là actor customer), không cần
+     * token giỏ.
      */
     public function forCustomer(int $customerId, string $currencyCode): CartView;
 
@@ -102,9 +109,9 @@ interface Carts
     /**
      * Phiên bản của giỏ còn dùng được (tồn tại, đúng token hoặc của khách đang đăng nhập, đang mở), null nếu không: mọi thay
      * đổi giỏ tăng phiên bản. Một truy vấn, không dựng giỏ (0.5.128; thay `isOpen()` của 0.5.127) — dùng để biết giỏ còn
-     * mở, hoặc làm khoá nhớ dữ liệu dựng từ giỏ (giỏ mini).
+     * mở, hoặc làm khoá nhớ dữ liệu dựng từ giỏ (giỏ mini). `$currencyCode`: giỏ ở tiền tệ khác thì chuyển trước.
      */
-    public function revision(CartKey $key): ?int;
+    public function revision(CartKey $key, ?string $currencyCode = null): ?int;
 
     /**
      * Mã giảm giá đang gắn với giỏ — như `view()->voucherCodes` nhưng không dựng giỏ (0.5.132): một truy vấn.

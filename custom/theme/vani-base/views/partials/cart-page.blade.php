@@ -48,7 +48,7 @@
                             @else
                                 <p class="vani-overline text-muted">{{ __('theme::cart.product_no_longer_available') }}</p>
                             @endif
-                            @foreach ($line['issues'] as $issue)
+                            @foreach (in_array('not_in_market', $line['issues'], true) ? ['not_in_market'] : $line['issues'] as $issue)
                                 <p class="mt-1 text-xs text-danger">{{ __('storefront::messages.issue_'.$issue) }}</p>
                             @endforeach
                         </div>

@@ -15,6 +15,7 @@ use Modules\Storefront\Application\CartPresenter;
 use Modules\Storefront\Application\CartVoucher;
 use Modules\Storefront\Application\CheckoutPresenter;
 use Modules\Storefront\Http\Requests\CartLineRequest;
+use Modules\Storefront\Http\Requests\CartMarketRequest;
 use Modules\Storefront\Http\Requests\CartQuantityRequest;
 use Modules\Storefront\Http\Requests\CartSelectionRequest;
 use Modules\Storefront\Http\Requests\CartVouchersRequest;
@@ -83,6 +84,12 @@ final class CartController
             'deselect' => $this->carts->deselect($key, $request->lineIds()),
             default => $this->carts->selectOnly($key, $request->lineIds()),
         });
+    }
+
+    /** Đổi nước giao của giỏ (ADR-061 §4): khác tiền tệ thì tính lại cả giỏ, món chưa bán ở đó mang `not_in_market`. */
+    public function market(CartMarketRequest $request, string $cart): JsonResponse
+    {
+        return $this->respond($this->carts->useCurrency($this->key($request, $cart), $request->market()->currencyCode));
     }
 
     /**

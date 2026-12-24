@@ -17,6 +17,7 @@ return [
     'choose_remaining' => 'Please choose the remaining options.',
     'choose_variant' => 'Please choose a product option.',
     'issue_unavailable' => 'This product is no longer available.',
+    'issue_not_in_market' => 'Not sold at the selected delivery location.',
     'issue_insufficient_stock' => 'Not enough stock for this quantity.',
     'issue_price_changed' => 'The price changed since it was added.',
     'voucher_applied' => 'Code :code applied.',

@@ -20,6 +20,7 @@ use Modules\Storefront\Contracts\CurrentCart;
 /**
  * Giỏ của native storefront. Khách vãng lai: khoá giỏ (id công khai + token) giữ trong phiên web thay cho header
  * X-Vani-Cart-Token; kèm cookie mã hoá sống bằng thời gian giữ giỏ (`CartSettings::TTL_DAYS`) vì phiên hết hạn sau vài giờ. Khách đã đăng nhập: giỏ của khách (`Carts::forCustomer`, truy cập theo actor, không cần token).
+ * Giỏ theo tiền tệ của thị trường đang xem: khách đổi "Giao đến" thì tính lại giá ở lần đọc kế tiếp (ADR-061 §4).
  * Cùng contract `Carts` nên hành vi giống hệt Storefront API.
  */
 final class NativeCart implements CurrentCart
@@ -89,7 +90,7 @@ final class NativeCart implements CurrentCart
             return true;
         }
         $key = $this->key();
-        if ($key !== null && $this->carts->revision($key) === null) {
+        if ($key !== null && $this->carts->revision($key, $this->currency()) === null) {
             $this->forget();
 
             return false;
@@ -111,7 +112,7 @@ final class NativeCart implements CurrentCart
         }
 
         try {
-            $view = $this->carts->view($key);
+            $view = $this->carts->useCurrency($key, $this->currency());
         } catch (CartRejected) {
             $this->forget();
 
@@ -136,7 +137,7 @@ final class NativeCart implements CurrentCart
         if ($key !== null && $this->customerId() !== null) {
             return $key;
         }
-        if ($key !== null && $this->carts->revision($key) !== null) {
+        if ($key !== null && $this->carts->revision($key, $this->currency()) !== null) {
             $this->remember($key); // khách còn dùng giỏ: gia hạn cookie
 
             return $key;

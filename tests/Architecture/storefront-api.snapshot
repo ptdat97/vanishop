@@ -512,7 +512,7 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string
@@ -619,7 +619,7 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string
@@ -738,7 +738,7 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string
@@ -871,7 +871,7 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string
@@ -990,7 +990,7 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string
@@ -1089,6 +1089,132 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+PUT /carts/{cart}/market security[cartToken,customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: object
+    $.data.checkout_ready: boolean
+    $.data.currency: string
+    $.data.discount_summary: object|null optional
+    $.data.discount_summary.code: string|null
+    $.data.discount_summary.discount: object
+    $.data.discount_summary.discount.amount: integer
+    $.data.discount_summary.discount.currency: string
+    $.data.discount_summary.discount.formatted: string
+    $.data.discount_summary.total: object
+    $.data.discount_summary.total.amount: integer
+    $.data.discount_summary.total.currency: string
+    $.data.discount_summary.total.formatted: string
+    $.data.extensions: object optional
+    $.data.id: string
+    $.data.item_count: integer
+    $.data.lines: array
+    $.data.lines[]: object
+    $.data.lines[].compare_at: object|null optional
+    $.data.lines[].compare_at.amount: integer
+    $.data.lines[].compare_at.currency: string
+    $.data.lines[].compare_at.formatted: string
+    $.data.lines[].components: array optional
+    $.data.lines[].components[]: object
+    $.data.lines[].components[].name: string
+    $.data.lines[].components[].quantity: integer
+    $.data.lines[].components[].sku: string
+    $.data.lines[].components[].variant: string
+    $.data.lines[].components[].variant_id: integer
+    $.data.lines[].id: integer
+    $.data.lines[].issues: array
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
+    $.data.lines[].line_total: object|null
+    $.data.lines[].line_total.amount: integer
+    $.data.lines[].line_total.currency: string
+    $.data.lines[].line_total.formatted: string
+    $.data.lines[].options: object|array optional
+    $.data.lines[].options[]: any
+    $.data.lines[].options{}: object
+    $.data.lines[].options{}{}: string|integer|number|boolean|null
+    $.data.lines[].price_when_added: object|null optional
+    $.data.lines[].price_when_added.amount: integer
+    $.data.lines[].price_when_added.currency: string
+    $.data.lines[].price_when_added.formatted: string
+    $.data.lines[].product: object|null
+    $.data.lines[].product.image_url: string|null optional
+    $.data.lines[].product.name: string|null
+    $.data.lines[].product.slug: string
+    $.data.lines[].product.variant_label: string
+    $.data.lines[].product.variant_options: array
+    $.data.lines[].product.variant_options[]: object
+    $.data.lines[].product.variant_options[].code: string
+    $.data.lines[].product.variant_options[].name: string
+    $.data.lines[].product.variant_options[].type: string
+    $.data.lines[].product.variant_options[].value: string
+    $.data.lines[].quantity: integer
+    $.data.lines[].selected: boolean
+    $.data.lines[].sku: string|null optional
+    $.data.lines[].unit_price: object|null
+    $.data.lines[].unit_price.amount: integer
+    $.data.lines[].unit_price.currency: string
+    $.data.lines[].unit_price.formatted: string
+    $.data.lines[].variant_id: integer
+    $.data.payable_line_ids: array
+    $.data.payable_line_ids[]: integer
+    $.data.promotion_hints: array optional
+    $.data.promotion_hints[]: object closed
+    $.data.promotion_hints[].message: string
+    $.data.promotion_hints[].name: string
+    $.data.promotion_hints[].shortfall: object
+    $.data.promotion_hints[].shortfall.amount: integer
+    $.data.promotion_hints[].shortfall.currency: string
+    $.data.promotion_hints[].shortfall.formatted: string
+    $.data.promotion_hints[].target: string enum[merchandise,shipping]
+    $.data.selected_count: integer
+    $.data.selected_subtotal: object
+    $.data.selected_subtotal.amount: integer
+    $.data.selected_subtotal.currency: string
+    $.data.selected_subtotal.formatted: string
+    $.data.shipping_discount: object optional
+    $.data.shipping_discount.amount: integer
+    $.data.shipping_discount.currency: string
+    $.data.shipping_discount.formatted: string
+    $.data.skipped_promotions: array optional
+    $.data.skipped_promotions[]: object
+    $.data.skipped_promotions[].message: string
+    $.data.skipped_promotions[].name: string
+    $.data.skipped_promotions[].reason: string enum[discount_cap]
+    $.data.status: string
+    $.data.subtotal: object
+    $.data.subtotal.amount: integer
+    $.data.subtotal.currency: string
+    $.data.subtotal.formatted: string
+    $.data.voucher_codes: array
+    $.data.voucher_codes[]: string
+  403
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
 PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
   200
     $: object
@@ -1123,7 +1249,7 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string
@@ -1249,7 +1375,7 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string
@@ -2032,7 +2158,7 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data.lines[].components[].variant_id: integer
     $.data.lines[].id: integer
     $.data.lines[].issues: array
-    $.data.lines[].issues[]: string enum[unavailable,insufficient_stock,price_changed]
+    $.data.lines[].issues[]: string enum[unavailable,not_in_market,insufficient_stock,price_changed]
     $.data.lines[].line_total: object|null
     $.data.lines[].line_total.amount: integer
     $.data.lines[].line_total.currency: string

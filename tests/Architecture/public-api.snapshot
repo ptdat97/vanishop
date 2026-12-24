@@ -36,9 +36,10 @@ interface Modules\Cart\Contracts\Carts
   selectOnly(Modules\Cart\Contracts\Data\CartKey $key, array $lineIds): Modules\Cart\Contracts\Data\CartView
   setVoucherCodes(Modules\Cart\Contracts\Data\CartKey $key, array $codes): Modules\Cart\Contracts\Data\CartView
   merge(Modules\Cart\Contracts\Data\CartKey $source, Modules\Cart\Contracts\Data\CartKey $target): Modules\Cart\Contracts\Data\CartView
+  useCurrency(Modules\Cart\Contracts\Data\CartKey $key, string $currencyCode): Modules\Cart\Contracts\Data\CartView
   forCustomer(int $customerId, string $currencyCode): Modules\Cart\Contracts\Data\CartView
   customerCartKey(int $customerId, string $currencyCode): Modules\Cart\Contracts\Data\CartKey
-  revision(Modules\Cart\Contracts\Data\CartKey $key): ?int
+  revision(Modules\Cart\Contracts\Data\CartKey $key, ?string $currencyCode = NULL): ?int
   voucherCodes(Modules\Cart\Contracts\Data\CartKey $key): array
   attachToCustomer(Modules\Cart\Contracts\Data\CartKey $guestCart, int $customerId): Modules\Cart\Contracts\Data\CartView
   lockForCheckout(Modules\Cart\Contracts\Data\CartKey $key): Modules\Cart\Contracts\Data\CartView
@@ -55,6 +56,7 @@ class Modules\Cart\Contracts\Data\CartLineView
   const ISSUE_UNAVAILABLE = 'unavailable'
   const ISSUE_INSUFFICIENT_STOCK = 'insufficient_stock'
   const ISSUE_PRICE_CHANGED = 'price_changed'
+  const ISSUE_NOT_IN_MARKET = 'not_in_market'
   __construct(int $id, int $variantId, int $quantity, ?Modules\Catalog\Contracts\Data\SellableVariant $variant, ?Modules\Shared\Domain\Money\Money $unitPrice, ?Modules\Shared\Domain\Money\Money $compareAt, ?Modules\Shared\Domain\Money\Money $snapshotPrice, ?Modules\Shared\Domain\Money\Money $lineTotal, array $issues, array $options = array (
 ), ?string $priceListCode = NULL, bool $selected = true, ?Modules\Pricing\Contracts\Data\PriceDecision $priceDecision = NULL)
   blocksCheckout(): bool

@@ -1374,6 +1374,87 @@
                 ]
             }
         },
+        "/carts/{cart}/market": {
+            "put": {
+                "tags": ["Giỏ hàng"],
+                "summary": "Đổi nước giao của giỏ",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
+                        "name": "cart",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id công khai của giỏ (`data.id` khi tạo giỏ).",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["country"],
+                                "properties": {
+                                    "country": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 2,
+                                        "description": "Mã nước ISO 3166-1, thuộc một thị trường đang bật (`GET /store` → `market.options`). Khác tiền tệ với giỏ thì cả giỏ được tính lại."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Giỏ.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/cart.json"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {
+                        "cartToken": []
+                    },
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
         "/carts/{cart}/selection": {
             "put": {
                 "tags": ["Giỏ hàng"],

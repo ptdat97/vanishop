@@ -15,6 +15,7 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Ghép dòng giỏ với catalog, giá hiện tại và số có thể bán của kênh.
@@ -78,6 +79,9 @@ final class CartViewBuilder
 
             if ($variant === null || $price === null) {
                 $issues[] = CartLineView::ISSUE_UNAVAILABLE;
+                if ($variant !== null && $cart->currency_code !== StoreCurrency::code()) {
+                    $issues[] = CartLineView::ISSUE_NOT_IN_MARKET;
+                }
             } elseif (($stock[$line->variant_id] ?? 0) < $variantQuantities[$line->variant_id]) {
                 $issues[] = CartLineView::ISSUE_INSUFFICIENT_STOCK;
             }

@@ -352,6 +352,7 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     $mLine = collect($this->postJson("{$this->api}/carts/{$cart}/lines", ['variant_id' => $this->m->id, 'quantity' => 1], $headers)->assertOk()->json('data.lines'))->firstWhere('variant_id', $this->m->id)['id'];
     assertStorefrontContract($this->patchJson("{$this->api}/carts/{$cart}/lines/{$mLine}", ['quantity' => 2], $headers)->assertOk(), '/carts/{cart}/lines/{line}', 'PATCH');
     assertStorefrontContract($this->deleteJson("{$this->api}/carts/{$cart}/lines/{$mLine}", [], $headers)->assertOk(), '/carts/{cart}/lines/{line}', 'DELETE');
+    assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/market", ['country' => 'VN'], $headers)->assertOk(), '/carts/{cart}/market', 'PUT');
     assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/selection", ['line_ids' => [$lineId]], $headers)->assertOk(), '/carts/{cart}/selection', 'PUT');
     assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/vouchers", ['voucher_codes' => ['KHONG-CO']], $headers)->assertOk(), '/carts/{cart}/vouchers', 'PUT');
     // Mã sai không được lưu, không có giảm tự động → tóm tắt giảm giá null (khoá vẫn có ở lệnh xem giỏ, 0.5.166).

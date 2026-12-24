@@ -20,6 +20,7 @@
 | Chọn dòng (0.3.64) | `selected` mặc định true; `select`/`deselect`/`selectOnly` dưới cùng khoá giỏ. Checkout chỉ lấy dòng đã chọn (khuyến mãi, phí, thuế tính trên phần đó); dòng `unavailable` không tính là đã chọn; dòng chưa chọn không chặn thanh toán. Sau khi đặt, `markOrdered` xoá dòng đã vào đơn — giỏ chỉ `converted` khi hết dòng; dòng còn lại được chọn lại và mã giảm giá của giỏ bị gỡ (đã dùng cho đơn vừa đặt). Thêm lại dòng đã bỏ chọn → chọn lại |
 | Mua ngay | `buyNow` = thêm dòng + chỉ chọn riêng dòng đó, cùng một lần khoá; dòng khác ở lại giỏ (bỏ chọn) |
 | Gộp giỏ | Khi đăng nhập: cộng dồn số lượng, kẹp theo giới hạn dòng và ATS — ATS tính trên tổng của variant ở mọi dòng (khác tuỳ chọn), như khi thêm vào giỏ (không giảm dòng sẵn có của giỏ đích); dòng nhận thêm hàng qua hook `vani.cart.validate_line`, bị plugin chặn thì giữ nguyên, bỏ dòng không còn bán, giỏ nguồn → `merged`, phát `CartUpdated` |
+| Tiền tệ | Một giỏ một tiền tệ ([ADR-061 §4](../19-adr/ADR-061-cross-border-markets.md)). Đổi thị trường: `Carts::useCurrency()` khoá giỏ, tính lại mọi dòng; dòng chưa có giá ở tiền tệ mới ở lại giỏ với `not_in_market`, không được chọn. Mã giảm giá giữ nguyên, kiểm lại lúc đặt. Gộp hai giỏ khác tiền tệ: theo giỏ đích |
 | Giới hạn | Tối đa 20/variant, 50 dòng/giỏ (Admin → Cài đặt → Bán hàng & thuế) |
 | Đồng thời | Mọi thay đổi khoá dòng `carts` (`FOR UPDATE`) → nhiều tab cùng sửa không mất cập nhật (concurrency test) |
 | Không giữ hàng | Giỏ **không** reserve tồn (tránh khoá hàng ảo); reserve chỉ xảy ra trong `PlaceOrder` |

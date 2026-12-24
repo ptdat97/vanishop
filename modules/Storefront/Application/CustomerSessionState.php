@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Modules\Cart\Contracts\Carts;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\PageCache\ContentSchedule;
 use Modules\Storefront\Contracts\PublicPageExpiry;
@@ -23,6 +24,7 @@ final class CustomerSessionState
         private readonly NativeCart $cart,
         private readonly CartPresenter $carts,
         private readonly Carts $cartStore,
+        private readonly CurrentContext $context,
         private readonly SharedPageData $shared,
         private readonly ContentSchedule $schedule,
     ) {}
@@ -59,7 +61,7 @@ final class CustomerSessionState
     private function miniCart(Request $request, string $locale): array
     {
         $key = $this->cart->key();
-        $revision = $key === null ? null : $this->cartStore->revision($key);
+        $revision = $key === null ? null : $this->cartStore->revision($key, $this->context->currencyCode());
         if ($key === null || $revision === null) {
             return $this->buildMiniCart();
         }

@@ -276,6 +276,7 @@
                             "type": "string",
                             "enum": [
                                 "unavailable",
+                                "not_in_market",
                                 "insufficient_stock",
                                 "price_changed"
                             ]

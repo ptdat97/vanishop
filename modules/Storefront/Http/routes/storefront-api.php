@@ -55,6 +55,7 @@ Route::middleware('vani.customer:optional')->group(function () {
         Route::post('carts/{cart}/lines', [CartController::class, 'addLine'])->where('cart', '[0-9A-Z]{26}')->name('carts.lines.store');
         Route::patch('carts/{cart}/lines/{line}', [CartController::class, 'updateLine'])->where('cart', '[0-9A-Z]{26}')->whereNumber('line')->name('carts.lines.update');
         Route::delete('carts/{cart}/lines/{line}', [CartController::class, 'removeLine'])->where('cart', '[0-9A-Z]{26}')->whereNumber('line')->name('carts.lines.destroy');
+        Route::put('carts/{cart}/market', [CartController::class, 'market'])->where('cart', '[0-9A-Z]{26}')->name('carts.market');
         Route::put('carts/{cart}/selection', [CartController::class, 'selection'])->where('cart', '[0-9A-Z]{26}')->name('carts.selection');
         Route::put('carts/{cart}/vouchers', [CartController::class, 'vouchers'])->where('cart', '[0-9A-Z]{26}')->middleware('throttle:vani-voucher')->name('carts.vouchers');
 

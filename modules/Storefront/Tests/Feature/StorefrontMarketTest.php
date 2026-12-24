@@ -2,7 +2,9 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Persistence\Models\Cart;
+use Modules\Cart\Persistence\Models\CartLine;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Pricing\Application\ListPriceSync;
@@ -101,13 +103,59 @@ it('lọc và sắp xếp theo giá dùng tiền tệ đang xem; ô nhập giá 
     ($this->visit)('/tim-kiem?price_min=150000')->assertSee('value="150000"', false)->assertSee('data-price-scale="1"', false);
 });
 
-it('giỏ mới theo thị trường đang xem; giỏ đã tạo giữ tiền tệ khi khách đổi trang', function () {
+it('đổi nơi giao: giỏ tính lại theo tiền tệ mới, món chưa có giá ở lại giỏ kèm lý do; đổi về thì như cũ', function () {
     ($this->open)();
-    $this->withUnencryptedCookies(['vani_ship_to' => 'US'])->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1])->assertRedirect();
+    $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 2])->assertRedirect();
+    $this->post('/gio-hang', ['variant_id' => $this->m->id, 'quantity' => 1])->assertRedirect();
+    ($this->visit)('/gio-hang', 'VN')->assertSee('800.000 ₫')->assertDontSee('Chưa bán ở nơi giao đang chọn.');
 
-    expect(Cart::query()->sole()->currency_code)->toBe('USD');
-    ($this->visit)('/gio-hang', 'VN')->assertSee('19,99 $')->assertDontSee('300.000 ₫');
-    expect(Cart::query()->count())->toBe(1);
+    ($this->visit)('/gio-hang', 'US')->assertSee('39,98 $')->assertSee('Chưa bán ở nơi giao đang chọn.')->assertDontSee('800.000 ₫')->assertDontSee('Giá đã thay đổi');
+    expect(Cart::query()->sole()->currency_code)->toBe('USD')
+        ->and(CartLine::query()->orderBy('id')->pluck('unit_price_snapshot')->all())->toBe([1_999, null]);
+
+    // Không đổi nữa thì không ghi giỏ.
+    $version = Cart::query()->sole()->lock_version;
+    ($this->visit)('/gio-hang', 'AU');
+    expect(Cart::query()->sole()->lock_version)->toBe($version);
+
+    ($this->visit)('/gio-hang', 'VN')->assertSee('800.000 ₫');
+});
+
+it('thêm vào giỏ và giỏ mini theo thị trường đang xem, kể cả giỏ tạo ở thị trường khác', function () {
+    ($this->open)();
+    $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1])->assertRedirect();
+    $added = $this->withUnencryptedCookies(['vani_ship_to' => 'US'])->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1], ['Accept' => 'application/json'])->assertOk();
+    expect($added->json('cart.subtotal.amount'))->toBe(3_998)->and($added->json('cart.currency'))->toBe('USD');
+
+    expect(($this->visit)('/_vani/phien', 'VN')->json('cart.subtotal.currency'))->toBe('VND')
+        ->and(($this->visit)('/_vani/phien', 'US')->json('cart.subtotal.amount'))->toBe(3_998);
+});
+
+it('Storefront API: PUT /carts/{id}/market tính lại giỏ; nước chưa giao tới thì 422', function () {
+    ($this->open)();
+    $api = '/api/storefront/v1/carts';
+    $created = $this->postJson($api)->assertCreated();
+    [$cart, $headers] = ["{$api}/".$created->json('data.id'), ['X-Vani-Cart-Token' => $created->json('meta.token')]];
+    $this->postJson("{$cart}/lines", ['variant_id' => $this->m->id, 'quantity' => 1], $headers)->assertOk();
+
+    $this->putJson("{$cart}/market", ['country' => 'FR'], $headers)->assertStatus(422);
+    $this->putJson("{$cart}/market", ['country' => 'us'], $headers)->assertOk()
+        ->assertJsonPath('data.currency', 'USD')->assertJsonPath('data.lines.0.issues', ['unavailable', 'not_in_market'])
+        ->assertJsonPath('data.checkout_ready', false);
+    $this->putJson("{$cart}/market", ['country' => 'VN'], ['X-Vani-Cart-Token' => 'sai'])->assertNotFound();
+});
+
+it('gộp giỏ khác tiền tệ: theo tiền tệ giỏ đích, giá chụp lại không báo "giá đã đổi"', function () {
+    ($this->open)();
+    $merged = T::seed(function () {
+        $carts = app(Carts::class);
+        [$from, $into] = [$carts->create('VND')->key, $carts->create('USD')->key];
+        $carts->addLine($from, $this->s->id, 2);
+
+        return $carts->merge($from, $into);
+    });
+
+    expect($merged->currencyCode)->toBe('USD')->and($merged->subtotal->amount)->toBe(3_998)->and($merged->lines[0]->issues)->toBe([]);
 });
 
 it('ô "Giao đến" liệt kê mọi nước đang giao, chọn sẵn thị trường của trang', function () {

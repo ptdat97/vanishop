@@ -19,6 +19,9 @@ final readonly class CartLineView
 
     public const string ISSUE_PRICE_CHANGED = 'price_changed';
 
+    /** Đi kèm `unavailable`: SKU đang bán nhưng chưa có giá ở tiền tệ của giỏ (ADR-061 §3). */
+    public const string ISSUE_NOT_IN_MARKET = 'not_in_market';
+
     /**
      * @param  SellableVariant|null  $variant  null khi sản phẩm đã ngừng bán/ẩn
      * @param  list<string>  $issues
