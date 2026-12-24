@@ -331,6 +331,11 @@ return [
         'collection_remove' => 'Gỡ khỏi bộ sưu tập',
         'conflict' => 'Một danh mục hoặc bộ sưu tập chỉ có thể được thêm hoặc gỡ trong cùng một lần lưu.',
     ],
+    'bulk_customs' => [
+        'title' => 'Điền dữ liệu hải quan',
+        'hint' => 'Ô để trống giữ nguyên. Ô có nhập sẽ thay dữ liệu cũ của mọi sản phẩm đã chọn, nên chỉ chọn các sản phẩm cùng loại hàng và chất liệu.',
+        'keep_country' => 'Giữ nước xuất xứ hiện tại',
+    ],
     'products_index' => [
         'clear_selection' => 'Bỏ chọn tất cả',
         'select_results_failed' => 'Không thể chọn kết quả. Hãy thử lại.',

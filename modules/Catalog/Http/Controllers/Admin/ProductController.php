@@ -17,6 +17,7 @@ use Inertia\Response;
 use Modules\Catalog\Application\AdminQueries;
 use Modules\Catalog\Application\Categories\CategoryTreeQuery;
 use Modules\Catalog\Application\Products\ProductBulkEditor;
+use Modules\Catalog\Application\Products\ProductCustoms;
 use Modules\Catalog\Application\Products\ProductDuplicator;
 use Modules\Catalog\Application\Products\ProductFile;
 use Modules\Catalog\Application\Products\ProductIdentifiers;
@@ -107,6 +108,8 @@ final class ProductController
             ])->all(),
             'canManage' => $canManage,
             'classificationUrl' => $canManage ? route('admin.catalog.products.bulk-classify') : null,
+            // Điền dữ liệu hải quan hàng loạt: chỉ khi cửa hàng bán bằng tiền tệ thứ hai (như ô ở form sản phẩm).
+            'customs' => $canManage && $this->sellsAbroad() ? ['url' => route('admin.catalog.products.bulk-customs'), 'countries' => $this->originCountries()] : null,
             'canManagePrices' => Gate::allows('pricing.manage'),
             'fileUrls' => ['export' => route('admin.catalog.products.export'), 'import' => route('admin.catalog.products.import')],
             'extensions' => [
@@ -226,6 +229,29 @@ final class ProductController
         }
 
         $result = $editor->classify(array_map('intval', $data['ids']), $changes);
+
+        return $this->bulkChanged(__('catalog::messages.bulk_edited', ['count' => $result['changed']]), $result['unchanged'], $result['missing']);
+    }
+
+    /**
+     * Điền dữ liệu hải quan cho nhiều sản phẩm (ADR-061 §8); ô để trống giữ nguyên.
+     */
+    public function bulkCustoms(Request $request, ProductBulkEditor $editor): RedirectResponse
+    {
+        Gate::authorize('catalog.manage');
+        if ($request->filled('hs_code')) {
+            $request->merge(['hs_code' => ProductCustoms::normalizeHsCode((string) $request->string('hs_code'))]);
+        }
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'list', 'max:'.self::BULK_MAX],
+            'ids.*' => ['integer', 'min:1'],
+            ...ProductCustoms::rules(),
+        ]);
+        $customs = new ProductCustoms($data['hs_code'] ?? null, $data['origin_country'] ?? null, $data['description'] ?? null);
+        if ($customs->isEmpty()) {
+            throw ValidationException::withMessages(['hs_code' => __('catalog::messages.bulk_customs_empty')]);
+        }
+        $result = $editor->customs(array_map('intval', $data['ids']), $customs);
 
         return $this->bulkChanged(__('catalog::messages.bulk_edited', ['count' => $result['changed']]), $result['unchanged'], $result['missing']);
     }
@@ -499,6 +525,12 @@ final class ProductController
         ));
     }
 
+    /** Cửa hàng có tiền tệ thứ hai (kể cả thị trường chưa bật): khi đó mới cần nhập dữ liệu hải quan. */
+    private function sellsAbroad(): bool
+    {
+        return count(app(Markets::class)->currencies()) > 1;
+    }
+
     /**
      * Nước của cửa hàng đứng đầu: hầu hết hàng làm trong nước.
      *
@@ -604,7 +636,7 @@ final class ProductController
                 ])->all(),
             ],
             // Khối dữ liệu hải quan (ADR-061 §8): chỉ hiện khi cửa hàng có tiền tệ thứ hai.
-            'customsCountries' => count(app(Markets::class)->currencies()) > 1 ? $this->originCountries() : null,
+            'customsCountries' => $this->sellsAbroad() ? $this->originCountries() : null,
             'canManagePrices' => Gate::allows('pricing.manage'),
             'linkTypes' => $linkTypes->map(fn (LinkType $type): array => ['id' => $type->id, 'label' => $type->translate('name') ?? $type->code, 'is_active' => $type->is_active])->all(),
             'videoDrivers' => array_values(array_map(fn (mixed $driver): array => ['code' => $driver->code(), 'label' => $driver->label(), 'hint' => $driver->inputHint()], $videoDrivers->all())),

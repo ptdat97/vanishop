@@ -12,6 +12,7 @@ use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Contracts\MarketSetup;
 
 require_once __DIR__.'/CatalogTestHelpers.php';
 require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';
@@ -181,4 +182,38 @@ it('file không có cột Mã sản phẩm → không có gì để áp dụng; 
     $this->get('/admin/catalog/products/export')->assertOk();
     $this->post('/admin/catalog/products/import', ['file' => ($this->csv)([['Mã sản phẩm'], ['A']])])->assertForbidden();
     $this->post('/admin/catalog/products/import/'.str_repeat('a', 40))->assertForbidden();
+});
+
+it('cột hải quan: chỉ xuất khi bán bằng tiền tệ thứ hai; nhập nhận tên nước và mã HS có dấu chấm, ô trống giữ nguyên, sai thì báo lỗi (ADR-061)', function () {
+    expect(($this->exported)()[0])->not->toContain('Mã HS');
+    app(MarketSetup::class)->save('intl', ['US'], false);
+    $bag = T::product($this->brand->id, ['product_code' => 'TUI01', 'name' => 'Túi da']);
+    $header = ['Mã sản phẩm', 'Tên sản phẩm', 'Mã HS', 'Nước xuất xứ', 'Mô tả hải quan (tiếng Anh)'];
+    $import = function (array ...$rows) use ($header): array {
+        $props = $this->post('/admin/catalog/products/import', ['file' => ($this->csv)([$header, ...$rows])])->assertOk()->viewData('page')['props'];
+        if ($props['urls']['apply'] !== null) {
+            $this->post('/admin/catalog/products/import/'.basename((string) $props['urls']['apply']))->assertSessionHas('success');
+        }
+
+        return $props['preview'];
+    };
+
+    $import(['TUI01', '', '6204.43.40.00', 'Việt Nam', "Women's silk dress"], ['AO09', 'Áo mới', '6109100000', 'vn', 'Cotton T-shirt']);
+    expect($bag->fresh())->hs_code->toBe('6204434000')->origin_country->toBe('VN')->customs_description->toBe("Women's silk dress")
+        ->and($bag->fresh()->translate('name'))->toBe('Túi da')
+        ->and(Product::query()->where('product_code', 'AO09')->sole())->hs_code->toBe('6109100000')->origin_country->toBe('VN');
+
+    $import(['TUI01', '', '', '', "Women's woven dress"]);
+    expect($bag->fresh())->hs_code->toBe('6204434000')->customs_description->toBe("Women's woven dress");
+
+    $preview = $import(['TUI01', '', '62', 'Xứ lạ', 'Đầm lụa']);
+    expect($preview['summary'])->toBe(['create' => 0, 'update' => 0, 'error' => 1])->and($preview['products'][0]['errors'])->toHaveCount(3);
+
+    // File xuất nhập lại được, không sửa gì thì không tăng phiên bản vì hải quan.
+    $rows = ($this->exported)();
+    $row = array_combine($rows[0], collect($rows)->firstWhere(0, 'TUI01'));
+    expect($row)->toMatchArray(['Mã HS' => '6204434000', 'Nước xuất xứ (mã 2 chữ)' => 'VN', 'Mô tả hải quan (tiếng Anh)' => "Women's woven dress"]);
+    $version = $bag->fresh()->lock_version;
+    $import(['TUI01', '', '6204434000', 'VN', "Women's woven dress"]);
+    expect($bag->fresh()->lock_version)->toBe($version);
 });

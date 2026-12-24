@@ -331,6 +331,11 @@ return [
         'collection_remove' => 'Remove from collections',
         'conflict' => 'Choose either add or remove for each category or collection in the same update.',
     ],
+    'bulk_customs' => [
+        'title' => 'Fill in customs data',
+        'hint' => 'Empty fields stay as they are. A filled field replaces the current data of every selected product, so select only products of the same type and material.',
+        'keep_country' => 'Keep current country of origin',
+    ],
     'products_index' => [
         'clear_selection' => 'Clear selection',
         'select_results_failed' => 'Could not select results. Try again.',

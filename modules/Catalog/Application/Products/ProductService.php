@@ -292,7 +292,7 @@ final class ProductService
             $product->track_inventory = $input->trackInventory;
         }
         if ($input->customs !== null) {
-            $product->fill(['hs_code' => $input->customs->hsCode, 'origin_country' => $input->customs->originCountry, 'customs_description' => $input->customs->description]);
+            $product->fill($input->customs->columns());
         }
     }
 

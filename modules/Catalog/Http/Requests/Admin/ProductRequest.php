@@ -6,6 +6,7 @@ namespace Modules\Catalog\Http\Requests\Admin;
 
 use DateTimeImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Modules\Catalog\Application\Products\ProductCustoms;
@@ -16,7 +17,6 @@ use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Contracts\Settings;
-use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\StoreLocale;
 
 final class ProductRequest extends FormRequest
@@ -40,8 +40,7 @@ final class ProductRequest extends FormRequest
         $categoryIds = array_values(array_filter((array) $this->input('category_ids', []), 'is_numeric'));
 
         if ($this->filled('customs.hs_code')) {
-            // Mã HS hay viết có dấu chấm (6204.43.40): lưu chữ số.
-            $this->merge(['customs' => [...(array) $this->input('customs'), 'hs_code' => str_replace(['.', ' '], '', (string) $this->input('customs.hs_code'))]]);
+            $this->merge(['customs' => [...(array) $this->input('customs'), 'hs_code' => ProductCustoms::normalizeHsCode((string) $this->input('customs.hs_code'))]]);
         }
 
         $this->merge([
@@ -79,10 +78,7 @@ final class ProductRequest extends FormRequest
             'attributes' => ['array'],
             'track_inventory' => ['sometimes', 'boolean'],
             'customs' => ['sometimes', 'array'],
-            'customs.hs_code' => ['nullable', 'string', 'regex:/^\d{6,10}$/'],
-            'customs.origin_country' => ['nullable', 'string', Rule::in(Countries::codes())],
-            // In lên chứng từ hải quan nên chỉ nhận chữ không dấu.
-            'customs.description' => ['nullable', 'string', 'max:255', 'ascii'],
+            ...Arr::prependKeysWith(ProductCustoms::rules(), 'customs.'),
             // Ảnh chọn khi thêm mới (Thư viện ảnh, theo thứ tự): gắn cho mọi SKU khi lưu lần đầu.
             'common_media_ids' => ['sometimes', 'array', 'list', 'max:'.VariantImages::MAX_IMAGES],
             'common_media_ids.*' => ['integer', 'min:1', 'distinct'],

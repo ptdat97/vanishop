@@ -17,8 +17,8 @@ use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Domain\RuleViolation;
 
 /**
- * Sửa hàng loạt sản phẩm từ danh sách Admin (stabilization A4): gán/gỡ danh mục, đổi thương hiệu, thêm/gỡ bộ sưu tập, xoá bản
- * nháp. Mỗi sản phẩm một transaction với cùng hệ quả như lưu form: tăng lock_version (form đang mở sẽ báo dữ liệu cũ),
+ * Sửa hàng loạt sản phẩm từ danh sách Admin (stabilization A4): gán/gỡ danh mục, đổi thương hiệu, thêm/gỡ bộ sưu tập, điền
+ * dữ liệu hải quan, xoá. Mỗi sản phẩm một transaction với cùng hệ quả như lưu form: tăng lock_version (form đang mở sẽ báo dữ liệu cũ),
  * audit, event ProductUpdated (cache, chỉ mục tìm kiếm). Sản phẩm không đổi gì thì không tính.
  */
 final class ProductBulkEditor
@@ -60,6 +60,26 @@ final class ProductBulkEditor
         }
 
         return $this->applyChanges($productIds, $changes, ['changes' => $classification]);
+    }
+
+    /**
+     * Điền dữ liệu hải quan; ô null giữ nguyên dữ liệu của từng sản phẩm.
+     *
+     * @param  list<int>  $productIds
+     * @return array{changed: int, unchanged: int, missing: list<int>}
+     */
+    public function customs(array $productIds, ProductCustoms $customs): array
+    {
+        $change = function (Product $product) use ($customs): bool {
+            if (! $customs->changes($product)) {
+                return false;
+            }
+            $product->fill($customs->filledFrom($product)->columns());
+
+            return true;
+        };
+
+        return $this->applyChanges($productIds, [$change], ['customs' => array_filter($customs->columns(), fn (?string $value): bool => $value !== null)]);
     }
 
     /** @return Closure(Product): bool */

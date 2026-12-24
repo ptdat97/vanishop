@@ -539,8 +539,8 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L132 ✅ (2026-12-23) | Lịch sử đơn hiện mã lý do do plugin ghi (`cod_auto_confirm`). Xong: contract `OrderReasonLabels` để plugin khai nhãn, `vani.cod` đã dùng; mã trong payload `order.confirmed` giữ nguyên. Tắt plugin thì đơn cũ lại hiện mã | Ordering, plugin `vani.cod` | [catalog](../04-extension/extension-point-catalog.md) |
 | L133 ✅ (2026-12-23) | Đơn giao thất bại rồi huỷ biến mất khỏi "Lợi nhuận sau trả hàng và phí giao", lợi nhuận ròng cao hơn thật. Xong: báo cáo trừ phí hãng của mọi kiện đã rời kho, kể cả của đơn đã huỷ | Ordering, `vani.reports` | `OrderStatistics::placedOrderDays(…, cancelled: true)` |
 | L134 ✅ (2026-12-23) | Đơn thay thế khi đổi hàng làm lệch "Số đơn", "Giá trị TB/đơn", "Giảm giá"; "Lợi nhuận gộp" trừ giá vốn hai lần cho một lần đổi. Xong: không đếm đơn thay thế, giá vốn chỉ tính phần chênh. Số đơn ở hồ sơ khách và điều kiện Workflow cũng không đếm đơn thay thế; hồ sơ đã lưu từ trước tự đúng lại ở lần đặt hoặc huỷ đơn kế tiếp của khách | Ordering, `vani.reports` | `OrderStatistics::exchangeOrders()` |
-| L135 | Dữ liệu hải quan (ADR-061 §8) nhập từng sản phẩm; chưa nhập hàng loạt ở danh sách và chưa có cột trong file sản phẩm. Danh sách đã lọc được sản phẩm còn thiếu | Catalog | `ProductBulkEditor`, `ProductFile` |
-| L136 | Hộp báo ở góc phải dưới che nút Lưu của `FormSaveBar`; báo lỗi không tự tắt nên phải đóng trước khi bấm Lưu lại (Ctrl/⌘ + S vẫn dùng được) | Admin (Shared) | Đặt vùng hộp báo cao hơn thanh lưu khi trang có `FormSaveBar` |
+| L135 ✅ (2026-12-24) | Dữ liệu hải quan (ADR-061 §8) phải nhập từng sản phẩm. Xong: nút "Điền dữ liệu hải quan" ở danh sách sản phẩm và ba cột trong file sản phẩm; ô để trống giữ nguyên. Chỉ hiện khi cửa hàng có tiền tệ thứ hai | Catalog | `ProductBulkEditor`, `ProductFile` |
+| L136 ✅ (2026-12-24) | Hộp báo ở góc phải dưới che nút Lưu. Xong: hộp báo nằm trên thanh lưu và trên hàng nút của hộp thoại đang mở | Admin (Shared) | `[data-toaster]` ở `admin.css` |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

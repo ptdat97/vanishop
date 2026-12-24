@@ -10,6 +10,7 @@ use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Shared\Contracts\MarketSetup;
 
 require_once __DIR__.'/CatalogTestHelpers.php';
 
@@ -220,4 +221,30 @@ it('báo và lọc sản phẩm thiếu dữ liệu: chưa có SKU, ảnh, danh 
     $this->get("/admin/catalog/products/{$this->shirt->id}/edit")->assertInertia(fn (Assert $page) => $page->where('missing', ['Chưa có ảnh', 'Chưa có danh mục', 'SKU chưa nhập khối lượng (đang dùng mặc định)', 'Chưa có mô tả']));
     $this->get("/admin/catalog/products/{$this->dress->id}/edit")->assertInertia(fn (Assert $page) => $page->where('missing', []));
     $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('missing', []));
+});
+
+it('điền dữ liệu hải quan hàng loạt: ô trống giữ nguyên, bỏ dấu chấm mã HS, cùng luật với form; chỉ có khi bán bằng tiền tệ thứ hai (ADR-061)', function () {
+    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('customs', null));
+    app(MarketSetup::class)->save('intl', ['US'], false);
+    $url = route('admin.catalog.products.bulk-customs');
+    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('customs.url', $url)->where('customs.countries.0.value', 'VN'));
+    T::seed(fn () => $this->shirt->update(['hs_code' => '6109100000', 'origin_country' => 'CN']));
+    Event::fake([ProductUpdated::class]);
+    $ids = [$this->dress->id, $this->shirt->id];
+
+    $this->post($url, ['ids' => $ids, 'origin_country' => 'VN', 'hs_code' => '', 'description' => null])->assertSessionHas('success', 'Đã cập nhật 2 sản phẩm.');
+    expect($this->dress->fresh())->hs_code->toBeNull()->origin_country->toBe('VN')->lock_version->toBe(1)
+        ->and($this->shirt->fresh())->hs_code->toBe('6109100000')->origin_country->toBe('VN')
+        ->and($this->plain->fresh()->origin_country)->toBeNull();
+
+    $this->post($url, ['ids' => $ids, 'hs_code' => '6109.10.00.00', 'origin_country' => 'VN'])
+        ->assertSessionHas('success', 'Đã cập nhật 1 sản phẩm. 1 sản phẩm đã đúng như vậy từ trước nên giữ nguyên.');
+    expect($this->dress->fresh()->hs_code)->toBe('6109100000');
+    Event::assertDispatchedTimes(ProductUpdated::class, 3);
+
+    $this->post($url, ['ids' => $ids])->assertSessionHasErrors('hs_code');
+    $this->post($url, ['ids' => $ids, 'hs_code' => '61', 'origin_country' => 'XX', 'description' => 'Áo thun'])->assertSessionHasErrors(['hs_code', 'origin_country', 'description']);
+    $this->actingAs(T::staff(['admin.access', 'catalog.view']), 'staff');
+    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('customs', null));
+    $this->post($url, ['ids' => $ids, 'origin_country' => 'VN'])->assertForbidden();
 });

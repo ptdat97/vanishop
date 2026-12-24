@@ -27,7 +27,9 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Support\BulkRun;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\DurableCache;
 use Modules\Shared\Support\StoreLocale;
 
@@ -64,6 +66,9 @@ final class ProductFile
         'brand' => ['Thương hiệu', ['thuong hieu', 'brand']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'categories' => ['Danh mục (mã, cách nhau bằng |)', ['danh muc (ma, cach nhau bang |)', 'danh muc', 'categories', 'category']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'description' => ['Mô tả', ['mo ta', 'description']], // i18n-ignore: tiêu đề cột file (định dạng file)
+        'hs_code' => ['Mã HS', ['ma hs', 'hs code', 'hs_code']], // i18n-ignore: tiêu đề cột file (định dạng file)
+        'origin_country' => ['Nước xuất xứ (mã 2 chữ)', ['nuoc xuat xu (ma 2 chu)', 'nuoc xuat xu', 'xuat xu', 'country of origin', 'origin country', 'origin_country']], // i18n-ignore: tiêu đề cột file (định dạng file)
+        'customs_description' => ['Mô tả hải quan (tiếng Anh)', ['mo ta hai quan (tieng anh)', 'mo ta hai quan', 'customs description', 'customs_description']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'option1' => ['Tuỳ chọn 1', ['tuy chon 1', 'option 1']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'value1' => ['Giá trị 1', ['gia tri 1', 'value 1']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'option2' => ['Tuỳ chọn 2', ['tuy chon 2', 'option 2']], // i18n-ignore: tiêu đề cột file (định dạng file)
@@ -76,6 +81,9 @@ final class ProductFile
         'set' => ['Món trong set (SKU x số lượng, cách nhau bằng |)', ['mon trong set (sku x so luong, cach nhau bang |)', 'mon trong set', 'set items']], // i18n-ignore: tiêu đề cột file (định dạng file)
         'set_discount' => ['Giảm giá set (%)', ['giam gia set (%)', 'giam gia set', 'set discount (%)', 'set discount']], // i18n-ignore: tiêu đề cột file (định dạng file)
     ];
+
+    /** Cột hải quan (theo sản phẩm, lấy ở dòng đầu): cột file => ô của {@see ProductCustoms}. File xuất chỉ có khi cửa hàng bán bằng tiền tệ thứ hai. */
+    private const array CUSTOMS = ['hs_code' => 'hs_code', 'origin_country' => 'origin_country', 'customs_description' => 'description'];
 
     /** Tra SKU món của set khi lập kế hoạch: có trong DB hoặc trong file · chưa kiểm (lô chạy nền, món có thể ở lô khác) · chỉ trong DB. */
     private const string SETS_IN_FILE = 'file';
@@ -96,6 +104,7 @@ final class ProductFile
         private readonly AuditLogger $audit,
         private readonly ProductListingProjector $listing,
         private readonly ProductFileSets $sets,
+        private readonly Markets $markets,
     ) {}
 
     /**
@@ -107,13 +116,15 @@ final class ProductFile
     public function export(?array $productIds = null): array
     {
         $fields = $this->fieldColumns();
-        $rows = [[...array_map(fn (array $column): string => $column[0], array_values(self::COLUMNS)), ...array_column($fields, 'header')]];
+        $customs = count($this->markets->currencies()) > 1;
+        $columns = $customs ? self::COLUMNS : array_diff_key(self::COLUMNS, self::CUSTOMS);
+        $rows = [[...array_map(fn (array $column): string => $column[0], array_values($columns)), ...array_column($fields, 'header')]];
         $statusLabels = (array) __('catalog::labels.product_status');
 
         Product::query()->withoutGlobalScopes()->with(['translations', 'brand', 'categories', 'options', ...VariantOptions::relations('variants.')])
             ->when($productIds !== null, fn (Builder $query) => $query->whereKey($productIds))
             ->orderBy('product_code')
-            ->chunk(200, function (Collection $products) use (&$rows, $fields, $statusLabels): void {
+            ->chunk(200, function (Collection $products) use (&$rows, $fields, $statusLabels, $customs): void {
                 $types = OptionType::query()->with('translations')->get()->keyBy('id');
                 // Cột của module/plugin: một lần cho cả lô (không N+1 theo sản phẩm).
                 $variantIds = $products->flatMap(fn (Product $product) => $product->variants->pluck('id'))->map(fn (mixed $id): int => (int) $id)->all();
@@ -125,6 +136,7 @@ final class ProductFile
                     $base = [
                         $product->product_code, $product->translate('name'), $statusLabels[$product->status->value] ?? $product->status->value, $product->brand?->name,
                         $product->categories->pluck('slug')->implode(' | '), $product->translate('description'),
+                        ...($customs ? [$product->hs_code, $product->origin_country, $product->customs_description] : []),
                     ];
                     foreach ($variants->isEmpty() ? [null] : $variants as $variant) {
                         $options = [];
@@ -375,7 +387,7 @@ final class ProductFile
         $product = $this->memo['products'][$code] ?? null;
         $plan = [
             'code' => $code, 'lines' => array_column($group['rows'], 'line'), 'action' => $product === null ? 'create' : 'update', 'product_id' => $product?->id,
-            'name' => $first('name') ?: null, 'description' => $first('description') ?: null, 'status' => null, 'brand' => null, 'category_ids' => null,
+            'name' => $first('name') ?: null, 'description' => $first('description') ?: null, 'status' => null, 'brand' => null, 'category_ids' => null, 'customs' => null,
             'axes' => [], 'variants' => [], 'new_skus' => 0, 'updated_skus' => 0,
         ];
 
@@ -403,6 +415,12 @@ final class ProductFile
                 $id = $this->remember('category:'.Str::lower($slug), fn (): mixed => Category::query()->where('slug', Str::lower($slug))->value('id'));
                 $id === null ? $errors[] = __('catalog::messages.import_category_missing', ['slug' => $slug]) : $plan['category_ids'][] = (int) $id;
             }
+        }
+
+        $customs = $this->customs($first, $errors);
+        // Không đổi so với đang có thì bỏ qua: nhập lại file xuất không tính là sửa hải quan.
+        if ($product === null ? ! $customs->isEmpty() : $customs->changes($product)) {
+            $plan['customs'] = $customs;
         }
 
         // Trục: loại tuỳ chọn theo thứ tự cột của dòng đầu; mọi dòng phải cùng loại.
@@ -527,9 +545,9 @@ final class ProductFile
                 $product = $this->products->create(new ProductInput(
                     productCode: $plan['code'], slug: ProductIdentifiers::uniqueSlug((string) $plan['name'], $plan['code']), status: $plan['status'] ?? ProductStatus::Draft,
                     translations: [$locale => ['name' => $plan['name'], 'description' => $plan['description']]],
-                    categoryIds: $plan['category_ids'] ?? [], primaryCategoryId: ($plan['category_ids'] ?? [])[0] ?? null, brandId: $brandId,
+                    categoryIds: $plan['category_ids'] ?? [], primaryCategoryId: ($plan['category_ids'] ?? [])[0] ?? null, brandId: $brandId, customs: $plan['customs'],
                 ));
-            } elseif ($plan['name'] !== null || $plan['description'] !== null || $plan['status'] !== null || $plan['brand'] !== null || $plan['category_ids'] !== null) {
+            } elseif ($plan['name'] !== null || $plan['description'] !== null || $plan['status'] !== null || $plan['brand'] !== null || $plan['category_ids'] !== null || $plan['customs'] !== null) {
                 $current = $this->products->inputFor($product);
                 $translations = $current->translations;
                 $locale = StoreLocale::default();
@@ -540,6 +558,7 @@ final class ProductFile
                     publishedFrom: $current->publishedFrom, publishedTo: $current->publishedTo, categoryIds: $categoryIds,
                     primaryCategoryId: in_array($current->primaryCategoryId, $categoryIds, true) ? $current->primaryCategoryId : ($categoryIds[0] ?? null),
                     attributes: $current->attributes, brandId: $plan['brand'] === null ? $current->brandId : $brandId, trackInventory: $current->trackInventory,
+                    customs: $plan['customs']?->filledFrom($product),
                 ), $product->lock_version);
             }
 
@@ -690,6 +709,53 @@ final class ProductFile
         }
 
         return null;
+    }
+
+    /**
+     * Ba ô hải quan của sản phẩm: mã HS bỏ dấu chấm, nước nhận mã hoặc tên (`VN`, `Việt Nam`).
+     *
+     * @param  Closure(string): string  $cell
+     * @param  list<string>  $errors
+     *
+     * @param-out  list<string>  $errors
+     */
+    private function customs(Closure $cell, array &$errors): ProductCustoms
+    {
+        $values = [
+            'hs_code' => ProductCustoms::normalizeHsCode($cell('hs_code')),
+            'origin_country' => $this->country($cell('origin_country')),
+            'description' => $cell('customs_description'),
+        ];
+        $failed = Validator::make($values, ProductCustoms::rules())->errors();
+        foreach (self::CUSTOMS as $column => $key) {
+            if ($failed->has($key)) {
+                $errors[] = (string) __("catalog::messages.import_{$column}_invalid", ['value' => $cell($column)]);
+                $values[$key] = '';
+            }
+        }
+
+        return new ProductCustoms($values['hs_code'] ?: null, $values['origin_country'] ?: null, $values['description'] ?: null);
+    }
+
+    /** Mã nước theo mã hoặc tên trong các ngôn ngữ đang bật; không nhận ra thì trả lại chữ đã nhập để báo lỗi. */
+    private function country(string $value): string
+    {
+        $code = Str::upper($value);
+        if ($code === '' || Countries::exists($code)) {
+            return $code;
+        }
+        $names = $this->remember('countries', function (): array {
+            $names = [];
+            foreach (StoreLocale::supported() as $locale) {
+                foreach (Countries::options($locale) as $country) {
+                    $names[Str::lower(Str::ascii($country['label']))] = $country['value'];
+                }
+            }
+
+            return $names;
+        });
+
+        return $names[Str::lower(Str::ascii($value))] ?? $value;
     }
 
     private function findValue(OptionType $type, string $label): ?OptionValue
