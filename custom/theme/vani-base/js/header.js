@@ -49,7 +49,7 @@ export function mountDialogs() {
             return;
         }
 
-        const closeButton = event.target.closest('[data-vani-drawer-close]');
+        const closeButton = event.target.closest('[data-vani-drawer-close], [data-vani-filter-results]');
         if (closeButton) {
             closeButton.closest('dialog.vani-drawer')?.close();
             return;
@@ -90,12 +90,12 @@ export function mountSearchSuggestions(t) {
         const link = (item, label) => {
             const anchor = document.createElement('a');
             anchor.href = item.url;
-            anchor.className = 'flex items-center gap-2 rounded px-2 py-1.5 hover:bg-slate-100';
+            anchor.className = 'flex min-h-11 items-center gap-3 px-2 py-1 hover:bg-slate-100';
             if (item.image_url) {
                 const image = document.createElement('img');
                 image.src = item.image_url;
                 image.alt = '';
-                image.className = 'h-8 w-8 rounded object-cover';
+                image.className = 'h-12 w-9 object-cover';
                 anchor.append(image);
             }
             anchor.append(document.createTextNode(label ?? item.name ?? ''));

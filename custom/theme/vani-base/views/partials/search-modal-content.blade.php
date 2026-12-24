@@ -14,7 +14,7 @@
         </label>
 
         <div class="flex items-center border-b border-border
-                    transition-colors focus-within:border-primary">
+                    transition focus-within:border-primary focus-within:shadow-[0_1px_0_var(--color-primary)]">
             <input
                 id="vani-search-modal-q"
                 name="q"
@@ -22,8 +22,10 @@
                 value="{{ $shell['search_query'] ?? '' }}"
                 placeholder="{{ __('theme::catalog.search_prompt') }}"
                 class="min-w-0 flex-1 border-0 bg-transparent px-3 py-4
-                       text-base text-foreground focus-visible:-outline-offset-2 sm:text-sm"
+                       text-base text-foreground focus-visible:outline-none sm:text-sm"
                 autocomplete="off"
+                enterkeyhint="search"
+                autofocus
             >
 
             <button type="submit" aria-label="{{ __('theme::common.search') }}"

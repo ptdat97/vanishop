@@ -161,7 +161,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         View::composer('theme::layouts.app', LayoutComposer::class);
         View::composer('theme::partials.listing', ListingComposer::class);
         View::composer('theme::partials.image', ImageComposer::class);
-        View::composer(['theme::partials.product-card', 'theme::partials.mini-cart'], ProductFrameComposer::class);
+        View::composer(['theme::partials.product-card', 'theme::partials.mini-cart', 'theme::partials.cart-page'], ProductFrameComposer::class);
         View::composer('theme::partials.notification', NotificationComposer::class);
         View::composer('theme::pages.search', fn (ViewInstance $view) => $view->with('popularSearches', $this->app->make(StoreProfile::class)->popularSearches()));
         // Breadcrumb dựng sẵn (Trang chủ, link có kiểu, JSON-LD) — partial chỉ hiển thị `$breadcrumb`.

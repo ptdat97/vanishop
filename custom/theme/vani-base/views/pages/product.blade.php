@@ -60,7 +60,7 @@
                     @endif
                 </div>
                 @if ($gallery['thumbs'] !== [])
-                    <div class="relative md:w-20 md:shrink-0" data-gallery-thumbs data-js-only @if ($gallery['visible_count'] < 2) hidden @endif>
+                    <div class="relative md:w-20 md:shrink-0" data-gallery-thumbs @if ($gallery['visible_count'] < 2) hidden @endif>
                     <div class="mt-2 flex gap-2 overflow-x-auto pb-1 md:absolute md:inset-0 md:mt-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin]">
                         @foreach ($gallery['thumbs'] as $thumb)
                             <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['min-h-11 w-12 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border transition-colors md:w-full', 'border-primary' => $thumb['active'], 'border-border hover:border-muted' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
@@ -129,8 +129,13 @@
                 </div>
             </form>
             @if ($page['can_buy'])
+                {{-- Thanh mua nhanh (điện thoại): tên và giá luôn thấy được; giá do product.js lấy từ giá đang hiện của trang. --}}
                 <div class="vani-pdp-shortcut md:hidden" data-pdp-shortcut hidden>
-                    <x-theme::button href="#vani-purchase" variant="primary" block>{{ __('theme::product.shop_product') }}</x-theme::button>
+                    <div class="min-w-0">
+                        <p class="truncate text-xs text-muted">{{ $product['name'] }}</p>
+                        <p class="text-base font-medium tabular-nums text-primary" data-pdp-shortcut-price hidden></p>
+                    </div>
+                    <x-theme::button href="#vani-purchase" variant="primary">{{ __('theme::product.shop_product') }}</x-theme::button>
                 </div>
             @endif
             <x-vani::hook-slot name="vani.storefront.pdp.after_add_to_cart" :args="[$product]" />

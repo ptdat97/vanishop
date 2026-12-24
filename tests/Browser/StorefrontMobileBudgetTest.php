@@ -189,7 +189,7 @@ it('gallery mobile đổi ảnh ngay và chỉ tải PhotoSwipe khi khách phón
         ->assertNoJavaScriptErrors();
 });
 
-it('mở bộ lọc bằng bàn phím và trả focus về nút lọc sau khi chọn thương hiệu', function (int $width) {
+it('chọn lọc bằng bàn phím giữ ngăn mở và focus ở mục vừa chọn; đóng ngăn trả focus về nút lọc', function (int $width) {
     $trigger = '[data-vani-drawer-open="vani-listing-filters"]';
     $page = visit('/tim-kiem')->resize($width, 844);
     $page->keys($trigger, 'Enter')
@@ -198,10 +198,13 @@ it('mở bộ lọc bằng bàn phím và trả focus về nút lọc sau khi ch
         ->assertScript("document.activeElement?.dataset.vaniDrawerOpen === 'vani-listing-filters'", true)
         ->keys($trigger, 'Enter')
         ->keys('#vani-listing-filters [data-filter="brand"] a', 'Enter')
+        ->assertVisible('#vani-listing-filters[open] [data-filter="brand"] a[aria-current="true"]')
+        ->assertScript("document.activeElement?.matches('[data-filter=\"brand\"] a[aria-current=\"true\"]')", true)
+        ->assertScript("document.querySelector('[data-vani-filter-results]').textContent.replace(/\\D/g, '') === document.querySelector('[data-vani-listing-count]').textContent.replace(/\\D/g, '')", true)
+        ->keys('[data-vani-filter-results]', 'Enter')
+        ->assertMissing('#vani-listing-filters[open]')
         ->assertSee('Bỏ tất cả bộ lọc')
         ->assertScript("document.activeElement?.dataset.vaniDrawerOpen === 'vani-listing-filters'", true)
-        ->click($trigger)
-        ->assertVisible('#vani-listing-filters [data-filter="brand"] a[aria-current="true"]')
         ->assertNoJavaScriptErrors();
 })->with([375, 1280]);
 
@@ -226,13 +229,24 @@ it('ngăn bộ lọc: thu gọn nhóm bằng tiêu đề (bàn phím được), 
         ->assertScript("document.querySelector('{$group}').open", false)
         ->assertMissing("{$group} a, {$group} input:not([type=hidden])")
         ->keys('#vani-listing-filters [data-filter="brand"] a', 'Enter')
-        ->assertSee('Bỏ tất cả bộ lọc')
-        ->click($trigger)
+        ->assertVisible('#vani-listing-filters[open] [data-filter="brand"] a[aria-current="true"]')
         ->assertScript("document.querySelector('{$group}').open", false)
         ->assertScript("document.querySelector('#vani-listing-filters [data-filter=\"brand\"]').open", true)
         ->click("{$group} > summary")
         ->assertScript("document.querySelector('{$group}').open", true)
         ->assertNoJavaScriptErrors();
+});
+
+it('trang sản phẩm trên điện thoại: thanh mua nhanh có tên và giá, ẩn khi nút mua hoặc chân trang trong màn hình', function () {
+    $bar = '[data-pdp-shortcut]';
+    $page = visit("/san-pham/{$this->product->slug}")->resize(375, 667)
+        ->assertVisible($bar)
+        ->assertScript("document.querySelector('[data-pdp-shortcut-price]').textContent === document.querySelector('[data-product-price] [data-price]').textContent.replace(/\\s+/g, ' ').trim()", true)
+        ->assertSeeIn($bar, 'Đầm lụa')
+        ->click("{$bar} a")
+        ->assertMissing($bar);
+    $page->script("() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })");
+    $page->assertMissing($bar)->assertNoJavaScriptErrors();
 });
 
 it('lọc tại chỗ giữ vị trí cuộn trên mobile', function () {

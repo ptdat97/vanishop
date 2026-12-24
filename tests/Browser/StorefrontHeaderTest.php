@@ -143,6 +143,8 @@ it('Escape giữ hộp gợi ý ẩn khi phản hồi đến chậm, đóng moda
     $input = '#vani-search-modal-q';
     $box = '#vani-search-modal [data-vani-suggest-box]';
     $page = visit('/')->resize(375, 812)->click($opener)
+        // Mở ra là gõ được ngay.
+        ->assertScript("document.activeElement === document.querySelector('{$input}')", true)
         ->fill($input, 'lua')
         ->assertSeeIn($box, 'Đầm lụa');
 

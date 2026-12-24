@@ -33,6 +33,8 @@ return [
     'search_prompt' => 'Bạn đang tìm kiếm gì?',
     'search_query' => 'Tìm ":query"',
     'shop_by_category' => 'Danh mục sản phẩm',
+    'reset_filters' => 'Xoá lọc',
+    'show_results' => 'Xem :count sản phẩm',
     'sort_by' => 'Sắp xếp',
     'store_no_categories' => 'Cửa hàng chưa có danh mục.',
     'try_again' => 'Thử lại',

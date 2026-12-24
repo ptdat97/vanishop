@@ -33,6 +33,8 @@ return [
     'search_prompt' => 'What are you looking for?',
     'search_query' => 'Search ":query"',
     'shop_by_category' => 'Shop by category',
+    'reset_filters' => 'Reset',
+    'show_results' => '{1} Show :count product|[0,*] Show :count products',
     'sort_by' => 'Sort by',
     'store_no_categories' => 'The store has no categories yet.',
     'try_again' => 'Try again',

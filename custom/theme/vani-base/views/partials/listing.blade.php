@@ -5,6 +5,14 @@
     <x-vani::hook-slot name="vani.storefront.plp.before_listing" :args="[$listingView['context'], $listing]" />
     <x-theme::drawer id="vani-listing-filters" :title="__('theme::catalog.filters')" :close-attributes="['commandfor' => 'vani-listing-filters', 'command' => 'close']">
         @include('theme::partials.listing-filters')
+        {{-- Chọn bộ lọc không đóng ngăn (listing.js): khách chọn nhiều mục liền nhau rồi bấm nút này xem kết quả. --}}
+        <div class="flex items-center gap-4 border-t border-border bg-surface px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6">
+            @if ($listingView['clear_filters_url'])
+                <a class="vani-text-link shrink-0 text-muted" href="{{ $listingView['clear_filters_url'] }}">{{ __('theme::catalog.reset_filters') }}</a>
+            @endif
+            <x-theme::button variant="primary" class="min-w-0 flex-1" data-vani-filter-results>{{ trans_choice('theme::catalog.show_results', $listing['total'], ['count' => $listing['total']]) }}</x-theme::button>
+            <p class="sr-only" role="status" data-vani-filter-status></p>
+        </div>
     </x-theme::drawer>
 
     <section>
@@ -48,7 +56,9 @@
             </div>
         @endif
         @if ($listing['items'] === [])
-            <x-theme::empty-state :message="__('theme::catalog.no_matching_products')" />
+            <x-theme::empty-state :message="__('theme::catalog.no_matching_products')"
+                :action-url="$listingView['clear_filters_url'] ?: vani_route('storefront.categories')"
+                :action-label="$listingView['clear_filters_url'] ? __('theme::catalog.clear_filters') : __('theme::catalog.browse_categories')" />
             <x-vani::hook-slot name="vani.storefront.plp.empty" :args="[$listingView['context'], $listing]" />
         @else
             @include('theme::partials.product-grid', ['products' => $listing['items'], 'stagger' => true, 'eager' => 2])

@@ -1,3 +1,20 @@
+/** Giá trên thanh mua nhanh theo giá đang hiện của trang: đổi khi khách chọn biến thể, hoặc khi có giá thành viên. */
+function mountShortcutPrice(target) {
+    const price = document.querySelector('[data-product-price]');
+    const member = document.querySelector('[data-vani-member-price]');
+    if (!target || !price) return;
+    const sync = () => {
+        const shown = member && !member.hidden ? member : price.querySelector('[data-price]');
+        target.textContent = shown?.textContent.replace(/\s+/g, ' ').trim() ?? '';
+        target.hidden = target.textContent === '';
+    };
+    const observer = new MutationObserver(sync);
+    [price, member].forEach((element) => {
+        if (element) observer.observe(element, { attributes: true, attributeFilter: ['hidden'], characterData: true, childList: true, subtree: true });
+    });
+    sync();
+}
+
 export function mountProduct({ loadVendor, mountLightbox }) {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     document.querySelectorAll('[data-product-gallery]').forEach((gallery) => {
@@ -128,12 +145,18 @@ export function mountProduct({ loadVendor, mountLightbox }) {
     const purchase = document.querySelector('[data-pdp-purchase]');
     if (shortcut && purchase && 'IntersectionObserver' in window) {
         const media = window.matchMedia('(width < 768px)');
+        const footer = document.querySelector('.vani-site-footer');
+        // Hiện khi nút mua nằm ngoài màn hình (chưa tới hoặc đã cuộn qua); tới chân trang thì ẩn để không che liên kết.
         const sync = () => {
             const rect = purchase.getBoundingClientRect();
-            shortcut.hidden = !media.matches || rect.top < window.innerHeight;
+            const purchaseVisible = rect.top < window.innerHeight && rect.bottom > 0;
+            const footerVisible = footer !== null && footer.getBoundingClientRect().top < window.innerHeight;
+            shortcut.hidden = !media.matches || purchaseVisible || footerVisible;
         };
         const observer = new IntersectionObserver(sync);
         observer.observe(purchase);
+        if (footer) observer.observe(footer);
+        mountShortcutPrice(shortcut.querySelector('[data-pdp-shortcut-price]'));
         media.addEventListener('change', sync);
         shortcut.querySelector('a')?.addEventListener('click', (event) => {
             event.preventDefault();

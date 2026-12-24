@@ -1,4 +1,4 @@
-<div class="min-h-0 flex-1 divide-y divide-border overflow-y-auto overscroll-contain px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-sm sm:px-6">
+<div class="min-h-0 flex-1 divide-y divide-border overflow-y-auto overscroll-contain px-5 pb-4 text-sm sm:px-6" data-vani-filter-scroll>
     {{-- Bộ lọc theo cấu hình Admin → Catalog → Bộ lọc (thứ tự, bật/tắt, kiểu hiển thị); link thường (SEO). Mỗi nhóm là <details open>: thu gọn được, không cần JS; listing.js giữ nhóm đã thu gọn khi dựng lại. --}}
     @foreach ($listingView['filters'] as $filter)
         @if ($filter['display'] === 'range')
@@ -31,7 +31,7 @@
             <ul @class(['mt-2 flex flex-wrap gap-2' => $filter['display'] === 'swatch', 'mt-1 grid gap-y-0.5 md:grid-cols-2 md:gap-x-6' => $filter['display'] !== 'swatch'])>
                 @foreach ($filter['options'] as $option)
                     <li>
-                        <a href="{{ $option['url'] }}" @if ($option['active']) aria-current="true" @endif
+                        <a href="{{ $option['url'] }}" @if ($option['active']) aria-current="true" @endif data-filter-option="{{ $option['label'] }}"
                            @class(['flex min-h-11 items-center gap-1.5', 'size-11 shrink-0 justify-center rounded-[var(--radius-full)] border border-border hover:border-primary aria-[current=true]:border-primary aria-[current=true]:outline-1 aria-[current=true]:-outline-offset-1 aria-[current=true]:outline-primary' => $filter['display'] === 'swatch', 'font-medium text-primary underline decoration-gold underline-offset-4' => $option['active'] && $filter['display'] !== 'swatch', 'text-foreground hover:text-primary' => ! $option['active'] && $filter['display'] !== 'swatch'])
                            @if ($filter['display'] === 'swatch') title="{{ $option['label'] }} ({{ $option['count'] }})" @endif>
                             @if ($filter['display'] === 'swatch')

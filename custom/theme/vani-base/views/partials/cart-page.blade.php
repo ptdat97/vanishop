@@ -24,13 +24,22 @@
             </form>
             <ul class="divide-y divide-border border-y border-border">
                 @foreach ($cart['lines'] as $line)
-                    <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 py-6 sm:grid-cols-[auto_minmax(0,1fr)_auto_auto_auto] sm:gap-x-6">
+                    {{-- Điện thoại: ảnh bên trái; tên, giá, số lượng xếp dọc bên phải. Từ sm: một hàng ngang. --}}
+                    <li class="grid grid-cols-[auto_auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2.5 py-5 sm:grid-cols-[auto_auto_minmax(0,1fr)_auto_auto_auto] sm:items-center sm:gap-x-6 sm:py-6">
                         @php($unavailable = in_array('unavailable', $line['issues'], true))
-                        <label class="col-start-1 row-start-1 flex min-h-11 min-w-11 cursor-pointer items-center justify-center self-start">
+                        <label class="-ms-3.5 -me-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center self-center max-sm:row-span-3 sm:me-0">
                             <span class="sr-only">{{ __('theme::cart.select_checkout') }} · {{ $line['product']['name'] ?? $line['sku'] }}</span>
                             <input id="cart-select-{{ $line['id'] }}" type="checkbox" name="lines[]" value="{{ $line['id'] }}" form="cart-selection" data-select-line class="size-4 rounded-none accent-primary disabled:opacity-40" @checked($line['selected']) @disabled($unavailable)>
                         </label>
-                        <div class="col-span-2 min-w-0 wrap-anywhere sm:col-span-1 {{ $unavailable ? 'opacity-60' : '' }}">
+                        <div class="w-20 overflow-hidden rounded-[var(--radius-theme)] bg-subtle max-sm:row-span-3 {{ $unavailable ? 'opacity-60' : '' }}" style="aspect-ratio: {{ $productFrame['aspect'] }}" data-cart-line-image>
+                            @if ($line['product']['image_url'] ?? null)
+                                {{-- Link trùng với tên sản phẩm: chỉ dành cho chuột và chạm. --}}
+                                <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" tabindex="-1" aria-hidden="true" class="block h-full">
+                                    <img src="{{ $line['product']['image_url'] }}" alt="" width="{{ $productFrame['card']['width'] }}" height="{{ $productFrame['card']['height'] }}" decoding="async" class="h-full w-full object-cover">
+                                </a>
+                            @endif
+                        </div>
+                        <div class="min-w-0 wrap-anywhere {{ $unavailable ? 'opacity-60' : '' }}">
                             @if ($line['product'])
                                 <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" class="text-sm font-normal text-primary"><span class="vani-hover-underline">{{ $line['product']['name'] }}</span></a>
                                 <p class="mt-1 text-xs text-muted">{{ $line['product']['variant_label'] !== '' ? $line['product']['variant_label'].' · ' : '' }}{{ $line['sku'] }}</p>
@@ -43,19 +52,20 @@
                                 <p class="mt-1 text-xs text-danger">{{ __('storefront::messages.issue_'.$issue) }}</p>
                             @endforeach
                         </div>
-                        <form action="{{ vani_route('storefront.cart.update', $line['id']) }}" method="post" class="col-span-2 col-start-1 row-start-2 justify-self-start sm:col-span-1 sm:col-start-3 sm:row-start-1" data-cart-update-form data-line="{{ $line['id'] }}">
-                            @csrf
-                            <x-theme::quantity id="qty-{{ $line['id'] }}" name="quantity" :min="0" :max="20" :value="$line['quantity']" step="data-cart-step" :label="__('theme::common.quantity').' · '.($line['product']['name'] ?? $line['sku'])" data-autosubmit data-line="{{ $line['id'] }}" />
-                        </form>
-                        <p class="col-start-3 row-start-2 text-right text-sm font-medium tabular-nums text-foreground sm:col-start-4 sm:row-start-1 sm:min-w-24" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
-                        <form action="{{ vani_route('storefront.cart.remove', $line['id']) }}" method="post" class="col-span-2 col-start-2 row-start-3 justify-self-end sm:col-span-1 sm:col-start-5 sm:row-start-1" data-cart-remove-form data-line="{{ $line['id'] }}">
-                            @csrf
-                            <button type="submit" class="vani-text-link min-w-11 justify-end text-xs text-muted">{{ __('theme::common.remove') }}</button>
-                        </form>
+                        <p class="text-sm font-medium tabular-nums text-foreground sm:col-start-5 sm:row-start-1 sm:min-w-24 sm:text-right" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 sm:contents">
+                            <form action="{{ vani_route('storefront.cart.update', $line['id']) }}" method="post" class="sm:col-start-4 sm:row-start-1" data-cart-update-form data-line="{{ $line['id'] }}">
+                                @csrf
+                                <x-theme::quantity id="qty-{{ $line['id'] }}" name="quantity" :min="0" :max="20" :value="$line['quantity']" step="data-cart-step" :label="__('theme::common.quantity').' · '.($line['product']['name'] ?? $line['sku'])" data-autosubmit data-line="{{ $line['id'] }}" />
+                            </form>
+                            <form action="{{ vani_route('storefront.cart.remove', $line['id']) }}" method="post" class="sm:col-start-6 sm:row-start-1" data-cart-remove-form data-line="{{ $line['id'] }}">
+                                @csrf
+                                <button type="submit" class="vani-text-link min-w-11 justify-end text-xs text-muted">{{ __('theme::common.remove') }}</button>
+                            </form>
+                        </div>
                     </li>
                 @endforeach
             </ul>
-            
         </div>
 
         {{-- Cột phải: tóm tắt. `contents` dưới lg để thanh đáy dính theo cả vùng giỏ (giữ hành vi cũ). --}}

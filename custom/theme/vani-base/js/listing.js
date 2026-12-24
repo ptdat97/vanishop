@@ -6,6 +6,37 @@ function listingLocation(url) {
     return pathname + search;
 }
 
+/**
+ * Khách chọn lọc trong ngăn đang mở: ngăn của danh sách mới mở lại ngay (không hiệu ứng), giữ vị trí cuộn và focus ở mục vừa
+ * chọn để chọn tiếp. Đóng ngăn thì focus về nút Bộ lọc.
+ */
+function rememberFilters(dialog) {
+    const scrollTop = dialog.querySelector('[data-vani-filter-scroll]')?.scrollTop ?? 0;
+    const option = document.activeElement?.closest('[data-filter-option]')?.dataset.filterOption;
+    const group = document.activeElement?.closest('details[data-filter]')?.dataset.filter;
+    return (next) => {
+        const restored = next.querySelector('#vani-listing-filters');
+        if (!restored) return;
+        restored.classList.add('vani-drawer-instant');
+        restored.showModal();
+        requestAnimationFrame(() => {
+            restored.classList.remove('vani-drawer-instant');
+            const status = restored.querySelector('[data-vani-filter-status]');
+            if (status) status.textContent = next.querySelector('[data-vani-listing-count]')?.textContent.trim() ?? '';
+        });
+        const fields = group ? restored.querySelector(`details[data-filter="${CSS.escape(group)}"]`) : null;
+        const target = option && fields
+            ? [...fields.querySelectorAll('[data-filter-option]')].find((link) => link.dataset.filterOption === option)
+            : null;
+        (target ?? fields?.querySelector('summary') ?? restored.querySelector('[data-vani-filter-results]'))?.focus({ preventScroll: true });
+        const scroller = restored.querySelector('[data-vani-filter-scroll]');
+        if (scroller) scroller.scrollTop = scrollTop;
+        restored.addEventListener('close', () => {
+            next.querySelector('[data-vani-drawer-open="vani-listing-filters"]')?.focus({ preventScroll: true });
+        });
+    };
+}
+
 /** Trang danh sách (tìm kiếm, danh mục, thương hiệu, lọc, phân trang) không tải lại: lấy HTML (trang cache được), thay vùng [data-vani-listing]. */
 export async function listing(url, { push = true, focus = null, scrollToResults = false } = {}) {
     pendingListing?.abort();
@@ -27,13 +58,16 @@ export async function listing(url, { push = true, focus = null, scrollToResults 
         if (request.signal.aborted) return;
         const scrollY = window.scrollY;
         const filters = current.querySelector('#vani-listing-filters[open]');
+        const restoreFilters = push && filters ? rememberFilters(filters) : null;
         filters?.close();
         // Nhóm bộ lọc (<details open>) khách đã thu gọn giữ thu gọn sau khi dựng lại.
         current.querySelectorAll('#vani-listing-filters details[data-filter]:not([open])').forEach(({ dataset }) => {
             next.querySelector(`#vani-listing-filters details[data-filter="${CSS.escape(dataset.filter)}"]`)?.removeAttribute('open');
         });
         current.replaceWith(next);
-        if (filters) {
+        if (restoreFilters) {
+            restoreFilters(next);
+        } else if (filters) {
             next.querySelector('[data-vani-drawer-open="vani-listing-filters"]')?.focus({ preventScroll: true });
         } else if (focus === 'sort') {
             next.querySelector('#vani-listing-sort')?.focus({ preventScroll: true });
@@ -67,6 +101,8 @@ export function mountListingNavigation() {
         const url = new URL(link.href, window.location.href);
         if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.hash) return;
         event.preventDefault();
+        // Link lọc dựng theo kết quả đang hiện: chờ lượt lọc trước xong, nếu không lựa chọn trước sẽ mất.
+        if (link.matches('[data-filter-option]') && link.closest('[data-vani-listing]').getAttribute('aria-busy') === 'true') return;
         listing(url.href, { focus: 'results', scrollToResults: Boolean(link.closest('[data-vani-pagination]')) });
     });
     const submit = (form) => {

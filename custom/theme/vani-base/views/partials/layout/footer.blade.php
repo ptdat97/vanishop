@@ -1,8 +1,8 @@
 {{-- Storefront footer --}}
-<footer class="vani-site-footer mt-16 border-t border-border bg-background md:mt-12">
+<footer class="vani-site-footer mt-12 border-t border-border bg-background">
 
     {{-- Main footer --}}
-    <div class="container py-10 md:py-12 lg:py-16">
+    <div class="container py-8 md:py-12 lg:py-16">
         <div class="grid grid-cols-2 items-start gap-x-6 gap-y-8 text-sm leading-6 text-muted md:gap-x-8 lg:grid-cols-4">
 
             {{-- Footer navigation --}}
@@ -56,7 +56,7 @@
                     </h2>
 
                     <address
-                        class="flex flex-col items-start gap-2 not-italic wrap-anywhere"
+                        class="flex flex-col items-start not-italic wrap-anywhere"
                         data-vani-footer-contact
                     >
                         @if ($contact['phone'])
