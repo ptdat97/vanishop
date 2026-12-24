@@ -860,3 +860,17 @@ it('R37: StorefrontEnricher của plugin công bố schema `extension.<resource>
 
     expect($problems)->toBe([], 'Xem plugin-system §10b: components.schemas["extension.<resource>"] + StorefrontEnricherContract');
 });
+
+/*
+| `throttle:<số>,<số>` không tiền tố đếm chung theo IP cho mọi route cùng dạng (khoá của Laravel không có tên route), nên lượt
+| xem sản phẩm chặn được cả huỷ đơn (G50). Route công khai phải có tiền tố `throttle:10,1,<tên>` hoặc dùng limiter có tên.
+*/
+it('G50: route công khai không dùng throttle số thiếu tiền tố', function () {
+    $files = array_filter(
+        [base_path('routes/web.php'), ...glob(base_path('modules/*/Http/routes/*.php')), ...glob(base_path('custom/plugin/*/Http/routes/*.php'))],
+        fn (string $file): bool => ! str_starts_with(basename($file), 'admin'),
+    );
+    $bare = array_filter($files, fn (string $file): bool => preg_match('/throttle:\d+(,\d+)?[\'"]/', (string) file_get_contents($file)) === 1);
+
+    expect($files)->not->toBeEmpty()->and(array_values(array_map(fn (string $file): string => str_replace(base_path().'/', '', $file), $bare)))->toBe([]);
+});

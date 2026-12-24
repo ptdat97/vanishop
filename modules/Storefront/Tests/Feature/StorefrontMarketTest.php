@@ -9,6 +9,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Pricing\Application\ListPriceSync;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\MarketSetup;
 use Modules\Shared\Domain\Money\ExchangeRate;
 use Modules\Shared\Domain\Money\Money;
@@ -61,6 +62,39 @@ it('SKU chưa có giá USD thì không bán ở thị trường USD, không lấ
 
     expect($variants[$this->s->id]['price']['amount'])->toMatchArray(['amount' => 1_999, 'currency' => 'USD'])
         ->and($variants[$this->m->id]['price'])->toBeNull();
+});
+
+it('SKU còn hàng nhưng chưa bán ở thị trường đang xem: `not_in_market`, không báo hết hàng (G49)', function () {
+    ($this->open)();
+    $show = fn (string $market): array => $this->withHeader('X-Vani-Market', $market)->getJson('/api/storefront/v1/products/'.$this->s->product->slug)->assertOk()->json('data');
+    $status = fn (array $product): array => array_column($product['variants'], 'availability', 'id');
+
+    expect($status($show('intl')))->toBe([$this->s->id => 'in_stock', $this->m->id => 'not_in_market'])
+        ->and($show('intl')['inventory']['availability_status'])->toBe('in_stock')
+        ->and($status($show(app(Markets::class)->default()->code)))->toBe([$this->s->id => 'in_stock', $this->m->id => 'in_stock']);
+    ($this->visit)($this->vi.'?sku='.$this->m->sku, 'US')->assertSee('Chưa bán ở nơi giao đang chọn')->assertDontSee('Hết hàng</', false);
+
+    DB::table('prices')->where('variant_id', $this->s->id)->whereIn('price_list_id', DB::table('price_lists')->where('currency_code', 'USD')->select('id'))->delete();
+    Cache::flush();
+    expect($show('intl'))->inventory->toBe(['availability_status' => 'not_in_market'])->purchase->is_purchasable->toBeFalse();
+});
+
+it('SKU chưa có giá ở tiền tệ cửa hàng vẫn là hết hàng, như dòng giỏ', function () {
+    DB::table('prices')->where('variant_id', $this->m->id)->delete();
+    $variants = $this->getJson('/api/storefront/v1/products/'.$this->s->product->slug)->assertOk()->json('data.variants');
+
+    expect(array_column($variants, 'availability', 'id')[$this->m->id])->toBe('out_of_stock');
+});
+
+it('`market.options` nói rõ bộ ô địa chỉ và ô bắt buộc của từng nước (G48)', function () {
+    app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
+    app(MarketSetup::class)->save('intl', ['US', 'HK', 'DE'], true);
+    $options = collect($this->getJson('/api/storefront/v1/store')->assertOk()->json('data.market.options'))->keyBy('country')
+        ->map(fn (array $option): array => [$option['international'], $option['region_required'], $option['postal_code_required']]);
+
+    expect($options->all())->toEqualCanonicalizing([
+        'VN' => [false, false, false], 'US' => [true, true, true], 'HK' => [true, false, false], 'DE' => [true, false, true],
+    ]);
 });
 
 it('dữ liệu có cấu trúc ghi giá theo đơn vị chính', function () {

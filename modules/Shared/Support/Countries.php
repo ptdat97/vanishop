@@ -49,6 +49,22 @@ final class Countries
     }
 
     /**
+     * Bộ ô địa chỉ của một nước: nước cửa hàng dùng tỉnh/phường, nước khác (`international`) dùng thành phố, bang/vùng, mã bưu chính.
+     *
+     * @return array{international: bool, region_required: bool, postal_code_required: bool}
+     */
+    public static function addressFormat(string $code): array
+    {
+        $international = $code !== self::store();
+
+        return [
+            'international' => $international,
+            'region_required' => $international && self::requiresRegion($code),
+            'postal_code_required' => $international && self::requiresPostalCode($code),
+        ];
+    }
+
+    /**
      * @return list<string>
      */
     public static function codes(): array

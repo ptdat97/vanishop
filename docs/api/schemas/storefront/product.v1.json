@@ -381,9 +381,10 @@
                             "in_stock",
                             "low_stock",
                             "out_of_stock",
+                            "not_in_market",
                             null
                         ],
-                        "description": "Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán)."
+                        "description": "Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán). `not_in_market` = chưa bán ở thị trường đang xem (chưa có giá ở tiền tệ đó), không nói về tồn kho: không báo hết hàng, không mời đăng ký báo có hàng."
                     },
                     "media": {
                         "type": "object",
@@ -570,9 +571,10 @@
                         "in_stock",
                         "low_stock",
                         "out_of_stock",
+                        "not_in_market",
                         null
                     ],
-                    "description": "Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán)."
+                    "description": "Trạng thái theo mức, không lộ số tồn; null khi không áp dụng (SKU ngừng bán). `not_in_market` khi mọi SKU đang bán đều chưa bán ở thị trường đang xem."
                 }
             }
         },

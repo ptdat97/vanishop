@@ -126,7 +126,10 @@ final class VariantSelector
             if ($variant['purchasable']) {
                 return 'available';
             }
-            $status = 'sold_out';
+            // Chưa bán ở thị trường đang xem thì không phải hết hàng: giữ `unavailable`.
+            if (($variant['availability'] ?? null) !== 'not_in_market') {
+                $status = 'sold_out';
+            }
         }
 
         return $status;

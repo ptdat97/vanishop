@@ -110,7 +110,10 @@
                             "country",
                             "label",
                             "market",
-                            "currency"
+                            "currency",
+                            "international",
+                            "region_required",
+                            "postal_code_required"
                         ],
                         "properties": {
                             "country": {
@@ -124,6 +127,18 @@
                             },
                             "currency": {
                                 "type": "string"
+                            },
+                            "international": {
+                                "type": "boolean",
+                                "description": "Bộ ô địa chỉ của nước này: `false` = tỉnh/phường (nước cửa hàng), `true` = `city`, `region`, `postal_code`."
+                            },
+                            "region_required": {
+                                "type": "boolean",
+                                "description": "`region` bắt buộc khi giao tới nước này."
+                            },
+                            "postal_code_required": {
+                                "type": "boolean",
+                                "description": "`postal_code` bắt buộc khi giao tới nước này."
                             }
                         }
                     }

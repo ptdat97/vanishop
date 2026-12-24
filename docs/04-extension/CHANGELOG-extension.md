@@ -10,6 +10,12 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi — SKU chưa bán ở thị trường đang xem (G49):** Storefront API `variants[].availability` và `inventory.availability_status` thêm `not_in_market`: khách xem bằng tiền tệ khác tiền tệ cửa hàng và SKU chưa có giá ở tiền tệ đó (trước: `out_of_stock`). Theme ghi "Chưa bán ở nơi giao đang chọn" thay cho "Hết hàng". Plugin chỉ xét `out_of_stock` (vd. `vani.back-in-stock`) không cần sửa; client coi mọi giá trị khác `out_of_stock` là mua được thì phải thêm giá trị này.
+
+- **Mới — bộ ô địa chỉ theo nước trong `GET /store` (G48):** `market.options[]` thêm `international`, `region_required`, `postal_code_required`, cùng nguồn `Countries::addressFormat()` với form Blade.
+
+- **Sửa — hạn mức dùng chung (G50):** `throttle:<số>,<số>` không tiền tố đếm chung theo IP cho mọi route, nên xem sản phẩm hoặc mở ví voucher làm khách bị 429 khi huỷ đơn, thanh toán lại. Route công khai của Core, `vani.coupon-code`, `vani.wishlist` nay có tiền tố riêng, số lần cho phép không đổi. **Plugin cần cập nhật:** route công khai viết `throttle:10,1,<tên>`; arch test bắt trường hợp thiếu.
+
 - **Đổi hành vi — mẫu tin mặc định theo ngôn ngữ người nhận (L137):** `NotificationType::$defaults` là khoá dịch thì dịch theo `Recipient::$locale` khi tiêu đề và nội dung đều có bản dịch, thiếu thì cả tin theo ngôn ngữ mặc định của cửa hàng (trước: luôn ngôn ngữ mặc định). Mẫu trong Admin → Thông báo vẫn thắng. Plugin không cần sửa.
 
 - **Mới — bộ lọc lưu sẵn theo nhân viên (L116):** `@admin/Components/ListFilterBar.vue` tự hiện bộ lọc nhân viên đã lưu và nút lưu; plugin dùng component này không cần sửa. Prop tuỳ chọn `canLeave: () => Promise<boolean>` để hỏi trước khi mở bộ lọc khác.

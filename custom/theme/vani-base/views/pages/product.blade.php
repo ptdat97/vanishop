@@ -86,7 +86,7 @@
             <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
             <div class="mt-2 hidden flex-wrap items-start gap-1.5 has-[>*]:flex">
                 @unless ($product['in_stock'])
-                    <x-vani::product-card-label :text="__('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
+                    <x-vani::product-card-label :text="($product['inventory']['availability_status'] ?? null) === 'not_in_market' ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
                 @endunless
                 <x-vani::hook-slot name="vani.storefront.pdp.badges" :args="[$product]" class="contents" />
             </div>
@@ -120,7 +120,7 @@
                 <x-vani::hook-slot name="vani.storefront.pdp.add_to_cart_fields" :args="[$product]" />
                 <div class="grid gap-2.5">
                     <x-theme::button type="submit" variant="primary" block data-pdp-purchase :disabled="! $page['purchase_enabled']">
-                        {{ $page['purchase_enabled'] ? __('theme::product.add_to_cart') : __('theme::product.out_of_stock') }}
+                        {{ $page['purchase_enabled'] ? __('theme::product.add_to_cart') : ($page['not_in_market'] ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')) }}
                     </x-theme::button>
                     {{-- Mua ngay (§3.8): thêm rồi chỉ thanh toán riêng món này; món khác vẫn ở lại giỏ. --}}
                     @if ($product['in_stock'])

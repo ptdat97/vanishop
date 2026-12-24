@@ -5770,7 +5770,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.image_url: string|null optional
     $.data.in_stock: boolean
     $.data.inventory: object
-    $.data.inventory.availability_status: string|null enum[in_stock,low_stock,out_of_stock,]
+    $.data.inventory.availability_status: string|null enum[in_stock,low_stock,out_of_stock,not_in_market,]
     $.data.links: array optional
     $.data.links[]: object
     $.data.links[].code: string
@@ -5888,7 +5888,7 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.slugs{}: string
     $.data.variants: array
     $.data.variants[]: object
-    $.data.variants[].availability: string|null enum[in_stock,low_stock,out_of_stock,]
+    $.data.variants[].availability: string|null enum[in_stock,low_stock,out_of_stock,not_in_market,]
     $.data.variants[].components: array
     $.data.variants[].components[]: object
     $.data.variants[].components[].image_url: string|null
@@ -6061,8 +6061,11 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.market.options[]: object
     $.data.market.options[].country: string
     $.data.market.options[].currency: string
+    $.data.market.options[].international: boolean
     $.data.market.options[].label: string
     $.data.market.options[].market: string
+    $.data.market.options[].postal_code_required: boolean
+    $.data.market.options[].region_required: boolean
     $.data.menu_locations: array
     $.data.menu_locations[]: object
     $.data.menu_locations[].code: string

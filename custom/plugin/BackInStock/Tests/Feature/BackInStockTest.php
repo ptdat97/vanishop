@@ -13,7 +13,10 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Inventory\Application\StockAdjustmentService;
 use Modules\Inventory\Contracts\IncomingStock;
+use Modules\Shared\Contracts\MarketSetup;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Domain\Money\ExchangeRate;
+use Modules\Shared\Domain\Money\Money;
 use Plugin\BackInStock\BackInStockServiceProvider;
 use Plugin\BackInStock\Console\PruneCommand;
 use Plugin\BackInStock\Console\SweepCommand;
@@ -271,6 +274,17 @@ it('trang sản phẩm có form với các SKU hết hàng, giống nhau với m
         T::seed(fn () => app(StockAdjustmentService::class)->adjust($this->location, $variantId, 2, 'nhập'));
     }
     $this->get('/san-pham/'.$this->product->slug)->assertOk()->assertDontSee('data-vani-back-in-stock=', false);
+});
+
+it('SKU còn hàng nhưng chưa bán ở thị trường đang xem thì không mời đăng ký (G49)', function () {
+    foreach ([$this->s->id, $this->m->id] as $variantId) {
+        T::seed(fn () => app(StockAdjustmentService::class)->adjust($this->location, $variantId, 2, 'nhập'));
+    }
+    app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
+    app(MarketSetup::class)->save('intl', ['US'], true);
+
+    $this->withUnencryptedCookies(['vani_ship_to' => 'US'])->get('/san-pham/'.$this->product->slug)->assertOk()
+        ->assertSee('Chưa bán ở nơi giao đang chọn')->assertDontSee('data-vani-back-in-stock=', false);
 });
 
 it('Admin: thống kê theo SKU không lộ liên hệ, lọc, xuất CSV, cột ở Tồn kho, việc cần làm', function () {

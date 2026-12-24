@@ -18,9 +18,11 @@ use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreCurrency;
 use Modules\Storefront\Contracts\CustomerProductPrices;
 use Modules\Storefront\Contracts\ProductCards;
 use Throwable;
@@ -46,6 +48,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         private readonly CustomerGroupDirectory $groups,
         private readonly ProductCardBatch $batch,
         private readonly LowStockThresholds $lowStock,
+        private readonly CurrentContext $context,
     ) {}
 
     /** Trần số thẻ dựng trước cho một trang (30 khối × tối đa 24 sản phẩm thì phần vượt dựng khi khối cần). */
@@ -197,11 +200,15 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         $lowStock = $this->lowStock->forProduct((int) $product['id'], array_values(array_filter((array) ($product['breadcrumb'] ?? []), 'is_array')));
         $hidden = $this->visibility->hidden();
 
+        // Khách xem bằng tiền tệ khác tiền tệ cửa hàng: SKU chưa có giá là chưa bán ở đó, không phải hết hàng (như dòng giỏ).
+        $foreign = $this->context->currencyCode() !== StoreCurrency::code();
+
         // SKU ngừng bán: giá và trạng thái hàng không áp dụng → null (không dùng 0). Trạng thái theo mức, không lộ số tồn.
         $product['variants'] = array_map(fn (array $variant): array => [
             ...$variant,
             'price' => $variant['is_active'] && ! $hidden && isset($resolved[$variant['id']]) ? $this->price($resolved[$variant['id']]) : null,
             'availability' => ! $variant['is_active'] ? null : match (true) {
+                $foreign && ! isset($resolved[$variant['id']]) => 'not_in_market',
                 ($stock[$variant['id']] ?? 0) <= 0 => 'out_of_stock',
                 $stock[$variant['id']] <= $lowStock => 'low_stock',
                 default => 'in_stock',
@@ -237,6 +244,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
             $statuses === [] => null,
             in_array('in_stock', $statuses, true) => 'in_stock',
             in_array('low_stock', $statuses, true) => 'low_stock',
+            array_unique($statuses) === ['not_in_market'] => 'not_in_market',
             default => 'out_of_stock',
         }];
         $product['purchase'] = [
@@ -287,7 +295,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
     /** @param  array<string, mixed>  $variant */
     public static function variantPurchasable(array $variant, bool $priceHidden): bool
     {
-        return $variant['is_active'] && ($variant['availability'] ?? null) !== 'out_of_stock'
+        return $variant['is_active'] && ! in_array($variant['availability'] ?? null, ['out_of_stock', 'not_in_market'], true)
             && ($priceHidden || ($variant['price'] ?? null) !== null);
     }
 

@@ -143,7 +143,8 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 - Checkout có ô quốc gia khi cửa hàng giao hơn một nước. Đổi nước thì `js/checkout.js` ghi cookie rồi gửi form với `action=quote`: trang dựng lại theo thị trường mới, giữ thông tin liên hệ, bỏ địa chỉ của nước cũ. Địa chỉ đã lưu chỉ gợi ý địa chỉ của nước đang giao.
 - Ô địa chỉ của checkout và sổ địa chỉ lấy từ `AddressOptions::form()`: nước cửa hàng dùng tỉnh/phường, nước khác dùng `partials/international-address`. Sổ địa chỉ nhận mọi nước đang giao, `js/address-form.js` đổi bộ ô tại chỗ.
 - `price_min`, `price_max` trong URL và API theo đơn vị nhỏ nhất của tiền tệ. Ô nhập trên trang theo đơn vị chính, `listing.js` nhân `data-price-scale` khi gửi.
-- `GET /store` trả `market.current`, `market.options[]` để storefront ngoài tự làm ô chọn.
+- `GET /store` trả `market.current`, `market.options[]` (kèm bộ ô địa chỉ và ô bắt buộc của từng nước) để storefront ngoài tự làm ô chọn và form địa chỉ.
+- SKU chưa có giá ở thị trường đang xem mang `availability = not_in_market`: trang ghi "Chưa bán ở nơi giao đang chọn", không ghi "Hết hàng".
 
 ## 4a. Link có kiểu và menu
 

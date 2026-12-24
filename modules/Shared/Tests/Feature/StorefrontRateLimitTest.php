@@ -44,3 +44,20 @@ it('chỉ công nhận khóa qua HTTPS ở production', function () {
     $this->withServerVariables(['HTTPS' => 'on'])
         ->getJson('https://localhost/api/storefront/v1/store', $headers)->assertOk()->assertHeader('X-RateLimit-Limit', '4');
 });
+
+it('xem sản phẩm không trừ vào hạn mức huỷ đơn, thanh toán lại (G50); mỗi thao tác vẫn giữ hạn mức của mình', function () {
+    config(['vanishop.rate_limits.storefront_api' => 100]);
+    $order = '/api/storefront/v1/orders/'.str_repeat('0', 26);
+    foreach (range(1, 12) as $ignored) {
+        $this->postJson('/api/storefront/v1/products/views', ['product_id' => 0])->assertNoContent();
+    }
+    foreach (['cancel', 'payment/retry', 'received'] as $action) {
+        expect($this->postJson("{$order}/{$action}")->headers->get('X-RateLimit-Remaining'))->toBe('9');
+    }
+
+    foreach (range(1, 9) as $ignored) {
+        $this->postJson("{$order}/cancel");
+    }
+    $this->postJson("{$order}/cancel")->assertTooManyRequests();
+    expect($this->postJson("{$order}/payment/retry")->status())->not->toBe(429);
+});

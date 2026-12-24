@@ -13,6 +13,7 @@ return [
     'may_also_like' => 'You may also like',
     'no_longer_sold' => ':name is no longer sold. Take a look at similar products below.',
     'no_price_yet' => 'No price yet',
+    'not_in_market' => 'Not sold at the selected delivery location',
     'out_of_stock' => 'Out of stock',
     'out_of_stock_parenthesized' => '(out of stock)',
     'product_no_longer_available' => 'This product is no longer available',

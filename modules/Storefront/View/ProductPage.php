@@ -38,7 +38,8 @@ final class ProductPage
      *     gallery: array<string, mixed>,
      *     variant_state: array<string, mixed>,
      *     can_buy: bool,
-     *     purchase_enabled: bool
+     *     purchase_enabled: bool,
+     *     not_in_market: bool
      * }
      */
     public function for(array $product, ?string $requestedSku = null): array
@@ -65,6 +66,8 @@ final class ProductPage
             'variant_state' => $state,
             'can_buy' => $canBuy,
             'purchase_enabled' => $canBuy && ($selected['purchasable'] ?? true),
+            // SKU đang chọn, hoặc cả sản phẩm khi chưa chọn đủ — cùng quy tắc với `product-variant-island.js`.
+            'not_in_market' => ($selected['availability'] ?? $product['inventory']['availability_status'] ?? null) === 'not_in_market',
         ];
     }
 

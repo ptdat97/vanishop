@@ -32,7 +32,7 @@ Route::middleware('vani.customer:optional')->group(function () {
     Route::get('collections/{slug}', [CollectionController::class, 'show'])->middleware('vani.api-cache')->name('collections.show');
     Route::get('products', [ProductController::class, 'index'])->middleware('vani.api-cache')->name('products.index');
     // Beacon lượt xem PDP (miễn CSRF — chỉ cộng lượt xem, đã lọc trùng; StorefrontServiceProvider).
-    Route::post('products/views', ProductViewController::class)->middleware('throttle:120,1')->name('products.views');
+    Route::post('products/views', ProductViewController::class)->middleware('throttle:120,1,product-views')->name('products.views');
     Route::get('search/suggestions', [ProductController::class, 'suggestions'])->name('search.suggestions');
     Route::get('products/{slug}', [ProductController::class, 'show'])->middleware('vani.api-cache')->name('products.show');
 });
@@ -72,14 +72,14 @@ Route::get('orders/track', [OrderController::class, 'track'])->middleware('throt
 // Đơn: X-Vani-Order-Token, hoặc khách đăng nhập là chủ đơn (Bearer / phiên cùng nguồn — 0.5.165, G38).
 Route::middleware('vani.customer:optional')->group(function () {
     Route::get('orders/{order}', [OrderController::class, 'show'])->where('order', '[0-9A-Z]{26}')->name('orders.show');
-    Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1')->name('orders.cancel');
+    Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-cancel')->name('orders.cancel');
     Route::get('orders/{order}/returns/form', [OrderController::class, 'returnForm'])->where('order', '[0-9A-Z]{26}')->name('orders.returns.form');
     Route::post('orders/{order}/returns', [OrderController::class, 'requestReturn'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:vani-checkout')->name('orders.returns.store');
-    Route::post('orders/{order}/returns/{return}/cancel', [OrderController::class, 'cancelReturn'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1')->name('orders.returns.cancel');
-    Route::post('orders/{order}/received', [OrderController::class, 'confirmReceived'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1')->name('orders.received');
-    Route::post('orders/{order}/payment/retry', [OrderController::class, 'retryPayment'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1')->name('orders.payment.retry');
-    Route::post('orders/{order}/returns/{return}/photos', [OrderController::class, 'addReturnPhotos'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1')->name('orders.returns.photos');
-    Route::post('orders/{order}/returns/{return}/shipped', [OrderController::class, 'markReturnShipped'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1')->name('orders.returns.shipped');
+    Route::post('orders/{order}/returns/{return}/cancel', [OrderController::class, 'cancelReturn'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1,order-return-cancel')->name('orders.returns.cancel');
+    Route::post('orders/{order}/received', [OrderController::class, 'confirmReceived'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-received')->name('orders.received');
+    Route::post('orders/{order}/payment/retry', [OrderController::class, 'retryPayment'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-pay')->name('orders.payment.retry');
+    Route::post('orders/{order}/returns/{return}/photos', [OrderController::class, 'addReturnPhotos'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1,order-return-photos')->name('orders.returns.photos');
+    Route::post('orders/{order}/returns/{return}/shipped', [OrderController::class, 'markReturnShipped'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1,order-return-shipped')->name('orders.returns.shipped');
 });
 
 Route::middleware('vani.customer')->group(function () {
@@ -88,5 +88,5 @@ Route::middleware('vani.customer')->group(function () {
     Route::get('me/prices', [AccountOrderController::class, 'prices'])->name('me.prices');
     Route::get('me/orders', [AccountOrderController::class, 'index'])->name('me.orders.index');
     Route::get('me/orders/{order}', [AccountOrderController::class, 'show'])->where('order', '[0-9A-Z]{26}')->name('me.orders.show');
-    Route::post('me/orders/{order}/cancel', [AccountOrderController::class, 'cancel'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1')->name('me.orders.cancel');
+    Route::post('me/orders/{order}/cancel', [AccountOrderController::class, 'cancel'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-cancel')->name('me.orders.cancel');
 });

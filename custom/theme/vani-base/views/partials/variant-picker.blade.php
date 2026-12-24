@@ -3,6 +3,7 @@
     'in_stock' => __('theme::product.in_stock'),
     'low_stock' => __('theme::product.low_stock_status'),
     'out_of_stock' => __('theme::product.out_of_stock'),
+    'not_in_market' => __('theme::product.not_in_market'),
     'sold_out' => __('theme::product.out_of_stock_parenthesized'),
     'unavailable' => __('theme::product.combination_unavailable'),
     'add_to_cart' => __('theme::product.add_to_cart'),

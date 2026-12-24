@@ -32,6 +32,9 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
 
     if (variantId.value && selectedVariant(initial)?.purchasable) variantId.disabled = false;
 
+    /** Chưa bán ở nơi giao đang chọn: SKU đang chọn, hoặc mọi SKU khi chưa chọn đủ — không ghi "Hết hàng". */
+    const notInMarket = (variant) => (variant ? [variant] : variants).every(({ availability }) => availability === 'not_in_market');
+
     /**
      * Ảnh theo lựa chọn — cùng quy tắc với VariantSelector::imagesFor (PHP): đủ trục → ảnh SKU; chọn dở → ảnh riêng của mọi SKU
      * khớp (thứ tự SKU, không trùng); không có, hoặc không thu hẹp được (bằng ảnh riêng của mọi SKU) → ảnh chung.
@@ -62,7 +65,7 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
                 if (!matches(candidate, values, code)) continue;
                 const id = candidate.values[code];
                 if (candidate.purchasable) statuses.set(id, 'available');
-                else if (!statuses.has(id)) statuses.set(id, 'sold_out');
+                else if (!statuses.has(id) && candidate.availability !== 'not_in_market') statuses.set(id, 'sold_out');
             }
 
             for (const input of field.querySelectorAll('[data-option-id]')) {
@@ -83,7 +86,7 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         variantId.disabled = !variant?.purchasable;
         if (price && hasVariantPrices) price.innerHTML = variant?.price_html || rangeHtml;
         purchase.disabled = !canBuy || (variant != null && !variant.purchasable);
-        purchase.textContent = labels[purchase.disabled ? 'out_of_stock' : 'add_to_cart'];
+        purchase.textContent = labels[purchase.disabled ? (notInMarket(variant) ? 'not_in_market' : 'out_of_stock') : 'add_to_cart'];
         if (buyNow) buyNow.disabled = purchase.disabled;
         status.hidden = !variant;
         if (reset) reset.hidden = Object.keys(values).length === 0;

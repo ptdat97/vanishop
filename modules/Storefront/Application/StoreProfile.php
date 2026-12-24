@@ -84,16 +84,19 @@ final class StoreProfile
     }
 
     /**
-     * Các nước cửa hàng đang giao tới, thị trường mặc định đứng đầu.
+     * Các nước cửa hàng đang giao tới, thị trường mặc định đứng đầu, kèm bộ ô địa chỉ và ô bắt buộc của từng nước.
      *
-     * @return list<array{country: string, label: string, market: string, currency: string}>
+     * @return list<array{country: string, label: string, market: string, currency: string, international: bool, region_required: bool, postal_code_required: bool}>
      */
     public function shipTo(string $locale): array
     {
         $options = [];
         foreach ($this->markets->active() as $market) {
             foreach ($market->countries as $country) {
-                $options[] = ['country' => $country, 'label' => Countries::name($country, $locale), 'market' => $market->code, 'currency' => $market->currencyCode];
+                $options[] = [
+                    'country' => $country, 'label' => Countries::name($country, $locale), 'market' => $market->code, 'currency' => $market->currencyCode,
+                    ...Countries::addressFormat($country),
+                ];
             }
         }
 

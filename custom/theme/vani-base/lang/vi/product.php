@@ -13,6 +13,7 @@ return [
     'may_also_like' => 'Có thể bạn thích',
     'no_longer_sold' => ':name không còn bán nữa. Bạn có thể xem các sản phẩm tương tự bên dưới.',
     'no_price_yet' => 'Chưa có giá',
+    'not_in_market' => 'Chưa bán ở nơi giao đang chọn',
     'out_of_stock' => 'Hết hàng',
     'out_of_stock_parenthesized' => '(hết hàng)',
     'product_no_longer_available' => 'Sản phẩm đã ngừng bán',

@@ -24,5 +24,5 @@ Route::get('/health', HealthController::class)
 // Trình duyệt gửi báo cáo CSP (không phiên, không CSRF).
 Route::post(ContentSecurityPolicy::REPORT_PATH, CspReportController::class)
     ->withoutMiddleware('web')
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:60,1,csp-report')
     ->name('csp-report');

@@ -38,19 +38,12 @@ final class AddressOptions
     public function form(string $country, string $province, string $locale): array
     {
         $directory = $this->directory();
-        $format = fn (string $code): array => [
-            'international' => $code !== Countries::store(),
-            'region_required' => Countries::requiresRegion($code),
-            'postal_code_required' => Countries::requiresPostalCode($code),
-        ];
 
         return [
             'country' => $country,
             'cookie' => RequestMarket::COOKIE,
-            'countries' => array_map(fn (array $option): array => [
-                'country' => $option['country'], 'label' => $option['label'], 'currency' => $option['currency'], ...$format($option['country']),
-            ], $this->store->shipTo($locale)),
-            ...$format($country),
+            'countries' => array_map(fn (array $option): array => array_diff_key($option, ['market' => true]), $this->store->shipTo($locale)),
+            ...Countries::addressFormat($country),
             'provinces' => $directory?->provinces(),
             'wards' => $directory === null || $province === '' ? [] : $directory->wards($province),
         ];
