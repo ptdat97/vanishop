@@ -61,7 +61,9 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 ### P0-3. Đo tải mức mở bán mềm
 
-> 🟡 Chạy thử 1 phút trên staging Docker 2026-12-22: 30 đơn/phút, 50 trang/giây, 20 API/giây đạt mọi ngưỡng (p95 đặt đơn 143 ms). Chưa tính là nghiệm thu: cần 10 phút trên hạ tầng Viettel.
+> 🟡 Số đo tạm trên Docker 2026-12-24 (SHA `7e73c45b`, đủ 10 phút): đạt mọi ngưỡng. p95 trang 6 ms, API 29 ms, đặt đơn 96 ms; 0 request lỗi, 0 lượt rớt; 301 đơn, `vani:inventory:verify` và `vani:orders:verify-holds` 0 chênh lệch. Chưa tính là nghiệm thu: cần chạy lại trên hạ tầng Viettel.
+>
+> Môi trường: Mac M4, k6 chạy cùng máy; app 4 CPU/4 GB, 30 tiến trình PHP-FPM; MySQL 2 CPU/2 GB; cache, session, queue `database`; Pulse ghi thẳng MySQL. Dữ liệu `vani:bench:seed`: 5.000 sản phẩm (50.000 SKU, không ảnh), 200.000 đơn, 50.000 khách.
 
 - **Vấn đề:** chưa biết sức chịu tải trên cấu hình thật.
 - **Giải pháp:** chạy `scripts/load/storefront.js` với `ORDERS_PER_MIN=30 PAGE_RPS=50 API_RPS=20 DURATION=10m` trên staging nối MySQL managed.
@@ -177,6 +179,26 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 - **Test:** đối chiếu đơn, tiền và tồn trước và sau.
 
 ### P1-6. Đo tải mức chính thức
+
+> 🟡 Số đo tạm trên Docker 2026-12-24: **chưa đạt**. Cùng SHA, dữ liệu và máy với [P0-3](#p0-3-đo-tải-mức-mở-bán-mềm); đơn vị tải: đơn/phút, trang/giây, API/giây = 500/200/50.
+>
+> | Cấu hình app | Thời lượng | p95 trang | p95 API | p95 đặt đơn | Lượt rớt |
+> |---|---|---|---|---|---|
+> | 4 CPU, Pulse ghi MySQL | 45 giây (dừng sớm) | 2,22 giây | 2,24 giây | 8,48 giây | 2.951 |
+> | 4 CPU, Pulse qua Redis | 1 phút | 2,20 giây | 2,31 giây | 9,75 giây | 4.341 |
+> | 7 CPU, Pulse qua Redis | 1 phút | 367 ms | 372 ms | 1,42 giây | 0 |
+> | 7 CPU, Pulse qua Redis | **10 phút** | 571 ms | 633 ms | 2,85 giây | 280 |
+>
+> Không lượt nào có request lỗi. Sau bài 10 phút: 4.994 đơn, tồn kho và hàng giữ 0 chênh lệch.
+>
+> **Nguyên nhân đo được:**
+> - Mỗi request tốn khoảng 5 ms CPU kể cả khi trúng cache trang, trong đó khoảng 3,5 ms là khởi động app. Với 4 CPU, app chạm trần ở khoảng 310 request/giây; bài đo cần khoảng 480.
+> - Các lệnh `everyMinute` cùng chạy ở đầu phút. Hai lượt 125 giây khi app đã nóng (7 CPU): có scheduler thì p95 trang 36 ms, đặt đơn 381 ms; tắt scheduler thì 15 ms và 194 ms.
+> - Pulse ghi thẳng MySQL làm các request chờ khoá của nhau; đặt `PULSE_INGEST_DRIVER=redis` ([production §2](../18-operations/production.md#2-biến-môi-trường-production)) thì hết.
+>
+> **Chưa kết luận:** lượt 125 giây có scheduler đạt các ngưỡng độ trễ, còn bài 10 phút cùng cấu hình thì không. Có thể do máy đo (M4 chỉ có 4 nhân nhanh); lượt chạy lại 10 phút bị dừng giữa chừng.
+>
+> **Còn lại:** giãn lệnh nền khỏi đầu phút rồi đo lại; đo trên Viettel với app khoảng 8 vCPU (ước lượng từ số trên); tải tăng đột biến; nhiều khách cùng mua một SKU (chưa có lượt hợp lệ).
 
 - **Loại:** Must Have trước cổng B.
 - **Vấn đề:** chưa chứng minh 500/200/50.
