@@ -8,4 +8,5 @@ return [
     'duplicate' => 'Đã có mẫu tin cho loại tin, kênh và ngôn ngữ này.',
     'empty' => 'Cần nội dung (hoặc tham số của kênh, vd. ZNS template_id).',
     'subject_required' => 'Email cần tiêu đề.',
+    'import_duties_note' => 'Tổng tiền chưa gồm thuế nhập khẩu, thuế nội địa và phí hải quan tại nước nhận. Người nhận trả các khoản này.',
 ];

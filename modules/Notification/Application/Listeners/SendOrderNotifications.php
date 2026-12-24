@@ -21,6 +21,7 @@ use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreCurrency;
 use Modules\Shared\Support\StoreLocale;
 use Throwable;
 
@@ -105,6 +106,7 @@ final class SendOrderNotifications
                     $type = 'exchange_placed';
                 }
 
+                $locale = $order->locale ?? StoreLocale::default();
                 $recipient = new Recipient(
                     phone: $order->recipient['phone'] !== '' ? $order->recipient['phone'] : null,
                     email: $order->recipient['email'] ?? null,
@@ -116,8 +118,9 @@ final class SendOrderNotifications
                     'store_name' => (string) config('app.name'),
                     'customer_name' => $order->recipient['full_name'],
                     'order_number' => $order->number,
-                    'total' => $this->money->format(Money::of($order->totalAmount, $order->currencyCode)),
-                    'order_url' => LocalizedUrls::route('storefront.track', ['number' => $order->number], $order->locale ?? StoreLocale::default()),
+                    'total' => $this->money->format(Money::of($order->totalAmount, $order->currencyCode), $locale),
+                    'import_duties_note' => $order->currencyCode === StoreCurrency::code() ? '' : __('notification::messages.import_duties_note', [], $locale),
+                    'order_url' => LocalizedUrls::route('storefront.track', ['number' => $order->number], $locale),
                     ...($extra === null ? [] : $extra($order)),
                 ];
 

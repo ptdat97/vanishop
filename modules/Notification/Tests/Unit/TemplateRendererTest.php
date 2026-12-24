@@ -10,3 +10,9 @@ it('thay biến, biến thiếu thành rỗng, render cả mảng lồng', funct
         ->toBe(['template_id' => '123', 'params' => ['code' => 'LU-1', 'n' => 5]])
         ->and(TemplateRenderer::variablesIn('{{ a }} {{b}} {{ a }}'))->toBe(['a', 'b']);
 });
+
+it('dòng chỉ có một biến rỗng thì bỏ cả dòng; dòng có chữ khác giữ nguyên', function () {
+    $template = "Tổng: {{ total }}\n{{ note }}\n\nXem đơn {{ note }}\n{{ note }}";
+    expect(TemplateRenderer::render($template, ['total' => '1', 'note' => '']))->toBe("Tổng: 1\n\nXem đơn \n")
+        ->and(TemplateRenderer::render($template, ['total' => '1', 'note' => 'a']))->toBe("Tổng: 1\na\n\nXem đơn a\na");
+});

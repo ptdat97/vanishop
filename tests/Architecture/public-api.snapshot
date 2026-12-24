@@ -2110,7 +2110,7 @@ class Modules\Shared\Support\MoneyFormatter
 ), ?Closure $overrides = NULL)
   static fromConfig(): self
   formatAmount(int $amount, string $currency): string
-  format(Modules\Shared\Domain\Money\Money $money): string
+  format(Modules\Shared\Domain\Money\Money $money, ?string $locale = NULL): string
   number(int $value): string
   compact(int|float $value, string $locale): string
   compactMoney(Modules\Shared\Domain\Money\Money $money, string $locale): string

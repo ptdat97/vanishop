@@ -59,7 +59,7 @@ it('L2: khách đặt đơn bằng tiếng Anh nhận mail theo mẫu en mặc �
 
     $email = ($this->mails)()[0]->getOriginalMessage();
     expect($email->getSubject())->toBe(config('app.name').": order {$number} received")
-        ->and($email->getTextBody())->toContain('Hi Nguyễn Thị Lan')->toContain(LocalizedUrls::route('storefront.track', ['number' => $number], 'en'));
+        ->and($email->getTextBody())->toContain('Hi Nguyễn Thị Lan')->toContain("Total (including shipping): 330,000 ₫\n\nView your order")->toContain(LocalizedUrls::route('storefront.track', ['number' => $number], 'en'));
 });
 
 it('đặt đơn → email "đã nhận đơn" theo mẫu mặc định, có nhật ký; event chạy lại không gửi trùng', function () {
@@ -173,11 +173,15 @@ it('cập nhật mẫu mặc định: mẫu còn nguyên được thay, mẫu nh
     $migration = require __DIR__.'/../../Persistence/Database/migrations/2026_12_23_000100_add_items_and_order_link_to_mail_templates.php';
     $body = fn (string $type): string => (string) NotificationTemplate::query()->where(['type' => $type, 'channel' => 'mail', 'locale' => 'vi'])->value('body');
     $new = $body('order_placed');
+    $later = require __DIR__.'/../../Persistence/Database/migrations/2026_12_24_000800_add_import_duties_note_to_mail_templates.php';
 
+    $later->down();
+    expect($body('order_placed'))->not->toContain('{{ import_duties_note }}');
     $migration->down();
     expect($body('order_placed'))->not->toContain('{{ items }}');
     NotificationTemplate::query()->where(['type' => 'shipment_shipped', 'locale' => 'vi'])->update(['body' => 'Cửa hàng tự viết']);
     $migration->up();
+    $later->up();
 
     expect($body('order_placed'))->toBe($new)->toContain('{{ items }}')->toContain('{{ order_url }}')
         ->and($body('shipment_shipped'))->toBe('Cửa hàng tự viết');

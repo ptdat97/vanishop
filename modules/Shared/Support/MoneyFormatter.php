@@ -24,7 +24,7 @@ final class MoneyFormatter
         private readonly array $symbols = [],
         /** @var array<string, list<string>> ngôn ngữ => đơn vị [nghìn, triệu, tỷ] cho số rút gọn */
         private readonly array $compactUnits = [],
-        /** @var (Closure(): array<string, mixed>)|null định dạng ghi đè lúc hiển thị: thousands_separator, decimal_separator, symbol_first */
+        /** @var (Closure(?string): array<string, mixed>)|null định dạng ghi đè lúc hiển thị theo ngôn ngữ (null = đang xem): thousands_separator, decimal_separator, symbol_first */
         private readonly ?Closure $overrides = null,
     ) {}
 
@@ -44,17 +44,18 @@ final class MoneyFormatter
         return $this->format(Money::of($amount, $currency));
     }
 
-    public function format(Money $money): string
+    /** `$locale`: viết cho người đọc ngôn ngữ này (email, tin nhắn gửi từ job); null = ngôn ngữ đang xem trên storefront, ngoài ra là định dạng cửa hàng. */
+    public function format(Money $money, ?string $locale = null): string
     {
         $exponent = $money->currency->exponent;
         $absolute = abs($money->amount);
         $divisor = 10 ** $exponent;
 
-        $integer = number_format(intdiv($absolute, $divisor), 0, '', $this->thousands());
-        $fraction = $exponent > 0 ? $this->decimal().str_pad((string) ($absolute % $divisor), $exponent, '0', STR_PAD_LEFT) : '';
+        $integer = number_format(intdiv($absolute, $divisor), 0, '', $this->thousands($locale));
+        $fraction = $exponent > 0 ? $this->decimal($locale).str_pad((string) ($absolute % $divisor), $exponent, '0', STR_PAD_LEFT) : '';
         $sign = $money->amount < 0 ? '-' : '';
 
-        return $sign.$this->withSymbol($integer.$fraction, $money->currency->code);
+        return $sign.$this->withSymbol($integer.$fraction, $money->currency->code, $locale);
     }
 
     /**
@@ -129,30 +130,30 @@ final class MoneyFormatter
     }
 
     /** "1.250 ₫", hoặc "$12.50" khi ngôn ngữ đặt ký hiệu của tiền tệ này ở trước. */
-    private function withSymbol(string $number, string $currency): string
+    private function withSymbol(string $number, string $currency, ?string $locale = null): string
     {
         $symbol = $this->symbols[$currency] ?? $currency;
 
-        return $this->symbolFirst($currency) ? $symbol.$number : "{$number} {$symbol}";
+        return $this->symbolFirst($currency, $locale) ? $symbol.$number : "{$number} {$symbol}";
     }
 
-    private function symbolFirst(string $currency): bool
+    private function symbolFirst(string $currency, ?string $locale = null): bool
     {
-        return in_array($currency, (array) ($this->override('symbol_first') ?? []), true);
+        return in_array($currency, (array) ($this->override('symbol_first', $locale) ?? []), true);
     }
 
-    private function thousands(): string
+    private function thousands(?string $locale = null): string
     {
-        return (string) ($this->override('thousands_separator') ?? $this->thousandsSeparator);
+        return (string) ($this->override('thousands_separator', $locale) ?? $this->thousandsSeparator);
     }
 
-    private function decimal(): string
+    private function decimal(?string $locale = null): string
     {
-        return (string) ($this->override('decimal_separator') ?? $this->decimalSeparator);
+        return (string) ($this->override('decimal_separator', $locale) ?? $this->decimalSeparator);
     }
 
-    private function override(string $key): mixed
+    private function override(string $key, ?string $locale = null): mixed
     {
-        return $this->overrides === null ? null : (($this->overrides)()[$key] ?? null);
+        return $this->overrides === null ? null : (($this->overrides)($locale)[$key] ?? null);
     }
 }

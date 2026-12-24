@@ -66,10 +66,10 @@ final class NotificationServiceProvider extends ModuleServiceProvider
 
         $catalog = $this->app->make(NotificationCatalog::class);
         $order = ['store_name', 'customer_name', 'order_number', 'total', 'order_url'];
-        $catalog->define(new NotificationType('order_placed', 'notification::texts.notification_service_provider.order_placed', [...$order, 'items']));
+        $catalog->define(new NotificationType('order_placed', 'notification::texts.notification_service_provider.order_placed', [...$order, 'items', 'import_duties_note']));
         $catalog->define(new NotificationType('exchange_placed', 'notification::texts.notification_service_provider.exchange_placed', [...$order, 'items', 'original_order_number']));
         $catalog->define(new NotificationType('order_cancelled', 'notification::texts.notification_service_provider.order_cancelled', $order));
-        $catalog->define(new NotificationType('shipment_shipped', 'notification::texts.notification_service_provider.order_out_delivery', [...$order, 'carrier', 'tracking_number']));
+        $catalog->define(new NotificationType('shipment_shipped', 'notification::texts.notification_service_provider.order_out_delivery', [...$order, 'carrier', 'tracking_number', 'import_duties_note']));
         $catalog->define(new NotificationType('shipment_delivered', 'notification::texts.notification_service_provider.order_delivered', [...$order, 'carrier', 'tracking_number']));
 
         $permissions->register('notifications.view', 'notification::texts.notification_service_provider.view_message_templates_send_log', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING]);

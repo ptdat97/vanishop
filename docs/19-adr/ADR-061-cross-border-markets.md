@@ -98,7 +98,7 @@ Một **thị trường** gồm: mã, danh sách nước giao tới, tiền tệ
 - Đơn chụp dữ liệu hải quan lúc đặt và in được hoá đơn thương mại. Chứng từ dùng ngôn ngữ mặc định của thị trường; người gửi nhập ở Cài đặt → Đơn hàng & đổi trả.
 - **Người nhận trả thuế nhập khẩu (Owner chốt 2026-12-24), điều kiện giao hàng DAP.** Mỹ dừng vô thời hạn việc miễn thuế hàng dưới 800 USD ([đường bưu chính](https://www.federalregister.gov/documents/2026/06/24/2026-12669/indefinite-suspension-of-the-de-minimis-exemption-for-mail-shipments-and-new-postal-informal-entry), [các đường khác](https://www.federalregister.gov/documents/2026/06/24/2026-12670/indefinite-suspension-of-the-de-minimis-exemption-for-merchandise-arriving-through-all-modes-other)) nên kiện nào cũng có thể bị thu thuế. Trước khi bật bán phải xác nhận bằng văn bản với hãng giao rằng hãng thu thuế của người nhận ở Mỹ; đường bưu chính có thể đòi thu trước ở nơi gửi. Hãng không nhận thì phải chốt lại điểm này.
 - Đơn ở tiền tệ cửa hàng giữ cách tính VAT hiện nay. Đơn ở tiền tệ khác dùng cài đặt riêng "Cách tính thuế đơn quốc tế" (`core.tax.international_calculator`), mặc định `none`; không bao giờ rơi về VAT trong nước.
-- Trang thanh toán, trang đơn và Storefront API (`import_duties_excluded`) ghi rõ tổng tiền chưa gồm thuế nhập khẩu và phí hải quan ở nước nhận.
+- Trang thanh toán, trang đơn, email đặt đơn, email đang giao và Storefront API (`import_duties_excluded`) ghi rõ tổng tiền chưa gồm thuế nhập khẩu và phí hải quan ở nước nhận.
 - Đơn `intl` chỉ hỗ trợ trả hàng hoàn tiền, chưa hỗ trợ đổi hàng.
 
 ### 9. Core và plugin
@@ -116,7 +116,7 @@ Các plugin có số tiền phải được rà trước khi bật `intl`: `vani
 | 1. Chặn sai tiền ✅ 2026-12-24 | Engine giá lọc theo tiền tệ; cổng khai báo tiền tệ; báo cáo không cộng lẫn | Có bảng giá USD mà giá, giỏ và đơn VND không đổi |
 | 2. Nền thị trường ✅ 2026-12-24 | Bảng `markets`, địa chỉ có nước, giá danh sách theo tiền tệ, tỷ giá, khoá cache | Bốn kết hợp ngôn ngữ và tiền tệ hiển thị đúng; chỉ bật `vn` thì test cũ vẫn đạt |
 | 3. Mua hàng ✅ 2026-12-24 | Đổi thị trường, tính lại giỏ, checkout quốc tế, khuyến mãi theo tiền tệ, hoàn tiền | Đơn USD thử đi hết vòng đặt, trả tiền, giao, hoàn; sổ khớp |
-| 4. Giao và nội dung (hải quan, thuế ✅ 2026-12-24) | Hải quan, thuế, phí giao, CMS tiếng Anh, email tiếng Anh | Nhân viên xử lý được đơn thử, in đủ giấy tờ |
+| 4. Giao và nội dung (hải quan, thuế, email ✅ 2026-12-24) | Hải quan, thuế, phí giao, CMS tiếng Anh, email tiếng Anh | Nhân viên xử lý được đơn thử, in đủ giấy tờ |
 | 5. Bán thử một nước | Bật `intl` cho một nước | Đạt điều kiện dưới đây |
 
 **Điều kiện bật `intl`:** qua cổng B và C của ADR-060; cổng quốc tế đã thử sandbox và pentest; có ý kiến chuyên gia về thuế, hải quan, dữ liệu cá nhân, đổi trả và nhận ngoại tệ; Owner mở lại việc kết nối dịch vụ ngoài cho cổng và hãng cần dùng.

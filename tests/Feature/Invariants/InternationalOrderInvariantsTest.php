@@ -107,6 +107,12 @@ it('đơn USD: đặt, trả tiền, giao, trả một phần, hoàn tiền; m�
     expect($order->fresh()->only(['fx_rate_micros', 'total_amount']))->toBe($order->only(['fx_rate_micros', 'total_amount']));
 
     ($this->deliver)();
+    // Email theo cách viết số của người nhận, kèm câu báo thuế nhập khẩu.
+    $mails = DB::table('notification_logs')->where('channel', 'mail')->pluck('body', 'type');
+    expect($mails['order_placed'])->toContain('66,00 $')->toContain('chưa gồm thuế nhập khẩu')
+        ->and($mails['shipment_shipped'])->toContain('chưa gồm thuế nhập khẩu')
+        ->and($mails['shipment_delivered'])->not->toContain('thuế nhập khẩu');
+
     $line = (int) $order->lines()->value('id');
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'returns.view', 'returns.manage', 'returns.refund', 'payments.view', 'payments.refund']), 'staff');
     $this->post('/admin/returns/returns', ['order_id' => $order->id, 'lines' => [$line => 1], 'reason_code' => 'wrong_size'])->assertSessionHasNoErrors();

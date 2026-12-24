@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — tiền trong tin gửi khách ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** `MoneyFormatter::format()` nhận thêm `$locale`; tin gửi từ job truyền ngôn ngữ người nhận để có `$66.00` thay cho `66,00 $` (đã sửa `vani.abandoned-cart`). Biến mẫu tin `import_duties_note` cho `order_placed`, `shipment_shipped`, rỗng với đơn trong nước. Trong mẫu tin, dòng chỉ có một biến rỗng thì bỏ cả dòng.
+
 - **Mới — thuế đơn quốc tế ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** cài đặt `core.tax.international_calculator` (mặc định `none`) chọn `TaxCalculator` cho đơn ở tiền tệ khác tiền tệ cửa hàng; `core.tax.calculator` chỉ còn áp cho đơn ở tiền tệ cửa hàng. Storefront API `quote.v1`, `order.v1` thêm `import_duties_excluded`: `true` thì giao diện phải báo khách trả thuế nhập khẩu.
 
 - **Mới — dữ liệu hải quan ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4):** contract giữa module `Catalog\Contracts\CustomsDirectory`. **Đổi:** `PriceResolver` không trả giá ở tiền tệ khác tiền tệ cửa hàng cho SKU thiếu mã HS, xuất xứ, mô tả hải quan hoặc khối lượng. Dòng đơn quốc tế có `meta.customs` (`hs_code`, `origin_country`, `description`, `weight_gram`).

@@ -43,7 +43,7 @@ final class CartReminder
             variables: [
                 'customer_name' => $customer->fullName ?? __('vani-abandoned-cart::texts.customer_fallback', [], $locale),
                 'item_count' => $event->itemCount,
-                'subtotal' => $this->money->format(Money::of($event->subtotal, $event->currency)),
+                'subtotal' => $this->money->format(Money::of($event->subtotal, $event->currency), $locale),
                 'cart_url' => LocalizedUrls::route('storefront.cart', [], $locale),
             ],
             category: NotificationRequest::MARKETING,

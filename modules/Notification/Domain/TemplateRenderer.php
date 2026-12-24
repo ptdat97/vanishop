@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Modules\Notification\Domain;
 
 /**
- * Thay `{{ ten_bien }}` bằng giá trị; biến không có → chuỗi rỗng. Không có logic/điều kiện trong template
+ * Thay `{{ ten_bien }}` bằng giá trị; biến không có → chuỗi rỗng. Dòng chỉ có một biến mà biến đó rỗng thì bỏ cả dòng
+ * (câu chỉ áp cho một số đơn không để lại dòng trống). Không có logic/điều kiện trong template
  * (R10: không đặt nghiệp vụ trong template).
  */
 final class TemplateRenderer
@@ -18,6 +19,12 @@ final class TemplateRenderer
         if ($template === null) {
             return null;
         }
+
+        $template = preg_replace_callback(
+            '/^[ \t]*\{\{\s*([a-z0-9_]+)\s*\}\}[ \t]*(?:\R|\z)/im',
+            fn (array $match): string => (string) ($variables[$match[1]] ?? '') === '' ? '' : $match[0],
+            $template,
+        ) ?? $template;
 
         return preg_replace_callback(
             '/\{\{\s*([a-z0-9_]+)\s*\}\}/i',
