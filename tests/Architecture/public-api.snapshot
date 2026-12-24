@@ -2057,6 +2057,8 @@ interface Modules\Shared\Contracts\ShippingAddresses
   directory(?string $countryCode = NULL): ?Modules\Shared\Contracts\AddressDirectory
   missing(array $address): array
   normalize(array $address): ?array
+interface Modules\Shared\Contracts\StoreCountries
+  all(): array
 interface Modules\Shared\Contracts\StoreCurrencies
   current(): string
   all(): array

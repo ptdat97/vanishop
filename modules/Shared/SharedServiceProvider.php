@@ -28,6 +28,7 @@ use Modules\Shared\Application\DatabaseSettings;
 use Modules\Shared\Application\EloquentLegalEntityDirectory;
 use Modules\Shared\Application\MarketConfiguration;
 use Modules\Shared\Application\MarketDirectory;
+use Modules\Shared\Application\MarketStoreCountries;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
 use Modules\Shared\Application\SettingDefinitions;
@@ -46,6 +47,7 @@ use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Contracts\StoreCountries;
 use Modules\Shared\Contracts\StoreCurrencies;
 use Modules\Shared\Http\LocalizedValidator;
 use Modules\Shared\Http\Middleware\FirstPartySession;
@@ -88,6 +90,7 @@ final class SharedServiceProvider extends ModuleServiceProvider
         // Thị trường và tỷ giá (ADR-061): nạp một lần mỗi request/job.
         $this->app->scoped(MarketDirectory::class);
         $this->app->alias(MarketDirectory::class, Markets::class);
+        $this->app->bind(StoreCountries::class, MarketStoreCountries::class);
         $this->app->bind(StoreCurrencies::class, ContextStoreCurrencies::class);
         $this->app->bind(MarketSetup::class, MarketConfiguration::class);
         $this->app->bind(ExchangeRates::class, MarketConfiguration::class);

@@ -1329,6 +1329,8 @@ interface Modules\Shared\Contracts\Settings
   explicit(string $namespace): array
   define(Modules\Shared\Contracts\Data\SettingDefinition $definition): void
   definitions(?string $namespace = NULL): array
+interface Modules\Shared\Contracts\StoreCountries [experimental]
+  all(): array
 interface Modules\Shared\Contracts\StoreCurrencies [experimental]
   current(): string
   all(): array

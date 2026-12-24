@@ -43,6 +43,7 @@ Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện 
 | `RichText` | class | plugin |
 | `Settings` | interface | plugin |
 | `ShippingAddresses` | interface | giữa module |
+| `StoreCountries` | interface | plugin (experimental) |
 | `StoreCurrencies` | interface | plugin (experimental) |
 
 ## Event
