@@ -23,7 +23,7 @@ Ngoài phạm vi ban đầu: mã giảm **phí vận chuyển** (đã thêm ở 
 
 ## 3. Dữ liệu
 
-- `plg_coupons`: id, `promotion_id` (id khuyến mãi Core do `ManagedPromotions` trả, không FK), `kind` (`shared` mã dùng chung | `template` mã mẫu), mã chính / tiền tố mã riêng, tên nội bộ, mô tả cho khách theo ngôn ngữ, loại và mức giảm, giảm tối đa, đơn tối thiểu, một phạm vi (`scope_type` + id; slug bộ sưu tập/thương hiệu lúc lưu), bỏ hàng đang giảm giá, nhóm khách, lượt tổng/mỗi khách, số ngày hiệu lực mã riêng, lịch, bật/tắt, độc quyền, `public`, `lock_version`.
+- `plg_coupons`: id, `promotion_id` (id khuyến mãi Core do `ManagedPromotions` trả, không FK), `kind` (`shared` mã dùng chung | `template` mã mẫu), mã chính / tiền tố mã riêng, tên nội bộ, mô tả cho khách theo ngôn ngữ, loại và mức giảm, giảm tối đa, đơn tối thiểu, tiền tệ (`currency_code`, null = mọi tiền tệ), một phạm vi (`scope_type` + id; slug bộ sưu tập/thương hiệu lúc lưu), bỏ hàng đang giảm giá, nhóm khách, lượt tổng/mỗi khách, số ngày hiệu lực mã riêng, lịch, bật/tắt, độc quyền, `public`, `lock_version`.
 - Không có bảng lượt dùng/mã riêng: voucher, lượt dùng, lượt mỗi khách nằm ở Core (`vouchers`, `promotion_usages`).
 
 ## 4. Hành vi
@@ -32,6 +32,7 @@ Ngoài phạm vi ban đầu: mã giảm **phí vận chuyển** (đã thêm ở 
 
 - Danh sách: mã (hoặc "N mã" khi sinh hàng loạt / mã mẫu), ưu đãi ("Giảm 10%, tối đa 50.000đ"), điều kiện tóm tắt, đã dùng / tổng lượt, tổng giảm (`ManagedPromotions::usage`), trạng thái lịch (Sắp chạy / Đang chạy / Đã kết thúc / Tạm ngưng).
 - Form: mã đơn hoặc sinh hàng loạt (tiền tố + số lượng ≤ 5000); giảm % (1–90), số tiền, hoặc giảm phí giao (0.1.13, `discount_type = shipping` → action `free_shipping` với `max_discount`, trống = miễn phí toàn bộ; Core 0.5.194: mỗi đơn tối đa một mã giảm giá sản phẩm + một mã giảm phí giao); giảm tối đa; đơn tối thiểu (tính sau các ưu đãi áp trước mã — mặc định — hoặc trước giảm, `min_subtotal_basis`, 0.1.12); phạm vi sản phẩm (sản phẩm / danh mục / bộ sưu tập / thương hiệu, tìm bằng `CatalogLookup`); "không áp cho hàng đang giảm giá"; nhóm khách; tổng lượt; lượt mỗi khách (mặc định 1); bắt đầu/kết thúc; cộng dồn với khuyến mãi khác hay độc quyền; hiện công khai; mô tả cho khách.
+- **Tiền tệ** ([ADR-061](../../19-adr/ADR-061-cross-border-markets.md)): mã ghi số tiền thuộc đúng một tiền tệ, mặc định tiền tệ cửa hàng; mã không ghi số tiền chọn được "Mọi tiền tệ". Đổi tiền tệ trên form thì xoá số tiền đã nhập. Danh sách tiền tệ lấy từ `StoreCurrencies::all()`.
 - Lưu → `ManagedPromotions::sync('vani.coupon-code', id, …)` với `requiresVoucher = true`; mã → `Vouchers::issue`. Lỗi validate của Core (`action_config`, `rules.N.*`) hiện tại ô tương ứng.
 - **Phát mã riêng từ mã mẫu.** Chọn trực tiếp tối đa 200 khách hoặc gửi nhóm/tag qua queue theo lô 500. Mỗi lô khoá mã mẫu và tra các khách đã nhận bằng `Vouchers::issuedCustomerIds`. Mỗi khách nhận một mã dùng một lần. Hạn mã là mốc sớm hơn giữa ngày hết hạn của mẫu và số ngày hiệu lực kể từ lúc phát.
 - Xoá: mã chưa dùng thì xoá hẳn; đã dùng thì Core chuyển sang tắt (`ManagedPromotions::remove`).
@@ -42,6 +43,7 @@ Ngoài phạm vi ban đầu: mã giảm **phí vận chuyển** (đã thêm ở 
 - **Ví voucher** trong popup mã giảm giá của giỏ và checkout (slot `voucher.picker`, từ 0.1.14 / Core 0.5.196; trước đó `cart.after_summary`, `checkout.order_summary`; giỏ mini không có ví): mã công khai đang chạy + mã riêng của khách đăng nhập. Mỗi mã: ưu đãi, HSD, còn bao nhiêu lượt, trạng thái từ `VoucherPreview::forCart` — "Dùng được (−45.000đ)", "Mua thêm 120.000đ để dùng" (`ExplainsIneligibility`), "Không áp cho sản phẩm trong giỏ", "Bạn đã dùng hết lượt". Nút **Dùng** / **Bỏ** gọi API giỏ của Core (`PUT carts/{cart}/vouchers`). Nút **Chọn mã tốt nhất** = mã dùng được có mức giảm lớn nhất (bằng nhau → hết hạn sớm hơn). Mã cùng loại với mã đang dùng: nút "Đổi sang mã này" (`replaces`, Core 0.5.194).
 - **Trang sản phẩm** (`pdp.before_add_to_cart`): "Mã giảm giá cho sản phẩm này" — mã công khai có phạm vi chứa sản phẩm; sao chép / lưu vào giỏ.
 - **Tài khoản → Voucher của tôi** (`accountRoutes` + `accountPage`): mã riêng còn hạn, đã dùng, hết hạn.
+- Trang sản phẩm chỉ hiện mã áp được cho tiền tệ đang xem (`StoreCurrencies::current()`); ví bỏ mã khác tiền tệ của giỏ, trừ mã đang gắn (hiện lý do). Trang tài khoản hiện mọi mã riêng, số tiền theo tiền tệ của mã.
 - Modal "Điều kiện": thời gian, ưu đãi, đơn tối thiểu, giảm tối đa, phạm vi, lượt tổng/mỗi khách, nhóm khách.
 - Storefront API `x/vani-coupon-code/*` (danh sách cho giỏ, cho sản phẩm, của khách) + `openapi.json` (ADR-044). Trang/khối có số liệu theo giỏ hoặc khách không vào cache trang.
 

@@ -22,6 +22,7 @@ use Modules\Promotion\Contracts\Data\VoucherData;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\Vouchers;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\StoreCurrencies;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
@@ -49,6 +50,7 @@ final class CouponController
         private readonly Coupons $coupons,
         private readonly CatalogLookup $catalog,
         private readonly CustomerSegments $segments,
+        private readonly StoreCurrencies $currencies,
     ) {}
 
     public function index(Request $request, ManagedPromotions $promotions, Vouchers $vouchers): Response
@@ -84,6 +86,7 @@ final class CouponController
                 },
                 'min_subtotal' => $coupon->min_subtotal,
                 'min_subtotal_basis' => $coupon->min_subtotal_basis,
+                'currency' => $coupon->currency_code ?? $this->currencies->all()[0],
                 'used' => $usage[$coupon->id]->usageCount ?? 0,
                 'discount_total' => $usage[$coupon->id]->discountAmount ?? 0,
                 'usage_limit' => $coupon->usage_limit,
@@ -218,6 +221,7 @@ final class CouponController
                 'max_discount' => $coupon->max_discount,
                 'min_subtotal' => $coupon->min_subtotal,
                 'min_subtotal_basis' => $coupon->min_subtotal_basis,
+                'currency_code' => $coupon->currency_code,
                 'scope_type' => $coupon->scope_type,
                 'scope' => $this->scopeOptions($coupon),
                 'exclude_on_sale' => $coupon->exclude_on_sale,
@@ -242,6 +246,7 @@ final class CouponController
                 'promotion_url' => $coupon->promotion_id !== null && Gate::allows('promotion.view') ? route('admin.promotion.promotions.edit', $coupon->promotion_id) : null,
             ],
             'groups' => array_map(fn (array $group): array => ['value' => $group['code'], 'id' => $group['id'], 'label' => $group['name']], $this->segments->groups()),
+            'currencies' => $this->currencyCodes($coupon),
             'limits' => ['max_percent' => CouponTerms::MAX_PERCENT],
             'couponUrls' => [
                 'index' => route('admin.plugins.vani-coupon-code.index'),
@@ -254,6 +259,21 @@ final class CouponController
             ],
             'can' => ['manage' => Gate::allows('coupon_code.manage')],
         ]);
+    }
+
+    /**
+     * Tiền tệ chọn được cho mã: tiền tệ đang bán (tiền tệ cửa hàng đứng đầu) và tiền tệ mã đang dùng.
+     *
+     * @return non-empty-list<string>
+     */
+    private function currencyCodes(?Coupon $coupon): array
+    {
+        $codes = $this->currencies->all();
+        if ($coupon?->currency_code !== null && ! in_array($coupon->currency_code, $codes, true)) {
+            $codes[] = $coupon->currency_code;
+        }
+
+        return $codes;
     }
 
     /**
@@ -326,6 +346,7 @@ final class CouponController
             'max_discount' => ['nullable', 'integer', 'min:1'],
             'min_subtotal' => ['nullable', 'integer', 'min:1'],
             'min_subtotal_basis' => ['nullable', 'in:after_discount,before_discount'],
+            'currency_code' => ['nullable', 'string', Rule::in($this->currencyCodes($coupon))],
             'scope_type' => ['required', Rule::in(CouponTerms::SCOPES)],
             'scope_values' => ['exclude_if:scope_type,all', 'required', 'array', 'min:1', 'max:200'],
             'scope_values.*' => ['integer', 'min:1', 'distinct'],

@@ -30,5 +30,6 @@ Mỗi chiến dịch đồng bộ thành bảng giá do plugin quản lý (`Mana
 
 ## Giới hạn
 
+- Giá chiến dịch chỉ có bằng tiền tệ cửa hàng ([ADR-061](../../../docs/19-adr/ADR-061-cross-border-markets.md)): khách xem bằng tiền tệ khác không thấy badge, đếm ngược, trang Ưu đãi trống, block và API không trả chiến dịch.
 - Số suất trên HTML trang cache được có thể trễ; trang sản phẩm cập nhật lại bằng JS.
 - Tắt plugin: bảng giá của chiến dịch vẫn là bảng giá của Core (giá vẫn áp tới hết lịch); tắt ở Admin → Bảng giá không được vì bảng giá chỉ xem — bật lại plugin để dừng chiến dịch.

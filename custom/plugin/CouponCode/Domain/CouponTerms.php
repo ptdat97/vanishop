@@ -74,6 +74,17 @@ final class CouponTerms
         return $rules;
     }
 
+    /** Mã có ghi số tiền (mức giảm, giảm tối đa, đơn tối thiểu): chỉ có nghĩa trong một tiền tệ (ADR-061). */
+    public static function usesMoney(Coupon $coupon): bool
+    {
+        return $coupon->discount_type === 'amount' || $coupon->max_discount !== null || (int) $coupon->min_subtotal > 0;
+    }
+
+    public static function appliesToCurrency(Coupon $coupon, string $currencyCode): bool
+    {
+        return $coupon->currency_code === null || $coupon->currency_code === $currencyCode;
+    }
+
     /**
      * Mã có áp cho sản phẩm này không (chỉ xét phạm vi; giá sale, đơn tối thiểu, nhóm khách xét ở giỏ).
      *

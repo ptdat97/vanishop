@@ -22,8 +22,12 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Events\PriceChanged;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Pricing\Tests\Feature\PricingTestHelpers as Pricing;
 use Modules\Promotion\Persistence\Models\Campaign;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Shared\Contracts\MarketSetup;
+use Modules\Shared\Domain\Money\ExchangeRate;
+use Modules\Shared\Domain\Money\Money;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Plugin\PricingCampaign\Console\SyncCampaignPricesCommand;
 use Plugin\PricingCampaign\Database\PricingCampaignDemoContent;
@@ -370,4 +374,26 @@ it('danh sách chiến dịch: lọc theo trạng thái và sắp xếp theo tê
         $this->get("{$this->base}?state={$state}")->assertInertia(fn (Assert $page) => $page->has('campaigns', 1)->where('campaigns.0.name', $name)->where('campaigns.0.state', $state));
     }
     $this->get("{$this->base}?sort=name&direction=asc")->assertInertia(fn (Assert $page) => $page->where('campaigns.0.name', 'Chạy')->where('campaigns.4.name', 'Sắp'));
+});
+
+it('khách xem bằng tiền tệ khác tiền tệ cửa hàng: không hiện chiến dịch vì giá chiến dịch không áp (ADR-061)', function () {
+    app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
+    app(MarketSetup::class)->save('intl', ['US'], true);
+    Pricing::priceList(['code' => 'base-usd', 'currency_code' => 'USD'], [$this->s->id => [1_999]]);
+    $this->post($this->base, ($this->payload)())->assertSessionHasNoErrors();
+    $campaigns = function (string $market): array {
+        app()->forgetInstance(CampaignPresenter::class); // production: mỗi request một instance
+
+        return $this->getJson('/api/storefront/v1/x/vani-pricing-campaign/campaigns', ['X-Vani-Market' => $market])->assertOk()->json('data');
+    };
+    $page = function (string $country): string {
+        app()->forgetInstance(CampaignPresenter::class);
+
+        return $this->withUnencryptedCookies(['vani_ship_to' => $country])->get('/san-pham/'.$this->s->product->slug)->assertOk()->getContent();
+    };
+
+    expect($campaigns('vn'))->toHaveCount(1)
+        ->and($campaigns('intl'))->toBe([])
+        ->and($page('VN'))->toContain('240.000 ₫')->toContain('data-vani-campaign')
+        ->and($page('US'))->toContain('19,99 $')->not->toContain('240.000 ₫')->not->toContain('data-vani-campaign=');
 });

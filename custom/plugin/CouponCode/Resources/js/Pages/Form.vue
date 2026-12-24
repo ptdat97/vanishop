@@ -12,9 +12,9 @@ import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
+import { provideCurrency, useMoneyRules } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { SharedProps } from '@admin/types';
-import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 
 type Option = { value: string; label: string };
@@ -34,6 +34,7 @@ const props = defineProps<{
         max_discount: number | null;
         min_subtotal: number | null;
         min_subtotal_basis: 'after_discount' | 'before_discount';
+        currency_code: string | null;
         scope_type: Scope;
         scope: Option[];
         exclude_on_sale: boolean;
@@ -53,12 +54,13 @@ const props = defineProps<{
         promotion_url: string | null;
     };
     groups: Array<{ value: string; id: number; label: string }>;
+    /** Tiền tệ chọn được, tiền tệ cửa hàng đứng đầu. */
+    currencies: string[];
     limits: { max_percent: number };
     couponUrls: { index: string; save: string; delete: string | null; generate: string | null; issue: string | null; lookup: string; customers: string };
     can: { manage: boolean };
 }>();
 
-const symbol = usePage<SharedProps>().props.app.money.symbol;
 const { form, save } = useAdminForm({
     kind: props.coupon?.kind ?? ('shared' as 'shared' | 'template'),
     code: props.coupon?.code ?? '',
@@ -66,10 +68,11 @@ const { form, save } = useAdminForm({
     name: props.coupon?.name ?? '',
     description: props.coupon?.description ?? '',
     discount_type: props.coupon?.discount_type ?? ('percent' as 'percent' | 'amount' | 'shipping'),
-    discount_value: props.coupon?.discount_value ?? 10,
+    discount_value: props.coupon?.discount_value ?? (10 as number | null),
     max_discount: props.coupon?.max_discount ?? (null as number | null),
     min_subtotal: props.coupon?.min_subtotal ?? (null as number | null),
     min_subtotal_basis: props.coupon?.min_subtotal_basis ?? 'after_discount',
+    currency_code: props.coupon ? (props.coupon.currency_code ?? '') : props.currencies[0],
     scope_type: props.coupon?.scope_type ?? ('all' as Scope),
     scope_values: (props.coupon?.scope ?? []).map((option) => option.value),
     exclude_on_sale: props.coupon?.exclude_on_sale ?? false,
@@ -85,6 +88,20 @@ const { form, save } = useAdminForm({
     lock_version: props.coupon?.lock_version ?? (null as number | null),
 }, { lockVersion: () => props.coupon?.lock_version });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
+
+const currencyOptions = [{ value: '', label: t('vani-coupon-code::admin.form.all_currencies') }, ...props.currencies.map((code) => ({ value: code, label: code }))];
+const currency = computed(() => form.currency_code || props.currencies[0]);
+const moneyRules = useMoneyRules(() => currency.value);
+const symbol = computed(() => moneyRules.value.symbol);
+provideCurrency(() => currency.value);
+// Số tiền đã nhập không quy đổi được sang tiền tệ khác: xoá để nhập lại.
+watch(currency, () => {
+    if (form.discount_type === 'amount') {
+        form.discount_value = null;
+    }
+    form.max_discount = null;
+    form.min_subtotal = null;
+});
 
 const scopeOptions = computed<Array<{ value: Scope; label: string }>>(() =>
     (['all', 'products', 'categories', 'collections', 'brands'] as Scope[]).map((value) => ({ value, label: t(`vani-coupon-code::admin.form.scope_${value}`) })),
@@ -163,6 +180,9 @@ const issuedColumns = [
 
                 <section class="grid gap-4 rounded-lg border border-slate-200 bg-white p-5 sm:grid-cols-2">
                     <h2 class="font-medium sm:col-span-2">{{ t('vani-coupon-code::admin.form.offer') }}</h2>
+                    <FormField v-if="currencies.length > 1" class="sm:col-span-2" data-coupon-currency :label="t('vani-coupon-code::admin.form.currency')" :hint="t('vani-coupon-code::admin.form.currency_hint', { currency: currencies[0] })" :error="errors.currency_code">
+                        <Select v-model="form.currency_code" :options="currencyOptions" />
+                    </FormField>
                     <FormField :label="t('vani-coupon-code::admin.form.discount_type')">
                         <Select
                             v-model="form.discount_type"

@@ -23,6 +23,9 @@ use Modules\Promotion\Contracts\Vouchers;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\Voucher;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Shared\Contracts\MarketSetup;
+use Modules\Shared\Domain\Money\ExchangeRate;
+use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\StoreClock;
 use Plugin\CouponCode\CouponCodeServiceProvider;
 use Plugin\CouponCode\Database\CouponCodeDemoContent;
@@ -443,4 +446,75 @@ it('nâng cấp: mã đã lưu theo slug được chuyển điều kiện sang i
     $migration->up();
 
     expect(json_decode((string) DB::table('promotion_rules')->where('rule_type', 'in_brands')->value('config'), true))->toBe(['brand_ids' => [$brandId]]);
+});
+
+/** Bán thêm bằng USD (ADR-061): giao tới Mỹ, size S giá 19,99 $. */
+function sellInUsd(mixed $variant): void
+{
+    app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
+    app(MarketSetup::class)->save('intl', ['US'], true);
+    Pricing::priceList(['code' => 'base-usd', 'currency_code' => 'USD'], [$variant->id => [1_999]]);
+}
+
+it('tiền tệ của mã: có số tiền mà không chọn thì là tiền tệ cửa hàng, không có số tiền thì là mọi tiền tệ; Core nhận đúng', function (array $data, ?string $expected) {
+    sellInUsd($this->s);
+    manageCoupons($this);
+    $this->post($this->base, couponPayload($data))->assertSessionHasNoErrors();
+
+    expect(Coupon::query()->sole()->currency_code)->toBe($expected)
+        ->and(Promotion::query()->sole()->currency_code)->toBe($expected);
+})->with([
+    'giảm tối đa' => [['max_discount' => 20_000], 'VND'],
+    'đơn tối thiểu' => [['max_discount' => null, 'min_subtotal' => 100_000], 'VND'],
+    'giảm số tiền' => [['discount_type' => 'amount', 'discount_value' => 10_000], 'VND'],
+    'chỉ phần trăm' => [['max_discount' => null], null],
+    'chọn USD' => [['discount_type' => 'amount', 'discount_value' => 500, 'currency_code' => 'USD'], 'USD'],
+]);
+
+it('từ chối tiền tệ cửa hàng không bán; danh sách và form trả tiền tệ của mã', function () {
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['currency_code' => 'USD']))->assertSessionHasErrors('currency_code');
+
+    sellInUsd($this->s);
+    $this->post($this->base, couponPayload(['currency_code' => 'USD', 'max_discount' => 500]))->assertSessionHasNoErrors();
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->where('coupons.0.currency', 'USD'));
+    $this->get($this->base.'/'.Coupon::query()->sole()->id)->assertInertia(fn (Assert $page) => $page
+        ->where('coupon.currency_code', 'USD')->where('currencies', ['VND', 'USD']));
+});
+
+it('ví mã và trang sản phẩm chỉ hiện mã dùng được cho tiền tệ khách đang mua, số tiền theo tiền tệ của mã', function () {
+    sellInUsd($this->s);
+    manageCoupons($this);
+    foreach ([
+        ['code' => 'BOT10K', 'discount_type' => 'amount', 'discount_value' => 10_000],
+        ['code' => 'USD5', 'discount_type' => 'amount', 'discount_value' => 500, 'currency_code' => 'USD'],
+        ['code' => 'MOI10', 'discount_value' => 10, 'max_discount' => null],
+    ] as $data) {
+        $this->post($this->base, couponPayload($data))->assertSessionHasNoErrors();
+    }
+    auth('staff')->logout();
+    [$cart, $headers] = apiCart($this, $this->s->id);
+    $wallet = fn (): array => collect($this->getJson("/api/storefront/v1/x/vani-coupon-code/carts/{$cart}/wallet", $headers)->assertOk()->json('data'))->pluck('title', 'code')->all();
+    $offers = fn (string $market): array => collect($this->getJson('/api/storefront/v1/x/vani-coupon-code/products/'.$this->s->product_id, ['X-Vani-Market' => $market])->assertOk()->json('data'))->pluck('code')->sort()->values()->all();
+
+    expect($wallet())->toHaveCount(2)->toHaveKeys(['BOT10K', 'MOI10'])
+        ->and($offers('vn'))->toBe(['BOT10K', 'MOI10'])
+        ->and($offers('intl'))->toBe(['MOI10', 'USD5']);
+
+    $this->putJson("/api/storefront/v1/carts/{$cart}/market", ['country' => 'US'], $headers)->assertOk();
+    expect($wallet())->toHaveCount(2)->toHaveKeys(['USD5', 'MOI10'])
+        ->and($wallet()['USD5'])->toContain('5,00')->toContain('$');
+});
+
+it('nâng cấp: mã đang có nhận tiền tệ cửa hàng, khuyến mãi của Core khớp theo (ADR-061)', function () {
+    manageCoupons($this);
+    $this->post($this->base, couponPayload(['max_discount' => null]))->assertSessionHasNoErrors();
+    expect(Promotion::query()->sole()->currency_code)->toBeNull();
+    $migration = require dirname(__DIR__, 2).'/Database/migrations/2026_12_24_000600_add_currency_code_to_plg_coupons.php';
+    $migration->down();
+
+    $migration->up();
+
+    expect(Coupon::query()->sole()->currency_code)->toBe('VND')
+        ->and(Promotion::query()->sole()->currency_code)->toBe('VND');
 });

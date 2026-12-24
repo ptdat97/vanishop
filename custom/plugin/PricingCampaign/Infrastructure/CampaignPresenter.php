@@ -16,6 +16,7 @@ use Modules\Pricing\Contracts\ManagedPriceLists;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\StoreCurrencies;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\ProductCards;
@@ -54,6 +55,7 @@ final class CampaignPresenter
         private readonly MoneyFormatter $money,
         private readonly SharedPageData $shared,
         private readonly ContentImages $contentImages,
+        private readonly StoreCurrencies $currencies,
     ) {}
 
     /**
@@ -282,7 +284,7 @@ final class CampaignPresenter
             return null;
         }
 
-        $currency = (string) config('vanishop.currency');
+        $currency = $this->currencies->current();
         $minimum = min($amounts);
         $maximum = max($amounts);
         $from = $this->money->formatAmount($minimum, $currency);
@@ -321,12 +323,17 @@ final class CampaignPresenter
     }
 
     /**
-     * Chiến dịch công khai đang bật, còn lượt chạy (đang chạy hoặc sắp tới) — ưu tiên cao trước.
+     * Chiến dịch công khai đang bật, còn lượt chạy (đang chạy hoặc sắp tới) — ưu tiên cao trước. Giá chiến dịch chỉ có bằng
+     * tiền tệ cửa hàng (ADR-061): khách đang xem bằng tiền tệ khác thì không hiện chiến dịch nào.
      *
      * @return list<PricingCampaign>
      */
     private function active(int $now): array
     {
+        if ($this->currencies->current() !== $this->currencies->all()[0]) {
+            return [];
+        }
+
         return $this->active ??= array_values(array_filter($this->publicCampaigns(),
             fn (PricingCampaign $campaign): bool => $campaign->ends_at->getTimestamp() > $now && ($campaign->isRunningAt($now) || $campaign->nextStartAt($now) !== null)));
     }

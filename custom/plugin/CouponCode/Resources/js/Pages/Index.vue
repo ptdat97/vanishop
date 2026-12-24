@@ -23,6 +23,8 @@ interface Row {
     kind: 'shared' | 'template';
     offer: { percent?: number; max?: number | null; amount?: number; shipping?: boolean };
     min_subtotal: number | null;
+    /** Tiền tệ của mọi số tiền trên dòng. */
+    currency: string;
     used: number;
     discount_total: number;
     usage_limit: number | null;
@@ -88,15 +90,15 @@ const columns = computed(() => [
             </template>
             <template #cell-offer="{ row }">
                 <span v-if="row.offer.shipping">
-                    <template v-if="row.offer.max">{{ t('vani-coupon-code::admin.index.shipping') }} <MoneyText :amount="row.offer.max" /></template>
+                    <template v-if="row.offer.max">{{ t('vani-coupon-code::admin.index.shipping') }} <MoneyText :currency="row.currency" :amount="row.offer.max" /></template>
                     <template v-else>{{ t('vani-coupon-code::admin.index.free_shipping') }}</template>
                 </span>
-                <span v-else-if="row.offer.percent !== undefined">{{ t('vani-coupon-code::admin.index.percent', { percent: row.offer.percent }) }}<template v-if="row.offer.max"> · {{ t('vani-coupon-code::admin.index.max') }} <MoneyText :amount="row.offer.max" /></template></span>
-                <span v-else>{{ t('vani-coupon-code::admin.index.amount') }} <MoneyText :amount="row.offer.amount ?? 0" /></span>
-                <div v-if="row.min_subtotal" class="text-xs text-slate-500">{{ t('vani-coupon-code::admin.index.min_subtotal') }} <MoneyText :amount="row.min_subtotal" /></div>
+                <span v-else-if="row.offer.percent !== undefined">{{ t('vani-coupon-code::admin.index.percent', { percent: row.offer.percent }) }}<template v-if="row.offer.max"> · {{ t('vani-coupon-code::admin.index.max') }} <MoneyText :currency="row.currency" :amount="row.offer.max" /></template></span>
+                <span v-else>{{ t('vani-coupon-code::admin.index.amount') }} <MoneyText :currency="row.currency" :amount="row.offer.amount ?? 0" /></span>
+                <div v-if="row.min_subtotal" class="text-xs text-slate-500">{{ t('vani-coupon-code::admin.index.min_subtotal') }} <MoneyText :currency="row.currency" :amount="row.min_subtotal" /></div>
             </template>
             <template #cell-used="{ row }">{{ row.used }}<span v-if="row.usage_limit"> / {{ row.usage_limit }}</span></template>
-            <template #cell-discount_total="{ row }"><MoneyText :amount="row.discount_total" /></template>
+            <template #cell-discount_total="{ row }"><MoneyText :currency="row.currency" :amount="row.discount_total" /></template>
             <template #cell-state="{ row }">
                 <StatusBadge :label="t(`vani-coupon-code::admin.state.${row.state}`)" :tone="tones[row.state]" />
                 <span v-if="row.public" class="ms-2 text-xs text-slate-500">{{ t('vani-coupon-code::admin.index.public') }}</span>

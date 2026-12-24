@@ -12,9 +12,11 @@ use Modules\Checkout\Contracts\Data\VoucherPreviewResult;
 use Modules\Checkout\Contracts\VoucherPreview;
 use Modules\Promotion\Contracts\Data\ManagedPromotionUsage;
 use Modules\Promotion\Contracts\Data\VoucherData;
+use Modules\Promotion\Contracts\Data\VoucherRejection;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\Vouchers;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\StoreCurrencies;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\PublicPageExpiry;
@@ -42,18 +44,22 @@ final class CouponPresenter
         private readonly CategoryDirectory $categories,
         private readonly CollectionDirectory $collections,
         private readonly SharedPageData $shared,
+        private readonly StoreCurrencies $currencies,
     ) {}
 
     /**
      * Ví voucher: mã công khai đang chạy + mã riêng còn dùng được của khách, mỗi mã tính thử trên giỏ. Mã dùng được và giảm
-     * nhiều nhất xếp đầu (`best`); mã đang gắn với giỏ có `applied`.
+     * nhiều nhất xếp đầu (`best`); mã đang gắn với giỏ có `applied`. Mã của tiền tệ khác tiền tệ giỏ bị bỏ qua (ADR-061).
      *
      * @return array{items: list<array<string, mixed>>, best: ?string}
      */
     public function wallet(CartKey $cart, ?int $customerId, string $locale, int $now): array
     {
-        $offers = [...$this->publicOffers($locale, $now), ...($customerId === null ? [] : $this->personalOffers($customerId, $locale, $now, usableOnly: true))];
-        $offers = array_slice($offers, 0, self::WALLET_LIMIT);
+        $offers = [...$this->publicOffers($locale, $now), ...($customerId === null ? [] : $this->personalOffers($customerId, $locale, $now))];
+        // Mã áp được cho tiền tệ đang xem giữ chỗ trước; tiền tệ của giỏ do bước tính thử quyết định.
+        $currency = $this->currencies->current();
+        usort($offers, fn (array $a, array $b): int => CouponTerms::appliesToCurrency($b[0], $currency) <=> CouponTerms::appliesToCurrency($a[0], $currency));
+        $offers = array_column(array_slice($offers, 0, self::WALLET_LIMIT), 1);
         if ($offers === []) {
             return ['items' => [], 'best' => null];
         }
@@ -66,7 +72,7 @@ final class CouponPresenter
         $items = [];
         foreach ($offers as $offer) {
             $result = $results[$offer['code']] ?? null;
-            if ($result === null) {
+            if ($result === null || (! $result->attached && $result->rejection?->reason === VoucherRejection::CURRENCY_MISMATCH)) {
                 continue;
             }
             $items[] = $offer + [
@@ -94,7 +100,8 @@ final class CouponPresenter
         $productId = (int) ($product['id'] ?? 0);
         $brandId = isset($product['brand']['id']) ? (int) $product['brand']['id'] : null;
         $this->limitPageCache($now);
-        $coupons = $this->runningPublic($now);
+        $currency = $this->currencies->current();
+        $coupons = array_values(array_filter($this->runningPublic($now), fn (Coupon $coupon): bool => CouponTerms::appliesToCurrency($coupon, $currency)));
         if ($productId === 0 || $coupons === []) {
             return [];
         }
@@ -129,24 +136,26 @@ final class CouponPresenter
     }
 
     /**
-     * @return list<Offer>
+     * @return list<array{0: Coupon, 1: Offer}>
      */
     private function publicOffers(string $locale, int $now): array
     {
         $usage = $this->promotions->usage(CouponCodeServiceProvider::ID);
 
-        return array_map(fn (Coupon $coupon): array => $this->offer($coupon, (string) $coupon->code, $locale, $usage, null), $this->runningPublic($now));
+        return array_map(fn (Coupon $coupon): array => [$coupon, $this->offer($coupon, (string) $coupon->code, $locale, $usage, null)], $this->runningPublic($now));
     }
 
     /**
-     * @return list<Offer>
+     * Mã riêng còn dùng được của khách.
+     *
+     * @return list<array{0: Coupon, 1: Offer}>
      */
-    private function personalOffers(int $customerId, string $locale, int $now, bool $usableOnly): array
+    private function personalOffers(int $customerId, string $locale, int $now): array
     {
         $offers = [];
         foreach ($this->personal($customerId) as [$voucher, $coupon]) {
-            if (! $usableOnly || $this->state($voucher, $coupon, $now) === 'usable') {
-                $offers[] = $this->offer($coupon, $voucher->code, $locale, [], $voucher->expiresAt, personal: true);
+            if ($this->state($voucher, $coupon, $now) === 'usable') {
+                $offers[] = [$coupon, $this->offer($coupon, $voucher->code, $locale, [], $voucher->expiresAt, personal: true)];
             }
         }
 
@@ -251,9 +260,10 @@ final class CouponPresenter
         ];
     }
 
-    private static function currency(): string
+    /** Số tiền ghi trên mã theo tiền tệ của mã. */
+    private function amount(Coupon $coupon, int $amount): string
     {
-        return (string) config('vanishop.currency');
+        return $this->money->formatAmount($amount, $coupon->currency_code ?? $this->currencies->all()[0]);
     }
 
     private function title(Coupon $coupon): string
@@ -261,8 +271,8 @@ final class CouponPresenter
         return match (true) {
             $coupon->discount_type === 'percent' => __('vani-coupon-code::texts.offer.percent', ['percent' => $coupon->discount_value]),
             $coupon->discount_type === CouponTerms::SHIPPING && $coupon->max_discount === null => __('vani-coupon-code::texts.offer.free_shipping'),
-            $coupon->discount_type === CouponTerms::SHIPPING => __('vani-coupon-code::texts.offer.shipping', ['amount' => $this->money->formatAmount((int) $coupon->max_discount, self::currency())]),
-            default => __('vani-coupon-code::texts.offer.amount', ['amount' => $this->money->formatAmount($coupon->discount_value, self::currency())]),
+            $coupon->discount_type === CouponTerms::SHIPPING => __('vani-coupon-code::texts.offer.shipping', ['amount' => $this->amount($coupon, (int) $coupon->max_discount)]),
+            default => __('vani-coupon-code::texts.offer.amount', ['amount' => $this->amount($coupon, $coupon->discount_value)]),
         };
     }
 
@@ -273,10 +283,10 @@ final class CouponPresenter
     {
         $conditions = [];
         if ($coupon->max_discount !== null && $coupon->discount_type !== CouponTerms::SHIPPING) {
-            $conditions[] = __('vani-coupon-code::texts.offer.max_discount', ['amount' => $this->money->formatAmount($coupon->max_discount, self::currency())]);
+            $conditions[] = __('vani-coupon-code::texts.offer.max_discount', ['amount' => $this->amount($coupon, $coupon->max_discount)]);
         }
         if ($coupon->min_subtotal !== null) {
-            $conditions[] = __('vani-coupon-code::texts.offer.min_subtotal', ['amount' => $this->money->formatAmount($coupon->min_subtotal, self::currency())]);
+            $conditions[] = __('vani-coupon-code::texts.offer.min_subtotal', ['amount' => $this->amount($coupon, $coupon->min_subtotal)]);
         }
         if ($coupon->scope_type !== 'all') {
             $conditions[] = __("vani-coupon-code::texts.offer.scope_{$coupon->scope_type}");

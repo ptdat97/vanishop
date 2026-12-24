@@ -48,6 +48,7 @@ Một màn hình để chạy mọi loại **chiến dịch giá**: flash sale, 
 - **Trang `/uu-dai`** (`storefrontPages`, `/en/deals`): chiến dịch đang chạy và sắp chạy, banner có thể chọn ảnh mobile riêng, nội dung, lưới sản phẩm; lọc, sắp xếp (tham số lọc thêm vào `page_cache.query_params`).
 - **Block "Chiến dịch giá"** cho Builder: chọn chiến dịch hoặc "tự động — ưu tiên cao nhất đang chạy", số sản phẩm.
 - Số suất còn lại đọc qua API không cache (JS cập nhật); HTML trong cache trang hết hạn theo mốc đổi giá (`nextChangeAfter` hiểu lịch lặp).
+- Giá chiến dịch chỉ có bằng tiền tệ cửa hàng ([ADR-061](../../19-adr/ADR-061-cross-border-markets.md)): khi khách xem bằng tiền tệ khác, mọi nơi ở trên không hiện chiến dịch.
 - Storefront API `x/vani-pricing-campaign/*` + `openapi.json` (ADR-044).
 
 ## 5. Core cần có trước (đợt 3)

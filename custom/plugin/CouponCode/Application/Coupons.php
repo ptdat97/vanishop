@@ -11,6 +11,7 @@ use Modules\Promotion\Contracts\Data\ManagedPromotion;
 use Modules\Promotion\Contracts\ManagedPromotions;
 use Modules\Promotion\Contracts\Vouchers;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Contracts\StoreCurrencies;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\CouponCode\CouponCodeServiceProvider;
 use Plugin\CouponCode\Domain\CouponTerms;
@@ -28,6 +29,7 @@ final class Coupons
         private readonly ManagedPromotions $promotions,
         private readonly Vouchers $vouchers,
         private readonly MediaDirectory $media,
+        private readonly StoreCurrencies $currencies,
     ) {}
 
     /**
@@ -51,7 +53,8 @@ final class Coupons
                 'prefix' => $data['prefix'] ?? null, 'name' => $data['name'], 'translations' => $translations,
                 'discount_type' => $data['discount_type'], 'discount_value' => $data['discount_type'] === CouponTerms::SHIPPING ? 0 : $data['discount_value'],
                 'max_discount' => in_array($data['discount_type'], ['percent', CouponTerms::SHIPPING], true) ? ($data['max_discount'] ?? null) : null,
-                'min_subtotal' => $data['min_subtotal'] ?? null, 'min_subtotal_basis' => $data['min_subtotal_basis'] ?? 'after_discount', 'scope_type' => $data['scope_type'],
+                'min_subtotal' => $data['min_subtotal'] ?? null, 'min_subtotal_basis' => $data['min_subtotal_basis'] ?? 'after_discount',
+                'currency_code' => $data['currency_code'] ?? null, 'scope_type' => $data['scope_type'],
                 'scope_values' => $data['scope_type'] === 'all' ? [] : array_values($data['scope_values'] ?? []),
                 'exclude_on_sale' => (bool) $data['exclude_on_sale'], 'customer_groups' => array_values($data['customer_groups'] ?? []),
                 'usage_limit' => $data['usage_limit'] ?? null, 'usage_per_customer' => $data['usage_per_customer'] ?? null,
@@ -59,7 +62,11 @@ final class Coupons
                 'starts_at' => $data['starts_at'] ?? null, 'ends_at' => $data['ends_at'] ?? null,
                 'active' => (bool) $data['active'], 'exclusive' => (bool) $data['exclusive'],
                 'public' => $coupon->kind === Coupon::KIND_SHARED && (bool) $data['public'],
-            ])->save();
+            ]);
+            if ($coupon->currency_code === null && CouponTerms::usesMoney($coupon)) {
+                $coupon->currency_code = $this->currencies->all()[0];
+            }
+            $coupon->save();
 
             $inlineIds = collect($translations)->flatMap(fn (array $fields): array => RichText::mediaIds((string) ($fields['description'] ?? '')))->unique()->values()->all();
             $this->media->syncUsages(CouponCodeServiceProvider::ID, $coupon->id, 'rich-text', $inlineIds);
@@ -141,6 +148,7 @@ final class Coupons
                 editRoute: self::EDIT_ROUTE,
                 requiresVoucher: true,
                 usageLimitPerCustomer: $coupon->usage_per_customer,
+                currencyCode: $coupon->currency_code,
             ));
         } catch (ValidationException $invalid) {
             // Rule của `vani.promotion-rules` từ chối (plugin tắt, nhóm khách đã xoá…): báo chung trên form.
