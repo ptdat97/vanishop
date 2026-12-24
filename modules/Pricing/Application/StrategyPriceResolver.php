@@ -12,9 +12,9 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Contracts\PricingStrategy;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Settings;
-use Modules\Shared\Support\StoreCurrency;
 
 /**
  * PriceResolver dùng PricingStrategy theo cấu hình `core.pricing.strategy` của cửa hàng;
@@ -31,6 +31,7 @@ final class StrategyPriceResolver implements PriceResolver
         private readonly string $defaultCode,
         private readonly CustomerGroupDirectory $groups,
         private readonly ReadOnlyRequest $readOnly,
+        private readonly CurrentContext $current,
     ) {}
 
     public function forVariants(array $variantIds, PricingContext $context): array
@@ -40,7 +41,7 @@ final class StrategyPriceResolver implements PriceResolver
             $context = new PricingContext($context->now, $this->groups->groupOf($context->customerId), $context->customerId, $context->currencyCode);
         }
         if ($context->currencyCode === null) {
-            $context = new PricingContext($context->now, $context->customerGroupId, $context->customerId, StoreCurrency::code());
+            $context = new PricingContext($context->now, $context->customerGroupId, $context->customerId, $this->current->currencyCode());
         }
 
         $prices = $this->readOnly->rememberMany(

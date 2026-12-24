@@ -62,14 +62,14 @@ final class StoreClock
     }
 
     /**
-     * Hiển thị theo định dạng cấu hình `formats.<kind>` (`date`, `datetime`, `datetime_seconds`, `short_datetime`, `time`).
+     * Hiển thị theo định dạng cấu hình `formats.<kind>` (storefront: theo ngôn ngữ đang xem, `DisplayLocale`) (`date`, `datetime`, `datetime_seconds`, `short_datetime`, `time`).
      * Nhận chuỗi thời điểm (UTC, như cột DB đọc qua query builder). null → null.
      */
     public static function format(DateTimeInterface|string|null $at, string $kind = 'datetime'): ?string
     {
         $local = self::local($at);
 
-        return $local?->format((string) config("vanishop.locale.formats.{$kind}", 'Y-m-d H:i'));
+        return $local?->format((string) (DisplayLocale::overrides()['formats'][$kind] ?? config("vanishop.locale.formats.{$kind}", 'Y-m-d H:i')));
     }
 
     /**

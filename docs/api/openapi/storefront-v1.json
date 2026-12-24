@@ -45,7 +45,8 @@
                 "security": [],
                 "parameters": [
                     { "$ref": "#/components/parameters/Locale" },
-                    { "$ref": "#/components/parameters/Source" }
+                    { "$ref": "#/components/parameters/Source" },
+                    { "$ref": "#/components/parameters/Market" }
                 ],
                 "responses": {
                     "200": {
@@ -71,6 +72,7 @@
                 "parameters": [
                     { "$ref": "#/components/parameters/Locale" },
                     { "$ref": "#/components/parameters/Source" },
+                    { "$ref": "#/components/parameters/Market" },
                     {
                         "name": "page",
                         "in": "query",
@@ -115,6 +117,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -156,6 +161,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -194,6 +202,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "location",
@@ -236,6 +247,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -277,6 +291,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -306,6 +323,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "slug",
@@ -355,6 +375,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -384,6 +407,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "slug",
@@ -434,6 +460,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -473,6 +502,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "slug",
@@ -524,6 +556,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "q",
@@ -700,6 +735,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "slug",
                         "in": "path",
                         "required": true,
@@ -786,6 +824,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -818,6 +859,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "q",
@@ -880,6 +924,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -909,6 +956,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "province",
@@ -951,6 +1001,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -989,6 +1042,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1045,6 +1101,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1166,6 +1225,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1255,6 +1317,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1319,6 +1384,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1409,6 +1477,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1491,6 +1562,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "cart",
                         "in": "path",
                         "required": true,
@@ -1551,6 +1625,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "cart",
@@ -1625,6 +1702,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "number",
                         "in": "query",
                         "required": true,
@@ -1678,6 +1758,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1737,6 +1820,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1799,6 +1885,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1877,6 +1966,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -1970,6 +2062,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "order",
                         "in": "path",
                         "required": true,
@@ -2013,6 +2108,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -2180,6 +2278,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "order",
                         "in": "path",
                         "required": true,
@@ -2247,6 +2348,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -2335,6 +2439,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -2434,6 +2541,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "gateway",
                         "in": "path",
                         "required": true,
@@ -2472,6 +2582,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "payment",
@@ -2514,6 +2627,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2609,6 +2725,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2675,6 +2794,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2747,6 +2869,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2799,6 +2924,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2854,6 +2982,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2924,6 +3055,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -2974,6 +3108,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3030,6 +3167,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3060,6 +3200,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3090,6 +3233,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "provider",
@@ -3153,6 +3299,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "provider",
@@ -3238,6 +3387,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3276,6 +3428,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3353,6 +3508,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3416,6 +3574,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3459,6 +3620,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3497,6 +3661,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3543,6 +3710,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "address",
@@ -3602,6 +3772,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "address",
                         "in": "path",
                         "required": true,
@@ -3646,6 +3819,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3684,6 +3860,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -3754,6 +3933,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "required": false,
@@ -3816,6 +3998,9 @@
                         "$ref": "#/components/parameters/Source"
                     },
                     {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
                         "name": "order",
                         "in": "path",
                         "required": true,
@@ -3870,6 +4055,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "order",
@@ -3929,6 +4117,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -3969,6 +4160,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     },
                     {
                         "name": "variant_ids[]",
@@ -4044,6 +4238,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -4084,6 +4281,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -4122,6 +4322,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "requestBody": {
@@ -4183,6 +4386,9 @@
                     },
                     {
                         "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
                     }
                 ],
                 "responses": {
@@ -4450,6 +4656,16 @@
                 "in": "header",
                 "required": false,
                 "description": "Kênh của request (`web`/`app`/`zalo`, theo `vanishop.storefront.sources`), ghi vào nguồn đơn. Ngoài danh sách → kênh đầu tiên.",
+                "schema": {
+                    "type": "string",
+                    "maxLength": 32
+                }
+            },
+            "Market": {
+                "name": "X-Vani-Market",
+                "in": "header",
+                "required": false,
+                "description": "Mã thị trường khách chọn ở \"Giao đến\" (`store.market.options[].market`), quyết định tiền tệ của giá, tìm kiếm và giỏ mới. Bỏ trống hoặc mã không bật → cookie `vani_ship_to` (cùng nguồn), rồi thị trường mặc định của ngôn ngữ. Giỏ đã tạo giữ tiền tệ của nó.",
                 "schema": {
                     "type": "string",
                     "maxLength": 32

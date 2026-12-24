@@ -10,8 +10,8 @@ use Modules\Storefront\Application\PriceVisibility;
 use Modules\Storefront\Application\Theme\Themes;
 
 /**
- * Khoá cache trang (ADR-051 §5): scheme, host, đường dẫn, query đã sắp xếp và bỏ tham số theo dõi, ngôn ngữ, chế độ hiện
- * giá, theme đang dùng, mã bản build (deploy mới thì dùng khoá mới). `null` = không lưu trang này (lý do ở `$reason`).
+ * Khoá cache trang (ADR-051 §5): scheme, host, đường dẫn, query đã sắp xếp và bỏ tham số theo dõi, ngôn ngữ, thị trường
+ * và tiền tệ của nó, chế độ hiện giá, theme đang dùng, mã bản build (deploy mới thì dùng khoá mới). `null` = không lưu trang này (lý do ở `$reason`).
  *
  * Chỉ lưu khi query chỉ gồm tham số đã biết (`page_cache.query_params`): `?x=…` tuỳ ý (bot, link quảng cáo, cố tình phá
  * cache) không tạo thêm bản cache, và giá trị lạ không lọt vào HTML dùng chung (vd. link đổi ngôn ngữ giữ query).
@@ -62,6 +62,8 @@ final class PageCacheKey
             $request->getPathInfo(),
             $query,
             $this->context->has() ? $this->context->locale() : null,
+            $this->context->market()?->code,
+            $this->context->currencyCode(),
             $this->prices->membersOnly(),
             $this->themes->active()->name,
             self::build(),

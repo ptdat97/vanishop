@@ -27,7 +27,7 @@ beforeEach(function () {
 });
 
 it('khách vãng lai: MISS rồi HIT cùng nội dung; ETag khớp → 304 không thân', function () {
-    $first = $this->getJson($this->api)->assertOk()->assertHeader('X-Vani-Cache', 'MISS')->assertHeader('Vary', 'Accept-Encoding, X-Vani-Locale');
+    $first = $this->getJson($this->api)->assertOk()->assertHeader('X-Vani-Cache', 'MISS')->assertHeader('Vary', 'Accept-Encoding, X-Vani-Locale, X-Vani-Market');
     $second = $this->getJson($this->api)->assertOk()->assertHeader('X-Vani-Cache', 'HIT');
 
     expect($second->getContent())->toBe($first->getContent());

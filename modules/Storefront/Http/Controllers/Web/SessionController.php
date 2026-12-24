@@ -9,6 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Http\RequestMarket;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\CustomerSessionState;
 
@@ -19,11 +22,12 @@ use Modules\Storefront\Application\CustomerSessionState;
  */
 final class SessionController
 {
-    public function __invoke(Request $request, CustomerSessionState $state): JsonResponse
+    public function __invoke(Request $request, CustomerSessionState $state, CurrentContext $context, RequestMarket $market): JsonResponse
     {
         $locale = StoreLocale::isSupported((string) $request->query('locale')) ? (string) $request->query('locale') : StoreLocale::default();
-        // Endpoint chỉ có ở ngôn ngữ mặc định; trang gọi truyền `?locale=` để nhãn và link tài khoản đúng ngôn ngữ trang.
+        // Endpoint chỉ có ở ngôn ngữ mặc định; trang gọi truyền `?locale=` để nhãn, link tài khoản và thị trường đúng như trang.
         App::setLocale($locale);
+        $context->set(new ContextScope($context->actor(), $locale, $market->resolve($request, $locale, api: false)));
         $errors = $request->session()->get('errors');
         $bag = $errors instanceof ViewErrorBag ? $errors->getBag('default') : new MessageBag;
 

@@ -107,7 +107,11 @@ export function mountListingNavigation() {
     });
     const submit = (form) => {
         const url = new URL(form.action);
-        url.search = new URLSearchParams([...new FormData(form)].filter(([, value]) => value !== '')).toString();
+        // Giá gõ theo đơn vị chính, URL theo đơn vị nhỏ nhất của tiền tệ (20 đô la → 2000).
+        const scale = Number(form.dataset.priceScale ?? 1);
+        const fields = [...new FormData(form)].filter(([, value]) => value !== '')
+            .map(([name, value]) => [name, name.startsWith('price_') ? String(Math.round(Number(value) * scale)) : value]);
+        url.search = new URLSearchParams(fields).toString();
         listing(url.href, { focus: form.matches('[data-vani-sort]') ? 'sort' : 'results' });
     };
     document.addEventListener('change', (event) => {

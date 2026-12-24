@@ -11,6 +11,7 @@ use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 
@@ -27,6 +28,7 @@ final class CartVoucher
         private readonly Carts $carts,
         private readonly Checkout $checkout,
         private readonly MoneyFormatter $money,
+        private readonly CurrentContext $context,
     ) {}
 
     /**
@@ -55,7 +57,7 @@ final class CartVoucher
                 }
             }
 
-            return ['code' => $code, 'discount' => $this->money->toArray(Money::of($amount, $totals->currencyCode ?? (string) config('vanishop.currency')))];
+            return ['code' => $code, 'discount' => $this->money->toArray(Money::of($amount, $totals->currencyCode ?? $this->context->currencyCode()))];
         }, $codes);
     }
 

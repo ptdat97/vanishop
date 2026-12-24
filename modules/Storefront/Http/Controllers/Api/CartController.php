@@ -10,6 +10,7 @@ use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Cart\Contracts\Data\CartView;
 use Modules\Promotion\Contracts\Data\VoucherRejection;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Application\CartPresenter;
 use Modules\Storefront\Application\CartVoucher;
 use Modules\Storefront\Application\CheckoutPresenter;
@@ -30,9 +31,9 @@ final class CartController
         private readonly CartPresenter $presenter,
     ) {}
 
-    public function store(): JsonResponse
+    public function store(CurrentContext $context): JsonResponse
     {
-        $created = $this->carts->create((string) config('vanishop.currency'));
+        $created = $this->carts->create($context->currencyCode());
 
         return response()->json([
             'data' => $this->presenter->present($created->view),

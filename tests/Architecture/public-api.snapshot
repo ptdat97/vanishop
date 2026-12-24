@@ -2088,7 +2088,7 @@ class Modules\Shared\Support\LocalizedUrls
 class Modules\Shared\Support\MoneyFormatter
   __construct(string $thousandsSeparator = ',', string $decimalSeparator = '.', array $symbols = array (
 ), array $compactUnits = array (
-))
+), ?Closure $overrides = NULL)
   static fromConfig(): self
   formatAmount(int $amount, string $currency): string
   format(Modules\Shared\Domain\Money\Money $money): string

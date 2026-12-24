@@ -7,11 +7,12 @@ namespace Modules\Storefront\Application\PageCache;
 use Closure;
 use InvalidArgumentException;
 use Modules\Shared\Application\PageCache\RequestPageTags;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Contracts\PublicPageExpiry;
 use Modules\Storefront\Contracts\SharedPageData;
 
 /**
- * `SharedPageData` trên store cache trang, khoá theo generation (mỗi lượt xoá cache đổi generation). Ghi nhớ thêm trong
+ * `SharedPageData` trên store cache trang, khoá theo thị trường và generation (mỗi lượt xoá cache đổi generation). Ghi nhớ thêm trong
  * request. Đăng ký `scoped`.
  */
 final class SharedPageDataCache implements SharedPageData
@@ -19,14 +20,14 @@ final class SharedPageDataCache implements SharedPageData
     /** @var array<string, array{value: mixed, tags: list<string>, expires_at: ?int}> */
     private array $memo = [];
 
-    public function __construct(private readonly PageCacheStore $store, private readonly RequestPageTags $tags) {}
+    public function __construct(private readonly PageCacheStore $store, private readonly RequestPageTags $tags, private readonly CurrentContext $context) {}
 
     public function remember(string $key, Closure $compute): mixed
     {
         if (config('vanishop.storefront.page_cache.mode') === 'off') {
             return $compute();
         }
-        $key = url('/').'|'.$key;
+        $key = url('/').'|'.$this->context->market()?->code.'|'.$this->context->currencyCode().'|'.$key;
         $now = now()->getTimestamp();
 
         $entry = $this->memo[$key] ?? $this->store->shared($key);

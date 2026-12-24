@@ -13,8 +13,8 @@ use Modules\Catalog\Contracts\Data\ProductSearchQuery;
 use Modules\Catalog\Contracts\Data\ProductSearchResult;
 use Modules\Catalog\Contracts\PublicationSchedule;
 use Modules\Catalog\Domain\ProductStatus;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Domain\Text\VietnameseText;
-use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Tìm kiếm sản phẩm cho storefront bằng SQL (dự án chỉ tìm bằng SQL — không có chỉ mục ngoài), trên read model
@@ -31,6 +31,7 @@ final class ProductSearch
         private readonly Cache $cache,
         private readonly ListingCacheVersion $version,
         private readonly PublicationSchedule $publication,
+        private readonly CurrentContext $context,
     ) {}
 
     public function search(ProductSearchQuery $query): ProductSearchResult
@@ -176,7 +177,7 @@ final class ProductSearch
 
     private function currency(ProductSearchQuery $query): string
     {
-        return $query->currencyCode ?? StoreCurrency::code();
+        return $query->currencyCode ?? $this->context->currencyCode();
     }
 
     private function filtersPrice(ProductSearchQuery $query): bool

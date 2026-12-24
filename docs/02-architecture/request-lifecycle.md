@@ -48,7 +48,7 @@ bootstrap/providers.php
 | Admin (`loadAdminRoutes`) | `web` → `vani.admin` (`AdminGate`: IP allowlist, noindex… + Inertia) → `auth:staff` → `vani.staff-context` | Đăng nhập Admin: giới hạn số lần sai (`StaffLoginRequest`) | Có (phiên Admin, CSRF) |
 | Admin theo mục (`loadAdminSectionRoutes`) | như Admin; prefix `/{admin}/{section}` | — | Có |
 | Admin của plugin (`adminRoutes`) | như Admin + `vani.plugin-active:{id}` (404 khi plugin không active); prefix `/{admin}/plugins/{slug}` | — | Có |
-| Storefront API (`loadStorefrontApiRoutes`) | `api` → `throttle:storefront-api` → `vani.storefront-context` (locale `X-Vani-Locale`, nguồn đơn `X-Vani-Source`) → maintenance/response hooks | 240/phút/IP; tạo giỏ 30, checkout 20, tra đơn 10, đăng nhập khách 20 | Không (Bearer token khi cần xác thực) |
+| Storefront API (`loadStorefrontApiRoutes`) | `api` → `throttle:storefront-api` → `vani.storefront-context` (locale `X-Vani-Locale`, thị trường `X-Vani-Market`, nguồn đơn `X-Vani-Source`) → maintenance/response hooks | 240/phút/IP; tạo giỏ 30, checkout 20, tra đơn 10, đăng nhập khách 20 | Không (Bearer token khi cần xác thực) |
 | Integration API | `api` → `vani.integration-client` (HMAC, scope, IP) → `throttle:integration-api` | Theo client | Không |
 | Callback thanh toán | `api` → `throttle:payment-callbacks`; `/api/payments/{gateway}/callback` | 600/phút/IP | Không |
 | Webhook vận chuyển | `api` → `throttle:shipping-webhooks`; `/api/shipping/{carrier}/webhook` | 600/phút/IP | Không |

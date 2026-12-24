@@ -3,6 +3,7 @@
 return [
     'contact' => 'Contact',
     'help' => 'Help',
+    'ship_to' => 'Ship to',
     'language' => 'Language',
     'main_menu' => 'Main menu',
     'payment_methods' => 'Payment methods',

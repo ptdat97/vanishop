@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Shared\Support;
 
+use Closure;
 use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Domain\Money\Money;
 
 /**
- * Định dạng tiền để hiển thị theo cấu hình cửa hàng `vanishop.locale.money` (VN: 1.250.000 ₫). Container dựng từ cấu
+ * Định dạng tiền để hiển thị theo cấu hình cửa hàng `vanishop.locale.money` (VN: 1.250.000 ₫); trên storefront theo
+ * ngôn ngữ đang xem (`DisplayLocale`: $1,250.00). Container dựng từ cấu
  * hình (`fromConfig`); khởi tạo trực tiếp dùng mặc định trung lập (1,250,000 VND).
  */
 final class MoneyFormatter
@@ -22,6 +24,8 @@ final class MoneyFormatter
         private readonly array $symbols = [],
         /** @var array<string, list<string>> ngôn ngữ => đơn vị [nghìn, triệu, tỷ] cho số rút gọn */
         private readonly array $compactUnits = [],
+        /** @var (Closure(): array<string, mixed>)|null định dạng ghi đè lúc hiển thị: thousands_separator, decimal_separator, symbol_first */
+        private readonly ?Closure $overrides = null,
     ) {}
 
     public static function fromConfig(): self
@@ -31,6 +35,7 @@ final class MoneyFormatter
             (string) config('vanishop.locale.money.decimal_separator', '.'),
             array_map('strval', (array) config('vanishop.locale.money.symbols', [])),
             array_map(fn (mixed $units): array => array_values(array_map('strval', (array) $units)), (array) config('vanishop.locale.compact_units', [])),
+            DisplayLocale::overrides(...),
         );
     }
 
@@ -45,12 +50,11 @@ final class MoneyFormatter
         $absolute = abs($money->amount);
         $divisor = 10 ** $exponent;
 
-        $integer = number_format(intdiv($absolute, $divisor), 0, '', $this->thousandsSeparator);
-        $fraction = $exponent > 0 ? $this->decimalSeparator.str_pad((string) ($absolute % $divisor), $exponent, '0', STR_PAD_LEFT) : '';
+        $integer = number_format(intdiv($absolute, $divisor), 0, '', $this->thousands());
+        $fraction = $exponent > 0 ? $this->decimal().str_pad((string) ($absolute % $divisor), $exponent, '0', STR_PAD_LEFT) : '';
         $sign = $money->amount < 0 ? '-' : '';
-        $symbol = $this->symbols[$money->currency->code] ?? $money->currency->code;
 
-        return "{$sign}{$integer}{$fraction} {$symbol}";
+        return $sign.$this->withSymbol($integer.$fraction, $money->currency->code);
     }
 
     /**
@@ -58,7 +62,7 @@ final class MoneyFormatter
      */
     public function number(int $value): string
     {
-        return number_format($value, 0, $this->decimalSeparator, $this->thousandsSeparator);
+        return number_format($value, 0, $this->decimal(), $this->thousands());
     }
 
     /**
@@ -75,13 +79,13 @@ final class MoneyFormatter
             // So sau khi làm tròn: 999 950 → "1 Tr", không phải "1.000 N". Dưới 1 000 luôn giữ nguyên.
             $rounded = round($absolute / $step, 1);
             if ($absolute >= $step || ($rounded >= 1 && $step > 1_000)) {
-                $text = number_format($rounded, fmod($rounded, 1.0) === 0.0 ? 0 : 1, $this->decimalSeparator, $this->thousandsSeparator);
+                $text = number_format($rounded, fmod($rounded, 1.0) === 0.0 ? 0 : 1, $this->decimal(), $this->thousands());
 
                 return "{$sign}{$text} ".($units[$unit] ?? '');
             }
         }
 
-        return $sign.number_format($absolute, fmod((float) $absolute, 1.0) === 0.0 ? 0 : 1, $this->decimalSeparator, $this->thousandsSeparator);
+        return $sign.number_format($absolute, fmod((float) $absolute, 1.0) === 0.0 ? 0 : 1, $this->decimal(), $this->thousands());
     }
 
     /**
@@ -89,15 +93,13 @@ final class MoneyFormatter
      */
     public function compactMoney(Money $money, string $locale): string
     {
-        $symbol = $this->symbols[$money->currency->code] ?? $money->currency->code;
-
-        return $this->compact($money->amount / (10 ** $money->currency->exponent), $locale).' '.$symbol;
+        return $this->withSymbol($this->compact($money->amount / (10 ** $money->currency->exponent), $locale), $money->currency->code);
     }
 
     /**
      * Quy tắc định dạng cho client (Admin `MoneyText` định dạng giống hệt `format()`).
      *
-     * @return array{currency: string, exponent: int, thousandsSeparator: string, decimalSeparator: string, symbol: string, compactUnits: list<string>}
+     * @return array{currency: string, exponent: int, thousandsSeparator: string, decimalSeparator: string, symbol: string, symbolFirst: bool, compactUnits: list<string>}
      */
     public function rules(string $currency, ?string $locale = null): array
     {
@@ -106,9 +108,10 @@ final class MoneyFormatter
         return [
             'currency' => $currency->code,
             'exponent' => $currency->exponent,
-            'thousandsSeparator' => $this->thousandsSeparator,
-            'decimalSeparator' => $this->decimalSeparator,
+            'thousandsSeparator' => $this->thousands(),
+            'decimalSeparator' => $this->decimal(),
             'symbol' => $this->symbols[$currency->code] ?? $currency->code,
+            'symbolFirst' => $this->symbolFirst($currency->code),
             'compactUnits' => $this->compactUnits[$locale ?? ''] ?? array_values($this->compactUnits)[0] ?? ['K', 'M', 'B'],
         ];
     }
@@ -123,5 +126,33 @@ final class MoneyFormatter
             'currency' => $money->currency->code,
             'formatted' => $this->format($money),
         ];
+    }
+
+    /** "1.250 ₫", hoặc "$12.50" khi ngôn ngữ đặt ký hiệu của tiền tệ này ở trước. */
+    private function withSymbol(string $number, string $currency): string
+    {
+        $symbol = $this->symbols[$currency] ?? $currency;
+
+        return $this->symbolFirst($currency) ? $symbol.$number : "{$number} {$symbol}";
+    }
+
+    private function symbolFirst(string $currency): bool
+    {
+        return in_array($currency, (array) ($this->override('symbol_first') ?? []), true);
+    }
+
+    private function thousands(): string
+    {
+        return (string) ($this->override('thousands_separator') ?? $this->thousandsSeparator);
+    }
+
+    private function decimal(): string
+    {
+        return (string) ($this->override('decimal_separator') ?? $this->decimalSeparator);
+    }
+
+    private function override(string $key): mixed
+    {
+        return $this->overrides === null ? null : (($this->overrides)()[$key] ?? null);
     }
 }

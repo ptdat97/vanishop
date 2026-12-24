@@ -290,7 +290,7 @@ it('mọi tham số path được khai báo (in: path, required) và mọi thao 
                 $problems[] = strtoupper($method)." {$path}: path ".implode(',', $declared).' ≠ '.implode(',', $expected);
             }
             $refs = collect($parameters)->pluck('$ref')->filter()->all();
-            foreach (['#/components/parameters/Locale', '#/components/parameters/Source'] as $header) {
+            foreach (['#/components/parameters/Locale', '#/components/parameters/Source', '#/components/parameters/Market'] as $header) {
                 if (! in_array($header, $refs, true)) {
                     $problems[] = strtoupper($method)." {$path}: thiếu {$header}";
                 }

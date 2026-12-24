@@ -47,11 +47,8 @@ final class AuthenticateCustomer
         }
         $request->attributes->set(self::ATTRIBUTE, $customer);
 
-        $scope = $this->context->has() ? $this->context->scope() : null;
-        $this->context->set(new ContextScope(
-            new Actor(ActorType::Customer, $customer->id, $customer->public_id),
-            $scope?->locale,
-        ));
+        $actor = new Actor(ActorType::Customer, $customer->id, $customer->public_id);
+        $this->context->set($this->context->has() ? $this->context->scope()->withActor($actor) : new ContextScope($actor));
 
         return $next($request);
     }

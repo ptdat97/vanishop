@@ -81,7 +81,7 @@ it('định dạng tiền theo cấu hình (kiểu Việt Nam); mặc định tr
 it('quy tắc định dạng cho client khớp cấu hình; tiền tệ thiếu ký hiệu in mã', function () {
     $formatter = new MoneyFormatter('.', ',', ['VND' => '₫']);
 
-    expect($formatter->rules('VND'))->toBe(['currency' => 'VND', 'exponent' => 0, 'thousandsSeparator' => '.', 'decimalSeparator' => ',', 'symbol' => '₫', 'compactUnits' => ['K', 'M', 'B']])
+    expect($formatter->rules('VND'))->toBe(['currency' => 'VND', 'exponent' => 0, 'thousandsSeparator' => '.', 'decimalSeparator' => ',', 'symbol' => '₫', 'symbolFirst' => false, 'compactUnits' => ['K', 'M', 'B']])
         ->and($formatter->rules('USD'))->toMatchArray(['exponent' => 2, 'symbol' => 'USD']);
 });
 

@@ -6,7 +6,10 @@ namespace Modules\Storefront\Application;
 
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\PluginDirectory;
+use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Theme\Themes;
@@ -27,13 +30,16 @@ final class StoreProfile
         private readonly PluginDirectory $plugins,
         private readonly AccountPages $accountPages,
         private readonly Enrichment $enrichment,
+        private readonly CurrentContext $context,
+        private readonly Markets $markets,
     ) {}
 
     /**
      * @return array{
      *     name: string,
      *     locale: array{current: string, default: string, supported: list<array{code: string, label: string}>},
-     *     currency: array{currency: string, exponent: int, thousands_separator: string, decimal_separator: string, symbol: string, compact_units: list<string>},
+     *     currency: array{currency: string, exponent: int, thousands_separator: string, decimal_separator: string, symbol: string, symbol_first: bool, compact_units: list<string>},
+     *     market: array{current: string, options: list<array{country: string, label: string, market: string, currency: string}>},
      *     prices: array{visibility: string, hidden: bool},
      *     guest_checkout: bool,
      *     popular_searches: list<string>,
@@ -46,13 +52,15 @@ final class StoreProfile
      */
     public function present(string $locale): array
     {
-        $currency = (string) config('vanishop.currency');
+        $market = $this->context->market() ?? $this->markets->default();
 
         $profile = [
             'name' => (string) config('app.name'),
             'locale' => ['current' => $locale, 'default' => StoreLocale::default(), 'supported' => StoreLocale::options()],
             // Quy tắc định dạng tiền của cửa hàng (ký hiệu, dấu phân cách, số chữ số lẻ) — client định dạng giống server.
-            'currency' => $this->currencyRules($currency, $locale),
+            'currency' => $this->currencyRules($market->currencyCode, $locale),
+            // "Giao đến" (ADR-061): client gửi mã thị trường qua header `X-Vani-Market`.
+            'market' => ['current' => $market->code, 'options' => $this->shipTo($locale)],
             'prices' => [
                 'visibility' => $this->prices->membersOnly() ? PriceVisibility::MEMBERS : PriceVisibility::PUBLIC,
                 // Giá có bị ẩn với người đang xem (khách chưa đăng nhập khi cửa hàng chỉ hiện giá cho thành viên).
@@ -76,6 +84,23 @@ final class StoreProfile
     }
 
     /**
+     * Các nước cửa hàng đang giao tới, thị trường mặc định đứng đầu.
+     *
+     * @return list<array{country: string, label: string, market: string, currency: string}>
+     */
+    public function shipTo(string $locale): array
+    {
+        $options = [];
+        foreach ($this->markets->active() as $market) {
+            foreach ($market->countries as $country) {
+                $options[] = ['country' => $country, 'label' => Countries::name($country, $locale), 'market' => $market->code, 'currency' => $market->currencyCode];
+            }
+        }
+
+        return $options;
+    }
+
+    /**
      * @return list<string>
      */
     public function popularSearches(): array
@@ -94,7 +119,7 @@ final class StoreProfile
     /**
      * `MoneyFormatter::rules()` (camelCase, dùng chung với Admin/Inertia) theo quy ước JSON `snake_case` của Storefront API.
      *
-     * @return array{currency: string, exponent: int, thousands_separator: string, decimal_separator: string, symbol: string, compact_units: list<string>}
+     * @return array{currency: string, exponent: int, thousands_separator: string, decimal_separator: string, symbol: string, symbol_first: bool, compact_units: list<string>}
      */
     private function currencyRules(string $currency, string $locale): array
     {
@@ -106,6 +131,7 @@ final class StoreProfile
             'thousands_separator' => $rules['thousandsSeparator'],
             'decimal_separator' => $rules['decimalSeparator'],
             'symbol' => $rules['symbol'],
+            'symbol_first' => $rules['symbolFirst'],
             'compact_units' => $rules['compactUnits'],
         ];
     }

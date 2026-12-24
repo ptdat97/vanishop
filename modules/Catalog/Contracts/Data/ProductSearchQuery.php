@@ -32,7 +32,7 @@ final readonly class ProductSearchQuery
      * @param  int|null  $priceMin  giá bán thấp nhất của sản phẩm (khách vãng lai, gồm sale/chiến dịch đang chạy — 2026-12-17; trước là giá niêm yết) ≥ mức này (đơn vị nhỏ nhất); sản phẩm chưa có giá bị loại khi lọc giá
      * @param  int|null  $priceMax  giá bán thấp nhất của sản phẩm ≤ mức này
      * @param  array<string, list<string>>  $options  mã loại tuỳ chọn => mã lọc (ADR-045, 0.4.26): sản phẩm có SKU đang bán mang giá trị khớp. Mã lọc của loại kiểu ô màu là nhóm màu (`white`, `black`…), của loại khác là mã giá trị (`S`, `COTTON`…)
-     * @param  string|null  $currencyCode  tiền tệ của khoảng giá và sắp xếp theo giá (ADR-061); null = tiền tệ cửa hàng
+     * @param  string|null  $currencyCode  tiền tệ của khoảng giá và sắp xếp theo giá (ADR-061); null = tiền tệ của thị trường khách đang xem, ngoài storefront là tiền tệ cửa hàng
      */
     public function __construct(
         public array $brandIds,

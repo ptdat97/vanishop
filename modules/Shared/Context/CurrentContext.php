@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Modules\Shared\Context;
 
 use Closure;
+use Modules\Shared\Contracts\Data\Market;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
- * Phạm vi (actor, locale) của request/job hiện tại.
+ * Phạm vi (actor, ngôn ngữ, thị trường) của request/job hiện tại.
  * Được đăng ký dạng scoped: mỗi request/job có một instance riêng.
  */
 final class CurrentContext
@@ -37,6 +39,17 @@ final class CurrentContext
     public function locale(): ?string
     {
         return $this->scope()->locale;
+    }
+
+    public function market(): ?Market
+    {
+        return $this->scope?->market;
+    }
+
+    /** Tiền tệ đang xem: của thị trường trên storefront, còn lại là tiền tệ của cửa hàng. */
+    public function currencyCode(): string
+    {
+        return $this->scope?->market->currencyCode ?? StoreCurrency::code();
     }
 
     /**

@@ -3,6 +3,7 @@
 return [
     'contact' => 'Liên hệ',
     'help' => 'Hỗ trợ',
+    'ship_to' => 'Giao đến',
     'language' => 'Ngôn ngữ',
     'main_menu' => 'Menu chính',
     'payment_methods' => 'Phương thức thanh toán',

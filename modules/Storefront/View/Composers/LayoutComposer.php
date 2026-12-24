@@ -9,6 +9,8 @@ use Illuminate\Session\SessionManager;
 use Illuminate\Support\Facades\App;
 use Illuminate\View\View;
 use Modules\Extension\Contracts\StorefrontToasts;
+use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Http\RequestMarket;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CustomerSessionState;
 use Modules\Storefront\Application\Menus\MenuPresenter;
@@ -41,6 +43,7 @@ final class LayoutComposer
         private readonly SessionManager $session,
         private readonly StoreShare $share,
         private readonly StorefrontToasts $toasts,
+        private readonly CurrentContext $context,
     ) {}
 
     public function compose(View $view): void
@@ -112,6 +115,8 @@ final class LayoutComposer
                 'email' => $email, 'address' => $address, 'socials' => $socials,
             ] : null,
             'copyright' => ($footer['copyright'] ?? null) ?: '© '.date('Y').' '.config('app.name'),
+            // "Giao đến" (ADR-061): chỉ hiện khi có hơn một thị trường. HTML dùng chung cho cả thị trường, JS chọn đúng nước của khách.
+            'ship_to' => $this->shipTo($locale),
             'share' => $this->shareDefaults($locale, $phone, $socials),
             'payment_methods' => array_values(array_filter(array_map('trim', preg_split('/\R/', (string) ($footer['payment_methods'] ?? '')) ?: []))),
             // Thay đổi giỏ của lần gửi trước → sự kiện `vani:cart-updated` (app.js). Trang có cache lấy qua /_vani/phien.
@@ -137,6 +142,22 @@ final class LayoutComposer
                 'session' => LocalizedUrls::route('storefront.session', ['locale' => $locale]),
             ],
         ];
+    }
+
+    /**
+     * @return array{cookie: string, options: list<array{country: string, label: string, currency: string, selected: bool}>}|null
+     */
+    private function shipTo(string $locale): ?array
+    {
+        $options = $this->store->shipTo($locale);
+        if (count(array_unique(array_column($options, 'market'))) < 2) {
+            return null;
+        }
+        $selected = array_search($this->context->market()?->code, array_column($options, 'market'), true);
+
+        return ['cookie' => RequestMarket::COOKIE, 'options' => array_map(fn (int $index, array $option): array => [
+            'country' => $option['country'], 'label' => $option['label'], 'currency' => $option['currency'], 'selected' => $index === $selected,
+        ], array_keys($options), $options)];
     }
 
     /**

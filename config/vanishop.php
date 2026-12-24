@@ -358,6 +358,16 @@ return [
             'decimal_separator' => ',',
             'symbols' => ['VND' => '₫', 'USD' => '$'],
         ],
+        // Định dạng riêng của storefront theo ngôn ngữ đang xem (ADR-061): khoá không khai thì theo cửa hàng. `symbol_first`:
+        // tiền tệ có ký hiệu đứng trước số. Admin luôn dùng định dạng của cửa hàng ở trên.
+        'display' => [
+            'en' => [
+                'thousands_separator' => ',',
+                'decimal_separator' => '.',
+                'symbol_first' => ['USD'],
+                'formats' => ['date' => 'M j, Y', 'datetime' => 'M j, Y H:i', 'datetime_seconds' => 'M j, Y H:i:s', 'short_datetime' => 'M j H:i'],
+            ],
+        ],
         // Số rút gọn cho dashboard/báo cáo (định dạng `compact`): 1,3 N · 2,4 Tr · 1,2 Tỷ — đơn vị nghìn/triệu/tỷ theo ngôn ngữ.
         'compact_units' => [
             'vi' => ['N', 'Tr', 'Tỷ'],

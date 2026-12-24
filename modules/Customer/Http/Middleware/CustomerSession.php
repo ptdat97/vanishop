@@ -52,8 +52,8 @@ final class CustomerSession
 
         $request->attributes->set(AuthenticateCustomer::ATTRIBUTE, $customer);
         $request->attributes->set(self::RESOLVED_TOKEN, hash('sha256', $token));
-        $scope = $this->context->has() ? $this->context->scope() : null;
-        $this->context->set(new ContextScope(new Actor(ActorType::Customer, $customer->id, $customer->public_id), $scope?->locale));
+        $actor = new Actor(ActorType::Customer, $customer->id, $customer->public_id);
+        $this->context->set($this->context->has() ? $this->context->scope()->withActor($actor) : new ContextScope($actor));
 
         return $next($request);
     }

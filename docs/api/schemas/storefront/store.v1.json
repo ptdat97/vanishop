@@ -6,6 +6,7 @@
         "name",
         "locale",
         "currency",
+        "market",
         "prices",
         "guest_checkout",
         "popular_searches",
@@ -60,6 +61,7 @@
                 "thousands_separator",
                 "decimal_separator",
                 "symbol",
+                "symbol_first",
                 "compact_units"
             ],
             "properties": {
@@ -78,10 +80,52 @@
                 "symbol": {
                     "type": "string"
                 },
+                "symbol_first": {
+                    "type": "boolean"
+                },
                 "compact_units": {
                     "type": "array",
                     "items": {
                         "type": "string"
+                    }
+                }
+            }
+        },
+        "market": {
+            "type": "object",
+            "description": "Thị trường đang xem và các nước cửa hàng giao tới (ADR-061).",
+            "required": [
+                "current",
+                "options"
+            ],
+            "properties": {
+                "current": {
+                    "type": "string"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "country",
+                            "label",
+                            "market",
+                            "currency"
+                        ],
+                        "properties": {
+                            "country": {
+                                "type": "string"
+                            },
+                            "label": {
+                                "type": "string"
+                            },
+                            "market": {
+                                "type": "string"
+                            },
+                            "currency": {
+                                "type": "string"
+                            }
+                        }
                     }
                 }
             }

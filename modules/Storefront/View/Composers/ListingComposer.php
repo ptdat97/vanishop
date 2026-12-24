@@ -7,6 +7,8 @@ namespace Modules\Storefront\View\Composers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\View\View;
+use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Storefront\View\ListingUrl;
 
@@ -22,6 +24,7 @@ final class ListingComposer
     public function __construct(
         private readonly Request $request,
         private readonly MoneyFormatter $money,
+        private readonly CurrentContext $context,
     ) {}
 
     public function compose(View $view): void
@@ -55,15 +58,17 @@ final class ListingComposer
                 continue;
             }
             if ($filter['display'] === 'range') {
-                $currency = (string) config('vanishop.currency');
+                $currency = Currency::of($this->context->currencyCode());
                 $filtered = $this->request->filled('price_min') || $this->request->filled('price_max');
                 $rest = http_build_query(Arr::except($this->request->query(), [...self::PRICE_PARAMS, 'page']));
                 $result[] = [...$filter, 'range' => [
                     ...$filter['range'],
                     'hidden_fields' => ListingUrl::hiddenFields($this->request, self::PRICE_PARAMS),
-                    'min_value' => $this->request->query('price_min'), 'max_value' => $this->request->query('price_max'),
-                    'min_placeholder' => $this->money->formatAmount((int) $filter['range']['min'], $currency),
-                    'max_placeholder' => $this->money->formatAmount((int) $filter['range']['max'], $currency),
+                    'min_value' => $this->mainUnits('price_min', $currency), 'max_value' => $this->mainUnits('price_max', $currency),
+                    // Khách gõ theo đơn vị chính (đồng, đô la); URL giữ đơn vị nhỏ nhất như API, JS nhân `scale` lúc gửi.
+                    'scale' => 10 ** $currency->exponent, 'step' => $currency->exponent === 0 ? 1000 : 1,
+                    'min_placeholder' => $this->money->formatAmount((int) $filter['range']['min'], $currency->code),
+                    'max_placeholder' => $this->money->formatAmount((int) $filter['range']['max'], $currency->code),
                     'clear_url' => $filtered ? $this->request->url().($rest === '' ? '' : '?'.$rest) : null,
                 ]];
 
@@ -77,6 +82,11 @@ final class ListingComposer
         }
 
         return $result;
+    }
+
+    private function mainUnits(string $param, Currency $currency): ?string
+    {
+        return $this->request->filled($param) ? (string) ((int) $this->request->query($param) / 10 ** $currency->exponent) : null;
     }
 
     /**
@@ -104,7 +114,7 @@ final class ListingComposer
         }
         foreach (self::PRICE_PARAMS as $param) {
             if ($this->request->filled($param)) {
-                $amount = $this->money->formatAmount((int) $this->request->query($param), (string) config('vanishop.currency'));
+                $amount = $this->money->formatAmount((int) $this->request->query($param), $this->context->currencyCode());
                 $label = __('theme::catalog.'.($param === 'price_min' ? 'price_from' : 'price_to'));
                 $chips[] = ['label' => "{$label} {$amount}", 'url' => ListingUrl::toggle($this->request, $param, (string) $this->request->query($param))];
             }

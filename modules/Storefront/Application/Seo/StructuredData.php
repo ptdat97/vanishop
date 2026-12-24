@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application\Seo;
 
+use Modules\Shared\Domain\Money\Currency;
+
 /**
  * schema.org JSON-LD cho trang storefront (SEO — storefront §5). Trả chuỗi JSON an toàn để in trong <script>.
  */
@@ -39,12 +41,24 @@ final class StructuredData
 
         return array_filter([
             ...($min['amount'] === $max['amount']
-                ? ['@type' => 'Offer', 'price' => $min['amount']]
-                : ['@type' => 'AggregateOffer', 'lowPrice' => $min['amount'], 'highPrice' => $max['amount']]),
+                ? ['@type' => 'Offer', 'price' => self::decimal($min)]
+                : ['@type' => 'AggregateOffer', 'lowPrice' => self::decimal($min), 'highPrice' => self::decimal($max)]),
             'priceCurrency' => $min['currency'],
             'availability' => $product['in_stock'] ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'url' => $product['url'] ?? null,
         ], fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * Schema.org nhận số ở đơn vị chính: 1999 cent → "19.99"; tiền không có phần lẻ giữ số nguyên.
+     *
+     * @param  array{amount: int, currency: string}  $money
+     */
+    private static function decimal(array $money): int|string
+    {
+        $exponent = Currency::of($money['currency'])->exponent;
+
+        return $exponent === 0 ? $money['amount'] : number_format($money['amount'] / 10 ** $exponent, $exponent, '.', '');
     }
 
     /**

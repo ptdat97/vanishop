@@ -10,9 +10,11 @@ use Illuminate\Http\Response as IlluminateResponse;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Metrics;
 use Modules\Shared\Contracts\PageCacheTags;
+use Modules\Shared\Http\RequestMarket;
 use Modules\Storefront\Application\Maintenance;
 use Modules\Storefront\Application\PriceVisibility;
 use Modules\Storefront\Contracts\PublicPageExpiry;
@@ -26,7 +28,7 @@ use Throwable;
  *
  * Khác nhau giữa hai loại (`$api`):
  * - HTML: bỏ mọi `Set-Cookie` (trang không phiên); `Vary: Accept-Encoding` (ngôn ngữ trong URL).
- * - API: giữ cookie phiên cùng nguồn trừ khi cho CDN cache; `Vary` thêm `X-Vani-Locale`; `ETag` + 304; chế độ `cdn` chỉ
+ * - API: giữ cookie phiên cùng nguồn trừ khi cho CDN cache; `Vary` thêm `X-Vani-Locale`, `X-Vani-Market`; `ETag` + 304; chế độ `cdn` chỉ
  *   cho CDN cache khi giá công khai (ẩn giá thì khách đã đăng nhập qua phiên cùng nguồn nhận nội dung khác). Giá công khai:
  *   trình duyệt được giữ bản chung nhưng hỏi lại mỗi lần (`private, no-cache`) — `no-store` thì không có gì để so `ETag`.
  *   HTML vẫn `no-store`: bấm Back trình duyệt hiện lại bản `no-cache` mà không hỏi server (giá, tồn cũ).
@@ -41,6 +43,8 @@ final class CachedResponses
         private readonly PriceVisibility $prices,
         private readonly AvailabilityReader $availability,
         private readonly ReadOnlyRequest $readOnly,
+        private readonly CurrentContext $context,
+        private readonly RequestMarket $market,
     ) {}
 
     /**
@@ -94,7 +98,7 @@ final class CachedResponses
     private function renderWithoutKey(Request $request, Closure $next, ?string $reason, bool $api): Response
     {
         // Tìm kiếm, lọc nhiều: chỉ tính hạn và kiểm tra generation nếu kết quả có thể lưu ở CDN.
-        $cdn = $this->allowsCdn($api);
+        $cdn = $this->allowsCdn($request, $api);
         $generation = $cdn ? $this->store->generation() : null;
         $startedAt = now()->getTimestamp();
         $response = $this->render($request, $next, $api);
@@ -207,9 +211,15 @@ final class CachedResponses
         );
     }
 
-    private function allowsCdn(bool $api): bool
+    private function allowsCdn(Request $request, bool $api): bool
     {
-        return PublicPageCache::mode() === PublicPageCache::MODE_CDN && (! $api || ! $this->prices->membersOnly());
+        if (PublicPageCache::mode() !== PublicPageCache::MODE_CDN || ($api && $this->prices->membersOnly())) {
+            return false;
+        }
+        // Khách đã đổi "Giao đến" (cookie): CDN không phân biệt được bản này với bản mặc định của URL (ADR-061 §2).
+        $market = $this->context->market();
+
+        return $market === null || $this->market->sharedByUrl($request, $market, (string) $this->context->locale(), $api);
     }
 
     /**
@@ -233,15 +243,15 @@ final class CachedResponses
         if ($reason !== null) {
             $response->headers->set(PublicPageCache::HEADER.'-Reason', $reason);
         }
-        // HTML: ngôn ngữ nằm trong URL (ADR-038). API: ngôn ngữ theo header X-Vani-Locale.
-        $response->headers->set('Vary', $api ? 'Accept-Encoding, X-Vani-Locale' : 'Accept-Encoding');
+        // HTML: ngôn ngữ nằm trong URL (ADR-038). API: ngôn ngữ và thị trường theo header.
+        $response->headers->set('Vary', $api ? 'Accept-Encoding, X-Vani-Locale, '.RequestMarket::HEADER : 'Accept-Encoding');
         $remaining = $expiresAt === null ? null : $expiresAt - now()->getTimestamp();
         $shareable = $shareable && ($remaining === null || $remaining > 0);
         if ($api && $shareable) {
             $response = $this->withEtag($request, $response);
         }
 
-        if (! $shareable || ! $this->allowsCdn($api)) {
+        if (! $shareable || ! $this->allowsCdn($request, $api)) {
             $response->headers->set('Cache-Control', $api && $shareable && ! $this->prices->membersOnly() ? 'private, no-cache' : 'private, no-store');
 
             return $response;

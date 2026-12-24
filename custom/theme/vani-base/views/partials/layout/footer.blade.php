@@ -85,6 +85,8 @@
 
             <p>{{ $shell['copyright'] }}</p>
 
+            @include('theme::partials.layout.preferences')
+
             @if ($shell['payment_methods'] !== [])
                 <ul
                     class="flex flex-wrap items-center gap-x-5 gap-y-2"

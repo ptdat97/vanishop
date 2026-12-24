@@ -5842,6 +5842,7 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.currency.decimal_separator: string
     $.data.currency.exponent: integer
     $.data.currency.symbol: string
+    $.data.currency.symbol_first: boolean
     $.data.currency.thousands_separator: string
     $.data.extensions: object optional
     $.data.guest_checkout: boolean
@@ -5852,6 +5853,14 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.locale.supported[]: object
     $.data.locale.supported[].code: string
     $.data.locale.supported[].label: string
+    $.data.market: object
+    $.data.market.current: string
+    $.data.market.options: array
+    $.data.market.options[]: object
+    $.data.market.options[].country: string
+    $.data.market.options[].currency: string
+    $.data.market.options[].label: string
+    $.data.market.options[].market: string
     $.data.menu_locations: array
     $.data.menu_locations[]: object
     $.data.menu_locations[].code: string

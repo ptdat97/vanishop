@@ -5,6 +5,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Storefront\View\Composers\ImageComposer;
 use Modules\Storefront\View\Composers\ListingComposer;
@@ -42,7 +43,7 @@ beforeEach(function () {
 
 it('danh sách: link bật/tắt lọc giữ tham số khác, bỏ trang; form giá giữ bộ lọc khác + link bỏ lọc giá; sắp xếp; phân trang', function () {
     $request = ($this->request)('/tim-kiem?brand=a&price_min=200000&sort=price_asc&page=2');
-    $view = ($this->compose)(new ListingComposer($request, app(MoneyFormatter::class)), 'theme::partials.listing', ['listing' => $this->listing])['listingView'];
+    $view = ($this->compose)(new ListingComposer($request, app(MoneyFormatter::class), app(CurrentContext::class)), 'theme::partials.listing', ['listing' => $this->listing])['listingView'];
 
     [$brand, $price] = $view['filters'];
     expect(array_column($brand['options'], 'active'))->toBe([true, false])
@@ -56,12 +57,12 @@ it('danh sách: link bật/tắt lọc giữ tham số khác, bỏ trang; form g
         ->and($view['context'])->toBe(['type' => 'search', 'category' => null, 'brand' => null]);
 
     // Chưa lọc giá: không có link bỏ lọc; một trang: không phân trang.
-    $view = ($this->compose)(new ListingComposer(($this->request)('/tim-kiem'), app(MoneyFormatter::class)), 'theme::partials.listing', ['listing' => [...$this->listing, 'total' => 5]])['listingView'];
+    $view = ($this->compose)(new ListingComposer(($this->request)('/tim-kiem'), app(MoneyFormatter::class), app(CurrentContext::class)), 'theme::partials.listing', ['listing' => [...$this->listing, 'total' => 5]])['listingView'];
     expect($view['filters'][1]['range']['clear_url'])->toBeNull()->and($view['pages'])->toBe([])->and($view['sort']['current'])->toBe('newest');
 });
 
 it('danh sách: trang thương hiệu không có bộ lọc thương hiệu', function () {
-    $view = ($this->compose)(new ListingComposer(($this->request)('/thuong-hieu/a', 'storefront.brand'), app(MoneyFormatter::class)), 'theme::partials.listing', ['listing' => $this->listing])['listingView'];
+    $view = ($this->compose)(new ListingComposer(($this->request)('/thuong-hieu/a', 'storefront.brand'), app(MoneyFormatter::class), app(CurrentContext::class)), 'theme::partials.listing', ['listing' => $this->listing])['listingView'];
 
     expect(array_column($view['filters'], 'key'))->toBe(['price']);
 });

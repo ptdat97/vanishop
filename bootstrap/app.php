@@ -16,6 +16,7 @@ use Modules\Shared\Http\ApiErrorRenderer;
 use Modules\Shared\Http\Middleware\AssignCorrelationId;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Http\Middleware\StorefrontWebMode;
+use Modules\Shared\Http\RequestMarket;
 use Modules\Shared\Http\WebBusinessRuleRenderer;
 use Modules\Shared\Support\AdminPath;
 use Modules\Shared\Support\StorefrontOrigin;
@@ -36,7 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Chế độ headless (G35): route web `storefront.*` trả 404 — Blade tắt, storefront ngoài phục vụ khách.
         $middleware->web(prepend: [ConfigureAdminSession::class], append: [StorefrontWebMode::class]);
         // Cookie xem trước khi bảo trì tự ký HMAC; không mã hoá để Storefront API (nhóm `api`, không EncryptCookies) đọc được.
-        $middleware->encryptCookies(except: [Maintenance::COOKIE]);
+        // Cookie "Giao đến" chỉ là mã nước, do JS của theme ghi.
+        $middleware->encryptCookies(except: [Maintenance::COOKIE, RequestMarket::COOKIE]);
         $middleware->alias(['vani.inertia' => HandleInertiaRequests::class]);
         // UseAdminLocale trước HandleInertiaRequests: props dùng chung (ngôn ngữ, định dạng tiền, bản dịch Vue) đọc ngôn ngữ lúc chia sẻ.
         $middleware->group('vani.admin', [AdminGate::class, UseAdminLocale::class, HandleInertiaRequests::class]);

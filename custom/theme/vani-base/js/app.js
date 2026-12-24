@@ -21,6 +21,8 @@ if (document.readyState !== 'loading') {
 mountAccountMenu();
 mountMainMenu();
 mountFooterSections();
+// Chỉ cửa hàng có hơn một thị trường mới có ô "Giao đến".
+if (document.querySelector('[data-vani-ship-to]')) import('./ship-to.js').then(({ mountShipTo }) => mountShipTo());
 
 /*
  * Đảo tương tác của vani-base (ADR-025): HTML render sẵn ở server (SEO, hiển thị nhanh), JS gắn tương tác.

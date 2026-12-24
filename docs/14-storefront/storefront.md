@@ -131,6 +131,17 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 - **SEO** (0.3.61): layout sinh canonical, `hreflang` (vi, en, x-default — khi có ≥ 2 bản đã dịch), `noindex,follow` + canonical về bản tiếng Việt cho trang chưa dịch ("đã dịch" = bản dịch có tên), `noindex` cho trang giao dịch (route không qua page cache), và nút chuyển ngôn ngữ trỏ URL tương ứng. Trang khai báo qua contract `PageSeo::alternates($urls, $translated)` (sản phẩm, danh mục, `vani.cms`); không khai báo → suy ra từ route hiện tại. `sitemap.xml` có URL mọi bản đã dịch kèm `xhtml:link`.
 - **Slug theo ngôn ngữ** (0.3.60): bản dịch `en` của sản phẩm/danh mục/bộ sưu tập có slug riêng tuỳ chọn (Admin: ô "Slug riêng", nút "Tạo từ tên"); trống = slug gốc. `/en/products/{slug}` tra slug `en` trước rồi slug gốc; khớp slug gốc khi đã có slug `en` → 301. Trang tiếng Việt chỉ nhận slug gốc. Thương hiệu một slug cho mọi ngôn ngữ. Dữ liệu catalog trả `slug` theo ngôn ngữ được yêu cầu, chi tiết sản phẩm/danh mục kèm `slugs` (mọi ngôn ngữ).
 
+## 3b. Thị trường và "Giao đến"
+
+> **Implemented** ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 2). Chỉ bật thị trường mặc định thì không có gì ở mục này hiện ra.
+
+- Thị trường của request (`Shared\Http\RequestMarket`), theo thứ tự: header `X-Vani-Market` (chỉ Storefront API) → nước trong cookie `vani_ship_to` → thị trường mặc định của ngôn ngữ. Mã lạ hoặc thị trường đang tắt bị bỏ qua. Trang HTML không đọc header.
+- Thị trường quyết định tiền tệ của giá, lọc và sắp xếp theo giá, giỏ mới. Giỏ đã tạo giữ tiền tệ của nó.
+- Cache trang, cache API và `SharedPageData` tách theo thị trường. Ở chế độ `cdn`, trang chỉ được CDN giữ khi khách xem đúng thị trường mặc định của URL; quy tắc cần đặt ở CDN: [operations](../18-operations/operations.md).
+- Theme: `$shell['ship_to']` (`null` khi chỉ có một thị trường) và `$seo['switcher']`, in ở `partials/layout/preferences`. `js/ship-to.js` ghi cookie rồi tải lại trang; đổi tiền tệ thì bỏ khoảng giá đang lọc.
+- `price_min`, `price_max` trong URL và API theo đơn vị nhỏ nhất của tiền tệ. Ô nhập trên trang theo đơn vị chính, `listing.js` nhân `data-price-scale` khi gửi.
+- `GET /store` trả `market.current`, `market.options[]` để storefront ngoài tự làm ô chọn.
+
 ## 4a. Link có kiểu và menu
 
 > **Implemented** (Core 0.3.58, [ADR-040](../19-adr/ADR-040-typed-links-menus.md)).

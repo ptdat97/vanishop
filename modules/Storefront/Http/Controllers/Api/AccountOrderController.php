@@ -70,7 +70,7 @@ final class AccountOrderController
     /** Giỏ đang mở của khách, kèm `discount_summary` như `GET /carts/{id}` (0.5.166). */
     public function cart(Request $request, Carts $carts, CartPresenter $cartPresenter, CartVoucher $voucher, CheckoutPresenter $checkout): JsonResponse
     {
-        $view = $carts->forCustomer($this->customerId(), (string) config('vanishop.currency'));
+        $view = $carts->forCustomer($this->customerId(), $this->context->currencyCode());
         $viewed = $voucher->withSummary(new CartKey($view->id, ''), $view);
 
         return response()->json(['data' => [

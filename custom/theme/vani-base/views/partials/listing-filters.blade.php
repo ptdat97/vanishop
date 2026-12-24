@@ -5,15 +5,15 @@
             {{-- Khoảng giá niêm yết: form GET, giữ các bộ lọc đang chọn. --}}
             <details open class="py-4" data-filter="{{ $filter['key'] }}">
                 <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ $filter['label'] }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
-                <form method="get" action="{{ $listingView['action'] }}" class="mt-3 space-y-3" data-vani-listing-range>
+                <form method="get" action="{{ $listingView['action'] }}" class="mt-3 space-y-3" data-vani-listing-range data-price-scale="{{ $filter['range']['scale'] }}">
                     @foreach ($filter['range']['hidden_fields'] as $name => $value)
                         <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                     @endforeach
                     <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:gap-3">
-                        <input type="number" name="price_min" min="0" step="1000" inputmode="numeric" value="{{ $filter['range']['min_value'] }}" placeholder="{{ $filter['range']['min_placeholder'] }}"
+                        <input type="number" name="price_min" min="0" step="{{ $filter['range']['step'] }}" inputmode="numeric" value="{{ $filter['range']['min_value'] }}" placeholder="{{ $filter['range']['min_placeholder'] }}"
                             aria-label="{{ __('theme::catalog.price_from') }}" class="min-h-11 w-full min-w-0 rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base tabular-nums focus:border-primary sm:text-sm">
                         <span aria-hidden="true" class="text-muted">–</span>
-                        <input type="number" name="price_max" min="0" step="1000" inputmode="numeric" value="{{ $filter['range']['max_value'] }}" placeholder="{{ $filter['range']['max_placeholder'] }}"
+                        <input type="number" name="price_max" min="0" step="{{ $filter['range']['step'] }}" inputmode="numeric" value="{{ $filter['range']['max_value'] }}" placeholder="{{ $filter['range']['max_placeholder'] }}"
                             aria-label="{{ __('theme::catalog.price_to') }}" class="min-h-11 w-full min-w-0 rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base tabular-nums focus:border-primary sm:text-sm">
                     </div>
                     <div class="flex flex-wrap items-center gap-x-3">

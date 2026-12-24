@@ -72,7 +72,7 @@ Nguyên tắc:
 
 Đã có (ADR-061 đợt 1):
 
-- `PricingContext::$currencyCode`: engine giá chỉ xét bảng giá đúng tiền tệ; không nêu thì dùng tiền tệ cửa hàng. Giỏ hỏi giá theo tiền tệ của giỏ.
+- `PricingContext::$currencyCode`: engine giá chỉ xét bảng giá đúng tiền tệ; không nêu thì theo ngữ cảnh (xem đợt 2). Giỏ hỏi giá theo tiền tệ của giỏ.
 - Báo cáo gộp nhiều đơn chỉ cộng tiền của đơn dùng tiền tệ cửa hàng (`Shared\Support\StoreCurrency::amountSql()`); số đơn và số lượng đếm mọi đơn. Quy đổi làm ở đợt sau.
 
 Đã có (ADR-061 đợt 2):
@@ -81,6 +81,8 @@ Nguyên tắc:
 - `ExchangeRate::convert()` quy đổi hai chiều, làm tròn nửa lên, tính bằng số nguyên lớn để không tràn 64 bit.
 - Mỗi tiền tệ một bảng giá niêm yết: `base` cho tiền tệ cửa hàng, `base-usd`… cho tiền tệ khác. Trang bảng giá ngoại tệ gợi ý giá từ giá niêm yết và tỷ giá (cộng phần trăm, làm tròn đuôi lẻ hoặc số chẵn); nhân viên xem trước rồi mới áp.
 - `product_listing_prices`: giá bán thấp nhất theo cặp sản phẩm–tiền tệ cho lọc và sắp xếp.
+- Trên storefront, nơi hỏi giá không nêu tiền tệ thì dùng tiền tệ của thị trường khách đang xem (`CurrentContext::currencyCode()`); Admin, job và lệnh dùng tiền tệ cửa hàng. Cách chọn thị trường: [storefront §3b](../14-storefront/storefront.md#3b-thị-trường-và-giao-đến).
+- Storefront định dạng số, tiền, ngày theo ngôn ngữ (`vanishop.locale.display`): "19,99 $" ở tiếng Việt, "$19.99" ở tiếng Anh. Admin giữ định dạng cửa hàng.
 - `orders.fx_rate_micros`: tỷ giá lúc đặt; trống khi đơn dùng tiền tệ cửa hàng.
 
 ## 5. Kiểm thử

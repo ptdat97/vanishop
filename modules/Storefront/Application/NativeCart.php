@@ -185,6 +185,6 @@ final class NativeCart implements CurrentCart
 
     private function currency(): string
     {
-        return (string) config('vanishop.currency');
+        return $this->context->currencyCode();
     }
 }
