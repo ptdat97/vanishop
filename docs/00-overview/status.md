@@ -72,7 +72,7 @@
 | `modules/` + autoload `Modules\`, `ModuleServiceProvider`, `config/modules.php` | Implemented | `app/Providers/ModuleServiceProvider.php` |
 | `custom/plugin/` + autoload `Plugin\`; theme `custom/theme/vani-base` | Implemented | |
 | MySQL | Implemented (dev) | `.env` dùng database `vanishop`; mức cô lập `READ COMMITTED` (ADR-016). **Máy dev đang chạy MySQL 9.7.2** (DBngin); CI dùng MySQL 8.4 theo ADR-016 |
-| Locale `vi` (chỉ tiếng Việt — `VANI_LOCALES=vi`; thêm `en` khi cần, test chạy `vi,en`), tiền `VND`, `APP_NAME=VaniShop` | Implemented | `.env`, `.env.example` |
+| Locale `vi` (mới cài chỉ tiếng Việt; bật `en` ở Admin → Cài đặt → Cửa hàng, test chạy `vi,en`), tiền `VND`, `APP_NAME=VaniShop` | Implemented | `.env`, `.env.example` |
 | Inertia v3 + Vue 3 + TypeScript 5.9 (Admin) | Implemented | `resources/js/admin.ts`; build + `vue-tsc` pass |
 | Bộ component Admin trên Reka UI ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) | Implemented | `AdminButton`, `AdminPanel`, `ProgressBar`, `PageHeader`, bảng, phân trang, ô nhập và hộp thoại dùng chung. `AdminUiTest` kiểm tra quy ước của trang module và plugin. |
 | CI | Implemented (chạy trên GitHub từ 2026-12-22, khoảng 10 phút mỗi lượt) | `.github/workflows/ci.yml`: clean-room, license, Pint, vue-tsc, build, Pest (SQLite + MySQL 8.4), concurrency group trên MySQL 8.4 |

@@ -41,6 +41,8 @@ final class ResolveStorefrontContext
 
         $this->context->set(new ContextScope(Actor::guest(), $locale, $this->market->resolve($request, $locale, api: $routeLocale === null)));
         App::setLocale($locale);
+        // Route có cho mọi ngôn ngữ đã cài; ngôn ngữ đang tắt trong Admin thì coi như không có trang.
+        abort_if($routeLocale !== null && $routeLocale !== $locale, Response::HTTP_NOT_FOUND);
 
         return $next($request);
     }

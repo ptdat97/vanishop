@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Shared\Support\InstalledLocales;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Http\Controllers\Web\AccountController;
 use Modules\Storefront\Http\Controllers\Web\AccountSettingsController;
@@ -20,11 +21,11 @@ use Modules\Storefront\Http\Middleware\PublicPageCache;
 
 /*
 | Native storefront (SSR, ADR-025). Đoạn đầu đường dẫn nằm trong vanishop.reserved_paths (Admin không được trùng).
-| Đăng ký một lần cho mỗi ngôn ngữ (ADR-038): mặc định không tiền tố (`storefront.*`), ngôn ngữ khác dưới `/<locale>`
+| Đăng ký một lần cho mỗi ngôn ngữ đã cài, đang tắt thì trả 404 (ADR-038): mặc định không tiền tố (`storefront.*`), ngôn ngữ khác dưới `/<locale>`
 | (`storefront.<locale>.*`); đường dẫn theo bảng LocalizedPaths.
 */
 
-foreach (StoreLocale::supported() as $locale) {
+foreach (InstalledLocales::codes() as $locale) {
     $p = fn (string $key): string => LocalizedPaths::path($key, $locale);
 
     Route::middleware(['vani.storefront-context:'.$locale, 'vani.customer-session', 'vani.theme', 'vani.maintenance'])

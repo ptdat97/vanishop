@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Modules\Shared\Support;
 
 /**
- * Ngôn ngữ của cửa hàng (`vanishop.locale.default|supported`). Ngôn ngữ mặc định là dự phòng của bản dịch, mẫu thông
+ * Ngôn ngữ của cửa hàng: mặc định `vanishop.locale.default`; các ngôn ngữ khác bật ở Admin → Cài đặt → Cửa hàng. Ngôn ngữ mặc định là dự phòng của bản dịch, mẫu thông
  * báo và dữ liệu nhập — Core không ghi cứng mã ngôn ngữ nào.
  */
 final class StoreLocale
@@ -20,9 +20,7 @@ final class StoreLocale
      */
     public static function supported(): array
     {
-        $supported = array_values(array_map('strval', (array) config('vanishop.locale.supported', [])));
-
-        return in_array(self::default(), $supported, true) ? $supported : [self::default(), ...$supported];
+        return InstalledLocales::enabled();
     }
 
     /**

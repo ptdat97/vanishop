@@ -24,11 +24,11 @@ final class LocalizedUrls
         return route(self::name($name, $locale ?? App::getLocale()), $parameters, $absolute);
     }
 
-    /** Tên route của `$name` ở `$locale` nếu có, ngược lại tên gốc. */
+    /** Tên route của `$name` ở `$locale` nếu có và ngôn ngữ đang bật, ngược lại tên gốc. */
     public static function name(string $name, string $locale): string
     {
         $base = self::baseName($name);
-        if ($locale === StoreLocale::default() || ! str_starts_with($base, self::PREFIX)) {
+        if ($locale === StoreLocale::default() || ! StoreLocale::isSupported($locale) || ! str_starts_with($base, self::PREFIX)) {
             return $base;
         }
         $localized = self::PREFIX.$locale.'.'.substr($base, strlen(self::PREFIX));
@@ -47,7 +47,7 @@ final class LocalizedUrls
     /** Tên gốc (ngôn ngữ mặc định) của một route đã theo ngôn ngữ: `storefront.en.product` → `storefront.product`. */
     public static function baseName(string $name): string
     {
-        foreach (StoreLocale::supported() as $locale) {
+        foreach (InstalledLocales::codes() as $locale) {
             $prefix = self::PREFIX.$locale.'.';
             if ($locale !== StoreLocale::default() && str_starts_with($name, $prefix)) {
                 return self::PREFIX.substr($name, strlen($prefix));

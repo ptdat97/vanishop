@@ -6,6 +6,7 @@ namespace Modules\Extension\Application\Storefront;
 
 use InvalidArgumentException;
 use Modules\Shared\Support\AdminPath;
+use Modules\Shared\Support\InstalledLocales;
 use Modules\Shared\Support\StoreLocale;
 
 /**
@@ -30,7 +31,7 @@ final class StorefrontPrefixes
      */
     public function reserved(): array
     {
-        $reserved = [...self::RESERVED, ...StoreLocale::supported(), explode('/', AdminPath::prefix())[0]];
+        $reserved = [...self::RESERVED, ...InstalledLocales::codes(), explode('/', AdminPath::prefix())[0]];
         foreach ((array) config('vanishop.locale.paths') as $paths) {
             foreach ((array) $paths as $path) {
                 $reserved[] = explode('/', trim((string) $path, '/'))[0];

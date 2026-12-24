@@ -66,7 +66,7 @@ Cửa hàng bán lẻ trực tiếp cho người tiêu dùng (D2C/B2C — bán c
 | Xác nhận đơn COD | Nhân viên gọi/nhắn xác nhận ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)); đơn đã trả online tự xác nhận | Bật `vani.cod` tự xác nhận (khách quen / mọi đơn), hoặc plugin nghe `OrderPlaced` gọi lệnh xác nhận |
 | Giao hàng | Nhân viên lọc đơn chờ đóng gói, in phiếu, đóng gói, đẩy lên nhiều hãng (bấm hàng loạt hoặc nhập mã/nhập file); web ghi mã vận đơn và trạng thái | Plugin hãng (`ShippingCarrier`), webhook trạng thái; đặt Admin → Cài đặt → Kho & giao hàng → "Đẩy vận đơn lên hãng" = `on_create` (`core.fulfillment.booking`) hoặc plugin đặt theo đợt |
 | Đổi trả | Khách gửi yêu cầu hoặc CSKH tạo hộ; CSKH duyệt, nhận hàng, hoàn tiền | `ReturnPolicy` của plugin tự duyệt ca đủ điều kiện (`autoApprove`) |
-| Ngôn ngữ, tiền tệ | Tiếng Việt, VND | Bật `VANI_LOCALES`, cột `currency` đã có ([§4](#4-không-nằm-trong-phạm-vi-non-goals)) |
+| Ngôn ngữ, tiền tệ | Tiếng Việt, VND | Bật ngôn ngữ và thêm thị trường ở Admin ([§4](#4-không-nằm-trong-phạm-vi-non-goals)) |
 | Báo cáo | Báo cáo cơ bản trong Admin | Plugin báo cáo, dữ liệu sang ERP |
 
 ## 2.2 Vận hành tại Việt Nam: có người ở mỗi chốt
@@ -123,7 +123,7 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 - **Không** thay thế ERP (kế toán, giá vốn, mua hàng, sản xuất) hay ODO (vận hành kho, pick–pack, điều phối vận chuyển).
 - **Không** tự xây POS (POS hiện hữu tích hợp qua API; POS riêng là tuỳ chọn về sau).
 - **Bán ra nước ngoài** từ chính cửa hàng này đã được đưa vào phạm vi, làm theo đợt: [ADR-061](../19-adr/ADR-061-cross-border-markets.md). Vẫn một cửa hàng, một pháp nhân, chung tồn kho.
-- Tới khi thị trường nước ngoài được bật (ADR-061), cửa hàng **chỉ tiếng Việt, chỉ VND** (Owner 2026-11-05). Cơ chế đa ngôn ngữ (`VANI_LOCALES`, bản dịch, URL theo ngôn ngữ — [ADR-038](../19-adr/ADR-038-localized-storefront-urls.md)) và tiền tệ trong dữ liệu (`currency`, [ADR-011](../19-adr/ADR-011-money-representation.md)) được giữ và có test, để mở sau mà không đổi schema.
+- Tới khi thị trường nước ngoài được bật (ADR-061), cửa hàng **chỉ tiếng Việt, chỉ VND** (Owner 2026-11-05). Cơ chế đa ngôn ngữ (bật ở Admin, bản dịch, URL theo ngôn ngữ — [ADR-038](../19-adr/ADR-038-localized-storefront-urls.md)) và tiền tệ trong dữ liệu (`currency`, [ADR-011](../19-adr/ADR-011-money-representation.md)) được giữ và có test, để mở sau mà không đổi schema.
 
 ## 5. Các bên liên quan (Stakeholders)
 

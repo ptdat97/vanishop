@@ -26,9 +26,9 @@ use Modules\Shared\Events\PageCacheTagsInvalidated;
 use Modules\Shared\Events\SettingChanged;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Http\StorefrontRouteMiddleware;
+use Modules\Shared\Support\InstalledLocales;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\StorefrontOrigin;
-use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Application\Blocks\BrandGridBlock;
 use Modules\Storefront\Application\Blocks\ProductGridBlock;
 use Modules\Storefront\Application\Builder\BuilderEngine;
@@ -152,7 +152,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         PreventRequestForgery::except(['api/storefront/v1/products/views']);
         PreventRequestForgery::except(array_map(
             fn (string $locale): string => trim(LocalizedPaths::prefix($locale).'/'.LocalizedPaths::path('cart', $locale), '/'),
-            StoreLocale::supported(),
+            InstalledLocales::codes(),
         ));
         $router->aliasMiddleware('vani.maintenance', StorefrontMaintenance::class);
         $router->aliasMiddleware('vani.prices-visible', RequireVisiblePrices::class);

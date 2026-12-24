@@ -28,7 +28,7 @@ Tài liệu này được viết theo [clean-room §3](../01-principles/clean-ro
 | Khu vực hệ tham chiếu (khái niệm) | Module / nơi đích ở VaniShop | Ghi chú |
 |---|---|---|
 | Cấu hình hệ thống nạp một lần vào bộ nhớ, đọc qua helper | `Tenancy` (`Settings`) | Đã có; thiếu nhóm khoá vận hành storefront (§3.2) |
-| Đa ngôn ngữ, đa tiền tệ, tỷ giá | `Shared` (`StoreLocale`, `Money`) | Owner 2026-11-05: **hiện chỉ tiếng Việt + VND**, giữ cơ chế để mở sau. Ngôn ngữ: `VANI_LOCALES` (mặc định `vi`; thêm `en` là bật URL `/en`, hreflang, tab bản dịch — test luôn chạy `vi,en`). Tiền: một tiền tệ `VANI_CURRENCY`, cột `currency` + `Money`/`Currency` đã có ở giá, giỏ, đơn, thanh toán (§5) |
+| Đa ngôn ngữ, đa tiền tệ, tỷ giá | `Shared` (`StoreLocale`, `Money`) | Owner 2026-11-05: **hiện chỉ tiếng Việt + VND**, giữ cơ chế để mở sau. Ngôn ngữ: bật ở Admin → Cài đặt → Cửa hàng (mới cài: `vi`; bật `en` là có URL `/en`, hreflang, tab bản dịch — test luôn chạy `vi,en`). Tiền: một tiền tệ `VANI_CURRENCY`, cột `currency` + `Money`/`Currency` đã có ở giá, giỏ, đơn, thanh toán (§5) |
 | Quốc gia, châu lục, vùng, tỉnh | `vani.provinces-vn` + `Checkout` (`AddressDirectory`) | Chỉ địa giới VN |
 | Nhân viên, vai trò, quyền, token API quản trị | `Identity` | Thiếu Admin quản lý nhân viên/vai trò (§3.3) |
 | Hook (filter/action/blade), plugin loader, trường cấu hình plugin | `Extension` | Đã có và chặt hơn; thiếu helper ngắn (§4) |

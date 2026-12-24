@@ -229,7 +229,8 @@ return [
         // dự phòng của bản dịch, mẫu thông báo và dữ liệu nhập (tên sản phẩm bắt buộc có bản dịch này).
         'default' => env('VANI_LOCALE', 'vi'),
         // Hiện cửa hàng chỉ bán tiếng Việt (Owner 2026-11-05). Cơ chế đa ngôn ngữ (bản dịch, URL `/<mã>`, hreflang,
-        // tab bản dịch Admin) vẫn giữ: thêm ngôn ngữ = `VANI_LOCALES=vi,en` + khai `labels`/`paths`. Test chạy `vi,en`.
+        // tab bản dịch Admin) vẫn giữ. Đây là giá trị lúc mới cài: Admin → Cài đặt → Cửa hàng bật/tắt ngôn ngữ thì thay. Thêm ngôn ngữ
+        // mới = khai `labels`, `paths` và bản dịch giao diện. Test chạy `vi,en`.
         'supported' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_LOCALES', 'vi'))))),
         // Tên hiển thị của ngôn ngữ (tab bản dịch trong Admin).
         'labels' => ['vi' => 'Tiếng Việt', 'en' => 'English'],

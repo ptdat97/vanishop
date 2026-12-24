@@ -40,6 +40,7 @@ use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\StorefrontRouteMiddleware;
 use Modules\Shared\Support\AdminPath;
+use Modules\Shared\Support\InstalledLocales;
 use Modules\Shared\Support\StoreLocale;
 use ReflectionClass;
 
@@ -443,7 +444,7 @@ abstract class PluginServiceProvider extends ServiceProvider
     {
         $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
         $default = StoreLocale::default();
-        $prefixes = is_array($prefix) ? array_intersect_key($prefix, array_flip(StoreLocale::supported())) : [$default => $prefix];
+        $prefixes = is_array($prefix) ? array_intersect_key($prefix, array_flip(InstalledLocales::codes())) : [$default => $prefix];
         if (! array_key_exists($default, $prefixes)) {
             throw new InvalidArgumentException("storefrontPages: thiếu tiền tố cho ngôn ngữ mặc định [{$default}].");
         }
@@ -482,7 +483,7 @@ abstract class PluginServiceProvider extends ServiceProvider
     protected function accountRoutes(string $file, string|array $segment): void
     {
         $default = StoreLocale::default();
-        $segments = is_array($segment) ? array_intersect_key($segment, array_flip(StoreLocale::supported())) : [$default => $segment];
+        $segments = is_array($segment) ? array_intersect_key($segment, array_flip(InstalledLocales::codes())) : [$default => $segment];
         if (! array_key_exists($default, $segments)) {
             throw new InvalidArgumentException("accountRoutes: thiếu đường dẫn cho ngôn ngữ mặc định [{$default}].");
         }

@@ -14,10 +14,12 @@ use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Shared\Application\StoreLanguages;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\InstalledLocales;
 use Modules\Shared\Support\StorefrontKeys;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Shared\Support\StoreLocale;
@@ -99,7 +101,7 @@ final class SettingsAdmin
 
         $fields = [];
         foreach ($this->definitionsInDisplayOrder($namespace) as $definition) {
-            if (! $this->canViewField($definition) || ($group !== null && ($definition->group ?? SettingGroup::Other) !== $group)) {
+            if (! $this->canViewField($definition) || self::belongsToDisabledLocale($definition) || ($group !== null && ($definition->group ?? SettingGroup::Other) !== $group)) {
                 continue;
             }
             $secret = $definition->type === 'secret';
@@ -383,14 +385,29 @@ final class SettingsAdmin
         return $options;
     }
 
+    /** Nội dung theo ngôn ngữ đang tắt: không hiện ô nhập, giá trị đã lưu vẫn giữ. Ô bật ngôn ngữ thì luôn hiện. */
+    private static function belongsToDisabledLocale(SettingDefinition $definition): bool
+    {
+        $locale = self::localeOf($definition->key);
+
+        return $locale !== null && ! StoreLocale::isSupported($locale) && ! str_starts_with($definition->key, StoreLanguages::SETTING);
+    }
+
+    private static function localeOf(string $key): ?string
+    {
+        $suffix = str_contains($key, '.') ? substr($key, (int) strrpos($key, '.') + 1) : '';
+
+        return in_array($suffix, InstalledLocales::codes(), true) ? $suffix : null;
+    }
+
     /**
      * Nhãn/help của cấu hình là khoá dịch (ADR-049) — dịch theo ngôn ngữ Admin lúc hiển thị; cấu hình theo ngôn ngữ
-     * (khoá kết thúc `.<locale>`) được tham số `:locale`.
+     * (khoá kết thúc `.<locale>`) được tham số `:locale` (mã) và `:language` (tên).
      */
     private static function text(string $text, string $key): string
     {
-        $locale = str_contains($key, '.') ? substr($key, (int) strrpos($key, '.') + 1) : '';
+        $locale = self::localeOf($key);
 
-        return (string) __($text, StoreLocale::isSupported($locale) ? ['locale' => strtoupper($locale)] : []);
+        return (string) __($text, $locale === null ? [] : ['locale' => strtoupper($locale), 'language' => (string) config("vanishop.locale.labels.{$locale}", $locale)]);
     }
 }

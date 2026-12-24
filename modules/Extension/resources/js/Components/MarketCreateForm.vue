@@ -24,7 +24,7 @@ const add = (): void => save('post', `${props.baseUrl}/markets`, { preserveScrol
                 <FormField :label="t('extension::admin.settings_markets.currency')" :error="form.errors.currency" required>
                     <Combobox v-model="form.currency" :options="currencies" :placeholder="t('extension::admin.settings_markets.currency_placeholder')" />
                 </FormField>
-                <FormField :label="t('extension::admin.settings_markets.language')" :error="form.errors.locale" required>
+                <FormField :label="t('extension::admin.settings_markets.language')" :error="form.errors.locale" :hint="t('extension::admin.settings_markets.language_hint')" required>
                     <Select v-model="form.locale" :options="locales" />
                 </FormField>
             </div>

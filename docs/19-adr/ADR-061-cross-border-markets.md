@@ -53,6 +53,7 @@ Ví dụ hai thị trường có sẵn khi cài; thêm, sửa, xoá ở Admin:
 | `/en/…` (tiếng Anh) | USD | VND |
 
 - Cả bốn kết hợp đều dùng được: người Việt ở nước ngoài đọc tiếng Việt và trả USD, người nước ngoài ở Việt Nam đọc tiếng Anh và trả VND.
+- Ngôn ngữ bật, tắt ở Admin → Cài đặt → Cửa hàng, có hiệu lực ngay; ngôn ngữ đang tắt thì trang trả 404. Chỉ bật được ngôn ngữ đã có bản dịch giao diện.
 - Ngôn ngữ nằm trong URL như ADR-038. Lựa chọn "Giao đến" lưu trong cookie. Không đoán theo IP, không tự chuyển hướng.
 - Máy tìm kiếm không có cookie nên luôn thấy tiền tệ mặc định của URL; dữ liệu có cấu trúc dùng đúng giá đó.
 - Khi `intl` chưa bật, `/en` hiển thị VND. Nhiều thị trường cùng ngôn ngữ thì nhân viên chọn một thị trường làm mặc định của ngôn ngữ đó; chưa chọn thì là thị trường thêm trước.

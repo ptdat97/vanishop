@@ -11,8 +11,8 @@ use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\AdminPath;
+use Modules\Shared\Support\InstalledLocales;
 use Modules\Shared\Support\RouteCache;
-use Modules\Shared\Support\StoreLocale;
 use Throwable;
 
 /**
@@ -85,7 +85,7 @@ final class AdminPathSetting
         if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $path) !== 1 || strlen($path) > 64) {
             return __('identity::texts.admin_path.format');
         }
-        $reserved = [...(array) config('vanishop.reserved_paths', []), ...StoreLocale::supported()];
+        $reserved = [...(array) config('vanishop.reserved_paths', []), ...InstalledLocales::codes()];
         if (! $ignoreRoutes) {
             $current = AdminPath::prefix();
             foreach (Router::getRoutes()->getRoutes() as $route) {

@@ -32,6 +32,7 @@ use Modules\Shared\Application\MarketStoreCountries;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
 use Modules\Shared\Application\SettingDefinitions;
+use Modules\Shared\Application\StoreLanguages;
 use Modules\Shared\Application\StoreTimezone;
 use Modules\Shared\Console\InvalidatePageCacheCommand;
 use Modules\Shared\Console\PruneModelsCommand;
@@ -181,5 +182,6 @@ final class SharedServiceProvider extends ModuleServiceProvider
             MarketDirectory::invalidate($this->app->make(Repository::class));
         });
         StoreTimezone::register($this->app, $this->app->make(Settings::class));
+        StoreLanguages::register($this->app, $this->app->make(Settings::class));
     }
 }

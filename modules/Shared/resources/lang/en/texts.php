@@ -31,6 +31,10 @@ return [
         'label' => 'Store timezone',
         'help' => 'Times shown and entered in the Admin, emails, monthly order numbers, report periods and the time nightly jobs run. Saved data does not change (stored in UTC). Leave empty to use the default time zone.',
     ],
+    'languages' => [
+        'label' => 'Enable :language',
+        'help' => 'Adds :language pages for customers and translation fields in the Admin. When off, those pages cannot be opened; saved translations are kept.',
+    ],
     'markets' => [
         'unknown_country' => 'Invalid country codes: :countries.',
         'not_editable' => 'This market cannot be edited.',
