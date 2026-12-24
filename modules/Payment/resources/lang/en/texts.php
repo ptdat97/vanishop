@@ -42,6 +42,12 @@ return [
         'authorised_amount_does_not_match' => 'Authorised amount does not match the payment',
         'captured_amount_does_not_match' => 'Captured amount does not match the payment',
     ],
+    'authorization_commands' => [
+        'capture_done' => 'Authorised payment captured',
+        'capture_failed' => 'The goods have shipped or staff requested capture, but the gateway has not captured the authorised payment',
+        'void_done' => 'Authorisation voided',
+        'void_failed' => 'The gateway has not released the customer\'s authorised payment; void it in the gateway portal',
+    ],
     'unrefunded_payments' => [
         'collected_twice' => 'The order was paid by another payment and this duplicate has no refund',
         'order_cancelled' => 'The order was cancelled but its payment is still held without a refund',
@@ -59,6 +65,7 @@ return [
         'expire' => ['label' => 'Expire unpaid orders', 'description' => 'Cancels online-payment orders past their payment deadline, releases stock and restores promotion usage.'],
         'reconcile' => ['label' => 'Query pending payments', 'description' => 'Asks the payment gateway for the status of payments without a result (missing IPN).'],
         'refunds' => ['label' => 'Sync refunds', 'description' => 'Asks the payment gateway for the status of refunds in progress.'],
+        'authorizations' => ['label' => 'Capture or void authorised payments', 'description' => 'Resends unfinished capture and void requests to the payment gateway. Refused requests go to reconciliation.'],
         'verify' => ['label' => 'Verify payments', 'description' => 'Compares payments captured in the last 7 days with the gateway and finds money owed to customers without a refund. Records differences without fixing them.'],
     ],
 ];

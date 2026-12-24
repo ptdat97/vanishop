@@ -33,9 +33,7 @@ PaymentGatewayContract::define(
 
 beforeEach(function () {
     app(Extensions::class)->tag([FakeCardGateway::class], GatewayRegistry::TAG);
-    FakeCardGateway::$captures = [];
-    FakeCardGateway::$voids = [];
-    FakeCardGateway::$failCapture = false;
+    FakeCardGateway::reset();
     ['s' => $this->s] = C::store();
     $this->events = [];
     Event::listen([PaymentAuthorized::class, PaymentCaptured::class], function (object $event): void {

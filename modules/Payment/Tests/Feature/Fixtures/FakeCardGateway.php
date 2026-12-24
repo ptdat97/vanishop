@@ -33,6 +33,17 @@ final class FakeCardGateway implements CapturesLater, PaymentGateway, ReceivesCa
 
     public static bool $failCapture = false;
 
+    public static bool $failVoid = false;
+
+    /** Cổng sập: mọi lệnh thu/huỷ ném lỗi, không rõ kết quả. */
+    public static bool $down = false;
+
+    public static function reset(): void
+    {
+        self::$captures = self::$voids = [];
+        self::$failCapture = self::$failVoid = self::$down = false;
+    }
+
     public function code(): string
     {
         return 'fake_card';
@@ -75,6 +86,7 @@ final class FakeCardGateway implements CapturesLater, PaymentGateway, ReceivesCa
 
     public function capture(PaymentData $payment, Money $amount, string $idempotencyKey): GatewayResult
     {
+        self::$down && throw new \RuntimeException('Cổng không phản hồi');
         if (self::$failCapture) {
             return new GatewayResult(false, null, 'Hết hạn giữ tiền');
         }
@@ -85,6 +97,10 @@ final class FakeCardGateway implements CapturesLater, PaymentGateway, ReceivesCa
 
     public function void(PaymentData $payment, string $idempotencyKey): GatewayResult
     {
+        self::$down && throw new \RuntimeException('Cổng không phản hồi');
+        if (self::$failVoid) {
+            return new GatewayResult(false, null, 'Giao dịch đã đóng');
+        }
         self::$voids[$idempotencyKey] ??= 'VOID-'.(count(self::$voids) + 1);
 
         return new GatewayResult(true, self::$voids[$idempotencyKey]);

@@ -42,6 +42,12 @@ return [
         'authorised_amount_does_not_match' => 'Số tiền giữ không khớp khoản thanh toán',
         'captured_amount_does_not_match' => 'Số tiền thu không khớp khoản thanh toán',
     ],
+    'authorization_commands' => [
+        'capture_done' => 'Đã thu khoản giữ tiền',
+        'capture_failed' => 'Hàng đã giao đi hoặc nhân viên đã bấm thu, nhưng cổng chưa thu được khoản giữ tiền',
+        'void_done' => 'Đã huỷ giữ tiền',
+        'void_failed' => 'Cổng chưa huỷ được khoản giữ tiền của khách, cần huỷ trên trang quản lý của cổng',
+    ],
     'unrefunded_payments' => [
         'collected_twice' => 'Đơn đã được trả bằng lượt khác, khoản thu trùng chưa có lệnh hoàn',
         'order_cancelled' => 'Đơn đã huỷ nhưng còn giữ tiền của khách, chưa có lệnh hoàn',
@@ -59,6 +65,7 @@ return [
         'expire' => ['label' => 'Huỷ đơn quá hạn thanh toán', 'description' => 'Huỷ đơn thanh toán online quá hạn chưa trả, trả hàng về kho và hoàn lượt khuyến mãi.'],
         'reconcile' => ['label' => 'Hỏi cổng giao dịch treo', 'description' => 'Hỏi cổng thanh toán trạng thái các giao dịch chưa nhận được kết quả (IPN không tới).'],
         'refunds' => ['label' => 'Cập nhật khoản hoàn tiền', 'description' => 'Hỏi cổng thanh toán trạng thái các khoản hoàn đang xử lý.'],
+        'authorizations' => ['label' => 'Thu hoặc huỷ khoản giữ tiền', 'description' => 'Gửi lại cho cổng thanh toán các lệnh thu, huỷ khoản giữ tiền còn dở. Cổng từ chối thì đưa vào "Đối soát lệch".'],
         'verify' => ['label' => 'Đối soát thanh toán', 'description' => 'Đối chiếu khoản đã thu 7 ngày qua với cổng thanh toán, tìm tiền phải trả lại khách mà chưa có lệnh hoàn. Chỉ ghi chênh lệch, không tự sửa.'],
     ],
 ];

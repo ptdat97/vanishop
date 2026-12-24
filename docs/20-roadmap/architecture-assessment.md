@@ -81,7 +81,7 @@ Module phụ thuộc nhiều module khác nhất là Storefront (13), Returns (1
 
 **Phạm vi:** `confirmManually()` cho xác nhận khoản chuyển khoản đã hết hạn và đi qua cùng `capture()`. Vì vậy cấu hình COD + chuyển khoản lúc mở bán cũng bị (Verified bằng test khi sửa). Khoản thu trùng bị cùng lỗi.
 
-Huỷ **giữ tiền** (`voidAuthorization`) cũng nằm trong callback sau commit, nhưng chưa plugin nào dùng cơ chế giữ tiền. Phần này là điều kiện của cổng C.
+Huỷ **giữ tiền** (`voidAuthorization`) từng cũng nằm trong callback sau commit. Đã ghi bền ngày 2026-12-24 ([P1-8](modernization-roadmap.md#p1-8-chuẩn-bị-cổng-thanh-toán-online)); chưa plugin nào dùng cơ chế giữ tiền.
 
 ## 6. Mười hai kịch bản vận hành
 
@@ -94,7 +94,7 @@ Huỷ **giữ tiền** (`voidAuthorization`) cũng nằm trong callback sau comm
 | 5 | Plugin lỗi khi xử lý event | Sau commit thì ghi log và bỏ qua; trong transaction thì rollback | Trung bình | P1-1, P1-7 |
 | 6 | Giá đổi sau khi thêm giỏ | Tính lại trong transaction, lệch tổng thì từ chối | Thấp | — |
 | 7 | Coupon dùng đồng thời | [2 lượt, 6 khách → 2 đơn](../../tests/Concurrency/CheckoutConcurrencyTest.php) | Thấp | — |
-| 8 | Huỷ đơn đã thanh toán | Nhả tồn, trả voucher, ghi hoàn cùng transaction | Thấp | P1-8 cho khoản giữ tiền |
+| 8 | Huỷ đơn đã thanh toán | Nhả tồn, trả voucher, ghi hoàn cùng transaction | Thấp | Khoản giữ tiền: lệnh huỷ ghi bền (P1-8) |
 | 9 | Hoàn tiền, đổi trả | Có idempotency và quét lại mỗi 5 phút | Thấp | — |
 | 10 | Admin sửa tồn khi đang bán | So với tồn nhân viên đã thấy, lệch thì từ chối | Thấp | — |
 | 11 | Mất DB giữa transaction | Thiết kế rollback; **chưa xác minh** bằng ngắt DB thật | Trung bình | P0-2 |

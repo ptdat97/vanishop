@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi — `CapturesLater` (P1-8), chữ ký giữ nguyên:** Core ghi lệnh trước khi gọi `capture()`/`void()` và gửi lại với cùng `idempotencyKey` khi cổng ném lỗi hoặc tiến trình chết giữa chừng (tối đa 5 lần). Cổng phải trả cùng kết quả cho cùng khoá; trả kết quả không thành công nghĩa là từ chối hẳn, Core không gửi lại mà đưa vào "Đối soát lệch".
+
 - **Đổi — `OrderReader::customerStats()` (L134):** `orders_count`, `first_order_at`, `last_order_at` không tính đơn thay thế khi đổi hàng; `total_spent` vẫn cộng tiền khách bù chênh. Muốn biết một đơn có phải đơn đầu tiên thì kiểm thêm `OrderData::$parentOrderId === null`.
 
 - **Mới — `OrderStatistics::exchangeOrders()`, `placedOrderDays(…, cancelled: true)` (L133, L134):** đơn thay thế khi đổi hàng kèm giá vốn; đơn đã huỷ trong kỳ (tính phí hãng của đơn giao thất bại). **Đổi — `totals`, `daily`, `summarize`, `breakdown`:** đơn thay thế khi đổi hàng không còn đếm vào số đơn, số khách, giảm giá; tiền bù chênh vẫn là doanh thu; `breakdown` theo nguồn đơn giữ nguyên. Class tự implement contract phải thêm hàm (không plugin nào trong repo). Plugin đi kèm đã dùng: `vani.reports`.

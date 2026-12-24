@@ -12,11 +12,13 @@ use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
-use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Support\ExternalCallInTransaction;
+use Throwable;
 
 /**
  * Vận đơn rời kho → thu các khoản đang giữ tiền của đơn (`core.payment.capture_on = shipped`).
- * Cổng từ chối → giữ trạng thái authorized + log; nhân viên bấm "Thu tiền" ở Admin thanh toán.
+ * Cổng từ chối → giữ trạng thái authorized, vào "Đối soát lệch"; nhân viên bấm "Thu tiền" ở Admin thanh toán. Cổng lỗi, hoặc
+ * sự kiện này bị mất → `vani:payment:authorizations` thu bù.
  */
 final class CaptureAuthorizedOnShipment
 {
@@ -39,7 +41,9 @@ final class CaptureAuthorizedOnShipment
         foreach ($authorized as $paymentId) {
             try {
                 $this->context->runAs(ContextScope::system('capture on shipment'), fn () => $this->payments->captureAuthorized((int) $paymentId, "shipment:{$event->shipmentId}"));
-            } catch (BusinessRuleViolation $exception) {
+            } catch (ExternalCallInTransaction $exception) {
+                throw $exception; // lỗi lập trình
+            } catch (Throwable $exception) {
                 Log::warning('Không thu được khoản giữ tiền khi vận đơn rời kho.', ['payment_id' => $paymentId, 'shipment_id' => $event->shipmentId, 'error' => $exception->getMessage()]);
             }
         }

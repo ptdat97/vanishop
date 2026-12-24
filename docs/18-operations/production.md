@@ -576,7 +576,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | Tần suất | Lệnh |
 |---|---|
 | Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:pricing:sync-sale-prices` (qua mốc lịch bảng giá thì tính lại giá bán cho bộ sưu tập theo khoảng giá), `vani:product-views:flush` (plugin `vani.product-views`, khi bật), `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động), `vani:pulse:digest` (khi `PULSE_INGEST_DRIVER=redis`; thêm `--trim` lúc phút 50 mỗi giờ để dọn số liệu quá 7 ngày) |
-| 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:plugin:finish-draining`, `horizon:snapshot` |
+| 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:payment:authorizations`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
 | Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:25 `vani:catalog:search-index --repair` · 03:30 `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:05 `vani:customers:replay` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
@@ -833,6 +833,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:payment:expire` | | Mỗi phút | Huỷ đơn chưa thanh toán quá hạn, nhả hàng, hoàn lượt khuyến mãi |
 | `vani:payment:reconcile` | | Mỗi phút | Hỏi cổng thanh toán trạng thái giao dịch treo (IPN không tới) |
 | `vani:payment:refunds` | `--older-than=10` | 5 phút | Hỏi cổng trạng thái các khoản hoàn đang xử lý quá N phút |
+| `vani:payment:authorizations` | | 5 phút | Gửi lại lệnh thu/huỷ khoản giữ tiền chưa xong; thu khoản còn giữ của đơn đã rời kho |
 | `vani:payment:verify` | `--days=7` | 04:00 | Đối soát khoản đã thu với cổng. Chỉ ghi chênh lệch, không tự sửa |
 | `vani:orders:verify-holds` | `--grace=10` | 03:50 | Tìm hàng còn giữ cho đơn đã huỷ, hoàn tất hoặc đã rời kho. Kết quả ở màn Đối soát tồn kho. Chỉ ghi, không tự nhả |
 | `vani:fulfillment:verify-shipments` | `--grace=10` | 03:55 | Tìm vận đơn chưa rời kho của đơn đã đóng, hoặc sai hàng, sai tiền thu hộ so với đơn. In số đơn và lý do. Chỉ báo: nhân viên huỷ vận đơn rồi tạo lại |

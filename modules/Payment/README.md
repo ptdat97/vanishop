@@ -11,6 +11,7 @@ Khoản thanh toán, cổng (plugin), callback/IPN, thu khi giao, hoàn tiền, 
 - Ghi nhận tiền: khoá payment → ghi giao dịch (unique) → so số tiền → đổi trạng thái theo `PaymentStatus::transitionTo()`.
 - Tổng hoàn ≤ số đã thu; chỉ hoàn khoản đang giữ tiền (`RefundRules`).
 - Tiền phải trả lại khách (đơn huỷ, thu trùng): lệnh hoàn ghi cùng transaction với việc thu/huỷ, không để trong callback sau commit.
+- Thu/huỷ khoản giữ tiền: ghi lệnh trước khi gọi cổng, lệnh quét gửi lại ([BB28](../../docs/07-database/database.md#2-danh-mục-bất-biến)).
 - Số tiền lệch không ghi nhận, vào "Đối soát lệch"; gọi cổng ngoài transaction.
 
 ## Bảng sở hữu
@@ -18,6 +19,7 @@ Khoản thanh toán, cổng (plugin), callback/IPN, thu khi giao, hoàn tiền, 
 - `payments`
 - `payment_transactions`
 - `refunds`
+- `payment_authorization_commands`
 - `payment_reconciliations`
 - `payment_reconciliation_lines`
 - `reconciliation_entries`

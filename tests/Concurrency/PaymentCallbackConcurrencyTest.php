@@ -13,6 +13,7 @@ use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\RefundService;
 use Modules\Payment\Contracts\Data\GatewayCallback;
 use Modules\Payment\Contracts\Data\GatewayPaymentStatus;
+use Modules\Payment\Tests\Feature\Fixtures\FakeCardGateway;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
@@ -25,6 +26,7 @@ use Tests\Support\KeepsReferenceData;
 | Cổng gửi cùng một IPN nhiều lần gần như đồng thời → chỉ ghi nhận một lần (unique transaction + khoá payment).
 | Hai lượt thanh toán của cùng đơn cùng báo đã trả → đơn thu một lần, lượt còn lại tự hoàn (khoá mọi khoản của đơn).
 | Nhiều lệnh hoàn khác khoá đến cùng lúc → tổng hoàn không vượt số đã thu (BB17).
+| Thu khoản giữ tiền từ nhiều nơi cùng lúc (sự kiện vận đơn, nhân viên, lệnh quét) → một lần thu (BB28).
 */
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -66,6 +68,28 @@ function refundTasks(int $count, int $paymentId, int $amount): array
         $tasks[] = static function () use ($paymentId, $amount, $i): string {
             try {
                 app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(RefundService::class)->refund($paymentId, Money::vnd($amount), 'test', "refund-race-{$i}"));
+
+                return 'ok';
+            } catch (BusinessRuleViolation $exception) {
+                return $exception->errorCode();
+            }
+        };
+    }
+
+    return $tasks;
+}
+
+/**
+ * @return list<Closure(): string>
+ */
+function captureTasks(int $count, int $paymentId): array
+{
+    $tasks = [];
+    for ($i = 0; $i < $count; $i++) {
+        $tasks[] = static function () use ($paymentId, $i): string {
+            app(Extensions::class)->tag([FakeCardGateway::class], GatewayRegistry::TAG);
+            try {
+                app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PaymentService::class)->captureAuthorized($paymentId, "race-{$i}"));
 
                 return 'ok';
             } catch (BusinessRuleViolation $exception) {
@@ -129,4 +153,19 @@ it('5 lệnh hoàn 100k khác khoá cùng lúc trên khoản đã thu 330k → �
     expect(array_count_values($results))->toEqualCanonicalizing(['ok' => 3, 'payment.refund_exceeds' => 2])
         ->and((int) DB::table('payments')->where('id', $paymentId)->value('refunded_amount'))->toBe(300_000)
         ->and((int) DB::table('refunds')->where('payment_id', $paymentId)->sum('amount'))->toBe(300_000);
+});
+
+it('thu một khoản giữ tiền từ 4 nơi cùng lúc → ghi nhận một lần, một lệnh thu đã xong', function () {
+    $publicId = placeOnlineOrder();
+    app(Extensions::class)->tag([FakeCardGateway::class], GatewayRegistry::TAG);
+    DB::table('payments')->update(['gateway_code' => 'fake_card']);
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PaymentService::class)->applyCallback('fake_card', new GatewayCallback($publicId, 'AUTH-1', GatewayPaymentStatus::Authorized, Money::vnd(330_000))));
+    expect(DB::table('payments')->value('status'))->toBe('authorized');
+
+    $results = Concurrency::driver('process')->run(captureTasks(4, (int) DB::table('payments')->value('id')));
+
+    expect(array_count_values($results))->toBe(['ok' => 4])
+        ->and(DB::table('payments')->value('status'))->toBe('paid')
+        ->and((int) DB::table('payment_transactions')->where('type', 'capture')->count())->toBe(1)
+        ->and(DB::table('payment_authorization_commands')->get(['action', 'status'])->map(fn (mixed $row): array => (array) $row)->all())->toBe([['action' => 'capture', 'status' => 'done']]);
 });
