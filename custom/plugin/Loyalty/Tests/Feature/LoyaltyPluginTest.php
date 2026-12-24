@@ -2,8 +2,10 @@
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
+use Modules\Checkout\Events\OrderPlacing;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Customer\Application\AccountLifecycle;
 use Modules\Customer\Application\ConsentService;
@@ -23,15 +25,20 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Persistence\Models\NotificationLog;
 use Modules\Notification\Persistence\Models\NotificationTemplate;
 use Modules\Ordering\Contracts\Data\OrderData;
+use Modules\Ordering\Contracts\Data\PlacedOrder;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as Pricing;
 use Modules\Returns\Events\ReturnResolved;
+use Modules\Shared\Contracts\MarketSetup;
+use Modules\Shared\Domain\Money\ExchangeRate;
+use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Loyalty\Application\AdminPanels;
 use Plugin\Loyalty\Application\Ledger;
+use Plugin\Loyalty\Application\OrderPoints;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
 use Plugin\Loyalty\Console\ReviewTiersCommand;
 use Plugin\Loyalty\Console\VerifyLedgerCommand;
@@ -450,3 +457,27 @@ it('Admin: trang tích điểm (hạng + sổ điểm), sửa hạng theo khoá 
 });
 
 DemoContentContract::define('vani.loyalty', fn () => app(LoyaltyDemoContent::class), fn () => new FakeDemoStore(customers: ['lan.nguyen@example.com' => test()->customer->id]));
+
+it('đơn USD không có ô dùng điểm, không giảm tiền và không tích điểm (ADR-061 §9)', function () {
+    $this->ledger->adjust($this->customer->id, 5_000, 'Tặng', 'staff:1');
+    Pricing::priceList(['code' => 'base-usd', 'currency_code' => 'USD'], [$this->s->id => [900_000]]);
+    app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
+    app(MarketSetup::class)->save('intl', ['US'], true);
+    [$cart, $headers] = loyaltyCart($this, [[$this->s, 1]], $this->token);
+    $this->putJson(LOYALTY_API."/carts/{$cart}/market", ['country' => 'US'], $headers)->assertOk();
+    $address = ['country_code' => 'US', 'street_line' => '1 Congress Ave', 'city' => 'Austin', 'region' => 'TX', 'postal_code' => '78701'];
+
+    $quote = $this->postJson(LOYALTY_API."/checkout/{$cart}/quote", ['shipping_address' => $address, 'extra' => [LoyaltyServiceProvider::ID => ['points' => 1_000]]], $headers)->assertOk();
+    expect($quote->json('data.extra_fields'))->toBe([])->and($quote->json('data.subtotal.amount'))->toBe(900_000)->and($quote->json('data.total.amount'))->toBe(900_000);
+
+    // Gọi lại listener trên cùng một đơn, chỉ khác tiền tệ: VND thì tích, USD thì không.
+    $order = loyaltyOrder($this, [[$this->m, 1]]);
+    $earn = function (string $currency) use ($order): int {
+        DB::table('plg_loyalty_ledger')->where('order_id', $order->id)->delete();
+        DB::table('orders')->where('id', $order->id)->update(['currency_code' => $currency]);
+        app(OrderPoints::class)->placed(new OrderPlacing(new PlacedOrder($order->id, $order->publicId, $order->number, 'pending', 'unpaid', $order->totalAmount, $currency)));
+
+        return Entry::query()->where('order_id', $order->id)->where('type', Entry::EARN)->count();
+    };
+    expect([$earn('VND'), $earn('USD')])->toBe([1, 0]);
+});

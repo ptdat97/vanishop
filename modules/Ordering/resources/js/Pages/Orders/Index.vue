@@ -68,6 +68,7 @@ type Order = {
     province: string;
     items: OrderItem[];
     total: number;
+    currency: string;
     stage: string;
     delivery_issue: string | null;
     order_status: string;
@@ -972,7 +973,7 @@ function submitBulkStatus(): void {
         </template>
 
         <template #cell-total="{ row }">
-            <MoneyText :amount="row.total" />
+            <MoneyText :amount="row.total" :currency="row.currency" />
         </template>
 
         <template #cell-stage="{ row }">

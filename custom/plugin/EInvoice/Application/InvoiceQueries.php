@@ -48,6 +48,7 @@ final class InvoiceQueries
             'label' => $invoice->label(),
             'provider' => $invoice->provider,
             'total' => $invoice->total_amount,
+            'currency' => $invoice->draft['currency'] ?? null,
             'error' => $invoice->status === InvoiceStatus::Issued ? null : $invoice->error,
             'issued_at' => StoreClock::format($invoice->issued_at),
             'created_at' => StoreClock::format($invoice->created_at),

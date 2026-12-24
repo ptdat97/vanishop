@@ -113,7 +113,7 @@ final class CustomerController
             // Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau khung trang.
             'insights' => Inertia::defer(fn (): array => array_map(fn (Metric|Series $insight): array => $insight->toArray(), $insights($model))),
             'orders' => array_map(fn (OrderDetail $order): array => [
-                'number' => $order->number, 'status' => $order->customerStatus['label'], 'total' => $order->amounts['total'],
+                'number' => $order->number, 'status' => $order->customerStatus['label'], 'total' => $order->amounts['total'], 'currency' => $order->currencyCode,
                 'placed_at' => StoreClock::format($order->placedAt),
             ], $orders->ofCustomer($model->id, 1, 20)['data']),
             'can' => [

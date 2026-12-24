@@ -108,10 +108,19 @@
         queue.splice(0).forEach(function (entry) { send(entry[0], entry[1]); });
     }
 
+    /** Số chữ số lẻ của tiền tệ trong giỏ: khách đổi thị trường thì khác tiền tệ của cửa hàng. */
+    function exponentOf(currency) {
+        try {
+            return new Intl.NumberFormat('en', { style: 'currency', currency: currency }).resolvedOptions().maximumFractionDigits;
+        } catch (error) {
+            return cfg.currency_exponent;
+        }
+    }
+
     // Giỏ đổi (theme phát sau thêm/sửa/xoá dòng) — đăng ký ngay vì theme phát khi trang vừa tải.
     document.addEventListener('vani:cart-updated', function (event) {
         var change = event.detail || {};
-        var price = (change.unit_amount || 0) / Math.pow(10, cfg.currency_exponent);
+        var price = (change.unit_amount || 0) / Math.pow(10, exponentOf(change.currency));
         track(change.action === 'add' ? 'add_to_cart' : 'remove_from_cart', {
             currency: change.currency, value: price * change.quantity,
             items: [{ item_id: change.sku || String(change.variant_id), item_name: change.name, price: price, quantity: change.quantity }],

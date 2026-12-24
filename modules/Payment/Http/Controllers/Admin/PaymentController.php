@@ -54,6 +54,7 @@ final class PaymentController
         $payments = collect($page->items());
         $refunds = $this->queries->refundsAwaitingPayout($orderId);
         $refundOrders = $this->queries->paymentOrders($refunds->pluck('payment_id')->all());
+        $refundCurrencies = $this->queries->paymentCurrencies($refunds->pluck('payment_id')->all());
         $reconciliation = app(ReconciliationLedger::class)->open(orderId: $orderId);
         $numbers = $orders->numbers(array_values(array_unique([
             ...$payments->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all(),
@@ -77,6 +78,7 @@ final class PaymentController
                 'gateway' => $gateways->get($payment->gateway_code)?->label() ?? $payment->gateway_code,
                 'status' => $payment->status->value,
                 'amount' => $payment->amount,
+                'currency' => $payment->currency_code,
                 'refunded_amount' => $payment->refunded_amount,
                 'created_at' => StoreClock::format($payment->created_at),
                 'expires_at' => StoreClock::format($payment->expires_at),
@@ -97,7 +99,7 @@ final class PaymentController
                 'order_url' => $entry['order_id'] === null ? null : route('admin.orders.orders.show', ['order' => $entry['order_id']]),
             ], $reconciliation),
             'refunds' => $refunds->map(fn (Refund $refund): array => [
-                'id' => $refund->id, 'payment_id' => $refund->payment_id, 'amount' => $refund->amount, 'reason' => PaymentLabels::refundReason($refund->reason), 'paying_out' => $refund->status === 'paying_out',
+                'id' => $refund->id, 'payment_id' => $refund->payment_id, 'amount' => $refund->amount, 'currency' => $refundCurrencies[$refund->payment_id] ?? null, 'reason' => PaymentLabels::refundReason($refund->reason), 'paying_out' => $refund->status === 'paying_out',
                 'created_at' => StoreClock::format($refund->created_at),
                 'order_number' => $numbers[$refundOrders[$refund->payment_id] ?? 0] ?? null,
                 'order_url' => isset($refundOrders[$refund->payment_id]) ? route('admin.orders.orders.show', ['order' => $refundOrders[$refund->payment_id]]) : null,

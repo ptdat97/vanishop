@@ -1,7 +1,9 @@
 <?php
 
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -307,4 +309,19 @@ DemoContentContract::define('vani.einvoice', fn () => app(EInvoiceDemoContent::c
     (test()->deliver)();
 
     return new FakeDemoStore;
+});
+
+it('đơn USD: không tự lập hoá đơn và không báo thiếu; nhân viên vẫn lập được, danh sách hiện đúng tiền tệ (ADR-061)', function () {
+    ($this->place)()->assertCreated();
+    $order = Order::query()->withoutGlobalScopes()->sole();
+    DB::table('orders')->where('id', $order->id)->update(['currency_code' => 'USD']);
+    ($this->deliver)();
+    $this->travel(20)->minutes();
+
+    expect(Invoice::query()->exists())->toBeFalse();
+    $this->artisan('vani:einvoice:verify')->assertSuccessful();
+
+    app(Invoices::class)->requestFor($order->id, 'staff', force: true);
+    ($this->manager)();
+    $this->get('/admin/plugins/vani-einvoice/invoices')->assertInertia(fn (Assert $page) => $page->where('invoices.0.currency', 'USD'));
 });

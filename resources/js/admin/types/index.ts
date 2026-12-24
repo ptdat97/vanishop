@@ -67,7 +67,7 @@ export interface NavigationTab {
 }
 
 export interface SharedProps {
-    app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; clock: StoreClockRules; localeUrl: string };
+    app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: Record<string, MoneyRules>; clock: StoreClockRules; localeUrl: string };
     /** Chuỗi giao diện Vue theo `namespace::admin` (ADR-049) — đọc qua `t()`/`tc()` của `@admin/i18n`. */
     adminI18n?: Record<string, Record<string, unknown>>;
     richTextEditor?: string | null;

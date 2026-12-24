@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useMoney } from '@admin/money';
 
-/** Số tiền (minor unit) theo định dạng của cửa hàng; không ghi cứng ngôn ngữ hay ký hiệu tiền tệ. */
-defineProps<{ amount: number }>();
+/** Số tiền (minor unit) theo định dạng của cửa hàng; `currency` khi dòng dữ liệu có tiền tệ riêng (đơn USD). Không ghi cứng ngôn ngữ hay ký hiệu tiền tệ. */
+const props = defineProps<{ amount: number; currency?: string | null }>();
 
-const money = useMoney();
+const money = useMoney(() => props.currency);
 </script>
 
 <template>

@@ -47,7 +47,7 @@ final readonly class Invoices
 
     /**
      * Lập hoá đơn gốc cho đơn (idempotent: đã có thì trả hoá đơn đó). null = khách lẻ không cần hoá đơn (cài đặt
-     * `consumer_invoices` tắt) và `$force` = false.
+     * `consumer_invoices` tắt) hoặc đơn không dùng tiền tệ của cửa hàng, và `$force` = false.
      */
     public function requestFor(int $orderId, string $actor = 'system', bool $force = false): ?Invoice
     {
@@ -59,6 +59,9 @@ final readonly class Invoices
         if ($order === null || $order->status->value === 'cancelled') {
             return null;
         }
+        if (! $force && ! self::issuesAutomatically($order)) {
+            return null;
+        }
         $buyer = BuyerDetails::fromOrder($order);
         if (! $buyer->company && ! $force && ! $this->settings->consumerInvoices()) {
             return null;
@@ -68,6 +71,12 @@ final readonly class Invoices
         $this->dispatch($invoice);
 
         return $invoice;
+    }
+
+    /** Đơn dùng tiền tệ khác của cửa hàng (ADR-061): nhân viên quyết định có lập hoá đơn không. */
+    public static function issuesAutomatically(OrderData $order): bool
+    {
+        return $order->currencyCode === config('vanishop.currency');
     }
 
     /**

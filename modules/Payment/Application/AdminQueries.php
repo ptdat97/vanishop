@@ -69,6 +69,15 @@ final class AdminQueries
         return Payment::query()->whereKey($paymentIds)->pluck('order_id', 'id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
+    /**
+     * @param  list<int>  $paymentIds
+     * @return array<int, string> id khoản thanh toán → mã tiền tệ
+     */
+    public function paymentCurrencies(array $paymentIds): array
+    {
+        return Payment::query()->whereKey($paymentIds)->pluck('currency_code', 'id')->all();
+    }
+
     public function paymentExists(int $paymentId): bool
     {
         return Payment::query()->whereKey($paymentId)->exists();

@@ -45,6 +45,9 @@ final class FakeOnlineGateway implements HandlesReturn, PaymentGateway, QueriesS
 
     public static ?RefundResult $refundStatus = null;
 
+    /** Tiền tệ cổng nhận; null = chỉ tiền tệ của cửa hàng (ADR-061). Test đổi giá trị này phải trả lại null. */
+    public static ?string $currency = null;
+
     /** Giả lập cổng lỗi khi tra cứu (timeout…). */
     public static ?\Throwable $queryException = null;
 
@@ -60,7 +63,7 @@ final class FakeOnlineGateway implements HandlesReturn, PaymentGateway, QueriesS
 
     public function capabilities(): GatewayCapabilities
     {
-        return new GatewayCapabilities(partialRefund: true, paymentTtlSeconds: 900);
+        return new GatewayCapabilities(partialRefund: true, paymentTtlSeconds: 900, currencies: self::$currency === null ? null : [self::$currency]);
     }
 
     public function isAvailable(PaymentContext $context): bool
@@ -84,7 +87,7 @@ final class FakeOnlineGateway implements HandlesReturn, PaymentGateway, QueriesS
             throw new InvalidCallback('Chữ ký không hợp lệ.');
         }
 
-        return new GatewayCallback($fields['payment_id'], $fields['txn'], GatewayPaymentStatus::tryFrom($fields['status']) ?? throw new InvalidCallback('Trạng thái lạ.'), Money::vnd((int) $fields['amount']), ['txn' => $fields['txn']], ['RspCode' => '00']);
+        return new GatewayCallback($fields['payment_id'], $fields['txn'], GatewayPaymentStatus::tryFrom($fields['status']) ?? throw new InvalidCallback('Trạng thái lạ.'), Money::of((int) $fields['amount'], self::$currency ?? 'VND'), ['txn' => $fields['txn']], ['RspCode' => '00']);
     }
 
     public function query(PaymentData $payment): GatewayStatus

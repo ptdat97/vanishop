@@ -116,6 +116,7 @@ export type OrderView = {
     paymentStatus: string;
     fulfillmentStatus: string;
     paymentMethod: string;
+    currencyCode: string;
     customerStatus: {
         code: string;
         label: string;

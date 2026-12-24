@@ -6,21 +6,22 @@ import { computed, ref, useAttrs, watch } from 'vue';
 
 /**
  * Ô nhập tiền của Admin: `v-model` là số nguyên minor unit (VND: đồng) hoặc `null` khi rỗng; hiển thị nhóm nghìn khi gõ
- * (1.500.000) và ký hiệu tiền của cửa hàng (hoặc của trang, `provideMoney`). Chỉ nhận chữ số (dán số kèm ký hiệu tiền vẫn đọc đúng). `class` (độ rộng) gắn vào khung; thuộc tính khác (`aria-label`,
+ * (1.500.000) và ký hiệu tiền của cửa hàng (hoặc của trang, `provideMoney`; hoặc của prop `currency`). Chỉ nhận chữ số (dán số kèm ký hiệu tiền vẫn đọc đúng). `class` (độ rộng) gắn vào khung; thuộc tính khác (`aria-label`,
  * `disabled`, `id`, `data-*`) gắn vào ô input; `min`/`max` chặn khi rời ô (server vẫn kiểm).
  */
 defineOptions({ inheritAttrs: false });
-const props = withDefaults(defineProps<{ modelValue: number | null | undefined; min?: number; max?: number; placeholder?: string }>(), {
+const props = withDefaults(defineProps<{ modelValue: number | null | undefined; min?: number; max?: number; placeholder?: string; currency?: string | null }>(), {
     min: 0,
     max: undefined,
     placeholder: undefined,
+    currency: undefined,
 });
 const emit = defineEmits<{ 'update:modelValue': [value: number | null] }>();
 const attrs = useAttrs();
 /** `class`/`style` (độ rộng…) cho khung ngoài để ký hiệu tiền bám đúng mép ô; thuộc tính còn lại cho ô input. */
 const inputAttrs = computed(() => Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style')));
 
-const rules = useMoneyRules();
+const rules = useMoneyRules(() => props.currency);
 const text = ref(formatMoneyInput(props.modelValue ?? null, rules.value));
 
 watch(

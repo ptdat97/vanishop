@@ -4,6 +4,8 @@ Plugin hệ thống ([ADR-029](../../../docs/19-adr/ADR-029-commerce-microkernel
 
 Phí giao cố định (phương thức `standard`), tuỳ chọn phụ phí theo khối lượng. Cấu hình tại Admin → Cài đặt → Plugin → `vani.shipping-flat-rate`.
 
+Phí nhập bằng tiền tệ của cửa hàng: đơn dùng tiền tệ khác không có phương thức này, cần plugin phí giao quốc tế ([ADR-061](../../../docs/19-adr/ADR-061-cross-border-markets.md) đợt 4).
+
 Tắt được khi đã có plugin khác cùng extension point đang bật; Extension từ chối tắt implementation cuối cùng của extension point bắt buộc.
 
 ## Miễn phí giao theo ngưỡng (1.3.0)

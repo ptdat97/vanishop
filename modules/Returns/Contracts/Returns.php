@@ -35,6 +35,11 @@ interface Returns
      */
     public function returnable(int $orderId): array;
 
+    /**
+     * Đơn đổi hàng được không: đơn quốc tế (giao ngoài nước của cửa hàng hoặc dùng tiền tệ khác) chỉ trả hàng hoàn tiền (ADR-061 §8).
+     */
+    public function exchangeable(int $orderId): bool;
+
     public function cancel(int $orderId, string $returnPublicId, string $source): ReturnView;
 
     /**

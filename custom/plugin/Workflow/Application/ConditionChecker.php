@@ -56,14 +56,16 @@ final class ConditionChecker
             return ['passed' => false, 'actual' => null];
         }
         $order = $reader->order();
+        // Ngưỡng tiền nhập bằng tiền tệ của cửa hàng: đơn dùng tiền tệ khác không so được → Sai (ADR-061).
+        $orderTotal = $order?->currencyCode === config('vanishop.currency') ? $order->totalAmount : null;
         $stats = $reader->customerStats();
         $segment = $reader->segment();
         $list = array_map('strval', is_array($value) ? $value : []);
         $ids = array_map('intval', $list);
 
         return match ($type) {
-            'order_total_gte' => $this->compare($order?->totalAmount, fn (int $actual): bool => $actual >= (int) $value),
-            'order_total_lte' => $this->compare($order?->totalAmount, fn (int $actual): bool => $actual <= (int) $value),
+            'order_total_gte' => $this->compare($orderTotal, fn (int $actual): bool => $actual >= (int) $value),
+            'order_total_lte' => $this->compare($orderTotal, fn (int $actual): bool => $actual <= (int) $value),
             'payment_method_in' => ['passed' => $order !== null && in_array($order->paymentMethod, $list, true), 'actual' => $order?->paymentMethod],
             'order_source_in' => ['passed' => $order !== null && in_array($order->source, $list, true), 'actual' => $order?->source],
             'order_has_category' => $this->intersects($order === null ? [] : $reader->categoryIds(), $ids),

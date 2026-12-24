@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -208,4 +209,18 @@ it('đổi size/màu một dòng: chọn size còn hàng, nhập lý do, dòng �
         ->assertNoJavaScriptErrors();
 
     expect($line->fresh()->variant_id)->toBe($m->id);
+});
+
+it('đơn USD: trang đơn, danh sách và trang thanh toán hiện và nhập tiền bằng USD, không lỗi JS (ADR-061)', function () {
+    $order = ($this->place)();
+    DB::table('orders')->where('id', $order->id)->update(['currency_code' => 'USD', 'total_amount' => 6_650]);
+    DB::table('payments')->where('order_id', $order->id)->update(['currency_code' => 'USD', 'amount' => 6_650, 'status' => 'paid']);
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'payments.view', 'payments.refund']), 'staff');
+
+    visit('/admin/orders/orders')->assertSee('66,50 $')->assertNoJavaScriptErrors();
+    visit("/admin/orders/orders/{$order->id}")->assertSee('66,50 $')->assertDontSee('6.650 ₫')->assertNoJavaScriptErrors();
+    $page = visit('/admin/payment/payments')->assertSee('66,50 $');
+    $page->click('Hoàn tiền');
+    expect($page->script("() => { const box = document.querySelector('[data-refund-form] [data-money-input]'); return [box.querySelector('input').value, box.querySelector('span').textContent.trim()]; }"))->toBe(['66,50', '$']);
+    $page->assertNoJavaScriptErrors();
 });

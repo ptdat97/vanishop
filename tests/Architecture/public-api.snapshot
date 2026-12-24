@@ -1888,6 +1888,7 @@ interface Modules\Returns\Contracts\Returns
 )): Modules\Returns\Contracts\Data\ReturnView
   forOrder(int $orderId): array
   returnable(int $orderId): array
+  exchangeable(int $orderId): bool
   cancel(int $orderId, string $returnPublicId, string $source): Modules\Returns\Contracts\Data\ReturnView
   reasons(string $locale): array
   reasonLabel(string $code, string $locale): string

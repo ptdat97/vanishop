@@ -32,8 +32,11 @@ use Modules\Returns\Persistence\Models\ReturnAttachment;
 use Modules\Returns\Persistence\Models\ReturnLine;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\StoreClock;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Service contract `Returns` (docs/09-order/order.md §7). Luật số lượng/tiền/tình trạng ở `Domain/` (architecture-
@@ -63,6 +66,7 @@ final class ReturnService implements Returns
         private readonly ReturnReasons $reasons,
         private readonly ReturnRecords $records,
         private readonly ExchangeResolution $exchange,
+        private readonly ShippingAddresses $addresses,
     ) {}
 
     public function request(int $orderId, array $lines, string $reasonCode, ?string $note, string $source, array $exchanges = []): ReturnView
@@ -80,6 +84,9 @@ final class ReturnService implements Returns
             throw ReturnRejected::exchangeInvalid('lines');
         }
         if ($exchanges !== []) {
+            if (! $this->exchangeable($orderId)) {
+                throw ReturnRejected::exchangeInvalid('international');
+            }
             $variants = $this->variants->find(array_values(array_unique($exchanges)));
             foreach ($exchanges as $variantId) {
                 if (($variants[$variantId] ?? null)?->status !== 'active') {
@@ -151,6 +158,13 @@ final class ReturnService implements Returns
     public function forOrder(int $orderId): array
     {
         return ReturnRequest::query()->where('order_id', $orderId)->orderBy('id')->get()->map(fn (ReturnRequest $return): ReturnView => $this->records->view($return))->all();
+    }
+
+    public function exchangeable(int $orderId): bool
+    {
+        $order = $this->orders->find($orderId);
+
+        return $order !== null && $order->currencyCode === StoreCurrency::code() && $this->addresses->country($order->shippingAddress) === Countries::store();
     }
 
     public function returnable(int $orderId): array

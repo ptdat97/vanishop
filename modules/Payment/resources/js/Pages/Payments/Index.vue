@@ -34,6 +34,7 @@ type Props = {
         gateway: string;
         status: string;
         amount: number;
+        currency: string;
         refunded_amount: number;
         created_at: string | null;
         expires_at: string | null;
@@ -42,7 +43,7 @@ type Props = {
         can_capture: boolean;
         can_refund: boolean;
     }>;
-    refunds: Array<{ id: number; payment_id: number; amount: number; reason: string; paying_out: boolean; created_at: string | null; order_number: string | null; order_url: string | null }>;
+    refunds: Array<{ id: number; payment_id: number; amount: number; currency: string | null; reason: string; paying_out: boolean; created_at: string | null; order_number: string | null; order_url: string | null }>;
     can: { confirm: boolean; refund: boolean };
     pagination: ListPageProps;
     sort: ListSortState | null;
@@ -52,7 +53,7 @@ type Props = {
     payouts: Array<{ code: string; label: string }>;
     /** Dòng đối soát lệch chờ xử lý (EP v3 X5). */
     reconciliationUrl: string;
-    reconciliation: Array<{ id: number; source: string; reference: string; order_id: number | null; order_number: string | null; order_url: string | null; expected: number | null; actual: number | null; note: string | null; created_at: string }>;
+    reconciliation: Array<{ id: number; source: string; reference: string; order_id: number | null; order_number: string | null; order_url: string | null; expected: number | null; actual: number | null; currency: string | null; note: string | null; created_at: string }>;
 };
 
 const props = defineProps<Props>();
@@ -68,7 +69,8 @@ const columns = [
     { key: 'created_at', label: t('payment::admin.payments_index.created'), class: 'text-xs', sortable: true },
     { key: 'actions', label: '', align: 'right' as const },
 ];
-const refunding = ref<null | { id: number; max: number; order: string | null }>(null);
+const refunding = ref<null | { id: number; max: number; currency: string; order: string | null }>(null);
+const money = useMoney(() => refunding.value?.currency);
 const refundForm = useForm({ amount: 0, reason: '', idempotency_key: '' });
 const refundReasons = computed(() => ['reason_return', 'reason_missing', 'reason_overpayment'].map((reason) => t(`payment::admin.payments_index.${reason}`)));
 const refundOpen = computed({
@@ -77,7 +79,6 @@ const refundOpen = computed({
         if (!open) refunding.value = null;
     },
 });
-const money = useMoney();
 const search = ref(props.search);
 const ext = reactive<Record<string, string>>({ ...props.extensions.filterValues });
 const selected = ref<number[]>([]);
@@ -146,7 +147,7 @@ async function confirmPayment(id: number): Promise<void> {
 }
 
 function openRefund(payment: Props['payments'][number]): void {
-    refunding.value = { id: payment.id, max: payment.amount - payment.refunded_amount, order: payment.order_number };
+    refunding.value = { id: payment.id, max: payment.amount - payment.refunded_amount, currency: payment.currency, order: payment.order_number };
     refundForm.amount = refunding.value.max;
     refundForm.reason = '';
     refundForm.idempotency_key = crypto.randomUUID().replaceAll('-', '').slice(0, 24);
@@ -220,8 +221,8 @@ async function completeRefund(id: number): Promise<void> {
             <span class="min-w-0 flex-1 wrap-anywhere">
                 <Link v-if="entry.order_url && entry.order_number" :href="entry.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ entry.order_number }}</Link>
                 <span class="font-mono text-xs">{{ entry.reference }}</span> · {{ entry.note }}
-                <template v-if="entry.expected !== null"> {{ t('payment::admin.payments_index.expected') }} <MoneyText :amount="entry.expected" /></template>
-                <template v-if="entry.actual !== null"> {{ t('payment::admin.payments_index.received') }} <MoneyText :amount="entry.actual" /></template>
+                <template v-if="entry.expected !== null"> {{ t('payment::admin.payments_index.expected') }} <MoneyText :amount="entry.expected" :currency="entry.currency" /></template>
+                <template v-if="entry.actual !== null"> {{ t('payment::admin.payments_index.received') }} <MoneyText :amount="entry.actual" :currency="entry.currency" /></template>
                 <span class="text-xs text-slate-500"> · {{ entry.source }}</span>
             </span>
             <button v-if="can.confirm" type="button" class="shrink-0 text-indigo-600 hover:underline max-sm:min-h-11 max-sm:px-2" :disabled="reconciliationForm.processing" @click="resolveEntry(entry.id)">{{ t('payment::admin.payments_index.resolved') }}</button>
@@ -231,7 +232,7 @@ async function completeRefund(id: number): Promise<void> {
     <section v-if="refunds.length" class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4" data-refund-queue>
         <h2 class="mb-2 font-semibold">{{ t('payment::admin.payments_index.awaiting_manual_refund') }}</h2>
         <div v-for="refund in refunds" :key="refund.id" class="flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 py-2 text-sm">
-            <span class="min-w-0 wrap-anywhere"><Link v-if="refund.order_url && refund.order_number" :href="refund.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ refund.order_number }}</Link><MoneyText :amount="refund.amount" /> · {{ refund.reason }} · {{ refund.created_at }}<template v-if="refund.paying_out"> · <strong data-paying-out>{{ t('payment::admin.payments_index.paying_out_check_bank_before') }}</strong></template></span>
+            <span class="min-w-0 wrap-anywhere"><Link v-if="refund.order_url && refund.order_number" :href="refund.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ refund.order_number }}</Link><MoneyText :amount="refund.amount" :currency="refund.currency" /> · {{ refund.reason }} · {{ refund.created_at }}<template v-if="refund.paying_out"> · <strong data-paying-out>{{ t('payment::admin.payments_index.paying_out_check_bank_before') }}</strong></template></span>
             <span v-if="can.refund" class="flex flex-wrap gap-3">
                 <button v-for="channel in refund.paying_out ? [] : payouts" :key="channel.code" type="button" class="text-indigo-600 hover:underline max-sm:min-h-11" :data-payout="channel.code" @click="payout(refund.id, channel)">{{ t('payment::admin.payments_index.pay_out_via_label', { label: channel.label }) }}</button>
                 <button type="button" class="text-indigo-600 hover:underline max-sm:min-h-11" @click="completeRefund(refund.id)">{{ t('payment::admin.payments_index.refund_paid') }}</button>
@@ -247,8 +248,8 @@ async function completeRefund(id: number): Promise<void> {
             <Link :href="row.order_url" class="text-indigo-600 hover:underline">{{ row.order_number ?? '—' }}</Link>
         </template>
         <template #cell-amount="{ row }">
-            <MoneyText :amount="row.amount" />
-            <div v-if="row.refunded_amount" class="text-xs text-slate-500">{{ t('payment::admin.payments_index.refunded') }} <MoneyText :amount="row.refunded_amount" /></div>
+            <MoneyText :amount="row.amount" :currency="row.currency" />
+            <div v-if="row.refunded_amount" class="text-xs text-slate-500">{{ t('payment::admin.payments_index.refunded') }} <MoneyText :amount="row.refunded_amount" :currency="row.currency" /></div>
         </template>
         <template #cell-status="{ row }">
             <StatusBadge :label="label(row.status)" :tone="tone(row.status)" />
@@ -272,7 +273,7 @@ async function completeRefund(id: number): Promise<void> {
                 <p v-if="refunding.order" class="text-sm text-slate-600">{{ t('payment::admin.payments_index.order') }} <strong>{{ refunding.order }}</strong></p>
                 <label class="grid gap-1 text-sm">
                     <span class="font-medium">{{ t('payment::admin.payments_index.refund_amount') }}</span>
-                    <MoneyInput v-model="refundForm.amount" :max="refunding.max" />
+                    <MoneyInput v-model="refundForm.amount" :max="refunding.max" :currency="refunding.currency" />
                 </label>
                 <label class="grid gap-1 text-sm">
                     <span class="font-medium">{{ t('payment::admin.payments_index.reason') }}</span>

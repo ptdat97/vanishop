@@ -31,6 +31,12 @@ final readonly class Currency
         return new self($code, self::EXPONENTS[$code]);
     }
 
+    /** @return list<string> */
+    public static function codes(): array
+    {
+        return array_keys(self::EXPONENTS);
+    }
+
     public static function vnd(): self
     {
         return self::of('VND');

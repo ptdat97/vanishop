@@ -49,6 +49,7 @@ Khách mua hàng được tích điểm. Điểm dùng để **trừ tiền ở 
 
 ## 3. Tích điểm
 
+- **Tiền tệ**: chỉ đơn dùng tiền tệ của cửa hàng được tích và tiêu điểm ([ADR-061](../../19-adr/ADR-061-cross-border-markets.md) §9).
 - **Cơ sở tính** (D2): tiền hàng khách thực trả = Σ dòng đơn sau mọi giảm giá (kể cả phần giảm bằng điểm), **không** tính phí giao, phí khác (`FeeProvider`), thuế đã gồm trong giá. Đọc qua `OrderReader::lines` / `priceBreakdown`.
 - **Công thức**: `floor(cơ sở / đơn vị tích) × hệ số hạng`, làm tròn xuống. Hạng lấy tại thời điểm đặt đơn và ghi vào dòng sổ.
 - **Khi đặt đơn** (`OrderPlacing`, trong transaction đặt hàng): ghi `earn` trạng thái chờ, khoá duy nhất `(order_id, earn)`. Đơn và điểm cùng được ghi hoặc cùng rollback, nên không có đơn mất điểm vì tiến trình chết sau commit.

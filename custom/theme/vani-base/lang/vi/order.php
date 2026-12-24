@@ -28,6 +28,7 @@ return [
     'reason_value' => 'Lý do: :reason',
     'received_confirmed' => 'Bạn đã xác nhận nhận hàng.',
     'received_question' => 'Bạn đã nhận được hàng?',
+    'request_return' => 'Gửi yêu cầu trả hàng',
     'request_return_exchange' => 'Gửi yêu cầu đổi/trả',
     'return_deadline_date' => 'Hạn đổi/trả: :date',
     'return_intent_prefix' => 'Bạn muốn',

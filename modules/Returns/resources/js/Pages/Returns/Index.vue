@@ -41,7 +41,7 @@ const props = defineProps<{
     actions: ExtensionAction[];
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
     extensions: ExtensionList;
-    returns: Array<{ id: number; number: string; status: string; reason_code: string; refund_amount: number; source: string; order_number: string | null; order_url: string; created_at: string | null }>;
+    returns: Array<{ id: number; number: string; status: string; reason_code: string; refund_amount: number; currency: string; source: string; order_number: string | null; order_url: string; created_at: string | null }>;
     pagination: ListPageProps;
     sort: ListSortState | null;
 }>();
@@ -179,7 +179,7 @@ function changePageSize(perPage: number): void {
                 <Link :href="row.order_url" class="text-indigo-600 hover:underline">{{ row.order_number ?? '—' }}</Link>
             </template>
             <template #cell-reason_code="{ row }">{{ labels.reason[row.reason_code] ?? row.reason_code }}</template>
-            <template #cell-refund_amount="{ row }"><MoneyText :amount="row.refund_amount" /></template>
+            <template #cell-refund_amount="{ row }"><MoneyText :amount="row.refund_amount" :currency="row.currency" /></template>
             <template #cell-status="{ row }"><StatusBadge :label="labels.return_status[row.status] ?? row.status" :tone="returnStatusTone(row.status)" /></template>
         </DataTable>
         <Pagination :page="pagination" @change="goToPage" @per-page-change="changePageSize" />

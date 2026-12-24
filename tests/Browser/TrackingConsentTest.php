@@ -39,3 +39,27 @@ it('chỉ nạp GA4 khi cookie có đúng mục đồng ý; rút đồng ý thì
         ->and($try('{necessary:true,marketing:false}'))->toBe([1, 'denied']);
     $page->assertNoJavaScriptErrors();
 });
+
+it('sự kiện thêm giỏ gửi đúng số tiền của tiền tệ trong giỏ, không theo tiền tệ cửa hàng (ADR-061)', function () {
+    C::store();
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
+        app(PluginManager::class)->install(TrackingPixelsServiceProvider::ID);
+        app(PluginManager::class)->enable(TrackingPixelsServiceProvider::ID);
+    });
+    app()->register(TrackingPixelsServiceProvider::class);
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
+        app(Settings::class)->set(TrackingPixelsServiceProvider::ID, 'ga4_measurement_id', 'G-TEST1234');
+        app(Settings::class)->set(TrackingPixelsServiceProvider::ID, 'consent_mode', 'none');
+    });
+
+    $page = visit('/');
+    $value = fn (int $amount, string $currency): mixed => $page->script("() => {
+        document.head.appendChild = (node) => node;
+        const before = (window.dataLayer || []).length;
+        document.dispatchEvent(new CustomEvent('vani:cart-updated', { detail: { action: 'add', variant_id: 1, name: 'Áo', quantity: 2, unit_amount: {$amount}, currency: '{$currency}' } }));
+        const sent = Array.from(window.dataLayer).slice(before).map((entry) => Array.from(entry)).find((entry) => entry[1] === 'add_to_cart');
+        return [sent[2].currency, sent[2].value];
+    }");
+
+    expect($value(2_550, 'USD'))->toBe(['USD', 51])->and($value(300_000, 'VND'))->toBe(['VND', 600_000]);
+});

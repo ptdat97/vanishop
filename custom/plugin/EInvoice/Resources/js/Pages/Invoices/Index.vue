@@ -22,6 +22,8 @@ type Row = {
     label: string;
     provider: string | null;
     total: number;
+    /** null khi hoá đơn chưa dựng số liệu. */
+    currency: string | null;
     error: string | null;
     issued_at: string | null;
     created_at: string | null;
@@ -88,7 +90,7 @@ function load(params: Record<string, string | number | null>): void {
             <div v-if="row.issued_at" class="text-slate-400">{{ row.issued_at }}</div>
         </template>
         <template #cell-total="{ row }">
-            <MoneyText :amount="row.kind === 'adjustment' ? -row.total : row.total" />
+            <MoneyText :amount="row.kind === 'adjustment' ? -row.total : row.total" :currency="row.currency" />
         </template>
     </DataTable>
     <Pagination :page="pagination" @change="(page) => load({ page })" @per-page-change="(size) => load({ page: 1, per_page: size })" />

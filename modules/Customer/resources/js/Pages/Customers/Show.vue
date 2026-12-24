@@ -54,6 +54,7 @@ const props = defineProps<{
         number: string;
         status: string;
         total: number;
+        currency: string;
         placed_at: string;
     }>;
     can: { merge: boolean; anonymize: boolean; segment: boolean };
@@ -139,7 +140,7 @@ async function anonymize(): Promise<void> {
                 <h2 class="mb-3 font-semibold">{{ t('customer::admin.customers_show.recent_orders') }}</h2>
                 <DataTable :columns="orderColumns" :rows="orders" :row-key="(order) => order.number" :empty-text="t('customer::admin.customers_show.no_orders_yet')" bare>
                     <template #cell-status="{ row }"><StatusBadge :label="row.status" /></template>
-                    <template #cell-total="{ row }"><MoneyText :amount="row.total" /></template>
+                    <template #cell-total="{ row }"><MoneyText :amount="row.total" :currency="row.currency" /></template>
                 </DataTable>
             </section>
 

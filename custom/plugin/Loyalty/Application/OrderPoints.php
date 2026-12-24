@@ -35,8 +35,8 @@ final class OrderPoints
     public function placed(OrderPlacing $event): void
     {
         $order = $this->orders->find($event->order->id);
-        // Đơn thay thế của đổi hàng không tích thêm (spec §3).
-        if ($order === null || $order->customerId === null || $order->parentOrderId !== null) {
+        // Đơn thay thế của đổi hàng không tích thêm (spec §3); điểm tính theo tiền tệ của cửa hàng (ADR-061 §9).
+        if ($order === null || $order->customerId === null || $order->parentOrderId !== null || $order->currencyCode !== config('vanishop.currency')) {
             return;
         }
         $tier = $this->tiers->of($order->customerId);

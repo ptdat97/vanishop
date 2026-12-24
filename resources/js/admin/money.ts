@@ -9,12 +9,21 @@ export function provideMoney(rules: () => MoneyRules): void {
     provide(PAGE_MONEY, rules);
 }
 
-/** Quy tắc tiền đang có hiệu lực: của trang ({@link provideMoney}) hoặc của cửa hàng (shared props `app.money`). */
-export function useMoneyRules(): ComputedRef<MoneyRules> {
+/** Như {@link provideMoney}, theo mã tiền tệ của đơn/phiếu đang xem. */
+export function provideCurrency(currency: () => string): void {
+    const page = usePage<SharedProps>();
+    provide(PAGE_MONEY, () => page.props.app.currencies[currency()] ?? page.props.app.money);
+}
+
+/**
+ * Quy tắc tiền đang có hiệu lực: theo mã `currency` (dòng dữ liệu có tiền tệ riêng), của trang ({@link provideMoney}) hoặc
+ * của cửa hàng (shared props `app.money`).
+ */
+export function useMoneyRules(currency?: () => string | null | undefined): ComputedRef<MoneyRules> {
     const page = usePage<SharedProps>();
     const rules = inject(PAGE_MONEY, () => page.props.app.money);
 
-    return computed(() => rules());
+    return computed(() => page.props.app.currencies[currency?.() ?? ''] ?? rules());
 }
 
 /** Định dạng số tiền minor unit theo quy tắc của cửa hàng — cùng thuật toán với `MoneyFormatter::format()` ở server. */
@@ -28,8 +37,8 @@ export function formatMoney(amount: number, rules: MoneyRules): string {
 }
 
 /** Hàm định dạng tiền theo quy tắc đang có hiệu lực. */
-export function useMoney(): (amount: number) => string {
-    const rules = useMoneyRules();
+export function useMoney(currency?: () => string | null | undefined): (amount: number) => string {
+    const rules = useMoneyRules(currency);
 
     return (amount: number): string => formatMoney(amount, rules.value);
 }

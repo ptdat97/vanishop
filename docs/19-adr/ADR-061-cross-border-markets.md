@@ -114,7 +114,7 @@ Các plugin có số tiền phải được rà trước khi bật `intl`: `vani
 |---|---|---|
 | 1. Chặn sai tiền ✅ 2026-12-24 | Engine giá lọc theo tiền tệ; cổng khai báo tiền tệ; báo cáo không cộng lẫn | Có bảng giá USD mà giá, giỏ và đơn VND không đổi |
 | 2. Nền thị trường ✅ 2026-12-24 | Bảng `markets`, địa chỉ có nước, giá danh sách theo tiền tệ, tỷ giá, khoá cache | Bốn kết hợp ngôn ngữ và tiền tệ hiển thị đúng; chỉ bật `vn` thì test cũ vẫn đạt |
-| 3. Mua hàng | Đổi thị trường, tính lại giỏ, checkout quốc tế, khuyến mãi theo tiền tệ, hoàn tiền | Đơn USD thử đi hết vòng đặt, trả tiền, giao, hoàn; sổ khớp |
+| 3. Mua hàng ✅ 2026-12-24 | Đổi thị trường, tính lại giỏ, checkout quốc tế, khuyến mãi theo tiền tệ, hoàn tiền | Đơn USD thử đi hết vòng đặt, trả tiền, giao, hoàn; sổ khớp |
 | 4. Giao và nội dung | Hải quan, thuế, phí giao, CMS tiếng Anh, email tiếng Anh | Nhân viên xử lý được đơn thử, in đủ giấy tờ |
 | 5. Bán thử một nước | Bật `intl` cho một nước | Đạt điều kiện dưới đây |
 

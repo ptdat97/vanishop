@@ -13,7 +13,7 @@ use Plugin\ShippingFlatRate\ShippingFlatRateServiceProvider;
 /**
  * Phí giao cố định (miễn phí theo ngưỡng là khuyến mãi tự động của `vani.promotion-rules`, 1.3.0). Mã phương thức
  * `standard` giữ nguyên từ khi còn nằm trong Core. Tuỳ chọn (1.2.0): phụ phí mỗi kg vượt `included_grams` (theo khối lượng giỏ; dòng chưa
- * nhập khối lượng tính 0).
+ * nhập khối lượng tính 0). Phí nhập bằng tiền tệ của cửa hàng nên đơn dùng tiền tệ khác không có phương thức này (ADR-061).
  */
 final class FlatRateShipping implements ShippingRateProvider
 {
@@ -21,6 +21,9 @@ final class FlatRateShipping implements ShippingRateProvider
 
     public function options(TotalsContext $context): array
     {
+        if ($context->currencyCode !== config('vanishop.currency')) {
+            return [];
+        }
         $fee = (int) ($this->settings->get(ShippingFlatRateServiceProvider::ID, 'fee') ?? config('vani.shipping-flat-rate.fee', 30_000));
 
         $included = $this->settings->get(ShippingFlatRateServiceProvider::ID, 'included_grams');

@@ -502,3 +502,17 @@ it('dọn lượt cũ: luật "mỗi khách một lần" vẫn không chạy l�
         ->and(($this->runs)($perOrder))->toHaveCount(1)
         ->and(($this->runs)($unmatched))->toHaveCount(1);
 });
+
+it('ngưỡng tổng đơn nhập bằng tiền tệ cửa hàng: đơn USD không đạt cả "từ" lẫn "tối đa" (ADR-061)', function () {
+    $order = W::placeOrder($this, $this->s->id, '0912345702');
+    DB::table('orders')->where('id', $order->id)->update(['currency_code' => 'USD']);
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'workflow.view', 'workflow.manage'])->create(), 'staff');
+
+    $response = $this->postJson('/admin/plugins/vani-workflow/dry-run', [
+        'lookup' => $order->number, 'name' => 'Thử', 'trigger' => 'order_confirmed', 'run_limit' => 'per_subject',
+        'conditions' => [['type' => 'order_total_gte', 'value' => 1], ['type' => 'order_total_lte', 'value' => 9_000_000]],
+        'actions' => [['type' => 'tag', 'config' => ['tag' => 'cod-lon']]],
+    ])->assertOk();
+
+    expect(array_column($response->json('data.conditions'), 'passed', 'type'))->toBe(['order_standing' => true, 'order_total_gte' => false, 'order_total_lte' => false]);
+});

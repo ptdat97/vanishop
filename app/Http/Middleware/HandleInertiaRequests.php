@@ -13,6 +13,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\RichTextEditor;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Support\AdminTranslations;
 use Modules\Shared\Support\MoneyFormatter;
@@ -73,6 +74,8 @@ final class HandleInertiaRequests extends Middleware
                 'defaultLocale' => StoreLocale::default(),
                 // Định dạng tiền của cửa hàng cho MoneyText — cùng quy tắc với MoneyFormatter ở server.
                 'money' => app(MoneyFormatter::class)->rules((string) config('vanishop.currency'), app()->getLocale()),
+                // Quy tắc của từng tiền tệ, cho dòng dữ liệu có tiền tệ riêng (đơn, khoản thanh toán USD — ADR-061).
+                'currencies' => array_combine(Currency::codes(), array_map(fn (string $code): array => app(MoneyFormatter::class)->rules($code, app()->getLocale()), Currency::codes())),
                 // Múi giờ + mẫu ngày giờ (PHP date()) của cửa hàng cho useDateTime — cùng quy tắc với StoreClock::format().
                 'clock' => ['timezone' => StoreClock::timezone(), 'formats' => (array) config('vanishop.locale.formats')],
                 // Dropdown ngôn ngữ ở thanh trên / trang đăng nhập (ADR-049): nhân viên lưu vào hồ sơ, khách lưu vào phiên.

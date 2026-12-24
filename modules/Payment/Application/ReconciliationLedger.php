@@ -81,10 +81,14 @@ final class ReconciliationLedger implements Reconciliations
         return DB::table('reconciliation_entries')->where('status', 'mismatch')
             ->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId))
             ->orderByDesc('id')->limit($limit)
-            ->get(['id', 'source', 'reference', 'order_id', 'expected', 'actual', 'note', 'created_at'])
+            ->select(['id', 'source', 'reference', 'order_id', 'expected', 'actual', 'note', 'created_at'])
+            // Tiền tệ của khoản lệch là của khoản thanh toán; dòng chỉ biết đơn thì mọi khoản của đơn cùng một tiền tệ (ADR-061).
+            ->selectRaw('coalesce((select p.currency_code from payments p where p.id = reconciliation_entries.payment_id), (select min(p.currency_code) from payments p where p.order_id = reconciliation_entries.order_id)) as currency')
+            ->get()
             ->map(fn (object $row): array => [
                 'id' => (int) $row->id, 'source' => (string) $row->source, 'reference' => (string) $row->reference, 'order_id' => $row->order_id === null ? null : (int) $row->order_id,
                 'expected' => $row->expected === null ? null : (int) $row->expected, 'actual' => $row->actual === null ? null : (int) $row->actual,
+                'currency' => $row->currency === null ? null : (string) $row->currency,
                 'note' => $row->note, 'created_at' => (string) $row->created_at,
             ])->all();
     }

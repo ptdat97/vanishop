@@ -9,12 +9,13 @@ use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Contracts\AvailabilityReader;
+use Modules\Ordering\Contracts\OrderReader;
 use Modules\Returns\Contracts\Returns;
 use Modules\Shared\Support\StoreClock;
 
 /**
  * Dữ liệu form đổi/trả trên storefront native (order §7, §7.1): dòng còn trả được + lựa chọn đổi size/màu CÙNG MẪU
- * (variant đang bán, kèm còn hàng hay không). Đổi sang mẫu khác qua CSKH (Admin), không có trên form khách.
+ * (variant đang bán, kèm còn hàng hay không); đơn quốc tế không có lựa chọn đổi (ADR-061 §8). Đổi sang mẫu khác qua CSKH (Admin), không có trên form khách.
  */
 final class ReturnFormPresenter
 {
@@ -23,11 +24,12 @@ final class ReturnFormPresenter
         private readonly CatalogReader $catalog,
         private readonly AvailabilityReader $availability,
         private readonly Returns $returns,
+        private readonly OrderReader $orders,
     ) {}
 
     /**
      * @param  array<string, mixed>  $order  OrderPresenter::present()
-     * @return array{lines: list<array<string, mixed>>, reasons: array<string, string>, deadline: ?string}|null null = không còn gì trả được
+     * @return array{lines: list<array<string, mixed>>, exchangeable: bool, reasons: array<string, string>, deadline: ?string, deadline_label: ?string}|null null = không còn gì trả được
      */
     public function present(array $order): ?array
     {
@@ -41,7 +43,7 @@ final class ReturnFormPresenter
         $ownVariants = $this->variants->find(array_values(array_unique(array_map(fn (int $id): int => (int) $orderLines[$id]['variant_id'], $lineIds))));
 
         $siblingsByProduct = [];
-        foreach ($ownVariants as $variant) {
+        foreach ($this->exchangeable((string) $order['id']) ? $ownVariants : [] as $variant) {
             $siblingsByProduct[$variant->productCode] ??= array_map(fn (mixed $sibling): int => $sibling->id, $this->variants->ofProductCode($variant->productCode));
         }
         $candidateIds = array_values(array_unique(array_merge(...array_values($siblingsByProduct ?: [[]]))));
@@ -53,7 +55,7 @@ final class ReturnFormPresenter
             $line = $orderLines[$lineId];
             $own = $ownVariants[(int) $line['variant_id']] ?? null;
             $options = [];
-            foreach ($own === null ? [] : $siblingsByProduct[$own->productCode] as $variantId) {
+            foreach ($own === null ? [] : $siblingsByProduct[$own->productCode] ?? [] as $variantId) {
                 $variant = $sellable[$variantId] ?? null;
                 if ($variant !== null) {
                     $options[] = [
@@ -75,7 +77,14 @@ final class ReturnFormPresenter
         $deadline = $order['returnable']['deadline'] ?? null;
 
         // `deadline_label`: ngày theo giờ cửa hàng, theme in thẳng.
-        return ['lines' => $lines, 'reasons' => $reasons, 'deadline' => $deadline, 'deadline_label' => StoreClock::format($deadline, 'date')];
+        return ['lines' => $lines, 'exchangeable' => array_filter(array_column($lines, 'exchange_options')) !== [], 'reasons' => $reasons, 'deadline' => $deadline, 'deadline_label' => StoreClock::format($deadline, 'date')];
+    }
+
+    private function exchangeable(string $publicId): bool
+    {
+        $order = $this->orders->findByPublicId($publicId);
+
+        return $order !== null && $this->returns->exchangeable($order->id);
     }
 
     /**

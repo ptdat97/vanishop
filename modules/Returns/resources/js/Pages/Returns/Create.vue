@@ -17,6 +17,8 @@ const props = defineProps<{
     orderUrl: string;
     order: { id: number; number: string };
     deadline: string | null;
+    /** Đơn quốc tế chỉ trả hàng hoàn tiền (ADR-061 §8). */
+    canExchange: boolean;
     lines: Array<{
         id: number;
         sku: string;
@@ -89,7 +91,7 @@ function submit(): void {
         </DataTable>
 
         <div class="grid max-w-xl gap-4">
-            <label class="flex items-start gap-2 text-sm">
+            <label v-if="canExchange" class="flex items-start gap-2 text-sm">
                 <input v-model="form.exchange" type="checkbox" class="mt-1" />
                 <span>
                     <span class="font-medium">{{ t('returns::admin.returns_create.exchange') }}</span> {{ t('returns::admin.returns_create.instead_refund_enter_replacement_sku') }}

@@ -79,7 +79,7 @@ final class ReturnController
             'pagination' => ListPage::props($page),
             'returns' => collect($page->items())->map(fn (ReturnRequest $return): array => [
                 'id' => $return->id, 'number' => $return->number, 'status' => $return->status->value, 'reason_code' => $return->reason_code,
-                'refund_amount' => $return->refund_amount, 'source' => $return->source,
+                'refund_amount' => $return->refund_amount, 'currency' => $return->currency_code, 'source' => $return->source,
                 'order_number' => $numbers[$return->order_id] ?? null,
                 'order_url' => route('admin.orders.orders.show', ['order' => $return->order_id]),
                 'created_at' => StoreClock::format($return->created_at),
@@ -103,6 +103,7 @@ final class ReturnController
             'orderUrl' => route('admin.orders.orders.show', ['order' => $order]),
             'order' => ['id' => $data->id, 'number' => $data->number],
             'deadline' => $returnable['deadline'],
+            'canExchange' => $returns->exchangeable($order),
             'lines' => array_map(fn (mixed $line): array => [
                 'id' => $line->id, 'sku' => $line->sku, 'name' => $line->productName, 'variant' => VariantOptionsText::label($line->variantOptions),
                 'ordered' => $line->quantity, 'returnable' => (int) ($returnable['lines'][$line->id] ?? 0),

@@ -73,7 +73,7 @@ final class ReturnRejected extends BusinessRuleViolation
     }
 
     /**
-     * @param  'lines'|'variant'  $reason
+     * @param  'lines'|'variant'|'international'  $reason
      */
     public static function exchangeInvalid(string $reason): self
     {

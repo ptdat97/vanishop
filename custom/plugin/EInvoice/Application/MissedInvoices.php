@@ -109,6 +109,6 @@ final readonly class MissedInvoices
             default => false,
         };
 
-        return $due && $order->totalAmount > 0 && ($this->settings->consumerInvoices() || BuyerDetails::fromOrder($order)->company);
+        return $due && $order->totalAmount > 0 && Invoices::issuesAutomatically($order) && ($this->settings->consumerInvoices() || BuyerDetails::fromOrder($order)->company);
     }
 }

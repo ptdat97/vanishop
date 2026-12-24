@@ -11,7 +11,7 @@ import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { useAdminForm } from '@admin/forms';
-import { useMoney } from '@admin/money';
+import { provideCurrency, useMoney } from '@admin/money';
 import { labelOptions } from '@admin/options';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -30,6 +30,7 @@ const props = defineProps<{
         reasonCode: string;
         customerNote: string | null;
         refundAmount: number;
+        currencyCode: string;
         refundedAmount: number | null;
         lines: Array<{ id: number; sku: string; name: string; quantity: number; refund_amount: number; condition: string | null; exchange_sku: string | null; components: Array<{ variant_id: number; sku: string; name: string; variant: string; quantity: number; damaged_quantity: number }> }>;
         events: Array<{ from: string | null; to: string; note: string | null; source: string | null; at: string }>;
@@ -58,7 +59,9 @@ async function bookPickup(): Promise<void> {
     }
 }
 
-const money = useMoney();
+// Mọi số tiền trên trang theo tiền tệ của đơn (ADR-061).
+provideCurrency(() => props.return.currencyCode);
+const money = useMoney(() => props.return.currencyCode);
 const columns = computed(() => [
     { key: 'name', label: t('returns::admin.returns_show.products') },
     { key: 'quantity', label: 'SL' },

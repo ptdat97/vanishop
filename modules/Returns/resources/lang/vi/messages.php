@@ -27,6 +27,7 @@ return [
     'exchange_invalid' => [
         'lines' => 'Đổi hàng cần chọn sản phẩm thay thế cho mọi dòng trả.',
         'variant' => 'Sản phẩm thay thế không tồn tại hoặc đã ngừng bán.',
+        'international' => 'Đơn giao ra nước ngoài chỉ hỗ trợ trả hàng hoàn tiền, chưa hỗ trợ đổi hàng.',
     ],
     'exchange_unavailable' => 'Không tạo được đơn đổi hàng: :reason',
     'exchanged' => 'Đã hoàn tất đổi hàng, tạo đơn thay thế :number.',

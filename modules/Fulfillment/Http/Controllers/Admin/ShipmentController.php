@@ -96,6 +96,7 @@ final class ShipmentController
                 'status' => $shipment->status->value,
                 'items' => $shipment->lines->sum('quantity'),
                 'cod_amount' => $shipment->cod_amount,
+                'currency' => $shipment->currency_code,
                 'last_error' => $shipment->last_error,
                 'next' => array_values(array_map(fn (ShipmentStatus $to): string => $to->value, array_filter(self::MANUAL_STATUSES, fn (ShipmentStatus $to): bool => $shipment->status->rank() >= 1 && $shipment->status->canMoveTo($to)))),
                 'can_book' => in_array($shipment->status, [ShipmentStatus::PendingBooking, ShipmentStatus::BookingFailed], true),

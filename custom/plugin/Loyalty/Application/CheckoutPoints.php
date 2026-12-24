@@ -22,7 +22,7 @@ use Plugin\Loyalty\LoyaltyServiceProvider;
 
 /**
  * Đổi điểm trừ tiền ở checkout (spec §4): ô "Dùng điểm" (chỉ khách đăng nhập có đủ điểm), giảm tiền phân bổ vào dòng qua
- * hook totals, khoá + kiểm số dư trong transaction đặt hàng, trừ điểm khi đơn được tạo.
+ * hook totals (chỉ đơn dùng tiền tệ của cửa hàng, ADR-061 §9), khoá + kiểm số dư trong transaction đặt hàng, trừ điểm khi đơn được tạo.
  */
 final class CheckoutPoints
 {
@@ -48,7 +48,7 @@ final class CheckoutPoints
      */
     public function fields(CheckoutFieldContext $context): array
     {
-        if ($context->customerId === null) {
+        if ($context->customerId === null || $context->totals->currencyCode !== config('vanishop.currency')) {
             return [];
         }
         $available = $this->ledger->available($context->customerId);
@@ -89,7 +89,7 @@ final class CheckoutPoints
     {
         $requested = (int) ($context->attributes[self::ATTRIBUTE] ?? 0);
         $signedIn = $this->shopper->customerId();
-        if ($requested <= 0 || $signedIn === null || $signedIn !== $context->customerId) {
+        if ($requested <= 0 || $signedIn === null || $signedIn !== $context->customerId || $context->currencyCode !== config('vanishop.currency')) {
             return $context;
         }
         $merchandise = $context->linesTotal()->amount;

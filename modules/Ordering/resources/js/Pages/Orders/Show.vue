@@ -5,6 +5,7 @@ import ExtensionTabs from '@admin/Components/Extensions/ExtensionTabs.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { toast } from '@admin/toast';
+import { provideCurrency } from '@admin/money';
 import { useShortcut } from '@admin/useShortcut';
 import { confirmAction, promptFields } from '@admin/confirm';
 import { compactButton, primaryButton, secondaryButton } from '@admin/styles';
@@ -106,6 +107,9 @@ const props = defineProps<{
     addressInternational: boolean;
     addressDirectory: AddressDirectory | null;
 }>();
+
+// Mọi số tiền trên trang theo tiền tệ của đơn (ADR-061).
+provideCurrency(() => props.order.currencyCode);
 
 /* --------------------------------------------------------------------------
  * Shared

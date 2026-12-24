@@ -194,6 +194,7 @@ final class OrderController
                 'province' => AddressLines::levels($order->shipping_address)[1],
                 'items' => $order->lines->map(fn (OrderLine $line): array => ['sku' => $line->sku, 'quantity' => $line->quantity])->filter(fn (array $line): bool => $line['quantity'] > 0)->values()->all(),
                 'total' => $order->total_amount,
+                'currency' => $order->currency_code,
                 'stage' => (string) $order->getAttribute('stage'),
                 'delivery_issue' => $this->deliveryIssue($order),
                 'order_status' => $order->order_status->value,

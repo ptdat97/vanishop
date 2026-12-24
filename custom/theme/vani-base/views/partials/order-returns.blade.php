@@ -64,7 +64,7 @@
 
         @if (($returnForm ?? null) !== null)
             <details class="rounded-[var(--radius-theme)] border border-border bg-surface p-4" @if ($errors->has('lines') || $errors->has('business')) open @endif>
-                <summary class="vani-summary min-h-11 text-xs tracking-[0.12em] uppercase text-primary">{{ __('theme::order.request_return_exchange') }}<svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
+                <summary class="vani-summary min-h-11 text-xs tracking-[0.12em] uppercase text-primary">{{ $returnForm['exchangeable'] ? __('theme::order.request_return_exchange') : __('theme::order.request_return') }}<svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                 <form action="{{ vani_route('storefront.order.returns.store', $order['id']) }}" method="post" class="mt-4 space-y-4 text-sm" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', (string) \Illuminate\Support\Str::ulid()) }}">
@@ -72,15 +72,19 @@
                         <p class="text-xs text-muted">{{ __('theme::order.return_deadline_date', ['date' => $returnForm['deadline_label']]) }}</p>
                     @endif
 
+                    @if ($returnForm['exchangeable'])
                     <fieldset>
                         <legend class="mb-2 vani-overline text-muted">{{ __('theme::order.return_intent_prefix') }}</legend>
                         <label class="mr-4 inline-flex items-center gap-1.5"><input type="radio" name="resolution" value="refund" class="accent-primary" @checked(old('resolution', 'refund') === 'refund')> {{ __('theme::order.return_refund_short') }}</label>
                         <label class="inline-flex items-center gap-1.5"><input type="radio" name="resolution" value="exchange" class="accent-primary" @checked(old('resolution') === 'exchange')> {{ __('theme::order.exchange_free_option') }}</label>
                     </fieldset>
+                    @else
+                        <input type="hidden" name="resolution" value="refund">
+                    @endif
 
                     <table class="w-full">
                         <thead class="text-left text-xs uppercase tracking-[0.1em] text-muted">
-                            <tr><th class="py-1 font-normal">{{ __('theme::common.products') }}</th><th class="py-1 font-normal">{{ __('theme::common.quantity') }}</th><th class="py-1 font-normal">{{ __('theme::order.exchange_if_exchanging') }}</th></tr>
+                            <tr><th class="py-1 font-normal">{{ __('theme::common.products') }}</th><th class="py-1 font-normal">{{ __('theme::common.quantity') }}</th>@if ($returnForm['exchangeable'])<th class="py-1 font-normal">{{ __('theme::order.exchange_if_exchanging') }}</th>@endif</tr>
                         </thead>
                         <tbody>
                             @foreach ($returnForm['lines'] as $line)
@@ -94,6 +98,7 @@
                                             @endfor
                                         </x-theme::select>
                                     </td>
+                                    @if ($returnForm['exchangeable'])
                                     <td class="py-2">
                                         @if ($line['exchange_options'] !== [])
                                             <label class="sr-only" for="return-exchange-{{ $line['id'] }}">{{ __('theme::order.exchange_item_for', ['name' => $line['name']]) }}</label>
@@ -109,6 +114,7 @@
                                             <span class="text-xs text-muted">{{ __('theme::order.no_exchange_options') }}</span>
                                         @endif
                                     </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

@@ -28,6 +28,7 @@ return [
     'reason_value' => 'Reason: :reason',
     'received_confirmed' => 'You confirmed you received this order.',
     'received_question' => 'Have you received your order?',
+    'request_return' => 'Request a return',
     'request_return_exchange' => 'Request a return or exchange',
     'return_deadline_date' => 'Return deadline: :date',
     'return_intent_prefix' => 'You would like to',

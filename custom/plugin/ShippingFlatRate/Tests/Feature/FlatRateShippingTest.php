@@ -1,6 +1,7 @@
 <?php
 
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Testing\Samples;
 use Modules\Checkout\Testing\ShippingRateProviderContract;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -46,4 +47,12 @@ it('Admin không lưu được phí giao âm (làm giảm tổng đơn); để t
     $this->put('/admin/settings', ['namespace' => 'vani.shipping-flat-rate', 'values' => ['fee' => -30_000]])->assertSessionHasErrors('values.fee');
     $this->put('/admin/settings', ['namespace' => 'vani.shipping-flat-rate', 'values' => ['fee' => 0]])->assertSessionHasNoErrors();
     $this->put('/admin/settings', ['namespace' => 'vani.shipping-flat-rate', 'values' => ['fee' => '']])->assertSessionHasNoErrors();
+});
+
+it('đơn dùng tiền tệ khác tiền tệ cửa hàng không có phương thức này: phí nhập bằng VND (ADR-061)', function () {
+    $sample = Samples::totalsContext();
+    $dollars = new TotalsContext(customerId: null, currencyCode: 'USD', lines: [], adjustments: [], voucherCodes: [], shippingMethod: null, shippingAddress: ['country_code' => 'US'], now: $sample->now);
+
+    expect(app(FlatRateShipping::class)->options($dollars))->toBe([])
+        ->and(app(FlatRateShipping::class)->options($sample))->toHaveCount(1);
 });

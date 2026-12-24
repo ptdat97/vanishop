@@ -27,6 +27,7 @@ return [
     'exchange_invalid' => [
         'lines' => 'An exchange needs a replacement product for every returned line.',
         'variant' => 'The replacement product does not exist or is no longer sold.',
+        'international' => 'International orders can be returned for a refund, but not exchanged.',
     ],
     'exchange_unavailable' => 'Could not create the replacement order: :reason',
     'exchanged' => 'Exchange completed, replacement order :number created.',

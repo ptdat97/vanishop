@@ -43,6 +43,7 @@ const props = defineProps<{
         status: string;
         items: number;
         cod_amount: number;
+        currency: string;
         last_error: string | null;
         next: string[];
         can_book: boolean;
@@ -279,7 +280,7 @@ async function cancel(id: number): Promise<void> {
             <StatusBadge :label="label(row.status)" :tone="statusTone(row.status)" />
             <div v-if="row.last_error" class="mt-1 text-xs text-red-600">{{ row.last_error }}</div>
         </template>
-        <template #cell-cod_amount="{ row }"><MoneyText v-if="row.cod_amount" :amount="row.cod_amount" /><template v-else>—</template></template>
+        <template #cell-cod_amount="{ row }"><MoneyText v-if="row.cod_amount" :amount="row.cod_amount" :currency="row.currency" /><template v-else>—</template></template>
         <template #cell-actions="{ row }">
             <template v-if="canManage">
                 <button v-if="row.can_book && row.manual" type="button" class="text-indigo-600 hover:underline" @click="book(row.id)">{{ t('fulfillment::admin.shipments_index.enter_tracking_number') }}</button>
