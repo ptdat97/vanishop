@@ -37,6 +37,32 @@ final class CategoryTreeQuery
         return $this->memo[($activeOnly ? 'active' : 'all').'|'.$locale] ??= $this->load($activeOnly, $locale);
     }
 
+    /**
+     * Danh mục đang hiện theo thứ tự duyệt cây (cha trước con), chỉ id, slug và tên — cho gợi ý tìm kiếm. Như `tree`: danh mục
+     * có cha bị ẩn cũng bị ẩn theo.
+     *
+     * @return list<array{id: int, slug: string, name: string}>
+     */
+    public function activeNames(string $locale): array
+    {
+        $byParent = Category::query()
+            ->with(['translations' => fn (Builder $query) => $query->select(['id', 'category_id', 'locale', 'name', 'slug'])])
+            ->where('status', CategoryStatus::Active)
+            ->orderBy('depth')->orderBy('position')->orderBy('id')
+            ->get(['id', 'parent_id', 'slug'])
+            ->groupBy(fn (Category $category): int => (int) $category->parent_id);
+        $names = [];
+        $walk = function (int $parentId) use (&$walk, &$names, $byParent, $locale): void {
+            foreach ($byParent->get($parentId, []) as $category) {
+                $names[] = ['id' => (int) $category->id, 'slug' => $category->slugFor($locale), 'name' => (string) $category->translate('name', $locale)];
+                $walk((int) $category->id);
+            }
+        };
+        $walk(0);
+
+        return $names;
+    }
+
     /** @return list<array{id: int, label: string}> */
     public function options(): array
     {

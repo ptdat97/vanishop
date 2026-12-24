@@ -93,23 +93,17 @@ final class StorefrontCatalog implements CatalogReader
             return ['products' => [], 'categories' => [], 'brands' => []];
         }
 
-        $found = $this->products->list($this->toSearchQuery(new ProductFilters(now: $now, text: $text, perPage: max(1, min(10, $products))), $locale), $locale);
-        $categories = [];
-        $walk = function (array $nodes) use (&$walk, &$categories, $needle): void {
-            foreach ($nodes as $node) {
-                if (count($categories) < 3 && str_contains(self::fold((string) $node['name']), $needle)) {
-                    $categories[] = ['id' => (int) $node['id'], 'slug' => (string) $node['slug'], 'name' => (string) $node['name']];
-                }
-                $walk($node['children']);
-            }
-        };
-        $walk($this->categoryTree($locale));
-        $brands = array_slice(array_filter($this->brands(), fn (array $brand): bool => str_contains(self::fold($brand['name']), $needle)), 0, 3);
+        // Tên danh mục/thương hiệu so khớp bằng PHP (bỏ dấu tiếng Việt), nên đọc cả danh sách nhưng chỉ các cột cần (L139).
+        $query = $this->toSearchQuery(new ProductFilters(now: $now, text: $text, perPage: max(1, min(10, $products))), $locale);
+        $matches = fn (?string $name): bool => str_contains(self::fold((string) $name), $needle);
+        $brands = Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get(['id', 'slug', 'name', 'logo_media_id'])
+            ->filter(fn (Brand $brand): bool => $matches($brand->name))->take(3)->values();
+        $logos = $this->logoUrls($brands);
 
         return [
-            'products' => array_map(fn (array $item): array => ['id' => (int) $item['id'], 'slug' => (string) $item['slug'], 'name' => $item['name'], 'image_url' => $item['image_url']], $found['items']),
-            'categories' => $categories,
-            'brands' => array_map(fn (array $brand): array => ['slug' => $brand['slug'], 'name' => $brand['name'], 'logo_url' => $brand['logo_url']], $brands),
+            'products' => $this->products->suggestions($query, $locale),
+            'categories' => array_slice(array_values(array_filter($this->categories->activeNames($locale), fn (array $category): bool => $matches($category['name']))), 0, 3),
+            'brands' => $brands->map(fn (Brand $brand): array => ['slug' => $brand->slug, 'name' => $brand->name, 'logo_url' => $logos[$brand->logo_media_id ?? 0] ?? null])->all(),
         ];
     }
 
@@ -117,8 +111,10 @@ final class StorefrontCatalog implements CatalogReader
     {
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
 
-        return Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get()
-            ->map(fn (Brand $brand): array => $this->brandView($brand))->all();
+        $brands = Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get();
+        $this->logoUrls($brands); // nạp logo của mọi thương hiệu một lượt, `brandView` đọc lại từ bộ nhớ của request
+
+        return $brands->map(fn (Brand $brand): array => $this->brandView($brand))->all();
     }
 
     public function brand(string $slug): ?array
@@ -440,6 +436,17 @@ final class StorefrontCatalog implements CatalogReader
             'logo_url' => $brand->logo_media_id === null ? null : app(MediaUrls::class)->url($brand->logo_media_id, 400),
             'logo_srcset' => app(MediaUrls::class)->srcset($brand->logo_media_id),
         ];
+    }
+
+    /**
+     * @param  Collection<int, Brand>  $brands
+     * @return array<int, string> media id => URL logo 400px
+     */
+    private function logoUrls(Collection $brands): array
+    {
+        $ids = array_values(array_map('intval', $brands->pluck('logo_media_id')->filter()->all()));
+
+        return $ids === [] ? [] : app(MediaUrls::class)->urls($ids, 400);
     }
 
     /**

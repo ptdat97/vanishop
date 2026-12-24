@@ -24,6 +24,7 @@ use Modules\Catalog\Domain\VariantStatus;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\LinkType;
+use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\Mediable;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
@@ -100,6 +101,49 @@ final class StorefrontProductQuery
         $filtered = Hook::filter('vani.catalog.listing.query', $query);
 
         return $this->search->ids($filtered instanceof ProductSearchQuery ? $filtered : $query);
+    }
+
+    /**
+     * Gợi ý khi gõ ô tìm kiếm (L139): cùng sản phẩm, thứ tự và ảnh bìa với `list`, nhưng không đếm, không facet và chỉ nạp tên,
+     * slug, ảnh bìa. SKU chỉ nạp cho sản phẩm không có ảnh chung.
+     *
+     * @return list<array{id: int, slug: string, name: string|null, image_url: string|null}>
+     */
+    public function suggestions(ProductSearchQuery $query, string $locale): array
+    {
+        $ids = $this->ids($query);
+        if ($ids === []) {
+            return [];
+        }
+        $products = Product::query()
+            ->with(['translations' => fn (Builder $translations) => $translations->select(['id', 'product_id', 'locale', 'name', 'slug']), 'commonImages'])
+            ->whereIn('id', $ids)
+            ->get(['id', 'slug'])
+            ->keyBy('id');
+        // Ảnh bìa là ảnh chung đầu tiên: chỉ tra media của ảnh đó.
+        $this->mediaModels->attach($products->map(fn (Product $product): ?Mediable => $product->commonImages->first())->filter());
+
+        $withoutImage = $products->filter(fn (Product $product): bool => $product->commonImages->first()?->media === null);
+        if ($withoutImage->isNotEmpty()) {
+            $withoutImage->load(self::activeVariants());
+            $this->mediaModels->attach($withoutImage->flatMap(fn (Product $product) => $product->variants)->flatMap(fn (Variant $variant) => $variant->gallery));
+        }
+
+        $items = [];
+        foreach ($ids as $id) {
+            $product = $products->get($id);
+            if ($product !== null) {
+                $cover = $product->commonImages->first()->media ?? self::variantCover($product->variants);
+                $items[] = [
+                    'id' => (int) $product->id,
+                    'slug' => $product->slugFor($locale),
+                    'name' => $product->translate('name', $locale),
+                    'image_url' => $cover?->url(400, ImageSizes::PRODUCT),
+                ];
+            }
+        }
+
+        return $items;
     }
 
     /**
@@ -287,9 +331,31 @@ final class StorefrontProductQuery
      */
     private static function summaryRelations(): array
     {
-        return ['translations', 'options', 'optionValues', 'commonImages',
-            // Giá trị tuỳ chọn của SKU và ảnh của gallery gắn sau (withReferences), dùng chung model đã nạp trong request.
-            'variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['gallery'])];
+        // Giá trị tuỳ chọn của SKU và ảnh của gallery gắn sau (withReferences), dùng chung model đã nạp trong request.
+        return ['translations', 'options', 'optionValues', 'commonImages', ...self::activeVariants()];
+    }
+
+    /**
+     * SKU đang bán kèm gallery (chưa gắn media).
+     *
+     * @return array<string, mixed>
+     */
+    private static function activeVariants(): array
+    {
+        return ['variants' => fn (\Illuminate\Contracts\Database\Eloquent\Builder $query) => $query->where('status', 'active')->with(['gallery'])];
+    }
+
+    /**
+     * Ảnh bìa lấy từ SKU khi sản phẩm không có ảnh chung: ảnh đầu tiên; gallery chỉ có video thì lấy poster đầu tiên có sẵn.
+     *
+     * @param  Collection<int, Variant>  $variants
+     */
+    private static function variantCover(Collection $variants): ?Media
+    {
+        $items = $variants->flatMap(fn (Variant $variant) => $variant->gallery);
+        $image = $items->first(fn (Mediable $item): bool => ! $item->media->isVideo());
+
+        return $image === null ? $items->map(fn (Mediable $item): ?Media => $item->media->poster)->filter()->first() : $image->media;
     }
 
     /**
@@ -360,11 +426,9 @@ final class StorefrontProductQuery
      */
     private function summary(Product $product, string $locale, bool $includeHover = true, bool $includeColors = true): array
     {
-        // Ảnh chung đứng trước ảnh SKU; gallery SKU chỉ có video thì lấy poster đầu tiên có sẵn.
+        // Ảnh chung đứng trước ảnh SKU.
         $items = $product->variants->flatMap(fn (Variant $variant) => $variant->gallery);
-        $firstImage = $items->first(fn (mixed $item): bool => ! $item->media->isVideo());
-        $firstPoster = $firstImage === null ? $items->map(fn (mixed $item) => $item->media->poster)->filter()->first() : null;
-        $cover = $product->commonImages->first()->media ?? $firstImage->media ?? $firstPoster;
+        $cover = $product->commonImages->first()->media ?? self::variantCover($product->variants);
         $second = $includeHover && $cover !== null
             ? $product->commonImages->concat($items)->first(fn (Mediable $item): bool => $item->media_id !== $cover->id && ! $item->media->isVideo())?->media
             : null;
