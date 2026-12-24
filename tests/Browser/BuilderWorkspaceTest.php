@@ -94,7 +94,7 @@ it('slideshow chọn một nguồn ảnh theo viewport khi tải trang', functio
             const caption = document.querySelector('[data-extras-slideshow] figcaption');
             const casing = (selector) => getComputedStyle(caption.querySelector(selector)).textTransform;
             const heading = getComputedStyle(caption.querySelector('h2'));
-            const panel = getComputedStyle(document.getElementById('vani-search-modal-title'));
+            const panel = getComputedStyle(document.getElementById('vani-search-drawer-title'));
             const tracking = (style) => parseFloat(style.letterSpacing) / parseFloat(style.fontSize);
             return casing('h2') === 'none' && casing('p') === 'none' && casing('a') === 'uppercase'
                 && heading.fontFamily.includes('Anivele')

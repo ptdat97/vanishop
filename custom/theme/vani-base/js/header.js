@@ -116,32 +116,60 @@ export function mountDialogs() {
 
 // Ô tìm kiếm: gợi ý sản phẩm, danh mục, thương hiệu khi gõ ≥ 2 ký tự (Storefront API). Dựng bằng DOM, không chèn HTML.
 export function mountSearchSuggestions(t) {
+    const create = (tag, className, text) => {
+        const element = document.createElement(tag);
+        element.className = className;
+        if (text) element.textContent = text;
+        return element;
+    };
+    const group = (title, items, listClass, render) => {
+        if (!items.length) return [];
+        const section = create('section', '');
+        const list = create('ul', listClass);
+        list.append(...items.map((item) => {
+            const row = create('li', '');
+            row.append(render(item));
+            return row;
+        }));
+        section.append(create('h3', 'vani-panel-title mb-3', title), list);
+        return [section];
+    };
+    const link = (url, className, text) => {
+        const anchor = create('a', className, text);
+        anchor.href = url;
+        return anchor;
+    };
+    const chip = (item) => link(item.url, 'inline-flex min-h-11 items-center rounded-[var(--radius-theme)] bg-subtle px-4 py-2 text-foreground transition-colors hover:bg-border', item.name);
+    // Điện thoại: hàng ảnh nhỏ + tên; từ md: thẻ ảnh dọc.
+    const productCard = (item) => {
+        const anchor = link(item.url, 'flex items-center gap-4 md:flex-col md:items-stretch md:gap-3');
+        const frame = 'aspect-[2/3] w-12 shrink-0 bg-subtle md:w-full';
+        if (item.image_url) {
+            const image = create('img', `${frame} object-cover`);
+            image.src = item.image_url;
+            image.alt = '';
+            anchor.append(image);
+        } else {
+            anchor.append(create('span', frame));
+        }
+        const name = create('span', 'min-w-0');
+        name.append(create('span', 'vani-hover-underline', item.name));
+        anchor.append(name);
+        return anchor;
+    };
     document.querySelectorAll('form[data-vani-suggest]').forEach((form) => {
         const input = form.querySelector('input[name="q"]');
         const box = form.querySelector('[data-vani-suggest-box]');
         if (!input || !box) return;
+        const status = form.querySelector('[data-vani-suggest-status]');
+        const popular = form.querySelector('[data-vani-search-popular]');
         let timer;
         let controller;
-        const group = (title, items, render) => {
-            if (!items.length) return [];
-            const heading = document.createElement('p');
-            heading.className = 'px-2 pt-2 text-xs font-medium text-slate-500';
-            heading.textContent = title;
-            return [heading, ...items.map(render)];
-        };
-        const link = (item, label) => {
-            const anchor = document.createElement('a');
-            anchor.href = item.url;
-            anchor.className = 'flex min-h-11 items-center gap-3 px-2 py-1 hover:bg-slate-100';
-            if (item.image_url) {
-                const image = document.createElement('img');
-                image.src = item.image_url;
-                image.alt = '';
-                image.className = 'h-12 w-9 object-cover';
-                anchor.append(image);
-            }
-            anchor.append(document.createTextNode(label ?? item.name ?? ''));
-            return anchor;
+        const show = (nodes, message = '') => {
+            box.replaceChildren(...nodes);
+            box.hidden = !nodes.length;
+            if (status) status.textContent = message;
+            if (popular) popular.hidden = nodes.length > 0;
         };
         const cancelPending = () => {
             clearTimeout(timer);
@@ -149,8 +177,7 @@ export function mountSearchSuggestions(t) {
         };
         const close = () => {
             cancelPending();
-            box.hidden = true;
-            box.replaceChildren();
+            show([]);
         };
         input.addEventListener('input', () => {
             const query = input.value.trim();
@@ -165,15 +192,12 @@ export function mountSearchSuggestions(t) {
                         const data = json?.data;
                         if (!data) return close();
                         const nodes = [
-                            ...group(t('suggest_products'), data.products, (item) => link(item)),
-                            ...group(t('suggest_categories'), data.categories, (item) => link(item)),
-                            ...group(t('suggest_brands'), data.brands, (item) => link(item)),
+                            ...group(t('suggest_categories'), data.categories, 'flex flex-wrap gap-2', chip),
+                            ...group(t('suggest_products'), data.products, 'grid gap-3 md:grid-cols-5 md:gap-5', productCard),
+                            ...group(t('suggest_brands'), data.brands, 'flex flex-wrap gap-2', chip),
                         ];
-                        if (!nodes.length) return close();
-                        const all = link({ url: data.search_url }, t('suggest_all'));
-                        all.classList.add('mt-1', 'border-t', 'border-slate-100', 'font-medium');
-                        box.replaceChildren(...nodes, all);
-                        box.hidden = false;
+                        if (!nodes.length) return show([], t('suggest_none', { query }));
+                        show([...nodes, link(data.search_url, 'vani-text-link', t('suggest_all'))]);
                     })
                     .catch(() => {
                         if (!request.signal.aborted) close();
@@ -182,6 +206,5 @@ export function mountSearchSuggestions(t) {
         });
         input.addEventListener('keydown', (event) => event.key === 'Escape' && close());
         form.closest('dialog')?.addEventListener('close', close);
-        document.addEventListener('click', (event) => !form.contains(event.target) && close());
     });
 }

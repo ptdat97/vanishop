@@ -13,7 +13,7 @@
     </nav>
     <div class="flex items-center justify-self-end gap-1">
         <button type="button" class="vani-header-action"
-            data-js-only data-vani-search-open data-vani-modal-open="vani-search-modal" aria-label="{{ __('theme::common.search') }}" aria-haspopup="dialog" aria-controls="vani-search-modal">
+            data-js-only data-vani-search-open data-vani-drawer-open="vani-search-drawer" aria-label="{{ __('theme::common.search') }}" aria-haspopup="dialog" aria-controls="vani-search-drawer">
             <i data-lucide="search" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
         </button>
         <x-vani::hook-slot name="vani.storefront.header.actions" />

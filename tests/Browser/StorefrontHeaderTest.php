@@ -139,9 +139,9 @@ it('trang công khai khôi phục từ back/forward cache: dưới 5 phút giữ
 
 it('Escape giữ hộp gợi ý ẩn khi phản hồi đến chậm, đóng modal trả focus về nút tìm kiếm', function () {
     C::store();
-    $opener = '[data-vani-bottom-nav] [data-vani-modal-open="vani-search-modal"]';
-    $input = '#vani-search-modal-q';
-    $box = '#vani-search-modal [data-vani-suggest-box]';
+    $opener = '[data-vani-bottom-nav] [data-vani-drawer-open="vani-search-drawer"]';
+    $input = '#vani-search-q';
+    $box = '#vani-search-drawer [data-vani-suggest-box]';
     $page = visit('/')->resize(375, 812)->click($opener)
         // Mở ra là gõ được ngay.
         ->assertScript("document.activeElement === document.querySelector('{$input}')", true)
@@ -172,11 +172,31 @@ it('Escape giữ hộp gợi ý ẩn khi phản hồi đến chậm, đóng moda
     $page->script('() => { window.finishDelayedSuggestion(); return new Promise(requestAnimationFrame); }');
     $page->assertScript("document.querySelector('{$box}').childElementCount", 0)
         ->assertAttribute($box, 'hidden', '')
-        ->keys('#vani-search-modal [data-vani-modal-close]', 'Enter')
-        ->assertMissing('#vani-search-modal')
-        ->assertScript('document.activeElement.matches(\'[data-vani-bottom-nav] [data-vani-modal-open="vani-search-modal"]\')', true)
+        ->keys('#vani-search-drawer [data-vani-drawer-close]', 'Enter')
+        ->assertMissing('#vani-search-drawer')
+        ->assertScript('document.activeElement.matches(\'[data-vani-bottom-nav] [data-vani-drawer-open="vani-search-drawer"]\')', true)
         ->assertNoJavaScriptErrors();
 });
+
+it('tìm kiếm: off-canvas phủ kín màn hình; gợi ý thay từ khoá phổ biến, không có gợi ý thì báo tại chỗ', function (int $width, int $height) {
+    T::seed(fn () => app(Settings::class)->set('core', 'storefront.popular_searches', 'áo linen'));
+    C::store();
+    $drawer = '#vani-search-drawer';
+    $page = visit('/')->resize($width, $height);
+    $page->script("() => [...document.querySelectorAll('[data-vani-drawer-open=\"vani-search-drawer\"]')].find((button) => button.checkVisibility()).click()");
+    $page->wait(0.4)
+        ->assertScript("(() => { const box = document.querySelector('{$drawer}').getBoundingClientRect(); return [box.x, box.y, box.width, box.height].join(); })()", "0,0,{$width},{$height}")
+        ->assertSeeIn($drawer, 'áo linen')
+        ->fill('#vani-search-q', 'lua')
+        ->assertSeeIn("{$drawer} [data-vani-suggest-box]", 'Đầm lụa')
+        ->assertMissing("{$drawer} [data-vani-search-popular]")
+        ->fill('#vani-search-q', 'zzzq')
+        ->assertSeeIn("{$drawer} [data-vani-suggest-status]", 'zzzq')
+        ->assertVisible("{$drawer} [data-vani-search-popular]")
+        ->click("{$drawer} [data-vani-drawer-close]")
+        ->assertMissing($drawer)
+        ->assertNoJavaScriptErrors();
+})->with([[375, 812], [1280, 800]]);
 
 it('điện thoại: header gồm menu · logo · giỏ, thanh điều hướng đáy (tìm kiếm · giỏ · tài khoản) không che thanh tổng tiền giỏ; máy tính giữ header đầy đủ', function () {
     ['s' => $variant] = C::store();
@@ -191,9 +211,9 @@ it('điện thoại: header gồm menu · logo · giỏ, thanh điều hướng 
         ->assertVisible('#vani-mobile-menu[open]')
         ->keys('#vani-mobile-menu', 'Escape')
         ->assertMissing('#vani-mobile-menu[open]')
-        ->click('[data-vani-bottom-nav] a[data-vani-modal-open="vani-search-modal"]')
-        ->assertVisible('#vani-search-modal[open]')
-        ->keys('#vani-search-modal', 'Escape')
+        ->click('[data-vani-bottom-nav] a[data-vani-drawer-open="vani-search-drawer"]')
+        ->assertVisible('#vani-search-drawer[open]')
+        ->keys('#vani-search-drawer', 'Escape')
         ->assertNoJavaScriptErrors();
 
     $page->script("() => fetch('/gio-hang', { method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ variant_id: {$variant->id}, quantity: 1 }) })");

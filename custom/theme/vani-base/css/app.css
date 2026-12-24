@@ -358,16 +358,6 @@ html:has(.vani-offcanvas[open]) {
     transform: translateY(0);
 }
 
-/* Tìm kiếm trên điện thoại: sát đỉnh màn hình để bàn phím không che ô nhập và gợi ý. */
-@media (max-width: 767px) {
-    .vani-modal.vani-search-modal {
-        width: 100vw;
-        max-width: 100vw;
-        margin: 0 0 auto;
-        border-width: 0 0 1px;
-    }
-}
-
 /* Popup mã giảm giá (0.5.196): hẹp hơn modal chung; điện thoại: sát đáy màn hình. */
 .vani-modal.vani-voucher-dialog {
     width: min(30rem, calc(100vw - 2rem));
@@ -442,6 +432,25 @@ html:has(.vani-modal[open]) {
         .vani-drawer[open],
         .vani-offcanvas[open] {
             transform: translateY(100%);
+        }
+    }
+}
+
+/* Tìm kiếm: off-canvas toàn màn hình. Điện thoại trượt lên từ đáy như drawer khác; máy tính trượt xuống từ đầu trang. */
+.vani-drawer.vani-search-drawer {
+    margin: 0;
+    width: 100vw;
+    border: 0;
+}
+
+@media (min-width: 768px) {
+    .vani-drawer.vani-search-drawer:not([open]) {
+        transform: translateY(-100%);
+    }
+
+    @starting-style {
+        .vani-drawer.vani-search-drawer[open] {
+            transform: translateY(-100%);
         }
     }
 }

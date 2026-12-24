@@ -148,7 +148,7 @@ it('gallery mobile đổi ảnh ngay và chỉ tải PhotoSwipe khi khách phón
         (() => {
             const style = (selector) => getComputedStyle(document.querySelector(selector));
             const product = style('h1.vani-product-title');
-            const panel = style('#vani-search-modal-title');
+            const panel = style('#vani-search-drawer-title');
             const tracking = (style) => parseFloat(style.letterSpacing) / parseFloat(style.fontSize);
             return product.textTransform === 'none'
                 && product.fontFamily.includes('Anivele')

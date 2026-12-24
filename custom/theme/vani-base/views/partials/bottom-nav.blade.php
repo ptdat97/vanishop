@@ -1,7 +1,7 @@
 {{--
     MobileBottomNavigation — thanh điều hướng cố định đáy màn hình điện thoại (< md), ngoài menu di động; layout render
     (trừ trang thanh toán). 3 mục, icon outline, mục đang mở màu nhấn: $current = search|cart|account (trang đặt
-    `@section('bottom_nav', …)`). "Tìm kiếm" mở popup tìm kiếm, "Giỏ hàng" mở giỏ mini — chưa có JS thì là link tới trang
+    `@section('bottom_nav', …)`). "Tìm kiếm" mở khung tìm kiếm toàn màn hình, "Giỏ hàng" mở giỏ mini — chưa có JS thì là link tới trang
     tương ứng. Trang chủ (logo) và danh mục (nút menu) đã có ở header mobile. Số món giỏ, link tài khoản: app.js cập nhật
     như ở header. Plugin thêm mục (trước Tài khoản) qua slot `vani.storefront.bottom_nav.items`: mỗi mục một
     `<li class="vani-bottom-nav-tab">` chứa link `.vani-bottom-nav-item` > `.vani-bottom-nav-icon` (+ `.vani-bottom-nav-badge`)
@@ -9,7 +9,7 @@
 --}}
 @php($tabs = [
     ['key' => 'search', 'label' => __('theme::common.search'), 'icon' => 'search', 'url' => vani_route('storefront.search'),
-        'attributes' => ['data-vani-modal-open' => 'vani-search-modal', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-search-modal']],
+        'attributes' => ['data-vani-drawer-open' => 'vani-search-drawer', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-search-drawer']],
     ['key' => 'cart', 'label' => __('theme::common.cart'), 'icon' => 'shopping-bag', 'url' => vani_route('storefront.cart'),
         'attributes' => ['data-vani-cart-open' => true, 'aria-haspopup' => 'dialog']],
     ['key' => 'account', 'label' => __('theme::common.account'), 'icon' => 'user-round', 'url' => $shell['account']['url'], 'attributes' => ['data-vani-account' => true, 'data-vani-account-login-open' => true, 'data-vani-drawer-open' => 'vani-account-login', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-account-login']],
