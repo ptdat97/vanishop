@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -18,6 +19,8 @@ use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
 use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesChanged;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
 use Modules\Fulfillment\Contracts\ShipmentBooking;
+use Modules\Fulfillment\Contracts\ShipmentReader;
+use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
@@ -603,4 +606,38 @@ it('cập nhật trạng thái hàng loạt cần quyền quản lý vận đơn
 
     $this->post("{$this->ship}/bulk-status", ['status' => 'delivered', 'shipment_ids' => [$shipment->id]])->assertForbidden();
     expect($shipment->fresh()->status->value)->toBe('pending_booking');
+});
+
+it('ShipmentReader::statusChangesBetween: đúng các lần Core đổi trạng thái, bỏ tin trễ của hãng, đọc theo lô và khoảng thời gian', function () {
+    $this->freezeSecond();
+    $start = now()->toImmutable();
+    ($this->place)();
+    $shipment = Shipment::query()->sole();
+    $changed = [];
+    Event::listen(ShipmentStatusChanged::class, function (ShipmentStatusChanged $event) use (&$changed): void {
+        $changed[] = [$event->shipmentId, $event->orderId, $event->from, $event->to];
+    });
+    $service = app(FulfillmentService::class);
+    $service->book($shipment->id, 'T1');
+    // Hãng báo giờ cũ hơn: mốc trả về là giờ Core ghi nhận.
+    foreach (['picked_up', 'out_for_delivery', 'in_transit', 'failed_attempt', 'out_for_delivery', 'delivered', 'returning'] as $i => $status) {
+        $this->travel(1)->minutes();
+        $service->updateStatus($shipment->id, ShipmentStatus::from($status), "E{$i}", 'webhook', occurredAt: $start->subDay());
+    }
+    $end = now()->addMinute();
+    $reader = app(ShipmentReader::class);
+
+    $all = $reader->statusChangesBetween($start, $end);
+    expect(array_map(fn (array $row): array => [$row['shipment_id'], $row['order_id'], $row['from'], $row['to']], $all))->toBe($changed)
+        ->and(array_column($all, 'to'))->toBe(['created', 'picked_up', 'out_for_delivery', 'failed_attempt', 'out_for_delivery', 'delivered'])
+        ->and(Carbon::parse($all[1]['at'])->equalTo($start->addMinute()))->toBeTrue();
+
+    // Lô chỉ có tin bị bỏ qua không làm dừng sớm.
+    [$paged, $afterId] = [[], 0];
+    while (($page = $reader->statusChangesBetween($start, $end, $afterId, 1)) !== []) {
+        $paged = [...$paged, ...$page];
+        $afterId = $page[0]['event_id'];
+    }
+    expect($paged)->toBe($all)
+        ->and(array_column($reader->statusChangesBetween($start->addMinutes(2), $start->addMinutes(5)), 'to'))->toBe(['out_for_delivery', 'failed_attempt']);
 });

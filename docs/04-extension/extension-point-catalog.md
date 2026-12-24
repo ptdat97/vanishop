@@ -100,10 +100,10 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `OrderActions` | Lệnh nhân viên cho plugin: xác nhận/huỷ theo chính sách, ghi chú — hook chặn + lịch sử nguồn `system:<plugin>`. **Implemented** (0.4.60, EP v3 X2) | Ordering |
 | `OrderRisks` | Tín hiệu rủi ro đã gộp (`forOrders`, `hasHigh`). **Implemented** (0.4.60) | Ordering |
 | `OrderTransitions` | Chuyển trạng thái qua state machine, cập nhật `payment_status`. **Implemented** | Ordering |
-| `Payments` | Phương thức khả dụng, tạo/khởi tạo payment, xác nhận thủ công, hoàn tiền (tên trong thiết kế cũ: PaymentRecorder); từ 0.4.63: `paymentId`, `collectCod`, `collectCodManually`. **Implemented** | Payment |
+| `Payments` | Phương thức khả dụng, tạo/khởi tạo payment, xác nhận thủ công, hoàn tiền (tên trong thiết kế cũ: PaymentRecorder); từ 0.4.63: `paymentId`, `collectCod`, `collectCodManually`; `capturedBetween`: khoản đã thu trong một khoảng thời gian, để plugin bù khi mất `PaymentCaptured`. **Implemented** | Payment |
 | `ReturnPickups` | Gọi hãng đã giao đơn đến lấy hàng trả (`carrierLabel`, `book`). **Implemented** (0.4.61, EP v3 X3) | Fulfillment |
 | `Reconciliations` | Bảng đối soát chung: dòng khớp/lệch theo nguồn + tham chiếu; lệch vào hàng đợi "Đối soát lệch". **Implemented** (0.4.63, EP v3 X5) | Payment |
-| `ShipmentReader` | Vận đơn của một đơn (Storefront, panel Admin). **Implemented**. Ghi nhận trạng thái đi qua webhook chung hoặc Admin, không có contract ghi cho plugin | Fulfillment |
+| `ShipmentReader` | Vận đơn của một đơn (Storefront, panel Admin); `statusChangesBetween`: các lần đổi trạng thái trong một khoảng thời gian, để plugin bù khi mất `ShipmentStatusChanged`. **Implemented**. Ghi nhận trạng thái đi qua webhook chung hoặc Admin, không có contract ghi cho plugin | Fulfillment |
 | `InventoryReturns` | Nhập lại hàng về kho (movement `return`). **Implemented** | Inventory |
 | `Returns` | Tạo/xem/huỷ yêu cầu đổi/trả, số lượng còn trả được. **Implemented** | Returns |
 | `CustomerSegments` | Đọc nhóm/nhãn của khách; từ 0.4.64 ghi: `tag`, `untag`, `assignGroup` (nguồn + audit); từ 0.5.202 `tags(search, limit)` — tag đang dùng kèm số khách, cho ô chọn tag. **Implemented** (EP v3 X6) | Customer |
@@ -126,7 +126,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `Campaigns` | Đọc chiến dịch, `sync` chiến dịch của plugin (experimental). **Implemented** | Promotion |
 | `Customers`, `PhoneOtpLogin` | Tra/tạo hồ sơ khách; khung đăng nhập OTP theo SĐT cho plugin (0.5.12, experimental). **Implemented** | Customer |
 | `Notifier` | Gửi một tin theo loại trên mọi kênh đang bật; idempotent theo khoá, tin marketing cần consent. **Implemented** | Notification |
-| `DeliveryStatistics`, `ReturnStatistics` | Số liệu giao hàng, đổi trả cho báo cáo (0.5.19). `ReturnStatistics::resolvedByOrders()`: yêu cầu trả đã hoàn tất theo đơn, để plugin bù khi mất `ReturnResolved`. **Implemented** | Fulfillment, Returns |
+| `DeliveryStatistics`, `ReturnStatistics` | Số liệu giao hàng, đổi trả cho báo cáo (0.5.19). `ReturnStatistics::resolvedByOrders()`: yêu cầu trả đã hoàn tất theo đơn, để plugin bù khi mất `ReturnResolved`; `requestedBetween()`: yêu cầu mới tạo, bù khi mất `ReturnRequested`. **Implemented** | Fulfillment, Returns |
 | `PageCacheTags`, `PageCacheInvalidator` | Ghi tag dữ liệu đã dùng khi dựng trang; xoá cache trang theo tag, gom lô mỗi phút ([ADR-051](../19-adr/ADR-051-tagged-page-cache.md), experimental). **Implemented** | Shared |
 | `Extensions` | Lấy implementation đang có hiệu lực của một tag; khai số lượng bắt buộc (`Requirement`). **Implemented** | Extension |
 | `PermissionRegistry`, `AuditLogger` | Khai báo quyền (kèm vai trò mẫu); ghi audit. **Implemented** | Identity |

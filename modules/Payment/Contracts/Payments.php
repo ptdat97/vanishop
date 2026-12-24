@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Payment\Contracts;
 
+use DateTimeInterface;
 use Illuminate\Http\Request;
 use Modules\Ordering\Contracts\Data\PlacedOrder;
 use Modules\Payment\Contracts\Data\PaymentContext;
@@ -18,6 +19,8 @@ use Modules\Shared\Domain\Money\Money;
 #[PluginApi]
 interface Payments
 {
+    public const int MAX_BATCH = 1000;
+
     /**
      * @return list<array{code: string, label: string}>
      */
@@ -127,6 +130,14 @@ interface Payments
      * @return array{captures: list<array{payment_id: string, gateway: string, amount: int, currency: string}>, refunds: list<array{refund_id: string, payment_id: string, amount: int, currency: string}>}
      */
     public function settlementsForOrder(int $orderId): array;
+
+    /**
+     * Khoản thu được trong [from, to), id tăng dần, theo lô (keyset: gọi lại với `afterId` = `payment_id` cuối của lô trước)
+     * — cho plugin đối chiếu khi mất event `PaymentCaptured`. Gồm cả khoản đã hoàn sau đó. `captured_at`: ISO-8601.
+     *
+     * @return list<array{payment_id: int, order_id: int, captured_at: string}> tối đa `min($limit, MAX_BATCH)` khoản
+     */
+    public function capturedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array;
 
     public function refundOrder(int $orderId, Money $amount, string $reason, string $idempotencyKey): void;
 }

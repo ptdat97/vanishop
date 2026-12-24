@@ -875,7 +875,9 @@ interface Modules\Fulfillment\Contracts\ReturnPickups
 interface Modules\Fulfillment\Contracts\ShipmentBooking
   pushToCarrier(array $shipmentIds): int
 interface Modules\Fulfillment\Contracts\ShipmentReader
+  const MAX_BATCH = 1000
   forOrder(int $orderId): array
+  statusChangesBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
 interface Modules\Fulfillment\Contracts\ShippingCarrier
   const CARRIERS_TAG = 'vani.shipping.carriers'
   code(): string
@@ -1550,6 +1552,7 @@ class Modules\Payment\Contracts\PaymentRejected extends Modules\Shared\Domain\Bu
   status(): int
   details(): array
 interface Modules\Payment\Contracts\Payments
+  const MAX_BATCH = 1000
   availableMethods(Modules\Payment\Contracts\Data\PaymentContext $context): array
   paymentTtl(string $gatewayCode): ?int
   collectsOnDelivery(string $gatewayCode): bool
@@ -1568,6 +1571,7 @@ interface Modules\Payment\Contracts\Payments
   captureAuthorized(int $paymentId, string $source): void
   refund(int $paymentId, Modules\Shared\Domain\Money\Money $amount, string $reason, string $idempotencyKey): void
   settlementsForOrder(int $orderId): array
+  capturedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
   refundOrder(int $orderId, Modules\Shared\Domain\Money\Money $amount, string $reason, string $idempotencyKey): void
 interface Modules\Payment\Contracts\QueriesStatus
   query(Modules\Payment\Contracts\Data\PaymentData $payment): Modules\Payment\Contracts\Data\GatewayStatus
@@ -1864,10 +1868,12 @@ class Modules\Returns\Contracts\ReturnRejected extends Modules\Shared\Domain\Bus
   status(): int
   details(): array
 interface Modules\Returns\Contracts\ReturnStatistics
+  const MAX_BATCH = 1000
   byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
   byReason(DateTimeImmutable $from, DateTimeImmutable $to): array
   byOrders(array $orderIds): array
   resolvedByOrders(array $orderIds): array
+  requestedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
 interface Modules\Returns\Contracts\Returns
   const MAX_ATTACHMENTS = 5
   request(int $orderId, array $lines, string $reasonCode, ?string $note, string $source, array $exchanges = array (

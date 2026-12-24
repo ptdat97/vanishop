@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Payment\Application;
 
+use DateTimeInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -308,6 +309,16 @@ final class PaymentService implements Payments
                     'currency' => (string) $byId[$refund->payment_id]->currency_code,
                 ])->values()->all(),
         ];
+    }
+
+    public function capturedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
+    {
+        return Payment::query()
+            ->where('paid_at', '>=', $from)->where('paid_at', '<', $to)
+            ->where('id', '>', $afterId)
+            ->orderBy('id')->limit(max(1, min(Payments::MAX_BATCH, $limit)))
+            ->get(['id', 'order_id', 'paid_at'])
+            ->map(fn (Payment $payment): array => ['payment_id' => $payment->id, 'order_id' => $payment->order_id, 'captured_at' => (string) $payment->paid_at?->toIso8601String()])->all();
     }
 
     public function paymentId(string $paymentPublicId): ?int

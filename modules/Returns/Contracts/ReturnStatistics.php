@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Returns\Contracts;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
@@ -17,6 +18,8 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi]
 interface ReturnStatistics
 {
+    public const int MAX_BATCH = 1000;
+
     /**
      * Số lượng trả và tiền hoàn theo SKU, số lượng giảm dần.
      *
@@ -50,4 +53,13 @@ interface ReturnStatistics
      * @return array<int, list<array{return_id: int, refunded_amount: int, replacement_order_id: ?int, resolved_at: ?string, lines: list<array{order_line_id: int, quantity: int, refund_amount: int}>}>> order id => yêu cầu (đơn không có thì không có mặt)
      */
     public function resolvedByOrders(array $orderIds): array;
+
+    /**
+     * Yêu cầu đổi/trả tạo trong [from, to), id tăng dần, theo lô (keyset: gọi lại với `afterId` = `return_id` cuối của lô
+     * trước) — cho plugin đối chiếu khi mất event `ReturnRequested`. Gồm cả yêu cầu đã huỷ hoặc bị từ chối sau đó.
+     * `requested_at`: ISO-8601.
+     *
+     * @return list<array{return_id: int, order_id: int, requested_at: string}> tối đa `min($limit, MAX_BATCH)` yêu cầu
+     */
+    public function requestedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array;
 }

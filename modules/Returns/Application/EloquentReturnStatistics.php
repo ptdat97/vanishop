@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Returns\Application;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use DateTimeZone;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -114,6 +115,16 @@ final class EloquentReturnStatistics implements ReturnStatistics
         }
 
         return $result;
+    }
+
+    public function requestedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
+    {
+        return ReturnRequest::query()
+            ->where('created_at', '>=', $from)->where('created_at', '<', $to)
+            ->where('id', '>', $afterId)
+            ->orderBy('id')->limit(max(1, min(ReturnStatistics::MAX_BATCH, $limit)))
+            ->get(['id', 'order_id', 'created_at'])
+            ->map(fn (ReturnRequest $return): array => ['return_id' => $return->id, 'order_id' => $return->order_id, 'requested_at' => (string) $return->created_at?->toIso8601String()])->all();
     }
 
     /**

@@ -12,6 +12,7 @@ use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Returns\Contracts\ReturnPolicy;
+use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Events\ReturnResolved;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Returns\Tests\Feature\Fixtures\AutoApproveWrongSizePolicy;
@@ -225,4 +226,25 @@ it('hook vani.returns.before_approve (EP v3 X2): chặn CSKH duyệt và cả t�
     $this->post("{$this->admin}/{$return->id}/transition", ['to' => 'approved', 'lock_version' => $return->lock_version])->assertSessionHasErrors(['business' => 'Chưa duyệt được yêu cầu: Khách chưa gửi ảnh']);
 
     expect($return->fresh()->status->value)->toBe('requested');
+});
+
+it('ReturnStatistics::requestedBetween: yêu cầu tạo trong khoảng thời gian, theo lô, gồm cả yêu cầu đã huỷ', function () {
+    $this->freezeSecond();
+    [$order, $headers] = ($this->placeAndDeliver)();
+    $from = now()->toImmutable();
+    ($this->requestReturn)($order, $headers, 1)->assertCreated();
+    $this->travel(1)->minutes();
+    ($this->requestReturn)($order, $headers, 1)->assertCreated();
+    [$first, $second] = ReturnRequest::query()->orderBy('id')->get()->all();
+    $first->update(['status' => 'cancelled']);
+    $statistics = app(ReturnStatistics::class);
+    $rows = [
+        ['return_id' => $first->id, 'order_id' => $order->id, 'requested_at' => $from->toIso8601String()],
+        ['return_id' => $second->id, 'order_id' => $order->id, 'requested_at' => $from->addMinute()->toIso8601String()],
+    ];
+
+    expect($statistics->requestedBetween($from, $from->addMinutes(2)))->toBe($rows)
+        ->and($statistics->requestedBetween($from, $from->addMinute()))->toBe([$rows[0]])
+        ->and($statistics->requestedBetween($from, $from->addMinutes(2), limit: 1))->toBe([$rows[0]])
+        ->and($statistics->requestedBetween($from, $from->addMinutes(2), afterId: $first->id))->toBe([$rows[1]]);
 });

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
@@ -7,6 +8,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Contracts\Data\GatewayPaymentStatus;
 use Modules\Payment\Contracts\Data\GatewayStatus;
+use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Shared\Domain\Money\Money;
@@ -74,4 +76,19 @@ it('cổng trả Pending cho khoản đã thu (không xác định được: l�
     $this->artisan('vani:payment:verify')->expectsOutputToContain('bỏ qua 1')->assertSuccessful();
     expect(($this->lines)())->toBe([]);
     Log::shouldHaveReceived('warning')->withArgs(fn (string $message, array $context) => str_contains($message, 'không xác minh được') && $context['skipped'] === 1)->once();
+});
+
+it('Payments::capturedBetween: khoản đã thu theo khoảng thời gian và theo lô, gồm khoản đã hoàn; khoản chưa thu không có', function () {
+    $paidAt = $this->online->paid_at;
+    $cod = Payment::query()->where('gateway_code', 'cod')->sole(); // chưa có paid_at
+    $payments = app(Payments::class);
+    $row = fn (Payment $payment, DateTimeInterface $at): array => ['payment_id' => $payment->id, 'order_id' => $payment->order_id, 'captured_at' => Carbon::instance($at)->toIso8601String()];
+
+    expect($payments->capturedBetween($paidAt, $paidAt->addSecond()))->toBe([$row($this->online, $paidAt)])
+        ->and($payments->capturedBetween($paidAt->subHour(), $paidAt))->toBe([]);
+
+    $this->online->update(['status' => 'refunded']);
+    $cod->update(['paid_at' => $paidAt]);
+    expect($payments->capturedBetween($paidAt, $paidAt->addSecond(), limit: 1))->toBe([$row($this->online, $paidAt)])
+        ->and($payments->capturedBetween($paidAt, $paidAt->addSecond(), afterId: $this->online->id))->toBe([$row($cod, $paidAt)]);
 });

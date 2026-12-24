@@ -492,7 +492,9 @@ class Modules\Fulfillment\Contracts\InvalidCarrierEvent extends RuntimeException
 interface Modules\Fulfillment\Contracts\ReturnPickup
   bookReturn(Modules\Fulfillment\Contracts\Data\ReturnPickupData $data): Modules\Fulfillment\Contracts\Data\CarrierShipment
 interface Modules\Fulfillment\Contracts\ShipmentReader [experimental]
+  const MAX_BATCH = 1000
   forOrder(int $orderId): array
+  statusChangesBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
 interface Modules\Fulfillment\Contracts\ShippingCarrier
   const CARRIERS_TAG = 'vani.shipping.carriers'
   code(): string
@@ -961,6 +963,7 @@ interface Modules\Payment\Contracts\PaymentGateway
   isAvailable(Modules\Payment\Contracts\Data\PaymentContext $context): bool
   initiate(Modules\Payment\Contracts\Data\PaymentData $payment): Modules\Payment\Contracts\Data\PaymentInitiation
 interface Modules\Payment\Contracts\Payments
+  const MAX_BATCH = 1000
   availableMethods(Modules\Payment\Contracts\Data\PaymentContext $context): array
   paymentTtl(string $gatewayCode): ?int
   collectsOnDelivery(string $gatewayCode): bool
@@ -979,6 +982,7 @@ interface Modules\Payment\Contracts\Payments
   captureAuthorized(int $paymentId, string $source): void
   refund(int $paymentId, Modules\Shared\Domain\Money\Money $amount, string $reason, string $idempotencyKey): void
   settlementsForOrder(int $orderId): array
+  capturedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
   refundOrder(int $orderId, Modules\Shared\Domain\Money\Money $amount, string $reason, string $idempotencyKey): void
 interface Modules\Payment\Contracts\QueriesStatus
   query(Modules\Payment\Contracts\Data\PaymentData $payment): Modules\Payment\Contracts\Data\GatewayStatus
@@ -1190,10 +1194,12 @@ interface Modules\Returns\Contracts\ReturnPolicy
   code(): string
   evaluate(Modules\Returns\Contracts\Data\ReturnContext $context): Modules\Returns\Contracts\Data\ReturnDecision
 interface Modules\Returns\Contracts\ReturnStatistics
+  const MAX_BATCH = 1000
   byVariant(DateTimeImmutable $from, DateTimeImmutable $to): array
   byReason(DateTimeImmutable $from, DateTimeImmutable $to): array
   byOrders(array $orderIds): array
   resolvedByOrders(array $orderIds): array
+  requestedBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
 class Modules\Returns\Events\ReturnRequested
   __construct(int $returnId, int $orderId, string $number, string $source, ?string $publicId = NULL)
   static dispatch(...$arguments)
