@@ -1,0 +1,301 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.back-in-stock — Storefront API",
+        "version": "0.1.0",
+        "description": "Khách đăng ký nhận một tin khi SKU đang hết hàng có hàng lại. Ô liên hệ được nhận theo `plugins[\"vani.back-in-stock\"].enabled_channels` của `GET /store` (email | phone | email_phone). Kiểm bằng Modules\\Extension\\Testing\\StorefrontApiContract trong test của plugin (plugin-system §10b)."
+    },
+    "servers": [
+        {
+            "url": "/api/storefront/v1/x/vani-back-in-stock"
+        }
+    ],
+    "paths": {
+        "/subscriptions": {
+            "get": {
+                "summary": "Đăng ký đang chờ và đã báo trong 30 ngày của khách đăng nhập",
+                "responses": {
+                    "200": {
+                        "description": "Mới nhất trước.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/subscriptions.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Chưa đăng nhập",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            },
+            "post": {
+                "summary": "Đăng ký nhận tin khi SKU có hàng lại (không cần đăng nhập)",
+                "description": "SKU phải đang hết hàng. Đã chờ cùng SKU với cùng liên hệ → trả đăng ký cũ. Khách đăng nhập gửi không kèm liên hệ → dùng liên hệ của tài khoản.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "variant_id"
+                                ],
+                                "properties": {
+                                    "variant_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "email": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "email",
+                                        "maxLength": 190
+                                    },
+                                    "phone": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 20
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Đăng ký.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/subscription.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`validation.failed` · `already_in_stock` (tải lại tồn) · `variant_unavailable` · `too_many_subscriptions` (20 đăng ký chờ mỗi liên hệ)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá 10 lần/phút mỗi IP, hoặc hạn mức chung",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/subscriptions/{subscription}": {
+            "delete": {
+                "summary": "Khách đăng nhập huỷ đăng ký của mình",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "subscription",
+                        "required": true,
+                        "description": "Id đăng ký.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Đăng ký sau khi huỷ; đã đóng từ trước thì giữ nguyên trạng thái.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/subscription.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Chưa đăng nhập",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Không phải đăng ký của khách",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/unsubscribe": {
+            "post": {
+                "summary": "Huỷ bằng mã trong link của tin (không cần đăng nhập)",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "token"
+                                ],
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Đăng ký sau khi huỷ; đã đóng từ trước thì giữ nguyên trạng thái.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/subscription.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Mã không đúng",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Thiếu mã",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        }
+    }
+}

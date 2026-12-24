@@ -541,6 +541,7 @@ Tổng hợp giới hạn đã biết của các lát R1–R3. Không làm trong
 | L134 ✅ (2026-12-23) | Đơn thay thế khi đổi hàng làm lệch "Số đơn", "Giá trị TB/đơn", "Giảm giá"; "Lợi nhuận gộp" trừ giá vốn hai lần cho một lần đổi. Xong: không đếm đơn thay thế, giá vốn chỉ tính phần chênh. Số đơn ở hồ sơ khách và điều kiện Workflow cũng không đếm đơn thay thế; hồ sơ đã lưu từ trước tự đúng lại ở lần đặt hoặc huỷ đơn kế tiếp của khách | Ordering, `vani.reports` | `OrderStatistics::exchangeOrders()` |
 | L135 ✅ (2026-12-24) | Dữ liệu hải quan (ADR-061 §8) phải nhập từng sản phẩm. Xong: nút "Điền dữ liệu hải quan" ở danh sách sản phẩm và ba cột trong file sản phẩm; ô để trống giữ nguyên. Chỉ hiện khi cửa hàng có tiền tệ thứ hai | Catalog | `ProductBulkEditor`, `ProductFile` |
 | L136 ✅ (2026-12-24) | Hộp báo ở góc phải dưới che nút Lưu. Xong: hộp báo nằm trên thanh lưu và trên hàng nút của hộp thoại đang mở | Admin (Shared) | `[data-toaster]` ở `admin.css` |
+| L137 | Loại tin chưa có mẫu trong Admin → Thông báo gửi bằng mẫu mặc định theo ngôn ngữ chính của cửa hàng, kể cả khi khách dùng ngôn ngữ khác và mẫu mặc định đã có bản dịch. Tạm thời: tạo mẫu cho từng ngôn ngữ ở Admin | Notification | `NotificationService::templates()` |
 
 ## 7. Quyết định của Owner (2026-11-03)
 

@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'cancel' => 'Cancel',
+    'cancelled' => 'Back in stock alert cancelled.',
+    'contact_required' => 'Enter an email or phone number.',
+    'done' => 'We will let you know when this is back in stock.',
+    'done_variant' => 'We will let you know when __V__ is back in stock.',
+    'email' => 'Email',
+    'email_invalid' => 'This email is not valid.',
+    'email_required' => 'Enter your email to get the alert.',
+    'empty' => 'You are not waiting for any product. Choose a sold-out size on a product page to be told when it is back.',
+    'intro' => 'Leave your contact and we will send a single message when it is back.',
+    'invalid' => 'Please check the email or phone number.',
+    'menu' => 'Back in stock alerts',
+    'no_longer_available' => 'No longer available',
+    'not_found' => 'This link is not valid or the alert no longer exists.',
+    'notified_at' => 'We told you it was back on :date',
+    'one_contact' => 'Enter an email or a phone number; you do not need both.',
+    'phone' => 'Phone number',
+    'phone_invalid' => 'This phone number is not valid.',
+    'phone_required' => 'Enter your phone number to get the alert.',
+    'rejected' => [
+        'already_in_stock' => 'This item has just come back in stock. Reload the page to buy it.',
+        'too_many_subscriptions' => 'This contact is already waiting for :max items. Cancel some to add more.',
+        'variant_unavailable' => 'This item is no longer available.',
+    ],
+    'submit' => 'Notify me',
+    'title' => 'Get notified when it is back',
+    'title_variant' => 'Get notified when __V__ is back',
+    'unsubscribe' => [
+        'confirm' => 'Cancel alert',
+        'done' => 'Cancelled. You will not get a back in stock message for this item.',
+        'question' => 'Do you want to stop the back in stock alert for this item?',
+        'title' => 'Cancel back in stock alert',
+    ],
+    'waiting_since' => 'Waiting since :date',
+];

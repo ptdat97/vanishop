@@ -15,6 +15,10 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 const AFTER_COMMIT_POINTS = [
     'app/Providers/AppServiceProvider.php: $event → RecordCommerceMetrics' => ['none', 'số đếm quan sát'],
     'custom/plugin/AbandonedCart/AbandonedCartServiceProvider.php: CartAbandoned → CartReminder' => ['none', 'tin gửi khách'],
+    'custom/plugin/BackInStock/BackInStockServiceProvider.php: AvailabilityChanged → closure' => ['none', 'tin báo có hàng, lệnh vani:back-in-stock:sweep báo bù'],
+    'custom/plugin/BackInStock/BackInStockServiceProvider.php: CustomerAnonymized → closure' => ['none', 'đăng ký chờ hàng'],
+    'custom/plugin/BackInStock/BackInStockServiceProvider.php: CustomerMerged → closure' => ['none', 'đăng ký chờ hàng'],
+    'custom/plugin/BackInStock/BackInStockServiceProvider.php: OrderPlaced → closure' => ['none', 'thống kê khách mua sau khi được báo'],
     'custom/plugin/Cod/CodServiceProvider.php: OrderPlaced → AutoConfirmCodOrder' => ['visible', 'đơn ở lại hàng đợi "Cần xác nhận"', 'custom/plugin/Cod/Tests/Feature/CodAutoConfirmTest.php'],
     'custom/plugin/CodRiskGuard/CodRiskGuardServiceProvider.php: ShipmentStatusChanged → closure' => ['none', 'nhãn và ghi chú khách'],
     'custom/plugin/EInvoice/Application/Invoices.php: afterCommit ×1' => ['swept', 'vani:einvoice:process', 'custom/plugin/EInvoice/Tests/Feature/EInvoiceTest.php'],

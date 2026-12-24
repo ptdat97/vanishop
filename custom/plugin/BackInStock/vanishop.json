@@ -1,0 +1,32 @@
+{
+    "id": "vani.back-in-stock",
+    "name": {
+        "vi": "Báo khi có hàng lại",
+        "en": "Back in stock alerts"
+    },
+    "description": {
+        "vi": "Khách để lại email hoặc SĐT ở size/màu đang hết hàng, nhận một tin khi có hàng lại; cửa hàng thấy SKU nào nhiều khách chờ để ưu tiên nhập.",
+        "en": "Shoppers leave an email or phone number on a sold-out size/colour and get one message when it is back; the store sees which SKUs are most awaited."
+    },
+    "version": "0.1.0",
+    "kind": "feature",
+    "provider": "Plugin\\BackInStock\\BackInStockServiceProvider",
+    "requires": {
+        "extension_api": "^1.108",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": ["back_in_stock.view", "back_in_stock.manage"],
+    "author": "VaniShop Team",
+    "assets": "public",
+    "data": {
+        "owned": ["plg_back_in_stock_subscriptions", "plg_back_in_stock_batches"],
+        "references": {
+            "plg_back_in_stock_subscriptions.variant_id": "variants.id",
+            "plg_back_in_stock_subscriptions.product_id": "products.id",
+            "plg_back_in_stock_subscriptions.customer_id": "customers.id",
+            "plg_back_in_stock_subscriptions.converted_order_id": "orders.id",
+            "plg_back_in_stock_batches.variant_id": "variants.id"
+        }
+    }
+}

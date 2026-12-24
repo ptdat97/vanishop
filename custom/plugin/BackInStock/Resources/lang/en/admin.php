@@ -1,0 +1,43 @@
+<?php
+
+return [
+    'index' => [
+        'all_brands' => 'All brands',
+        'all_categories' => 'All categories',
+        'available' => 'Available',
+        'brand' => 'Brand',
+        'category' => 'Category',
+        'converted' => 'Bought after alert',
+        'empty' => 'No one is waiting for stock.',
+        'export' => 'Export CSV',
+        'notified' => 'Notified (30 days)',
+        'oldest' => 'Waiting since',
+        'product' => 'Product',
+        'search' => 'Search by name, product code, SKU…',
+        'subtitle' => 'Restock the most awaited SKUs first. Customers sign up on the product page when a size or colour is sold out.',
+        'title' => 'Waiting customers',
+        'untracked' => 'Not tracked',
+        'waiting' => 'Waiting',
+    ],
+    'show' => [
+        'cancel' => 'Cancel',
+        'cancel_confirm' => 'Cancel this alert? The customer will not be told when the item is back.',
+        'closed_at' => 'Closed at',
+        'contact' => 'Contact',
+        'contact_removed' => 'Deleted',
+        'converted' => 'Bought',
+        'created_at' => 'Signed up at',
+        'empty' => 'No alerts for this SKU yet.',
+        'notify' => 'Notify next batch now',
+        'notify_confirm' => 'Send the message to the earliest waiting customers now?',
+        'status' => 'Status',
+        'waiting' => ':count waiting',
+    ],
+    'status' => [
+        'cancelled' => 'Cancelled',
+        'discontinued' => 'Discontinued',
+        'expired' => 'Expired',
+        'notified' => 'Notified',
+        'waiting' => 'Waiting',
+    ],
+];

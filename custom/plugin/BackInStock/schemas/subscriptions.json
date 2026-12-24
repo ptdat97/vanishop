@@ -1,0 +1,72 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /subscriptions",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "variant_id",
+                    "variant_label",
+                    "status",
+                    "created_at",
+                    "notified_at",
+                    "product"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "variant_id": {
+                        "type": "integer"
+                    },
+                    "variant_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Size/màu theo ngôn ngữ lúc đăng ký; null khi sản phẩm có một SKU."
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "waiting",
+                            "notified",
+                            "cancelled",
+                            "expired",
+                            "discontinued"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "notified_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "product": {
+                        "description": "null khi sản phẩm không còn bán.",
+                        "anyOf": [
+                            {
+                                "$ref": "../../../../docs/api/schemas/storefront/product-card.v1.json"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

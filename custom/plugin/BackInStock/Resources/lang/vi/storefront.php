@@ -1,0 +1,38 @@
+<?php
+
+return [
+    'cancel' => 'Huỷ',
+    'cancelled' => 'Đã huỷ nhận tin báo có hàng.',
+    'contact_required' => 'Nhập email hoặc số điện thoại.',
+    'done' => 'Chúng tôi sẽ báo bạn khi sản phẩm có hàng.',
+    'done_variant' => 'Chúng tôi sẽ báo bạn khi __V__ có hàng.',
+    'email' => 'Email',
+    'email_invalid' => 'Email không hợp lệ.',
+    'email_required' => 'Nhập email để nhận tin.',
+    'empty' => 'Bạn chưa chờ sản phẩm nào. Chọn size đang hết hàng ở trang sản phẩm để nhận tin khi có hàng.',
+    'intro' => 'Để lại liên hệ, chúng tôi gửi một tin duy nhất khi có hàng.',
+    'invalid' => 'Kiểm tra lại email hoặc số điện thoại.',
+    'menu' => 'Báo khi có hàng',
+    'no_longer_available' => 'Sản phẩm không còn bán',
+    'not_found' => 'Link huỷ không đúng hoặc đăng ký không còn.',
+    'notified_at' => 'Đã báo có hàng ngày :date',
+    'one_contact' => 'Nhập email hoặc số điện thoại, không cần cả hai.',
+    'phone' => 'Số điện thoại',
+    'phone_invalid' => 'Số điện thoại không hợp lệ.',
+    'phone_required' => 'Nhập số điện thoại để nhận tin.',
+    'rejected' => [
+        'already_in_stock' => 'Sản phẩm vừa có hàng lại. Tải lại trang để mua.',
+        'too_many_subscriptions' => 'Liên hệ này đang chờ tối đa :max sản phẩm. Huỷ bớt để thêm mới.',
+        'variant_unavailable' => 'Sản phẩm không còn bán.',
+    ],
+    'submit' => 'Báo tôi khi có hàng',
+    'title' => 'Báo khi có hàng lại',
+    'title_variant' => 'Báo khi __V__ có hàng lại',
+    'unsubscribe' => [
+        'confirm' => 'Huỷ nhận tin',
+        'done' => 'Đã huỷ. Bạn sẽ không nhận tin báo có hàng của sản phẩm này nữa.',
+        'question' => 'Bạn không muốn nhận tin khi sản phẩm này có hàng lại?',
+        'title' => 'Huỷ báo có hàng',
+    ],
+    'waiting_since' => 'Đang chờ từ ngày :date',
+];
