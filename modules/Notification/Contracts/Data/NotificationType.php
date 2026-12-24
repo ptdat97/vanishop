@@ -8,7 +8,8 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Loại tin (`order_placed`, `cart_abandoned`…) + biến dùng được trong mẫu + mẫu mặc định theo kênh.
- * Mẫu trong DB (Admin → Thông báo) luôn thắng mẫu mặc định.
+ * Mẫu trong DB (Admin → Thông báo) luôn thắng mẫu mặc định. Mẫu mặc định là khoá dịch thì gửi theo ngôn ngữ người nhận khi đủ
+ * bản dịch, thiếu thì theo ngôn ngữ mặc định của cửa hàng.
  */
 #[PluginApi]
 final readonly class NotificationType

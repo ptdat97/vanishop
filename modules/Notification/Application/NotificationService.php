@@ -6,6 +6,7 @@ namespace Modules\Notification\Application;
 
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\Customers;
 use Modules\Extension\Facades\Hook;
@@ -81,16 +82,34 @@ final class NotificationService implements Notifier
 
         // Kênh chưa có mẫu trong DB → mẫu mặc định do Core/plugin khai báo (NotificationCatalog).
         foreach ($this->catalog->types()[$request->type]->defaults ?? [] as $channel => $default) {
+            $language = $this->defaultLanguage($default, $locale);
             $picked[$channel] ??= new NotificationTemplate([
-                'type' => $request->type, 'channel' => $channel, 'locale' => StoreLocale::default(),
+                'type' => $request->type, 'channel' => $channel, 'locale' => $language,
                 // Mẫu mặc định có thể là khoá dịch (khai báo lúc boot, ADR-049).
-                'subject' => isset($default['subject']) ? __($default['subject'], [], StoreLocale::default()) : null,
-                'body' => isset($default['body']) ? __($default['body'], [], StoreLocale::default()) : null,
+                'subject' => isset($default['subject']) ? __($default['subject'], [], $language) : null,
+                'body' => isset($default['body']) ? __($default['body'], [], $language) : null,
                 'meta' => $default['meta'] ?? null, 'active' => true,
             ]);
         }
 
         return $picked;
+    }
+
+    /**
+     * Ngôn ngữ của mẫu mặc định: ngôn ngữ người nhận khi tiêu đề và nội dung đều có bản dịch, không thì ngôn ngữ mặc định của
+     * cửa hàng cho cả hai (không trộn hai ngôn ngữ trong một tin).
+     *
+     * @param  array{subject?: ?string, body?: ?string, meta?: array<string, mixed>|null}  $default
+     */
+    private function defaultLanguage(array $default, string $locale): string
+    {
+        foreach (['subject', 'body'] as $field) {
+            if (isset($default[$field]) && ! Lang::hasForLocale($default[$field], $locale)) {
+                return StoreLocale::default();
+            }
+        }
+
+        return $locale;
     }
 
     private function record(NotificationRequest $request, NotificationChannel $channel, NotificationTemplate $template): ?NotificationLog

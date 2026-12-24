@@ -44,7 +44,7 @@ flowchart LR
 | `shipment_shipped` | vận đơn sang `picked_up`/`in_transit` (một lần mỗi vận đơn) | + `carrier`, `tracking_number` |
 | `shipment_delivered` | vận đơn `delivered` | + `carrier`, `tracking_number` |
 
-Loại tin được khai báo qua `NotificationCatalog` (Core: 5 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu). Migration tạo sẵn mẫu **email tiếng Việt** mặc định cho 5 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
+Loại tin được khai báo qua `NotificationCatalog` (Core: 5 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 5 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
 
 ## 4. Contract
 

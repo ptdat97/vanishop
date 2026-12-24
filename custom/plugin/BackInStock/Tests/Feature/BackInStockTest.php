@@ -141,6 +141,14 @@ it('nhập 2 cái, 10 khách chờ: báo 6 khách đăng ký sớm nhất, mỗi
         ->and($log->category)->toBe('transactional')->and($log->idempotency_key)->toBe("back_in_stock:{$waiting[0]->id}:mail");
 });
 
+it('khách đăng ký ở trang tiếng Anh nhận email và link tiếng Anh', function () {
+    $this->postJson("{$this->api}/subscriptions", ['variant_id' => $this->s->id, 'email' => 'anna@example.test'], ['X-Vani-Locale' => 'en'])->assertCreated();
+    ($this->receive)(1);
+
+    $log = DB::table('notification_logs')->where('type', RestockNotifier::TYPE)->sole();
+    expect($log->subject)->toEndWith('is back in stock')->and($log->body)->toContain('View and order: ')->toContain('/en/')->toContain('/en/back-in-stock-unsubscribe?token=');
+});
+
 it('tồn đổi liên tục trong mức cũ không báo thêm; nhập thêm hoặc hết hàng rồi có lại thì báo lô mới', function () {
     ($this->set)('notify_ratio', 1);
     ($this->waiting)(8);

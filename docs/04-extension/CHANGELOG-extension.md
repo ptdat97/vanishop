@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi hành vi — mẫu tin mặc định theo ngôn ngữ người nhận (L137):** `NotificationType::$defaults` là khoá dịch thì dịch theo `Recipient::$locale` khi tiêu đề và nội dung đều có bản dịch, thiếu thì cả tin theo ngôn ngữ mặc định của cửa hàng (trước: luôn ngôn ngữ mặc định). Mẫu trong Admin → Thông báo vẫn thắng. Plugin không cần sửa.
+
 - **Mới — bộ lọc lưu sẵn theo nhân viên (L116):** `@admin/Components/ListFilterBar.vue` tự hiện bộ lọc nhân viên đã lưu và nút lưu; plugin dùng component này không cần sửa. Prop tuỳ chọn `canLeave: () => Promise<boolean>` để hỏi trước khi mở bộ lọc khác.
 
 - **Mới — bật ngôn ngữ ở Admin ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) §2):** cài đặt `core.locale.enabled.<mã>`; `VANI_LOCALES` chỉ còn là giá trị lúc mới cài. `StoreLocale::supported()` gọi trong `boot()` của plugin trả mọi ngôn ngữ đã cài (để khai route, cấu hình), lúc chạy trả ngôn ngữ đang bật. Plugin không cần sửa.

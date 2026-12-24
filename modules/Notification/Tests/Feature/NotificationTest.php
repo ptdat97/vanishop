@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -250,4 +251,29 @@ it('đơn lưu ngôn ngữ lúc đặt; email theo mẫu ngôn ngữ của đơn
         ->and(Customer::query()->find($en->customer_id)?->preferred_locale)->toBe('en');
     $subjects = array_map(fn (mixed $mail) => $mail->getOriginalMessage()->getSubject(), ($this->mails)());
     expect($subjects)->toContain(config('app.name').": đã nhận đơn {$vi->number}")->toContain("Order {$en->number} received");
+});
+
+it('L137: mẫu mặc định của loại tin gửi theo ngôn ngữ người nhận; thiếu bản dịch thì cả tin theo ngôn ngữ cửa hàng; mẫu trong Admin vẫn thắng', function () {
+    foreach (['vi' => 'Chào', 'en' => 'Hello'] as $locale => $text) {
+        Lang::addLines(['l137.subject' => "{$text} {{ customer_name }}", 'l137.body' => "{$text}!"], $locale);
+    }
+    Lang::addLines(['l137.vi_only' => 'Chỉ tiếng Việt'], 'vi');
+    $catalog = app(NotificationCatalog::class);
+    $catalog->define(new NotificationType('l137_full', 'Đủ bản dịch', ['customer_name'], ['mail' => ['subject' => 'l137.subject', 'body' => 'l137.body']]));
+    $catalog->define(new NotificationType('l137_partial', 'Thiếu bản dịch', ['customer_name'], ['mail' => ['subject' => 'l137.subject', 'body' => 'l137.vi_only']]));
+    $send = function (string $type, ?string $locale): array {
+        $key = $type.':'.uniqid();
+        app(Notifier::class)->notify(new NotificationRequest($type, $key, new Recipient(email: 'lan@example.com', locale: $locale), ['customer_name' => 'Lan']));
+        $log = NotificationLog::query()->where('idempotency_key', "{$key}:mail")->sole();
+
+        return [$log->subject, $log->body];
+    };
+
+    expect($send('l137_full', 'en'))->toBe(['Hello Lan', 'Hello!'])
+        ->and($send('l137_full', 'vi'))->toBe(['Chào Lan', 'Chào!'])
+        ->and($send('l137_full', null))->toBe(['Chào Lan', 'Chào!'])
+        ->and($send('l137_partial', 'en'))->toBe(['Chào Lan', 'Chỉ tiếng Việt']);
+
+    T::seed(fn () => NotificationTemplate::query()->create(['type' => 'l137_full', 'channel' => 'mail', 'locale' => 'vi', 'subject' => 'Cửa hàng tự viết', 'body' => 'Riêng', 'active' => true]));
+    expect($send('l137_full', 'en'))->toBe(['Cửa hàng tự viết', 'Riêng']);
 });
