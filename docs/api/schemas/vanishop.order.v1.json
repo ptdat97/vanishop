@@ -51,8 +51,13 @@
         },
         "shipping_address": {
             "type": "object",
-            "required": ["province_code", "province_name", "ward_code", "ward_name", "street_line"],
+            "description": "Nước không dùng tỉnh/phường: tỉnh/phường là chuỗi rỗng, có `city`, `region`, `postal_code`.",
+            "required": ["country_code", "province_code", "province_name", "ward_code", "ward_name", "street_line"],
             "properties": {
+                "country_code": { "type": "string", "pattern": "^[A-Z]{2}$" },
+                "city": { "type": "string" },
+                "region": { "type": "string" },
+                "postal_code": { "type": "string" },
                 "province_code": { "type": "string" },
                 "province_name": { "type": "string" },
                 "ward_code": { "type": "string" },

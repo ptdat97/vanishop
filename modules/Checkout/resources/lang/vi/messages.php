@@ -8,6 +8,8 @@ return [
     'cart_not_ready' => 'Giỏ hàng có sản phẩm hết hàng hoặc ngừng bán. Vui lòng cập nhật giỏ.',
     'name_required' => 'Vui lòng nhập họ tên người nhận.',
     'phone_invalid' => 'Số điện thoại không hợp lệ.',
+    'country_unavailable' => 'Cửa hàng chưa giao tới nước này.',
+    'country_currency_mismatch' => 'Giỏ hàng đang tính bằng :currency nên không giao được tới nước này. Vui lòng đổi "Giao đến" rồi tạo giỏ mới.',
     'address_invalid' => 'Tỉnh/thành hoặc phường/xã không hợp lệ.',
     'address_required' => 'Vui lòng nhập đầy đủ địa chỉ nhận hàng.',
     'shipping_unavailable' => 'Phương thức giao hàng không khả dụng.',

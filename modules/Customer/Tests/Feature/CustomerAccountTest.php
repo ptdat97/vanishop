@@ -7,8 +7,11 @@ use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAddress;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Ordering\Persistence\Models\Order;
-use Modules\Shared\Contracts\AddressDirectory;
+use Modules\Shared\Application\Addresses;
+use Modules\Shared\Contracts\MarketSetup;
 use Modules\Shared\Contracts\ShippingAddresses;
+use Modules\Shared\Domain\Money\ExchangeRate;
+use Modules\Shared\Domain\Money\Money;
 
 require_once __DIR__.'/CustomerTestHelpers.php';
 
@@ -149,18 +152,7 @@ it('sổ địa chỉ theo danh mục địa giới: mã sai/không khớp → 4
 });
 
 it('cửa hàng không có danh mục địa giới: API lưu địa chỉ bằng tên tỉnh/phường (cùng luật với form Blade, ADR-044)', function () {
-    app()->instance(ShippingAddresses::class, new class implements ShippingAddresses
-    {
-        public function directory(): ?AddressDirectory
-        {
-            return null;
-        }
-
-        public function normalize(array $address): ?array
-        {
-            return $address;
-        }
-    });
+    app()->instance(ShippingAddresses::class, new Addresses(fn (): array => []));
     $free = ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'province_name' => 'Hà Nội', 'ward_name' => 'Phường Tràng Tiền', 'street_line' => '1 Tràng Tiền'];
 
     $this->postJson(H::API.'/me/addresses', $free, H::auth($this->token))->assertCreated()
@@ -168,4 +160,29 @@ it('cửa hàng không có danh mục địa giới: API lưu địa chỉ bằn
     // Không danh mục thì tên là bắt buộc.
     $this->postJson(H::API.'/me/addresses', [...$free, 'province_name' => ''], H::auth($this->token))
         ->assertStatus(422)->assertJsonPath('error.details.0.field', 'province_name');
+});
+
+it('sổ địa chỉ nhận nước đang giao tới, trường bắt buộc và số điện thoại theo nước (ADR-061 §6)', function () {
+    $us = ['full_name' => 'Lan Nguyen', 'phone' => '+14155550123', 'country_code' => 'us', 'street_line' => '1 Market St', 'city' => 'San Francisco', 'region' => 'CA', 'postal_code' => '94105'];
+    // Thị trường chưa bật thì chưa giao tới Mỹ.
+    app(MarketSetup::class)->save('intl', ['US'], false);
+    $this->postJson(H::API.'/me/addresses', $us, H::auth($this->token))->assertStatus(422)->assertJsonPath('error.code', 'customer.country_unavailable');
+
+    app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
+    app(MarketSetup::class)->save('intl', ['US'], true);
+    $this->postJson(H::API.'/me/addresses', [...$us, 'region' => ''], H::auth($this->token))->assertStatus(422)->assertJsonPath('error.code', 'customer.address_invalid');
+    $this->postJson(H::API.'/me/addresses', [...$us, 'phone' => '0912345678'], H::auth($this->token))->assertStatus(422)->assertJsonPath('error.details.0.field', 'phone');
+
+    $id = $this->postJson(H::API.'/me/addresses', $us, H::auth($this->token))->assertCreated()
+        ->assertJsonPath('data.country_code', 'US')->assertJsonPath('data.province_code', '')
+        ->assertJsonPath('data.formatted', '1 Market St, San Francisco, CA 94105, Hoa Kỳ')->json('data.id');
+    // Sửa một phần không gửi nước: giữ nước đã lưu.
+    $this->patchJson(H::API."/me/addresses/{$id}", ['phone' => '+14155550199', 'city' => 'Oakland'], H::auth($this->token))->assertOk()
+        ->assertJsonPath('data.country_code', 'US')->assertJsonPath('data.city', 'Oakland')->assertJsonPath('data.phone', '+14155550199');
+    $this->patchJson(H::API."/me/addresses/{$id}", ['phone' => '0912345678'], H::auth($this->token))->assertStatus(422);
+});
+
+it('địa chỉ không gửi nước thuộc nước của cửa hàng', function () {
+    $this->postJson(H::API.'/me/addresses', ($this->address)(), H::auth($this->token))->assertCreated()
+        ->assertJsonPath('data.country_code', 'VN')->assertJsonPath('data.city', null);
 });

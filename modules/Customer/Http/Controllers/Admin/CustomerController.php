@@ -29,6 +29,7 @@ use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Shared\Http\ListFilters;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
+use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreClock;
@@ -106,6 +107,7 @@ final class CustomerController
             'notes' => app(CustomerNotes::class)->latest($model->id),
             'addresses' => Gate::allows(OrderPermissions::CUSTOMER_CONTACTS) ? array_map(fn (array $address): array => [...$address, 'phone' => Phones::display($address['phone'])], $addresses->all($model->id)) : array_map(fn (array $address): array => [
                 ...$address, 'full_name' => ContactMask::name($address['full_name']), 'phone' => ContactMask::phone($address['phone']), 'street_line' => ContactMask::HIDDEN,
+                'formatted' => AddressLines::inline([...$address, 'street_line' => ContactMask::HIDDEN]),
             ], $addresses->all($model->id)),
             'consents' => $consents->all($model->id),
             // Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau khung trang.

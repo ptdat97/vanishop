@@ -20,6 +20,7 @@ use Modules\Ordering\Persistence\Models\OrderAdjustment;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Shared\Http\ListSort;
+use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\DeferredPage;
 use Modules\Shared\Support\Phones;
@@ -84,12 +85,13 @@ final class OrderQueries
                     return;
                 }
                 $address = $order->shipping_address;
+                [$local, $area] = AddressLines::levels($address);
                 $rows[] = [
                     $order->number, $placed, $status, $paymentStatus[$order->payment_status] ?? $order->payment_status, $order->payment_method, $order->source,
                     ...($maskContacts
                         ? [ContactMask::name($order->customer_snapshot['full_name'] ?? null), ContactMask::phone($order->customer_phone), ContactMask::email($order->customer_snapshot['email'] ?? null)]
                         : [$order->customer_snapshot['full_name'] ?? null, $order->customer_phone, $order->customer_snapshot['email'] ?? null]),
-                    $address['province_name'] ?? null, $address['ward_name'] ?? null, $maskContacts ? ContactMask::HIDDEN : ($address['street_line'] ?? null),
+                    $area === '' ? null : $area, $local === '' ? null : $local, $maskContacts ? ContactMask::HIDDEN : ($address['street_line'] ?? null),
                     $order->subtotal_amount, $order->discount_amount, $order->shipping_amount, $order->total_amount, $order->note,
                 ];
             });
@@ -170,7 +172,7 @@ final class OrderQueries
     private function filtered(array $filters): Builder
     {
         $q = trim((string) ($filters['q'] ?? ''));
-        $phone = $q === '' ? null : Phones::parse($q);
+        $phone = $q === '' ? null : Phones::recognize($q);
         $value = fn (string $key): string => trim((string) ($filters[$key] ?? ''));
         $stage = $value('stage');
         // Ngày theo giờ cửa hàng → mốc UTC; `to` gồm cả ngày đó.
@@ -224,7 +226,8 @@ final class OrderQueries
         }
         if ($masked) {
             $customer = ['full_name' => ContactMask::name((string) ($customer['full_name'] ?? '')), 'phone' => ContactMask::phone((string) ($customer['phone'] ?? '')), 'email' => null];
-            $address = ['province_name' => $address['province_name'] ?? '', 'ward_name' => $address['ward_name'] ?? '', 'street_line' => '***'];
+            $address = ['province_name' => $address['province_name'] ?? '', 'ward_name' => $address['ward_name'] ?? '', 'street_line' => '***',
+                ...array_intersect_key($address, array_flip(['country_code', 'city', 'region']))];
         }
 
         return new OrderDetail(

@@ -23,6 +23,11 @@ final class VnDivisions implements AddressDirectory
         return 'vn-2025';
     }
 
+    public function countryCode(): string
+    {
+        return 'VN';
+    }
+
     public function provinces(): array
     {
         return array_values(array_map(fn (array $province): array => ['code' => $province['code'], 'name' => $province['name']], $this->load()));

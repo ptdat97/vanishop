@@ -10,6 +10,7 @@ use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Extension\Facades\Hook;
 use Modules\Payment\Contracts\Data\PaymentContext;
 use Modules\Payment\Contracts\Payments;
+use Modules\Shared\Contracts\ShippingAddresses;
 
 /**
  * Phương thức thanh toán khả dụng cho đơn: các PaymentGateway có isAvailable() + filter `vani.checkout.payment_methods`.
@@ -18,7 +19,7 @@ use Modules\Payment\Contracts\Payments;
  */
 final class PaymentMethods
 {
-    public function __construct(private readonly Payments $payments) {}
+    public function __construct(private readonly Payments $payments, private readonly ShippingAddresses $addresses) {}
 
     /**
      * @return list<array{code: string, label: string}>
@@ -50,6 +51,7 @@ final class PaymentMethods
             shippingSource: $totals->shipping?->source,
             itemCount: array_sum(array_map(fn (TotalsLine $line): int => $line->quantity, $totals->lines)),
             channel: $request->source,
+            countryCode: $this->addresses->country($address),
         );
     }
 }

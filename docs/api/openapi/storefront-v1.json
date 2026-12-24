@@ -4529,6 +4529,22 @@
                                     "type": ["string", "null"],
                                     "maxLength": 64
                                 },
+                                "country_code": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 2
+                                },
+                                "city": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 120
+                                },
+                                "region": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 120
+                                },
+                                "postal_code": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 16
+                                },
                                 "street_line": {
                                     "type": "string",
                                     "maxLength": 255
@@ -4537,7 +4553,7 @@
                                     "type": "boolean"
                                 }
                             },
-                            "description": "Có danh mục địa giới (`/address/provinces`): `province_code`, `ward_code` bắt buộc, tên lấy theo mã. Không có: `province_name`, `ward_name` bắt buộc. Tạo mới: `full_name`, `phone`, `street_line` bắt buộc; sửa (PATCH): chỉ gửi trường cần đổi."
+                            "description": "Có danh mục địa giới (`/address/provinces`): `province_code`, `ward_code` bắt buộc, tên lấy theo mã. Không có: `province_name`, `ward_name` bắt buộc. Tạo mới: `full_name`, `phone`, `street_line` bắt buộc; sửa (PATCH): chỉ gửi trường cần đổi. `country_code` trống = nước của cửa hàng; nước khác (phải thuộc một thị trường đang bật) dùng `city`, `region`, `postal_code` thay cho tỉnh/phường."
                         }
                     }
                 }
@@ -4740,6 +4756,22 @@
                             "ward_name": {
                                 "type": ["string", "null"],
                                 "maxLength": 120
+                            },
+                            "country_code": {
+                                "type": ["string", "null"],
+                                "maxLength": 2
+                            },
+                            "city": {
+                                "type": ["string", "null"],
+                                "maxLength": 120
+                            },
+                            "region": {
+                                "type": ["string", "null"],
+                                "maxLength": 120
+                            },
+                            "postal_code": {
+                                "type": ["string", "null"],
+                                "maxLength": 16
                             },
                             "street_line": {
                                 "type": ["string", "null"],

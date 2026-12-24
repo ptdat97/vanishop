@@ -37,9 +37,7 @@ const props = defineProps<{
         label: string | null;
         full_name: string;
         phone: string;
-        street_line: string;
-        ward_name: string;
-        province_name: string;
+        formatted: string;
         is_default: boolean;
     }>;
     consents: Array<{
@@ -209,8 +207,7 @@ async function anonymize(): Promise<void> {
                         {{ address.full_name }} · {{ address.phone }}<span v-if="address.is_default" class="text-xs text-indigo-600"> {{ t('customer::admin.customers_show.default') }}</span>
                     </div>
                     <div class="text-slate-500">
-                        {{ address.street_line }}, {{ address.ward_name }},
-                        {{ address.province_name }}
+                        {{ address.formatted }}
                     </div>
                 </div>
                 <p v-if="!addresses.length" class="text-slate-500">{{ t('customer::admin.customers_show.no_addresses_yet') }}</p>

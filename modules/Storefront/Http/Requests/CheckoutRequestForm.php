@@ -34,6 +34,10 @@ final class CheckoutRequestForm extends FormRequest
             'contact.phone' => ['nullable', 'string', 'max:20'],
             'contact.email' => ['nullable', 'email', 'max:190'],
             'shipping_address' => [$placing ? 'required' : 'nullable', 'array'],
+            'shipping_address.country_code' => ['nullable', 'string', 'size:2'],
+            'shipping_address.city' => ['nullable', 'string', 'max:120'],
+            'shipping_address.region' => ['nullable', 'string', 'max:120'],
+            'shipping_address.postal_code' => ['nullable', 'string', 'max:16'],
             'shipping_address.province_code' => ['nullable', 'string', 'max:16'],
             'shipping_address.province_name' => ['nullable', 'string', 'max:120'],
             'shipping_address.ward_code' => ['nullable', 'string', 'max:16'],
@@ -109,6 +113,11 @@ final class CheckoutRequestForm extends FormRequest
                 'ward_code' => $code($address, 'ward'),
                 'ward_name' => $text($address, 'ward_name'),
                 'street_line' => $text($address, 'street_line'),
+                // Nước khác nước cửa hàng (ADR-061); bỏ trống = nước của cửa hàng.
+                ...array_filter([
+                    'country_code' => strtoupper($text($address, 'country_code')), 'city' => $text($address, 'city'),
+                    'region' => $text($address, 'region'), 'postal_code' => $text($address, 'postal_code'),
+                ], fn (string $value): bool => $value !== ''),
             ],
             shippingMethod: ($data['shipping_method'] ?? null) ?: null,
             paymentMethod: ($data['payment_method'] ?? null) ?: null,

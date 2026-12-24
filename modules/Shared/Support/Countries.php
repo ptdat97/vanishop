@@ -20,6 +20,34 @@ final class Countries
         .'PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM '
         .'TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW';
 
+    /** Nước không dùng mã bưu chính hoặc không bắt buộc (dữ liệu Universal Postal Union). */
+    private const string NO_POSTAL_CODE = 'AE AG AO AW BF BI BJ BO BQ BS BW BZ CD CF CG CI CK CM CW DJ DM ER FJ GA GD GH GM GQ GY HK JM KI KM KN KP '
+        .'LC ML MO MR MW NR NU PA QA RW SB SC SL SR SS ST SX SY TD TF TG TK TL TO TT TV UG VU YE ZW';
+
+    /** Nước mà bưu chính cần bang/tỉnh trong địa chỉ. */
+    private const string REGION_REQUIRED = 'AU BR CA CN IN MX US';
+
+    /** Nước của cửa hàng (`vanishop.locale.country`). */
+    public static function store(): string
+    {
+        return strtoupper((string) config('vanishop.locale.country'));
+    }
+
+    public static function exists(string $code): bool
+    {
+        return in_array($code, self::codes(), true);
+    }
+
+    public static function requiresPostalCode(string $code): bool
+    {
+        return ! in_array($code, explode(' ', self::NO_POSTAL_CODE), true);
+    }
+
+    public static function requiresRegion(string $code): bool
+    {
+        return in_array($code, explode(' ', self::REGION_REQUIRED), true);
+    }
+
     /**
      * @return list<string>
      */

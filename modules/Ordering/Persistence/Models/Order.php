@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\Ordering\Contracts\Data\OrderStatus;
+use Modules\Shared\Support\Countries;
 
 /**
  * @property int $id
@@ -69,6 +70,18 @@ final class Order extends Model
             'customer_snapshot' => 'array', 'shipping_address' => 'array', 'shipping_method' => 'array', 'meta' => 'array',
             'fx_rate_micros' => 'integer', 'lock_version' => 'integer', 'placed_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * Đơn đặt trước khi địa chỉ có quốc gia (ADR-061 §6) không có `country_code`: là nước của cửa hàng.
+     *
+     * @return array<string, string>
+     */
+    public function getShippingAddressAttribute(?string $value): array
+    {
+        $address = $value === null ? [] : (array) $this->fromJson($value);
+
+        return ($address['country_code'] ?? '') === '' ? [...$address, 'country_code' => Countries::store()] : $address;
     }
 
     /**

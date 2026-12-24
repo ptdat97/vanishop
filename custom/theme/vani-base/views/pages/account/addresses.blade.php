@@ -16,7 +16,7 @@
                     @if (! empty($address['label']))<span class="mr-1.5 rounded-[var(--radius-theme)] bg-surface px-2 py-0.5 text-[11px] tracking-[0.08em] uppercase">{{ $address['label'] }}</span>@endif
                     {{ $address['full_name'] ?? '' }} · {{ vani_phone($address['phone'] ?? null) }}@if (! empty($address['is_default'])) <span class="ms-1 text-[11px] tracking-[0.1em] uppercase text-gold">{{ __('theme::account.default') }}</span>@endif
                 </p>
-                <p class="mt-1 text-muted">{{ $address['street_line'] ?? '' }}, {{ $address['ward_name'] ?? '' }}, {{ $address['province_name'] ?? '' }}</p>
+                <p class="mt-1 text-muted">{{ $address['formatted'] }}</p>
                 <div class="mt-1 flex flex-wrap gap-x-4 text-xs md:mt-3 md:gap-y-4 tracking-[0.08em] uppercase">
                     <a href="{{ vani_route('storefront.account.addresses.edit', $address['id']) }}" class="inline-flex min-h-11 items-center underline decoration-gold underline-offset-4 md:min-h-0">{{ __('theme::account.edit') }}</a>
                     @if (empty($address['is_default']))

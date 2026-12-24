@@ -23,7 +23,7 @@ final class ContactMask
 
     public static function phone(?string $phone): string
     {
-        return Phones::parse((string) $phone)?->masked() ?? ($phone === null || $phone === '' ? '' : self::HIDDEN);
+        return Phones::recognize((string) $phone)?->masked() ?? ($phone === null || $phone === '' ? '' : self::HIDDEN);
     }
 
     public static function email(?string $email): ?string

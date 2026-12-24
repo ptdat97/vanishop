@@ -12,6 +12,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\BusinessRuleViolation;
+use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreLocale;
 
@@ -77,15 +78,16 @@ final class CarrierHandoff
                 $value += $line === null || $line->quantity === 0 ? 0 : intdiv($line->totalAmount * $shipmentLine->quantity, $line->quantity);
             }
             $address = $order->shippingAddress;
+            [$local, $area] = AddressLines::levels($address);
             $phone = $order->recipient['phone'];
 
             $rows[] = [
                 $order->number,
                 $order->recipient['full_name'],
-                Phones::parse($phone)?->national() ?? $phone,
+                Phones::recognize($phone)?->national() ?? $phone,
                 (string) ($address['street_line'] ?? ''),
-                (string) ($address['ward_name'] ?? ''),
-                (string) ($address['province_name'] ?? ''),
+                $local,
+                $area,
                 implode('; ', $items),
                 $quantity,
                 $weight,

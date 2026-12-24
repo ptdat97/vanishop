@@ -7,6 +7,7 @@ namespace Modules\Customer\Application;
 use Illuminate\Support\Facades\DB;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Persistence\Models\CustomerAddress;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Support\Phones;
 
@@ -18,9 +19,9 @@ final class AddressBook
 {
     public const int MAX = 20;
 
-    private const array LOCATION_FIELDS = ['province_code', 'province_name', 'ward_code', 'ward_name'];
+    private const array LOCATION_FIELDS = ['country_code', 'province_code', 'province_name', 'ward_code', 'ward_name', 'city', 'region', 'postal_code'];
 
-    public function __construct(private readonly ShippingAddresses $addresses) {}
+    public function __construct(private readonly ShippingAddresses $addresses, private readonly Markets $markets) {}
 
     /**
      * @return list<array<string, mixed>>
@@ -102,13 +103,18 @@ final class AddressBook
      */
     private function normalize(array $data, bool $checkLocation): array
     {
-        $location = [
-            'province_code' => trim((string) ($data['province_code'] ?? '')), 'province_name' => trim((string) ($data['province_name'] ?? '')),
-            'ward_code' => trim((string) ($data['ward_code'] ?? '')), 'ward_name' => trim((string) ($data['ward_name'] ?? '')),
-        ];
+        $location = [];
+        foreach (self::LOCATION_FIELDS as $field) {
+            $location[$field] = trim((string) ($data[$field] ?? ''));
+        }
+        $country = $this->addresses->country($location);
         if ($checkLocation) {
+            if ($this->markets->forCountry($country) === null) {
+                throw CustomerRejected::countryUnavailable();
+            }
             $location = $this->addresses->normalize($location) ?? throw CustomerRejected::addressInvalid();
-            if ($location['province_name'] === '' || $location['ward_name'] === '') {
+            // Mã tỉnh/phường được để trống khi nhập tự do (không có danh mục địa giới).
+            if (array_diff($this->addresses->missing([...$location, 'street_line' => $data['street_line'] ?? '']), ['province_code', 'ward_code']) !== []) {
                 throw CustomerRejected::addressInvalid();
             }
         }
@@ -116,9 +122,23 @@ final class AddressBook
         return [
             'label' => isset($data['label']) && trim((string) $data['label']) !== '' ? trim((string) $data['label']) : null,
             'full_name' => trim((string) $data['full_name']),
-            'phone' => (Phones::parse((string) $data['phone']) ?? throw CustomerRejected::phoneInvalid())->e164,
-            ...array_intersect_key($location, array_flip(self::LOCATION_FIELDS)),
+            'phone' => (Phones::parse((string) $data['phone'], $country) ?? throw CustomerRejected::phoneInvalid())->e164,
+            ...$this->columns($location, $country),
             'street_line' => trim((string) $data['street_line']),
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $location
+     * @return array<string, string|null>
+     */
+    private function columns(array $location, string $country): array
+    {
+        $optional = fn (string $field): ?string => ($location[$field] ?? '') === '' ? null : $location[$field];
+
+        return [
+            ...array_intersect_key($location, array_flip(['province_code', 'province_name', 'ward_code', 'ward_name'])),
+            'country_code' => $country, 'city' => $optional('city'), 'region' => $optional('region'), 'postal_code' => $optional('postal_code'),
         ];
     }
 }

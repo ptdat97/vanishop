@@ -12,6 +12,7 @@ const props = defineProps<{
     /** URL của đơn (`…/orders/{id}`). */
     url: string;
     address: Record<string, string>;
+    addressLines: string[];
     lockVersion: number;
     canEdit: boolean;
     addressDirectory: AddressDirectory | null;
@@ -218,19 +219,8 @@ onBeforeUnmount(() => {
         </div>
 
         <template v-if="!editingAddress">
-            <p>
-                {{
-                    address.street_line
-                }}
-            </p>
-
-            <p class="text-slate-600">
-                {{
-                    address.ward_name
-                }},
-                {{
-                    address.province_name
-                }}
+            <p v-for="(line, index) in addressLines" :key="index" :class="index === 0 ? '' : 'text-slate-600'">
+                {{ line }}
             </p>
         </template>
 

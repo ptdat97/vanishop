@@ -289,7 +289,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         }
 
         $contact = (array) $request->contact;
-        $phone = Phones::parse((string) ($contact['phone'] ?? ''));
+        $phone = Phones::parse((string) ($contact['phone'] ?? ''), $this->addresses->country($request->shippingAddress ?? []));
         if ($phone === null || trim((string) ($contact['full_name'] ?? '')) === '') {
             return null;
         }
@@ -320,7 +320,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         // Thuộc tính ngữ cảnh cho khuyến mãi (mã giới thiệu, chiến dịch…) do plugin bổ sung từ request.
         $attributes = Hook::filter('vani.checkout.context', [], $request);
         $attributes = is_array($attributes) ? array_filter($attributes, 'is_string', ARRAY_FILTER_USE_KEY) : [];
-        if ($customerId === null && ($phone = Phones::parse((string) ($request->contact['phone'] ?? ''))) !== null) {
+        if ($customerId === null && ($phone = Phones::parse((string) ($request->contact['phone'] ?? ''), $this->addresses->country($request->shippingAddress ?? []))) !== null) {
             $attributes['promotion_usage_customer_id'] = $this->customers->idByPhone($phone->e164);
         }
 
@@ -444,10 +444,10 @@ final class CheckoutService implements Checkout, VoucherPreview
             totalAmount: $totals->grandTotal->amount,
             customer: [
                 'full_name' => trim((string) $contact['full_name']),
-                'phone' => Phones::fromString((string) $contact['phone'])->e164,
+                'phone' => Phones::fromString((string) $contact['phone'], $this->addresses->country($request->shippingAddress ?? []))->e164,
                 'email' => $email === '' ? null : mb_strtolower($email),
             ],
-            // Chụp tên tỉnh/phường chuẩn theo danh mục địa giới (nếu có).
+            // Chụp mã nước và tên tỉnh/phường chuẩn theo danh mục địa giới (nếu có).
             shippingAddress: $this->addresses->normalize(array_map(fn (mixed $value): string => trim((string) $value), (array) $request->shippingAddress))
                 ?? array_map(fn (mixed $value): string => trim((string) $value), (array) $request->shippingAddress),
             shippingMethod: ['code' => $totals->shipping?->code, 'label' => $totals->shipping?->label, 'source' => $totals->shipping?->source, 'fee' => $totals->shippingFee()->amount],

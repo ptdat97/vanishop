@@ -14,6 +14,7 @@ return [
     'phone_taken' => 'SĐT đã có tài khoản — hãy đăng nhập hoặc dùng SĐT khác.',
     'registration_expired' => 'Phiên đăng ký đã hết hạn — vui lòng đăng ký lại.',
     'phone_invalid' => 'Số điện thoại không hợp lệ.',
+    'country_unavailable' => 'Cửa hàng chưa giao tới nước này.',
     'address_invalid' => 'Tỉnh/thành hoặc phường/xã không hợp lệ. Vui lòng chọn lại theo danh mục hành chính hiện hành.',
     'address_limit' => 'Sổ địa chỉ tối đa :max địa chỉ.',
     'not_found' => 'Không tìm thấy khách hàng.',

@@ -484,6 +484,7 @@ class Modules\Customer\Contracts\CustomerRejected extends Modules\Shared\Domain\
   static registrationExpired(): self
   static addressLimit(int $max): self
   static phoneInvalid(): self
+  static countryUnavailable(): self
   static addressInvalid(): self
   static notFound(): self
   static mergeInvalid(string $reason): self
@@ -1488,7 +1489,7 @@ enum Modules\Payment\Contracts\Data\InitiationType
   static from(string|int $value): static
   static tryFrom(string|int $value): ?static
 class Modules\Payment\Contracts\Data\PaymentContext
-  __construct(Modules\Shared\Domain\Money\Money $amount, ?string $provinceCode = NULL, ?string $wardCode = NULL, ?string $shippingMethod = NULL, ?string $shippingSource = NULL, int $itemCount = 0, string $channel = 'web')
+  __construct(Modules\Shared\Domain\Money\Money $amount, ?string $provinceCode = NULL, ?string $wardCode = NULL, ?string $shippingMethod = NULL, ?string $shippingSource = NULL, int $itemCount = 0, string $channel = 'web', ?string $countryCode = NULL)
 class Modules\Payment\Contracts\Data\PaymentData
   __construct(string $publicId, string $gatewayCode, string $orderNumber, Modules\Shared\Domain\Money\Money $amount, string $status, ?string $gatewayReference, ?DateTimeImmutable $expiresAt, ?string $returnUrl = NULL, array $customer = array (
   'full_name' => '',
@@ -1903,6 +1904,7 @@ class Modules\Returns\Events\ReturnResolved
 interface Modules\Shared\Contracts\AddressDirectory
   const TAG = 'vani.address.directories'
   code(): string
+  countryCode(): string
   provinces(): array
   wards(string $provinceCode): array
   province(string $provinceCode): ?array
@@ -2039,7 +2041,9 @@ interface Modules\Shared\Contracts\Settings
   define(Modules\Shared\Contracts\Data\SettingDefinition $definition): void
   definitions(?string $namespace = NULL): array
 interface Modules\Shared\Contracts\ShippingAddresses
-  directory(): ?Modules\Shared\Contracts\AddressDirectory
+  country(array $address): string
+  directory(?string $countryCode = NULL): ?Modules\Shared\Contracts\AddressDirectory
+  missing(array $address): array
   normalize(array $address): ?array
 class Modules\Shared\Events\PageCacheTagsInvalidated
   __construct(array $tags)

@@ -23,7 +23,7 @@ final class CustomerQueries
     public function search(?string $q, ?string $status, int $perPage = 30, ?array $ids = null, ?int $groupId = null, ?string $tag = null, ?ListSort $sort = null): LengthAwarePaginator
     {
         $q = trim((string) $q);
-        $phone = $q === '' ? null : Phones::parse($q);
+        $phone = $q === '' ? null : Phones::recognize($q);
 
         // Trang sâu nhanh (db-refactor L54): id qua index phủ rồi nạp dòng của trang.
         return DeferredPage::paginate(Customer::query()

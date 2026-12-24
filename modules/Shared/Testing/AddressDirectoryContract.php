@@ -6,6 +6,7 @@ namespace Modules\Shared\Testing;
 
 use Closure;
 use Modules\Shared\Contracts\AddressDirectory;
+use Modules\Shared\Support\Countries;
 
 /**
  * Contract test cho AddressDirectory. Kiểm tra: mã; danh sách tỉnh không rỗng, {code, name} chuỗi, mã không trùng; tra
@@ -19,8 +20,9 @@ final class AddressDirectoryContract
     public static function define(string $label, Closure $directory): void
     {
         describe("AddressDirectory contract: {$label}", function () use ($directory): void {
-            it('có mã; tỉnh {code, name}, không trùng mã', function () use ($directory): void {
+            it('có mã, mã nước ISO; tỉnh {code, name}, không trùng mã', function () use ($directory): void {
                 expect($directory()->code())->toMatch('/^[a-z][a-z0-9_-]*$/');
+                expect(Countries::exists($directory()->countryCode()))->toBeTrue();
                 $provinces = $directory()->provinces();
                 expect($provinces)->not->toBe([]);
                 foreach ($provinces as $province) {

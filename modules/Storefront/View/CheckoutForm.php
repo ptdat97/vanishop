@@ -8,6 +8,8 @@ use Illuminate\Contracts\Support\MessageBag;
 use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
+use Modules\Shared\Support\AddressLines;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\Phones;
 
 /**
@@ -52,7 +54,11 @@ final class CheckoutForm
     public function for(array $old, ?int $customerId, ?MessageBag $errors): array
     {
         $customer = $customerId === null ? null : $this->customers->find($customerId);
-        $addresses = $customer === null ? [] : $this->sessions->addresses($customer->id);
+        $addresses = $customer === null ? [] : array_values(array_filter(
+            $this->sessions->addresses($customer->id),
+            // Form checkout chỉ có ô tỉnh/phường của nước cửa hàng (ADR-061: form nước khác ở đợt 3).
+            fn (array $address): bool => ($address['country_code'] ?? Countries::store()) === Countries::store(),
+        ));
         $saved = array_map(fn (array $address): array => [
             'id' => (int) $address['id'],
             'label' => $this->addressLabel($address),
@@ -103,7 +109,7 @@ final class CheckoutForm
      */
     private function addressLabel(array $address): string
     {
-        $parts = array_filter([$address['label'] ?? null, $address['full_name'] ?? null, $address['street_line'] ?? null, $address['ward_name'] ?? null, $address['province_name'] ?? null]);
+        $parts = array_filter([$address['label'] ?? null, $address['full_name'] ?? null, AddressLines::inline($address)]);
 
         return implode(' · ', array_map(fn (mixed $part): string => (string) $part, $parts));
     }

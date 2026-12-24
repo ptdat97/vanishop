@@ -11,12 +11,28 @@ namespace Modules\Shared\Contracts;
  */
 interface ShippingAddresses
 {
-    /** null = không có danh mục (địa chỉ nhập tự do). */
-    public function directory(): ?AddressDirectory;
+    /**
+     * Mã nước ISO 3166-1 của địa chỉ; dữ liệu cũ hoặc nơi gọi chưa gửi `country_code` → nước của cửa hàng.
+     *
+     * @param  array<string, mixed>  $address
+     */
+    public function country(array $address): string;
+
+    /** Danh mục địa giới của một nước (mặc định: nước của cửa hàng); null = không có danh mục. */
+    public function directory(?string $countryCode = null): ?AddressDirectory;
 
     /**
-     * Có danh mục: `province_code`/`ward_code` phải hợp lệ và khớp nhau → tên lấy theo danh mục; sai → null.
-     * Không có danh mục: trả nguyên địa chỉ.
+     * Trường bắt buộc còn thiếu theo nước của địa chỉ. Nước có danh mục hoặc nước của cửa hàng: tỉnh, phường, số nhà. Nước
+     * khác: `street_line`, `city`, thêm `region`, `postal_code` ở nước cần.
+     *
+     * @param  array<string, mixed>  $address
+     * @return list<string>
+     */
+    public function missing(array $address): array;
+
+    /**
+     * Thêm `country_code`. Có danh mục: `province_code`/`ward_code` phải hợp lệ và khớp nhau → tên lấy theo danh mục; sai →
+     * null. Nước khác: giữ `city`, `region`, `postal_code`, để trống tỉnh/phường. Mã nước lạ → null.
      *
      * @param  array<string, string>  $address
      * @return array<string, string>|null

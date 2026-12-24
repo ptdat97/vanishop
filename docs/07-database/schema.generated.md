@@ -26,7 +26,7 @@
 | [`collection_product`](#collection_product) | 3 |
 | [`collection_translations`](#collection_translations) | 8 |
 | [`collections`](#collections) | 10 |
-| [`customer_addresses`](#customer_addresses) | 13 |
+| [`customer_addresses`](#customer_addresses) | 17 |
 | [`customer_consent_events`](#customer_consent_events) | 9 |
 | [`customer_consents`](#customer_consents) | 9 |
 | [`customer_email_verification_tokens`](#customer_email_verification_tokens) | 3 |
@@ -512,6 +512,10 @@ Index: unique (slug); PK (id)
 | `is_default` | tinyint(1) |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
+| `country_code` | char(2) |  | `VN` |
+| `city` | varchar(120) | có |  |
+| `region` | varchar(120) | có |  |
+| `postal_code` | varchar(16) | có |  |
 
 Index: index (customer_id); PK (id)
 

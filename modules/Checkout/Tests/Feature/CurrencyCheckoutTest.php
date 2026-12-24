@@ -1,11 +1,15 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Modules\Cart\Contracts\Carts;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Contracts\MarketSetup;
+use Modules\Shared\Domain\Money\ExchangeRate;
+use Modules\Shared\Domain\Money\Money;
 
 require_once __DIR__.'/CheckoutTestHelpers.php';
 
@@ -39,4 +43,38 @@ it('giỏ USD tính bằng giá USD; SKU chưa có giá USD không thêm đượ
 
     $view = $this->getJson("/api/storefront/v1/carts/{$cart}", $headers)->assertOk();
     expect($view->json('data.subtotal.amount'))->toBe(5_000)->and($view->json('data.subtotal.currency'))->toBe('USD');
+});
+
+it('từ chối nước không giao tới và giỏ khác tiền tệ với nước giao (ADR-061 §4)', function (string $currency, array $address, array $expected) {
+    app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
+    app(MarketSetup::class)->save('intl', ['US'], true);
+    [$cart, $headers] = ($this->cart)($currency);
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertSuccessful();
+    $payload = C::orderPayload(['expected_total' => 330_000]);
+    $payload['shipping_address'] = [...$payload['shipping_address'], ...$address];
+
+    $issues = $this->postJson("/api/storefront/v1/checkout/{$cart}/orders", $payload, [...$headers, 'Idempotency-Key' => 'country-'.md5($currency.json_encode($address))])
+        ->assertStatus(422)->assertJsonPath('error.code', 'checkout.invalid')->json('error.details.issues');
+    $address = array_values(array_filter($issues, fn (array $issue): bool => str_starts_with((string) $issue['field'], 'shipping_address.')));
+
+    expect(array_map(fn (array $issue): string => $issue['code'].':'.$issue['field'], $address))->toBe($expected)
+        ->and(Order::query()->exists())->toBeFalse();
+})->with([
+    'nước không giao tới' => ['VND', ['country_code' => 'FR', 'city' => 'Paris', 'postal_code' => '75001'], ['country_unavailable:shipping_address.country_code']],
+    'giỏ VND giao tới Mỹ' => ['VND', ['country_code' => 'US', 'city' => 'Oakland', 'region' => 'CA', 'postal_code' => '94601'], ['country_currency_mismatch:shipping_address.country_code']],
+    'giỏ USD giao trong nước' => ['USD', [], ['country_currency_mismatch:shipping_address.country_code']],
+    'thiếu bang và mã bưu chính' => ['USD', ['country_code' => 'US', 'city' => 'Oakland'], ['required:shipping_address.region', 'required:shipping_address.postal_code']],
+]);
+
+it('đơn lưu mã nước; đơn cũ chưa có mã nước đọc ra nước của cửa hàng', function () {
+    [$cart, $headers] = ($this->cart)('VND');
+    $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertSuccessful();
+    $this->postJson("/api/storefront/v1/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 330_000]), [...$headers, 'Idempotency-Key' => 'country-old-0001'])->assertCreated();
+    $order = Order::query()->sole();
+    $stored = json_decode((string) $order->getRawOriginal('shipping_address'), true);
+    expect($stored['country_code'])->toBe('VN');
+
+    unset($stored['country_code']);
+    DB::table('orders')->where('id', $order->id)->update(['shipping_address' => json_encode($stored)]);
+    expect($order->fresh()->shipping_address)->toEqual([...$stored, 'country_code' => 'VN']);
 });

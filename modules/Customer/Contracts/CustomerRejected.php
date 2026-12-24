@@ -135,6 +135,11 @@ final class CustomerRejected extends BusinessRuleViolation
         return new self(__('customer::messages.phone_invalid'), 'customer.phone_invalid', 422);
     }
 
+    public static function countryUnavailable(): self
+    {
+        return new self(__('customer::messages.country_unavailable'), 'customer.country_unavailable', 422);
+    }
+
     public static function addressInvalid(): self
     {
         return new self(__('customer::messages.address_invalid'), 'customer.address_invalid', 422);

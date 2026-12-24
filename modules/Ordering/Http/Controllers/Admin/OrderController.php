@@ -55,8 +55,10 @@ use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListFilters;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
+use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\Code128;
 use Modules\Shared\Support\ContactMask;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\ExternalCalls;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\Phones;
@@ -189,7 +191,7 @@ final class OrderController
                 'age_hours' => (int) floor($order->placed_at->diffInMinutes(now()) / 60),
                 'customer' => (string) ($order->customer_snapshot['full_name'] ?? ''),
                 'phone' => Phones::display($order->customer_phone),
-                'province' => (string) ($order->shipping_address['province_name'] ?? ''),
+                'province' => AddressLines::levels($order->shipping_address)[1],
                 'items' => $order->lines->map(fn (OrderLine $line): array => ['sku' => $line->sku, 'quantity' => $line->quantity])->filter(fn (array $line): bool => $line['quantity'] > 0)->values()->all(),
                 'total' => $order->total_amount,
                 'stage' => (string) $order->getAttribute('stage'),
@@ -279,6 +281,9 @@ final class OrderController
             // Đổi size/màu (L41): tải khi mở hộp đổi (`only: ['variantChoices']`).
             'variantChoices' => Inertia::optional(fn (): array => app(LineVariantChoices::class)->forOrder($order->id)),
             // Có danh mục địa giới: form đổi địa chỉ chọn tỉnh/phường (phường tải qua Storefront API).
+            'addressLines' => AddressLines::of($detail->shippingAddress),
+            // Form đổi địa chỉ chỉ có ô tỉnh/phường của nước cửa hàng (ADR-061: form nước khác ở đợt 3).
+            'addressEditable' => $addresses->country($detail->shippingAddress) === Countries::store(),
             'addressDirectory' => ($directory = $addresses->directory()) === null ? null : [
                 'provinces' => $directory->provinces(),
                 'wards' => ($code = (string) ($detail->shippingAddress['province_code'] ?? '')) === '' ? [] : $directory->wards($code),
@@ -390,7 +395,6 @@ final class OrderController
             'current' => $current?->code(),
             'shopName' => (string) config('app.name'),
             'orders' => $orders->map(function (Order $order) use ($money): array {
-                $address = (array) $order->shipping_address;
                 $lines = $order->lines->map(fn (OrderLine $line): array => [
                     'name' => $line->product_name, 'sku' => $line->sku, 'variant' => VariantOptionsText::label((array) ($line->variant_options ?? [])),
                     'quantity' => $line->quantity,
@@ -404,7 +408,7 @@ final class OrderController
                     'placed_at' => StoreClock::format($order->placed_at),
                     'recipient' => (string) ($order->customer_snapshot['full_name'] ?? ''),
                     'phone' => Phones::display($order->customer_snapshot['phone'] ?? $order->customer_phone),
-                    'address' => implode(', ', array_filter([$address['street_line'] ?? '', $address['ward_name'] ?? '', $address['province_name'] ?? ''])),
+                    'address' => AddressLines::inline($order->shipping_address),
                     'shipping_method' => (string) ($order->shipping_method['label'] ?? ''),
                     'lines' => $lines->all(),
                     // Số món phải bỏ vào kiện: set tính theo từng món của nó.

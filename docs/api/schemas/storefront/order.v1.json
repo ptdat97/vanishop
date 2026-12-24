@@ -120,7 +120,8 @@
             "required": [
                 "province_name",
                 "ward_name",
-                "street_line"
+                "street_line",
+                "country_code"
             ],
             "properties": {
                 "province_name": {
@@ -137,8 +138,22 @@
                 },
                 "ward_code": {
                     "type": "string"
+                },
+                "country_code": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
+                },
+                "city": {
+                    "type": "string"
+                },
+                "region": {
+                    "type": "string"
+                },
+                "postal_code": {
+                    "type": "string"
                 }
-            }
+            },
+            "description": "Nước không dùng tỉnh/phường: tỉnh/phường là chuỗi rỗng, có `city`, `region`, `postal_code`."
         },
         "shipping_method": {
             "type": [

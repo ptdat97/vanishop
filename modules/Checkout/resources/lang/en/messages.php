@@ -8,6 +8,8 @@ return [
     'cart_not_ready' => 'Some items in the cart are out of stock or unavailable. Please update the cart.',
     'name_required' => 'Please enter the recipient name.',
     'phone_invalid' => 'The phone number is not valid.',
+    'country_unavailable' => 'We do not ship to this country yet.',
+    'country_currency_mismatch' => 'Your cart is priced in :currency and cannot be shipped to this country. Please change "Ship to" and start a new cart.',
     'address_invalid' => 'Invalid province or ward.',
     'address_required' => 'Please enter the full shipping address.',
     'shipping_unavailable' => 'The shipping method is not available.',

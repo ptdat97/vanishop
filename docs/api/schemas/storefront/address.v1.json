@@ -12,7 +12,12 @@
         "ward_code",
         "ward_name",
         "street_line",
-        "is_default"
+        "is_default",
+        "country_code",
+        "city",
+        "region",
+        "postal_code",
+        "formatted"
     ],
     "properties": {
         "id": {
@@ -47,6 +52,33 @@
         },
         "is_default": {
             "type": "boolean"
+        },
+        "country_code": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "ISO 3166-1. Nước không dùng tỉnh/phường: bốn trường tỉnh/phường là chuỗi rỗng, dùng `city`, `region`, `postal_code`."
+        },
+        "city": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "region": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "postal_code": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "formatted": {
+            "type": "string",
+            "description": "Địa chỉ một dòng để hiển thị."
         }
     },
     "title": "Địa chỉ trong sổ địa chỉ"

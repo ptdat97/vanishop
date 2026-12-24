@@ -15,7 +15,7 @@ final readonly class CheckoutRequest
 {
     /**
      * @param  array{full_name: string, phone: string, email: ?string}|null  $contact
-     * @param  array{province_code: string, province_name: string, ward_code: string, ward_name: string, street_line: string}|null  $shippingAddress
+     * @param  array{province_code: string, province_name: string, ward_code: string, ward_name: string, street_line: string, country_code?: string, city?: string, region?: string, postal_code?: string}|null  $shippingAddress
      * @param  list<string>|null  $voucherCodes  null = dùng mã giảm giá đang lưu trên giỏ (0.4.8, ADR-044 — kênh storefront luôn
      *                                           truyền null); danh sách = tính thử với đúng các mã này (xem trước mã trước khi lưu)
      */

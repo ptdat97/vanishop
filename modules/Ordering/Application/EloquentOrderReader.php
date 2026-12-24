@@ -123,7 +123,7 @@ final class EloquentOrderReader implements OrderReader
 
     public function deliveryHistory(string $phone, ?int $exceptOrderId = null): array
     {
-        $parsed = Phones::parse($phone);
+        $parsed = Phones::recognize($phone);
         if ($parsed === null) {
             return ['orders' => 0, 'delivered' => 0, 'returned_to_sender' => 0, 'cancelled' => 0];
         }

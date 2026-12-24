@@ -14,6 +14,7 @@ use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Shared\Domain\Phone\InvalidPhoneNumber;
 use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreLocale;
 
@@ -43,7 +44,8 @@ final class CustomerService implements Customers
      */
     public function resolveForCheckout(string $phone, string $fullName, ?string $email): int
     {
-        $e164 = Phones::fromString($phone)->e164;
+        // Checkout đã kiểm số theo nước giao (ADR-061 §6): ở đây chỉ đọc lại, có thể là số nước ngoài.
+        $e164 = (Phones::recognize($phone) ?? throw new InvalidPhoneNumber($phone))->e164;
         $email = $email === null ? '' : mb_strtolower(trim($email));
         $existing = $this->activeByPhone($e164);
         if ($email !== '' && $existing === null) {

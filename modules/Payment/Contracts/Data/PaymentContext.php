@@ -9,7 +9,8 @@ use Modules\Shared\Domain\Money\Money;
 
 /**
  * Dữ liệu để cổng quyết định có khả dụng không ở checkout: số tiền, nơi giao (COD theo vùng), phương thức giao khách chọn
- * (`shippingSource` = mã hãng nếu phí do hãng báo), số món, kênh đặt (web | app | zalo | admin).
+ * (`shippingSource` = mã hãng nếu phí do hãng báo), số món, kênh đặt (web | app | zalo | admin), nước giao
+ * (`countryCode`, ISO 3166-1, ADR-061).
  */
 #[PluginApi]
 final readonly class PaymentContext
@@ -22,5 +23,6 @@ final readonly class PaymentContext
         public ?string $shippingSource = null,
         public int $itemCount = 0,
         public string $channel = 'web',
+        public ?string $countryCode = null,
     ) {}
 }

@@ -154,7 +154,7 @@ it('Admin: đổi địa chỉ trước khi giao (lưu địa chỉ cũ trong l�
     $this->post("{$this->admin}/{$order->id}/notes", ['note' => 'Giao sau 17h'])->assertSessionHasNoErrors();
 
     $event = DB::table('order_events')->where('order_id', $order->id)->where('type', 'address_changed')->first();
-    expect($order->fresh()->shipping_address)->toEqual(['province_code' => '01', 'province_name' => 'Thành phố Hà Nội', 'ward_code' => '10101003', 'ward_name' => 'Phường Ba Đình', 'street_line' => '1 Hoàng Diệu'])
+    expect($order->fresh()->shipping_address)->toEqual(['province_code' => '01', 'province_name' => 'Thành phố Hà Nội', 'ward_code' => '10101003', 'ward_name' => 'Phường Ba Đình', 'street_line' => '1 Hoàng Diệu', 'country_code' => 'VN'])
         ->and(json_decode($event->data, true)['from']['province_name'])->toBe('Thành phố Hồ Chí Minh')
         ->and(DB::table('order_events')->where('type', 'note')->exists())->toBeTrue();
 

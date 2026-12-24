@@ -31,7 +31,7 @@ interface CustomerAccounts
     /**
      * Có danh mục địa giới: mã tỉnh/phường phải hợp lệ (tên lấy theo danh mục), sai → `customer.address_invalid`.
      *
-     * @param  array<string, mixed>  $data  label, full_name, phone, province_code, province_name?, ward_code, ward_name?, street_line, is_default?
+     * @param  array<string, mixed>  $data  label, full_name, phone, province_code, province_name?, ward_code, ward_name?, street_line, country_code?, city?, region?, postal_code?, is_default?
      * @return array<string, mixed>
      */
     public function addAddress(int $customerId, array $data): array;

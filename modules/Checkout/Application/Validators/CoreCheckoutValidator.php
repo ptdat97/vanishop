@@ -9,6 +9,7 @@ use Modules\Checkout\Contracts\CheckoutValidator;
 use Modules\Checkout\Contracts\Data\CheckoutIssue;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Checkout\Contracts\Data\Totals;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Support\Phones;
 
@@ -20,6 +21,7 @@ final class CoreCheckoutValidator implements CheckoutValidator
     public function __construct(
         private readonly PaymentMethods $payments,
         private readonly ShippingAddresses $addresses,
+        private readonly Markets $markets,
     ) {}
 
     public function code(): string
@@ -36,24 +38,28 @@ final class CoreCheckoutValidator implements CheckoutValidator
         }
 
         $contact = $request->contact ?? [];
+        $country = $this->addresses->country($request->shippingAddress ?? []);
         if (trim((string) ($contact['full_name'] ?? '')) === '') {
             $issues[] = new CheckoutIssue('required', __('checkout::messages.name_required'), 'contact.full_name');
         }
-        if (Phones::parse((string) ($contact['phone'] ?? '')) === null) {
+        if (Phones::parse((string) ($contact['phone'] ?? ''), $country) === null) {
             $issues[] = new CheckoutIssue('phone_invalid', __('checkout::messages.phone_invalid'), 'contact.phone');
         }
 
-        // Có danh mục địa giới: chỉ cần mã tỉnh/phường (tên lấy theo danh mục) và mã phải hợp lệ, khớp nhau.
-        $directory = $this->addresses->directory();
-        $required = $directory === null ? ['province_code', 'province_name', 'ward_code', 'ward_name', 'street_line'] : ['province_code', 'ward_code', 'street_line'];
-        $missing = false;
-        foreach ($required as $field) {
-            if (trim((string) ($request->shippingAddress[$field] ?? '')) === '') {
-                $issues[] = new CheckoutIssue('required', __('checkout::messages.address_required'), "shipping_address.{$field}");
-                $missing = true;
-            }
+        $address = array_map('strval', (array) $request->shippingAddress);
+        $market = $this->markets->forCountry($country);
+        if ($market === null) {
+            $issues[] = new CheckoutIssue('country_unavailable', __('checkout::messages.country_unavailable'), 'shipping_address.country_code');
+        } elseif ($market->currencyCode !== $totals->currencyCode) {
+            // Một đơn một tiền tệ (ADR-061 §4): giỏ ở tiền tệ khác thì không đặt được cho nước này.
+            $issues[] = new CheckoutIssue('country_currency_mismatch', __('checkout::messages.country_currency_mismatch', ['currency' => $totals->currencyCode]), 'shipping_address.country_code');
         }
-        if ($directory !== null && ! $missing && $this->addresses->normalize(array_map('strval', (array) $request->shippingAddress)) === null) {
+        $missing = $this->addresses->missing($address);
+        foreach ($missing as $field) {
+            $issues[] = new CheckoutIssue('required', __('checkout::messages.address_required'), "shipping_address.{$field}");
+        }
+        // Danh mục địa giới: mã tỉnh/phường phải hợp lệ, khớp nhau (tên lấy theo danh mục).
+        if ($market !== null && $missing === [] && $this->addresses->normalize($address) === null) {
             $issues[] = new CheckoutIssue('address_invalid', __('checkout::messages.address_invalid'), 'shipping_address.ward_code');
         }
 

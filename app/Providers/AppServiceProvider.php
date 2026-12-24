@@ -31,6 +31,7 @@ use Modules\Shared\Contracts\Metrics;
 use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
 use Modules\Shared\Contracts\ShippingAddresses;
+use Modules\Shared\Support\Countries;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -43,8 +44,11 @@ class AppServiceProvider extends ServiceProvider
         // Luật số điện thoại của thị trường (0.3.42): implementation đang bật theo cấu hình; không có hiệu lực → `international`.
         // Danh mục địa giới (vòng 0, cùng mẫu PhoneNumberPolicy): AddressDirectory đầu tiên đang bật; không có → địa chỉ tự do.
         $this->app->bind(ShippingAddresses::class, fn (Application $app): ShippingAddresses => new Addresses(fn (): iterable => $app->make(Extensions::class)->tagged(AddressDirectory::TAG)));
-        $this->app->bind(PhoneNumberPolicy::class, fn (Application $app): PhoneNumberPolicy => $app->make(Extensions::class)->select(
-            PhoneNumberPolicy::TAG, (string) config('vanishop.locale.phone_policy', InternationalPhonePolicy::CODE), InternationalPhonePolicy::CODE,
+        $this->app->bind(PhoneNumberPolicy::class, fn (Application $app, array $parameters): PhoneNumberPolicy => (
+            // Giao tới nước khác (ADR-061 §6): policy mang mã nước đó, không có thì chỉ nhận số dạng quốc tế.
+            in_array($parameters['country'] ?? null, [null, Countries::store()], true)
+                ? $app->make(Extensions::class)->select(PhoneNumberPolicy::TAG, (string) config('vanishop.locale.phone_policy', InternationalPhonePolicy::CODE), InternationalPhonePolicy::CODE)
+                : $app->make(Extensions::class)->select(PhoneNumberPolicy::TAG, strtolower((string) $parameters['country']))
         ) ?? new InternationalPhonePolicy);
     }
 

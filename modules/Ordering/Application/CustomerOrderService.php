@@ -21,7 +21,7 @@ final class CustomerOrderService implements CustomerOrders
 
     public function track(string $number, string $phone): ?OrderDetail
     {
-        $e164 = Phones::parse($phone)?->e164;
+        $e164 = Phones::recognize($phone)?->e164;
         if ($e164 === null) {
             return null;
         }
