@@ -10,6 +10,7 @@ use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers;
+use Modules\Shared\Contracts\MarketSetup;
 
 require_once __DIR__.'/CatalogTestHelpers.php';
 require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';
@@ -164,4 +165,25 @@ it('cờ theo dõi tồn kho: mặc định bật; tắt khi tạo, bật lại 
     expect($product->fresh()->track_inventory)->toBeFalse();
     $this->put("{$this->base}/{$product->id}", productPayload(['lock_version' => 1, 'track_inventory' => true]))->assertSessionHasNoErrors();
     expect($product->fresh()->track_inventory)->toBeTrue();
+});
+
+it('dữ liệu hải quan: ô chỉ hiện khi có tiền tệ thứ hai, mã HS bỏ dấu chấm, mô tả phải không dấu; lọc được sản phẩm còn thiếu (ADR-061)', function () {
+    $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('customsCountries', null));
+
+    app(MarketSetup::class)->save('intl', ['US'], false);
+    $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('customsCountries.0.value', 'VN'));
+    $customs = ['hs_code' => '6204.43.40.00', 'origin_country' => 'VN', 'description' => "Women's silk dress"];
+    $this->post('/admin/catalog/products', productPayload(['customs' => [...$customs, 'description' => 'Đầm lụa']]))->assertSessionHasErrors('customs.description');
+    $this->post('/admin/catalog/products', productPayload(['customs' => [...$customs, 'hs_code' => '62']]))->assertSessionHasErrors('customs.hs_code');
+    $this->post('/admin/catalog/products', productPayload(['customs' => $customs]))->assertSessionHasNoErrors();
+
+    $product = Product::query()->sole();
+    expect($product)->hs_code->toBe('6204434000')->origin_country->toBe('VN')->customs_description->toBe("Women's silk dress");
+    $total = fn (): int => $this->get('/admin/catalog/products?missing=customs')->assertOk()->inertiaProps('pagination.total');
+    expect($total())->toBe(0);
+    // Lưu không gửi khối hải quan (form cửa hàng một tiền tệ) giữ nguyên dữ liệu.
+    $this->put("/admin/catalog/products/{$product->id}", productPayload(['lock_version' => $product->lock_version]))->assertSessionHasNoErrors();
+    expect($product->fresh()->hs_code)->toBe('6204434000');
+    $product->update(['hs_code' => null]);
+    expect($total())->toBe(1);
 });

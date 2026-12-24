@@ -76,6 +76,8 @@ const props = defineProps<{
     };
 
     printUrl: string;
+    /** Đơn quốc tế: hoá đơn thương mại kèm kiện hàng. */
+    commercialInvoiceUrl: string | null;
     timeline: TimelineEntry[];
 
     can: {
@@ -322,6 +324,9 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
 
         <a :href="printUrl" target="_blank" rel="noopener" :class="secondaryButton">
             {{ t('ordering::admin.orders_show.print_packing_slip') }}
+        </a>
+        <a v-if="commercialInvoiceUrl" :href="commercialInvoiceUrl" target="_blank" rel="noopener" :class="secondaryButton">
+            {{ t('ordering::admin.orders_show.print_commercial_invoice') }}
         </a>
 
         <button v-if="nextAction" type="button" :class="primaryButton" :disabled="actionPending" data-next-action

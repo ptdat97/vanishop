@@ -31,6 +31,8 @@ import type { CatalogLabels, LinkGroupRow, ProductSet, Translations, VideoRow } 
 type Fields = 'name' | 'slug' | 'description' | 'care_instructions' | 'meta_title' | 'meta_description';
 type AttributeValue = number | number[] | string | boolean | null;
 
+type Customs = { hs_code: string | null; origin_country: string | null; description: string | null };
+
 const props = defineProps<{
     baseUrl: string;
     linkTypesUrl: string;
@@ -50,6 +52,7 @@ const props = defineProps<{
         published_to: string | null;
         lock_version: number;
         track_inventory: boolean;
+        customs: Customs;
         category_ids: number[];
         primary_category_id: number | null;
         brand_id: number | null;
@@ -67,6 +70,8 @@ const props = defineProps<{
     attributeUrls: { index: string; store: string };
     statuses: string[];
     canManagePrices: boolean;
+    /** Nước xuất xứ chọn được; null = cửa hàng chỉ bán trong nước, không cần dữ liệu hải quan. */
+    customsCountries: Array<{ value: string; label: string }> | null;
     linkTypes: Array<{ id: number; label: string; is_active: boolean }>;
     videoDrivers: Array<{ code: string; label: string; hint: string }>;
     extensionSections: ExtensionSection[];
@@ -118,6 +123,7 @@ const { form, save } = useAdminForm({
     published_to: props.product?.published_to ?? null,
     lock_version: props.product?.lock_version ?? null,
     track_inventory: props.product?.track_inventory ?? true,
+    customs: { hs_code: props.product?.customs.hs_code ?? '', origin_country: props.product?.customs.origin_country ?? null, description: props.product?.customs.description ?? '' } as Customs,
     category_ids: props.product?.category_ids ?? ([] as number[]),
     primary_category_id: props.product?.primary_category_id ?? null,
     brand_id: props.product?.brand_id ?? null,
@@ -510,6 +516,21 @@ async function destroy(): Promise<void> {
                         <button type="button" :class="primaryButton" :disabled="form.processing" data-save-variants @click="submit">{{ product ? t('catalog::admin.products_form.save') : t('catalog::admin.products_form.save_product') }}</button>
                     </template>
                 </FullscreenDialog>
+                <section v-if="customsCountries" class="rounded-lg border border-slate-200 bg-white p-5" data-customs>
+                    <h2 class="font-medium text-slate-900">{{ t('catalog::admin.products_form.customs') }}</h2>
+                    <p class="mb-3 text-sm text-slate-500">{{ t('catalog::admin.products_form.customs_hint') }}</p>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <FormField :label="t('catalog::admin.products_form.hs_code')" :hint="t('catalog::admin.products_form.hs_code_hint')" :error="errors['customs.hs_code']">
+                            <input v-model="form.customs.hs_code" :class="inputClass" inputmode="numeric" maxlength="14" data-hs-code />
+                        </FormField>
+                        <FormField :label="t('catalog::admin.products_form.origin_country')" :error="errors['customs.origin_country']">
+                            <Select v-model="form.customs.origin_country" :options="customsCountries" :empty-label="t('catalog::admin.products_form.none')" :empty-value="null" />
+                        </FormField>
+                        <FormField class="sm:col-span-2" :label="t('catalog::admin.products_form.customs_description')" :hint="t('catalog::admin.products_form.customs_description_hint')" :error="errors['customs.description']">
+                            <input v-model="form.customs.description" :class="inputClass" maxlength="255" lang="en" data-customs-description />
+                        </FormField>
+                    </div>
+                </section>
                 <ProductSetItems v-if="product" :product-url="productUrl" :set="product.set" :can-manage-prices="canManagePrices" />
                 <ProductVideos v-if="product" :product-url="productUrl" :videos="product.videos" :drivers="videoDrivers" />
                 <ProductLinks v-if="product" :product-url="productUrl" :links="product.links" :link-types="linkTypes" :link-types-url="linkTypesUrl" />

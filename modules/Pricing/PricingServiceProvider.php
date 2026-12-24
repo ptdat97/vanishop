@@ -7,6 +7,7 @@ namespace Modules\Pricing;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
+use Modules\Catalog\Contracts\CustomsDirectory;
 use Modules\Catalog\Contracts\VariantFieldProvider;
 use Modules\Catalog\Contracts\VariantUsage;
 use Modules\Catalog\Events\ProductDuplicated;
@@ -82,7 +83,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $this->app->bindIf(CustomerGroupDirectory::class, NoCustomerGroups::class); // module Customer ghi đè
         $this->app->bind(PriceResolver::class, fn (Application $app): StrategyPriceResolver => new StrategyPriceResolver(
             $app->make(Extensions::class), $app->make(Settings::class), PriceListPriorityStrategy::CODE, $app->make(CustomerGroupDirectory::class), $app->make(ReadOnlyRequest::class),
-            $app->make(CurrentContext::class),
+            $app->make(CurrentContext::class), $app->make(CustomsDirectory::class),
         ));
     }
 

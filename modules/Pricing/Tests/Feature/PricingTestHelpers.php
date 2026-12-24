@@ -37,7 +37,19 @@ final class PricingTestHelpers
     }
 
     /**
-     * @param  array<string, mixed>  $attributes
+     * Nhập đủ dữ liệu hải quan và khối lượng: điều kiện bán bằng tiền tệ khác tiền tệ cửa hàng (ADR-061 §8).
+     *
+     * @param  list<int>  $variantIds
+     */
+    public static function customs(array $variantIds): void
+    {
+        Product::query()->whereIn('id', Variant::query()->whereKey($variantIds)->select('product_id'))
+            ->update(['hs_code' => '6204430000', 'origin_country' => 'VN', 'customs_description' => "Women's woven dress, 100% silk"]);
+        Variant::query()->whereKey($variantIds)->whereNull('weight_gram')->update(['weight_gram' => 300]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes  `customs` = false: không nhập dữ liệu hải quan
      * @param  array<int, array{0: int, 1?: int|null}>  $prices  variant id => [amount, compare_at]
      */
     public static function priceList(array $attributes, array $prices): PriceList
@@ -50,6 +62,9 @@ final class PricingTestHelpers
             ]);
             foreach ($prices as $variantId => $price) {
                 $list->prices()->create(['variant_id' => $variantId, 'amount' => $price[0], 'compare_at_amount' => $price[1] ?? null]);
+            }
+            if ($list->currency_code !== 'VND' && ($attributes['customs'] ?? true)) {
+                self::customs(array_keys($prices));
             }
 
             return $list;

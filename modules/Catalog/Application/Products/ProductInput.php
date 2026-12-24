@@ -29,5 +29,7 @@ final readonly class ProductInput
         /** Theo dõi tồn kho (false = luôn bán được, không cần nhập tồn); null = giữ nguyên (thêm mới: true). */
         public ?bool $trackInventory = null,
         public ?array $commonMediaIds = null,
+        /** Dữ liệu hải quan (ADR-061 §8); null = giữ nguyên. */
+        public ?ProductCustoms $customs = null,
     ) {}
 }

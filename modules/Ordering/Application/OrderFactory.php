@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use Modules\Catalog\Contracts\CustomsDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Contracts\Data\OrderDraft;
 use Modules\Ordering\Contracts\Data\OrderFeeDraft;
@@ -35,6 +36,7 @@ final class OrderFactory implements OrderWriter
         private readonly CurrentContext $context,
         private readonly Settings $settings,
         private readonly ExchangeRates $rates,
+        private readonly CustomsDirectory $customs,
     ) {}
 
     public function create(OrderDraft $draft): PlacedOrder
@@ -42,6 +44,8 @@ final class OrderFactory implements OrderWriter
         $this->assertBalanced($draft);
         $variantIds = array_values(array_unique(array_merge(...array_map(fn (OrderLineDraft $line): array => [$line->variantId, ...array_column($line->components, 'variantId')], $draft->lines))));
         $unitCosts = (array) Hook::filter('vani.pricing.unit_costs', [], $variantIds);
+        // Đơn quốc tế: chụp dữ liệu hải quan lúc đặt cho hoá đơn thương mại (ADR-061 §8).
+        $customs = $draft->currencyCode === StoreCurrency::code() ? [] : $this->customs->forVariants(array_map(fn (OrderLineDraft $line): int => $line->variantId, $draft->lines));
         $now = StoreClock::now();
         $period = OrderNumber::period($now);
         $number = OrderNumber::format((string) $this->settings->get('core', OrderSettings::NUMBER_PREFIX), $period, $this->sequences->next('order', $period));
@@ -66,6 +70,9 @@ final class OrderFactory implements OrderWriter
             $unitCost = self::unitCost($line, $unitCosts);
             if ($unitCost !== null) {
                 $meta['unit_cost_at_sale'] = $unitCost;
+            }
+            if (isset($customs[$line->variantId])) {
+                $meta['customs'] = $customs[$line->variantId]->toArray();
             }
             /** @var OrderLine $created */
             $created = $order->lines()->create([

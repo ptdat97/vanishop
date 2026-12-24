@@ -4,6 +4,7 @@
 
 return [
     'admin_queries' => [
+        'no_customs' => 'Incomplete customs data (not sold abroad)',
         'no_category' => 'No category',
         'no_description' => 'No description',
         'no_image' => 'No image',

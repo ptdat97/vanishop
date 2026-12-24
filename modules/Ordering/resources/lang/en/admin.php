@@ -124,6 +124,7 @@ return [
         'partial_cancellation' => 'Partial cancellation',
         'placed' => 'Placed',
         'previous_orders' => 'Previous orders',
+        'print_commercial_invoice' => 'Print commercial invoice',
         'print_packing_slip' => 'Print packing slip',
         'products' => 'Products',
         'promotion' => 'Promotion',

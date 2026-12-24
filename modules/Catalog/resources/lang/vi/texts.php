@@ -4,6 +4,7 @@
 
 return [
     'admin_queries' => [
+        'no_customs' => 'Chưa đủ dữ liệu hải quan (chưa bán ra nước ngoài)',
         'no_category' => 'Chưa có danh mục',
         'no_description' => 'Chưa có mô tả',
         'no_image' => 'Chưa có ảnh',

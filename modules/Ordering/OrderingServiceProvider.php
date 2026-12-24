@@ -108,6 +108,7 @@ final class OrderingServiceProvider extends ModuleServiceProvider
             new SettingDefinition('core', OrderSettings::RETURN_WINDOW_DAYS, $text('return_window_days'), 'int', 7, help: $text('return_window_days_help'), rules: ['min:0', 'max:90'], group: SettingGroup::Orders),
             new SettingDefinition('core', OrderSettings::CONFIRM_RECEIPT_AFTER_DAYS, $text('confirm_receipt_after_days'), 'int', 5, help: $text('confirm_receipt_after_days_help'), rules: ['min:1', 'max:60'], group: SettingGroup::Orders),
             new SettingDefinition('core', OrderSettings::AGED_HOURS, $text('aged_hours'), 'int', 24, help: $text('aged_hours_help'), rules: ['min:1', 'max:720'], group: SettingGroup::Orders),
+            new SettingDefinition('core', OrderSettings::EXPORTER, $text('exporter'), 'text', '', help: $text('exporter_help'), rules: ['max:500'], group: SettingGroup::Orders),
             new SettingDefinition('core', CancellationReasons::SETTING, $text('cancellation_reasons'), 'text', '', help: $text('cancellation_reasons_help'), rules: [
                 'max:8000', 'regex:/\A\s*(?:[a-z][a-z0-9_.-]{0,63}\h*\|(?=[^\r\n]*\S)[^\r\n]{1,120}(?:\R\h*|\z))*\z/u',
             ], group: SettingGroup::Orders),

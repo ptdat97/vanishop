@@ -44,11 +44,13 @@ use Modules\Catalog\Persistence\Models\ProductOptionValue;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Persistence\Models\Video;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\BulkRun;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\SimpleXlsx;
 use Modules\Shared\Support\SpreadsheetRows;
 use Modules\Shared\Support\StoreClock;
@@ -87,7 +89,7 @@ final class ProductController
             'baseUrl' => route('admin.catalog.products.index'),
             'labels' => __('catalog::labels'),
             'filters' => ['q' => $search, 'status' => $status, 'category' => $taxonomy['category'], 'brand' => $taxonomy['brand'] === null ? null : (string) $taxonomy['brand'], 'collection' => $taxonomy['collection'], 'missing' => $taxonomy['missing']],
-            'filterOptions' => [...$options, 'missing' => array_map(fn (string $label): string => __($label), AdminQueries::MISSING)],
+            'filterOptions' => [...$options, 'missing' => array_map(fn (string $label): string => __($label), $this->queries->missingLabels())],
             'sort' => $sort?->toArray(),
             // Lượt nhập file chạy nền vừa bắt đầu (applyImport chuyển về đây với ?import_run=…).
             'importRunUrl' => is_string($request->query('import_run')) && preg_match('/^[0-9a-z-]{36}$/', (string) $request->query('import_run')) === 1 && $canManage
@@ -141,7 +143,7 @@ final class ProductController
             'category' => ['nullable', 'integer', 'min:1'],
             'brand' => ['nullable', 'regex:/^(none|\\d+)$/'],
             'collection' => ['nullable', 'integer', 'min:1'],
-            'missing' => ['nullable', Rule::in(array_keys(AdminQueries::MISSING))],
+            'missing' => ['nullable', Rule::in(array_keys($this->queries->missingLabels()))],
         ]);
         $brand = $validated['brand'] ?? null;
 
@@ -497,6 +499,19 @@ final class ProductController
         ));
     }
 
+    /**
+     * Nước của cửa hàng đứng đầu: hầu hết hàng làm trong nước.
+     *
+     * @return list<array{value: string, label: string}>
+     */
+    private function originCountries(): array
+    {
+        $options = Countries::options();
+        usort($options, fn (array $a, array $b): int => ($b['value'] === Countries::store()) <=> ($a['value'] === Countries::store()));
+
+        return $options;
+    }
+
     private function form(?Product $product, CategoryTreeQuery $tree): Response
     {
         $attributes = $this->queries->attributes();
@@ -553,6 +568,7 @@ final class ProductController
                 'published_from' => $product->published_from?->format('Y-m-d\TH:i'),
                 'published_to' => $product->published_to?->format('Y-m-d\TH:i'),
                 'track_inventory' => $product->track_inventory,
+                'customs' => ['hs_code' => $product->hs_code, 'origin_country' => $product->origin_country, 'description' => $product->customs_description],
                 'lock_version' => $product->lock_version,
                 'category_ids' => $product->categories->pluck('id')->all(),
                 'primary_category_id' => $product->primary_category_id,
@@ -587,6 +603,8 @@ final class ProductController
                     'thumbnail_url' => $view['thumbnail_url'] ?? null,
                 ])->all(),
             ],
+            // Khối dữ liệu hải quan (ADR-061 §8): chỉ hiện khi cửa hàng có tiền tệ thứ hai.
+            'customsCountries' => count(app(Markets::class)->currencies()) > 1 ? $this->originCountries() : null,
             'canManagePrices' => Gate::allows('pricing.manage'),
             'linkTypes' => $linkTypes->map(fn (LinkType $type): array => ['id' => $type->id, 'label' => $type->translate('name') ?? $type->code, 'is_active' => $type->is_active])->all(),
             'videoDrivers' => array_values(array_map(fn (mixed $driver): array => ['code' => $driver->code(), 'label' => $driver->label(), 'hint' => $driver->inputHint()], $videoDrivers->all())),

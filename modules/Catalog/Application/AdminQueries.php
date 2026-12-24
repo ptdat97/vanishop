@@ -21,6 +21,7 @@ use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\ProductCollection;
+use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Domain\Text\VietnameseText;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreLocale;
@@ -166,7 +167,7 @@ final class AdminQueries
             return [];
         }
         $result = array_fill_keys($productIds, []);
-        foreach (array_keys(self::MISSING) as $key) {
+        foreach (array_keys($this->missingLabels()) as $key) {
             $ids = $this->whereMissing(Product::query()->whereKey($productIds), $key)->pluck('id');
             foreach ($ids as $id) {
                 $result[(int) $id][] = $key;
@@ -183,7 +184,18 @@ final class AdminQueries
         'category' => 'catalog::texts.admin_queries.no_category',
         'weight' => 'catalog::texts.admin_queries.sku_missing_weight',
         'description' => 'catalog::texts.admin_queries.no_description',
+        'customs' => 'catalog::texts.admin_queries.no_customs',
     ];
+
+    /**
+     * Mục của MISSING đang có nghĩa: dữ liệu hải quan chỉ cần khi cửa hàng chuẩn bị bán bằng tiền tệ khác (ADR-061).
+     *
+     * @return array<string, string>
+     */
+    public function missingLabels(): array
+    {
+        return count(app(Markets::class)->currencies()) > 1 ? self::MISSING : array_diff_key(self::MISSING, ['customs' => true]);
+    }
 
     /**
      * @param  Builder<Product>  $query
@@ -202,6 +214,7 @@ final class AdminQueries
                 ->whereNotExists(DB::table('variant_components')->whereColumn('variant_components.variant_id', 'variants.id'))),
             'description' => $query->whereNotExists(DB::table('product_translations')->whereColumn('product_translations.product_id', 'products.id')
                 ->where('product_translations.locale', StoreLocale::default())->whereNotNull('description')->where('description', '!=', '')),
+            'customs' => $query->where(fn (Builder $customs) => $customs->whereNull('hs_code')->orWhereNull('origin_country')->orWhereNull('customs_description')),
             default => $query,
         };
     }

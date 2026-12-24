@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Modules\Catalog\Application\Products\ProductCustoms;
 use Modules\Catalog\Application\Products\ProductIdentifiers;
 use Modules\Catalog\Application\Products\ProductInput;
 use Modules\Catalog\Application\Products\VariantImages;
@@ -15,6 +16,7 @@ use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\StoreLocale;
 
 final class ProductRequest extends FormRequest
@@ -36,6 +38,11 @@ final class ProductRequest extends FormRequest
         }
         $slug = Str::slug((string) $this->input('slug'));
         $categoryIds = array_values(array_filter((array) $this->input('category_ids', []), 'is_numeric'));
+
+        if ($this->filled('customs.hs_code')) {
+            // Mã HS hay viết có dấu chấm (6204.43.40): lưu chữ số.
+            $this->merge(['customs' => [...(array) $this->input('customs'), 'hs_code' => str_replace(['.', ' '], '', (string) $this->input('customs.hs_code'))]]);
+        }
 
         $this->merge([
             'product_code' => $code,
@@ -71,6 +78,11 @@ final class ProductRequest extends FormRequest
             'translations.*.meta_description' => ['nullable', 'string', 'max:512'],
             'attributes' => ['array'],
             'track_inventory' => ['sometimes', 'boolean'],
+            'customs' => ['sometimes', 'array'],
+            'customs.hs_code' => ['nullable', 'string', 'regex:/^\d{6,10}$/'],
+            'customs.origin_country' => ['nullable', 'string', Rule::in(Countries::codes())],
+            // In lên chứng từ hải quan nên chỉ nhận chữ không dấu.
+            'customs.description' => ['nullable', 'string', 'max:255', 'ascii'],
             // Ảnh chọn khi thêm mới (Thư viện ảnh, theo thứ tự): gắn cho mọi SKU khi lưu lần đầu.
             'common_media_ids' => ['sometimes', 'array', 'list', 'max:'.VariantImages::MAX_IMAGES],
             'common_media_ids.*' => ['integer', 'min:1', 'distinct'],
@@ -103,6 +115,7 @@ final class ProductRequest extends FormRequest
             brandId: $this->validated('brand_id') === null ? null : (int) $this->validated('brand_id'),
             trackInventory: $this->has('track_inventory') ? $this->boolean('track_inventory') : null,
             commonMediaIds: $this->has('common_media_ids') ? array_map('intval', $this->validated('common_media_ids')) : null,
+            customs: $this->has('customs') ? new ProductCustoms($this->validated('customs.hs_code'), $this->validated('customs.origin_country'), $this->validated('customs.description')) : null,
         );
     }
 

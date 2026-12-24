@@ -199,6 +199,13 @@ return [
         'video_platform' => 'Nền tảng video',
     ],
     'products_form' => [
+        'customs' => 'Dữ liệu hải quan',
+        'customs_hint' => 'Cần đủ ba ô này và khối lượng của SKU thì sản phẩm mới bán được ra nước ngoài.',
+        'hs_code' => 'Mã HS',
+        'hs_code_hint' => '6–10 chữ số. Mỹ dùng mã 10 chữ số; nên hỏi đơn vị khai hải quan.',
+        'origin_country' => 'Nước xuất xứ',
+        'customs_description' => 'Mô tả hải quan (tiếng Anh)',
+        'customs_description_hint' => 'Ghi loại hàng, giới tính, chất liệu và cách dệt, vd. Women\'s woven dress, 100% silk.',
         'add_product' => 'Thêm sản phẩm',
         'attribute_name' => 'Tên thuộc tính',
         'attributes' => 'Thuộc tính',

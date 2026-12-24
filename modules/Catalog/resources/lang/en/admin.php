@@ -199,6 +199,13 @@ return [
         'video_platform' => 'Video platform',
     ],
     'products_form' => [
+        'customs' => 'Customs data',
+        'customs_hint' => 'All three fields and a weight on the SKU are required to sell this product abroad.',
+        'hs_code' => 'HS code',
+        'hs_code_hint' => '6–10 digits. The US uses 10-digit codes; check with your customs broker.',
+        'origin_country' => 'Country of origin',
+        'customs_description' => 'Customs description (English)',
+        'customs_description_hint' => 'State the item, gender, material and construction, e.g. Women\'s woven dress, 100% silk.',
         'add_product' => 'Add product',
         'attribute_name' => 'Attribute name',
         'attributes' => 'Attributes',

@@ -21,4 +21,7 @@ final class OrderSettings
 
     /** Đơn chưa xác nhận/chưa gửi quá số giờ này → "đơn tồn đọng" ở trang tổng quan. */
     public const string AGED_HOURS = 'orders.aged_hours';
+
+    /** Người gửi trên hoá đơn thương mại của đơn quốc tế: tên, địa chỉ, điện thoại bằng tiếng Anh, mỗi ý một dòng (ADR-061 §8). */
+    public const string EXPORTER = 'orders.exporter';
 }

@@ -52,6 +52,7 @@ final class ProductDuplicator
                 brandId: $source->brand_id,
                 trackInventory: $source->track_inventory,
                 commonMediaIds: $source->commonImages->pluck('media_id')->all(),
+                customs: new ProductCustoms($source->hs_code, $source->origin_country, $source->customs_description),
             ));
             foreach (DB::table('product_attribute_values')->where('product_id', $source->id)->get() as $row) {
                 DB::table('product_attribute_values')->insert(['product_id' => $product->id] + array_diff_key((array) $row, ['id' => true, 'product_id' => true]));

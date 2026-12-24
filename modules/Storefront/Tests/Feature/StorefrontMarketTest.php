@@ -91,6 +91,7 @@ it('lọc và sắp xếp theo giá dùng tiền tệ đang xem; ô nhập giá 
     [$other] = P::variants(T::product(), ['S']);
     DB::table('prices')->insert(DB::table('price_lists')->whereIn('code', ['base', 'base-usd'])->orderBy('code')->pluck('id')
         ->map(fn (int $list, int $index): array => ['price_list_id' => $list, 'variant_id' => $other->id, 'amount' => [500_000, 9_900][$index]])->all());
+    P::customs([$other->id]);
     T::seed(fn () => app(ListPriceSync::class)->all());
     ($this->open)();
     $total = fn (string $market, string $query): int => $this->withHeader('X-Vani-Market', $market)->getJson("/api/storefront/v1/products?{$query}")->assertOk()->json('meta.total');

@@ -25,6 +25,7 @@ use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Application\Media\ImageSizes;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Media\MediaModels;
+use Modules\Catalog\Application\Products\EloquentCustomsDirectory;
 use Modules\Catalog\Application\Products\EloquentVariantComponents;
 use Modules\Catalog\Application\Products\EloquentVariantDirectory;
 use Modules\Catalog\Application\Products\ListingPublicationSchedule;
@@ -47,6 +48,7 @@ use Modules\Catalog\Contracts\CategoryDirectory;
 use Modules\Catalog\Contracts\CollectionDirectory;
 use Modules\Catalog\Contracts\CollectionPages;
 use Modules\Catalog\Contracts\ContentImages;
+use Modules\Catalog\Contracts\CustomsDirectory;
 use Modules\Catalog\Contracts\Data\DefaultWeight;
 use Modules\Catalog\Contracts\ImageFormat;
 use Modules\Catalog\Contracts\ListingAvailability;
@@ -137,6 +139,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(ProductViewRecorder::class, ProductViewBeacon::class);
         $this->app->bind(CatalogImporter::class, ProductImporter::class);
         $this->app->bind(VariantDirectory::class, EloquentVariantDirectory::class);
+        $this->app->bind(CustomsDirectory::class, EloquentCustomsDirectory::class);
         // Set bán một SKU (ADR-059): SKU đang là thành phần của set thì chỉ ngừng bán, không xoá.
         $this->app->bind(VariantComponents::class, EloquentVariantComponents::class);
         $this->app->make(Extensions::class)->tag([EloquentVariantComponents::class], VariantUsage::TAG);

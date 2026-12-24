@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Ordering\Http\Controllers\Admin\CommercialInvoiceController;
 use Modules\Ordering\Http\Controllers\Admin\OrderController;
 use Modules\Ordering\Http\Controllers\Admin\OrderStatusController;
 
@@ -12,6 +13,7 @@ Route::get('orders/export', [OrderController::class, 'export'])->name('orders.ex
 Route::post('orders/bulk-status', [OrderStatusController::class, 'bulkStatus'])->name('orders.bulk-status');
 Route::post('orders/bulk-work', [OrderController::class, 'bulkWork'])->name('orders.bulk-work');
 Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+Route::get('orders/{order}/commercial-invoice', CommercialInvoiceController::class)->name('orders.commercial-invoice');
 Route::post('orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
 Route::post('orders/{order}/confirmation/{channel}', [OrderController::class, 'requestConfirmation'])->where('channel', '[a-z0-9_-]+')->name('orders.confirmation');
 Route::post('orders/bulk-confirmation/{channel}', [OrderController::class, 'bulkRequestConfirmation'])->where('channel', '[a-z0-9_-]+')->name('orders.bulk-confirmation');

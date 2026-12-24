@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Pricing\Application;
 
 use InvalidArgumentException;
+use Modules\Catalog\Contracts\CustomsDirectory;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Pricing\Contracts\CustomerGroupDirectory;
 use Modules\Pricing\Contracts\Data\PriceDecision;
@@ -15,6 +16,7 @@ use Modules\Pricing\Contracts\PricingStrategy;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * PriceResolver dùng PricingStrategy theo cấu hình `core.pricing.strategy` của cửa hàng;
@@ -32,6 +34,7 @@ final class StrategyPriceResolver implements PriceResolver
         private readonly CustomerGroupDirectory $groups,
         private readonly ReadOnlyRequest $readOnly,
         private readonly CurrentContext $current,
+        private readonly CustomsDirectory $customs,
     ) {}
 
     public function forVariants(array $variantIds, PricingContext $context): array
@@ -59,6 +62,10 @@ final class StrategyPriceResolver implements PriceResolver
      */
     private function load(array $variantIds, PricingContext $context): array
     {
+        // Bán ra nước ngoài cần đủ dữ liệu hải quan (ADR-061 §8): SKU thiếu coi như chưa có giá, nên trang, giỏ và đặt hàng cùng một luật.
+        if ($context->currencyCode !== StoreCurrency::code()) {
+            $variantIds = array_keys($this->customs->forVariants($variantIds));
+        }
         $strategy = $this->strategy();
         // Strategy của plugin trả sai tiền tệ → coi như SKU chưa có giá, không để số tiền đi tiếp vào giỏ và đơn.
         $prices = array_filter($strategy->resolve($variantIds, $context), fn (ResolvedPrice $price): bool => $price->amount->currency->code === $context->currencyCode);

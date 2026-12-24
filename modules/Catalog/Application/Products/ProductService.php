@@ -291,6 +291,9 @@ final class ProductService
         if ($input->trackInventory !== null) {
             $product->track_inventory = $input->trackInventory;
         }
+        if ($input->customs !== null) {
+            $product->fill(['hs_code' => $input->customs->hsCode, 'origin_country' => $input->customs->originCountry, 'customs_description' => $input->customs->description]);
+        }
     }
 
     private function searchText(ProductInput $input): string

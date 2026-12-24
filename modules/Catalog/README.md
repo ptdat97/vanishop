@@ -66,6 +66,7 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_
 | `CategoryDirectory` | interface | plugin (0.5.110) |
 | `CollectionDirectory` | interface | plugin |
 | `CollectionPages` | interface | giữa module |
+| `CustomsDirectory` | interface | giữa module |
 | `ImageFormat` | interface | tag `catalog.image-format`, plugin |
 | `ImageSizeProvider` | interface | tag `vani.catalog.image_sizes`, plugin |
 | `ListingAvailability` | interface | giữa module |

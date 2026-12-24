@@ -37,6 +37,9 @@ use Modules\Shared\Persistence\Concerns\HasTranslations;
  * @property array<string, mixed>|null $meta
  * @property int $lock_version
  * @property bool $track_inventory
+ * @property string|null $hs_code
+ * @property string|null $origin_country
+ * @property string|null $customs_description
  * @property Collection<int, Mediable> $commonImages
  */
 final class Product extends Model
@@ -51,7 +54,7 @@ final class Product extends Model
     /** Loại bản ghi trong `slug_redirects` (đổi slug → link cũ chuyển hướng 301). */
     public const string SLUG_SUBJECT = CatalogReader::SLUG_PRODUCT;
 
-    protected $fillable = ['brand_id', 'product_code', 'slug', 'status', 'published_from', 'published_to', 'primary_category_id', 'search_text', 'meta', 'lock_version', 'track_inventory'];
+    protected $fillable = ['brand_id', 'product_code', 'slug', 'status', 'published_from', 'published_to', 'primary_category_id', 'search_text', 'meta', 'lock_version', 'track_inventory', 'hs_code', 'origin_country', 'customs_description'];
 
     protected function casts(): array
     {

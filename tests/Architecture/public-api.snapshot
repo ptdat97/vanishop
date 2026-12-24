@@ -130,6 +130,11 @@ interface Modules\Catalog\Contracts\CollectionPages
 interface Modules\Catalog\Contracts\ContentImages
   resolve(array $pairs, array $presets = array (
 )): array
+interface Modules\Catalog\Contracts\CustomsDirectory
+  forVariants(array $variantIds): array
+class Modules\Catalog\Contracts\Data\CustomsData
+  __construct(string $hsCode, string $originCountry, string $description, int $weightGram)
+  toArray(): array
 class Modules\Catalog\Contracts\Data\DefaultWeight
   const SETTING = 'catalog.default_weight_gram'
   static grams(Modules\Shared\Contracts\Settings $settings): int
@@ -1263,6 +1268,7 @@ class Modules\Ordering\Contracts\Data\OrderSettings
   const RETURN_WINDOW_DAYS = 'orders.return_window_days'
   const CONFIRM_RECEIPT_AFTER_DAYS = 'orders.confirm_receipt_after_days'
   const AGED_HOURS = 'orders.aged_hours'
+  const EXPORTER = 'orders.exporter'
 enum Modules\Ordering\Contracts\Data\OrderStatus
   const Pending = \Modules\Ordering\Contracts\Data\OrderStatus::Pending
   const Confirmed = \Modules\Ordering\Contracts\Data\OrderStatus::Confirmed

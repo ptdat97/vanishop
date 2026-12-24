@@ -345,8 +345,10 @@ final class OrderCommands implements OrderActions
                 'variant_id' => $variantId, 'product_id' => $productId, 'sku' => $target->sku,
                 'variant_options' => $target->options === [] ? null : $target->options, 'image_url' => $target->imageUrl ?? $line->image_url,
             ];
+            // Cùng sản phẩm nên chỉ khối lượng trên chứng từ hải quan đổi theo SKU mới (ADR-061 §8).
+            $customs = isset($line->meta['customs']) ? ['customs' => [...$line->meta['customs'], 'weight_gram' => $target->weightGram]] : [];
             if (! $partial) {
-                $line->update($snapshot);
+                $line->update([...$snapshot, ...($customs === [] ? [] : ['meta' => [...$line->meta, ...$customs]])]);
                 $changed = $line;
             } else {
                 // Phần chuyển sang dòng mới: q/Q đơn vị, làm tròn xuống (cùng quy tắc huỷ một phần); dòng gốc giữ phần còn lại.
@@ -358,7 +360,7 @@ final class OrderCommands implements OrderActions
                 [$keptMeta, $movedMeta] = $this->splitLineMeta($line, $quantity);
 
                 $changed = $line->replicate();
-                $changed->fill([...$snapshot, ...$part, 'quantity' => $quantity, 'cancelled_quantity' => 0, 'meta' => $movedMeta])->save();
+                $changed->fill([...$snapshot, ...$part, 'quantity' => $quantity, 'cancelled_quantity' => 0, 'meta' => $customs === [] ? $movedMeta : [...(array) $movedMeta, ...$customs]])->save();
                 $line->update([
                     'quantity' => $line->quantity - $quantity, 'meta' => $keptMeta,
                     'subtotal_amount' => $line->subtotal_amount - $part['subtotal_amount'], 'discount_amount' => $line->discount_amount - $part['discount_amount'],

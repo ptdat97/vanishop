@@ -94,8 +94,9 @@ Một **thị trường** gồm: mã, danh sách nước giao tới, tiền tệ
 
 - Hàng gửi từ kho hiện tại và dùng chung tồn với đơn trong nước. Kho ở nước ngoài không thuộc ADR này.
 - Phí giao theo nước và khối lượng qua `ShippingRateProvider`. Lúc đầu nhân viên nhập mã vận đơn tay như hiện nay; API của hãng làm sau.
-- Sản phẩm thêm mã HS, nước xuất xứ và mô tả hải quan tiếng Anh. SKU thiếu các trường này hoặc thiếu khối lượng thì không bán ở `intl`.
-- Đơn chụp dữ liệu hải quan lúc đặt và in được hoá đơn thương mại.
+- Sản phẩm thêm mã HS, nước xuất xứ và mô tả hải quan tiếng Anh. SKU thiếu các trường này hoặc thiếu khối lượng thì không bán ở `intl`. Chốt chặn đặt một chỗ ở bộ giải giá: SKU thiếu dữ liệu coi như chưa có giá ở tiền tệ khác tiền tệ cửa hàng, nên trang, giỏ, API và đặt hàng cùng một luật. Bộ giải giá đọc dữ liệu này bằng một truy vấn mỗi lô SKU, chỉ ở tiền tệ khác; trang của thị trường mặc định không thêm truy vấn.
+- Đơn chụp dữ liệu hải quan lúc đặt và in được hoá đơn thương mại. Chứng từ dùng ngôn ngữ mặc định của thị trường; người gửi nhập ở Cài đặt → Đơn hàng & đổi trả.
+- **Người nhận trả thuế nhập khẩu (Owner chốt 2026-12-24), điều kiện giao hàng DAP.** Mỹ dừng vô thời hạn việc miễn thuế hàng dưới 800 USD ([đường bưu chính](https://www.federalregister.gov/documents/2026/06/24/2026-12669/indefinite-suspension-of-the-de-minimis-exemption-for-mail-shipments-and-new-postal-informal-entry), [các đường khác](https://www.federalregister.gov/documents/2026/06/24/2026-12670/indefinite-suspension-of-the-de-minimis-exemption-for-merchandise-arriving-through-all-modes-other)) nên kiện nào cũng có thể bị thu thuế. Trước khi bật bán phải xác nhận bằng văn bản với hãng giao rằng hãng thu thuế của người nhận ở Mỹ; đường bưu chính có thể đòi thu trước ở nơi gửi. Hãng không nhận thì phải chốt lại điểm này.
 - `TaxCalculator` chọn theo thị trường: `vn` giữ VAT hiện nay, `intl` có bộ tính riêng.
 - Trước khi khách trả tiền, trang thanh toán ghi rõ thuế nhập khẩu đã gồm hay khách trả khi nhận.
 - Đơn `intl` chỉ hỗ trợ trả hàng hoàn tiền, chưa hỗ trợ đổi hàng.
@@ -115,7 +116,7 @@ Các plugin có số tiền phải được rà trước khi bật `intl`: `vani
 | 1. Chặn sai tiền ✅ 2026-12-24 | Engine giá lọc theo tiền tệ; cổng khai báo tiền tệ; báo cáo không cộng lẫn | Có bảng giá USD mà giá, giỏ và đơn VND không đổi |
 | 2. Nền thị trường ✅ 2026-12-24 | Bảng `markets`, địa chỉ có nước, giá danh sách theo tiền tệ, tỷ giá, khoá cache | Bốn kết hợp ngôn ngữ và tiền tệ hiển thị đúng; chỉ bật `vn` thì test cũ vẫn đạt |
 | 3. Mua hàng ✅ 2026-12-24 | Đổi thị trường, tính lại giỏ, checkout quốc tế, khuyến mãi theo tiền tệ, hoàn tiền | Đơn USD thử đi hết vòng đặt, trả tiền, giao, hoàn; sổ khớp |
-| 4. Giao và nội dung | Hải quan, thuế, phí giao, CMS tiếng Anh, email tiếng Anh | Nhân viên xử lý được đơn thử, in đủ giấy tờ |
+| 4. Giao và nội dung (hải quan ✅ 2026-12-24) | Hải quan, thuế, phí giao, CMS tiếng Anh, email tiếng Anh | Nhân viên xử lý được đơn thử, in đủ giấy tờ |
 | 5. Bán thử một nước | Bật `intl` cho một nước | Đạt điều kiện dưới đây |
 
 **Điều kiện bật `intl`:** qua cổng B và C của ADR-060; cổng quốc tế đã thử sandbox và pentest; có ý kiến chuyên gia về thuế, hải quan, dữ liệu cá nhân, đổi trả và nhận ngoại tệ; Owner mở lại việc kết nối dịch vụ ngoài cho cổng và hãng cần dùng.
@@ -155,12 +156,11 @@ Các plugin có số tiền phải được rà trước khi bật `intl`: `vani
 
 Thêm một chiều dữ liệu vào Core và việc nhập liệu cho nhân viên, đổi lấy giá đúng, tồn chung và đường mở thêm nước mà không phải cài hệ thống thứ hai.
 
-## Còn chờ Owner
+## Owner đã chốt (2026-12-24)
 
-Đã chốt 2026-12-24: tiền tệ thứ hai là **USD**. Ba câu dưới đây cần trước đợt 4.
-
-| Câu hỏi | Ảnh hưởng |
+| Câu hỏi | Trả lời |
 |---|---|
-| Nước đầu tiên là nước nào? | Cổng, hãng, thuế, mẫu địa chỉ |
-| Hàng gửi từ Việt Nam hay từ kho nước ngoài? | ADR này giả định gửi từ Việt Nam |
-| Thuế nhập khẩu do shop trả trước hay khách trả khi nhận? | Giá, phí, nội dung trang thanh toán |
+| Tiền tệ thứ hai | USD |
+| Nước đầu tiên | Mỹ |
+| Hàng gửi từ đâu | Việt Nam |
+| Thuế nhập khẩu | Khách trả (§8) |
