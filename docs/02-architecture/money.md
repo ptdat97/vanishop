@@ -62,9 +62,11 @@ dư 1 ₫ cho phần có phần thập phân lớn nhất (dòng 2) → 2.500 / 
 
 ## 4. Đa tiền tệ (Planned)
 
+Quyết định và thứ tự làm: [ADR-061](../19-adr/ADR-061-cross-border-markets.md).
+
 Schema đã sẵn sàng, tính năng chưa bật:
 
-- Cửa hàng có một `currency_code` (VND); bảng giá theo tiền tệ (không quy đổi động khi hiển thị giá bán).
+- Hiện cửa hàng có một `currency_code` (VND); bảng giá theo tiền tệ (không quy đổi động khi hiển thị giá bán).
 - Nếu cần quy đổi (báo cáo hợp nhất): bảng `exchange_rates(base, quote, rate_micros BIGINT, effective_at)`, tỷ giá **snapshot** vào đơn (`fx_rate_micros`) tại thời điểm đặt.
 - Thuế, giảm giá, làm tròn luôn tính theo tiền tệ của đơn; chỉ quy đổi khi báo cáo.
 

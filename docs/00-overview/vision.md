@@ -122,8 +122,8 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 - **Không** làm nền tảng TMĐT toàn cầu: mặc định không chạy luồng khép kín không người, Core không xây chấm điểm gian lận/rủi ro hay quy trình kho nhiều bước (wave picking, đóng gói theo trạm). Ba chốt có người là thiết kế mặc định, không phải tạm thời; tự động hoá từng chốt là điểm mở rộng cho plugin ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)).
 - **Không** thay thế ERP (kế toán, giá vốn, mua hàng, sản xuất) hay ODO (vận hành kho, pick–pack, điều phối vận chuyển).
 - **Không** tự xây POS (POS hiện hữu tích hợp qua API; POS riêng là tuỳ chọn về sau).
-- **Không** hỗ trợ bán xuyên biên giới / đa tiền tệ ở giai đoạn đầu (thiết kế schema vẫn chừa chỗ).
-- Hiện cửa hàng **chỉ tiếng Việt, chỉ VND** (Owner 2026-11-05). Cơ chế đa ngôn ngữ (`VANI_LOCALES`, bản dịch, URL theo ngôn ngữ — [ADR-038](../19-adr/ADR-038-localized-storefront-urls.md)) và tiền tệ trong dữ liệu (`currency`, [ADR-011](../19-adr/ADR-011-money-representation.md)) được giữ và có test, để mở sau mà không đổi schema.
+- **Bán ra nước ngoài** từ chính cửa hàng này đã được đưa vào phạm vi, làm theo đợt: [ADR-061](../19-adr/ADR-061-cross-border-markets.md). Vẫn một cửa hàng, một pháp nhân, chung tồn kho.
+- Tới khi thị trường nước ngoài được bật (ADR-061), cửa hàng **chỉ tiếng Việt, chỉ VND** (Owner 2026-11-05). Cơ chế đa ngôn ngữ (`VANI_LOCALES`, bản dịch, URL theo ngôn ngữ — [ADR-038](../19-adr/ADR-038-localized-storefront-urls.md)) và tiền tệ trong dữ liệu (`currency`, [ADR-011](../19-adr/ADR-011-money-representation.md)) được giữ và có test, để mở sau mà không đổi schema.
 
 ## 5. Các bên liên quan (Stakeholders)
 

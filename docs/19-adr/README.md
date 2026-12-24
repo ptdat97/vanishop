@@ -62,6 +62,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [058](ADR-058-admin-charts-bundle-budget.md) | **Biểu đồ Admin bằng ECharts + ngân sách JS Admin**: chỉ `Components/Charts` import `echarts`, nạp lười; JS mọi trang ≤ 200 KB gzip, mỗi chunk ≤ 350 KB; `Metric` kỳ trước/sparkline, `Series` đường/vùng + chuỗi phụ, `Breakdown`, `Heatmap`; widget Tổng quan nhận `ReportPeriod` | Accepted |
 | [059](ADR-059-set-sku-components.md) | **Set bán một SKU, tồn theo SKU thành phần**: `variant_components` theo biến thể, set không có tồn riêng, mỗi bộ trọn ở một kho, đơn chụp món vào `order_line_components`, tiền chỉ ở dòng set |
 | [060](ADR-060-launch-gates.md) | **Mở bán theo bốn cổng**: tải 30/50/20 cho mở mềm, 500/200/50 cho chính thức; MySQL managed có PITR; pentest trước khi bật thanh toán online | Accepted |
+| [061](ADR-061-cross-border-markets.md) | **Bán ra nước ngoài**: thị trường `vn` và `intl`, hai ngôn ngữ và hai tiền tệ cùng lúc, giá nhập theo từng tiền tệ, một đơn một tiền tệ | Accepted (2026-12-24) |
 | [054](ADR-054-headless-contract-client.md) | **`vanishop-nextjs`**: storefront Next.js ở repo riêng làm client kiểm chứng Storefront API (chỉ gọi API, không vòng qua); gap → đề xuất sửa Core; Blade vẫn là storefront mặc định | Accepted (2026-12-04) |
 
 "Accepted" nghĩa là quyết định đã được chốt, **không** có nghĩa là đã có code. Trạng thái implementation nằm ở [status](../00-overview/status.md).
