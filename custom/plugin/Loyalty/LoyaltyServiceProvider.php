@@ -19,7 +19,6 @@ use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
-use Modules\Ordering\Events\OrderPlaced;
 use Modules\Returns\Events\ReturnResolved;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Storefront\Contracts\Data\SlotView;
@@ -89,7 +88,8 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
         $this->onFilter('vani.order.before_create', $checkout('meta'));
         $this->onEvent(OrderPlacing::class, fn (OrderPlacing $event) => $this->app->make(CheckoutPoints::class)->created($event->order));
 
-        $this->onEvent(OrderPlaced::class, [OrderPoints::class, 'placed']);
+        // Điểm chờ ghi cùng transaction đặt hàng (R40): đơn đã đặt luôn có dòng tích, không cần quét bù.
+        $this->onEvent(OrderPlacing::class, [OrderPoints::class, 'placed']);
         $this->onEvent(OrderCompleted::class, [OrderPoints::class, 'completed']);
         $this->onEvent(OrderCancelled::class, [OrderPoints::class, 'cancelled']);
         $this->onEvent(OrderLinesCancelled::class, [OrderPoints::class, 'linesCancelled']);

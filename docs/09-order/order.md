@@ -150,7 +150,7 @@ Một giỏ chứa sản phẩm của nhiều brand tạo **một đơn** (một
 
 | Event | Phát khi | Listener tiêu biểu |
 |---|---|---|
-| `OrderPlaced` | Tạo đơn | Notification, plugin loyalty (điểm chờ), Integration |
+| `OrderPlaced` | Tạo đơn | Notification, Integration |
 | `OrderConfirmed` | Thanh toán xong / COD xác nhận | Fulfillment (sourcing), Integration, tracking |
 | `OrderCancellationRecorded` | Trong transaction huỷ | Payment ghi nhận tất toán, Fulfillment cập nhật vận đơn cục bộ |
 | `OrderCancelled` | Sau commit huỷ | Customer, Notification, Integration và plugin đã đăng ký |

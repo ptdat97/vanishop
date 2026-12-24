@@ -2,7 +2,9 @@
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
+use Modules\Checkout\Events\OrderPlacing;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Customers;
 use Modules\Extension\Application\Plugins\PluginActivation;
@@ -16,6 +18,7 @@ use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
+use Modules\Ordering\Events\OrderPlaced;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
@@ -164,7 +167,7 @@ it('mất sự kiện trả hàng: thu điểm tích và trả điểm đã dùn
 
 it('không tặng điểm cho đơn đặt khi plugin tắt; việc vừa xong thì chờ lượt sau', function () {
     $order = ($this->place)();
-    DB::table('plg_loyalty_ledger')->where('order_id', $order->id)->delete(); // như đơn đặt trước khi bật plugin
+    DB::table('plg_loyalty_ledger')->where('order_id', $order->id)->delete(); // như đơn đặt khi plugin tắt
     ($this->lost)(fn () => app(OrderCommands::class)->cancel($order->id, 'Khách đổi ý', 'staff'));
     $this->artisan('vani:loyalty:replay')->expectsOutputToContain('Đã bù điểm cho 0 đơn')->assertSuccessful();
 
@@ -175,4 +178,28 @@ it('không tặng điểm cho đơn đặt khi plugin tắt; việc vừa xong t
     $this->artisan('vani:loyalty:replay')->expectsOutputToContain('Đã bù điểm cho 0 đơn');
     $this->travel(11)->minutes();
     $this->artisan('vani:loyalty:replay')->expectsOutputToContain('Đã bù điểm cho 1 đơn');
+});
+
+it('mất mọi sự kiện sau commit của đơn vừa đặt: điểm chờ đã ghi cùng đơn, hoàn tất vẫn nhận đủ điểm', function () {
+    Event::fake([OrderPlaced::class]); // tiến trình chết ngay sau commit: đơn cũng không tự xác nhận
+    $order = ($this->place)();
+    expect(($this->balance)())->toBe(['available' => 500, 'pending' => 45, 'spend_12m' => 0]);
+
+    ($this->system)(function () use ($order): void {
+        app(OrderCommands::class)->confirm($order->id, 'staff');
+        ($this->deliver)($order);
+        app(OrderTransitions::class)->transition($order->id, OrderStatus::Completed, 'test', 'system');
+    });
+    expect(($this->balance)())->toBe(['available' => 545, 'pending' => 0, 'spend_12m' => 450_000]);
+});
+
+it('đặt hàng lỗi sau khi đã ghi điểm: đơn và điểm cùng rollback', function () {
+    $entries = Entry::query()->count();
+    Event::listen(OrderPlacing::class, fn () => throw new RuntimeException('hỏng sau khi ghi điểm'));
+    $this->withoutExceptionHandling();
+
+    expect(fn () => ($this->place)())->toThrow(RuntimeException::class, 'hỏng sau khi ghi điểm');
+    expect(Order::query()->count())->toBe(0)
+        ->and(Entry::query()->count())->toBe($entries)
+        ->and(($this->balance)())->toBe(['available' => 1_000, 'pending' => 0, 'spend_12m' => 0]);
 });

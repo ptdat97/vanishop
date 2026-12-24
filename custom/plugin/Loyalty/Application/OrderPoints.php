@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Plugin\Loyalty\Application;
 
-use Modules\Ordering\Contracts\Data\OrderData;
+use Modules\Checkout\Events\OrderPlacing;
 use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
-use Modules\Ordering\Events\OrderPlaced;
 use Modules\Returns\Events\ReturnResolved;
 use Plugin\Loyalty\Domain\Points;
 
@@ -32,27 +31,19 @@ final class OrderPoints
         return array_sum(array_map(fn (OrderLineData $line): int => max(0, $line->totalAmount), $this->orders->lines($orderId)));
     }
 
-    public function placed(OrderPlaced $event): void
+    /** Trong transaction đặt hàng: lỗi ở đây làm đơn rollback, không gọi mạng. */
+    public function placed(OrderPlacing $event): void
     {
-        $order = $this->orders->find($event->orderId);
+        $order = $this->orders->find($event->order->id);
         // Đơn thay thế của đổi hàng không tích thêm (spec §3).
         if ($order === null || $order->customerId === null || $order->parentOrderId !== null) {
             return;
         }
         $tier = $this->tiers->of($order->customerId);
         $base = $this->base($order->id);
-        $points = $this->estimate($order);
-        $this->ledger->earn($order->customerId, $order->id, $points, $base, $tier?->code, ['multiplier_bp' => $tier->earn_multiplier_bp ?? 10_000]);
-    }
-
-    /** Điểm đơn được tích theo hạng hiện tại của khách (0: không gắn khách, đơn thay thế của đổi hàng). */
-    public function estimate(OrderData $order): int
-    {
-        if ($order->customerId === null || $order->parentOrderId !== null) {
-            return 0;
-        }
-
-        return Points::earn($this->base($order->id), $this->settings->earnUnit(), $this->tiers->of($order->customerId)->earn_multiplier_bp ?? 10_000);
+        $multiplier = $tier->earn_multiplier_bp ?? 10_000;
+        $points = Points::earn($base, $this->settings->earnUnit(), $multiplier);
+        $this->ledger->earn($order->customerId, $order->id, $points, $base, $tier?->code, ['multiplier_bp' => $multiplier]);
     }
 
     public function completed(OrderCompleted $event): void

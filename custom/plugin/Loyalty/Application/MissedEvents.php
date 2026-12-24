@@ -18,7 +18,8 @@ use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
  * tất với sổ điểm rồi chạy lại đúng thao tác của listener. Khoá chống trùng của sổ (`type, order_id, reference`) giữ cho việc
  * đã ghi không bị ghi lần nữa.
  *
- * Chỉ xét đơn đã có dòng tích hoặc dùng điểm: đơn không có dòng tích có thể đặt trước khi bật plugin, không tự tặng điểm.
+ * Chỉ xét đơn đã có dòng tích hoặc dùng điểm: dòng tích ghi cùng transaction đặt hàng, nên đơn không có là đơn đặt khi plugin
+ * tắt (hoặc không đủ một điểm) — không tặng điểm.
  */
 final class MissedEvents
 {

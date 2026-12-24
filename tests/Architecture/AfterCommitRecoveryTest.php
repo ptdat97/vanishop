@@ -27,7 +27,6 @@ const AFTER_COMMIT_POINTS = [
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderCancelled → OrderPoints@cancelled' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderCompleted → OrderPoints@completed' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderLinesCancelled → OrderPoints@linesCancelled' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderPlaced → OrderPoints@placed' => ['gap', 'L123'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: ReturnResolved → OrderPoints@returnResolved' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
     'custom/plugin/Preorder/PreorderServiceProvider.php: StockAdjusted → closure' => ['swept', 'vani:preorder:replay', 'custom/plugin/Preorder/Tests/Feature/PreorderTest.php'],
     'custom/plugin/PricingCampaign/PricingCampaignServiceProvider.php: PriceChanged → closure' => ['swept', 'vani:pricing-campaign:sync', 'custom/plugin/PricingCampaign/Tests/Feature/PricingCampaignPluginTest.php'],

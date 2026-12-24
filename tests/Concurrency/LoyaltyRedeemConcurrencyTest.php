@@ -25,7 +25,8 @@ use Tests\Support\KeepsReferenceData;
 
 /*
 | vani.loyalty (spec §12 tiêu chí 4): một khách đặt nhiều đơn song song, mỗi đơn dùng 800 trên 1.000 điểm → đúng một đơn
-| được trừ điểm; số dư không âm, sổ khớp số dư.
+| được trừ điểm; số dư không âm, sổ khớp số dư. Điểm chờ ghi trong transaction đặt hàng (R40): tranh khoá tài khoản điểm không
+| được làm hỏng đơn.
 */
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -96,3 +97,60 @@ it('4 đơn song song của một khách cùng dùng 800/1.000 điểm → đún
         ->and((int) DB::table('plg_loyalty_ledger')->where('type', 'redeem')->sum('points'))->toBe(-800);
     $this->artisan('vani:loyalty:verify')->assertSuccessful();
 });
+
+/**
+ * Mỗi giỏ một khách mới (SĐT khác nhau) hoặc cùng một khách, đặt cùng lúc, không dùng điểm.
+ *
+ * @param  list<array{0: string, 1: string}>  $carts
+ * @return list<Closure>
+ */
+function loyaltyEarnTasks(array $carts, bool $sameCustomer): array
+{
+    $tasks = [];
+    foreach ($carts as $i => [$publicId, $token]) {
+        $tasks[] = static function () use ($publicId, $token, $i, $sameCustomer): string {
+            app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'vi'));
+            $payload = C::orderPayload();
+            $payload['contact']['phone'] = $sameCustomer ? '0912345678' : "091234560{$i}";
+            unset($payload['contact']['email']);
+            try {
+                app(Checkout::class)->placeOrder(new CheckoutRequest(
+                    new CartKey($publicId, $token), $payload['contact'], $payload['shipping_address'], 'standard', 'cod', [], null, 330_000,
+                ), "loyalty-earn-{$i}");
+
+                return 'ok';
+            } catch (Throwable $exception) {
+                return $exception::class.': '.mb_substr($exception->getMessage(), 0, 160);
+            }
+        };
+    }
+
+    return $tasks;
+}
+
+it('8 đơn đầu tiên cùng lúc: đơn nào đặt được cũng có điểm chờ, không đơn nào hỏng vì tranh khoá tài khoản điểm', function (bool $sameCustomer) {
+    Catalog::seed(function () {
+        app(PluginManager::class)->install(LoyaltyServiceProvider::ID);
+        app(PluginManager::class)->enable(LoyaltyServiceProvider::ID);
+    });
+    app()->register(LoyaltyServiceProvider::class);
+    app(PluginActivation::class)->flush();
+    app(Kernel::class)->registerCommand(app(VerifyLedgerCommand::class));
+    ['s' => $s] = C::store('lumiere', stock: 20);
+
+    app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'vi'));
+    $carts = [];
+    for ($i = 0; $i < 8; $i++) {
+        $key = app(Carts::class)->create('VND')->key;
+        app(Carts::class)->addLine($key, $s->id, 1);
+        $carts[] = [$key->publicId, $key->token];
+    }
+
+    $results = Concurrency::driver('process')->run(loyaltyEarnTasks($carts, $sameCustomer));
+
+    expect($results)->toBe(array_fill(0, 8, 'ok'))
+        ->and(DB::table('plg_loyalty_ledger')->where('type', 'earn')->orderBy('order_id')->pluck('order_id')->all())->toBe(DB::table('orders')->orderBy('id')->pluck('id')->all())
+        ->and((int) DB::table('plg_loyalty_accounts')->sum('pending'))->toBe(8 * 30)
+        ->and(DB::table('plg_loyalty_accounts')->count())->toBe($sameCustomer ? 1 : 8);
+    $this->artisan('vani:loyalty:verify')->assertSuccessful();
+})->with(['khách mới khác nhau' => false, 'cùng một khách' => true]);

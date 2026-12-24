@@ -13,12 +13,11 @@ use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
 
 /**
  * Biến điểm cho mẫu tin về đơn (spec §7.2, filter `vani.service.notification.request`): tin có `order_number` của đơn gắn
- * khách nhận thêm `loyalty_points_earned` (điểm đơn được tích — đã ghi sổ, hoặc ước tính nếu listener tích điểm chưa
- * chạy), `loyalty_points_used` (điểm đã đổi cho đơn), `loyalty_points_available` (số dư khả dụng).
+ * khách nhận thêm `loyalty_points_earned` (điểm đơn được tích, đã ghi sổ cùng lúc đặt đơn), `loyalty_points_used` (điểm đã đổi cho đơn), `loyalty_points_available` (số dư khả dụng).
  */
 final class OrderNotificationVariables
 {
-    public function __construct(private readonly OrderReader $orders, private readonly OrderPoints $points, private readonly MoneyFormatter $money) {}
+    public function __construct(private readonly OrderReader $orders, private readonly MoneyFormatter $money) {}
 
     public function __invoke(NotificationRequest $request): NotificationRequest
     {
@@ -33,7 +32,7 @@ final class OrderNotificationVariables
 
         return new NotificationRequest($request->type, $request->key, $request->recipient, [
             ...$request->variables,
-            'loyalty_points_earned' => $format($earned === null ? $this->points->estimate($order) : (int) $earned),
+            'loyalty_points_earned' => $format((int) $earned),
             'loyalty_points_used' => $format($used),
             'loyalty_points_available' => $format((int) (LoyaltyAccount::query()->whereKey($order->customerId)->value('available') ?? 0)),
         ], $request->category);

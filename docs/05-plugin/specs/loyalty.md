@@ -51,7 +51,7 @@ Khách mua hàng được tích điểm. Điểm dùng để **trừ tiền ở 
 
 - **Cơ sở tính** (D2): tiền hàng khách thực trả = Σ dòng đơn sau mọi giảm giá (kể cả phần giảm bằng điểm), **không** tính phí giao, phí khác (`FeeProvider`), thuế đã gồm trong giá. Đọc qua `OrderReader::lines` / `priceBreakdown`.
 - **Công thức**: `floor(cơ sở / đơn vị tích) × hệ số hạng`, làm tròn xuống. Hạng lấy tại thời điểm đặt đơn và ghi vào dòng sổ.
-- **Khi đặt đơn** (`OrderPlaced`): ghi `earn` trạng thái chờ, khoá duy nhất `(order_id, earn)`. Event phát lại không ghi lần hai.
+- **Khi đặt đơn** (`OrderPlacing`, trong transaction đặt hàng): ghi `earn` trạng thái chờ, khoá duy nhất `(order_id, earn)`. Đơn và điểm cùng được ghi hoặc cùng rollback, nên không có đơn mất điểm vì tiến trình chết sau commit.
 - **Khi hoàn tất** (`OrderCompleted` — đã giao hết và qua hạn đổi trả, hoặc khách xác nhận đã nhận và bỏ quyền đổi trả): ghi `release`, điểm thành khả dụng, hạn = ngày hoàn tất + N tháng (D4).
 - **Huỷ đơn** (`OrderCancelled`): huỷ phần điểm chờ còn lại (`revert`).
 - **Huỷ một phần** (`OrderLinesCancelled`) và **trả hàng** (`ReturnResolved` với tiền hoàn > 0): thu hồi theo tỷ lệ tiền của dòng bị huỷ/trả trên cơ sở tính. Đơn còn chờ → trừ điểm chờ. Đơn đã hoàn tất (hiếm: nhân viên hoàn tất tay rồi vẫn nhận trả) → trừ điểm khả dụng, **không để âm**: phần thiếu ghi vào nhật ký để nhân viên xử lý.
@@ -71,7 +71,7 @@ sequenceDiagram
     K->>C: đặt hàng
     C->>P: vani.checkout.after_validate → khoá tài khoản điểm, kiểm số dư
     C->>P: vani.order.before_create → meta {points, amount}
-    C->>P: event OrderPlacing → ghi redeem (UPDATE … WHERE available >= ?)
+    C->>P: event OrderPlacing → ghi redeem (UPDATE … WHERE available >= ?), ghi earn (chờ)
 ```
 
 - Ô **"Dùng điểm"** là trường checkout của plugin (`checkoutFields`, kiểu `int`). Chỉ hiện với khách đã đăng nhập có điểm khả dụng ≥ mức tối thiểu, kèm dòng gợi ý "Bạn có 1.200 điểm (tối đa dùng 800 điểm cho đơn này)" (Core K2, §9). Mức tối đa chỉ nằm trong gợi ý, không đặt `max` cho trường — đặt `max` thì Core từ chối số nhập vượt, trái với dòng dưới.
@@ -89,10 +89,10 @@ sequenceDiagram
 
 ## 6. Cách chạy
 
-- **Listener** (sau commit) chỉ ghi sổ trong transaction, khoá duy nhất theo `(order_id, entry_type)` hoặc `(return_id, revert)`, `(cancellation_id, revert)`. Event phát lại không ghi lần hai.
+- **Listener** (sau commit, trừ tích và dùng điểm chạy trong transaction đặt hàng) chỉ ghi sổ trong transaction, khoá duy nhất theo `(order_id, entry_type)` hoặc `(return_id, revert)`, `(cancellation_id, revert)`. Event phát lại không ghi lần hai.
 - **Lệnh hằng đêm** `vani:loyalty:expire` (03:30): hết hạn lô quá hạn (`expire`), gửi nhắc "điểm sắp hết hạn" trước 14 ngày (tin tiếp thị, cần consent). `vani:loyalty:tiers` (03:40): xét lại hạng quá 12 tháng, thưởng sinh nhật.
 - **Số dư**: bảng tóm tắt (`available`, `pending`, hạng) cập nhật cùng transaction với dòng sổ. Lệnh `vani:loyalty:verify` (hằng đêm 03:55) tính lại từ sổ và báo chênh lệch (không tự sửa).
-- **Bù điểm bị sót** `vani:loyalty:replay` (03:15): listener chạy sau commit nên tiến trình chết đúng lúc đó thì mất. Lệnh so đơn huỷ, huỷ một phần, hoàn tất (`OrderReader`) và trả hàng (`ReturnStatistics::resolvedByOrders`) với sổ, rồi chạy lại đúng thao tác của listener với cùng khoá chống trùng. Chỉ xét đơn đã có dòng `earn`/`redeem`; bỏ qua việc vừa xong trong 10 phút.
+- **Bù điểm bị sót** `vani:loyalty:replay` (03:15): listener chạy sau commit nên tiến trình chết đúng lúc đó thì mất. Lệnh so đơn huỷ, huỷ một phần, hoàn tất (`OrderReader`) và trả hàng (`ReturnStatistics::resolvedByOrders`) với sổ, rồi chạy lại đúng thao tác của listener với cùng khoá chống trùng. Chỉ xét đơn đã có dòng `earn`/`redeem` (đơn không có là đặt khi plugin tắt); bỏ qua việc vừa xong trong 10 phút.
 - **Gộp hồ sơ** (`CustomerMerged`): chuyển sổ và số dư sang hồ sơ được giữ, xét lại hạng. **Ẩn danh / xoá tài khoản** (`CustomerAnonymized`): điểm về 0 bằng dòng `expire` lý do `anonymized`; giữ sổ (không dữ liệu cá nhân) để đối soát. Hook `vani.customer.before_delete` chỉ **chặn** (Core không có bước cảnh báo rồi xác nhận — Owner chốt 2026-12-10): còn điểm chờ (đơn chưa hoàn tất) thì chặn, thông báo kèm số điểm khả dụng sẽ mất; không còn điểm chờ thì xoá được, điểm khả dụng mất.
 - **Tắt plugin**: điểm giữ nguyên, checkout không còn ô dùng điểm. Bật lại thì lệnh hằng đêm xử lý phần hết hạn bị lỡ.
 
@@ -120,7 +120,7 @@ sequenceDiagram
 | Giảm tiền + truy vết | `vani.service.checkout.totals` (`Adjustment`, `withLines`) | ✅ |
 | Khoá và kiểm số dư trong transaction đặt hàng | `vani.checkout.after_validate` | ✅ |
 | Ghi điểm đổi gắn với đơn | `vani.order.before_create` (meta), event `OrderPlacing` (trong transaction) | ✅ |
-| Tích, hoàn tất, huỷ, huỷ một phần, trả hàng | `OrderPlaced`, `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` (đều `#[PluginApi]`) | ✅ |
+| Tích, hoàn tất, huỷ, huỷ một phần, trả hàng | `OrderPlacing`, `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `ReturnResolved` (đều `#[PluginApi]`) | ✅ |
 | Dòng đơn, phân bổ giảm giá, chi tiêu | `OrderReader::lines`, `priceBreakdown`, `customerStats` | ✅ |
 | Nhóm khách theo hạng | `CustomerSegments::assignGroup`, `segmentOf`, `groups` | ✅ |
 | Ngày sinh | `CustomerDirectory` (`CustomerData::$birthDate`) | ✅ |
