@@ -2,6 +2,7 @@
 
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Contracts\CustomsDirectory;
+use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsContext;
@@ -11,6 +12,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Application\CommercialInvoice;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
@@ -72,10 +74,10 @@ it('thiếu dữ liệu hải quan hoặc khối lượng thì không có giá U
     expect(($this->prices)('intl')[$this->s->id])->toBeNull()
         ->and(($this->prices)('vn'))->toBe([$this->s->id => 300_000, $this->m->id => 200_000]);
 })->with([
-    'mã HS' => [fn ($s) => $s->product->update(['hs_code' => null])],
-    'xuất xứ' => [fn ($s) => $s->product->update(['origin_country' => null])],
-    'mô tả' => [fn ($s) => $s->product->update(['customs_description' => null])],
-    'khối lượng của SKU' => [fn ($s) => $s->update(['weight_gram' => null])],
+    'mã HS' => [fn (Variant $s) => $s->product->update(['hs_code' => null])],
+    'xuất xứ' => [fn (Variant $s) => $s->product->update(['origin_country' => null])],
+    'mô tả' => [fn (Variant $s) => $s->product->update(['customs_description' => null])],
+    'khối lượng của SKU' => [fn (Variant $s) => $s->update(['weight_gram' => null])],
 ]);
 
 it('set không nhập khối lượng: cộng từ các món, thiếu một món thì chưa đủ', function () {
@@ -124,7 +126,7 @@ it('đổi size một phần dòng: khối lượng trên chứng từ theo SKU 
     ($this->staff)();
     app(OrderCommands::class)->changeLineVariant($order->id, $order->lines->sole()->id, $this->m->id, 1, 'Khách đổi size', $order->fresh()->lock_version);
 
-    expect($order->fresh()->lines->mapWithKeys(fn ($line): array => [$line->variant_id => $line->meta['customs']['weight_gram']])->all())->toBe([$this->s->id => 300, $this->m->id => 450]);
+    expect($order->fresh()->lines->mapWithKeys(fn (OrderLine $line): array => [$line->variant_id => $line->meta['customs']['weight_gram']])->all())->toBe([$this->s->id => 300, $this->m->id => 450]);
 });
 
 it('hai thị trường cùng tiền tệ: hoá đơn thương mại theo thị trường của nước nhận', function () {

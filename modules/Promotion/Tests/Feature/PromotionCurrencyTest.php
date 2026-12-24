@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Promotion\Application\PromotionUsageLedger;
@@ -113,7 +114,7 @@ it('Admin: chọn được tiền tệ của thị trường đã cấu hình, t
 
     $promotion = T::seed(fn () => Promotion::query()->sole());
     expect($promotion->currency_code)->toBe('USD');
-    $this->get("/admin/promotion/promotions/{$promotion->id}/edit")->assertInertia(fn ($page) => $page
+    $this->get("/admin/promotion/promotions/{$promotion->id}/edit")->assertInertia(fn (Assert $page) => $page
         ->where('currencies.0.code', 'VND')->where('currencies.1.code', 'USD')->where('currencies.1.money.exponent', 2));
 });
 

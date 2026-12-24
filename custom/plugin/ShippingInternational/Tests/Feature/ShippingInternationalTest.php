@@ -2,6 +2,7 @@
 
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Checkout\Testing\ShippingRateProviderContract;
@@ -44,7 +45,7 @@ beforeEach(function () {
     });
     app()->register(ShippingInternationalServiceProvider::class);
     $this->admin = '/admin/plugins/vani-shipping-international';
-    $this->fees = fn (TotalsContext $context): array => array_map(fn ($option): string => "{$option->code}:{$option->fee->amount}:{$option->fee->currency->code}", app(InternationalShipping::class)->options($context));
+    $this->fees = fn (TotalsContext $context): array => array_map(fn (ShippingOption $option): string => "{$option->code}:{$option->fee->amount}:{$option->fee->currency->code}", app(InternationalShipping::class)->options($context));
 });
 
 afterEach(function () {

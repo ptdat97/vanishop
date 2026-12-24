@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Infrastructure;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Modules\Shared\Contracts\RichText;
@@ -60,7 +62,7 @@ final class ContentTranslations
                 "{$prefix}.title" => ['nullable', 'string', 'max:'.($item instanceof Category ? 120 : 200)],
                 "{$prefix}.slug" => ['nullable', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                     Rule::unique('plg_cms_translations', 'slug')->where('area', $item::area())->where('locale', $locale)
-                        ->where(fn ($query) => $query->whereNot(fn ($own) => $own->where('content_type', $item::contentType())->where('content_id', $item->id ?? 0)))],
+                        ->where(fn (QueryBuilder $query) => $query->whereNot(fn (QueryBuilder $own) => $own->where('content_type', $item::contentType())->where('content_id', $item->id ?? 0)))],
                 "{$prefix}.excerpt" => ['nullable', 'string', 'max:500'],
                 "{$prefix}.body" => RichText::rules($item instanceof Category ? 500 : 200000),
                 "{$prefix}.meta_title" => ['nullable', 'string', 'max:200'],
@@ -145,7 +147,7 @@ final class ContentTranslations
     private function assertBaseSlugFree(Page|Post|Category $item, string $slug): void
     {
         $taken = Translation::query()->where('area', $item::area())->where('slug', $slug)
-            ->whereNot(fn ($query) => $query->where('content_type', $item::contentType())->where('content_id', $item->id ?? 0))->exists();
+            ->whereNot(fn (Builder $query) => $query->where('content_type', $item::contentType())->where('content_id', $item->id ?? 0))->exists();
         if ($taken) {
             throw ValidationException::withMessages(['slug' => __('vani-cms::texts.translations.slug_taken')]);
         }
@@ -154,7 +156,7 @@ final class ContentTranslations
     private function baseSlugTaken(Page|Post|Category $item, string $slug): bool
     {
         foreach ($item instanceof Page ? [Page::class] : [Post::class, Category::class] as $model) {
-            if ($model::query()->where('slug', $slug)->when($item::class === $model && $item->exists, fn ($query) => $query->whereKeyNot($item->id))->exists()) {
+            if ($model::query()->where('slug', $slug)->when($item::class === $model && $item->exists, fn (Builder $query) => $query->whereKeyNot($item->id))->exists()) {
                 return true;
             }
         }

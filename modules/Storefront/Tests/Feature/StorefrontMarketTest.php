@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Testing\TestResponse;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Persistence\Models\Cart;
 use Modules\Cart\Persistence\Models\CartLine;
@@ -89,7 +90,8 @@ it('thẻ sản phẩm chưa bán ở thị trường đang xem: `not_in_market`
     Cache::flush();
     expect($card('intl'))->price->toBeNull()->in_stock->toBeFalse()->availability_status->toBe('not_in_market')
         ->and($card($home))->availability_status->toBe('in_stock');
-    ($this->visit)('/tim-kiem?q='.urlencode($this->s->product->product_code), 'US')->assertSee('Chưa bán ở nơi giao đang chọn')->assertDontSee('Hết hàng');
+    // Không tìm theo chữ: FULLTEXT của MySQL không thấy dòng chưa commit (tests/Pest.php).
+    ($this->visit)('/tim-kiem', 'US')->assertSee($this->s->product->name)->assertSee('Chưa bán ở nơi giao đang chọn')->assertDontSee('Hết hàng');
 
     DB::table('prices')->delete();
     Cache::flush();
@@ -252,7 +254,7 @@ describe('cache trang', function () {
 
     it('CDN chỉ giữ thị trường mặc định của URL; API theo header thì giữ được', function () {
         config(['vanishop.storefront.page_cache.mode' => 'cdn']);
-        $cacheControl = fn ($response): string => (string) $response->headers->get('Cache-Control');
+        $cacheControl = fn (TestResponse $response): string => (string) $response->headers->get('Cache-Control');
 
         expect($cacheControl(($this->visit)($this->vi)))->toContain('public')
             ->and($cacheControl(($this->visit)($this->vi, 'VN')))->toContain('public')
