@@ -10,9 +10,9 @@ import { extensionChips, filterChips } from '@admin/listFilters';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
-import { useMoney } from '@admin/money';
+import { formatMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { ExtensionList, ListPageProps } from '@admin/types';
+import type { ExtensionList, ListPageProps, MoneyRules } from '@admin/types';
 import { Head, Link } from '@inertiajs/vue3';
 import { computed, reactive, ref, watch } from 'vue';
 import type { PromotionLabels } from '../../labels';
@@ -30,6 +30,7 @@ const props = defineProps<{
         action_type: string;
         action_label: string | null;
         action_config: Record<string, unknown>;
+        currency_code: string | null;
         requires_voucher: boolean;
         stacking: string;
         priority: number;
@@ -40,6 +41,8 @@ const props = defineProps<{
         ends_at: string | null;
     }>;
     canManage: boolean;
+    /** Tiền tệ cửa hàng đứng đầu; khuyến mãi không ghi tiền tệ dùng tiền tệ này để hiện số tiền. */
+    currencies: Array<{ code: string; money: MoneyRules }>;
     sort: ListSortState | null;
     filters: { q: string };
     pagination: ListPageProps;
@@ -66,7 +69,7 @@ function removeFilter(key: string): void {
     }
 }
 
-const money = useMoney();
+const money = (amount: number, currency: string | null): string => formatMoney(amount, (props.currencies.find((item) => item.code === currency) ?? props.currencies[0]).money);
 const columns = [
     { key: 'name', label: t('promotion::admin.promotions_index.promotion'), sortable: true },
     { key: 'action', label: t('promotion::admin.promotions_index.reduce') },
@@ -75,13 +78,13 @@ const columns = [
     { key: 'vouchers', label: 'Voucher' },
 ];
 
-function describe(type: string, label: string | null, config: Record<string, unknown>): string {
+function describe(type: string, label: string | null, config: Record<string, unknown>, currency: string | null): string {
     if (type === 'percent_off_product' || type === 'percent_off_order') {
         const discount = t('promotion::admin.promotions_index.basis_points_off', { basis_points: Number(config.basis_points ?? 0) / 100 });
         return label ? `${label} · ${discount}` : discount;
     }
     if (type === 'amount_off' || type === 'amount_off_product' || type === 'amount_off_order') {
-        const discount = t('promotion::admin.promotions_index.amount_off', { amount: money(Number(config.amount ?? 0)) });
+        const discount = t('promotion::admin.promotions_index.amount_off', { amount: money(Number(config.amount ?? 0), currency) });
         return type !== 'amount_off' && label ? `${label} · ${discount}` : discount;
     }
     return label ?? type;
@@ -118,7 +121,7 @@ function promotionUrl(promotion: { managed: boolean; edit_url: string }): string
                 {{ row.stacking === 'exclusive' ? t('promotion::admin.promotions_index.exclusive') : t('promotion::admin.promotions_index.stackable') }} · {{ t('promotion::admin.promotions_index.priority_value', { priority: row.priority }) }}
             </div>
         </template>
-        <template #cell-action="{ row }">{{ describe(row.action_type, row.action_label, row.action_config) }}</template>
+        <template #cell-action="{ row }">{{ describe(row.action_type, row.action_label, row.action_config, row.currency_code) }}<span v-if="currencies.length > 1" class="text-xs text-slate-400"> · {{ row.currency_code ?? t('promotion::admin.promotions_form.all_currencies') }}</span></template>
         <template #cell-period="{ row }">{{ row.starts_at ?? '—' }} → {{ row.ends_at ?? '—' }}</template>
         <template #cell-usage="{ row }">{{ row.usage_count }}<span v-if="row.usage_limit"> / {{ row.usage_limit }}</span></template>
         <template #cell-vouchers="{ row }">{{ row.requires_voucher ? row.vouchers_count : t('promotion::admin.promotions_index.automatic') }}</template>

@@ -6,6 +6,7 @@ namespace Plugin\PromotionRules\Domain\Actions;
 
 use Modules\Promotion\Contracts\Data\PromotionContext;
 use Modules\Promotion\Contracts\DescribesPromotionActionConfig;
+use Modules\Promotion\Contracts\MonetaryPromotionConfig;
 use Modules\Promotion\Contracts\ShippingPromotionAction;
 use Modules\Shared\Domain\Money\Money;
 
@@ -13,7 +14,7 @@ use Modules\Shared\Domain\Money\Money;
  * Giảm phí giao (mã/khuyến mãi loại `shipping_discount`, Core 0.5.194). `shipping_methods`: chỉ các phương thức này;
  * `max_shipping_fee`: chỉ khi phí giao không vượt mức này; `max_discount` (0.5.6): giảm tối đa X — không đặt = miễn phí toàn bộ.
  */
-final class FreeShippingAction implements DescribesPromotionActionConfig, ShippingPromotionAction
+final class FreeShippingAction implements DescribesPromotionActionConfig, MonetaryPromotionConfig, ShippingPromotionAction
 {
     public function type(): string
     {
@@ -50,6 +51,11 @@ final class FreeShippingAction implements DescribesPromotionActionConfig, Shippi
         }
 
         return $errors;
+    }
+
+    public function usesMoney(array $config): bool
+    {
+        return isset($config['max_shipping_fee']) || isset($config['max_discount']);
     }
 
     public function apply(array $remaining, array $config, string $currencyCode): array

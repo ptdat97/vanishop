@@ -54,6 +54,7 @@ return [
             'not_owner' => 'Mã dành cho tài khoản khác.',
             'not_combinable' => 'Không dùng chung được với ưu đãi đang áp.',
             'duplicate_type' => 'Đơn đã có mã cùng loại.',
+            'currency_mismatch' => 'Không dùng cho loại tiền đang mua.',
         ],
     ],
     'pdp' => [

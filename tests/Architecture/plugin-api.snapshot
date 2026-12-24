@@ -1109,7 +1109,7 @@ class Modules\Promotion\Contracts\Data\ManagedCampaign [experimental]
 ), ?Modules\Shared\Domain\Schedule\WeeklySchedule $recurrence = NULL, ?string $description = NULL, ?string $editRoute = NULL)
 class Modules\Promotion\Contracts\Data\ManagedPromotion
   __construct(string $name, bool $active, string $actionType, array $actionConfig, array $rules = array (
-), ?int $startsAt = NULL, ?int $endsAt = NULL, int $priority = 100, bool $exclusive = false, ?int $usageLimit = NULL, ?int $budgetAmount = NULL, ?string $editRoute = NULL, bool $requiresVoucher = false, ?int $usageLimitPerCustomer = NULL, ?Modules\Shared\Domain\Schedule\WeeklySchedule $recurrence = NULL)
+), ?int $startsAt = NULL, ?int $endsAt = NULL, int $priority = 100, bool $exclusive = false, ?int $usageLimit = NULL, ?int $budgetAmount = NULL, ?string $editRoute = NULL, bool $requiresVoucher = false, ?int $usageLimitPerCustomer = NULL, ?Modules\Shared\Domain\Schedule\WeeklySchedule $recurrence = NULL, ?string $currencyCode = NULL)
 class Modules\Promotion\Contracts\Data\ManagedPromotionUsage
   __construct(int $promotionId, int $usageCount, int $discountAmount)
 class Modules\Promotion\Contracts\Data\PromotionContext
@@ -1149,6 +1149,7 @@ class Modules\Promotion\Contracts\Data\VoucherRejection
   const TYPE_PRODUCT = 'product_discount'
   const TYPE_SHIPPING = 'shipping_discount'
   const DUPLICATE_TYPE = 'duplicate_type'
+  const CURRENCY_MISMATCH = 'currency_mismatch'
   __construct(string $code, string $reason, ?string $hint = NULL, ?Modules\Shared\Domain\Money\Money $shortfall = NULL)
 interface Modules\Promotion\Contracts\DescribesPromotionActionConfig
   configExample(): array
@@ -1159,6 +1160,8 @@ interface Modules\Promotion\Contracts\ManagedPromotions
   remove(string $owner, string $key): void
   ids(string $owner): array
   usage(string $owner): array
+interface Modules\Promotion\Contracts\MonetaryPromotionConfig
+  usesMoney(array $config): bool
 interface Modules\Promotion\Contracts\PromotionAction
   const TAG = 'vani.promotion.actions'
   type(): string

@@ -9,9 +9,11 @@ use Illuminate\Support\Facades\DB;
 use Modules\Promotion\Contracts\Data\AppliedPromotion;
 use Modules\Promotion\Contracts\Data\PromotionResult;
 use Modules\Promotion\Contracts\PromotionUnavailable;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
- * Lượt dùng và ngân sách khuyến mãi theo đơn, ghi bằng UPDATE có điều kiện (docs/03-domains/promotion.md §5).
+ * Lượt dùng và ngân sách khuyến mãi theo đơn, ghi bằng UPDATE có điều kiện (docs/03-domains/promotion.md §5). Ngân sách chỉ
+ * tính đơn cùng tiền tệ với khuyến mãi (không ghi tiền tệ = tiền tệ cửa hàng); lượt dùng tính mọi đơn.
  */
 final class PromotionUsageLedger
 {
@@ -29,11 +31,13 @@ final class PromotionUsageLedger
             }
 
             $updated = DB::table('promotions')->where('id', $applied->promotionId)
+                // Admin vừa đổi khuyến mãi sang tiền tệ khác sau khi báo giá.
+                ->where(fn (Builder $query) => $query->whereNull('currency_code')->orWhere('currency_code', $currencyCode))
                 ->where(fn (Builder $query) => $query->whereNull('usage_limit')->orWhereColumn('usage_count', '<', 'usage_limit'))
                 ->where(fn (Builder $query) => $query->whereNull('budget_amount')->orWhereRaw('budget_used_amount + ? <= budget_amount', [$applied->total->amount]))
                 ->update([
                     'usage_count' => DB::raw('usage_count + 1'),
-                    'budget_used_amount' => DB::raw('budget_used_amount + '.(int) $applied->total->amount),
+                    'budget_used_amount' => DB::raw($this->budgetExpression('budget_used_amount + '.(int) $applied->total->amount, $currencyCode)),
                     'updated_at' => now(),
                 ]);
             if ($updated === 0) {
@@ -60,7 +64,7 @@ final class PromotionUsageLedger
                 DB::table('promotion_usages')->where('id', $usage->id)->update(['status' => 'reverted', 'updated_at' => now()]);
                 DB::table('promotions')->where('id', $usage->promotion_id)->update([
                     'usage_count' => DB::raw('CASE WHEN usage_count > 0 THEN usage_count - 1 ELSE 0 END'),
-                    'budget_used_amount' => DB::raw('CASE WHEN budget_used_amount > '.(int) $usage->discount_amount.' THEN budget_used_amount - '.(int) $usage->discount_amount.' ELSE 0 END'),
+                    'budget_used_amount' => DB::raw($this->budgetExpression($this->released((int) $usage->discount_amount), $usage->currency_code)),
                     'updated_at' => now(),
                 ]);
                 if ($usage->voucher_id !== null) {
@@ -89,10 +93,33 @@ final class PromotionUsageLedger
             }
             DB::table('promotion_usages')->where('id', $usage->id)->update(['discount_amount' => (int) $usage->discount_amount - $released, 'updated_at' => now()]);
             DB::table('promotions')->where('id', $usage->promotion_id)->update([
-                'budget_used_amount' => DB::raw('CASE WHEN budget_used_amount > '.$released.' THEN budget_used_amount - '.$released.' ELSE 0 END'),
+                'budget_used_amount' => DB::raw($this->budgetExpression($this->released($released), $usage->currency_code)),
                 'updated_at' => now(),
             ]);
         }
+    }
+
+    /** Khuyến mãi vừa đổi tiền tệ: ngân sách đã dùng tính lại từ các đơn bằng tiền tệ mới. */
+    public function recountBudget(int $promotionId): void
+    {
+        $currency = DB::table('promotions')->where('id', $promotionId)->value('currency_code') ?? StoreCurrency::code();
+        DB::table('promotions')->where('id', $promotionId)->update([
+            'budget_used_amount' => (int) DB::table('promotion_usages')->where('promotion_id', $promotionId)
+                ->where('status', 'applied')->where('currency_code', $currency)->sum('discount_amount'),
+        ]);
+    }
+
+    /** Giá trị mới của ngân sách đã dùng, giữ nguyên khi đơn khác tiền tệ với khuyến mãi. */
+    private function budgetExpression(string $value, string $currencyCode): string
+    {
+        $quote = fn (string $code): string => DB::connection()->getPdo()->quote($code);
+
+        return "CASE WHEN COALESCE(currency_code, {$quote(StoreCurrency::code())}) = {$quote($currencyCode)} THEN {$value} ELSE budget_used_amount END";
+    }
+
+    private function released(int $amount): string
+    {
+        return "(CASE WHEN budget_used_amount > {$amount} THEN budget_used_amount - {$amount} ELSE 0 END)";
     }
 
     /**

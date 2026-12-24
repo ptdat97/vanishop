@@ -23,19 +23,27 @@ Không viết từng loại khuyến mãi vào Order/Checkout service (rule R1).
 
 - [`PromotionRule`](../../modules/Promotion/Contracts/PromotionRule.php) dùng tag `vani.promotion.rules`. `evaluate($context, $config, $candidates)` trả về tập dòng đủ điều kiện. Các rule được áp lần lượt lên kết quả của rule trước.
 - [`PromotionAction`](../../modules/Promotion/Contracts/PromotionAction.php) dùng tag `vani.promotion.actions`. `apply($remaining, $config, $currencyCode)` đề xuất giảm giá dưới dạng `Money` dương theo khoá dòng. Action cần số lượng hoặc sản phẩm triển khai `ContextualPromotionAction`. Action giảm phí giao triển khai `ShippingPromotionAction`.
-- Cả rule và action cung cấp `type()`, `label()` và `validateConfig()`. Action có thể triển khai `DescribesPromotionActionConfig` để hiển thị JSON mẫu trong Admin.
+- Cả rule và action cung cấp `type()`, `label()` và `validateConfig()`. Action có thể triển khai `DescribesPromotionActionConfig` để hiển thị JSON mẫu trong Admin. Rule hoặc action có số tiền trong cấu hình phải triển khai [`MonetaryPromotionConfig`](../../modules/Promotion/Contracts/MonetaryPromotionConfig.php) (§3, Tiền tệ).
 - [`PromotionContext`](../../modules/Promotion/Contracts/Data/PromotionContext.php) chứa khách, tiền tệ, các dòng đã chọn, mã voucher, thời điểm và thuộc tính do plugin bổ sung. Bước phí giao truyền thêm phương thức và phí đã được báo.
 
 ## 3. Dữ liệu (Core)
 
 ```
 promotions(id, name, status, starts_at, ends_at, priority, stacking[exclusive|combinable],
-           requires_voucher, action_type, action_config, usage_limit NULL, usage_count,
+           requires_voucher, action_type, action_config, currency_code NULL, usage_limit NULL, usage_count,
            budget_amount NULL, budget_used_amount, lock_version)
 promotion_rules(promotion_id, rule_type, config json)          -- rule_type do plugin đăng ký
 vouchers(id, promotion_id, code UNIQUE, usage_limit, used_count, expires_at, status)
 promotion_usages(promotion_id, voucher_id NULL, order_id, customer_id NULL, discount_amount, status[applied|reverted])
 ```
+
+### Tiền tệ ([ADR-061](../19-adr/ADR-061-cross-border-markets.md))
+
+- `currency_code` null = áp cho mọi tiền tệ; có giá trị = chỉ áp cho đơn bằng tiền tệ đó. Số tiền không bao giờ tự quy đổi: muốn giảm 50.000 ₫ và $5 thì tạo hai khuyến mãi.
+- Khuyến mãi có số tiền luôn có tiền tệ. "Có số tiền" gồm ngân sách, và action hoặc rule trả `true` ở `MonetaryPromotionConfig::usesMoney()`. Không chọn thì `PromotionService::save()` gắn tiền tệ cửa hàng.
+- Khuyến mãi tự động khác tiền tệ bị bỏ qua; mã khác tiền tệ bị từ chối với lý do `currency_mismatch` và không giữ chỗ loại mã.
+- Ngân sách chỉ tính đơn cùng tiền tệ, lượt dùng tính mọi đơn. Đổi tiền tệ của khuyến mãi thì ngân sách đã dùng tính lại từ `promotion_usages`.
+- Form Admin hiện ô "Tiền tệ áp dụng" khi có thị trường dùng tiền tệ thứ hai.
 
 Nếu rule hoặc action thuộc plugin đang tắt, engine bỏ qua khuyến mãi. Engine ghi log khi khuyến mãi dùng rule chưa đăng ký.
 

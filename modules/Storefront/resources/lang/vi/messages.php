@@ -34,6 +34,7 @@ return [
         'not_owner' => 'Mã :code dành cho tài khoản khác — hãy đăng nhập đúng tài khoản được tặng mã.',
         'not_combinable' => 'Mã :code không dùng chung được với ưu đãi đang áp; giỏ đang giữ ưu đãi có lợi hơn cho bạn.',
         'duplicate_type' => 'Đơn đã có mã cùng loại với mã :code (mỗi đơn dùng tối đa một mã giảm giá sản phẩm và một mã giảm phí giao). Bỏ mã đang dùng trước nếu muốn đổi sang mã này.',
+        'currency_mismatch' => 'Mã :code không dùng được với loại tiền của đơn này.',
     ],
     'pricing_note' => [
         'capped' => 'Chỉ giảm :applied (thay vì :requested) vì mỗi sản phẩm được giảm tối đa :percent% so với giá niêm yết.',

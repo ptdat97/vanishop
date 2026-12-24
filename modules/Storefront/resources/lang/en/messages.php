@@ -34,6 +34,7 @@ return [
         'not_owner' => 'Code :code belongs to another account — sign in with the account that received it.',
         'not_combinable' => 'Code :code cannot be combined with the offers already applied; your cart keeps the better deal.',
         'duplicate_type' => 'Your order already has a code of the same type as :code (one product discount code and one shipping discount code per order). Remove the current code first to switch to this one.',
+        'currency_mismatch' => 'Code :code is not valid for the currency of this order.',
     ],
     'pricing_note' => [
         'capped' => 'Only :applied off (instead of :requested): each item can be discounted at most :percent% from its list price.',

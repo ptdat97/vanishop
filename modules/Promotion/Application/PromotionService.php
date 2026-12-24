@@ -8,8 +8,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Promotion\Contracts\MonetaryPromotionConfig;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\Voucher;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
  * Khuyến mãi và voucher trong Admin.
@@ -21,6 +23,7 @@ final class PromotionService
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly PromotionRegistry $registry,
+        private readonly PromotionUsageLedger $usage,
     ) {}
 
     /**
@@ -40,6 +43,15 @@ final class PromotionService
 
         $rules = $this->validateRules((array) ($data['rules'] ?? []));
         unset($data['rules']);
+        $usesMoney = $data['budget_amount'] !== null
+            || ($action instanceof MonetaryPromotionConfig && $action->usesMoney($data['action_config']))
+            || array_any($rules, function (array $rule): bool {
+                $implementation = $this->registry->rule($rule['rule_type']);
+
+                return $implementation instanceof MonetaryPromotionConfig && $implementation->usesMoney($rule['config']);
+            });
+        // Số tiền chỉ có nghĩa trong một tiền tệ (ADR-061): không chọn thì là tiền tệ cửa hàng.
+        $data['currency_code'] ??= $usesMoney ? StoreCurrency::code() : null;
 
         return DB::transaction(function () use ($data, $rules, $promotion, $expectedLockVersion): Promotion {
             if ($promotion !== null) {
@@ -50,10 +62,15 @@ final class PromotionService
             }
 
             $promotion ??= new Promotion;
-            $promotion->fill($data)->save();
+            $promotion->fill($data);
+            $currencyChanged = $promotion->exists && $promotion->isDirty('currency_code');
+            $promotion->save();
+            if ($currencyChanged) {
+                $this->usage->recountBudget($promotion->id);
+            }
             $this->syncRules($promotion, $rules);
             $this->audit->record($promotion->wasRecentlyCreated ? 'promotion.created' : 'promotion.updated', 'promotion', $promotion->id,
-                ['name' => $promotion->name, 'action' => $promotion->action_type, 'config' => $promotion->action_config, 'rules' => $rules]);
+                ['name' => $promotion->name, 'action' => $promotion->action_type, 'config' => $promotion->action_config, 'currency' => $promotion->currency_code, 'rules' => $rules]);
 
             return $promotion;
         });

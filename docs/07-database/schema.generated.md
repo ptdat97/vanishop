@@ -110,7 +110,7 @@
 | [`promotion_customer_usages`](#promotion_customer_usages) | 5 |
 | [`promotion_rules`](#promotion_rules) | 6 |
 | [`promotion_usages`](#promotion_usages) | 11 |
-| [`promotions`](#promotions) | 23 |
+| [`promotions`](#promotions) | 24 |
 | [`pulse_aggregates`](#pulse_aggregates) | 9 |
 | [`pulse_entries`](#pulse_entries) | 6 |
 | [`pulse_values`](#pulse_values) | 6 |
@@ -1957,6 +1957,7 @@ Khoá ngoại: promotion_id → promotions(id); voucher_id → vouchers(id)
 | `requires_voucher` | tinyint(1) |  | `1` |
 | `action_type` | varchar(64) |  |  |
 | `action_config` | json |  |  |
+| `currency_code` | char(3) | có |  |
 | `usage_limit` | int unsigned | có |  |
 | `usage_count` | int unsigned |  | `0` |
 | `usage_limit_per_customer` | int unsigned | có |  |

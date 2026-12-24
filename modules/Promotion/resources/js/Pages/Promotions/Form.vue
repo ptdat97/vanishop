@@ -14,9 +14,10 @@ import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
 import { codeOptions, labelOptions } from '@admin/options';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
-import type { SharedProps } from '@admin/types';
-import { Head, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { provideMoney } from '@admin/money';
+import type { MoneyRules } from '@admin/types';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import type { PromotionLabels } from '../../labels';
 
 /**
@@ -39,6 +40,8 @@ const props = defineProps<{
         requires_voucher: boolean;
         action_type: string;
         action_config: Record<string, RuleValue>;
+        /** Chỉ áp cho đơn bằng tiền tệ này; null = mọi tiền tệ. */
+        currency_code: string | null;
         usage_limit: number | null;
         recurrence: WeeklyWindow[] | null;
         usage_limit_per_customer: number | null;
@@ -58,10 +61,11 @@ const props = defineProps<{
     voucherPagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number } | null;
     actions: Array<{ type: string; label: string; config_example: Record<string, RuleValue> | null }>;
     ruleTypes: Array<{ type: string; label: string }>;
+    /** Tiền tệ cửa hàng đứng đầu. */
+    currencies: Array<{ code: string; money: MoneyRules }>;
     stackings: string[];
 }>();
 
-const symbol = usePage<SharedProps>().props.app.money.symbol;
 const actionOptions = props.actions.map((action) => ({ value: action.type, label: action.label }));
 const ruleTypeOptions = props.ruleTypes.map((type) => ({ value: type.type, label: type.label }));
 const voucherColumns = [
@@ -72,7 +76,7 @@ const voucherColumns = [
     { key: 'actions', label: '', align: 'right' as const },
 ];
 const percent = ref(Number(props.promotion?.action_config.basis_points ?? 1000) / 100);
-const amount = ref(Number(props.promotion?.action_config.amount ?? 50000));
+const amount = ref<number | null>(Number(props.promotion?.action_config.amount) || null);
 const maxAmount = ref<number | null>(Number(props.promotion?.action_config.max_amount) || null);
 
 const { form, save } = useAdminForm({
@@ -86,12 +90,31 @@ const { form, save } = useAdminForm({
     requires_voucher: props.promotion?.requires_voucher ?? true,
     action_type: props.promotion?.action_type ?? 'percent_off_order',
     action_config: {} as Record<string, RuleValue>,
+    // Chuỗi rỗng = mọi tiền tệ.
+    currency_code: props.promotion ? (props.promotion.currency_code ?? '') : props.currencies[0].code,
     rules: [] as RuleInput[],
     usage_limit: props.promotion?.usage_limit ?? null,
     usage_limit_per_customer: props.promotion?.usage_limit_per_customer ?? null,
     budget_amount: props.promotion?.budget_amount ?? null,
     lock_version: props.promotion?.lock_version ?? null,
 }, { lockVersion: () => props.promotion?.lock_version });
+
+const currencyOptions = [
+    { value: '', label: t('promotion::admin.promotions_form.all_currencies') },
+    ...props.currencies.map((currency) => ({ value: currency.code, label: currency.code })),
+];
+const money = computed(() => (props.currencies.find((currency) => currency.code === form.currency_code) ?? props.currencies[0]).money);
+const symbol = computed(() => money.value.symbol);
+provideMoney(() => money.value);
+// Số tiền đã nhập không quy đổi được sang tiền tệ khác: xoá để nhập lại.
+watch(
+    () => money.value.currency,
+    () => {
+        amount.value = null;
+        maxAmount.value = null;
+        form.budget_amount = null;
+    },
+);
 
 // Điều kiện do plugin cung cấp: config nhập dạng JSON, Core/plugin kiểm tra khi lưu.
 const rules = ref<Array<{ type: string; config: string }>>(
@@ -208,14 +231,17 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
         <FormField :label="t('promotion::admin.promotions_form.discount_type')" :error="form.errors.action_type">
             <Select v-model="form.action_type" :options="actionOptions" />
         </FormField>
+        <FormField v-if="currencies.length > 1 || (promotion?.currency_code ?? currencies[0].code) !== currencies[0].code" :label="t('promotion::admin.promotions_form.currency')" :hint="t('promotion::admin.promotions_form.currency_hint', { currency: currencies[0].code })" :error="form.errors.currency_code">
+            <Select v-model="form.currency_code" :options="currencyOptions" />
+        </FormField>
         <FormField v-if="percentageAction" :label="t('promotion::admin.promotions_form.discount_percentage')" :error="form.errors.action_config">
             <input v-model.number="percent" :class="inputClass" type="number" step="0.01" min="0.01" max="100" />
         </FormField>
         <FormField v-if="percentageAction" :label="t('promotion::admin.promotions_form.max_discount_symbol', { symbol })" :hint="t('promotion::admin.promotions_form.leave_empty_unlimited')">
-            <MoneyInput v-model="maxAmount" />
+            <MoneyInput :key="money.currency" v-model="maxAmount" />
         </FormField>
         <FormField v-else-if="amountAction" :label="form.action_type === 'amount_off_product' ? t('promotion::admin.promotions_form.unit_discount_amount', { symbol }) : t('promotion::admin.promotions_form.discount_amount_symbol', { symbol })" :error="form.errors.action_config">
-            <MoneyInput v-model="amount" />
+            <MoneyInput :key="money.currency" v-model="amount" />
         </FormField>
         <FormField v-else :label="t('promotion::admin.promotions_form.action_config')" :error="actionError ?? form.errors.action_config">
             <textarea v-model="actionConfig[form.action_type]" :class="[inputClass, 'font-mono text-xs']" :placeholder="actionExample" rows="5" />
@@ -236,7 +262,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
             <input v-model.number="form.usage_limit_per_customer" :class="inputClass" type="number" min="1" />
         </FormField>
         <FormField :label="t('promotion::admin.promotions_form.budget_symbol', { symbol })" :hint="t('promotion::admin.promotions_form.maximum_total_discount_leave_empty')" :error="form.errors.budget_amount">
-            <MoneyInput v-model="form.budget_amount" />
+            <MoneyInput :key="money.currency" v-model="form.budget_amount" />
         </FormField>
         <label class="flex items-center gap-2 text-sm sm:col-span-2"><input v-model="form.requires_voucher" type="checkbox" /> {{ t('promotion::admin.promotions_form.requires_voucher_code_unchecked_applied') }}</label>
         <div class="sm:col-span-2">

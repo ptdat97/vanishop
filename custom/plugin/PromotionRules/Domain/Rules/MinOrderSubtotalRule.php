@@ -9,6 +9,7 @@ use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\Ineligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
 use Modules\Promotion\Contracts\ExplainsIneligibility;
+use Modules\Promotion\Contracts\MonetaryPromotionConfig;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 
@@ -18,7 +19,7 @@ use Modules\Shared\Support\MoneyFormatter;
  * `basis` (0.5.4): `after_discount` (mặc định) — trừ phần đã giảm trước khuyến mãi này (khuyến mãi xét trước, giảm tiền hàng
  * khi là ưu đãi phí giao), đúng số khách trả; `before_discount` — thành tiền trước mọi giảm giá dòng.
  */
-final class MinOrderSubtotalRule implements CartContentRule, ExplainsIneligibility
+final class MinOrderSubtotalRule implements CartContentRule, ExplainsIneligibility, MonetaryPromotionConfig
 {
     public const string TYPE = 'min_order_subtotal';
 
@@ -48,6 +49,11 @@ final class MinOrderSubtotalRule implements CartContentRule, ExplainsIneligibili
         }
 
         return $errors;
+    }
+
+    public function usesMoney(array $config): bool
+    {
+        return true;
     }
 
     public function explain(PromotionContext $context, array $config, Eligibility $candidates): ?Ineligibility

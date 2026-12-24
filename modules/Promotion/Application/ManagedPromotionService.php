@@ -37,6 +37,7 @@ final class ManagedPromotionService implements ManagedPromotions
             'requires_voucher' => $promotion->requiresVoucher,
             'action_type' => $promotion->actionType,
             'action_config' => $promotion->actionConfig,
+            'currency_code' => $promotion->currencyCode,
             'usage_limit' => $promotion->usageLimit,
             'usage_limit_per_customer' => $promotion->usageLimitPerCustomer,
             'budget_amount' => $promotion->budgetAmount,

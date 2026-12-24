@@ -28,6 +28,7 @@ use Modules\Shared\Support\StoreClock;
  * @property bool $requires_voucher
  * @property string $action_type
  * @property array<string, mixed> $action_config
+ * @property string|null $currency_code tiền tệ đơn được áp; null = mọi tiền tệ (ADR-061)
  * @property int|null $usage_limit
  * @property int $usage_count
  * @property int|null $usage_limit_per_customer lượt tối đa mỗi khách (0.5.109)
@@ -37,7 +38,7 @@ use Modules\Shared\Support\StoreClock;
  */
 final class Promotion extends Model
 {
-    protected $fillable = ['campaign_id', 'managed_by', 'managed_key', 'managed_route', 'name', 'status', 'starts_at', 'ends_at', 'recurrence', 'priority', 'stacking', 'requires_voucher', 'action_type', 'action_config',
+    protected $fillable = ['campaign_id', 'managed_by', 'managed_key', 'managed_route', 'name', 'status', 'starts_at', 'ends_at', 'recurrence', 'priority', 'stacking', 'requires_voucher', 'action_type', 'action_config', 'currency_code',
         'usage_limit', 'usage_count', 'usage_limit_per_customer', 'budget_amount', 'budget_used_amount', 'lock_version'];
 
     protected function casts(): array
@@ -77,6 +78,11 @@ final class Promotion extends Model
         return $this->managed_route !== null && $this->managed_key !== null && Route::has($this->managed_route)
             ? route($this->managed_route, [$this->managed_key])
             : null;
+    }
+
+    public function appliesToCurrency(string $currencyCode): bool
+    {
+        return $this->currency_code === null || $this->currency_code === $currencyCode;
     }
 
     public function isRunningAt(int $now): bool

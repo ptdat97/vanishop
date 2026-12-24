@@ -14,6 +14,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Promotion\Application\AdminQueries;
+use Modules\Promotion\Application\PromotionCurrencies;
 use Modules\Promotion\Application\PromotionRegistry;
 use Modules\Promotion\Application\PromotionService;
 use Modules\Promotion\Contracts\ContextualPromotionAction;
@@ -39,7 +40,7 @@ final class PromotionController
         return redirect()->route('admin.promotion.promotions.index');
     }
 
-    public function index(Request $request, AdminScreen $screen, PromotionRegistry $registry): Response
+    public function index(Request $request, AdminScreen $screen, PromotionRegistry $registry, PromotionCurrencies $currencies): Response
     {
         Gate::authorize('promotion.view');
         $search = is_string($request->query('q')) ? trim($request->query('q')) : '';
@@ -68,6 +69,7 @@ final class PromotionController
                 'action_type' => $promotion->action_type,
                 'action_label' => ($actions[$promotion->action_type] ?? null)?->label(),
                 'action_config' => $promotion->action_config,
+                'currency_code' => $promotion->currency_code,
                 'requires_voucher' => $promotion->requires_voucher,
                 'stacking' => $promotion->stacking->value,
                 'priority' => $promotion->priority,
@@ -80,14 +82,15 @@ final class PromotionController
             'canManage' => Gate::allows('promotion.manage'),
             // Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1).
             'extensions' => $screen->listProps('promotion', $promotions->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
+            'currencies' => $currencies->options(...$promotions->pluck('currency_code')->all()),
         ]);
     }
 
-    public function create(PromotionRegistry $registry): Response
+    public function create(PromotionRegistry $registry, PromotionCurrencies $currencies): Response
     {
         Gate::authorize('promotion.manage');
 
-        return $this->form(null, $registry, null);
+        return $this->form(null, $registry, $currencies, null);
     }
 
     public function store(PromotionRequest $request, PromotionService $service): RedirectResponse
@@ -97,13 +100,13 @@ final class PromotionController
         return redirect()->route('admin.promotion.promotions.edit', ['promotion' => $promotion->id])->with('success', __('promotion::messages.saved'));
     }
 
-    public function edit(Promotion $promotion, PromotionRegistry $registry, Request $request): Response
+    public function edit(Promotion $promotion, PromotionRegistry $registry, PromotionCurrencies $currencies, Request $request): Response
     {
         if (! $promotion->isManaged() || Gate::denies('promotion.view')) {
             Gate::authorize('promotion.manage');
         }
 
-        return $this->form($promotion, $registry, $request);
+        return $this->form($promotion, $registry, $currencies, $request);
     }
 
     public function update(Promotion $promotion, PromotionRequest $request, PromotionService $service): RedirectResponse
@@ -159,7 +162,7 @@ final class PromotionController
     /** Số mã giảm giá mỗi trang trong form khuyến mãi (backlog L32: trước chỉ hiện 200 mã mới nhất, không tìm được). */
     private const int VOUCHERS_PER_PAGE = 50;
 
-    private function form(?Promotion $promotion, PromotionRegistry $registry, ?Request $request): Response
+    private function form(?Promotion $promotion, PromotionRegistry $registry, PromotionCurrencies $currencies, ?Request $request): Response
     {
         $actions = array_filter($registry->actions(), fn (PromotionAction $action): bool => ! $action instanceof ContextualPromotionAction
             || $action instanceof DescribesPromotionActionConfig
@@ -175,7 +178,7 @@ final class PromotionController
             'baseUrl' => route('admin.promotion.promotions.index'),
             'labels' => __('promotion::labels'),
             'promotion' => $promotion === null ? null : [
-                ...$promotion->only(['id', 'name', 'status', 'priority', 'requires_voucher', 'action_type', 'action_config', 'usage_limit', 'usage_count', 'usage_limit_per_customer', 'budget_amount', 'budget_used_amount', 'lock_version']),
+                ...$promotion->only(['id', 'name', 'status', 'priority', 'requires_voucher', 'action_type', 'action_config', 'currency_code', 'usage_limit', 'usage_count', 'usage_limit_per_customer', 'budget_amount', 'budget_used_amount', 'lock_version']),
                 'stacking' => $promotion->stacking->value,
                 'starts_at' => StoreClock::toInput($promotion->starts_at),
                 'ends_at' => StoreClock::toInput($promotion->ends_at),
@@ -206,6 +209,7 @@ final class PromotionController
                 'config_example' => $action instanceof DescribesPromotionActionConfig ? $action->configExample() : null,
             ], array_values($actions)),
             'ruleTypes' => array_map(fn (mixed $rule): array => ['type' => $rule->type(), 'label' => $rule->label()], array_values($registry->rules())),
+            'currencies' => $currencies->options($promotion?->currency_code),
             'stackings' => array_column(Stacking::cases(), 'value'),
         ]);
     }

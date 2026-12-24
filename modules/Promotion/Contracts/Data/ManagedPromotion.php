@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Promotion\Contracts\Data;
 
 use Modules\Promotion\Contracts\ManagedPromotions;
+use Modules\Promotion\Contracts\MonetaryPromotionConfig;
 use Modules\Promotion\Contracts\Vouchers;
 use Modules\Shared\Contracts\PluginApi;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
@@ -23,6 +24,8 @@ final readonly class ManagedPromotion
      * @param  bool  $requiresVoucher  true = chỉ áp khi khách nhập mã (mã tạo qua {@see Vouchers}, 0.5.109)
      * @param  int|null  $usageLimitPerCustomer  lượt tối đa mỗi khách (0.5.109)
      * @param  WeeklySchedule|null  $recurrence  lịch lặp theo tuần (0.5.116)
+     * @param  string|null  $currencyCode  chỉ áp cho đơn bằng tiền tệ này; null = mọi tiền tệ, hoặc tiền tệ cửa hàng khi có số tiền
+     *                                     ({@see MonetaryPromotionConfig}, ngân sách)
      */
     public function __construct(
         public string $name,
@@ -40,5 +43,6 @@ final readonly class ManagedPromotion
         public bool $requiresVoucher = false,
         public ?int $usageLimitPerCustomer = null,
         public ?WeeklySchedule $recurrence = null,
+        public ?string $currencyCode = null,
     ) {}
 }

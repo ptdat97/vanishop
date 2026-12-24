@@ -12,6 +12,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 
 - Tổng giảm không vượt mức trần cấu hình (VN: 50%) và không làm giá âm.
 - Lượt dùng mã theo khách cũng đếm trong transaction đặt hàng; huỷ đơn trả lại mọi lượt.
+- Khuyến mãi có số tiền (mức giảm, trần, đơn tối thiểu, ngân sách) gắn một tiền tệ và chỉ áp cho đơn bằng tiền tệ đó.
 - Trần giảm tính theo giá gốc của dòng: phần đã giảm bằng bảng giá sale/thành viên dùng chung trần với khuyến mãi.
 - Chiến dịch sở hữu lịch; kết quả chiến dịch do plugin báo cáo dựng (M3).
 
@@ -35,6 +36,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `DescribesPromotionActionConfig` | interface | plugin |
 | `ExplainsIneligibility` | interface | plugin (0.5.109) |
 | `ManagedPromotions` | interface | plugin |
+| `MonetaryPromotionConfig` | interface | plugin (ADR-061) |
 | `OrderPromotionAction` | interface | tag `vani.promotion.actions`, plugin |
 | `PromotionAction` | interface | tag `vani.promotion.actions`, plugin |
 | `PromotionEngine` | interface | plugin |

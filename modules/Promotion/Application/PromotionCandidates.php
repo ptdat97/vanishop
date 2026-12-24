@@ -50,7 +50,8 @@ final class PromotionCandidates
                 ->keyBy(fn (Promotion $promotion): int => $promotion->id)
                 ->sortBy(fn (Promotion $promotion): array => [-$promotion->priority, $promotion->id]);
         }
-        $candidates = $candidates->filter(fn (Promotion $promotion): bool => $promotion->isRunningAt($context->now) && ! $this->exhausted($promotion)
+        $candidates = $candidates->filter(fn (Promotion $promotion): bool => $promotion->isRunningAt($context->now)
+            && $promotion->appliesToCurrency($context->currencyCode) && ! $this->exhausted($promotion)
             && ! $this->customerExhausted($promotion, $customerUsed))->values();
 
         return [$candidates, $voucherByPromotion, $rejected];
@@ -117,6 +118,7 @@ final class PromotionCandidates
                 $voucher->status !== 'active', ! $promotion->isRunningAt($context->now) => 'not_active',
                 $voucher->expires_at !== null && $voucher->expires_at->getTimestamp() <= $context->now => 'expired',
                 $voucher->customer_id !== null && $voucher->customer_id !== $context->customerId => 'not_owner',
+                ! $promotion->appliesToCurrency($context->currencyCode) => VoucherRejection::CURRENCY_MISMATCH,
                 ($voucher->usage_limit !== null && $voucher->used_count >= $voucher->usage_limit) || $this->exhausted($promotion) => 'exhausted',
                 $this->customerExhausted($promotion, $customerUsed) => 'customer_limit',
                 isset($byPromotion[$promotion->id]) => 'not_applicable', // một voucher cho mỗi khuyến mãi

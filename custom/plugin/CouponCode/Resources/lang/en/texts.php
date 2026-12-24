@@ -54,6 +54,7 @@ return [
             'not_owner' => 'This code belongs to another account.',
             'not_combinable' => 'Cannot be combined with the current offer.',
             'duplicate_type' => 'Your order already has a code of this type.',
+            'currency_mismatch' => 'Not valid for your currency.',
         ],
     ],
     'pdp' => [
