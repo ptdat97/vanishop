@@ -1,0 +1,228 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Món đã nhận, kèm đánh giá đã viết",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "purchase_id",
+                    "order_number",
+                    "product_name",
+                    "product",
+                    "variant_label",
+                    "delivered_at",
+                    "can_review",
+                    "review"
+                ],
+                "properties": {
+                    "purchase_id": {
+                        "type": "integer"
+                    },
+                    "order_number": {
+                        "type": "string"
+                    },
+                    "product_name": {
+                        "type": "string"
+                    },
+                    "product": {
+                        "description": "null khi sản phẩm không còn bán.",
+                        "anyOf": [
+                            {
+                                "$ref": "../../../../docs/api/schemas/storefront/product-card.v1.json"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "variant_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "delivered_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "can_review": {
+                        "type": "boolean"
+                    },
+                    "review": {
+                        "anyOf": [
+                            {
+                                "type": "object",
+                                "required": [
+                                    "id",
+                                    "author",
+                                    "rating",
+                                    "title",
+                                    "body",
+                                    "fit",
+                                    "variant_label",
+                                    "photos",
+                                    "reply",
+                                    "published_at",
+                                    "purchase_id",
+                                    "anonymous",
+                                    "status",
+                                    "can_edit",
+                                    "created_at"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "author": {
+                                        "type": "string",
+                                        "description": "Tên viết tắt (\"Lan N.\"), \"Ẩn danh\" hoặc \"Khách hàng\"; không bao giờ có SĐT, email."
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "enum": [
+                                            1,
+                                            2,
+                                            3,
+                                            4,
+                                            5
+                                        ]
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "description": "Chữ thuần; client phải escape khi in ra HTML."
+                                    },
+                                    "fit": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "small",
+                                            "true",
+                                            "large",
+                                            null
+                                        ],
+                                        "description": "Size: chật, vừa, rộng."
+                                    },
+                                    "variant_label": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "id",
+                                                "url",
+                                                "thumb_url",
+                                                "width",
+                                                "height"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "url": {
+                                                    "type": "string"
+                                                },
+                                                "thumb_url": {
+                                                    "type": "string"
+                                                },
+                                                "width": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "height": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "reply": {
+                                        "anyOf": [
+                                            {
+                                                "type": "object",
+                                                "required": [
+                                                    "body",
+                                                    "replied_at"
+                                                ],
+                                                "properties": {
+                                                    "body": {
+                                                        "type": "string"
+                                                    },
+                                                    "replied_at": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ],
+                                                        "format": "date-time"
+                                                    }
+                                                }
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ],
+                                        "description": "Trả lời công khai của cửa hàng."
+                                    },
+                                    "published_at": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date-time"
+                                    },
+                                    "purchase_id": {
+                                        "type": "integer"
+                                    },
+                                    "anonymous": {
+                                        "type": "boolean"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "enum": [
+                                            "pending",
+                                            "published",
+                                            "rejected",
+                                            "hidden"
+                                        ]
+                                    },
+                                    "can_edit": {
+                                        "type": "boolean"
+                                    },
+                                    "created_at": {
+                                        "type": "string",
+                                        "format": "date-time"
+                                    }
+                                }
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                }
+            }
+        }
+    }
+}

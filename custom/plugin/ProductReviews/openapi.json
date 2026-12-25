@@ -1,0 +1,683 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "vani.product-reviews — Storefront API",
+        "version": "0.1.0",
+        "description": "Đánh giá của khách đã nhận hàng. `extensions[\"vani.product-reviews\"]` trong phản hồi của Core mô tả ở `components.schemas[\"extension.<resource>\"]`; sản phẩm chưa có đánh giá công khai thì không có khoá này. Kiểm bằng Modules\\Extension\\Testing\\StorefrontApiContract trong test của plugin (plugin-system §10b)."
+    },
+    "servers": [
+        {
+            "url": "/api/storefront/v1/x/vani-product-reviews"
+        }
+    ],
+    "paths": {
+        "/products/{product}/reviews": {
+            "get": {
+                "summary": "Đánh giá công khai của một sản phẩm",
+                "parameters": [
+                    {
+                        "name": "product",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "rating",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 5
+                        }
+                    },
+                    {
+                        "name": "with_photos",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "newest",
+                                "highest",
+                                "lowest"
+                            ],
+                            "default": "newest"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "6 đánh giá mỗi trang.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/reviews.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Bộ lọc không hợp lệ",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/invitations/{token}": {
+            "get": {
+                "summary": "Các món của đơn theo token trong tin mời (không cần đăng nhập)",
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Món đã nhận.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/items.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Token sai hoặc không còn dùng được",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/pending": {
+            "get": {
+                "summary": "Món khách đăng nhập đã nhận, còn hạn và chưa đánh giá",
+                "responses": {
+                    "200": {
+                        "description": "Giao gần nhất trước.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/items.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/mine": {
+            "get": {
+                "summary": "Món khách đăng nhập đã đánh giá",
+                "responses": {
+                    "200": {
+                        "description": "Giao gần nhất trước.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/items.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/reviews": {
+            "post": {
+                "summary": "Gửi đánh giá cho một món đã nhận",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "purchase_id",
+                                    "rating",
+                                    "body"
+                                ],
+                                "properties": {
+                                    "purchase_id": {
+                                        "type": "integer"
+                                    },
+                                    "token": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 64,
+                                        "description": "Token trong link mời; bỏ trống khi khách đăng nhập đúng tài khoản đã mua."
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 120
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 2000
+                                    },
+                                    "fit": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "small",
+                                            "true",
+                                            "large",
+                                            null
+                                        ],
+                                        "description": "Size: chật, vừa, rộng."
+                                    },
+                                    "anonymous": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "purchase_id",
+                                    "rating",
+                                    "body"
+                                ],
+                                "properties": {
+                                    "purchase_id": {
+                                        "type": "integer"
+                                    },
+                                    "token": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 64,
+                                        "description": "Token trong link mời; bỏ trống khi khách đăng nhập đúng tài khoản đã mua."
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 120
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 2000
+                                    },
+                                    "fit": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "small",
+                                            "true",
+                                            "large",
+                                            null
+                                        ],
+                                        "description": "Size: chật, vừa, rộng."
+                                    },
+                                    "anonymous": {
+                                        "type": "boolean"
+                                    },
+                                    "photos[]": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "contentEncoding": "binary"
+                                        },
+                                        "description": "JPEG, PNG, WebP, tối đa 8 MB mỗi ảnh; số ảnh theo cài đặt `max_photos`."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`status` là `pending` hoặc `published` tuỳ cài đặt duyệt.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/review.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Không có món này, token sai hoặc không phải tài khoản đã mua",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`validation.failed` · `already_reviewed` · `review_window_closed`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/reviews/{review}": {
+            "patch": {
+                "summary": "Sửa đánh giá trong hạn; chỉ gửi trường cần đổi",
+                "description": "Kèm ảnh: gửi `POST` multipart với `_method=PATCH`.",
+                "parameters": [
+                    {
+                        "name": "review",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 64,
+                                        "description": "Token trong link mời; bỏ trống khi khách đăng nhập đúng tài khoản đã mua."
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 120
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 2000
+                                    },
+                                    "fit": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "small",
+                                            "true",
+                                            "large",
+                                            null
+                                        ],
+                                        "description": "Size: chật, vừa, rộng."
+                                    },
+                                    "anonymous": {
+                                        "type": "boolean"
+                                    },
+                                    "remove_photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "description": "Id ảnh cần bỏ."
+                                    }
+                                }
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 64,
+                                        "description": "Token trong link mời; bỏ trống khi khách đăng nhập đúng tài khoản đã mua."
+                                    },
+                                    "rating": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 5
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 120
+                                    },
+                                    "body": {
+                                        "type": "string",
+                                        "minLength": 10,
+                                        "maxLength": 2000
+                                    },
+                                    "fit": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "small",
+                                            "true",
+                                            "large",
+                                            null
+                                        ],
+                                        "description": "Size: chật, vừa, rộng."
+                                    },
+                                    "anonymous": {
+                                        "type": "boolean"
+                                    },
+                                    "remove_photos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        },
+                                        "description": "Id ảnh cần bỏ."
+                                    },
+                                    "photos[]": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "contentEncoding": "binary"
+                                        },
+                                        "description": "JPEG, PNG, WebP, tối đa 8 MB mỗi ảnh; số ảnh theo cài đặt `max_photos`."
+                                    },
+                                    "_method": {
+                                        "type": "string",
+                                        "const": "PATCH"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Đánh giá sau khi sửa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/review.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Không có đánh giá này hoặc không phải của người gửi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`validation.failed` · `edit_window_closed`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "extension.product": {
+                "$ref": "schemas/extensions/product.json"
+            },
+            "extension.product_card": {
+                "$ref": "schemas/extensions/product_card.json"
+            }
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "average",
+        "count"
+    ],
+    "properties": {
+        "average": {
+            "type": "number",
+            "description": "Điểm trung bình, một chữ số lẻ."
+        },
+        "count": {
+            "type": "integer",
+            "minimum": 1
+        }
+    }
+}

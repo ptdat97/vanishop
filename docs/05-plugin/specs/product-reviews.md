@@ -1,6 +1,6 @@
 # Đặc tả: Đánh giá sản phẩm (`vani.product-reviews`)
 
-> Trạng thái: **Designed** (Approved). Lập 2026-12-09 theo [core-plugin-extraction N3](../../20-roadmap/core-plugin-extraction.md). Owner duyệt 2026-12-09: 2 thay đổi Core R1, R2 (§7), đặc tả và quyết định D1–D5 theo đề xuất (§8). Chưa có code. Theo kế hoạch, plugin làm sau go-live SME; Core R1, R2 làm khi bắt đầu plugin.
+> Trạng thái: **Implemented** (2026-12-25, plugin `0.1.0`). Lập 2026-12-09 theo [core-plugin-extraction N3](../../20-roadmap/core-plugin-extraction.md); Owner duyệt 2026-12-09: 2 thay đổi Core R1, R2 (§7) và quyết định D1–D5 (§8). Cài đặt, lệnh: [README của plugin](../../../custom/plugin/ProductReviews/README.md).
 >
 > [vanicommerce-plugin-migration](../vanicommerce-plugin-migration.md) dự kiến tên `vani.reviews` (M2). Từ đây dùng `vani.product-reviews` theo kế hoạch N3. Đặc tả viết mới theo VaniShop, không theo plugin cũ (clean-room).
 
@@ -37,7 +37,8 @@ Cửa hàng duyệt đánh giá, trả lời công khai và mời khách đánh 
 - Đơn đã giao trước khi cài plugin được nạp lại bằng lệnh `vani:product-reviews:backfill`:
   - duyệt `OrderReader::changedSince` theo trang;
   - chỉ lấy đơn có `fulfillmentStatus = delivered`;
-  - chạy lại không tạo trùng.
+  - chạy lại không tạo trùng;
+  - chạy tay một lần khi cài; sau đó tự chạy hằng ngày với 3 ngày gần nhất để bù event bị mất.
 - Điều kiện được đánh giá: dòng có trong sổ, chưa đánh giá, giao chưa quá `review_window_days` (mặc định 90).
   - Đã trả hàng vẫn được đánh giá, vì nhận xét về size/chất liệu vẫn có ích.
 - Gộp khách (`CustomerMerged`): chuyển sổ và đánh giá sang khách đích.
@@ -57,6 +58,7 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
   - `review_url`: link tới trang viết đánh giá của đơn, có token;
   - `items`: danh sách tên sản phẩm + size/màu, dạng chữ.
 - `invite_after_days = 0` thì tắt việc mời. Đơn đã đánh giá hết thì không mời.
+- Chỉ mời đơn tới hạn trong 7 ngày gần nhất, để nạp lại đơn cũ không gửi dồn tin cho khách mua từ lâu.
 
 ### 3.2 Viết đánh giá
 
@@ -68,7 +70,7 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
    - Ảnh lưu qua `MediaUploads` (Core R2).
    - Ảnh của đánh giá bị từ chối hoặc xoá thì `discard`.
 3. Tên hiển thị:
-   - mặc định viết tắt, vd. "Lan N." (§8 D4);
+   - mặc định viết tắt theo ngôn ngữ lúc viết: "Lan N." (tiếng Việt, tên đứng cuối), "Mary S." (ngôn ngữ khác) (§8 D4);
    - khách chọn được "Ẩn danh";
    - không bao giờ hiện SĐT/email.
 4. Sau khi gửi:
@@ -76,7 +78,7 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
    - `auto`: đánh giá công khai ngay, trừ khi có từ trong `blocked_words` thì vẫn về `pending`.
 5. Sửa đánh giá:
    - Khách sửa được trong `edit_days` ngày (mặc định 30).
-   - Sửa đánh giá đã công khai thì đánh giá quay về `pending` nếu đang `manual`.
+   - Sửa đánh giá đã công khai thì đánh giá quay về `pending` nếu đang `manual`. Đánh giá bị từ chối hoặc ẩn thì luôn về `pending`, kể cả khi đang `auto`.
 6. Chống lạm dụng: giới hạn tần suất theo IP và token; nội dung lưu dạng chữ thuần (không HTML), lọc `blocked_words`.
 
 ### 3.3 Hiển thị
@@ -98,8 +100,10 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
 | `GET` | `pending` | Khách đăng nhập: các dòng đơn đã giao chưa đánh giá (thẻ sản phẩm, size/màu, ngày giao) |
 | `GET` | `invitations/{token}` | Không cần đăng nhập: các dòng của đơn theo token, kèm đánh giá đã viết |
 | `POST` | `reviews` | multipart: `purchase_id` + (`token` hoặc đăng nhập), `rating`, `title?`, `body`, `fit?`, `anonymous?`, `photos[]` → `201` đánh giá (kèm `status`) |
-| `PATCH` | `reviews/{id}` | Sửa trong `edit_days` (cùng quyền như khi tạo) |
-| `GET` | `mine` | Khách đăng nhập: đánh giá đã viết và trạng thái |
+| `PATCH` | `reviews/{id}` | Sửa trong `edit_days` (cùng quyền như khi tạo), chỉ gửi trường cần đổi; `remove_photos[]` bỏ ảnh. Kèm ảnh: `POST` multipart với `_method=PATCH` |
+| `GET` | `mine` | Khách đăng nhập: món đã đánh giá, kèm đánh giá và trạng thái |
+
+`pending`, `mine`, `invitations` trả cùng một dạng món; dạng dữ liệu và mã lỗi: [openapi.json](../../../custom/plugin/ProductReviews/openapi.json).
 
 **Enricher:**
 - `product`: `extensions["vani.product-reviews"] = {average, count, distribution: {5..1}, fit: {small, true, large}, photos_count}`.
@@ -109,9 +113,9 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
 
 | URL | Dùng cho | Theme `vani-base` |
 |---|---|---|
-| Trang sản phẩm (Core) | Tóm tắt, khối đánh giá | Slot PDP như §3.3, danh sách tải bằng JS |
-| `/p/vani-product-reviews/viet?token=…` | Link trong tin mời: viết đánh giá cho cả đơn (`storefrontPages()`) | Trang form theo dòng đơn |
-| `/tai-khoan/danh-gia`, `/en/account/reviews` | Chờ đánh giá + đánh giá của tôi (`accountRoutes()`, `accountPage()`) | Hai tab |
+| Trang sản phẩm (Core) | Tóm tắt, khối đánh giá | Slot PDP như §3.3; trang đầu in sẵn từ server, lọc và xem thêm bằng JS |
+| `/danh-gia-don-hang?token=…`, `/en/review-order?token=…` | Link trong tin mời: viết đánh giá cho cả đơn (`storefrontPages()`) | Trang form theo dòng đơn |
+| `/tai-khoan/danh-gia`, `/en/account/reviews` | Chờ đánh giá + đánh giá của tôi (`accountRoutes()`, `accountPage()`) | Hai mục trên một trang |
 
 Ở chế độ `headless`, link trong tin dùng origin `storefront.url` với cùng đường dẫn. Plugin có `openapi.json` riêng; snapshot Storefront API được khoá bằng test kiến trúc.
 
@@ -144,7 +148,7 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
 
 ## 6. Dữ liệu (plugin sở hữu)
 
-- **`plg_product_reviews_purchases`:** `order_id`, `order_line_id` (unique), `customer_id` (nullable), `variant_id`, `product_id`, `variant_label`, `delivered_at`, `invite_token` (theo đơn), `invited_at`, `review_id` (nullable).
+- **`plg_product_reviews_purchases`:** `order_id`, `order_number`, `order_line_id` (unique), `customer_id` (nullable), `variant_id`, `product_id`, `product_name`, `variant_label`, `delivered_at`, `invite_token` (theo đơn), `invited_at`. Đánh giá tìm qua `reviews.purchase_id`.
 - **`plg_product_reviews_reviews`:**
   - Liên kết: `purchase_id` (unique), `product_id`, `variant_id`, `customer_id`.
   - Nội dung: `display_name`, `anonymous`, `rating` (1–5), `title`, `body`, `fit` (`small` | `true` | `large` | null), `locale`.
@@ -158,14 +162,14 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
 - **Tham chiếu Core:** `orders.id`, `variants.id`, `products.id`, `customers.id`, `media.id` (khai báo trong `data.references`). Dữ liệu Core đọc qua contract.
 - **Ẩn danh khách** (`CustomerAnonymized`, §8 D4): tên hiển thị → "Khách hàng", bỏ liên kết khách. Sao, nội dung và tóm tắt giữ nguyên; ảnh bị `discard`.
 
-## 7. Sửa Core (Owner duyệt 2026-12-09 — làm khi bắt đầu plugin, commit riêng)
+## 7. Sửa Core (Owner duyệt 2026-12-09, xong 2026-12-25)
 
 | # | Thay đổi | Ghi chú |
 |---|---|---|
 | R1 | Hook filter `vani.storefront.structured_data.product` (args: mảng schema.org `Product` trước khi mã hoá, `product` = `ProductViews::detail`), gọi trong `StructuredData::product()` | Áp dụng cho Blade và `seo.json_ld` của Storefront API. Hook lỗi thì giữ dữ liệu của Core (`on_error: skip`). Plugin không được sửa khoá do Core dựng (`name`, `offers`…), chỉ thêm khoá mới; Core kiểm tra sau filter. |
 | R2 | Contract `Catalog\Contracts\MediaUploads` (`#[PluginApi]`): `store(UploadedFile $file, string $source): MediaData`, `discard(int $mediaId): void` | `$source` = plugin id. Lưu vào thư mục hệ thống `_uploads/<plugin>`, ẩn khỏi thư viện ảnh mặc định của Admin. Kiểm loại (JPEG/PNG/WebP) và dung lượng theo cấu hình; chống trùng như thư viện. `discard` chỉ xoá khi không còn nơi dùng. URL qua `MediaUrls` (đã bỏ EXIF/GPS, thu nhỏ, WebP nếu bật). Có contract test. |
 
-Extension API tăng số giữa (chỉ thêm). Có CHANGELOG và snapshot.
+Chỉ thêm, không đổi hợp đồng cũ; ghi ở [CHANGELOG-extension](../../04-extension/CHANGELOG-extension.md).
 
 ## 8. Quyết định của Owner (2026-12-09 — duyệt cả D1–D5 theo đề xuất)
 
@@ -177,7 +181,7 @@ Extension API tăng số giữa (chỉ thêm). Có CHANGELOG và snapshot.
 | D4 | Tên hiển thị và khi khách xoá tài khoản | Tên viết tắt "Lan N." hoặc ẩn danh theo lựa chọn; khi ẩn danh khách: giữ sao + nội dung với tên "Khách hàng", xoá ảnh |
 | D5 | Đánh giá thấp có cần ẩn/ưu tiên khác không | Không: hiện như mọi đánh giá đã duyệt (tránh thiên lệch); dashboard đánh dấu đánh giá ≤ 2 sao để CSKH liên hệ |
 
-## 9. Kiểm thử (khi làm)
+## 9. Kiểm thử
 
 - **Core R1:** filter thêm `aggregateRating` hiện trong Blade và `seo.json_ld`; filter cố sửa `offers` bị bỏ qua; hook lỗi giữ JSON-LD của Core.
 - **Core R2:** `MediaUploadsContract`: lưu ảnh hợp lệ, từ chối loại/dung lượng sai, chống trùng, `discard` khi không còn dùng; URL không chứa EXIF.

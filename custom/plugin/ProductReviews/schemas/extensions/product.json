@@ -1,0 +1,72 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "average",
+        "count",
+        "distribution",
+        "fit",
+        "photos_count"
+    ],
+    "properties": {
+        "average": {
+            "type": "number",
+            "description": "Điểm trung bình, một chữ số lẻ."
+        },
+        "count": {
+            "type": "integer",
+            "minimum": 1
+        },
+        "distribution": {
+            "type": "object",
+            "required": [
+                "5",
+                "4",
+                "3",
+                "2",
+                "1"
+            ],
+            "properties": {
+                "5": {
+                    "type": "integer"
+                },
+                "4": {
+                    "type": "integer"
+                },
+                "3": {
+                    "type": "integer"
+                },
+                "2": {
+                    "type": "integer"
+                },
+                "1": {
+                    "type": "integer"
+                }
+            },
+            "description": "Số sao → số đánh giá."
+        },
+        "fit": {
+            "type": "object",
+            "required": [
+                "small",
+                "true",
+                "large"
+            ],
+            "properties": {
+                "small": {
+                    "type": "integer"
+                },
+                "true": {
+                    "type": "integer"
+                },
+                "large": {
+                    "type": "integer"
+                }
+            },
+            "description": "Số khách thấy chật, vừa, rộng."
+        },
+        "photos_count": {
+            "type": "integer"
+        }
+    }
+}

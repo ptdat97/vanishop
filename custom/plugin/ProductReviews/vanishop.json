@@ -1,0 +1,36 @@
+{
+    "id": "vani.product-reviews",
+    "name": {
+        "vi": "Đánh giá sản phẩm",
+        "en": "Product reviews"
+    },
+    "description": {
+        "vi": "Khách đã nhận hàng chấm sao, viết nhận xét, gửi ảnh và cho biết size có vừa không; cửa hàng duyệt, trả lời và mời khách đánh giá sau khi giao.",
+        "en": "Customers who received their order rate it, write a review, add photos and say how the size fits; the store moderates, replies and invites reviews after delivery."
+    },
+    "version": "0.1.0",
+    "kind": "feature",
+    "provider": "Plugin\\ProductReviews\\ProductReviewsServiceProvider",
+    "requires": {
+        "extension_api": "^1.110",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": ["reviews.view", "reviews.moderate"],
+    "author": "VaniShop Team",
+    "assets": "public",
+    "data": {
+        "owned": ["plg_product_reviews_purchases", "plg_product_reviews_reviews", "plg_product_reviews_photos", "plg_product_reviews_summaries", "plg_product_reviews_events"],
+        "references": {
+            "plg_product_reviews_purchases.order_id": "orders.id",
+            "plg_product_reviews_purchases.order_line_id": "order_lines.id",
+            "plg_product_reviews_purchases.customer_id": "customers.id",
+            "plg_product_reviews_purchases.variant_id": "variants.id",
+            "plg_product_reviews_purchases.product_id": "products.id",
+            "plg_product_reviews_reviews.customer_id": "customers.id",
+            "plg_product_reviews_reviews.product_id": "products.id",
+            "plg_product_reviews_photos.media_id": "media.id",
+            "plg_product_reviews_summaries.product_id": "products.id"
+        }
+    }
+}

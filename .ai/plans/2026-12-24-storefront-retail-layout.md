@@ -28,7 +28,7 @@ Học bố cục và cách trưng bày. Không chép mã, ảnh, chữ, font hay
 | 15 | Thẻ hàng: ô màu, đổi ảnh theo màu | Chỉ ghi "3 màu" dù dữ liệu đã có màu | Tối đa 5 ô màu và "+N"; bấm thì đổi ảnh, link mở đúng màu | Theme, **Core C1** |
 | 16 | Thẻ hàng: nút thêm nhanh vào giỏ | Chưa có | Mở ngăn chọn màu/size rồi thêm giỏ, lấy biểu mẫu từ HTML trang sản phẩm, dùng luồng thêm giỏ hiện có | Theme |
 | 17 | Nhãn "Bán chạy" trên thẻ | Có slot `plp.card_badges` | Gắn nhãn từ dữ liệu của khối bán chạy | StorefrontExtras |
-| 18 | Điểm sao trên thẻ | Đặc tả `vani.product-reviews` đã duyệt, chưa có mã | Việc riêng theo đặc tả | Đợt sau |
+| 18 | Điểm sao trên thẻ | Plugin `vani.product-reviews` | Bật plugin; sao hiện khi sản phẩm có đánh giá đã đăng | Xong 2026-12-25 |
 | 19 | Trang Nam/Nữ dựng bằng khối | Chỉ trang chủ dựng được bằng khối | **Core C3** | Đợt sau |
 
 Không làm: cửa sổ nổi, thanh chữ chạy, hoa văn động. Chúng che nội dung trên điện thoại.
@@ -70,7 +70,7 @@ Màu nền khối dùng danh sách tông có sẵn (sáng, ấm, tối, nhấn),
 
 Mỗi bước một commit. Bước 7 không ghi đè trang chủ đang cấu hình của cửa hàng.
 
-Đợt sau, duyệt riêng: `vani.product-reviews` (dòng 18), C3 (dòng 19).
+Đợt sau, duyệt riêng: C3 (dòng 19). Dòng 18 xong 2026-12-25.
 
 ## Kiểm thử
 
