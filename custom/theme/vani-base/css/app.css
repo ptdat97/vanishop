@@ -1165,6 +1165,7 @@ html:has(.vani-modal[open]) {
         --color-foreground: var(--color-primary);
         --color-background: #ffffff;
         --color-surface: #ffffff;
+        --color-muted: var(--vani-color-muted, #6e6e66);
         color: var(--color-primary);
     }
 

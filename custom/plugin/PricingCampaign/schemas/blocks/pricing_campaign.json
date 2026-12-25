@@ -6,7 +6,8 @@
     "required": [
         "title",
         "campaign",
-        "scriptSrc"
+        "scriptSrc",
+        "band_color"
     ],
     "properties": {
         "title": {
@@ -25,6 +26,13 @@
         "scriptSrc": {
             "type": "string",
             "description": "Script đếm ngược của theme Blade; client headless không cần."
+        },
+        "band_color": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Màu nhấn của chiến dịch khi đủ đậm cho chữ trắng; null thì dùng nền tối của theme."
         }
     }
 }

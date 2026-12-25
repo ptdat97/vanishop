@@ -5,7 +5,10 @@
 return [
     'latest_lookbooks_block' => [
         'default_3' => 'Default 3.',
-        'number_lookbooks_1_6' => 'Number of lookbooks (1–6)',
+        'number_lookbooks_1_12' => 'Number of lookbooks (1–12)',
+        'style' => 'Style',
+        'style_card' => 'Cards',
+        'style_circle' => 'Round images, carousel',
         'title' => 'Title',
     ],
     'lookbook_controller' => [

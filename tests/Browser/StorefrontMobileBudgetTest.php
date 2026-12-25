@@ -612,6 +612,34 @@ it('bộ sưu tập nổi bật vừa màn hình nhỏ và dẫn tới đúng t�
         ->and($metrics['lazy_first_screen'])->toBe([]);
 });
 
+it('trang chủ bố cục bán lẻ: không cuộn ngang, trong ngân sách CSS và JS, dải trượt có nút', function () {
+    T::seed(function (): void {
+        app()->register(StorefrontExtrasServiceProvider::class);
+        $image = app(MediaLibrary::class)->store(UploadedFile::fake()->image('khoi.jpg', 2400, 1200))->id;
+        $story = fn (int $number): array => ['media' => $image, 'title' => "Chất liệu {$number}", 'text' => 'Mềm và thoáng'];
+        app(BuilderEngine::class)->save([
+            ['type' => 'extras_slideshow', 'config' => ['layout' => 'cover', 'slides' => [['media' => $image, 'title' => 'Mùa hè', 'link' => '/tim-kiem', 'label' => 'Mua ngay']]]],
+            ['type' => 'extras_product_rail', 'config' => ['title' => 'Hàng mới', 'source' => 'newest', 'tone' => 'dark']],
+            ['type' => 'extras_story_grid', 'config' => ['title' => 'Chất liệu', 'tone' => 'warm', 'stories' => array_map($story, range(1, 6))]],
+            ['type' => 'extras_story_grid', 'config' => ['title' => 'Cộng đồng', 'layout' => 'rail', 'stories' => array_map($story, range(1, 7))]],
+        ]);
+    });
+
+    $page = visit('/')->on()->mobile()->assertSee('Mùa hè');
+    foreach ([320, 390, 768, 1024, 1440, 1920] as $width) {
+        $metrics = mobilePageMetrics($page->resize($width, 900));
+        expect($metrics['overflow'])->toBeLessThanOrEqual(0, "{$width}px: cuộn ngang")
+            ->and($metrics['unsized'])->toBe([])
+            ->and($metrics['css_kb'])->toBeLessThanOrEqual(MOBILE_CSS_BUDGET_KB)
+            ->and($metrics['js_kb'])->toBeLessThanOrEqual(MOBILE_JS_BUDGET_KB);
+    }
+    $page->resize(1440, 900)
+        ->assertScript('document.querySelector(".extras-bleed").getBoundingClientRect().width === document.documentElement.clientWidth')
+        ->click('.extras-wide-rail [data-rail-next]')->wait(0.8)
+        ->assertScript('document.querySelector(".extras-wide-rail [data-rail-track]").scrollLeft > 0')
+        ->assertNoJavaScriptErrors();
+});
+
 it('thẻ ảnh chuyển lớp khi hover desktop và bỏ lớp phụ khi dùng cảm ứng', function () {
     $path = '/thuong-hieu/'.$this->brand->slug;
     $card = '[data-vani-product="'.$this->product->slug.'"]';

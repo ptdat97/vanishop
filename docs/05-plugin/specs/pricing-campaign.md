@@ -46,7 +46,7 @@ Một màn hình để chạy mọi loại **chiến dịch giá**: flash sale, 
 - **Thẻ sản phẩm** (`StorefrontEnricher` `product_card` + slot `plp.card_badges`): badge của chiến dịch đang thắng giá (theo `ResolvedPrice::$priceListCode`), "Còn N suất" khi bật.
 - **Trang sản phẩm**: đếm ngược tới hết khung hiện tại (lịch lặp: tới hết khung giờ hôm nay), thanh "Đã bán x%", "Mỗi khách tối đa N"; chiến dịch sắp diễn ra → "Bắt đầu sau…" kèm giá dự kiến.
 - **Trang `/uu-dai`** (`storefrontPages`, `/en/deals`): chiến dịch đang chạy và sắp chạy, banner có thể chọn ảnh mobile riêng, nội dung, lưới sản phẩm; lọc, sắp xếp (tham số lọc thêm vào `page_cache.query_params`).
-- **Block "Chiến dịch giá"** cho Builder: chọn chiến dịch hoặc "tự động — ưu tiên cao nhất đang chạy", số sản phẩm.
+- **Block "Chiến dịch giá"** cho Builder: chọn chiến dịch hoặc "tự động — ưu tiên cao nhất đang chạy", số sản phẩm. Khối có đồng hồ đếm ngược dạng ô và dải sản phẩm trượt ngang; nền là màu nhấn của chiến dịch khi đủ đậm cho chữ trắng, không thì nền tối của theme.
 - Số suất còn lại đọc qua API không cache (JS cập nhật); HTML trong cache trang hết hạn theo mốc đổi giá (`nextChangeAfter` hiểu lịch lặp).
 - Giá chiến dịch chỉ có bằng tiền tệ cửa hàng ([ADR-061](../../19-adr/ADR-061-cross-border-markets.md)): khi khách xem bằng tiền tệ khác, mọi nơi ở trên không hiện chiến dịch.
 - Storefront API `x/vani-pricing-campaign/*` + `openapi.json` (ADR-044).

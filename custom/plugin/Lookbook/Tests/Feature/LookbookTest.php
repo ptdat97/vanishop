@@ -239,3 +239,12 @@ it('chi tiết: breadcrumb dựng ở controller (Lookbook → tên, JSON-LD), �
 });
 
 DemoContentContract::define('vani.lookbook', fn () => app(LookbookDemoContent::class), fn () => new FakeDemoStore(images: ['VS-D03' => [lookbookMedia('a.jpg')->id, lookbookMedia('b.jpg')->id]]));
+
+it('khối trang chủ: kiểu ảnh tròn là dải trượt, kiểu lạ về dạng thẻ', function () {
+    ($this->save)();
+    $block = app(LatestLookbooksBlock::class);
+    $html = fn (string $style): string => view($block->view(), $block->resolve(['style' => $style], 'vi'))->render();
+
+    expect($html('circle'))->toContain('data-lookbook-circle', 'data-vani-rail', 'Thu Đông 2026')->not->toContain('data-lookbook-card')
+        ->and($html('neon'))->toContain('data-lookbook-card')->not->toContain('data-lookbook-circle');
+});

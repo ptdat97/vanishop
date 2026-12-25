@@ -31,6 +31,7 @@ return [
         'sync' => ['label' => 'Rà giá chiến dịch', 'description' => 'Tính lại giá chiến dịch chưa kết thúc khi giá niêm yết đã đổi mà giá chiến dịch chưa theo. Chiến dịch khớp thì không ghi gì.'],
     ],
     'storefront' => [
+        'see_all' => 'Xem tất cả ưu đãi',
         'page_title' => 'Ưu đãi',
         'page_empty' => 'Hiện chưa có chương trình ưu đãi nào.',
         'ends_in' => 'Kết thúc sau',

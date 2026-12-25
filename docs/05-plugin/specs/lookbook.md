@@ -24,7 +24,7 @@ Trang bộ ảnh thời trang theo mùa/chủ đề: danh sách lookbook và tra
 - `/lookbook`: lưới lookbook đang bật (ảnh bìa, tên), sắp theo thứ tự rồi mới nhất, phân trang 12.
 - `/lookbook/{slug}`: tên, mô tả, ảnh theo thứ tự (xem lớn khi bấm), link "Xem thêm tại …" nếu gắn danh mục còn hiển thị. Lookbook tắt/không tồn tại → 404.
 - Trang render không phiên, cache CDN được; có SEO (tiêu đề, mô tả, ảnh chia sẻ = ảnh bìa) và xuất hiện trong sitemap.
-- Khối trang chủ "Lookbook": chọn số lượng (1–6), hiện lookbook mới nhất.
+- Khối trang chủ "Lookbook": chọn số lượng (1–12) và kiểu hiển thị (thẻ, hoặc dải ảnh tròn trượt ngang), hiện lookbook mới nhất.
 - Header có link "Lookbook" khi có ít nhất một lookbook đang bật (theo cấu hình).
 
 ### 3.2 Admin

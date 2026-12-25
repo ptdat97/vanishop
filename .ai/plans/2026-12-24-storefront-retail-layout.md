@@ -1,7 +1,7 @@
 # Bố cục storefront kiểu bán lẻ (tham khảo coolmate.me)
 
 - Ngày: 2026-12-24 · Yêu cầu: "xem coolmate.me, lên plan dựng một layout tương tự; cho phép đề xuất sửa core, theme, plugin"
-- Trạng thái: Đang làm. Owner duyệt 2026-12-24: phong cách A, Core C1 và C2
+- Trạng thái: Xong 2026-12-25. Owner duyệt 2026-12-24: phong cách A, Core C1 và C2
 
 Học bố cục và cách trưng bày. Không chép mã, ảnh, chữ, font hay logo của Coolmate.
 
@@ -65,8 +65,8 @@ Màu nền khối dùng danh sách tông có sẵn (sáng, ấm, tối, nhấn),
 | 3 | Thẻ sản phẩm: ô màu, thêm nhanh | theme | Trình duyệt: đổi màu, thêm giỏ, hết hàng, bàn phím | ✅ |
 | 4 | Thanh phụ, menu, chân trang | theme | StorefrontHeader, MainMenu | ✅ |
 | 5 | Khối: Dải sản phẩm, Ô danh mục lớn, Dải bộ sưu tập, Lưới câu chuyện; bố cục ảnh lớn; link cam kết; nhãn bán chạy | StorefrontExtras | Feature từng khối, số truy vấn | ✅ |
-| 6 | Khối ưu đãi có đếm ngược; Lookbook ảnh tròn | PricingCampaign, Lookbook | Feature, trình duyệt | ⬜ |
-| 7 | Nội dung mẫu cho bố cục mới; đo 320–1920 px và ngân sách | plugin trên, `tests/Browser` | StorefrontMobileBudget | ⬜ |
+| 6 | Khối ưu đãi có đếm ngược; Lookbook ảnh tròn | PricingCampaign, Lookbook | Feature, trình duyệt | ✅ |
+| 7 | Nội dung mẫu cho bố cục mới; đo 320–1920 px và ngân sách | plugin trên, `tests/Browser` | StorefrontMobileBudget | ✅ |
 
 Mỗi bước một commit. Bước 7 không ghi đè trang chủ đang cấu hình của cửa hàng.
 
@@ -85,4 +85,7 @@ Bộ Pest đầy đủ, `--testsuite=Architecture`, `--group=browser`, PHPStan, 
 
 ## Kết quả
 
-(điền khi xong)
+- Trang chủ dùng đủ khối mới: không cuộn ngang ở 320–1920 px, CSS 96 KB (chạm trần ngân sách), JS trong 64 KB. Thêm CSS thì phải gọt chỗ khác.
+- Trình chiếu từ hai ảnh trở lên vẫn tải Swiper nên vượt ngân sách: backlog L140.
+- Trang chủ đang cấu hình của cửa hàng giữ nguyên. Nội dung mẫu nằm trong `StorefrontExtrasDemoContent`, chỉ ghi khi chạy `HomeBlocksSeeder`.
+- Còn lại, duyệt riêng: đánh giá sao trên thẻ (dòng 18), trang Nam/Nữ dựng bằng khối (dòng 19, Core C3).

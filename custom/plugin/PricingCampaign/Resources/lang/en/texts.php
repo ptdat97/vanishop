@@ -31,6 +31,7 @@ return [
         'sync' => ['label' => 'Check campaign prices', 'description' => 'Recalculates prices of campaigns that have not ended when the list price changed but the campaign price did not. Campaigns that already match are left alone.'],
     ],
     'storefront' => [
+        'see_all' => 'See all deals',
         'page_title' => 'Deals',
         'page_empty' => 'There are no deals right now.',
         'ends_in' => 'Ends in',

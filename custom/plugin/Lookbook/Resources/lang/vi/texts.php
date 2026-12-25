@@ -5,7 +5,10 @@
 return [
     'latest_lookbooks_block' => [
         'default_3' => 'Mặc định 3.',
-        'number_lookbooks_1_6' => 'Số lookbook (1–6)',
+        'number_lookbooks_1_12' => 'Số lookbook (1–12)',
+        'style' => 'Kiểu hiển thị',
+        'style_card' => 'Thẻ',
+        'style_circle' => 'Ảnh tròn, trượt ngang',
         'title' => 'Tiêu đề',
     ],
     'lookbook_controller' => [

@@ -1,13 +1,31 @@
 @if ($lookbooks !== [])
     <section class="mb-16 md:mb-24" data-block="lookbook_latest">
-        <div class="mb-6 flex flex-wrap items-center justify-between gap-x-5">
-            <h2 class="font-serif text-3xl leading-tight font-normal tracking-[0.015em] md:text-4xl">{{ $title !== '' ? $title : __('vani-lookbook::storefront.lookbook') }}</h2>
-            <a href="{{ vani_route('storefront.p.vani-lookbook.index') }}" class="vani-text-link">{{ __('vani-lookbook::storefront.see_all') }}</a>
-        </div>
-        <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-8">
-            @foreach ($lookbooks as $lookbook)
-                @include('vani-lookbook::_card', ['lookbook' => $lookbook])
-            @endforeach
-        </div>
+        @include('theme::partials.section-heading', [
+            'title' => $title !== '' ? $title : __('vani-lookbook::storefront.lookbook'),
+            'links' => [['label' => __('vani-lookbook::storefront.see_all'), 'url' => vani_route('storefront.p.vani-lookbook.index')]],
+        ])
+        @if ($style === 'circle')
+            <div class="vani-rail" data-vani-rail>
+                <div class="vani-rail-track" style="grid-auto-columns: clamp(6.5rem, 14vw, 11rem)" data-rail-track tabindex="0" role="region" aria-label="{{ $title !== '' ? $title : __('vani-lookbook::storefront.lookbook') }}">
+                    @foreach ($lookbooks as $lookbook)
+                        <a href="{{ $lookbook['url'] }}" class="group block text-center text-sm text-foreground" data-lookbook-circle>
+                            <span class="block overflow-hidden bg-subtle" style="aspect-ratio: 1; border-radius: 50%">
+                                @if ($lookbook['cover_url'])
+                                    <img src="{{ $lookbook['cover_url'] }}" alt="" width="600" height="600" loading="lazy" decoding="async" class="h-full w-full object-cover">
+                                @endif
+                            </span>
+                            <span class="mt-2 block wrap-anywhere">{{ $lookbook['name'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+                @include('theme::partials.rail-controls')
+            </div>
+        @else
+            <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-8">
+                @foreach ($lookbooks as $lookbook)
+                    @include('vani-lookbook::_card', ['lookbook' => $lookbook])
+                @endforeach
+            </div>
+        @endif
     </section>
 @endif

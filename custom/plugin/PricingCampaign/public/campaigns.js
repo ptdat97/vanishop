@@ -23,10 +23,17 @@
         document.querySelectorAll('[data-vani-countdown]').forEach((element) => {
             const left = Math.max(0, Math.floor((Date.parse(element.dataset.vaniCountdown) - Date.now()) / 1000));
             const days = Math.floor(left / 86400);
-            const text = `${days > 0 ? `${days} ${units.d} ` : ''}${pad(Math.floor((left % 86400) / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(left % 60)}`;
-            if (element.textContent !== text) {
-                element.textContent = text;
-            }
+            const time = { d: pad(days), h: pad(Math.floor((left % 86400) / 3600)), m: pad(Math.floor((left % 3600) / 60)), s: pad(left % 60) };
+            const boxes = element.querySelectorAll('[data-unit]');
+            // Dạng ô: mỗi đơn vị một phần tử; còn lại là một dòng chữ.
+            const parts = boxes.length > 0
+                ? [...boxes].map((box) => [box, time[box.dataset.unit]])
+                : [[element, `${days > 0 ? `${days} ${units.d} ` : ''}${time.h}:${time.m}:${time.s}`]];
+            parts.forEach(([target, text]) => {
+                if (target.textContent !== text) {
+                    target.textContent = text;
+                }
+            });
         });
     };
     document.querySelector('[data-vani-campaign-sort]')?.addEventListener('change', (event) => event.target.form.submit());

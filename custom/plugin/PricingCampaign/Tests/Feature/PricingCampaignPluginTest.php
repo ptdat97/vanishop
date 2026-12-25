@@ -160,6 +160,18 @@ it('storefront: trang sản phẩm có đếm ngược và suất còn lại, tr
         // khai báo trước đúng sản phẩm khối hiện (Core dựng thẻ cả trang một lần)
         ->and(app(CampaignBlock::class)->productIds(['campaign' => '0'], 'vi'))->toBe(array_column($block['campaign']['products'], 'id'));
 
+    // Nền khối theo màu nhấn, chỉ khi chữ trắng đọc được.
+    expect($block['band_color'])->toBeNull();
+    foreach (['#b91c1c' => '#b91c1c', '#ffd400' => null] as $accent => $band) {
+        PricingCampaign::query()->sole()->update(['accent_color' => $accent]);
+        app()->forgetScopedInstances(); // sang request mới: chiến dịch đọc lại
+        Cache::flush();
+        expect(app(CampaignBlock::class)->resolve(['campaign' => '0'], 'vi')['band_color'])->toBe($band);
+    }
+    PricingCampaign::query()->sole()->update(['accent_color' => null]);
+    app()->forgetScopedInstances();
+    Cache::flush();
+
     // Chỉ chạy khung 01:00–02:00 hằng ngày (giờ cửa hàng) → ngoài khung.
     $campaign = PricingCampaign::query()->sole();
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'pricing_campaign.view', 'pricing_campaign.manage'])->create(), 'staff');

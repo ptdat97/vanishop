@@ -176,7 +176,10 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
         ->and(app(MenuRepository::class)->published('footer_1'))->not->toBeEmpty();
     $home = collect(app(BuilderEngine::class)->blocks())->keyBy('type');
     expect(array_filter(array_column($home['extras_slideshow']['config']['slides'], 'media')))->toHaveCount(3)
-        ->and(array_filter(array_column($home['extras_banner_grid']['config']['cells'], 'media')))->toHaveCount(3)
+        ->and($home['extras_slideshow']['config']['layout'])->toBe('cover')
+        ->and(array_filter($home['extras_category_tiles']['config']['tiles'], fn (array $tile): bool => (int) $tile['category'] > 0 && (int) $tile['media'] > 0))->toHaveCount(2)
+        ->and(array_filter(array_column($home['extras_story_grid']['config']['stories'], 'media')))->toHaveCount(3)
+        ->and($home['extras_product_rail']['config']['source'])->toBe('bestsellers')
         ->and($home['extras_features']['config']['items'])->toHaveCount(4)
         ->and(array_column($home['extras_product_tabs']['config']['tabs'], 'value'))->toBe(['set-do', 'dam', 'ao']);
     $header = app(MenuRepository::class)->published('header');

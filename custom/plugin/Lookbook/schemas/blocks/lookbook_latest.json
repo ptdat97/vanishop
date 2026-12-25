@@ -5,7 +5,8 @@
     "type": "object",
     "required": [
         "title",
-        "lookbooks"
+        "lookbooks",
+        "style"
     ],
     "properties": {
         "title": {
@@ -16,6 +17,13 @@
             "items": {
                 "$ref": "../lookbook-summary.json"
             }
+        },
+        "style": {
+            "type": "string",
+            "enum": [
+                "card",
+                "circle"
+            ]
         }
     }
 }
