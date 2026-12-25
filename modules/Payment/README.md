@@ -22,8 +22,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `refunds`
 - `payment_authorization_commands`
 - `payment_reconciliations`
-- `payment_reconciliation_lines`
-- `reconciliation_entries`
+- `reconciliation_entries` ("Đối soát lệch", gồm chênh lệch với cổng; thay `payment_reconciliation_lines` — migration cũ còn tạo, migration `drop_payment_reconciliation_lines` gỡ)
 
 ## Contract công bố
 

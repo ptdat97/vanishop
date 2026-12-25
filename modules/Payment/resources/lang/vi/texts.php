@@ -28,7 +28,7 @@ return [
     'payment_dashboard_tasks' => [
         'reconciliation_mismatches' => 'Đối soát lệch',
         'refund_awaiting_payout' => 'Hoàn tiền chờ chuyển trả',
-        'statement_does_not_match_order' => 'Sao kê/bảng kê không khớp đơn',
+        'statement_does_not_match_order' => 'Sao kê, bảng kê hoặc cổng thanh toán không khớp đơn',
     ],
     'payment_service_provider' => [
         'confirm_money_received_manual_bank' => 'Xác nhận đã nhận tiền (chuyển khoản thủ công)',
@@ -48,6 +48,11 @@ return [
         'capture_failed' => 'Hàng đã giao đi hoặc nhân viên đã bấm thu, nhưng cổng chưa thu được khoản giữ tiền',
         'void_done' => 'Đã huỷ giữ tiền',
         'void_failed' => 'Cổng chưa huỷ được khoản giữ tiền của khách, cần huỷ trên trang quản lý của cổng',
+    ],
+    'payment_verifier' => [
+        'amount_mismatch' => 'Số tiền thu ở cổng :gateway khác số đã ghi nhận',
+        'gateway_not_captured' => 'Cổng :gateway không ghi nhận khoản này là đã thu',
+        'refund_mismatch' => 'Số tiền đã hoàn ở cổng :gateway khác số đã ghi nhận',
     ],
     'unrefunded_payments' => [
         'collected_twice' => 'Đơn đã được trả bằng lượt khác, khoản thu trùng chưa có lệnh hoàn',

@@ -82,7 +82,6 @@
 | [`orders`](#orders) | 37 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
 | [`payment_authorization_commands`](#payment_authorization_commands) | 10 |
-| [`payment_reconciliation_lines`](#payment_reconciliation_lines) | 10 |
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
 | [`payment_transactions`](#payment_transactions) | 10 |
 | [`payments`](#payments) | 15 |
@@ -1484,25 +1483,6 @@ Index: PK (email)
 Index: unique (payment_id, action); index (status, next_attempt_at); PK (id)
 
 Khoá ngoại: payment_id → payments(id)
-
-## payment_reconciliation_lines
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `reconciliation_id` | bigint unsigned |  |  |
-| `payment_id` | bigint unsigned |  |  |
-| `gateway_code` | varchar(64) |  |  |
-| `issue` | varchar(32) |  |  |
-| `expected` | varchar(64) | có |  |
-| `actual` | varchar(64) | có |  |
-| `detected_at` | timestamp |  |  |
-| `resolved_at` | timestamp | có |  |
-| `resolution` | varchar(255) | có |  |
-
-Index: index (payment_id, issue); index (reconciliation_id); PK (id)
-
-Khoá ngoại: payment_id → payments(id); reconciliation_id → payment_reconciliations(id) on delete cascade
 
 ## payment_reconciliations
 

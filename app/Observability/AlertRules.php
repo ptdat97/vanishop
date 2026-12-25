@@ -14,6 +14,7 @@ use Modules\Extension\Application\Plugins\RequiredExtensions;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Inventory\Application\ReconciliationQueries;
+use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Contracts\Payments;
 use Modules\Shared\Contracts\Data\Alert;
 use Throwable;
@@ -36,6 +37,7 @@ final class AlertRules
         private readonly RecentCounters $recent,
         private readonly QueueWait $queueWait,
         private readonly ReconciliationQueries $reconciliations,
+        private readonly ReconciliationLedger $ledger,
     ) {}
 
     /**
@@ -173,7 +175,7 @@ final class AlertRules
             },
             'reconciliation.open' => function (): ?array {
                 $inventory = array_sum(array_column($this->reconciliations->currentMismatches(), 'open'));
-                $payments = Schema::hasTable('payment_reconciliation_lines') ? DB::table('payment_reconciliation_lines')->whereNull('resolved_at')->count() : 0;
+                $payments = $this->ledger->openCount();
 
                 return $inventory + $payments === 0 ? null : $this->incident(Alert::NORMAL, 'Có chênh lệch đối soát chưa xử lý', "Tồn kho {$inventory} dòng, thanh toán {$payments} dòng. Admin → Tồn kho → Đối soát / Thanh toán.");
             },

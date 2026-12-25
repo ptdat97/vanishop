@@ -72,6 +72,7 @@ sequenceDiagram
 | Cổng báo giữ tiền (`authorized`) cho khoản đã huỷ/hết hạn, cho đơn đã huỷ, hoặc khi đơn đã có lượt thu/giữ tiền khác | Ghi lệnh huỷ giữ tiền cùng transaction, gọi cổng (`void`) sau commit, không xác nhận đơn. Khoản `failed` (khách thử lại trên trang cổng) vẫn được chuyển `authorized` |
 | Cổng lỗi hoặc tiến trình chết khi thu/huỷ khoản giữ tiền | `vani:payment:authorizations` mỗi 5 phút gửi lại với cùng khoá idempotency, tối đa 5 lần, giãn dần. Cổng từ chối hoặc hết lượt → dừng, đưa vào "Đối soát lệch"; nhân viên bấm "Thu tiền" thì lệnh thu mở lại. Lệnh quét cũng thu khoản còn giữ của đơn đã rời kho mà chưa có lệnh (chỉ khi cấu hình thu lúc giao hàng) |
 | Còn giữ tiền phải trả lại khách mà không có lệnh hoàn (đơn đã huỷ, hoặc thu hai lượt) | `vani:payment:verify` hằng ngày đưa vào "Đối soát lệch", mọi cổng kể cả chuyển khoản và COD; không tự hoàn |
+| Cổng không ghi nhận khoản đã thu, hoặc số thu, số hoàn ở cổng khác số đã ghi | `vani:payment:verify` đưa vào "Đối soát lệch", không tự sửa. Nhân viên đã xử lý thì không báo lại cùng chênh lệch; số lệch đổi khác là dòng mới |
 | `initiate` lỗi | Đơn vẫn `pending`; khách thử lại/chọn phương thức khác |
 
 Reservation online được giữ đến khi hết hạn thanh toán cộng 10 phút dự phòng. Khi payment được ủy quyền hoặc thu thành công, Inventory xoá hạn tự nhả hàng trong cùng transaction (đã tự nhả thì giữ lại, xem bảng trên); hàng chỉ được commit khi mọi vận đơn rời kho.

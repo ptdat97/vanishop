@@ -1,11 +1,14 @@
 <?php
 
+use App\Observability\AlertRules;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Payment\Application\GatewayRegistry;
+use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Contracts\Data\GatewayPaymentStatus;
 use Modules\Payment\Contracts\Data\GatewayStatus;
 use Modules\Payment\Contracts\Payments;
@@ -32,7 +35,7 @@ beforeEach(function () {
     $this->online = Payment::query()->where('public_id', $online['id'])->sole();
     $place('cod', 'verify-cod-1');
     Payment::query()->where('gateway_code', 'cod')->update(['status' => 'paid']); // COD đã thu: không có giao dịch phía cổng để tra
-    $this->lines = fn () => DB::table('payment_reconciliation_lines')->orderBy('id')->get(['issue', 'expected', 'actual'])->map(fn (mixed $line) => (array) $line)->all();
+    $this->lines = fn () => app(ReconciliationLedger::class)->open();
 });
 
 afterEach(function () {
@@ -51,16 +54,38 @@ it('cổng báo chưa thu, sai số tiền, hoàn khác → ghi đúng loại; k
     FakeOnlineGateway::$queryResult = new GatewayStatus(GatewayPaymentStatus::Failed, 'TXN-VERIFY-1', Money::vnd(300_000), refunded: Money::vnd(30_000));
 
     $this->artisan('vani:payment:verify')->assertFailed();
-    expect(($this->lines)())->toBe([
-        ['issue' => 'gateway_not_captured', 'expected' => 'paid', 'actual' => 'failed'],
-        ['issue' => 'amount_mismatch', 'expected' => '330000', 'actual' => '300000'],
-        ['issue' => 'refund_mismatch', 'expected' => '0', 'actual' => '30000'],
-    ])->and($this->online->fresh()->status->value)->toBe('paid')
+    $lines = array_reverse(($this->lines)());
+    expect(array_map(fn (array $line): array => [explode(':', $line['reference'])[1], $line['expected'], $line['actual'], $line['currency']], $lines))->toBe([
+        ['gateway_not_captured', 330_000, null, 'VND'],
+        ['amount_mismatch', 330_000, 300_000, 'VND'],
+        ['refund_mismatch', 0, 30_000, 'VND'],
+    ])->and($lines[0]['order_id'])->toBe($this->online->order_id)->and($this->online->fresh()->status->value)->toBe('paid')
         ->and($this->online->fresh()->refunded_amount)->toBe(0);
 
     $this->artisan('vani:payment:verify')->assertSuccessful(); // lỗi cũ còn mở: không ghi lại
-    expect(DB::table('payment_reconciliation_lines')->count())->toBe(3)
+    expect(($this->lines)())->toHaveCount(3)
         ->and((int) DB::table('payment_reconciliations')->latest('id')->value('issues'))->toBe(0);
+});
+
+it('chênh lệch với cổng hiện ở "Đối soát lệch"; xử lý xong thì hết cảnh báo và không ghi lại; số lệch đổi khác thì báo lại', function () {
+    $gatewaySays = fn (int $refunded) => FakeOnlineGateway::$queryResult = new GatewayStatus(GatewayPaymentStatus::Paid, 'TXN-VERIFY-1', Money::vnd(330_000), refunded: Money::vnd($refunded));
+    $alert = fn () => app(AlertRules::class)->evaluate()['reconciliation.open'];
+    $rows = fn (): array => $this->get('/admin/payment/payments')->assertOk()->viewData('page')['props']['reconciliation'];
+    $gatewaySays(30_000);
+    $this->artisan('vani:payment:verify')->assertFailed();
+    $this->actingAs(T::staff(['admin.access', 'payments.view', 'payments.confirm']), 'staff');
+
+    [$row] = $rows();
+    expect($row['note'])->toContain('Số tiền đã hoàn ở cổng')->and($row['order_number'])->not->toBeNull()
+        ->and($alert()['detail'])->toContain('thanh toán 1 dòng');
+
+    $this->post("/admin/payment/reconciliation/{$row['id']}/resolve", ['note' => 'Đã hoàn tay ở cổng'])->assertSessionHasNoErrors();
+    $this->artisan('vani:payment:verify')->assertSuccessful();
+    expect($rows())->toBe([])->and($alert())->toBeNull();
+
+    $gatewaySays(50_000);
+    $this->artisan('vani:payment:verify')->assertFailed();
+    expect($rows())->toHaveCount(1);
 });
 
 it('lỗi gọi cổng → bỏ qua khoản đó (đếm skipped), không dừng cả lượt', function () {

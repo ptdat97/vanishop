@@ -9,7 +9,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Payment\Contracts\Data\GatewayPaymentStatus;
+use Modules\Payment\Contracts\Data\GatewayStatus;
 use Modules\Payment\Contracts\QueriesStatus;
+use Modules\Payment\Contracts\Reconciliations;
 use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Contracts\Metrics;
@@ -22,7 +24,8 @@ use Throwable;
  *   được → bỏ qua (đếm skipped), không ghi chênh lệch;
  * - `amount_mismatch`: số tiền cổng báo ≠ số tiền khoản thanh toán;
  * - `refund_mismatch`: tổng hoàn cổng báo ≠ tổng hoàn VaniShop (khi cổng tra được tổng hoàn).
- * Không đổi trạng thái thanh toán/đơn; một lỗi đang mở cho cùng payment + loại không ghi lặp mỗi lần chạy.
+ * Không đổi trạng thái thanh toán/đơn; chênh lệch vào hàng đợi "Đối soát lệch"; cùng chênh lệch không ghi lặp,
+ * kể cả khi nhân viên đã xử lý. Số tiền lệch đổi khác thì là dòng mới.
  */
 final class PaymentVerifier
 {
@@ -30,6 +33,7 @@ final class PaymentVerifier
         private readonly GatewayRegistry $gateways,
         private readonly PaymentService $payments,
         private readonly Metrics $metrics,
+        private readonly Reconciliations $reconciliations,
     ) {}
 
     /**
@@ -43,7 +47,7 @@ final class PaymentVerifier
 
         Payment::query()->whereIn('status', [PaymentStatus::Paid, PaymentStatus::PartiallyRefunded, PaymentStatus::Refunded])
             ->where('updated_at', '>=', $from)->orderBy('id')
-            ->chunkById(100, function (Collection $batch) use ($runId, &$checked, &$skipped, &$issues): void {
+            ->chunkById(100, function (Collection $batch) use (&$checked, &$skipped, &$issues): void {
                 foreach ($batch as $payment) {
                     $gateway = $this->gateways->get($payment->gateway_code);
                     if (! $gateway instanceof QueriesStatus || $gateway->capabilities()->collectsOnDelivery || $gateway->capabilities()->manualConfirmation) {
@@ -67,34 +71,13 @@ final class PaymentVerifier
                     }
                     $checked++;
 
-                    $found = [];
-                    if ($status->status !== GatewayPaymentStatus::Paid) {
-                        $found[] = ['gateway_not_captured', $payment->status->value, $status->status->value];
-                    }
-                    if ($status->amount !== null && $status->amount->amount !== (int) $payment->amount) {
-                        $found[] = ['amount_mismatch', (string) $payment->amount, (string) $status->amount->amount];
-                    }
-                    if ($status->refunded !== null && $status->refunded->amount !== (int) $payment->refunded_amount) {
-                        $found[] = ['refund_mismatch', (string) $payment->refunded_amount, (string) $status->refunded->amount];
-                    }
-
-                    foreach ($found as [$issue, $expected, $actual]) {
-                        $open = DB::table('payment_reconciliation_lines')->where('payment_id', $payment->id)->where('issue', $issue)->whereNull('resolved_at')->exists();
-                        if ($open) {
-                            continue;
-                        }
-                        DB::table('payment_reconciliation_lines')->insert([
-                            'reconciliation_id' => $runId, 'payment_id' => $payment->id, 'gateway_code' => $payment->gateway_code, 'issue' => $issue,
-                            'expected' => $expected, 'actual' => $actual, 'detected_at' => now(),
-                        ]);
-                        $issues++;
-                    }
+                    $issues += $this->report($payment, $gateway->label(), $status);
                 }
             });
 
         DB::table('payment_reconciliations')->where('id', $runId)->update(['checked' => $checked, 'skipped' => $skipped, 'issues' => $issues, 'finished_at' => now()]);
         if ($issues > 0) {
-            Log::warning('Đối soát thanh toán với cổng có chênh lệch — cần xử lý tay.', ['run_id' => $runId, 'issues' => $issues]);
+            Log::warning('Đối soát thanh toán với cổng có chênh lệch — xem "Đối soát lệch".', ['run_id' => $runId, 'issues' => $issues]);
         }
         if ($skipped > 0) {
             Log::warning('Đối soát thanh toán: có khoản không xác minh được với cổng — kiểm tra kết nối/cấu hình API cổng.', ['run_id' => $runId, 'skipped' => $skipped, 'checked' => $checked]);
@@ -103,5 +86,24 @@ final class PaymentVerifier
         $this->metrics->increment('payments.reconciliation_mismatch', $issues);
 
         return ['id' => $runId, 'checked' => $checked, 'skipped' => $skipped, 'issues' => $issues];
+    }
+
+    /** @return int số chênh lệch mới */
+    private function report(Payment $payment, string $gateway, GatewayStatus $status): int
+    {
+        $found = [];
+        if ($status->status !== GatewayPaymentStatus::Paid) {
+            $found[] = ['gateway_not_captured', $payment->amount, null];
+        }
+        if ($status->amount !== null && $status->amount->amount !== (int) $payment->amount) {
+            $found[] = ['amount_mismatch', $payment->amount, $status->amount->amount];
+        }
+        if ($status->refunded !== null && $status->refunded->amount !== (int) $payment->refunded_amount) {
+            $found[] = ['refund_mismatch', $payment->refunded_amount, $status->refunded->amount];
+        }
+
+        return count(array_filter($found, fn (array $line): bool => $this->reconciliations->record('payment',
+            "gateway:{$line[0]}:{$payment->public_id}:{$line[1]}:{$line[2]}", false, $payment->order_id, $payment->id, (int) $line[1], $line[2],
+            __("payment::texts.payment_verifier.{$line[0]}", ['gateway' => $gateway]))));
     }
 }

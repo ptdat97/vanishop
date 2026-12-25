@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Observability;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Inventory\Application\ReconciliationQueries;
+use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Shared\Contracts\Metrics;
 
 /**
@@ -21,6 +21,7 @@ final class MetricsSnapshot
         private readonly Metrics $metrics,
         private readonly PluginManager $plugins,
         private readonly ReconciliationQueries $reconciliations,
+        private readonly ReconciliationLedger $ledger,
     ) {}
 
     /**
@@ -46,9 +47,7 @@ final class MetricsSnapshot
         $gauge('integration.inbox_failed', DB::table('integration_inbox')->whereIn('status', ['failed', 'dead'])->count());
 
         $gauge('inventory.reconciliation_open', array_sum(array_column($this->reconciliations->currentMismatches(), 'open')));
-        if (Schema::hasTable('payment_reconciliation_lines')) {
-            $gauge('payments.reconciliation_open', DB::table('payment_reconciliation_lines')->whereNull('resolved_at')->count());
-        }
+        $gauge('payments.reconciliation_open', $this->ledger->openCount());
 
         foreach (PluginRecord::query()->whereIn('status', [PluginStatus::Enabled, PluginStatus::Draining])->pluck('id') as $pluginId) {
             $blockers = count($this->plugins->inUse((string) $pluginId));

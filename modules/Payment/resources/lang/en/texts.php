@@ -28,7 +28,7 @@ return [
     'payment_dashboard_tasks' => [
         'reconciliation_mismatches' => 'Reconciliation mismatches',
         'refund_awaiting_payout' => 'Refund awaiting payout',
-        'statement_does_not_match_order' => 'Statement does not match the order',
+        'statement_does_not_match_order' => 'Statement or payment gateway does not match the order',
     ],
     'payment_service_provider' => [
         'confirm_money_received_manual_bank' => 'Confirm money received (manual bank transfer)',
@@ -48,6 +48,11 @@ return [
         'capture_failed' => 'The goods have shipped or staff requested capture, but the gateway has not captured the authorised payment',
         'void_done' => 'Authorisation voided',
         'void_failed' => 'The gateway has not released the customer\'s authorised payment; void it in the gateway portal',
+    ],
+    'payment_verifier' => [
+        'amount_mismatch' => 'The amount captured at :gateway differs from the recorded amount',
+        'gateway_not_captured' => 'Gateway :gateway does not show this payment as captured',
+        'refund_mismatch' => 'The amount refunded at :gateway differs from the recorded refund',
     ],
     'unrefunded_payments' => [
         'collected_twice' => 'The order was paid by another payment and this duplicate has no refund',

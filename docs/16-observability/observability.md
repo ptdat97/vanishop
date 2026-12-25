@@ -53,7 +53,7 @@ Module ghi qua `Modules\Shared\Contracts\Metrics` (`increment`, `gauge`), không
 | `inventory.reconciliation_mismatch` | counter | `internal` / `orphan_holds` / mã nguồn | `vani:inventory:verify` / `vani:orders:verify-holds` / `vani:warehouse:reconcile` (plugin `vani.warehouse`) |
 | `payments.pending`, `orders.pending` | gauge | mã cổng / — | `vani:metrics:snapshot` (mỗi phút) |
 | `integration.outbox_backlog`, `integration.outbox_failed`, `integration.inbox_failed` | gauge | — | như trên |
-| `inventory.reconciliation_open`, `payments.reconciliation_open` | gauge | — | như trên (dòng đối soát chưa xử lý; tồn kho chỉ tính phiên mới nhất của mỗi nguồn) |
+| `inventory.reconciliation_open`, `payments.reconciliation_open` | gauge | — | như trên (dòng đối soát chưa xử lý; tồn kho chỉ tính phiên mới nhất của mỗi nguồn, thanh toán là hàng đợi "Đối soát lệch") |
 | `plugin.active_transactions` | gauge | plugin id | như trên (số việc dở dang theo `guardDisable`) |
 | `page_cache.requests` | counter | `hit` / `miss` / `bypass` | `PublicPageCache` (mỗi lượt xem trang công khai, chế độ `app`/`cdn`, [ADR-051](../19-adr/ADR-051-tagged-page-cache.md)) |
 
@@ -114,7 +114,7 @@ Trạng thái lưu ở `alert_states`: sự cố mới → báo ngay; còn → n
 | `plugins.failed` | Cao | Plugin ở trạng thái `failed` |
 | `plugins.health` | Cao | `vani:plugin:health` báo `error` |
 | `jobs.failed` | Cao | Có job thất bại trong 60 phút |
-| `reconciliation.open` | Thường | Phiên đối soát tồn mới nhất của mỗi nguồn còn lệch, hoặc còn dòng đối soát thanh toán chưa xử lý |
+| `reconciliation.open` | Thường | Phiên đối soát tồn mới nhất của mỗi nguồn còn lệch, hoặc "Đối soát lệch" ở trang Thanh toán còn dòng chưa xử lý (cổng, sao kê, bảng kê COD) |
 
 Ngưỡng ở `vanishop.alerts` (`VANI_ALERT_OUTBOX_BACKLOG`, `VANI_ALERT_QUEUE_WAIT`). Scheduler chết thì lệnh này không chạy: dùng giám sát ngoài gọi `GET /health` (mục `scheduler`). Chưa có: tỷ lệ checkout lỗi theo 5 phút, replica lag, deadlock, slow query, gọi điện on-call.
 

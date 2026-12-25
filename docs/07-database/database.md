@@ -106,7 +106,7 @@ erDiagram
 | Cart | `carts(meta json)`, `cart_lines` |
 | Promotion | `promotions` (gồm `action_type`, `action_config`), `promotion_rules`, `vouchers`, `promotion_usages`, `promotion_customer_usages`, `campaigns`, `campaign_price_lists` |
 | Ordering | `orders(source, meta json)`, `order_lines(brand_id, brand_name, meta json)`, `order_adjustments`, `order_fees`, `order_events` (gồm ghi chú nội bộ), `order_labels` |
-| Payment | `payments`, `payment_transactions`, `refunds`, sổ đối soát `reconciliation_entries`, phiên `vani:payment:verify` `payment_reconciliations` + `payment_reconciliation_lines` |
+| Payment | `payments`, `payment_transactions`, `refunds`, sổ đối soát `reconciliation_entries`, phiên `vani:payment:verify` `payment_reconciliations` |
 | Fulfillment | `shipments`, `shipment_lines`, `shipment_events` |
 | Returns | `return_requests`, `return_lines`, `return_events`, `return_reasons`, `return_attachments` |
 | Notification | `notification_templates`, `notification_logs` (unique `idempotency_key`, index `created_at` cho tác vụ dọn nhật ký quá hạn theo lô) |
