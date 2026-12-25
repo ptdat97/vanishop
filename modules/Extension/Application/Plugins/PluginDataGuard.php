@@ -36,7 +36,8 @@ final class PluginDataGuard
         }
 
         if ($owned !== []) {
-            foreach (Schema::getTables() as $table) {
+            // MySQL trả bảng của mọi database trên máy chủ nếu không nêu database đang dùng.
+            foreach (Schema::getTables(Schema::getCurrentSchemaListing()) as $table) {
                 $name = (string) $table['name'];
                 if (in_array($name, $owned, true)) {
                     continue;

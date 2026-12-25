@@ -69,7 +69,9 @@ final class DemoContentContract
     public static function rowCounts(): array
     {
         $counts = [];
-        foreach (DB::connection()->getSchemaBuilder()->getTableListing(schemaQualified: false) as $table) {
+        $schema = DB::connection()->getSchemaBuilder();
+        // MySQL liệt kê bảng của mọi database trên máy chủ nếu không nêu database đang dùng.
+        foreach ($schema->getTableListing($schema->getCurrentSchemaListing(), schemaQualified: false) as $table) {
             // Sổ ghi thao tác không phải dữ liệu demo.
             if (! in_array($table, ['audit_logs', 'cache', 'cache_locks', 'jobs', 'outbox_messages'], true)) {
                 $counts[$table] = DB::table($table)->count();

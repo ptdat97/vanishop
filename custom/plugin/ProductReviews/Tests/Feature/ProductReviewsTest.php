@@ -228,7 +228,7 @@ it('duyệt thì hiện ở API, trang và thẻ sản phẩm, JSON-LD và xoá 
     $this->getJson("{$this->api}/products/{$this->product->id}/reviews")->assertJsonPath('data.0.reply.body', 'Cảm ơn bạn.');
     $this->get("/san-pham/{$this->product->slug}")->assertOk()->assertSee('4,0')->assertSee('id="vani-reviews"', false)
         ->assertSee('100% khách thấy vừa size.')->assertSee('Đẹp &lt;script&gt;', false)->assertDontSee('Đẹp <script>', false);
-    $this->get('/tim-kiem?q='.urlencode('Đầm'))->assertSee('data-vani-rating', false);
+    $this->get('/thuong-hieu/lumiere')->assertOk()->assertSee('data-vani-rating', false);
 
     $this->post("{$admin}/{$review->id}/hide")->assertSessionHas('success');
     $this->post("{$admin}/{$review->id}/hide")->assertSessionHas('error');
