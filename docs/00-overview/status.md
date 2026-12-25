@@ -22,7 +22,7 @@
 
 Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), [roadmap §2](../20-roadmap/roadmap.md) và git history.
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
+**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L150–L156 (rà soát vận hành 2026-12-25: giao một phần, chép tin cho khách, tài khoản nhận tiền hoàn, báo đơn mới, QR chuyển khoản, xem nhật ký thao tác, giảm giá khi tạo đơn hộ). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
 
 ## Thang trạng thái
 

@@ -45,7 +45,7 @@ return [
     'invalid_variant_change' => [
         'quantity' => 'Số lượng đổi không hợp lệ (vượt số còn lại hoặc dòng không thuộc đơn).',
         'same_variant' => 'Hãy chọn size/màu khác với dòng hiện tại.',
-        'other_product' => 'Chỉ đổi được sang size/màu khác của cùng sản phẩm. Đổi mẫu khác: huỷ dòng rồi tạo đơn mới.',
+        'other_product' => 'Chỉ đổi được sang size/màu khác của cùng sản phẩm. Muốn đổi mẫu, dùng "Đổi mẫu khác".',
         'unavailable' => 'Size/màu này đang không bán.',
         'out_of_stock' => 'Size/màu này không đủ hàng.',
         'line_fees' => 'Dòng có phí kèm theo chỉ đổi được toàn bộ số lượng.',

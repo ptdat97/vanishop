@@ -57,11 +57,27 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 - Nhiều giao dịch: trên trang **Thanh toán** dùng công cụ nhập sao kê ngân hàng — hệ thống khớp theo số đơn và số tiền (nội dung thiếu dấu gạch như `VN2612000053` vẫn nhận); dòng không khớp vào **Đối soát lệch** để xử lý tay, nhập lại file không tự khớp lại dòng đó.
 - Đơn quá hạn thanh toán tự huỷ và trả hàng về kho.
 
-## 5. Huỷ đơn
+## 5. Sửa và huỷ đơn
 
-- Huỷ được khi hàng **chưa rời kho** (chưa bàn giao). Trang đơn → huỷ, ghi lý do. Có thể huỷ một phần dòng hàng.
-- Khách nhắn **đổi size/màu** trước khi nhận hàng: trang đơn → **Đổi size/màu** dưới tên sản phẩm → chọn size/màu (hiện số còn), số lượng đổi, lý do. Giá và tổng đơn giữ nguyên; vận đơn chưa bàn giao tự tạo lại. Đổi sang mẫu khác: huỷ dòng rồi tạo đơn mới.
-- Khách muốn **thêm hàng** hoặc đổi nhiều món: huỷ cả đơn với lý do **Tạo lại đơn để thêm/đổi hàng** rồi tạo đơn mới. Luôn chọn đúng lý do này: cửa hàng đếm số lần ở **Báo cáo** → **Huỷ đơn theo lý do** để quyết có làm tính năng sửa đơn không.
+**Sửa đơn** — làm được khi hàng **chưa rời kho**, mở trang đơn:
+
+| Khách muốn | Bấm | Tiền |
+|---|---|---|
+| Size/màu khác của cùng mẫu | **Đổi size/màu** dưới tên sản phẩm | Giữ nguyên |
+| Mẫu khác | **Đổi mẫu khác** dưới tên sản phẩm | Theo giá hiện tại của mẫu mới |
+| Mua thêm | **Thêm hàng**, hoặc **Thêm số lượng** trên dòng | Theo giá hiện tại, không áp mã giảm giá |
+| Bỏ bớt món | Huỷ một phần dòng hàng | Trừ tiền món đó |
+| Phí giao khác | **Sửa phí giao** ở dòng phí giao | Theo phí mới |
+| Số điện thoại hoặc địa chỉ khác | **Sửa số** ở thẻ Khách; đổi địa chỉ ở thẻ địa chỉ | Giữ nguyên |
+
+- Hệ thống hiện tổng mới trước khi lưu. Tổng tăng thì hỏi khách trước rồi mới đánh dấu khách đã đồng ý.
+- Đơn COD: số tiền thu khi giao tự đổi theo. Đơn đã trả tiền: tăng thì thu thêm khi giao, giảm thì tạo khoản hoàn (mục 7).
+- Vận đơn chưa bàn giao tự tạo lại khi đổi hàng hoặc tiền thu hộ. Riêng số điện thoại và địa chỉ: vận đơn đã đặt ở hãng thì **huỷ vận đơn trước**, sửa xong tạo lại.
+- Đơn giao ra nước ngoài, đơn online chưa trả tiền: không sửa được tiền hoặc thêm hàng.
+
+**Huỷ đơn**
+
+- Huỷ được khi hàng **chưa rời kho** (chưa bàn giao). Trang đơn → huỷ, chọn lý do.
 - Huỷ đơn tự: nhả hàng đang giữ, huỷ vận đơn chưa bàn giao, trả lượt dùng mã giảm giá.
 - Đơn đã trả tiền rồi huỷ: hệ thống tự tạo khoản hoàn tiền **chờ xử lý** (không có cổng online nên không tự chuyển tiền) → chuyển khoản tay cho khách và bấm **Đã chuyển trả** (mục 7).
 

@@ -45,7 +45,7 @@ return [
     'invalid_variant_change' => [
         'quantity' => 'Invalid quantity to change (more than remaining, or the line is not on this order).',
         'same_variant' => 'Choose a size/colour different from the current line.',
-        'other_product' => 'Only another size/colour of the same product can be chosen. For another product, cancel the line and create a new order.',
+        'other_product' => 'Only another size/colour of the same product can be chosen. For another product, use "Replace item".',
         'unavailable' => 'This size/colour is not on sale.',
         'out_of_stock' => 'Not enough stock for this size/colour.',
         'line_fees' => 'A line with attached fees can only be changed for its whole quantity.',
