@@ -22,4 +22,5 @@ return [
     'payout_failed' => 'Payout via :channel failed: :message',
     'payout_done' => 'Paid out via :channel (ref :reference).',
     'reconciliation_resolved' => 'Reconciliation line marked as resolved.',
+    'refund_account_saved' => 'Refund account saved.',
 ];

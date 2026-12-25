@@ -15,7 +15,8 @@
             "required": [
                 "lines",
                 "reasons",
-                "deadline"
+                "deadline",
+                "refund_account_needed"
             ],
             "properties": {
                 "lines": {
@@ -105,6 +106,10 @@
                         "null"
                     ],
                     "description": "Hạn đổi/trả ISO-8601 theo múi giờ cửa hàng; null khi chưa có."
+                },
+                "refund_account_needed": {
+                    "type": "boolean",
+                    "description": "Tiền hoàn của đơn được chuyển khoản tay: nên hỏi khách `refund_account` khi gửi yêu cầu (tuỳ chọn)."
                 }
             }
         }

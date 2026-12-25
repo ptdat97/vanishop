@@ -1558,6 +1558,14 @@ class Modules\Payment\Contracts\Data\PaymentView
   __construct(string $publicId, string $gatewayCode, string $status, int $amount, string $currencyCode, string $orderPublicId, string $orderNumber, ?string $expiresAt, ?Modules\Payment\Contracts\Data\PaymentInitiation $action, ?string $actionError = NULL, bool $retryable = false)
 class Modules\Payment\Contracts\Data\PayoutResult
   __construct(bool $successful, ?string $reference = NULL, ?string $message = NULL)
+class Modules\Payment\Contracts\Data\RefundAccountData
+  __construct(string $bankName, string $accountNumber, string $accountHolder)
+  static rules(string $prefix = '', bool $required = false): array
+  static attributes(string $prefix = ''): array
+  static fromInput(?array $input): ?self
+  maskedNumber(): string
+  toView(bool $full): array
+  text(bool $full): string
 class Modules\Payment\Contracts\Data\RefundData
   __construct(string $refundPublicId, string $paymentPublicId, string $orderNumber, int $amount, string $currencyCode, string $reason, array $customer)
 enum Modules\Payment\Contracts\Data\RefundOutcome
@@ -1630,6 +1638,12 @@ interface Modules\Payment\Contracts\Reconciliations
   statuses(string $source, array $references): array
   matchedOrders(string $source, array $references): array
   matchOpen(string $source, string $reference, int $orderId, int $expected, int $actual, string $note): bool
+interface Modules\Payment\Contracts\RefundAccounts
+  const SOURCE_CUSTOMER = 'customer'
+  const SOURCE_STAFF = 'staff'
+  neededFor(int $orderId): bool
+  forOrder(int $orderId): ?Modules\Payment\Contracts\Data\RefundAccountData
+  save(int $orderId, Modules\Payment\Contracts\Data\RefundAccountData $account, string $source): void
 interface Modules\Payment\Contracts\RefundPayout
   const TAG = 'vani.payment.refund_payouts'
   code(): string

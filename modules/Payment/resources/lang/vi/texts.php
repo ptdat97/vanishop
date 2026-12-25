@@ -74,4 +74,12 @@ return [
         'authorizations' => ['label' => 'Thu hoặc huỷ khoản giữ tiền', 'description' => 'Gửi lại cho cổng thanh toán các lệnh thu, huỷ khoản giữ tiền còn dở. Cổng từ chối thì đưa vào "Đối soát lệch".'],
         'verify' => ['label' => 'Đối soát thanh toán', 'description' => 'Đối chiếu khoản đã thu 7 ngày qua với cổng thanh toán, tìm tiền phải trả lại khách mà chưa có lệnh hoàn. Chỉ ghi chênh lệch, không tự sửa.'],
     ],
+    'refund_account' => [
+        'title' => 'Tài khoản nhận tiền hoàn',
+        'add' => 'Nhập tài khoản nhận tiền hoàn',
+        'edit' => 'Sửa tài khoản nhận tiền hoàn',
+        'bank_name' => 'Ngân hàng',
+        'account_number' => 'Số tài khoản',
+        'account_holder' => 'Tên chủ tài khoản',
+    ],
 ];

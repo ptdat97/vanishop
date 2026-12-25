@@ -4,6 +4,8 @@
 
 return [
     'payments_index' => [
+        'refund_account' => 'Chuyển đến:',
+        'refund_account_missing' => 'Chưa có tài khoản nhận tiền: hỏi khách rồi nhập ở trang đơn.',
         'status_tabs' => 'Trạng thái thanh toán',
         'resolve_count' => 'Xử lý :count dòng đã chọn',
         'common_resolution_hint' => 'Ghi chú này áp dụng cho tất cả dòng đã chọn. Chỉ xác nhận các dòng đã kiểm tra.',

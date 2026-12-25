@@ -74,4 +74,12 @@ return [
         'authorizations' => ['label' => 'Capture or void authorised payments', 'description' => 'Resends unfinished capture and void requests to the payment gateway. Refused requests go to reconciliation.'],
         'verify' => ['label' => 'Verify payments', 'description' => 'Compares payments captured in the last 7 days with the gateway and finds money owed to customers without a refund. Records differences without fixing them.'],
     ],
+    'refund_account' => [
+        'title' => 'Refund account',
+        'add' => 'Add refund account',
+        'edit' => 'Edit refund account',
+        'bank_name' => 'Bank',
+        'account_number' => 'Account number',
+        'account_holder' => 'Account holder',
+    ],
 ];

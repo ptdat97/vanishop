@@ -83,7 +83,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 ## 6. Đổi / trả
 
-1. Khách gửi yêu cầu trên web (trang đơn), hoặc CSKH tạo hộ từ trang đơn khi khách gọi.
+1. Khách gửi yêu cầu trên web (trang đơn), hoặc CSKH tạo hộ từ trang đơn khi khách gọi. Khách muốn hoàn tiền thì hỏi luôn ngân hàng, số và tên chủ tài khoản, nhập vào ô **Tài khoản nhận tiền hoàn**.
 2. **Đổi/trả** → yêu cầu "Chờ duyệt" → **Duyệt** hoặc **Từ chối** (ghi lý do). Duyệt được nhiều yêu cầu một lúc.
 3. Khi hàng về: **Xác nhận đã nhận hàng**, ghi tình trạng từng món — món bán lại được tự nhập kho, món hư hỏng không nhập.
 4. Hoàn tất (quyền hoàn tiền — Owner/quản lý). Vai trò Vận hành đơn dừng ở bước 3, trang yêu cầu báo đang chờ người có quyền:
@@ -95,6 +95,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 - **Thanh toán** → khoản của đơn → **Hoàn tiền** (số tiền ≤ số đã thu).
 - Không có cổng online nên hoàn tiền luôn là thủ công: chuyển khoản cho khách bằng ngân hàng → quay lại bấm **Đã chuyển trả**, ghi mã giao dịch chuyển trả.
+- Tài khoản của khách hiện ngay dưới khoản hoàn ở **Thanh toán** → **Chờ hoàn tiền thủ công**. Chưa có thì hỏi khách rồi nhập ở trang đơn, thẻ **Thanh toán** → **Nhập tài khoản nhận tiền hoàn**. Không ghi số tài khoản vào ghi chú đơn.
 - Kiểm danh sách hoàn tiền đang chờ mỗi cuối ngày.
 
 ## 8. Tồn kho

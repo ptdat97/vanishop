@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\App;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use Modules\Payment\Contracts\Data\RefundAccountData;
 use Modules\Returns\Contracts\Returns;
 
 /**
@@ -59,11 +60,22 @@ final class ReturnRequestForm extends FormRequest
             // Mã lý do trong danh mục đang bật (Admin → Đổi trả → Lý do).
             'reason_code' => ['required', 'string', Rule::in(array_column($this->container->make(Returns::class)->reasons(App::getLocale()), 'code'))],
             'note' => ['nullable', 'string', 'max:500'],
+            // Tài khoản nhận tiền hoàn (L152), tuỳ chọn: nhập thì đủ ba ô.
+            'refund_account' => ['nullable', 'array'],
+            ...RefundAccountData::rules('refund_account.'),
             // Form Blade: khoá idempotency sinh khi hiện form (API gửi ở header `Idempotency-Key`).
             'idempotency_key' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{8,128}$/'],
             // Ảnh đính kèm, kiểm trước khi tạo yêu cầu để không tạo yêu cầu rồi mới báo ảnh lỗi.
             ...self::photoRules(),
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return RefundAccountData::attributes('refund_account.');
     }
 
     /**
@@ -110,9 +122,9 @@ final class ReturnRequestForm extends FormRequest
     }
 
     /**
-     * Đầu vào cho `Returns::request()`: số lượng theo dòng đơn (dòng lặp được cộng dồn), hàng đổi theo dòng.
+     * Đầu vào cho `ReturnSubmission::submit()`: số lượng theo dòng đơn (dòng lặp được cộng dồn), hàng đổi theo dòng.
      *
-     * @return array{lines: array<int, int>, exchanges: array<int, int>, reason_code: string, note: string|null, photos: list<UploadedFile>}
+     * @return array{lines: array<int, int>, exchanges: array<int, int>, reason_code: string, note: string|null, photos: list<UploadedFile>, refund_account: RefundAccountData|null}
      */
     public function toReturnInput(): array
     {
@@ -132,6 +144,7 @@ final class ReturnRequestForm extends FormRequest
             'reason_code' => (string) $this->validated('reason_code'),
             'note' => $this->validated('note'),
             'photos' => array_values((array) $this->validated('photos', [])),
+            'refund_account' => RefundAccountData::fromInput($this->validated('refund_account')),
         ];
     }
 }

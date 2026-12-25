@@ -45,6 +45,8 @@ const props = defineProps<{
         refund: number;
     };
     replacementOrder: null | { number: string | null; url: string };
+    /** Hoàn bằng chuyển khoản tay (L152): tài khoản đang lưu của đơn; null = cổng tự hoàn. */
+    refundAccount: { saved: string | null } | null;
     /** Thao tác + tab của plugin (EP v3 X1). */
     extensions: ExtensionDetail & { id: number };
     can: { approve: boolean; reject: boolean; in_transit: boolean; receive: boolean; resolve: boolean };
@@ -127,6 +129,8 @@ function resolve(): void {
         <a v-for="photo in props.return.attachments" :key="photo.id" :href="photo.url" target="_blank" rel="noopener"><img :src="photo.url" :alt="t('returns::admin.returns_show.customer_photos')" class="h-24 w-24 rounded border border-slate-200 object-cover" /></a>
     </div>
     <p v-if="props.return.returnTrackingNumber" class="mb-4 rounded bg-slate-50 p-3 text-sm">{{ t('returns::admin.returns_show.return_tracking_number_sent_customer') }} <span class="font-mono">{{ props.return.returnTrackingNumber }}</span></p>
+
+    <p v-if="refundAccount && !isExchange" class="mb-4 rounded bg-slate-50 p-3 text-sm" data-refund-account>{{ t('returns::admin.returns_show.refund_account') }} <strong v-if="refundAccount.saved" class="select-all">{{ refundAccount.saved }}</strong><template v-else>{{ t('returns::admin.returns_show.refund_account_missing') }}</template></p>
 
     <section class="mb-6 space-y-2">
         <DataTable :columns="columns" :rows="props.return.lines" :row-label="(line) => line.sku">

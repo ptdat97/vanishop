@@ -19,7 +19,10 @@ use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentLabels;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
+use Modules\Payment\Application\RefundAccountBook;
 use Modules\Payment\Contracts\CapturesLater;
+use Modules\Payment\Contracts\Data\RefundAccountData;
+use Modules\Payment\Contracts\RefundAccounts;
 use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
@@ -40,7 +43,7 @@ final class PaymentController
         return redirect()->route('admin.payment.payments.index');
     }
 
-    public function index(Request $request, OrderReader $orders, GatewayRegistry $gateways, PaymentService $service, AdminScreen $screen, PluginDirectory $plugins): Response
+    public function index(Request $request, OrderReader $orders, GatewayRegistry $gateways, PaymentService $service, AdminScreen $screen, PluginDirectory $plugins, RefundAccountBook $refundAccounts): Response
     {
         Gate::authorize('payments.view');
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
@@ -55,6 +58,7 @@ final class PaymentController
         $refunds = $this->queries->refundsAwaitingPayout($orderId);
         $refundOrders = $this->queries->paymentOrders($refunds->pluck('payment_id')->all());
         $refundCurrencies = $this->queries->paymentCurrencies($refunds->pluck('payment_id')->all());
+        $accounts = $refundAccounts->forOrders(array_values(array_unique($refundOrders)));
         $reconciliation = app(ReconciliationLedger::class)->open(orderId: $orderId);
         $numbers = $orders->numbers(array_values(array_unique([
             ...$payments->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all(),
@@ -102,6 +106,8 @@ final class PaymentController
                 'id' => $refund->id, 'payment_id' => $refund->payment_id, 'amount' => $refund->amount, 'currency' => $refundCurrencies[$refund->payment_id] ?? null, 'reason' => PaymentLabels::refundReason($refund->reason), 'paying_out' => $refund->status === 'paying_out',
                 'created_at' => StoreClock::format($refund->created_at),
                 'order_number' => $numbers[$refundOrders[$refund->payment_id] ?? 0] ?? null,
+                // Tài khoản khách nhận tiền (L152): đủ số chỉ cho người được hoàn tiền.
+                'account' => ($accounts[$refundOrders[$refund->payment_id] ?? 0] ?? null)?->toView(Gate::allows('payments.refund')),
                 'order_url' => isset($refundOrders[$refund->payment_id]) ? route('admin.orders.orders.show', ['order' => $refundOrders[$refund->payment_id]]) : null,
             ])->all(),
             'can' => [
@@ -168,6 +174,21 @@ final class PaymentController
         $reference = $payments->payoutRefund($refund->id, $channel);
 
         return back()->with('success', __('payment::messages.payout_done', ['channel' => $label, 'reference' => $reference]));
+    }
+
+    /**
+     * Tài khoản khách nhận tiền hoàn của đơn (L152). Người ghi nhận tiền cũng nhập được vì là người nghe máy khách.
+     */
+    public function saveRefundAccount(int $order, Request $request, OrderReader $orders, RefundAccounts $accounts): RedirectResponse
+    {
+        Gate::authorize(Gate::allows('payments.refund') ? 'payments.refund' : 'payments.confirm');
+        abort_if($orders->find($order) === null, 404);
+        $data = $request->validate(RefundAccountData::rules(required: true), attributes: RefundAccountData::attributes());
+        $account = RefundAccountData::fromInput($data);
+        abort_if($account === null, 422);
+        $accounts->save($order, $account, RefundAccounts::SOURCE_STAFF);
+
+        return back()->with('success', __('payment::messages.refund_account_saved'));
     }
 
     public function resolveReconciliation(int $entry, Request $request, ReconciliationLedger $ledger): RedirectResponse

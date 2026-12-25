@@ -37,6 +37,12 @@ return [
         'yes' => 'Có',
     ],
     'returns_create' => [
+        'refund_account' => 'Tài khoản nhận tiền hoàn (nếu khách đã cho)',
+        'refund_account_hint' => 'Khoản hoàn của đơn này phải chuyển khoản tay. Nhập đủ ba ô hoặc để trống để hỏi sau.',
+        'refund_account_saved' => 'Đang lưu: :account. Để trống nếu không đổi.',
+        'bank_name' => 'Ngân hàng',
+        'account_number' => 'Số tài khoản',
+        'account_holder' => 'Tên chủ tài khoản',
         'create_customer_s_behalf_phone' => 'Tạo hộ khách (gọi điện, nhắn tin). Áp dụng cùng chính sách đổi/trả như khi khách tự gửi.',
         'create_request_total_items' => 'Tạo yêu cầu (:total sản phẩm)',
         'create_return_exchange_number' => 'Tạo đổi/trả — :number',
@@ -74,6 +80,8 @@ return [
         'status' => 'Trạng thái',
     ],
     'returns_show' => [
+        'refund_account' => 'Tài khoản nhận tiền hoàn:',
+        'refund_account_missing' => 'chưa có, hỏi khách rồi nhập ở thẻ Thanh toán trên trang đơn.',
         'awaiting_refund_permission' => 'Đã nhận hàng. Chờ người có quyền hoàn tiền (chủ shop, quản lý) bấm hoàn tất.',
         'approve' => 'Duyệt',
         'ask_pickup_carrier_collect_return' => 'Gọi :pickup_carrier đến lấy hàng trả?',

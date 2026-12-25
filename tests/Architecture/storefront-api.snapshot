@@ -4743,6 +4743,7 @@ GET /orders/{order}/returns/form security[orderToken,customerBearer,firstPartySe
     $.data.reasons[]: object
     $.data.reasons[].code: string
     $.data.reasons[].label: string
+    $.data.refund_account_needed: boolean
   401
     $: object closed
     $.error: object closed

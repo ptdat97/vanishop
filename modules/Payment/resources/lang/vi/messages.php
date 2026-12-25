@@ -22,4 +22,5 @@ return [
     'payout_failed' => 'Chuyển trả qua :channel không thành công: :message',
     'payout_done' => 'Đã chuyển trả qua :channel (mã :reference).',
     'reconciliation_resolved' => 'Đã đánh dấu xử lý dòng đối soát.',
+    'refund_account_saved' => 'Đã lưu tài khoản nhận tiền hoàn.',
 ];

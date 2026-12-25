@@ -37,6 +37,12 @@ return [
         'yes' => 'Yes',
     ],
     'returns_create' => [
+        'refund_account' => 'Refund account (if the customer gave one)',
+        'refund_account_hint' => 'Refunds for this order are transferred by hand. Fill in all three fields, or leave them empty to ask later.',
+        'refund_account_saved' => 'On file: :account. Leave empty to keep it.',
+        'bank_name' => 'Bank',
+        'account_number' => 'Account number',
+        'account_holder' => 'Account holder',
         'create_customer_s_behalf_phone' => 'Create on the customer\'s behalf (phone, message). The same return/exchange policy applies as when customers send it themselves.',
         'create_request_total_items' => 'Create request (:total items)',
         'create_return_exchange_number' => 'Create return/exchange — :number',
@@ -74,6 +80,8 @@ return [
         'status' => 'Status',
     ],
     'returns_show' => [
+        'refund_account' => 'Refund account:',
+        'refund_account_missing' => 'none yet. Ask the customer, then add it in the Payment card on the order page.',
         'awaiting_refund_permission' => 'Goods received. Waiting for someone with refund permission (owner, manager) to complete it.',
         'approve' => 'Approve',
         'ask_pickup_carrier_collect_return' => 'Ask :pickup_carrier to collect the return?',

@@ -43,7 +43,7 @@ type Props = {
         can_capture: boolean;
         can_refund: boolean;
     }>;
-    refunds: Array<{ id: number; payment_id: number; amount: number; currency: string | null; reason: string; paying_out: boolean; created_at: string | null; order_number: string | null; order_url: string | null }>;
+    refunds: Array<{ id: number; payment_id: number; amount: number; currency: string | null; reason: string; /** Tài khoản khách nhận tiền (L152); null = chưa có. */ account: { bank: string; number: string; holder: string | null } | null; paying_out: boolean; created_at: string | null; order_number: string | null; order_url: string | null }>;
     can: { confirm: boolean; refund: boolean };
     pagination: ListPageProps;
     sort: ListSortState | null;
@@ -232,7 +232,9 @@ async function completeRefund(id: number): Promise<void> {
     <section v-if="refunds.length" id="refunds" class="mb-6 scroll-mt-20 rounded-lg border border-amber-200 bg-amber-50 p-4" data-refund-queue>
         <h2 class="mb-2 font-semibold">{{ t('payment::admin.payments_index.awaiting_manual_refund') }}</h2>
         <div v-for="refund in refunds" :key="refund.id" class="flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 py-2 text-sm">
-            <span class="min-w-0 wrap-anywhere"><Link v-if="refund.order_url && refund.order_number" :href="refund.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ refund.order_number }}</Link><MoneyText :amount="refund.amount" :currency="refund.currency" /> · {{ refund.reason }} · {{ refund.created_at }}<template v-if="refund.paying_out"> · <strong data-paying-out>{{ t('payment::admin.payments_index.paying_out_check_bank_before') }}</strong></template></span>
+            <span class="min-w-0 wrap-anywhere"><Link v-if="refund.order_url && refund.order_number" :href="refund.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ refund.order_number }}</Link><MoneyText :amount="refund.amount" :currency="refund.currency" /> · {{ refund.reason }} · {{ refund.created_at }}<template v-if="refund.paying_out"> · <strong data-paying-out>{{ t('payment::admin.payments_index.paying_out_check_bank_before') }}</strong></template>
+                <span class="block text-xs text-slate-600" data-refund-account><template v-if="refund.account">{{ t('payment::admin.payments_index.refund_account') }} {{ refund.account.bank }} · <strong class="select-all">{{ refund.account.number }}</strong><template v-if="refund.account.holder"> · {{ refund.account.holder }}</template></template><template v-else>{{ t('payment::admin.payments_index.refund_account_missing') }}</template></span>
+            </span>
             <span v-if="can.refund" class="flex flex-wrap gap-3">
                 <button v-for="channel in refund.paying_out ? [] : payouts" :key="channel.code" type="button" class="text-indigo-600 hover:underline max-sm:min-h-11" :data-payout="channel.code" @click="payout(refund.id, channel)">{{ t('payment::admin.payments_index.pay_out_via_label', { label: channel.label }) }}</button>
                 <button type="button" class="text-indigo-600 hover:underline max-sm:min-h-11" @click="completeRefund(refund.id)">{{ t('payment::admin.payments_index.refund_paid') }}</button>

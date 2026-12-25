@@ -53,4 +53,9 @@ return [
     'copied' => 'Đã chép',
     'copy_value' => 'Chép: :label',
     'keep_number' => 'Lưu mã đơn để tra cứu bằng số điện thoại đặt hàng.',
+    'refund_account' => 'Tài khoản nhận tiền hoàn (không bắt buộc)',
+    'refund_account_hint' => 'Tiền hoàn của đơn này được chuyển khoản. Bạn có thể để trống, shop sẽ liên hệ hỏi sau. Nếu đã gửi trước đó thì không cần nhập lại.',
+    'refund_account_bank' => 'Ngân hàng',
+    'refund_account_number' => 'Số tài khoản',
+    'refund_account_holder' => 'Tên chủ tài khoản',
 ];

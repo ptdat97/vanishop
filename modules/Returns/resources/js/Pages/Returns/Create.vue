@@ -29,6 +29,8 @@ const props = defineProps<{
         returnable: number;
     }>;
     reasons: string[];
+    /** Hoàn bằng chuyển khoản tay (L152): tài khoản đang lưu của đơn; null = cổng tự hoàn, không cần hỏi. */
+    refundAccount: { saved: string | null } | null;
 }>();
 
 const formatDate = useDateTime();
@@ -46,6 +48,7 @@ const form = useForm({
     note: '',
     exchange: false,
     exchange_skus: Object.fromEntries(props.lines.map((line) => [line.id, ''])) as Record<number, string>,
+    refund_account: { bank_name: '', account_number: '', account_holder: '' },
 });
 const errors = computed(() => usePage().props.errors as Record<string, string>);
 const total = computed(() => Object.values(form.lines).reduce((sum, quantity) => sum + Number(quantity || 0), 0));
@@ -104,6 +107,19 @@ function submit(): void {
             <FormField :label="t('returns::admin.returns_create.note_what_customer_reported')" :error="form.errors.note">
                 <textarea v-model="form.note" rows="3" maxlength="500" :class="inputClass" />
             </FormField>
+            <fieldset v-if="refundAccount" class="grid gap-3 rounded border border-slate-200 p-3" data-refund-account>
+                <legend class="px-1 text-sm font-medium">{{ t('returns::admin.returns_create.refund_account') }}</legend>
+                <p class="text-xs text-slate-500">{{ refundAccount.saved ? t('returns::admin.returns_create.refund_account_saved', { account: refundAccount.saved }) : t('returns::admin.returns_create.refund_account_hint') }}</p>
+                <FormField :label="t('returns::admin.returns_create.bank_name')" :error="errors['refund_account.bank_name']">
+                    <input v-model="form.refund_account.bank_name" :class="inputClass" maxlength="100" autocomplete="off" />
+                </FormField>
+                <FormField :label="t('returns::admin.returns_create.account_number')" :error="errors['refund_account.account_number']">
+                    <input v-model="form.refund_account.account_number" :class="inputClass" maxlength="40" autocomplete="off" />
+                </FormField>
+                <FormField :label="t('returns::admin.returns_create.account_holder')" :error="errors['refund_account.account_holder']">
+                    <input v-model="form.refund_account.account_holder" :class="inputClass" maxlength="100" autocomplete="off" />
+                </FormField>
+            </fieldset>
             <p v-if="form.errors.lines" class="text-sm text-red-600">
                 {{ form.errors.lines }}
             </p>

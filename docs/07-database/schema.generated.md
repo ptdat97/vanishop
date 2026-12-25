@@ -113,6 +113,7 @@
 | [`pulse_entries`](#pulse_entries) | 6 |
 | [`pulse_values`](#pulse_values) | 6 |
 | [`reconciliation_entries`](#reconciliation_entries) | 12 |
+| [`refund_accounts`](#refund_accounts) | 8 |
 | [`refunds`](#refunds) | 12 |
 | [`return_attachments`](#return_attachments) | 8 |
 | [`return_events`](#return_events) | 9 |
@@ -2000,6 +2001,21 @@ Index: PK (id); index (timestamp); index (type); unique (type, key_hash)
 | `resolved_at` | timestamp | có |  |
 
 Index: PK (id); unique (source, reference); index (status, id)
+
+## refund_accounts
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `order_id` | bigint unsigned |  |  |
+| `bank_name` | varchar(100) |  |  |
+| `account_number` | text |  |  |
+| `account_holder` | text |  |  |
+| `source` | varchar(16) |  |  |
+| `created_at` | timestamp | có |  |
+| `updated_at` | timestamp | có |  |
+
+Index: PK (id); unique (order_id)
 
 ## refunds
 

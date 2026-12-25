@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentService;
+use Modules\Payment\Application\RefundAccountBook;
 use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
@@ -23,7 +24,7 @@ use Modules\Shared\Support\StoreClock;
  */
 final class OrderPaymentPanel
 {
-    public function __construct(private readonly GatewayRegistry $gateways, private readonly MoneyFormatter $money, private readonly PaymentService $payments) {}
+    public function __construct(private readonly GatewayRegistry $gateways, private readonly MoneyFormatter $money, private readonly PaymentService $payments, private readonly RefundAccountBook $refundAccounts) {}
 
     /**
      * @return array{title: string, rows: list<array{label: string, value: string}>, link: array{label: string, url: string}, actions: list<array<string, mixed>>}
@@ -35,11 +36,13 @@ final class OrderPaymentPanel
         $rows = [];
         $actions = [];
         $base = route('admin.payment.payments.index');
+        $refundsWaiting = false;
         foreach (Payment::query()->where('order_id', $order->id)->orderBy('id')->get() as $payment) {
             $gateway = $this->gateways->get($payment->gateway_code);
             $label = $gateway?->label() ?? $payment->gateway_code;
             $rows[] = ['label' => $payment->isSupplement() ? __('payment::texts.order_payment_panel.supplement', ['label' => $label]) : $label, 'value' => ($labels[$payment->status->value] ?? $payment->status->value).' · '.$money($payment->amount)];
             $pendingRefunds = Refund::query()->where('payment_id', $payment->id)->whereIn('status', ['requested', 'paying_out'])->get();
+            $refundsWaiting = $refundsWaiting || $pendingRefunds->isNotEmpty();
             if ($payment->refunded_amount > 0) {
                 $rows[] = ['label' => __('payment::texts.order_payment_panel.refunded'), 'value' => $money($payment->refunded_amount).($pendingRefunds->isNotEmpty() ? __('payment::texts.order_payment_panel.awaiting_payout').$money((int) $pendingRefunds->sum('amount')).')' : '')];
             }
@@ -67,6 +70,22 @@ final class OrderPaymentPanel
                         'fields' => [['key' => 'note', 'label' => __('payment::texts.order_payment_panel.note_refund_transfer_transaction_id'), 'required' => true]]];
                 }
             }
+        }
+
+        // Tài khoản khách nhận tiền hoàn (L152): hiện khi đã có, hoặc khi đơn sắp phải chuyển trả tay.
+        $account = $this->refundAccounts->forOrder($order->id);
+        $canRefund = Gate::allows('payments.refund');
+        if ($account !== null) {
+            $rows[] = ['label' => __('payment::texts.refund_account.title'), 'value' => $account->text($canRefund)];
+        }
+        if (($canRefund || Gate::allows('payments.confirm')) && ($account !== null || (($refundsWaiting || $order->returnStatus !== 'none') && $this->refundAccounts->neededFor($order->id)))) {
+            $shown = $canRefund ? $account : null;
+            $actions[] = ['key' => 'refund-account', 'label' => __($account === null ? 'payment::texts.refund_account.add' : 'payment::texts.refund_account.edit'), 'url' => route('admin.payment.refund-accounts.store', ['order' => $order->id]), 'tone' => 'secondary',
+                'fields' => [
+                    ['key' => 'bank_name', 'label' => __('payment::texts.refund_account.bank_name'), 'required' => true, 'value' => $shown->bankName ?? ''],
+                    ['key' => 'account_number', 'label' => __('payment::texts.refund_account.account_number'), 'required' => true, 'value' => $shown->accountNumber ?? ''],
+                    ['key' => 'account_holder', 'label' => __('payment::texts.refund_account.account_holder'), 'required' => true, 'value' => $shown->accountHolder ?? ''],
+                ]];
         }
 
         return [

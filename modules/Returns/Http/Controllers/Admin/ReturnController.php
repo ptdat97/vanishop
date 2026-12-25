@@ -19,6 +19,8 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Fulfillment\Contracts\ReturnPickups;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Payment\Contracts\Data\RefundAccountData;
+use Modules\Payment\Contracts\RefundAccounts;
 use Modules\Returns\Application\AdminQueries;
 use Modules\Returns\Application\ReturnReasons;
 use Modules\Returns\Application\ReturnService;
@@ -91,7 +93,7 @@ final class ReturnController
      * Nhân viên tạo yêu cầu đổi/trả hộ khách (khách gọi điện, nhắn tin): cùng chính sách + giới hạn số lượng như khách tự
      * tạo, nguồn `staff`.
      */
-    public function create(int $order, ReturnService $returns, OrderReader $orders): Response
+    public function create(int $order, ReturnService $returns, OrderReader $orders, RefundAccounts $refundAccounts): Response
     {
         Gate::authorize('returns.manage');
         $data = $orders->find($order) ?? abort(404);
@@ -103,6 +105,8 @@ final class ReturnController
             'orderUrl' => route('admin.orders.orders.show', ['order' => $order]),
             'order' => ['id' => $data->id, 'number' => $data->number],
             'deadline' => $returnable['deadline'],
+            // Hoàn bằng chuyển khoản tay thì hỏi tài khoản của khách (L152).
+            'refundAccount' => $refundAccounts->neededFor($order) ? ['saved' => $refundAccounts->forOrder($order)?->text(Gate::allows('payments.refund'))] : null,
             'canExchange' => $returns->exchangeable($order),
             'lines' => array_map(fn (mixed $line): array => [
                 'id' => $line->id, 'sku' => $line->sku, 'name' => $line->productName, 'variant' => VariantOptionsText::label($line->variantOptions),
@@ -112,7 +116,7 @@ final class ReturnController
         ]);
     }
 
-    public function store(Request $request, ReturnService $returns, OrderReader $orders, VariantDirectory $variants): RedirectResponse
+    public function store(Request $request, ReturnService $returns, OrderReader $orders, VariantDirectory $variants, RefundAccounts $refundAccounts): RedirectResponse
     {
         Gate::authorize('returns.manage');
         $data = $request->validate([
@@ -124,7 +128,9 @@ final class ReturnController
             // Đổi hàng: SKU thay thế theo dòng (order_line_id => SKU).
             'exchange_skus' => ['array'],
             'exchange_skus.*' => ['nullable', 'string', 'max:64'],
-        ]);
+            'refund_account' => ['nullable', 'array'],
+            ...RefundAccountData::rules('refund_account.'),
+        ], attributes: RefundAccountData::attributes('refund_account.'));
         abort_if($orders->find((int) $data['order_id']) === null, 404);
 
         $lines = [];
@@ -139,11 +145,15 @@ final class ReturnController
             $exchanges[(int) $lineId] = $found[$sku]->id ?? throw ValidationException::withMessages(["exchange_skus.{$lineId}" => __('returns::messages.exchange_invalid.variant')]);
         }
         $view = $returns->request((int) $data['order_id'], $lines, $data['reason_code'], $data['note'] ?? null, 'staff', $exchanges);
+        $account = RefundAccountData::fromInput($data['refund_account'] ?? null);
+        if ($account !== null) {
+            $refundAccounts->save((int) $data['order_id'], $account, RefundAccounts::SOURCE_STAFF);
+        }
 
         return redirect()->route('admin.returns.returns.show', ['return' => $view->id])->with('success', __('returns::messages.created'));
     }
 
-    public function show(ReturnRequest $return, ReturnService $returns, OrderReader $orders, AdminScreen $screen): Response
+    public function show(ReturnRequest $return, ReturnService $returns, OrderReader $orders, AdminScreen $screen, RefundAccounts $refundAccounts): Response
     {
         Gate::authorize('returns.view');
         $canManage = Gate::allows('returns.manage');
@@ -158,6 +168,7 @@ final class ReturnController
             'orderNumber' => $orders->find($return->order_id)?->number,
             'return' => ['events' => $this->events($view->events), ...array_diff_key((array) $view, ['events' => true])],
             'exchangeQuote' => $return->resolution === 'exchange' && $return->status->canMoveTo(ReturnStatus::Resolved) ? $returns->exchangeQuote($return->id) : null,
+            'refundAccount' => $refundAccounts->neededFor($return->order_id) ? ['saved' => $refundAccounts->forOrder($return->order_id)?->text(Gate::allows('payments.refund'))] : null,
             'replacementOrder' => $return->replacement_order_id === null ? null : [
                 'number' => $orders->find($return->replacement_order_id)?->number,
                 'url' => route('admin.orders.orders.show', ['order' => $return->replacement_order_id]),

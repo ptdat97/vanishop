@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
@@ -22,12 +23,14 @@ use Modules\Ordering\Events\OrderAmountChangeRecorded;
 use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\Listeners\CaptureAuthorizedOnShipment;
+use Modules\Payment\Application\Listeners\ForgetAnonymizedRefundAccounts;
 use Modules\Payment\Application\Listeners\OrderPaymentPanel;
 use Modules\Payment\Application\Listeners\PaymentDashboardTasks;
 use Modules\Payment\Application\Listeners\SettleOrderAmountChange;
 use Modules\Payment\Application\Listeners\SettleOrderCancellation;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
+use Modules\Payment\Application\RefundAccountBook;
 use Modules\Payment\Console\ExpirePaymentsCommand;
 use Modules\Payment\Console\ReconcilePaymentsCommand;
 use Modules\Payment\Console\SyncAuthorizationsCommand;
@@ -36,6 +39,7 @@ use Modules\Payment\Console\VerifyPaymentsCommand;
 use Modules\Payment\Contracts\PaymentGateway;
 use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Contracts\Reconciliations;
+use Modules\Payment\Contracts\RefundAccounts;
 use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Shared\Contracts\Data\OperationTask;
@@ -57,6 +61,7 @@ final class PaymentServiceProvider extends ModuleServiceProvider
         // Màn hình Admin của module mở cho plugin thêm cột/lọc/thao tác/công cụ (EP v3 X1).
         $this->app->make(AdminScreen::class)->declareResource('payment');
         $this->app->bind(Payments::class, PaymentService::class);
+        $this->app->bind(RefundAccounts::class, RefundAccountBook::class);
         // EP v3 X5: bảng đối soát chung cho plugin.
         $this->app->bind(Reconciliations::class, ReconciliationLedger::class);
         // Cổng thanh toán đều là plugin (COD, chuyển khoản: plugin hệ thống vani.cod, vani.bank-transfer — ADR-029).
@@ -85,6 +90,7 @@ final class PaymentServiceProvider extends ModuleServiceProvider
         Event::listen(OrderCancellationRecorded::class, SettleOrderCancellation::class);
         Event::listen(OrderAmountChangeRecorded::class, SettleOrderAmountChange::class);
         Event::listen(ShipmentStatusChanged::class, CaptureAuthorizedOnShipment::class);
+        Event::listen(CustomerAnonymized::class, ForgetAnonymizedRefundAccounts::class);
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderPaymentPanel::class)($order));
         Hook::onSlot('vani.admin.order.timeline', fn (OrderDetail $order) => $this->app->make(OrderPaymentPanel::class)->timeline($order));
         Hook::onSlot('vani.admin.order.payment_methods', fn (): array => array_map(fn (PaymentGateway $gateway): string => $gateway->label(), $this->app->make(GatewayRegistry::class)->all()));

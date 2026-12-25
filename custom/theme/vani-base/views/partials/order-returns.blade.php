@@ -63,7 +63,7 @@
         @endforeach
 
         @if (($returnForm ?? null) !== null)
-            <details class="rounded-[var(--radius-theme)] border border-border bg-surface p-4" @if ($errors->has('lines') || $errors->has('business')) open @endif>
+            <details class="rounded-[var(--radius-theme)] border border-border bg-surface p-4" @if ($errors->hasAny(['lines', 'business', 'refund_account.*'])) open @endif>
                 <summary class="vani-summary min-h-11 text-xs tracking-[0.12em] uppercase text-primary">{{ $returnForm['exchangeable'] ? __('theme::order.request_return_exchange') : __('theme::order.request_return') }}<svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                 <form action="{{ vani_route('storefront.order.returns.store', $order['id']) }}" method="post" class="mt-4 space-y-4 text-sm" enctype="multipart/form-data">
                     @csrf
@@ -134,6 +134,17 @@
                     <x-theme::field for="return-photos" :label="__('theme::order.return_photos_hint')" :error="['photos', 'photos.*']">
                         <input id="return-photos" name="photos[]" type="file" accept="image/jpeg,image/png,image/webp" multiple class="mt-1 text-sm">
                     </x-theme::field>
+                    @if ($returnForm['refund_account_needed'])
+                        <fieldset class="space-y-3" data-refund-account>
+                            <legend class="vani-overline text-muted">{{ __('theme::order.refund_account') }}</legend>
+                            <p class="text-xs text-muted">{{ __('theme::order.refund_account_hint') }}</p>
+                            @foreach (['bank_name' => 'refund_account_bank', 'account_number' => 'refund_account_number', 'account_holder' => 'refund_account_holder'] as $field => $label)
+                                <x-theme::field for="refund-{{ $field }}" :label="__('theme::order.'.$label)" error="refund_account.{{ $field }}">
+                                    <x-theme::input id="refund-{{ $field }}" name="refund_account[{{ $field }}]" :value="old('refund_account.'.$field)" maxlength="{{ $field === 'account_number' ? 40 : 100 }}" autocomplete="off" />
+                                </x-theme::field>
+                            @endforeach
+                        </fieldset>
+                    @endif
                     <p class="text-xs text-muted">{{ __('theme::order.return_process_hint') }}</p>
                     <x-theme::button type="submit">{{ __('theme::order.submit_request') }}</x-theme::button>
                 </form>

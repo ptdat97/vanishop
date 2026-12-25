@@ -4,6 +4,8 @@
 
 return [
     'payments_index' => [
+        'refund_account' => 'Transfer to:',
+        'refund_account_missing' => 'No refund account yet: ask the customer, then add it on the order page.',
         'status_tabs' => 'Payment statuses',
         'resolve_count' => 'Resolve :count selected entries',
         'common_resolution_hint' => 'This note applies to every selected entry. Confirm only entries you have checked.',

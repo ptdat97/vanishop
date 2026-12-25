@@ -2249,6 +2249,15 @@
                                     "note": {
                                         "type": ["string", "null"],
                                         "maxLength": 500
+                                    },
+                                    "refund_account": {
+                                        "type": ["object", "null"],
+                                        "description": "Tài khoản ngân hàng nhận tiền hoàn, tuỳ chọn; nhập thì phải đủ ba ô. Chỉ cần khi `refund_account_needed` của form là `true`; thay tài khoản đã gửi trước đó của đơn.",
+                                        "properties": {
+                                            "bank_name": { "type": ["string", "null"], "maxLength": 100 },
+                                            "account_number": { "type": ["string", "null"], "maxLength": 40 },
+                                            "account_holder": { "type": ["string", "null"], "maxLength": 100 }
+                                        }
                                     }
                                 }
                             }
@@ -2292,6 +2301,15 @@
                                     "note": {
                                         "type": ["string", "null"],
                                         "maxLength": 500
+                                    },
+                                    "refund_account": {
+                                        "type": ["object", "null"],
+                                        "description": "Tài khoản ngân hàng nhận tiền hoàn, tuỳ chọn; nhập thì phải đủ ba ô. Chỉ cần khi `refund_account_needed` của form là `true`; thay tài khoản đã gửi trước đó của đơn.",
+                                        "properties": {
+                                            "bank_name": { "type": ["string", "null"], "maxLength": 100 },
+                                            "account_number": { "type": ["string", "null"], "maxLength": 40 },
+                                            "account_holder": { "type": ["string", "null"], "maxLength": 100 }
+                                        }
                                     },
                                     "photos": {
                                         "type": "array",

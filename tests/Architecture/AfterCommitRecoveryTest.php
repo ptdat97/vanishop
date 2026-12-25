@@ -83,6 +83,7 @@ const AFTER_COMMIT_POINTS = [
     'modules/Notification/NotificationServiceProvider.php: ShipmentStatusChanged → SendOrderNotifications@shipmentStatusChanged' => ['none', 'tin gửi khách'],
     'modules/Payment/Application/PaymentSettlement.php: afterCommit ×1' => ['swept', 'vani:payment:authorizations', 'modules/Payment/Tests/Feature/AuthorizationDurabilityTest.php'],
     'modules/Payment/Application/RefundService.php: afterCommit ×1' => ['swept', 'vani:payment:refunds', 'modules/Payment/Tests/Feature/RefundDurabilityTest.php'],
+    'modules/Payment/PaymentServiceProvider.php: CustomerAnonymized → ForgetAnonymizedRefundAccounts' => ['swept', 'vani:customers:replay', 'modules/Returns/Tests/Feature/RefundAccountTest.php'],
     'modules/Payment/PaymentServiceProvider.php: ShipmentStatusChanged → CaptureAuthorizedOnShipment' => ['swept', 'vani:payment:authorizations', 'modules/Payment/Tests/Feature/AuthorizationDurabilityTest.php'],
     'modules/Pricing/Application/SyncListPricesJob.php: afterCommit ×1' => ['none', 'bảng đọc cho danh sách, đặt hàng luôn kiểm giá và tồn gốc'],
     'modules/Pricing/PricingServiceProvider.php: PriceChanged → RefreshSetPrices' => ['swept', 'vani:pricing:sync-list-prices', 'modules/Pricing/Tests/Feature/SetPricesTest.php'],

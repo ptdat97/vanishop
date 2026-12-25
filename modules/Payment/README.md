@@ -20,6 +20,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `payments`
 - `payment_transactions`
 - `refunds`
+- `refund_accounts` (tài khoản khách nhận tiền hoàn, một mỗi đơn; số và tên chủ mã hoá)
 - `payment_authorization_commands`
 - `payment_reconciliations`
 - `reconciliation_entries` ("Đối soát lệch", gồm chênh lệch với cổng; thay `payment_reconciliation_lines` — migration cũ còn tạo, migration `drop_payment_reconciliation_lines` gỡ)
@@ -38,6 +39,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `QueriesStatus` | interface | plugin |
 | `ReceivesCallbacks` | interface | plugin |
 | `Reconciliations` | interface | plugin (experimental) |
+| `RefundAccounts` | interface | giữa module |
 | `RefundPayout` | interface | tag `vani.payment.refund_payouts`, plugin (experimental) |
 | `RefundsPayments` | interface | plugin |
 | `TracksRefunds` | interface | plugin |

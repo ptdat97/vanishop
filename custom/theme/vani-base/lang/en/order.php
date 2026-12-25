@@ -53,4 +53,9 @@ return [
     'copied' => 'Copied',
     'copy_value' => 'Copy: :label',
     'keep_number' => 'Keep this number to look up the order with your phone number.',
+    'refund_account' => 'Refund account (optional)',
+    'refund_account_hint' => 'The refund for this order is paid by bank transfer. You can leave this empty and the shop will contact you. No need to enter it again if you already sent it.',
+    'refund_account_bank' => 'Bank',
+    'refund_account_number' => 'Account number',
+    'refund_account_holder' => 'Account holder',
 ];
