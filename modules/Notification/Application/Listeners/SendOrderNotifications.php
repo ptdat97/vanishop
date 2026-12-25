@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Modules\Notification\Application\Listeners;
 
 use Illuminate\Support\Facades\Log;
-use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
+use Modules\Notification\Application\OrderItemsText;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Notifier;
 use Modules\Ordering\Contracts\Data\OrderData;
-use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
@@ -37,6 +36,7 @@ final class SendOrderNotifications
     public function __construct(
         private readonly Notifier $notifier,
         private readonly OrderReader $orders,
+        private readonly OrderItemsText $items,
         private readonly ShipmentReader $shipments,
         private readonly MoneyFormatter $money,
         private readonly CurrentContext $context,
@@ -45,7 +45,7 @@ final class SendOrderNotifications
     public function orderPlaced(OrderPlaced $event): void
     {
         $this->send($event->orderId, 'order_placed', "order_placed:{$event->orderId}", fn (OrderData $order): array => [
-            'items' => $this->items($order->id),
+            'items' => $this->items->forOrder($order->id),
             ...($order->source === 'exchange' ? ['original_order_number' => $this->originalNumber($order)] : []),
         ]);
     }
@@ -84,7 +84,7 @@ final class SendOrderNotifications
 
             return [
                 'change' => $text("changes.{$kind}"),
-                'items' => $this->items($order->id),
+                'items' => $this->items->forOrder($order->id),
                 'total_note' => $difference === 0 ? '' : $text($difference > 0 ? 'total_increased' : 'total_decreased', ['amount' => $money(abs($difference))]),
                 'payment_note' => match (true) {
                     $order->dueOnDelivery > 0 => $text('due_on_delivery', ['amount' => $money($order->dueOnDelivery)]),
@@ -121,16 +121,6 @@ final class SendOrderNotifications
     private function originalNumber(OrderData $order): string
     {
         return $order->parentOrderId === null ? '' : ($this->orders->numbers([$order->parentOrderId])[$order->parentOrderId] ?? '');
-    }
-
-    /** Món còn trong đơn, mỗi dòng một món: `- 2 × Đầm lụa (Đen / M)`. */
-    private function items(int $orderId): string
-    {
-        return implode("\n", array_map(function (OrderLineData $line): string {
-            $variant = VariantOptionsText::label($line->variantOptions);
-
-            return "- {$line->quantity} × {$line->productName}".($variant === '' ? '' : " ({$variant})");
-        }, array_filter($this->orders->lines($orderId), fn (OrderLineData $line): bool => $line->quantity > 0)));
     }
 
     /**

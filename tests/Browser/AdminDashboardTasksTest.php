@@ -33,3 +33,21 @@ it('ô "Lệch đối soát" mở trang Thanh toán ngay tại phần đối so�
     expect($page->script('() => location.hash'))->toBe('#reconciliation')
         ->and($page->script('() => new Promise((resolve) => setTimeout(() => { const top = document.querySelector("#reconciliation").getBoundingClientRect().top; resolve(top >= 0 && top < 160); }, 500))'))->toBeTrue();
 });
+
+it('số đếm tự cập nhật khi đang mở trang, không tải lại cả trang', function () {
+    Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => [
+        ['key' => 'test.live', 'label' => 'Đơn cần xác nhận', 'count' => DB::table('reconciliation_entries')->count(), 'url' => '/admin'],
+    ]);
+    $row = fn (string $reference): array => ['source' => 'test', 'reference' => $reference, 'status' => 'mismatch', 'note' => 'Lệch', 'created_at' => now()];
+    DB::table('reconciliation_entries')->insert($row('R1'));
+    $this->actingAs(T::staff(['admin.access']), 'staff');
+
+    $page = visit('/admin')->assertSeeIn('[data-task="test.live"]', '1');
+    $page->script('() => { window.sameDocument = true; }');
+    DB::table('reconciliation_entries')->insert($row('R2'));
+    // Tua đồng hồ của trình duyệt quá một nhịp rồi chạm vào trang.
+    $page->script('() => { const real = Date.now; Date.now = () => real() + 61000; window.dispatchEvent(new Event("pointerdown")); }');
+
+    $page->assertSeeIn('[data-task="test.live"]', '2')->assertNoJavaScriptErrors();
+    expect($page->script('() => window.sameDocument === true'))->toBeTrue();
+});

@@ -117,7 +117,7 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 | | Cách chọn giá bán, cách tính thuế | `price_list_priority`; `vn_vat_inclusive` |
 | Kho & giao hàng | Tự tạo vận đơn, đẩy vận đơn lên hãng, hãng mặc định, khối lượng mặc định mỗi sản phẩm — SKU chưa nhập khối lượng dùng giá trị này khi tính phí giao và làm file gửi hãng | bật; khi bấm; `manual`; 300 g |
 | | Ngưỡng sắp hết hàng, cách tính tồn bán được, cách chọn kho xuất | 3; `standard`; `reserved_locations` |
-| Đơn hàng & đổi trả | Tiền tố mã đơn, số ngày đổi trả, cho bấm "Đã nhận hàng" sau, giữ ảnh đổi trả, cảnh báo đơn tồn đọng sau, chính sách đổi trả | `VN`; 7; 5 ngày; 90 ngày; 24 giờ; `days_window` |
+| Đơn hàng & đổi trả | Tiền tố mã đơn, số ngày đổi trả, cho bấm "Đã nhận hàng" sau, giữ ảnh đổi trả, cảnh báo đơn tồn đọng sau, chính sách đổi trả, email nhận báo đơn mới | `VN`; 7; 5 ngày; 90 ngày; 24 giờ; `days_window`; trống (không báo) |
 | Plugin → Phí giao cố định | Phí giao | 30.000 ₫ |
 | Email gửi đi | SMTP, người gửi (`MAIL_*`) | theo `.env` |
 
@@ -448,7 +448,7 @@ php artisan vani:alerts:check --dry-run                 # xem cảnh báo nào s
 Đăng nhập Admin tại `https://ten-mien/<đường dẫn Admin>` bằng tài khoản Owner rồi làm lần lượt:
 
 1. Admin → Cài đặt → Cửa hàng: tên shop, thông tin pháp lý, múi giờ.
-2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử.
+2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử. Đặt **Email nhận báo đơn mới** ở Đơn hàng & đổi trả.
 3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng (VNPay tắt sandbox, §2), phí giao.
 4. Mời nhân viên theo vai trò ([staff-guide](staff-guide.md)).
 5. Nhập dữ liệu thật: danh mục, sản phẩm, tồn kho.

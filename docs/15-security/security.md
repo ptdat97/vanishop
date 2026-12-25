@@ -22,7 +22,7 @@ Admin chạy cùng domain với storefront, dưới đường dẫn **cấu hìn
 | Audit đăng nhập/đăng xuất | Implemented |
 | Đổi hoặc đặt lại mật khẩu nhân viên thì mọi phiên Admin khác của người đó bị đăng xuất ở request kế tiếp (dấu vân tay HMAC của hash mật khẩu lưu trong phiên); phiên vừa đổi mật khẩu được giữ | Implemented (`ResolveStaffContext`) |
 | Mật khẩu ≥ 12 ký tự (`Password::defaults()`); kiểm tra danh sách mật khẩu bị lộ (`uncompromised()`, bật mặc định ở production qua `VANI_ADMIN_CHECK_BREACHED_PASSWORDS`, chỉ gửi 5 ký tự đầu của hash SHA-1 ra ngoài) | Implemented |
-| Cookie phiên Admin riêng `vanishop_admin_session`, path = đường dẫn Admin (kể cả `XSRF-TOKEN`), hết hạn sau `VANI_ADMIN_IDLE_MINUTES` (30) phút không hoạt động | Implemented (`ConfigureAdminSession`) |
+| Cookie phiên Admin riêng `vanishop_admin_session`, path = đường dẫn Admin (kể cả `XSRF-TOKEN`), hết hạn sau `VANI_ADMIN_IDLE_MINUTES` (30) phút không hoạt động. Trang Tổng quan tự tải lại số đếm mỗi phút nhưng ngừng khi không ai chạm vào trang 5 phút hoặc tab bị ẩn, nên phiên vẫn tự hết hạn (chậm nhất thêm 5 phút) | Implemented (`ConfigureAdminSession`, `autoRefresh.ts`) |
 | IP allowlist tuỳ chọn `VANI_ADMIN_IP_ALLOWLIST` (IP/CIDR), ngoài danh sách thì trả **404**, không lộ Admin. Khuyến nghị bật ở production. Sau CDN/proxy cần cấu hình trusted proxies để lấy đúng IP khách | Implemented (`AdminGate`) |
 | Cảnh báo đăng nhập từ IP mới: audit `identity.staff.login_new_ip` + log warning; gửi thông báo (email/Telegram) chưa làm | Partially Implemented (`RecordStaffLogin`) |
 

@@ -29,7 +29,8 @@ final class DashboardController
         return Inertia::render('Dashboard', [
             // Widget tính số liệu (có thể chậm): tải sau khi trang đã hiện, trang vẽ khung chờ.
             'widgets' => Inertia::defer(fn (): array => $widgets->visible($period)),
-            'tasks' => $this->tasks(),
+            // Closure: trang tải lại riêng `tasks` mỗi phút (L153), tải `widgets` thì không đếm lại hàng đợi.
+            'tasks' => fn (): array => $this->tasks(),
             'period' => $period->toArray(),
             'presets' => array_map(fn (string $label): string => __($label), ReportPeriod::PRESETS),
         ]);

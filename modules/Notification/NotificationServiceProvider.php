@@ -14,10 +14,12 @@ use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Application\Channels\MailChannel;
 use Modules\Notification\Application\InMemoryNotificationCatalog;
+use Modules\Notification\Application\Listeners\AlertStaffOfNewOrder;
 use Modules\Notification\Application\Listeners\SendOrderNotifications;
 use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Notification\Application\Mail\SettingsMailTransport;
 use Modules\Notification\Application\NotificationService;
+use Modules\Notification\Application\StaffAlertSettings;
 use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\NotificationChannel;
@@ -75,6 +77,7 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $catalog->define(new NotificationType('order_cancelled', 'notification::texts.notification_service_provider.order_cancelled', $order));
         $catalog->define(new NotificationType('shipment_shipped', 'notification::texts.notification_service_provider.order_out_delivery', [...$order, 'carrier', 'tracking_number', 'import_duties_note']));
         $catalog->define(new NotificationType('shipment_delivered', 'notification::texts.notification_service_provider.order_delivered', [...$order, 'carrier', 'tracking_number']));
+        $catalog->define(new NotificationType(AlertStaffOfNewOrder::TYPE, 'notification::texts.notification_service_provider.staff_order_placed', [...$order, 'items', 'payment_note']));
 
         $permissions->register('notifications.view', 'notification::texts.notification_service_provider.view_message_templates_send_log', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING]);
         $permissions->register('notifications.manage', 'notification::texts.notification_service_provider.edit_message_templates', [PermissionRegistry::PRESET_MARKETING]);
@@ -84,12 +87,14 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $navigation->tab('notifications', 'logs', 'notification::texts.tabs.notifications_logs', 'admin.notifications.logs', 'notifications.view', 20);
 
         Event::listen(OrderPlaced::class, [SendOrderNotifications::class, 'orderPlaced']);
+        Event::listen(OrderPlaced::class, AlertStaffOfNewOrder::class);
         Event::listen(OrderCancelled::class, [SendOrderNotifications::class, 'orderCancelled']);
         Event::listen(OrderAmountChanged::class, [SendOrderNotifications::class, 'orderAmountChanged']);
         Event::listen(OrderLinesCancelled::class, [SendOrderNotifications::class, 'orderLinesCancelled']);
         Event::listen(OrderLineVariantChanged::class, [SendOrderNotifications::class, 'orderLineVariantChanged']);
         Event::listen(ShipmentStatusChanged::class, [SendOrderNotifications::class, 'shipmentStatusChanged']);
 
+        StaffAlertSettings::define($this->app->make(Settings::class));
         MailSettings::define($this->app->make(Settings::class));
         $this->app->make(SettingActions::class)->add(SettingGroup::Mail, 'notification::texts.mail_settings.send_test', 'admin.notifications.mail.test');
 

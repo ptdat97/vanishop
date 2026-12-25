@@ -23,4 +23,10 @@ return [
         'due_on_delivery' => 'Amount due on delivery: :amount',
         'refund' => 'If you have overpaid, the store will refund the difference.',
     ],
+    // Biến `payment_note` của tin `staff_order_placed`.
+    'staff_order_placed' => [
+        'due_on_delivery' => 'Collect on delivery: :amount',
+        'paid' => 'Paid.',
+        'awaiting_payment' => 'Not paid yet, waiting for the customer to pay.',
+    ],
 ];

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import AdminPanel from '@admin/Components/AdminPanel.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
+import { useAutoRefresh } from '@admin/autoRefresh';
 import { t } from '@admin/i18n';
 import InsightView from '@admin/Components/Insights/InsightView.vue';
 import PeriodPicker from '@admin/Components/Insights/PeriodPicker.vue';
 import type { InsightData } from '@admin/Components/Insights/types';
-import { Deferred, Head, Link } from '@inertiajs/vue3';
+import { Deferred, Head, Link, router } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const props = defineProps<{
@@ -23,6 +24,9 @@ const props = defineProps<{
     period: { preset: string; start: string; end: string };
     presets: Record<string, string>;
 }>();
+
+// Số đếm "Việc cần làm" tự cập nhật (L153). Mất mạng hay máy chủ bận: bỏ qua, nhịp sau thử lại.
+useAutoRefresh(() => router.reload({ only: ['tasks'], showProgress: false, onNetworkError: () => false, onHttpException: () => false }));
 
 const waiting = computed(() => props.tasks.filter((task) => task.count > 0));
 const idle = computed(() => props.tasks.filter((task) => task.count <= 0));

@@ -23,4 +23,10 @@ return [
         'due_on_delivery' => 'Số tiền cần trả khi nhận hàng: :amount',
         'refund' => 'Nếu bạn đã trả thừa, cửa hàng sẽ hoàn lại phần chênh lệch.',
     ],
+    // Biến `payment_note` của tin `staff_order_placed`.
+    'staff_order_placed' => [
+        'due_on_delivery' => 'Thu khi giao hàng: :amount',
+        'paid' => 'Đã thanh toán.',
+        'awaiting_payment' => 'Chưa thanh toán, đang chờ khách trả tiền.',
+    ],
 ];

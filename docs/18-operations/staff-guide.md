@@ -21,7 +21,9 @@ Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ 
 
 ## 2. Việc mỗi ngày
 
-Mở **Tổng quan**: ô "Việc cần làm" đếm các hàng đợi đang có việc, bấm vào là tới đúng phần cần xử lý; hàng đợi trống gom ở dòng "… hàng đợi không có việc". Ô **Lệch tồn kho** hiện khi lần đối soát mới nhất còn lệch (cần quyền kho). Mục **Đơn hàng** chia đơn theo giai đoạn: Cần xác nhận · Chờ thanh toán · Chờ đóng gói · Đang giao · Sự cố giao hàng · Đổi/trả · Đã giao · Hoàn tất · Đã huỷ.
+Có đơn mới thì cửa hàng nhận email, bấm link trong email để mở đơn (Owner đặt địa chỉ nhận ở **Cài đặt** → **Đơn hàng & đổi trả** → **Email nhận báo đơn mới**).
+
+Mở **Tổng quan**: ô "Việc cần làm" đếm các hàng đợi đang có việc, bấm vào là tới đúng phần cần xử lý; số đếm tự cập nhật mỗi phút khi bạn đang dùng trang; hàng đợi trống gom ở dòng "… hàng đợi không có việc". Ô **Lệch tồn kho** hiện khi lần đối soát mới nhất còn lệch (cần quyền kho). Mục **Đơn hàng** chia đơn theo giai đoạn: Cần xác nhận · Chờ thanh toán · Chờ đóng gói · Đang giao · Sự cố giao hàng · Đổi/trả · Đã giao · Hoàn tất · Đã huỷ.
 Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ bàn giao · Đang giao · Giao không thành · Đang hoàn · Đã giao · Đã hoàn về · Đã huỷ. **Thanh toán** và **Đổi/trả** có tab theo trạng thái. Tab nào có việc chờ xử lý (chờ đặt hãng, chờ bàn giao, giao không thành, đổi/trả chờ duyệt hoặc đã nhận hàng) thì số đếm được tô vàng. Bấm **Xoá bộ lọc** vẫn ở tab đang xem.
 
 **Dùng trên điện thoại:** mỗi đơn, vận đơn, khoản tiền hay SKU hiện thành một thẻ; chạm vào thẻ để mở, chạm ô vuông góc trái để chọn nhiều. Nút thao tác nằm cuối thẻ. Muốn thẻ ngắn hơn: bấm biểu tượng cài đặt ở đầu danh sách và ẩn bớt mục.
