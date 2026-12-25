@@ -84,7 +84,7 @@ final class ReviewController
             'history' => array_values($review->events->sortByDesc('id')->map(fn (ReviewEvent $event): array => [
                 'id' => $event->id,
                 'action' => __('vani-product-reviews::texts.history.'.$event->action),
-                'by' => $event->staff_id === null ? __('vani-product-reviews::storefront.customer') : $event->staff_name ?? '#'.$event->staff_id,
+                'by' => $event->staff_name ?? ($event->staff_id === null ? __('vani-product-reviews::storefront.customer') : '#'.$event->staff_id),
                 'note' => $event->note,
                 'at' => StoreClock::format($event->created_at),
             ])->all()),

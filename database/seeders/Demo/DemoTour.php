@@ -43,9 +43,11 @@ final class DemoTour
 
         return [
             'Cửa hàng' => [
-                ['Trang chủ: trình chiếu, tab sản phẩm, bán chạy, lookbook, tin tức', 'storefront.home', []],
+                ['Trang chủ: ảnh lớn, ưu đãi đếm ngược, danh mục lớn, dải bộ sưu tập, bán chạy, lưới chất liệu', 'storefront.home', []],
                 ['Danh mục có banner và bộ lọc', 'storefront.category', ['dam']],
                 ['Bộ sưu tập tự gom theo luật', 'storefront.collection', ['mac-dep-mot-mon']],
+                ['Đánh giá có sao, ảnh, độ vừa size, trả lời của cửa hàng', 'storefront.product', $product('VS-A02')],
+                ['Món chờ đánh giá (đăng nhập khách VIP)', 'storefront.p.vani-product-reviews.account.index', []],
                 ['Set bán một SKU', 'storefront.product', $product('VS-S01')],
                 ['Chọn màu × size: ảnh theo màu, SKU hết / sắp hết / ngừng bán', 'storefront.product', $product(DemoProducts::MULTI_COLOR)],
                 ['Chọn ba trục: màu × size × chất liệu', 'storefront.product', $product(DemoProducts::THREE_AXIS)],
@@ -77,6 +79,7 @@ final class DemoTour
                 ['Chuyển kho', 'admin.plugins.vani-warehouse.transfers.index', []],
                 ['Hoá đơn điện tử: chờ xuất, đã ghi số', 'admin.plugins.vani-einvoice.invoices.index', []],
                 ['Tích điểm và hạng khách', 'admin.plugins.vani-loyalty.index', []],
+                ['Đánh giá: chờ duyệt, từ chối, đã ẩn', 'admin.plugins.vani-product-reviews.index', []],
                 ['Luật tự động', 'admin.plugins.vani-workflow.index', []],
                 ['Trang chủ và khối nội dung', 'admin.storefront.builder.edit', []],
                 ['Nhân viên và vai trò', 'admin.staff.index', []],

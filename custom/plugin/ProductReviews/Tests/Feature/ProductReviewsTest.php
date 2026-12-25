@@ -14,6 +14,8 @@ use Modules\Customer\Events\CustomerMerged;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Testing\DemoContentContract;
+use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Ordering\Events\OrderDelivered;
 use Modules\Ordering\Persistence\Models\Order;
@@ -22,6 +24,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\ProductReviews\Console\BackfillCommand;
 use Plugin\ProductReviews\Console\InviteCommand;
+use Plugin\ProductReviews\Database\ProductReviewsDemoContent;
 use Plugin\ProductReviews\Infrastructure\CardRatingEnricher;
 use Plugin\ProductReviews\Infrastructure\DisplayName;
 use Plugin\ProductReviews\Infrastructure\ProductRatingEnricher;
@@ -325,4 +328,12 @@ StorefrontEnricherContract::define('vani.product-reviews (product_card)', fn () 
     (test()->review)();
 
     return [['id' => test()->product->id], ['id' => 999999]];
+});
+
+DemoContentContract::define('vani.product-reviews', fn () => app(ProductReviewsDemoContent::class), function (): FakeDemoStore {
+    foreach (range(1, 18) as $ignored) {
+        (test()->purchase)();
+    }
+
+    return new FakeDemoStore(products: ['VS-1' => test()->product->id]);
 });

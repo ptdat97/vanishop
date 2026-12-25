@@ -6,6 +6,7 @@ use Database\Seeders\Demo\DemoClock;
 use Database\Seeders\Demo\DemoPassword;
 use Database\Seeders\Demo\DemoProducts;
 use Database\Seeders\Demo\HomeBlocksSeeder;
+use Database\Seeders\Demo\LayoutSeeder;
 use Database\Seeders\Demo\MenuSeeder;
 use Database\Seeders\Demo\OrderSeeder;
 use Database\Seeders\Demo\PhotoLibrary;
@@ -169,22 +170,27 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
     // Nội dung và giao diện.
     expect(DB::table('plg_cms_pages')->where('status', 'published')->count())->toBe(4)
         ->and(DB::table('plg_cms_posts')->count())->toBe(3)
-        ->and(DB::table('plg_lookbooks')->count())->toBe(2)
+        ->and(DB::table('plg_lookbooks')->count())->toBe(6)
         ->and(DB::table('plg_bundles')->count())->toBe(2)
         ->and(DB::table('plg_size_charts')->where('is_default', true)->count())->toBe(1)
         ->and(DB::table('plg_store_contents_banners')->where('subject_type', 'category')->count())->toBe(3)
         ->and(app(MenuRepository::class)->published('footer_1'))->not->toBeEmpty();
-    $home = collect(app(BuilderEngine::class)->blocks())->keyBy('type');
+    $layout = app(BuilderEngine::class)->blocks();
+    $home = collect($layout)->unique('type')->keyBy('type');
     expect(array_filter(array_column($home['extras_slideshow']['config']['slides'], 'media')))->toHaveCount(3)
         ->and($home['extras_slideshow']['config']['layout'])->toBe('cover')
         ->and(array_filter($home['extras_category_tiles']['config']['tiles'], fn (array $tile): bool => (int) $tile['category'] > 0 && (int) $tile['media'] > 0))->toHaveCount(2)
-        ->and(array_filter(array_column($home['extras_story_grid']['config']['stories'], 'media')))->toHaveCount(3)
+        ->and(array_filter(array_column($home['extras_story_grid']['config']['stories'], 'media')))->toHaveCount(7)
+        ->and(array_column($layout, 'type'))->toBe(['extras_slideshow', 'extras_features', 'lookbook_latest', 'pricing_campaign', 'product_grid', 'extras_category_tiles', 'extras_collection_rail', 'extras_product_tabs', 'extras_product_rail', 'extras_story_grid', 'extras_story_grid', 'cms_latest_posts'])
+        ->and($home['extras_collection_rail']['config']['collections'])->toHaveCount(3)
+        ->and($home['lookbook_latest']['config']['style'])->toBe('circle')
         ->and($home['extras_product_rail']['config']['source'])->toBe('bestsellers')
         ->and($home['extras_features']['config']['items'])->toHaveCount(4)
         ->and(array_column($home['extras_product_tabs']['config']['tabs'], 'value'))->toBe(['set-do', 'dam', 'ao']);
     $header = app(MenuRepository::class)->published('header');
     $this->seed(HomeBlocksSeeder::class);
-    expect(collect(app(BuilderEngine::class)->blocks())->keyBy('type')->all())->toBe($home->all())
+    expect(app(BuilderEngine::class)->blocks())->toBe($layout)
+        ->and(app(MenuRepository::class)->published('topbar'))->toHaveCount(4)
         ->and(app(MenuRepository::class)->published('header'))->toBe($header);
 
     // Menu minh hoạ đủ tính năng; DemoSeeder chạy lại giữ nguyên (ở trên), MenuSeeder dựng lại và đẩy bản cũ vào lịch sử.
@@ -257,9 +263,17 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
         ->and(DB::table('plg_product_views_stats')->count())->toBeGreaterThan(0)
         ->and(DB::table('plg_wishlist_items')->where('customer_id', $customerId)->count())->toBe(4);
 
+    // Đánh giá: đủ trạng thái, có ảnh, có trả lời; khách VIP còn món chờ viết; điểm sao có trên trang sản phẩm.
+    expect(DB::table('plg_product_reviews_reviews')->pluck('status')->countBy()->except('published')->sortKeys()->all())->toBe(['hidden' => 1, 'pending' => 2, 'rejected' => 1])
+        ->and(DB::table('plg_product_reviews_summaries')->where('count', '>', 0)->count())->toBeGreaterThan(8)
+        ->and(DB::table('plg_product_reviews_photos')->count())->toBeGreaterThan(5)
+        ->and(DB::table('plg_product_reviews_reviews')->whereNotNull('reply')->count())->toBeGreaterThan(3)
+        ->and(DB::table('plg_product_reviews_purchases as p')->leftJoin('plg_product_reviews_reviews as r', 'r.purchase_id', '=', 'p.id')->whereNull('r.id')->where('p.customer_id', $customerId)->count())->toBeGreaterThan(0);
+    $this->get(demoUrl('VS-A02'))->assertOk()->assertSee('data-vani-rating', false)->assertSee('id="vani-reviews"', false);
+
     // Khách VIP đăng nhập được bằng mật khẩu demo; trang storefront hiển thị được.
     $this->postJson('/api/storefront/v1/auth/login', ['email' => 'lan.nguyen@example.com', 'password' => DemoPassword::LOCAL])->assertOk();
-    $this->get('/')->assertOk()->assertSee('Hàng mới về')->assertSee('Set phối sẵn')->assertSee('Giao nhanh 2h');
+    $this->get('/')->assertOk()->assertSee('Hàng mới về')->assertSee('Set phối sẵn')->assertSee('Giao nhanh 2h')->assertSee('Ưu đãi 3 ngày')->assertSee('data-lookbook-circle', false)->assertSee('data-vani-topbar', false);
     $this->get('/danh-muc/dam')->assertOk()->assertSee('data-vani-store-contents-banner', false);
     $this->get(demoUrl('VS-A05'))->assertOk()->assertSee('VANIDEMO30K')->assertSee('Thành phần vải')->assertDontSee('Xưởng may')->assertDontSee('data-vani-free-shipping', false);
     $this->get('/bo-suu-tap/mac-dep-mot-mon')->assertOk()->assertSee('Mặc đẹp một món')->assertSee('Set dạo biển 3 món');
@@ -276,6 +290,11 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
     $before = $counts();
     $this->seed(DemoSeeder::class);
     expect(array_diff_assoc($counts(), $before))->toBe([]);
+
+    // Cửa hàng demo đang dùng trang chủ khác: LayoutSeeder thay lại bố cục, không thêm dữ liệu.
+    app(BuilderEngine::class)->save([['type' => 'product_grid', 'config' => ['title' => 'Cũ', 'source' => 'newest', 'limit' => 4]]]);
+    $this->seed(LayoutSeeder::class);
+    expect(app(BuilderEngine::class)->blocks())->toBe($layout)->and(array_diff_assoc($counts(), $before))->toBe([]);
 
     // Chạy lại sau khi chiến dịch demo hết hạn / "sắp mở" đã mở → làm mới thời gian, không tạo bản mới.
     $campaignRows = fn (): array => [DB::table('plg_pricing_campaigns')->count(), DB::table('orders')->count(), DB::table('products')->count()];

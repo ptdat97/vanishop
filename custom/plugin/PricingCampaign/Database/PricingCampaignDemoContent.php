@@ -9,15 +9,21 @@ use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\Contracts\DemoStore;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\PricingCampaign\Application\PricingCampaigns;
+use Plugin\PricingCampaign\Infrastructure\CampaignBlock;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
 
 /**
- * Bốn chiến dịch giá demo: flash sale có suất (đang chạy), hot deal sắp mở, sale cuối tuần lặp lại, giá thành viên cho nhóm
+ * Năm chiến dịch giá demo: flash sale có suất và ưu đãi 3 ngày cho khối trang chủ (đang chạy), hot deal sắp mở, sale cuối tuần lặp lại, giá thành viên cho nhóm
  * VIP. Chạy lại làm mới chiến dịch đã hết hạn để trang Ưu đãi luôn có chiến dịch đang chạy và sắp tới.
  */
 final class PricingCampaignDemoContent implements DemoContent
 {
     public const string VIP_GROUP = 'demo-vip';
+
+    private const string HOME = '[demo] Ưu đãi 3 ngày';
+
+    /** Không trùng sản phẩm của chiến dịch khác và của đơn minh hoạ giá. */
+    private const array HOME_PRODUCTS = ['VS-A01', 'VS-A02', 'VS-A06', 'VS-Q01', 'VS-V01', 'VS-V03'];
 
     public function __construct(private readonly PricingCampaigns $campaigns) {}
 
@@ -54,6 +60,11 @@ final class PricingCampaignDemoContent implements DemoContent
                 'items' => [['product_id' => $flashProduct, 'strategy' => 'percent', 'value' => 25, 'quota' => 10]],
             ],
             [
+                'template' => 'custom', 'name' => self::HOME, 'label' => 'Ưu đãi 3 ngày', 'badge' => 'Ưu đãi', 'badge_style' => 'danger',
+                'priority' => 85, 'ends_at' => $now->addDays(3), 'content' => 'Giảm **15%** cho đồ mặc hằng ngày.',
+                'items' => array_map(fn (int $id): array => ['product_id' => $id, 'strategy' => 'percent', 'value' => 15], array_values($store->activeProductIds(self::HOME_PRODUCTS))),
+            ],
+            [
                 'template' => 'hot_deal', 'name' => '[demo] Hot deal', 'label' => 'Hot deal sắp mở',
                 'badge' => 'Hot deal', 'badge_style' => 'warning', 'priority' => 90, 'starts_at' => $now->addDay(),
                 'content' => 'Mở bán từ ngày mai — **giảm 50.000 ₫** cho mẫu đang hot.',
@@ -73,7 +84,7 @@ final class PricingCampaignDemoContent implements DemoContent
                 'items' => [['product_id' => $memberProduct, 'strategy' => 'percent', 'value' => 30]],
             ],
         ] as $campaign) {
-            if (array_key_exists('customer_group_id', $campaign) && $campaign['customer_group_id'] === null) {
+            if ($campaign['items'] === [] || (array_key_exists('customer_group_id', $campaign) && $campaign['customer_group_id'] === null)) {
                 continue;
             }
             $data = array_replace($defaults, $campaign);
@@ -104,6 +115,8 @@ final class PricingCampaignDemoContent implements DemoContent
 
     public function homeBlocks(DemoStore $store): array
     {
-        return [];
+        $id = PricingCampaign::query()->where('name', self::HOME)->value('id');
+
+        return $id === null ? [] : [['type' => CampaignBlock::TYPE, 'config' => ['title' => '', 'campaign' => (string) $id, 'limit' => 8], 'position' => 28]];
     }
 }

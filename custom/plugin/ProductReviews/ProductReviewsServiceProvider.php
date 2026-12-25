@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
+use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Contracts\Data\NotificationType;
@@ -18,6 +19,7 @@ use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\ProductReviews\Console\BackfillCommand;
 use Plugin\ProductReviews\Console\InviteCommand;
+use Plugin\ProductReviews\Database\ProductReviewsDemoContent;
 use Plugin\ProductReviews\Infrastructure\CardRatingEnricher;
 use Plugin\ProductReviews\Infrastructure\ProductRatingEnricher;
 use Plugin\ProductReviews\Infrastructure\ProductSummaries;
@@ -84,6 +86,9 @@ final class ProductReviewsServiceProvider extends PluginServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([BackfillCommand::class, InviteCommand::class]);
+            if (! $this->app->isProduction()) {
+                $this->contribute(DemoContent::TAG, ProductReviewsDemoContent::class);
+            }
         }
         $this->schedule(function (Schedule $schedule): void {
             $schedule->command('vani:product-reviews:invite')->hourlyAt(20)->withoutOverlapping()->onOneServer();
