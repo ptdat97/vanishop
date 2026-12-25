@@ -236,7 +236,7 @@ it('"Mua ngay" khi giỏ đã có món khác: chỉ thanh toán món vừa chọ
 });
 
 it('trang đơn chuyển khoản: số tiền theo định dạng, chép được số thô; có người nhận, địa chỉ; trang tra cứu không in địa chỉ', function () {
-    config(['vani.bank-transfer.account' => ['bank' => 'Vietcombank', 'account_number' => '0123456789', 'account_name' => 'CONG TY VANI']]);
+    config(['vani.bank-transfer.bank_code' => 'VCB', 'vani.bank-transfer.account' => ['bank' => 'Vietcombank', 'account_number' => '0123456789', 'account_name' => 'CONG TY VANI']]);
     $page = visit("/san-pham/{$this->s->product->slug}?sku={$this->s->sku}")->on()->mobile()
         ->click('Mua ngay')
         ->assertPathIs('/thanh-toan')
@@ -250,6 +250,7 @@ it('trang đơn chuyển khoản: số tiền theo định dạng, chép đượ
         ->click('[data-checkout-submit]:visible')
         ->assertPathBeginsWith('/don-hang/')
         ->assertSeeIn('[data-payment-instructions]', '330.000')
+        ->assertScript("(() => { const qr = document.querySelector('[data-payment-qr] img'); return qr.complete && qr.naturalWidth > 200 && qr.getBoundingClientRect().right <= innerWidth; })()")
         ->assertSeeIn('[data-order-delivery]', 'Trần Minh Anh')
         ->assertSeeIn('[data-order-delivery]', '45 Nguyễn Huệ')
         ->assertPresent('[data-order-next]');

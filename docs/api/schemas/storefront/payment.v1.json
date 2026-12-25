@@ -56,6 +56,7 @@
             ],
             "required": [
                 "type",
+                "qr_image",
                 "instruction_labels"
             ],
             "properties": {
@@ -72,7 +73,15 @@
                     "type": [
                         "string",
                         "null"
-                    ]
+                    ],
+                    "description": "Nội dung mã QR, hoặc link ảnh `https://` do cổng đưa sẵn; null khi không có. Có thể đi kèm `type` = `instructions`."
+                },
+                "qr_image": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Ảnh của `qr` dùng thẳng cho `src` của thẻ `img`: ảnh PNG dạng `data:` do máy chủ vẽ, hoặc chính link ảnh của cổng; null khi không có `qr`."
                 },
                 "instructions": {
                     "type": [

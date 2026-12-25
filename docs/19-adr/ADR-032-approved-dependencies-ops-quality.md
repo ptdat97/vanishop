@@ -13,12 +13,13 @@
 | `laravel/sanctum` | runtime | Phiên khách storefront: personal access token Bearer, guard `sanctum` (thêm 2026-12-17, [ADR-057](ADR-057-customer-sessions-sanctum.md)) |
 | `laravel/pulse` | runtime | Metric tự host (request/query chậm, queue, exception) — dữ liệu ở lại VN. Dashboard `/{đường dẫn Admin}/system/pulse`, quyền `system.monitor` |
 | `intervention/image` | runtime | Ảnh thu nhỏ theo chiều rộng tạo khi có request đầu tiên, cache tại `public/cache` (`ImageCache`, `Media::url($width)`, 0.3.28); định dạng gốc hoặc WebP qua plugin `vani.media-webp` (`ImageFormat`); ảnh gốc giữ nguyên; lỗi xử lý → dùng gốc |
+| `chillerlan/php-qrcode` | runtime | Vẽ ảnh mã QR thanh toán tại máy chủ (`PaymentQrImage`), dùng ext `gd` (thêm 2026-12-25, L154, Owner duyệt) |
 | `larastan/larastan` | dev | Phân tích tĩnh level 5 + baseline (217 lỗi cũ), CI chặn lỗi mới; giảm dần baseline |
 | `roave/security-advisories` | dev | Chặn cài gói có lỗ hổng đã công bố; CI thêm `composer audit` |
 | `rector/rector`, `driftingly/rector-laravel` | dev | Chạy có chủ đích (`composer rector`), không tự động: lần chạy đầu đề xuất đổi ~500 file (hằng có kiểu, first-class callable…) — áp theo đợt, có review, vì đổi chữ ký public API |
 | `pestphp/pest-plugin-type-coverage` | dev | CI yêu cầu ≥ 97% (hiện 97,9%) |
 
-Không thêm: Sentry/Nightwatch (SaaS, dữ liệu lỗi ra nước ngoài — chọn Pulse). Gói cho plugin (openspout, php-qrcode, socialite, laravel-pdf) cài khi làm plugin tương ứng.
+Không thêm: Sentry/Nightwatch (SaaS, dữ liệu lỗi ra nước ngoài — chọn Pulse). Gói cho plugin (openspout, socialite, laravel-pdf) cài khi làm plugin tương ứng.
 
 ## Consequences
 - (+) Đủ hạ tầng cho go-live gate: queue có giám sát, lưu trữ tại VN, backup có kiểm tra, metric tự host, ảnh tối ưu.

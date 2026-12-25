@@ -30,6 +30,7 @@ final readonly class PaymentInitiation
     public const array INSTRUCTION_KEYS = ['bank', 'bank_code', 'account_number', 'account_name', 'amount', 'transfer_content'];
 
     /**
+     * @param  string|null  $qrPayload  nội dung mã QR (storefront tự vẽ ảnh) hoặc link ảnh `https://`; đi kèm được với `INSTRUCTIONS`
      * @param  array<string, string>  $instructions  khoá → giá trị hiển thị; nên dùng khoá trong {@see self::INSTRUCTION_KEYS}
      */
     public function __construct(

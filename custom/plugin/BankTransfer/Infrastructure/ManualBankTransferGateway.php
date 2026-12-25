@@ -11,10 +11,12 @@ use Modules\Payment\Contracts\Data\PaymentInitiation;
 use Modules\Payment\Contracts\PaymentGateway;
 use Modules\Shared\Contracts\Settings;
 use Plugin\BankTransfer\BankTransferServiceProvider;
+use Plugin\BankTransfer\Domain\Banks;
+use Plugin\BankTransfer\Domain\VietQrPayload;
 
 /**
  * Chuyển khoản thủ công: hiển thị tài khoản của cửa hàng + nội dung = số đơn; nhân viên xác nhận đã nhận tiền
- * (Core: `manualConfirmation`). Tự xác nhận theo sao kê là plugin `vani.vietqr`.
+ * (Core: `manualConfirmation`). Đã chọn ngân hàng trong Admin thì kèm mã VietQR có sẵn số tiền và nội dung (L154). Tự xác nhận theo sao kê là plugin `vani.vietqr`.
  * Mã `manual_bank_transfer` giữ nguyên từ khi còn nằm trong Core — đơn cũ không đổi.
  */
 final class ManualBankTransferGateway implements PaymentGateway
@@ -55,7 +57,12 @@ final class ManualBankTransferGateway implements PaymentGateway
     {
         $account = $this->account() ?? array_fill_keys(self::FIELDS, '');
 
-        return new PaymentInitiation(PaymentInitiation::INSTRUCTIONS, instructions: [
+        $code = $this->bankCode();
+        $bin = Banks::bin($code);
+
+        return new PaymentInitiation(PaymentInitiation::INSTRUCTIONS, qrPayload: $bin === null ? null : VietQrPayload::build(
+            $bin, $account['account_number'], $payment->amount->amount, $payment->orderNumber,
+        ), instructions: [
             ...$account,
             'amount' => (string) $payment->amount->amount,
             'transfer_content' => $payment->orderNumber,
@@ -75,6 +82,14 @@ final class ManualBankTransferGateway implements PaymentGateway
             $account[$field] = (string) ($this->settings->get(BankTransferServiceProvider::ID, $field) ?? ($defaults[$field] ?? ''));
         }
 
+        // Tên khách thấy phải là ngân hàng nằm trong mã QR, không phải tên gõ tay còn sót lại.
+        $account['bank'] = Banks::name($this->bankCode()) ?? $account['bank'];
+
         return $account['account_number'] === '' ? null : $account;
+    }
+
+    private function bankCode(): string
+    {
+        return (string) ($this->settings->get(BankTransferServiceProvider::ID, 'bank_code') ?? config('vani.bank-transfer.bank_code', ''));
     }
 }

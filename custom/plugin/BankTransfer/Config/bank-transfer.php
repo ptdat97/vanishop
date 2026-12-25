@@ -6,6 +6,9 @@
  */
 
 return [
+    // Mã ngắn trong Domain/Banks; có thì trang đơn kèm mã VietQR.
+    'bank_code' => '',
+
     'account' => [
         'bank' => '',
         'account_number' => '',

@@ -449,7 +449,7 @@ php artisan vani:alerts:check --dry-run                 # xem cảnh báo nào s
 
 1. Admin → Cài đặt → Cửa hàng: tên shop, thông tin pháp lý, múi giờ.
 2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử. Đặt **Email nhận báo đơn mới** ở Đơn hàng & đổi trả.
-3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng (VNPay tắt sandbox, §2), phí giao.
+3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng (VNPay tắt sandbox, §2), phí giao. Chuyển khoản: chọn ngân hàng, nhập tài khoản, đặt một đơn thử rồi **quét mã QR bằng ứng dụng ngân hàng thật**, kiểm đúng tên chủ tài khoản, số tiền, mã đơn trước khi mở bán.
 4. Mời nhân viên theo vai trò ([staff-guide](staff-guide.md)).
 5. Nhập dữ liệu thật: danh mục, sản phẩm, tồn kho.
 6. Chạy `php artisan vani:media:cache --warm` để tạo trước ảnh thu nhỏ.

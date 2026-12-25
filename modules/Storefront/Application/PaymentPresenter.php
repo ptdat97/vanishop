@@ -12,7 +12,7 @@ use Modules\Shared\Support\MoneyFormatter;
 
 final class PaymentPresenter
 {
-    public function __construct(private readonly MoneyFormatter $money) {}
+    public function __construct(private readonly MoneyFormatter $money, private readonly PaymentQrImage $qrImage) {}
 
     /**
      * @return array<string, mixed>
@@ -30,6 +30,7 @@ final class PaymentPresenter
                 'type' => $view->action->type->value,
                 'url' => $view->action->url,
                 'qr' => $view->action->qrPayload,
+                'qr_image' => $this->qrImage->src($view->action->qrPayload),
                 'instructions' => $view->action->instructions === [] ? null : $view->action->instructions,
                 // Nhãn theo ngôn ngữ của request cho từng khoá (G24); khoá ngoài bộ chuẩn → chính khoá.
                 'instruction_labels' => $view->action->instructions === [] ? null : $this->instructionLabels(array_keys($view->action->instructions)),

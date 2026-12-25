@@ -10,6 +10,7 @@
     "license": "proprietary",
     "require": {
         "php": "^8.4",
+        "chillerlan/php-qrcode": "^6.0",
         "composer/semver": "^3.4",
         "inertiajs/inertia-laravel": "^3.4",
         "intervention/image": "^4.3",

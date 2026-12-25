@@ -1602,6 +1602,7 @@ POST /checkout/{cart}/orders security[cartToken,customerBearer,firstPartySession
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -2621,6 +2622,7 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].payment|0.action.instructions: object|null optional
     $.data[].payment|0.action.instructions{}: string
     $.data[].payment|0.action.qr: string|null optional
+    $.data[].payment|0.action.qr_image: string|null
     $.data[].payment|0.action.type: string
     $.data[].payment|0.action.url: string|null optional
     $.data[].payment|0.amount: object
@@ -2871,6 +2873,7 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -3117,6 +3120,7 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -3489,6 +3493,7 @@ GET /orders/track security[]
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -3735,6 +3740,7 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -3981,6 +3987,7 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -4152,6 +4159,7 @@ POST /orders/{order}/payment/retry security[orderToken,customerBearer,firstParty
     $.data.action.instructions: object|null optional
     $.data.action.instructions{}: string
     $.data.action.qr: string|null optional
+    $.data.action.qr_image: string|null
     $.data.action.type: string
     $.data.action.url: string|null optional
     $.data.amount: object
@@ -4301,6 +4309,7 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -4561,6 +4570,7 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -4864,6 +4874,7 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -5117,6 +5128,7 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -5377,6 +5389,7 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.payment|0.action.instructions: object|null optional
     $.data.payment|0.action.instructions{}: string
     $.data.payment|0.action.qr: string|null optional
+    $.data.payment|0.action.qr_image: string|null
     $.data.payment|0.action.type: string
     $.data.payment|0.action.url: string|null optional
     $.data.payment|0.amount: object
@@ -5643,6 +5656,7 @@ GET /payments/{payment} security[]
     $.data.action.instructions: object|null optional
     $.data.action.instructions{}: string
     $.data.action.qr: string|null optional
+    $.data.action.qr_image: string|null
     $.data.action.type: string
     $.data.action.url: string|null optional
     $.data.amount: object

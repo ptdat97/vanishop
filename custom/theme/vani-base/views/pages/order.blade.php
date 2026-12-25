@@ -19,11 +19,14 @@
                 <x-theme::button type="submit">{{ ($payment['status'] ?? null) === 'failed' ? __('theme::order.try_payment_again') : __('theme::order.pay_now') }}</x-theme::button>
             </form>
         </x-theme::alert>
-    @elseif (($payment['status'] ?? null) === 'pending' && ($payment['action']['type'] ?? null) === 'qr' && ! empty($payment['action']['qr']))
-        <x-theme::alert type="warning" as="section" class="mb-6">
+    @elseif (($payment['status'] ?? null) === 'pending' && ! empty($payment['action']['qr_image']))
+        <x-theme::alert type="warning" as="section" class="mb-6" data-payment-qr>
             <h2 class="vani-panel-title mb-2">{{ __('theme::order.scan_pay') }}</h2>
-            @if (str_starts_with($payment['action']['qr'], 'https://'))
-                <img src="{{ $payment['action']['qr'] }}" alt="{{ __('theme::order.payment_qr_alt', ['number' => $order['number']]) }}" class="h-56 w-56">
+            <p class="mb-3">{{ __('theme::order.scan_pay_hint') }}</p>
+            <img src="{{ $payment['action']['qr_image'] }}" alt="{{ __('theme::order.payment_qr_alt', ['number' => $order['number']]) }}" width="224" height="224" class="h-56 w-56 object-contain">
+            {{-- Ảnh vẽ tại máy chủ mới tải về được; link ảnh của cổng khác nguồn thì trình duyệt bỏ qua `download`. --}}
+            @if (str_starts_with($payment['action']['qr_image'], 'data:'))
+                <a href="{{ $payment['action']['qr_image'] }}" download="qr-{{ $order['number'] }}.png" class="vani-text-link mt-3 inline-block">{{ __('theme::order.save_qr') }}</a>
             @endif
         </x-theme::alert>
     @endif

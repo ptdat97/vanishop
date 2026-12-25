@@ -259,10 +259,24 @@ it('chuyển khoản: trang cảm ơn có hướng dẫn chuyển khoản; xem �
     $this->post('/thanh-toan', ($this->checkout)(['payment_method' => 'manual_bank_transfer']));
     $order = Order::query()->withoutGlobalScopes()->sole();
 
-    $this->get("/don-hang/{$order->public_id}")->assertOk()->assertSee('0123456789')->assertSee($order->number);
+    $this->get("/don-hang/{$order->public_id}")->assertOk()->assertSee('0123456789')->assertSee($order->number)->assertDontSee('data-payment-qr', false);
 
     $this->flushSession();
     $this->get("/don-hang/{$order->public_id}")->assertNotFound();
+});
+
+it('chuyển khoản có chọn ngân hàng: trang đơn có ảnh QR và link lưu ảnh; đã nhận tiền thì không còn QR', function () {
+    config(['vani.bank-transfer.bank_code' => 'VCB', 'vani.bank-transfer.account' => ['bank' => '', 'account_number' => '0123456789', 'account_name' => 'CONG TY VANI']]);
+    $this->post('/gio-hang', ['variant_id' => $this->s->id]);
+    $this->post('/thanh-toan', ($this->checkout)(['payment_method' => 'manual_bank_transfer']));
+    $order = Order::query()->withoutGlobalScopes()->sole();
+
+    $this->get("/don-hang/{$order->public_id}")->assertOk()
+        ->assertSee('data-payment-qr', false)->assertSee('src="data:image/png;base64,', false)
+        ->assertSee("download=\"qr-{$order->number}.png\"", false)->assertSee('Vietcombank');
+
+    DB::table('payments')->where('order_id', $order->id)->update(['status' => 'paid']);
+    $this->get("/don-hang/{$order->public_id}")->assertOk()->assertDontSee('data-payment-qr', false);
 });
 
 it('không chọn size → lỗi form ở PDP; biến thể hết hàng không thêm được', function () {
