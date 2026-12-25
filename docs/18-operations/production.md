@@ -67,7 +67,6 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | URL storefront ngoài (Admin → Cài đặt → Giao diện) | Origin công khai dùng HTTPS nếu có storefront ngoài | Khi chọn Headless, dùng cho link trong API, email và chuyển hướng sau thanh toán |
 | Chế độ storefront (Admin → Cài đặt → Giao diện) | Blade (mặc định) hoặc Storefront ngoài (Headless) | Headless cần URL storefront ngoài. Các trang Blade trả 404. Admin, API và callback vẫn hoạt động |
 | `VANI_LOAD_TEST_IPS` | **Để trống** | Chỉ đặt trên staging khi load test (IP máy k6 bỏ qua rate limit); `vani:security:check` báo lỗi nếu còn ở production |
-| VNPay (Admin → Plugin → `vani.vnpay`) | Tắt sandbox khi đã có hợp đồng; nhập TMN Code và Hash Secret thật | Secret Admin được mã hoá bằng `APP_KEY` |
 | `VANI_PLUGINS_SAFE_MODE` | `false` | Chỉ bật khi xử lý sự cố — §10 |
 | Múi giờ cửa hàng (Admin → Cài đặt → Cửa hàng) | Để trống (`Asia/Ho_Chi_Minh`) | Có hiệu lực ngay (kể cả queue worker): giờ hiển thị/nhập trong Admin, email, số đơn theo tháng, kỳ báo cáo, giờ chạy lịch hằng đêm. Dữ liệu đã lưu (UTC) không đổi |
 | `APP_SCHEDULE_TIMEZONE` | Không đặt (theo múi giờ cửa hàng) | Lịch hằng đêm (backup 02:00, đối soát 03:30/04:00); đặt thì cố định, không theo Admin |
@@ -449,7 +448,7 @@ php artisan vani:alerts:check --dry-run                 # xem cảnh báo nào s
 
 1. Admin → Cài đặt → Cửa hàng: tên shop, thông tin pháp lý, múi giờ.
 2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử. Đặt **Email nhận báo đơn mới** ở Đơn hàng & đổi trả.
-3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng (VNPay tắt sandbox, §2), phí giao. Chuyển khoản: chọn ngân hàng, nhập tài khoản, đặt một đơn thử rồi **quét mã QR bằng ứng dụng ngân hàng thật**, kiểm đúng tên chủ tài khoản, số tiền, mã đơn trước khi mở bán.
+3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng, phí giao. Chuyển khoản: chọn ngân hàng, nhập tài khoản, đặt một đơn thử rồi **quét mã QR bằng ứng dụng ngân hàng thật**, kiểm đúng tên chủ tài khoản, số tiền, mã đơn trước khi mở bán.
 4. Mời nhân viên theo vai trò ([staff-guide](staff-guide.md)).
 5. Nhập dữ liệu thật: danh mục, sản phẩm, tồn kho.
 6. Chạy `php artisan vani:media:cache --warm` để tạo trước ảnh thu nhỏ.
@@ -496,7 +495,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>` (chạy cả migration thêm mới khi version không đổi); `vani:production:check` không đạt khi còn migration plugin chưa chạy; `vani:plugin:doctor` liệt kê plugin cần nâng và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
 6. **Scheduler chỉ chạy trên một server** (`onOneServer`, cần cache dùng chung `CACHE_STORE=redis` hoặc `database`). Cron có thể đặt trên mọi node nhưng cache phải chung, không thì lệnh chạy trùng. Deploy không cần khởi động lại cron (§6).
 7. **Nginx phải chuyển request `/cache/` chưa có file về Laravel** (§7). Cấu hình kiểu `location ~* \.(jpg|png|webp)$ { try_files $uri =404; }` áp lên `/cache/` làm ảnh thu nhỏ không bao giờ được tạo (storefront mất ảnh). Sau khi bật/tắt `vani.media-webp` hoặc đổi chất lượng: `php artisan vani:media:cache --clear`.
-8. **Callback/webhook phải vào được từ Internet**, không bị allowlist Admin hay WAF chặn: `/api/payments/{gateway}/callback` (IPN cổng thanh toán, GET+POST), `/api/shipping/{carrier}/webhook`, `/api/integration/v1/*` (ERP/POS, xác thực HMAC). URL đăng ký với VNPay/GHN phải là `https://` theo `APP_URL`.
+8. **Callback/webhook phải vào được từ Internet**, không bị allowlist Admin hay WAF chặn: `/api/payments/{gateway}/callback` (IPN cổng thanh toán, GET+POST), `/api/shipping/{carrier}/webhook`, `/api/integration/v1/*` (ERP/POS, xác thực HMAC). URL đăng ký với nhà cung cấp phải là `https://` theo `APP_URL`.
 9. **Đổi đường dẫn Admin** làm mất đường dẫn cũ (kể cả Horizon/Pulse dưới `/{admin}/system/...`) và đăng xuất mọi nhân viên; báo nhân viên trước. Route đã cache (`route:cache`) được dựng lại tự động; nhiều máy chủ dùng chung cache thì máy khác nhận giá trị mới ở request kế tiếp nhưng route cache của từng máy phải dựng lại (`php artisan route:cache`). Quên đường dẫn: `php artisan vani:admin-path`.
 10. **Cài/gỡ plugin trên production** (0.5.121), ở Admin hay bằng `vani:plugin:*`: Core tự dựng lại route cache (route của plugin chỉ đăng ký khi chưa có cache — thiếu bước này trang theme gọi `route()` của plugin lỗi 500) và gửi `queue:restart` để Horizon nạp tập plugin mới. Bật/tắt plugin đã cài không cần các bước này. Opcache `validate_timestamps=0` vẫn dùng được, **không cần reload PHP-FPM** sau lệnh: file cache plugin/route ghi lại (kể cả `php artisan route:cache` chạy tay) để dấu ở `bootstrap/cache/opcache-stamp.json`, request web kế tiếp của từng máy/pool PHP-FPM tự bỏ bản biên dịch cũ. Deploy mã mới vẫn reload PHP-FPM như §5. Nhiều máy chủ: chạy `php artisan optimize` trên từng máy.
 11. **Không đổi `APP_KEY`** trên hệ thống đang chạy: secret plugin lưu mã hoá trong Cấu hình sẽ không đọc được.
@@ -636,7 +635,7 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 
 - Khi bật: trang chủ, danh mục, thương hiệu, tìm kiếm, sản phẩm, CMS trả `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=600` và không `Set-Cookie`. Cấu hình CDN **tôn trọng header gốc** (không ép cache mọi thứ), khoá cache theo URL đầy đủ (gồm query cho tìm kiếm/lọc), không cache response có `Set-Cookie` hoặc `private`.
 - **Không** cache: `/_vani/*`, `/gio-hang`, `/thanh-toan`, `/don-hang/*`, `/tai-khoan/*`, `/api/*`, đường dẫn Admin. Các route này đã trả `private`/`no-store`, nhưng nên có rule loại trừ ở CDN cho chắc.
-- TTL đổi bằng `VANI_PAGE_CACHE_TTL` (giây); gỡ CDN thì về `VANI_PAGE_CACHE=app` trước. Header tag (`Cache-Tag`, đổi bằng `VANI_PAGE_CACHE_TAG_HEADER`) dùng cho plugin xoá CDN theo tag (chưa có, L4). Giá/tồn mới hiện trên CDN sau tối đa TTL — khi đổi giá đồng loạt (sale lớn), purge ở CDN hoặc hạ TTL trước đó.
+- TTL đổi bằng `VANI_PAGE_CACHE_TTL` (giây); gỡ CDN thì về `VANI_PAGE_CACHE=app` trước. Header tag (`Cache-Tag`, đổi bằng `VANI_PAGE_CACHE_TAG_HEADER`) dùng khi xoá CDN theo tag (không có plugin tự xoá). Giá/tồn mới hiện trên CDN sau tối đa TTL — khi đổi giá đồng loạt (sale lớn), purge ở CDN hoặc hạ TTL trước đó.
 
 ## 8. Rollback
 
@@ -681,7 +680,7 @@ Sự cố thường gặp:
 |---|---|---|
 | Checkout mất phương thức thanh toán/giao hàng; `/health` báo `required_extensions` | Release mới thiếu cache plugin | `php artisan vani:plugin:cache` (hoặc `optimize`) |
 | `/health` scheduler `degraded` | Cron không chạy / chạy sai thư mục | Kiểm tra crontab, `php artisan schedule:list` |
-| Đơn VNPay treo "chờ thanh toán" | IPN bị chặn (WAF, allowlist), sai `APP_URL` | Mở `/api/payments/vnpay/callback`; `vani:payment:reconcile` tự hỏi cổng mỗi phút |
+| Đơn thanh toán online treo "chờ thanh toán" | IPN bị chặn (WAF, allowlist), sai `APP_URL` | Mở `/api/payments/{gateway}/callback`; `vani:payment:reconcile` tự hỏi cổng mỗi phút |
 | Ảnh storefront 404 | Nginx chặn fallback `/cache/`; thư mục `public/cache` không ghi được | Sửa location §7; quyền ghi cho user PHP-FPM |
 | Một plugin làm sập site | Lỗi trong plugin | Tạm đặt `VANI_PLUGINS_SAFE_MODE=true` + `optimize` (không nạp plugin nào — site chạy Core, **không có thanh toán/giao hàng**), xác định plugin, `vani:plugin:disable <id>`, tắt safe mode |
 | `integration_outbox` degraded | Đối tác/ERP lỗi, message dead | Admin → Tích hợp; `vani:integration:replay` sau khi đối tác ổn |

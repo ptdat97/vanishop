@@ -9,8 +9,8 @@ use Modules\Customer\Contracts\Data\OtpPurpose;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point: kênh gửi OTP. Core có `email` (khi khách có email) và `log` (chỉ dev); SMS brandname /
- * Zalo ZNS là plugin (vd. `vani.zalo-zns`). Kênh `isAvailable()` được thử theo `priority()`
+ * Extension point: kênh gửi OTP. Core có `email` (khi khách có email) và `log` (chỉ dev); kênh tới
+ * SĐT là plugin. Kênh `isAvailable()` được thử theo `priority()`
  * giảm dần; kênh ném `OtpDeliveryFailed` thì chuyển sang kênh kế tiếp.
  */
 #[PluginApi]
@@ -20,7 +20,7 @@ interface OtpSender
 
     public function channel(): string;
 
-    /** Số lớn hơn được thử trước (SMS/ZNS nên cao hơn email). */
+    /** Số lớn hơn được thử trước (kênh tới SĐT nên cao hơn email). */
     public function priority(): int;
 
     public function isAvailable(CustomerContact $contact): bool;

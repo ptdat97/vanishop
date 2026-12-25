@@ -98,7 +98,7 @@ interface Extensions
 
     /**
      * Chặn tắt plugin khi implementation của nó còn việc dở dang (0.3.16): `$check` nhận implementation do plugin đóng
-     * góp cho `$tag`, trả lý do (vd. "còn 3 khoản thanh toán đang chờ qua cổng vnpay") hoặc null. Module sở hữu dữ liệu
+     * góp cho `$tag`, trả lý do (vd. "còn 3 khoản thanh toán đang chờ qua cổng này") hoặc null. Module sở hữu dữ liệu
      * đăng ký (Payment: khoản chờ/giữ tiền; Fulfillment: vận đơn chưa kết thúc) — tắt cổng/hãng giữa chừng làm IPN,
      * webhook trả 404 và tiền/hàng không được ghi nhận.
      *

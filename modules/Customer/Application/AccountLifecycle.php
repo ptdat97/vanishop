@@ -59,7 +59,7 @@ final class AccountLifecycle
      * có → `customer.password_required`, đặt mật khẩu trước); rồi ẩn danh hoá (thu hồi mọi phiên, rút consent có ghi ledger).
      */
     /**
-     * Mã một lần xác nhận xoá tài khoản, gửi tới liên hệ trên hồ sơ (kênh email của Core khi có email, hoặc SMS/ZNS của plugin).
+     * Mã một lần xác nhận xoá tài khoản, gửi tới liên hệ trên hồ sơ (kênh email của Core khi có email, hoặc kênh của plugin).
      *
      * @return array{channel: string, expires_in: int}
      */

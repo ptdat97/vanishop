@@ -17,7 +17,7 @@ Hiện trạng trong mã:
 | Giá | Bảng giá có `currency_code` | `PriceListPriorityStrategy` không lọc theo tiền tệ; chỉ một bảng `base`; `product_listing` chỉ có một cột giá cho lọc và sắp xếp |
 | Cache trang | Khoá có ngôn ngữ | Khoá chưa có tiền tệ |
 | Địa chỉ | Tỉnh, phường Việt Nam | Quốc gia, bang/vùng, thành phố, mã bưu chính |
-| Thanh toán | Cổng nhận `Money` để quyết định có khả dụng không | `vani.cod`, `vani.bank-transfer`, `vani.vietqr` không xét tiền tệ; `PaymentContext` không có quốc gia |
+| Thanh toán | Cổng nhận `Money` để quyết định có khả dụng không | `vani.cod`, `vani.bank-transfer` không xét tiền tệ; `PaymentContext` không có quốc gia |
 | Báo cáo | Cộng thẳng tổng tiền các đơn | Quy đổi về một tiền tệ |
 
 ## Problem
@@ -92,7 +92,7 @@ Ví dụ hai thị trường có sẵn khi cài; thêm, sửa, xoá ở Admin:
 ### 7. Thanh toán
 
 - `PaymentContext` thêm nước giao. Mỗi cổng khai báo tiền tệ hỗ trợ và Core loại cổng không khớp, không trông vào từng plugin tự kiểm tra.
-- `vani.cod`, `vani.bank-transfer`, `vani.vietqr`, `vani.vnpay` chỉ nhận VND.
+- `vani.cod`, `vani.bank-transfer` chỉ nhận VND.
 - Đơn `intl` phải trả trước. Cần một plugin cổng quốc tế nhận USD, chọn sau khi biết nước đầu tiên và cổng nào cho pháp nhân của Owner mở tài khoản.
 
 ### 8. Giao hàng, thuế, hải quan

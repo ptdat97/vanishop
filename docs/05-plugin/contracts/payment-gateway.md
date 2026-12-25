@@ -1,6 +1,6 @@
 # Contract: plugin cổng thanh toán (`PaymentGateway`)
 
-> Kiểm chứng từ: `modules/Payment/Contracts/PaymentGateway.php`, `Contracts/Data/*`, `Application/PaymentService.php`, `Http/Controllers/Api/GatewayCallbackController.php`, `custom/plugin/VietQr`. Nghiệp vụ: [payment](../../10-payment/payment.md). Contract test: `Modules\Payment\Testing\PaymentGatewayContract`.
+> Kiểm chứng từ: `modules/Payment/Contracts/PaymentGateway.php`, `Contracts/Data/*`, `Application/PaymentService.php`, `Http/Controllers/Api/GatewayCallbackController.php`, `modules/Payment/Tests/Feature/Fixtures/FakeOnlineGateway.php`. Nghiệp vụ: [payment](../../10-payment/payment.md). Contract test: `Modules\Payment\Testing\PaymentGatewayContract`.
 
 ## 1. Interface
 
@@ -127,5 +127,5 @@ Cổng xác nhận thu bằng IPN `paid` sau đó cũng được: Core bỏ qua 
 
 ## Giới hạn hiện tại
 
-- `vani.vietqr` cấu hình trong Admin qua `Settings` (secret được mã hoá); `Config/vietqr.php` chỉ cung cấp mặc định.
+- Chưa có plugin cổng online trong repo ([ADR-033](../../19-adr/ADR-033-out-of-scope.md) mục 8); mẫu để viết plugin: `FakeOnlineGateway`, và `FakeRespondingGateway` cho cổng tự định dạng phản hồi IPN.
 - Phê duyệt hoàn tiền 2 bước: chưa có.

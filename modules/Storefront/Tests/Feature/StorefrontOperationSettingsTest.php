@@ -1,11 +1,15 @@
 <?php
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Payment\Application\GatewayRegistry;
+use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Maintenance;
 
@@ -14,7 +18,7 @@ require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 
 /*
 | reference-parity §3.2 (R1): cấu hình vận hành storefront — bảo trì (`storefront.maintenance`), khách vãng lai
-| (`storefront.guest_checkout`) và ẩn giá với khách chưa đăng nhập (`storefront.price_visibility`). IPN khi bảo trì: custom/plugin/VnPay/Tests/Feature/VnPayGatewayTest.php.
+| (`storefront.guest_checkout`) và ẩn giá với khách chưa đăng nhập (`storefront.price_visibility`).
 */
 
 beforeEach(function () {
@@ -44,6 +48,22 @@ describe('bảo trì', function () {
             ->assertJsonPath('error.code', 'storefront.maintenance')
             ->assertJsonPath('error.message', 'Nghỉ Tết, mở lại mùng 6.');
         $this->get('/')->assertStatus(503)->assertSee('Nghỉ Tết, mở lại mùng 6.');
+    });
+
+    it('callback của cổng thanh toán vẫn được ghi nhận', function () {
+        $this->settings->set('core', 'storefront.maintenance', false);
+        app(Extensions::class)->tag([FakeOnlineGateway::class], GatewayRegistry::TAG);
+        $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
+        $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+        $this->postJson("/api/storefront/v1/carts/{$created->json('data.id')}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertOk();
+        $paymentId = $this->postJson("/api/storefront/v1/checkout/{$created->json('data.id')}/orders", C::orderPayload(['payment_method' => 'fake_online', 'expected_total' => 330_000]), [...$headers, 'Idempotency-Key' => 'maintenance-0001'])
+            ->assertCreated()->json('data.payment.id');
+        $this->settings->set('core', 'storefront.maintenance', true);
+
+        $this->postJson('/api/storefront/v1/carts')->assertStatus(503)->assertJsonPath('error.code', 'storefront.maintenance');
+        $this->postJson('/api/payments/fake_online/callback', FakeOnlineGateway::callbackPayload($paymentId, 'TXN-1', 'paid', 330_000))->assertOk();
+
+        expect(DB::table('payments')->where('public_id', $paymentId)->value('status'))->toBe('paid');
     });
 
     it('robots.txt, sitemap và Admin không bị chặn', function () {

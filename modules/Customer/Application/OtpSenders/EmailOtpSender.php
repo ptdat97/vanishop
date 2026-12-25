@@ -13,7 +13,7 @@ use Modules\Customer\Contracts\OtpSender;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
- * Kênh OTP mặc định của Core: email đã lưu trên hồ sơ (khách mới chưa có email cần plugin SMS/ZNS).
+ * Kênh OTP mặc định của Core: email đã lưu trên hồ sơ (khách chưa có email cần kênh của plugin).
  */
 final class EmailOtpSender implements OtpSender
 {
@@ -43,7 +43,7 @@ final class EmailOtpSender implements OtpSender
                 $message->to((string) $contact->email, $contact->fullName)->subject(__($subject, ['store' => (string) config('app.name')]));
             });
         } catch (TransportExceptionInterface $exception) {
-            // Để Core chuyển sang kênh OTP kế tiếp (SMS/ZNS).
+            // Để Core chuyển sang kênh OTP kế tiếp.
             throw new OtpDeliveryFailed('mail: '.$exception->getMessage(), previous: $exception);
         }
     }

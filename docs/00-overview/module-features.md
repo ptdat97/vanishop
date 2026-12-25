@@ -7,10 +7,10 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 176 route của 41 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 712 | `php artisan route:list --except-vendor --json` |
+| Route (không tính vendor, gồm 172 route của 36 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 708 | `php artisan route:list --except-vendor --json` |
 | Route thuộc module Core | 531 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 54 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
-| Plugin trong `custom/plugin/` | 41 | `php artisan vani:plugin:list` |
+| Plugin trong `custom/plugin/` | 36 | `php artisan vani:plugin:list` |
 
 - "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
 - "Storefront" = cặp trang Blade SSR (tiếng Việt, và `/en` khi cửa hàng bật tiếng Anh) + endpoint `/api/storefront/v1` dùng chung use-case ([ADR-044](../19-adr/ADR-044-storefront-api-first.md)). Route storefront do module **Storefront** khai báo, nghiệp vụ nằm ở module được ghi trong cột.
@@ -171,13 +171,12 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 
 | Nhóm | Tính năng | Route |
 |---|---|---|
-| Đăng ký/đăng nhập | Đăng ký email qua link xác minh hoặc mã OTP, đăng nhập email + mật khẩu, quên/đặt lại mật khẩu, đăng nhập mạng xã hội qua `AuthProvider` của plugin, đăng xuất | `/auth/*`; Blade `tai-khoan/dang-ky|dang-nhap|quen-mat-khau…` |
+| Đăng ký/đăng nhập | Đăng ký email qua link xác minh, đăng nhập email + mật khẩu, quên/đặt lại mật khẩu, đăng nhập mạng xã hội qua `AuthProvider` của plugin, đăng xuất | `/auth/*`; Blade `tai-khoan/dang-ky|dang-nhap|quen-mat-khau…` |
 | Hồ sơ | Xem/sửa hồ sơ, đổi mật khẩu, gửi lại email xác minh | `GET/PATCH /me`, `PUT /me/password`, `POST /me/email/verification` |
 | Sổ địa chỉ | CRUD, đặt mặc định | `/me/addresses*`; Blade `tai-khoan/dia-chi*` |
 | Consent | Bật/tắt nhận tin theo kênh × mục đích, huỷ nhận tin bằng link | `/me/consents`; Blade `tai-khoan/nhan-tin`, `huy-nhan-tin/{customer}/{channel}` |
 | Quyền dữ liệu | Xuất dữ liệu cá nhân, tự xoá tài khoản (mật khẩu hoặc mã một lần; kiểm tra đơn đang mở) | `GET /me/export`, `/me/delete*`; Blade `tai-khoan/xoa*` |
 | Admin | Danh sách, chi tiết, gộp tài khoản, ẩn danh, ghi chú CSKH, gán nhóm/nhãn, CRUD nhóm khách | `customers*`, `customer-groups*` |
-| OTP SĐT | Khung `PhoneOtpLogin`/`OtpSender` cho plugin `vani.phone-otp-login` | — |
 | Phản ứng event | `OrderPlaced`/`OrderCancelled`/`OrderLinesCancelled` → tính lại số liệu khách; `OrderPlaced` → nhớ ngôn ngữ ưa dùng | — |
 
 ### Ordering
@@ -198,7 +197,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Khoản thanh toán | Danh sách; thu tiền khoản đã uỷ quyền, ghi nhận đã thu COD, xác nhận đã nhận chuyển khoản | `payment/payments`, `payments/{payment}/capture|collect|confirm` |
 | Hoàn tiền | Tạo hoàn tiền (≤ số đã thu), đánh dấu đã chuyển trả, chi trả qua kênh plugin (`RefundPayout`) | `payments/{payment}/refunds`, `refunds/{refund}/complete`, `refunds/{refund}/payout/{channel}` |
 | Đối soát lệch | Số tiền lệch không ghi nhận mà vào sổ đối soát; xử lý từng dòng/hàng loạt | `reconciliation/{entry}/resolve`, `reconciliation/bulk-resolve` |
-| Cổng thanh toán | Callback/IPN chung, Return URL chung; cổng là plugin (COD, chuyển khoản, VNPay, VietQR) | `api/payments/{gateway}/callback`, `_vani/payments/{gateway}/return` |
+| Cổng thanh toán | Callback/IPN chung, Return URL chung; cổng là plugin (COD, chuyển khoản) | `api/payments/{gateway}/callback`, `_vani/payments/{gateway}/return` |
 | Storefront | Xem trạng thái, thanh toán lại đơn chưa trả | `GET /payments/{payment}`, `POST /orders/{order}/payment/retry`; Blade `don-hang/{order}/thanh-toan` |
 | Lịch | Huỷ khoản quá hạn (mỗi phút), tra cứu trạng thái cổng (mỗi phút), xử lý hoàn tiền đang chờ (5 phút), gửi lại lệnh thu/huỷ khoản giữ tiền (5 phút), so khoản đã thu với cổng (21:00) | `vani:payment:expire|reconcile|refunds|authorizations|verify` |
 | Phản ứng event | `OrderCancellationRecorded`, `OrderAmountChangeRecorded` (trong transaction của đơn) → tất toán, đổi số phải thu; `ShipmentStatusChanged` → thu khoản đã uỷ quyền khi hàng rời kho. COD: Fulfillment gọi `Payments::collectCod` khi giao xong | — |
@@ -235,7 +234,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Mẫu tin | CRUD mẫu theo loại × kênh × ngôn ngữ | `templates*` |
 | Nhật ký | Xem tin đã gửi/lỗi, gửi lại tin lỗi | `logs`, `logs/resend` |
 | Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
-| Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh là plugin (ví dụ `vani.zalo-zns`) | — |
+| Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh ngoài email là plugin (hiện không có) | — |
 | Lịch | Dọn nhật ký cũ (03:30) | `model:prune` (`NotificationLog` là `MassPrunable`) |
 | Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged`, `PaymentCaptured`, `RefundCompleted`, `ReturnRequested`, `ReturnStatusChanged` và các event sửa đơn → gửi tin cho khách | — |
 

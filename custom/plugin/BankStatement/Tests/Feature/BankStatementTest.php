@@ -78,7 +78,7 @@ it('số tiền ghi nợ (âm) bị bỏ qua; số tiền có phần thập phâ
 
 it('khoản chờ của cổng không cho xác nhận tay → dòng lệch có ghi chú, các dòng sau vẫn được nhập', function () {
     [$a, $b] = [($this->place)(), ($this->place)()];
-    DB::table('payments')->where('order_id', $a->id)->update(['gateway_code' => 'vnpay']);
+    DB::table('payments')->where('order_id', $a->id)->update(['gateway_code' => 'fake_online']);
     $csv = "Mã GD;Số tiền;Nội dung\nFT201;330000;{$a->number}\nFT202;330000;{$b->number}\n";
 
     $this->post($this->tool, ['file' => UploadedFile::fake()->createWithContent('saoke.csv', $csv)])

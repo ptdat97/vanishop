@@ -34,7 +34,7 @@ flowchart LR
     end
     WH --> A[[Đối tác: ERP, ODO, POS]]
     A -- REST --> API
-    CN <--> B[[SaaS: GHN, VNPay, MISA, Shopee]]
+    CN <--> B[[Dịch vụ ngoài]]
     B -- webhook --> IN
 ```
 

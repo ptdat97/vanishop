@@ -42,7 +42,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | GdCashOnDeliver | `vani.cod` | Điều kiện hiện COD (ngưỡng, vùng) |
 | OfflinePay | `vani.bank-transfer` | — |
 | FlatShipping | `vani.shipping-flat-rate` | — |
-| VnPay | `vani.vnpay` | — |
+| VnPay | ⛔ không làm | — |
 | MeiliSearch | ~~`vani.search-meilisearch`~~ ⛔ đã gỡ 2026-11-12 (tìm kiếm bằng SQL) | — |
 | ProvincesVN | `vani.provinces-vn` (dữ liệu đã dùng lại) | — |
 | MediaOptimizer | Core: ảnh thu nhỏ `public/cache`; `vani.media-webp` | Tạo sẵn thumbnail qua queue |
@@ -53,7 +53,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | ReturnExchange | Core: Returns (nhập lại tồn, thông báo, đổi hàng) | — |
 | ProductSlug | Core: slug sản phẩm (Catalog) | Tự sinh slug không dấu từ tên |
 | VariantColor | Core: Style → Màu (mã hex) | — |
-| ZaloNotify | `vani.zalo-zns` | Nhật ký giao tin, danh sách chặn |
+| ZaloNotify | ⛔ không làm; nhân viên chép tin ở trang đơn | — |
 | ErpConnect | Core: Integration API v1 (đồng bộ delta, webhook, tồn theo SKU) | Connector ERP: đóng băng (roadmap Phase 9) |
 
 ### B. Chuyển sang — đủ extension point (16)
@@ -67,17 +67,12 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | M1 | ExtraContent | gộp vào `vani.cms` ✅ 1.5.0, 2026-11-05 ([đặc tả](specs/store-content.md)) | `StorefrontBlock`, slot danh mục/brand |
 | M1 | Bestseller | khối "Bán chạy" trong `vani.storefront-extras` ✅ 2026-11-05 ([đặc tả](specs/storefront-extras.md)) | `StorefrontBlock`, `OrderStatistics` |
 | M1 | StorefrontBlocks (Core đã có khung `StorefrontBlock` + page builder; chuyển khối đã xem, video hero; trang hàng mới đã có) | `vani.storefront-extras` ([đặc tả](specs/storefront-extras.md))  ✅ 2026-11-05| `StorefrontBlock`, Storefront API |
-| **M2** ❄️ | VnShipping (GHTK) | `vani.ghtk` (đóng băng — kết nối ngoài) | `ShippingCarrier` + `ShippingRateProvider` (mẫu `FakeApiCarrier` trong test Fulfillment) |
-| M2 ❄️ | OrderTracking (đóng băng — kết nối ngoài) | bổ sung plugin hãng (`vani.ghtk`…) + slot tra cứu đơn | Webhook/đồng bộ hãng, `shipment_events` |
-| M2 ❄️ | CodReconcile (đóng băng — dữ liệu đối soát từ hãng) | `vani.cod-reconciliation` | Events fulfillment, `adminPages`, đối soát thanh toán |
-| M2 ❄️ | Social (đóng băng — kết nối ngoài) | `vani.social-login` | `AuthProvider` (W5b) |
-| M2 ❄️ | TwilioVerifyLogin (đóng băng — kết nối ngoài) | `vani.twilio-verify` | `OtpSender` |
 | M2 | ProductQna | `vani.product-qna` | `storefrontRoutes`, slot PDP, `adminPages` |
 | M2 | ReviewsPro | `vani.reviews` → `vani.product-reviews` ([đặc tả](specs/product-reviews.md)) | `storefrontRoutes`, slot PDP, `OrderCompleted` (xác minh mua), Thư viện ảnh |
 | M2 | ProductCompare | `vani.product-compare` | `storefrontPages`, slot thẻ sản phẩm |
 | M2 | ScarcitySignals | `vani.scarcity-signals` ✅ 2026-11-05 ([đặc tả](specs/scarcity-signals.md)) | `StorefrontEnricher` (product, product_card), `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByProduct` (0.3.85) |
 
-> ❄️ **Đóng băng (Owner, 2026-11-05):** tính năng cần kết nối dịch vụ bên ngoài (hãng vận chuyển, đăng nhập mạng xã hội, OTP, dịch máy — [ADR-041](../19-adr/ADR-041-translation-provider.md)…) tạm dừng; plugin kết nối đã có (`vani.ghn`, `vani.vnpay`, `vani.vietqr`, `vani.zalo-zns`, `vani.sms-brandname`, `vani.search-meilisearch`) chỉ sửa lỗi, không thêm tính năng. Tập trung Storefront; M2 còn làm: ProductQna, ReviewsPro, ProductCompare.
+> ⛔ **Không chuyển (Owner, 2026-12-25):** VnShipping, OrderTracking, CodReconcile, Social, TwilioVerifyLogin, VnPay, ZaloNotify — kết nối dịch vụ ngoài, [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Đối soát COD làm bằng bảng kê nhập từ file.
 
 ### C. Chuyển sang — cần thiết kế/extension point trước (6)
 
@@ -107,7 +102,7 @@ Tổng: 16 (A) + 16 (B) + 6 (C) + 5 (D) = 43.
 |---|---|---|
 | M0 | Đặc tả nhóm B đợt M1 + phiếu đối chiếu nhóm A | Đặc tả được Owner duyệt |
 | M1 | 7 plugin storefront/nội dung phục vụ go-live | Mỗi plugin qua bước 5; E2E storefront có pixel, size chart, lookbook |
-| M2 | Vận chuyển, đăng nhập, tương tác sản phẩm | Như trên; `vani.ghtk` chạy sandbox thật |
+| M2 | Tương tác sản phẩm | Như trên |
 | M3 | Nhóm C, sau khi Core có extension point tương ứng | EP mới có contract test; plugin là implementation tham chiếu |
 | — | Nhóm D | Theo quyết định của Owner |
 

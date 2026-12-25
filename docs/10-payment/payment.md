@@ -8,13 +8,13 @@
 >
 > **Slice 9:** giao thành công vận đơn có COD → payment `paid`, đơn `cod_collected` (idempotent theo vận đơn).
 >
-> **Chưa có / chưa xác nhận:** ngưỡng phê duyệt hoàn tiền 2 bước, xác nhận tích hợp cổng với nhà cung cấp/sandbox thật, và cấu hình credential riêng theo pháp nhân. Plugin `vani.vietqr` (slice 10) đã có tạo QR động và xác minh callback HMAC; tài khoản và khoá ký cấu hình trong Admin (`Settings`, secret mã hoá); chưa có truy vấn giao dịch/hoàn tiền qua cổng.
+> **Chưa có / chưa xác nhận:** ngưỡng phê duyệt hoàn tiền 2 bước, cấu hình credential riêng theo pháp nhân. Chưa có plugin cổng online ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); khung cổng (callback, tra cứu, hoàn tiền) có contract test chạy trên cổng giả.
 
 ## 1. Trách nhiệm
 
 | Core (`modules/Payment`) | Plugin |
 |---|---|
-| Payment, transaction, refund; trạng thái `payment_status` | Cổng: VietQR, VNPay, MoMo, ZaloPay, ShopeePay, BNPL |
+| Payment, transaction, refund; trạng thái `payment_status` | Cổng thanh toán |
 | Khung `PaymentGateway` + registry; sổ đối soát (`Reconciliations`) | Nhập sao kê ngân hàng (`vani.bank-statement`) |
 | Xác nhận thủ công của nhân viên, ghi nhận thu COD | COD (`vani.cod`), chuyển khoản (`vani.bank-transfer`), chống bom hàng COD (`vani.cod-risk-guard`) |
 | Xử lý IPN/webhook chung: xác thực, idempotency, ghi transaction | |
@@ -25,14 +25,14 @@
 ```php
 interface PaymentGateway
 {
-    public function code(): string;                                        // 'cod', 'manual_bank_transfer', 'vietqr'...
+    public function code(): string;                                        // 'cod', 'manual_bank_transfer'...
     public function isAvailable(PaymentContext $ctx): bool;                // theo số tiền, thiết bị, health
     public function initiate(PaymentData $payment): PaymentInitiation;     // redirect URL / QR / deeplink / none
     public function capabilities(): GatewayCapabilities;                   // refund? partial refund? authorize/capture?
 }
 ```
 
-Callback, query và refund không phải phương thức bắt buộc của `PaymentGateway`: plugin khai báo riêng qua `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments` khi hỗ trợ. Settings hiện lưu cấu hình một cấp theo cửa hàng; secret VNPay/VietQR được mã hoá, còn profile credential tách theo pháp nhân chưa có.
+Callback, query và refund không phải phương thức bắt buộc của `PaymentGateway`: plugin khai báo riêng qua `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments` khi hỗ trợ. Settings hiện lưu cấu hình một cấp theo cửa hàng; secret được mã hoá, còn profile credential tách theo pháp nhân chưa có.
 
 ## 3. Dữ liệu và invariant
 
@@ -91,9 +91,9 @@ Reservation online được giữ đến khi hết hạn thanh toán cộng 10 p
 
 | Phương thức | Nơi triển khai |
 |---|---|
-| COD, chuyển khoản thủ công | Core |
-| VietQR tự xác nhận (NAPAS QR + webhook ngân hàng/Casso/SePay) | `vani.vietqr` |
-| Thẻ nội địa/quốc tế, QR ngân hàng (VNPay, OnePay, Payoo) | Plugin |
+| COD, chuyển khoản thủ công kèm mã QR | `vani.cod`, `vani.bank-transfer` |
+| Tự xác nhận chuyển khoản qua ngân hàng, VNPay | Không làm ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8) |
+| Thẻ nội địa/quốc tế (OnePay, Payoo) | Plugin; cổng nhận USD: [ADR-061](../19-adr/ADR-061-cross-border-markets.md) |
 | Ví điện tử (MoMo, ZaloPay, ShopeePay) | Plugin |
 | Trả góp / BNPL | `vani.bnpl` |
 
@@ -109,9 +109,9 @@ Plugin cổng thanh toán **phải** chạy bộ contract test của Core:
 // custom/plugin/<Plugin>/Tests/Feature/GatewayContractTest.php
 use Modules\Payment\Testing\PaymentGatewayContract;
 
-PaymentGatewayContract::define('vani.vietqr', fn () => new VietQrGateway(/* client giả */),
-    validCallback: fn (PaymentData $p) => Request::create('/callback', 'POST', VietQrFixtures::signed($p)),
-    tamperedCallback: fn (PaymentData $p) => Request::create('/callback', 'POST', VietQrFixtures::tampered($p)));
+PaymentGatewayContract::define('shop.sample-pay', fn () => new SamplePayGateway(/* client giả */),
+    validCallback: fn (PaymentData $p) => Request::create('/callback', 'POST', SamplePayFixtures::signed($p)),
+    tamperedCallback: fn (PaymentData $p) => Request::create('/callback', 'POST', SamplePayFixtures::tampered($p)));
 ```
 
 Bộ test kiểm tra: mã cổng hợp lệ; `initiate` idempotent; callback đúng chữ ký được chấp nhận và khớp payment/số tiền, bị sửa thì `InvalidCallback`; cổng không có callback luôn từ chối; nếu có `QueriesStatus` thì `query` trả trạng thái chuẩn hoá; nếu có `RefundsPayments`/`TracksRefunds` thì `refund` idempotent theo key. Cổng online mẫu: `modules/Payment/Tests/Feature/Fixtures/FakeOnlineGateway.php`.

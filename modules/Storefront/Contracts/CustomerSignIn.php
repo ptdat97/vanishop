@@ -9,7 +9,7 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Đăng nhập khách vào phiên web của storefront native sau khi một phương thức đăng nhập đã cấp token (email của Core,
- * OTP của plugin `vani.phone-otp-login`, mạng xã hội…): cấp lại phiên (chống session fixation), giữ token trong phiên, gộp giỏ
+ * tài khoản bên ngoài qua `AuthProvider`…): cấp lại phiên (chống session fixation), giữ token trong phiên, gộp giỏ
  * vãng lai vào giỏ của khách. Trả URL nên chuyển tới (trang khách định vào trước khi đăng nhập, hoặc trang tài khoản).
  */
 #[PluginApi(PluginApi::EXPERIMENTAL)]

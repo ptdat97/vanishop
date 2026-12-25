@@ -22,7 +22,7 @@ final class PaymentQrImage
         if ($payload === null || $payload === '') {
             return null;
         }
-        // Cổng đưa sẵn link ảnh (vd. `vani.vietqr`).
+        // Cổng đưa sẵn link ảnh.
         if (str_starts_with($payload, 'https://')) {
             return $payload;
         }

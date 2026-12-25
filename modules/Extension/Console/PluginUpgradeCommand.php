@@ -11,7 +11,7 @@ use Modules\Extension\Application\Plugins\PluginOperationFailed;
 
 final class PluginUpgradeCommand extends Command
 {
-    protected $signature = 'vani:plugin:upgrade {plugin : Id plugin, ví dụ vani.vietqr}';
+    protected $signature = 'vani:plugin:upgrade {plugin : Id plugin, ví dụ vani.lookbook}';
 
     protected $description = 'Nâng plugin đã cài lên version trong code: kiểm tra tương thích và chạy migration chưa chạy (cả khi version không đổi)';
 

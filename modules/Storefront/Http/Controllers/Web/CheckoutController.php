@@ -131,7 +131,7 @@ final class CheckoutController
         ]);
         // Không quên giỏ trong phiên: dòng chưa chọn còn ở lại (§3.8); giỏ đã đóng thì NativeCart::current() tự bỏ.
 
-        // Cổng chuyển hướng (VNPay…): sang trang cổng ngay; khách quay về qua return URL của cổng → trang đơn.
+        // Cổng chuyển hướng: sang trang cổng ngay; khách quay về qua return URL của cổng → trang đơn.
         $action = $result->payment?->action;
         if ($action !== null && $action->type === PaymentInitiation::REDIRECT && $action->url !== null) {
             return redirect()->away($action->url);

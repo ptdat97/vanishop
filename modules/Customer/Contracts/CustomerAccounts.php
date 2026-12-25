@@ -53,8 +53,8 @@ interface CustomerAccounts
 
     /**
      * Gửi mã một lần để xác nhận xoá tài khoản (0.5.96, reference-parity L40) — qua email trên hồ sơ (thư riêng cho việc xoá
-     * tài khoản) hoặc kênh OTP của plugin (SMS/ZNS) khi chưa có email. Còn việc dở → `customer.deletion_blocked`; không có
-     * kênh gửi (chưa có email, không plugin SMS/ZNS) → `customer.otp_unavailable` (dùng mật khẩu hoặc liên hệ cửa hàng).
+     * tài khoản) hoặc kênh OTP của plugin khi chưa có email. Còn việc dở → `customer.deletion_blocked`; không có
+     * kênh gửi (chưa có email, không plugin nào thêm kênh) → `customer.otp_unavailable` (dùng mật khẩu hoặc liên hệ cửa hàng).
      *
      * @return array{channel: string, expires_in: int}
      */
@@ -74,7 +74,7 @@ interface CustomerAccounts
      */
     public function marketingConsents(int $customerId): array;
 
-    /** Khách đang đồng ý nhận tin marketing qua kênh (`email`, `sms`, `zns`…). */
+    /** Khách đang đồng ý nhận tin marketing qua kênh (`email`, `sms`…). */
     public function marketingConsent(int $customerId, string $channel): bool;
 
     /**

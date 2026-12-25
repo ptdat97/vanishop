@@ -16,7 +16,7 @@ use Plugin\BankTransfer\Domain\VietQrPayload;
 
 /**
  * Chuyển khoản thủ công: hiển thị tài khoản của cửa hàng + nội dung = số đơn; nhân viên xác nhận đã nhận tiền
- * (Core: `manualConfirmation`). Đã chọn ngân hàng trong Admin thì kèm mã VietQR có sẵn số tiền và nội dung (L154). Tự xác nhận theo sao kê là plugin `vani.vietqr`.
+ * (Core: `manualConfirmation`). Đã chọn ngân hàng trong Admin thì kèm mã VietQR có sẵn số tiền và nội dung (L154). Đối chiếu hàng loạt bằng tệp sao kê: plugin `vani.bank-statement`.
  * Mã `manual_bank_transfer` giữ nguyên từ khi còn nằm trong Core — đơn cũ không đổi.
  */
 final class ManualBankTransferGateway implements PaymentGateway

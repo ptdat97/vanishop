@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Modules\Customer\Tests\Feature;
 
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\CustomerService;
 use Modules\Customer\Contracts\OtpSender;
+use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Tests\Feature\Fixtures\FakeOtpSender;
 use Modules\Extension\Contracts\Extensions;
@@ -39,7 +41,9 @@ final class CustomerTestHelpers
      */
     public static function account(string $phone = '0912345678', ?string $email = null): Customer
     {
-        $customer = app(CustomerService::class)->findOrCreateByPhone(Phones::fromString($phone)->e164);
+        $e164 = Phones::fromString($phone)->e164;
+        $customer = app(CustomerService::class)->activeByPhone($e164)
+            ?? Customer::query()->create(['public_id' => (string) Str::ulid(), 'phone' => $e164, 'status' => CustomerStatus::Active]);
         $customer->update([
             'email' => $customer->email ?? $email ?? self::email($phone), 'password' => self::PASSWORD,
             'registered_at' => $customer->registered_at ?? now(), 'email_verified_at' => now(),

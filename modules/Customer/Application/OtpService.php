@@ -24,7 +24,6 @@ final class OtpService
 {
     public function __construct(
         private readonly Extensions $extensions,
-        private readonly CustomerService $customers,
         private readonly string $secret,
         private readonly int $perPhone = 3,
         private readonly int $perIp = 10,
@@ -34,17 +33,7 @@ final class OtpService
     ) {}
 
     /**
-     * @return array{channel: string, expires_in: int}
-     */
-    public function request(string $e164, OtpPurpose $purpose, string $ip): array
-    {
-        $customer = $this->customers->activeByPhone($e164);
-
-        return $this->issue($e164, new CustomerContact($e164, $customer?->email, $customer?->full_name, $customer?->id), $purpose, $ip);
-    }
-
-    /**
-     * Mã gửi riêng tới SĐT (0.5.114, xác minh đăng ký): chỉ kênh tới được SĐT (SMS/ZNS của plugin) — mã qua email không
+     * Mã gửi riêng tới SĐT (0.5.114, xác minh đăng ký): chỉ kênh tới được SĐT (do plugin thêm) — mã qua email không
      * chứng minh khách giữ SĐT.
      *
      * @return array{channel: string, expires_in: int}
@@ -54,7 +43,7 @@ final class OtpService
         return $this->issue($e164, new CustomerContact($e164, null, null, null), $purpose, $ip);
     }
 
-    /** Có kênh gửi mã tới SĐT không (plugin SMS/ZNS đang bật). */
+    /** Có kênh gửi mã tới SĐT không (plugin thêm kênh đang bật). */
     public function canReachPhone(string $e164): bool
     {
         return $this->senders(new CustomerContact($e164, null, null, null)) !== [];
@@ -116,7 +105,7 @@ final class OtpService
             ]);
         });
 
-        // Thử kênh theo priority; kênh lỗi (vd. SĐT không dùng Zalo) → kênh kế tiếp.
+        // Thử kênh theo priority; kênh lỗi → kênh kế tiếp.
         ExternalCalls::guard('customer.otp.send');
         foreach ($senders as $sender) {
             try {

@@ -186,7 +186,7 @@ final class RuleController
                 'groups' => array_map(fn (array $group): array => ['value' => $group['id'], 'label' => $group['name']], $segments->groups()),
                 'promotions' => array_map(fn (VoucherPromotion $promotion): array => ['value' => $promotion->id, 'label' => $promotion->name], app(VoucherPromotions::class)->available(now()->getTimestamp())),
                 'shipment_statuses' => array_map(fn (string $code): array => ['value' => $code, 'label' => __("vani-workflow::texts.shipment_statuses.{$code}")], ['picked_up', 'in_transit', 'out_for_delivery', 'failed_attempt', 'delivered', 'returning', 'returned', 'cancelled']),
-                'payment_methods' => array_map(fn (string $code): array => ['value' => $code, 'label' => __("vani-workflow::texts.payment_methods.{$code}")], ['cod', 'bank_transfer', 'vietqr', 'vnpay']),
+                'payment_methods' => array_map(fn (string $code): array => ['value' => $code, 'label' => __("vani-workflow::texts.payment_methods.{$code}")], ['cod', 'manual_bank_transfer']),
                 'sources' => array_map(fn (string $code): array => ['value' => $code, 'label' => __("vani-workflow::texts.sources.{$code}")], ['web', 'app', 'zalo']),
                 'categories' => array_map(fn (array $row): array => ['value' => (string) $row['id'], 'label' => $row['name']], array_values($catalog->adminCategories($ids('order_has_category'), $locale))),
                 'brands' => array_map(fn (array $row): array => ['value' => (string) $row['id'], 'label' => $row['name']], array_values($catalog->visible('brand', $ids('order_has_brand'), $locale))),

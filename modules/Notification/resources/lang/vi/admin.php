@@ -27,7 +27,7 @@ return [
         'available_variables_variable_hint' => 'Biến có sẵn: :variable_hint',
         'cancel' => 'Huỷ',
         'channel' => 'Kênh',
-        'channel_parameters_json_zns_template' => 'Tham số của kênh (JSON, vd. ZNS: {"template_id": "123", "params": {"order_code": "{{ order_number }}"}})',
+        'channel_parameters_json' => 'Tham số của kênh (JSON, vd. {"template_id": "123", "params": {"order_code": "{{ order_number }}"}})',
         'content' => 'Nội dung',
         'delete' => 'Xoá',
         'delete_message_template' => 'Xoá mẫu tin này?',

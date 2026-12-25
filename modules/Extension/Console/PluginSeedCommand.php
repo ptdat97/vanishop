@@ -10,7 +10,7 @@ use Modules\Extension\Application\Plugins\PluginOperationFailed;
 
 final class PluginSeedCommand extends Command
 {
-    protected $signature = 'vani:plugin:seed {plugin : Id plugin, ví dụ vani.vietqr}
+    protected $signature = 'vani:plugin:seed {plugin : Id plugin, ví dụ vani.lookbook}
         {--rerun : Chạy lại mọi seeder (seeder phải idempotent)}';
 
     protected $description = 'Chạy seeder chưa chạy của plugin đã cài (cài/nâng cấp tự chạy; dùng sau khi sửa seeder lỗi)';

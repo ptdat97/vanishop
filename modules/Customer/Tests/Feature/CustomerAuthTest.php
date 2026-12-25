@@ -20,7 +20,7 @@ require_once __DIR__.'/CustomerTestHelpers.php';
 
 /*
 | Đăng nhập mặc định của Core (0.5.12): email + mật khẩu. Đăng ký chỉ gửi link xác minh; tài khoản tạo (hoặc nhận hồ sơ khách
-| vãng lai cùng email) khi bấm link. OTP theo SĐT là plugin `vani.phone-otp-login`.
+| vãng lai cùng email) khi bấm link.
 */
 
 beforeEach(function () {
@@ -249,9 +249,9 @@ it('model:prune xoá mã OTP hết hạn, mã còn hạn vẫn dùng được (L
     FakeOtpSender::$available = true;
     app(Extensions::class)->tag([FakeOtpSender::class], OtpSender::TAG);
     $otp = app(OtpService::class);
-    $otp->request('+84912345678', OtpPurpose::Register, '10.0.0.1');
+    $otp->requestToPhone('+84912345678', OtpPurpose::Register, '10.0.0.1');
     $this->travel(10)->minutes();
-    $otp->request('+84987654321', OtpPurpose::Register, '10.0.0.1');
+    $otp->requestToPhone('+84987654321', OtpPurpose::Register, '10.0.0.1');
 
     $this->artisan('model:prune')->assertSuccessful();
 

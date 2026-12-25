@@ -18,7 +18,7 @@ it('plugin chỉ dùng Contracts/Events/Testing của plugin đã khai báo tron
     $offenders = [];
     foreach ($plugins as $directory => $plugin) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$directory}", FilesystemIterator::SKIP_DOTS)) as $file) {
-            // Test của plugin được bật plugin khác để kiểm tra phối hợp (vd. ZNS dự phòng sang SMS).
+            // Test của plugin được bật plugin khác để kiểm tra phối hợp.
             if ($file->getExtension() !== 'php' || str_contains($file->getPathname(), '/Tests/')) {
                 continue;
             }

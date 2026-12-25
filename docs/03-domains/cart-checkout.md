@@ -8,7 +8,7 @@
 >
 > **Checkout đã có:** module `modules/Checkout`, contract `Checkout` (`quote`, `placeOrder`), totals pipeline, `CoreCheckoutValidator`, hook checkout, `PlaceOrder` một transaction + `Idempotency-Key` + `expected_total` ([ADR-023](../19-adr/ADR-023-stateless-checkout.md)). Thuế, phí giao hàng và phương thức thanh toán được cung cấp qua extension points/plugin hệ thống; giỏ nhiều brand vẫn tạo một đơn.
 >
-> **Giới hạn hiện tại:** các cổng/thông báo bên thứ ba cần kiểm thử sandbox/OA thật; chưa có carrier thương mại thật được chốt trong repo (GHN mock đã bị gỡ). Các giới hạn go-live được theo dõi trong [roadmap](../20-roadmap/roadmap.md).
+> **Giới hạn hiện tại:** chưa có cổng thanh toán online; hãng vận chuyển nhập tay hoặc bằng file ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Các giới hạn go-live được theo dõi trong [roadmap](../20-roadmap/roadmap.md).
 
 ## 1. Cart
 

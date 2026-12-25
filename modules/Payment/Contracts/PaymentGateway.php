@@ -11,7 +11,7 @@ use Modules\Payment\Contracts\Data\PaymentInitiation;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point (tag `vani.payment.gateways`). Bắt buộc ≥ 1 đang bật (ADR-029). Mọi cổng là plugin: `cod`, `manual_bank_transfer` (plugin hệ thống `vani.cod`, `vani.bank-transfer`), VietQR, VNPay, MoMo…
+ * Extension point (tag `vani.payment.gateways`). Bắt buộc ≥ 1 đang bật (ADR-029). Mọi cổng là plugin: `cod`, `manual_bank_transfer` (plugin hệ thống `vani.cod`, `vani.bank-transfer`), cổng online.
  * Bộ contract test: Modules\Payment\Testing\PaymentGatewayContract.
  *
  * Interface lõi chỉ gồm việc mọi cổng đều có. Khả năng khác là interface tuỳ chọn, Core kiểm tra bằng `instanceof`:

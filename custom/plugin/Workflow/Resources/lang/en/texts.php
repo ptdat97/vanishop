@@ -111,7 +111,7 @@ return [
         'picked_up' => 'Picked up', 'in_transit' => 'In transit', 'out_for_delivery' => 'Out for delivery', 'failed_attempt' => 'Delivery attempt failed',
         'delivered' => 'Delivered', 'returning' => 'Returning', 'returned' => 'Returned to sender', 'cancelled' => 'Cancelled',
     ],
-    'payment_methods' => ['cod' => 'COD', 'bank_transfer' => 'Bank transfer', 'vietqr' => 'VietQR', 'vnpay' => 'VNPay'],
+    'payment_methods' => ['cod' => 'COD', 'manual_bank_transfer' => 'Bank transfer'],
     'sources' => ['web' => 'Website', 'app' => 'App', 'zalo' => 'Zalo'],
     'form' => [
         'lookup_order' => 'Order number, e.g. VN2412001',

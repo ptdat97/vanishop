@@ -1,16 +1,16 @@
 # Notification
 
-> Trạng thái: **Partially Implemented** (2026-10-13). Module `modules/Notification` (context "CRUD domain", [ADR-002](../19-adr/ADR-002-ddd-boundaries.md)). Kênh ngoài email là plugin: [`vani.zalo-zns`](../../custom/plugin/ZaloZns/README.md). Plugin SMS brandname chưa có (chưa chốt nhà cung cấp).
+> Trạng thái: **Partially Implemented** (2026-10-13). Module `modules/Notification` (context "CRUD domain", [ADR-002](../19-adr/ADR-002-ddd-boundaries.md)). Kênh ngoài email là plugin; hiện không có plugin nào ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8), nhân viên chép tin ở trang đơn (§6).
 >
-> Theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md), mẫu tin và consent không có phạm vi brand: mẫu được chọn theo **loại × kênh gửi × locale**. ("Kênh" trong tài liệu này luôn là **kênh gửi tin**: mail, sms, zns.)
+> Theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md), mẫu tin và consent không có phạm vi brand: mẫu được chọn theo **loại × kênh gửi × locale**. ("Kênh" trong tài liệu này luôn là **kênh gửi tin**: mail, sms…)
 
 ## 1. Trách nhiệm
 
 | Core (`modules/Notification`) | Plugin |
 |---|---|
-| Mẫu tin theo **loại × kênh gửi × locale**, render biến `{{ ten_bien }}` | Kênh gửi: SMS brandname, Zalo ZNS, web push… (`NotificationChannel`) |
+| Mẫu tin theo **loại × kênh gửi × locale**, render biến `{{ ten_bien }}` | Kênh gửi khác (`NotificationChannel`) |
 | Chọn kênh, kiểm consent (tin marketing), nhật ký gửi, retry | Loại tin riêng (abandoned cart, loyalty…) gửi qua `Notifier` |
-| Tin giao dịch theo domain event của đơn/giao hàng | OTP qua SMS/ZNS (`OtpSender` của Customer) |
+| Tin giao dịch theo domain event của đơn/giao hàng | Kênh gửi mã một lần (`OtpSender` của Customer) |
 | Kênh `mail` (văn bản thuần, mailer Laravel `vani`: SMTP + người gửi theo Admin → Cài đặt → Email gửi đi, chưa đặt thì theo `MAIL_*`; nút gửi thử — 0.5.52) | |
 
 ## 2. Luồng gửi
@@ -22,11 +22,11 @@ flowchart LR
     L --> N[Notifier::notify]
     N -->|mỗi kênh có mẫu tin đang bật + liên lạc được| LOG[(notification_logs<br/>unique idempotency_key)]
     LOG -->|afterCommit| J[SendNotificationJob<br/>queue notifications]
-    J --> C{{NotificationChannel<br/>mail · sms · zns}}
+    J --> C{{NotificationChannel<br/>mail · kênh của plugin}}
 ```
 
-- **Chọn mẫu tin**: với mỗi kênh, mẫu đang bật của loại tin; locale của người nhận ghi đè `vi` (tin đơn hàng: `orders.locale` — 0.3.62). Kênh chỉ dùng khi plugin cung cấp kênh đang bật và `canReach()` người nhận (email cho `mail`, SĐT cho `sms`/`zns`).
-- **Render lúc xếp hàng**: `subject`, `body` và mọi chuỗi trong `meta` (tham số riêng của kênh, vd. ZNS `template_id` + `params`) được render rồi lưu vào nhật ký → mọi lần thử gửi cùng một nội dung.
+- **Chọn mẫu tin**: với mỗi kênh, mẫu đang bật của loại tin; locale của người nhận ghi đè `vi` (tin đơn hàng: `orders.locale` — 0.3.62). Kênh chỉ dùng khi plugin cung cấp kênh đang bật và `canReach()` người nhận (email cho `mail`, SĐT cho kênh nhắn tin).
+- **Render lúc xếp hàng**: `subject`, `body` và mọi chuỗi trong `meta` (tham số riêng của kênh) được render rồi lưu vào nhật ký → mọi lần thử gửi cùng một nội dung.
 - **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>` (cả đơn đổi hàng), `order_updated:<mã lần sửa>`, `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`, `staff_order_placed:<order id>:<sha1 email>`, `payment_received:<payment id>`, `refund_completed:<refund id>`, `return_<trạng thái>:<return id>`.
 - **Retry**: `SendResult::retryable` → thử lại (backoff 1m, 5m, 15m, 1h; tối đa 5 lần), `permanent` → `failed`. Exception bất ngờ coi như retryable.
 - Tin marketing cần consent theo kênh. Email nhận phải khớp email hiện tại đã xác minh của khách. Core kiểm tra khi xếp hàng và trước mỗi lần gửi. Nhật ký ghi `skipped` với `consent.missing` hoặc `email.unverified`. Tin giao dịch dùng thông tin liên hệ trên đơn.
@@ -53,14 +53,14 @@ flowchart LR
 | `return_rejected` | sang `rejected` | + `reject_reason`: lý do nhân viên ghi, **khách đọc được** |
 | `staff_order_placed` (L153) | `OrderPlaced`, trừ đơn đổi hàng. **Gửi nhân viên**: mỗi địa chỉ ở Admin → Cài đặt → Đơn hàng & đổi trả → Email nhận báo đơn mới một tin; để trống thì không báo | `store_name`, `customer_name`, `order_number`, `total`, `items`, `payment_note` (thu khi giao, đã trả hoặc chờ trả), `order_url` (trang đơn trong Admin, cần đăng nhập). Không có số điện thoại, địa chỉ của khách. Theo ngôn ngữ mặc định của cửa hàng |
 
-Loại tin được khai báo qua `NotificationCatalog` (Core: 14 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 14 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
+Loại tin được khai báo qua `NotificationCatalog` (Core: 14 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 14 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu cho kênh khác tạo trong Admin → Thông báo khi bật plugin của kênh đó.
 
 ## 4. Contract
 
 ```php
 interface NotificationChannel            // tag vani.notification.channels
 {
-    public function code(): string;                          // mail | sms | zns | …
+    public function code(): string;                          // mail | sms | …
     public function canReach(Recipient $recipient): bool;
     public function send(OutgoingMessage $message): SendResult; // sent(id) | retryable(err) | permanent(err)
 }
@@ -88,4 +88,4 @@ interface Notifier
 
 ## 7. Chưa có
 
-Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing, kênh dự phòng cho tin giao dịch (ZNS lỗi → SMS; hiện chỉ OTP có dự phòng).
+Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing, kênh dự phòng cho tin giao dịch (hiện chỉ mã một lần có dự phòng).

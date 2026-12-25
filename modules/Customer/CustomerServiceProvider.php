@@ -31,7 +31,6 @@ use Modules\Customer\Application\Listeners\RememberPreferredLocale;
 use Modules\Customer\Application\OtpSenders\EmailOtpSender;
 use Modules\Customer\Application\OtpSenders\LogOtpSender;
 use Modules\Customer\Application\OtpService;
-use Modules\Customer\Application\PhoneOtpLoginService;
 use Modules\Customer\Console\ReplayProfileEventsCommand;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerApiSignIn;
@@ -41,7 +40,6 @@ use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\OtpSender;
-use Modules\Customer\Contracts\PhoneOtpLogin;
 use Modules\Customer\Http\Middleware\AuthenticateCustomer;
 use Modules\Customer\Http\Middleware\CustomerSession;
 use Modules\Customer\Persistence\Models\Customer;
@@ -71,7 +69,7 @@ use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Support\ModuleServiceProvider;
 
 /**
- * Khách hàng hợp nhất toàn Owner ("Vani ID"): hồ sơ, xác thực OTP/mật khẩu, sổ địa chỉ, consent, merge, ẩn danh hoá.
+ * Khách hàng hợp nhất toàn Owner ("Vani ID"): hồ sơ, xác thực, sổ địa chỉ, consent, merge, ẩn danh hoá.
  *
  * @see docs/03-domains/customer.md
  */
@@ -98,7 +96,6 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $this->app->bind(CustomerAccounts::class, CustomerAccountService::class);
         $this->app->bind(OtpService::class, fn (Application $app): OtpService => new OtpService(
             $app->make(Extensions::class),
-            $app->make(CustomerService::class),
             (string) config('app.key'),
             (int) config('vanishop.customer.otp.per_phone', 3),
             (int) config('vanishop.customer.otp.per_ip', 10),
@@ -112,8 +109,6 @@ final class CustomerServiceProvider extends ModuleServiceProvider
             (int) config('vanishop.customer.token_ttl_days', 90),
             (int) config('vanishop.customer.email_auth.verify_ttl_hours', 24),
         ));
-        // OTP theo SĐT: phương thức bổ sung do plugin `vani.phone-otp-login` bật (0.5.12).
-        $this->app->bind(PhoneOtpLogin::class, PhoneOtpLoginService::class);
         $this->app->bind(CustomerApiSignIn::class, CustomerApiSignInService::class);
         $this->app->bind(LogOtpSender::class, fn (): LogOtpSender => new LogOtpSender((bool) config('vanishop.customer.otp.log_sender', false)));
         $this->app->make(Extensions::class)->tag([EmailOtpSender::class, LogOtpSender::class], OtpSender::TAG);

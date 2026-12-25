@@ -234,7 +234,7 @@ return [
         'supported' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_LOCALES', 'vi'))))),
         // Tên hiển thị của ngôn ngữ (tab bản dịch trong Admin).
         'labels' => ['vi' => 'Tiếng Việt', 'en' => 'English'],
-        // Mã ngôn ngữ_vùng cho thẻ chia sẻ `og:locale` (Facebook, Zalo); chưa khai thì dùng nguyên mã ngôn ngữ.
+        // Mã ngôn ngữ_vùng cho thẻ chia sẻ `og:locale`; chưa khai thì dùng nguyên mã ngôn ngữ.
         'og_locales' => ['vi' => 'vi_VN', 'en' => 'en_US'],
         // Đường dẫn storefront theo ngôn ngữ (ADR-038), khoá = tên route bỏ `storefront.`. Ngôn ngữ mặc định không tiền
         // tố; ngôn ngữ khác dưới `/<mã>`. Ngôn ngữ (hoặc khoá) chưa khai báo dùng đường dẫn của ngôn ngữ mặc định.
@@ -438,7 +438,7 @@ return [
             // Có storefront ngoài → mặc định `<storefront>/huy-nhan-tin/{token}`.
             'unsubscribe_url' => env('VANI_CUSTOMER_UNSUBSCRIBE_URL'),
         ],
-        // OTP: khung gửi mã (OtpSender) dùng bởi plugin đăng nhập OTP (`vani.phone-otp-login`).
+        // OTP: khung gửi mã (OtpSender) cho mã xoá tài khoản và xác minh đăng ký.
         'otp' => [
             // Giới hạn yêu cầu OTP trong cửa sổ `window` giây (chống SMS pumping).
             'per_phone' => (int) env('VANI_OTP_PER_PHONE', 3),
@@ -447,7 +447,7 @@ return [
             // Hiệu lực mã (giây) và số lần nhập sai tối đa.
             'ttl' => (int) env('VANI_OTP_TTL', 300),
             'max_attempts' => (int) env('VANI_OTP_MAX_ATTEMPTS', 5),
-            // CHỈ dev: ghi mã OTP vào log khi chưa có kênh SMS/ZNS.
+            // CHỈ dev: ghi mã OTP vào log khi chưa có kênh gửi tới SĐT.
             'log_sender' => (bool) env('VANI_OTP_LOG_SENDER', env('APP_ENV') === 'local'),
         ],
     ],

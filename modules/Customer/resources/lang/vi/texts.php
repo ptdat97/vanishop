@@ -40,7 +40,7 @@ return [
         'label' => 'Xác minh khi khách đăng ký',
         'none' => 'Không — tạo tài khoản ngay khi điền đủ thông tin',
         'email' => 'Email — gửi link xác minh',
-        'otp' => 'OTP — gửi mã tới số điện thoại (cần plugin SMS/Zalo ZNS)',
+        'otp' => 'OTP — gửi mã tới số điện thoại (cần plugin gửi tin tới số điện thoại)',
         'help' => 'Khách điền họ tên, email, SĐT, mật khẩu. Email hoặc SĐT trùng khách đã đặt hàng thì luôn phải xác minh trước khi nhận lịch sử đơn. Chọn OTP mà chưa có plugin gửi mã tới SĐT thì dùng link email.',
     ],
     'operations' => [

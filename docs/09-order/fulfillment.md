@@ -10,10 +10,10 @@
 
 | Core (`modules/Fulfillment`) | Plugin |
 |---|---|
-| Shipment, shipment line, trạng thái chuẩn hoá, lịch sử | Hãng vận chuyển kết nối API (plugin `ShippingCarrier`, vd. GHN, GHTK — chưa chốt hãng) |
+| Shipment, shipment line, trạng thái chuẩn hoá, lịch sử | Hãng vận chuyển kết nối API (plugin `ShippingCarrier`): không làm, [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8 |
 | `SourcingStrategy` mặc định `reserved_locations` | Sourcing nâng cao, ship-from-store |
 | Giao hàng tận nơi | Nhận tại cửa hàng (BOPIS): *Designed*, cần extension point `FulfillmentMethod` |
-| Carrier `manual` (nhập mã vận đơn); nhập bảng kê COD của hãng (`CodStatement`) | Phí giao cố định (`vani.shipping-flat-rate`); phân hãng theo tuyến (`vani.carrier-routing`) |
+| Carrier `manual` (nhập mã vận đơn); nhập bảng kê COD của hãng (`CodStatement`) | Phí giao cố định (`vani.shipping-flat-rate`) |
 | Xử lý nội bộ; chế độ `external` (hệ thống ngoài qua Integration API): *Designed*, §4 | Connector ODO (đóng băng) |
 
 ## 2. Contract

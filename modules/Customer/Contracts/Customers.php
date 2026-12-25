@@ -27,7 +27,7 @@ interface Customers
     public function resolveForCheckout(string $phone, string $fullName, ?string $email): int;
 
     /**
-     * Khách đang đồng ý nhận tin qua kênh (`email`, `sms`, `zns`) × mục đích (`marketing`).
+     * Khách đang đồng ý nhận tin qua kênh (`email`, `sms`…) × mục đích (`marketing`).
      */
     public function hasConsent(int $customerId, string $channel, string $purpose): bool;
 }

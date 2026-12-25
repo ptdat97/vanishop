@@ -545,7 +545,6 @@ class Modules\Customer\Contracts\Data\CustomerSummary
 class Modules\Customer\Contracts\Data\ExternalIdentity
   __construct(string $provider, string $subject, ?string $phone = NULL, bool $phoneVerified = false, ?string $email = NULL, bool $emailVerified = false, ?string $fullName = NULL)
 enum Modules\Customer\Contracts\Data\OtpPurpose
-  const Login = \Modules\Customer\Contracts\Data\OtpPurpose::Login
   const DeleteAccount = \Modules\Customer\Contracts\Data\OtpPurpose::DeleteAccount
   const Register = \Modules\Customer\Contracts\Data\OtpPurpose::Register
   static cases(): array
@@ -558,9 +557,6 @@ interface Modules\Customer\Contracts\OtpSender
   priority(): int
   isAvailable(Modules\Customer\Contracts\Data\CustomerContact $contact): bool
   send(Modules\Customer\Contracts\Data\CustomerContact $contact, string $code, Modules\Customer\Contracts\Data\OtpPurpose $purpose): void
-interface Modules\Customer\Contracts\PhoneOtpLogin
-  requestCode(string $phone, string $ip): array
-  login(string $phone, string $code, ?string $device = NULL): array
 class Modules\Customer\Contracts\Requests\AddressRequest extends Illuminate\Foundation\Http\FormRequest
   rules(): array
   partial(): bool

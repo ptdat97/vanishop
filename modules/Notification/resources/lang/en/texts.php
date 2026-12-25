@@ -48,7 +48,7 @@ return [
         'return_received' => 'Returned items received',
         'return_rejected' => 'Return request declined',
         'retention_months' => 'Keep notification logs (months)',
-        'retention_months_help' => 'Email/SMS/ZNS delivery logs older than this are deleted nightly.',
+        'retention_months_help' => 'Delivery logs older than this are deleted nightly.',
         'staff_order_placed' => 'Tell staff about a new order',
         'view_message_templates_send_log' => 'View message templates and the send log',
     ],

@@ -119,7 +119,7 @@ it('giới hạn 10 lần đăng ký mỗi phút theo IP', function () {
     $this->postJson("{$this->api}/subscriptions", ['variant_id' => $this->s->id, 'email' => 'a11@example.test'])->assertTooManyRequests();
 });
 
-it('bật số điện thoại: chuẩn hoá E.164, số sai bị từ chối; chưa có mẫu ZNS thì khách vẫn chờ và không chiếm chỗ trong lô', function () {
+it('bật số điện thoại: chuẩn hoá E.164, số sai bị từ chối; chưa có mẫu tin cho SĐT thì khách vẫn chờ và không chiếm chỗ trong lô', function () {
     ($this->set)('enabled_channels', 'email_phone');
     $this->postJson("{$this->api}/subscriptions", ['variant_id' => $this->s->id, 'phone' => '123'])->assertUnprocessable();
     $this->postJson("{$this->api}/subscriptions", ['variant_id' => $this->s->id, 'phone' => '0912 345 678'])->assertCreated();

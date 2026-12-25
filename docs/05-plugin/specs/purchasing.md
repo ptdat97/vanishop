@@ -42,7 +42,7 @@ Danh sách đơn mua lọc theo trạng thái, nhà cung cấp, quá ngày dự 
 ## Ngoài phạm vi
 
 - Công nợ nhà cung cấp (đã trả, còn nợ): nghiêng về kế toán.
-- Gửi đơn mua tự động cho nhà cung cấp qua API/Zalo (kết nối ngoài đang đóng băng).
+- Gửi đơn mua tự động cho nhà cung cấp qua API/Zalo (không làm, [ADR-033](../../19-adr/ADR-033-out-of-scope.md) mục 8).
 
 ## Câu hỏi cần Owner trả lời khi mở lại
 

@@ -31,8 +31,7 @@ use Modules\Shared\Support\StoreLocale;
 /**
  * Đăng nhập khách. Mặc định của Core (0.5.12): **email + mật khẩu** — đăng ký chờ xác minh qua link email, tài khoản chỉ tạo
  * (hoặc nhận hồ sơ khách vãng lai cùng email) khi bấm link, nên không ai chiếm được lịch sử đơn của email không thuộc mình.
- * OTP theo SĐT là phương thức bổ sung do plugin bật (`vani.phone-otp-login` qua contract `PhoneOtpLogin`); đăng nhập mạng xã
- * hội qua `AuthProvider`. Phiên API là personal access token của Sanctum (ADR-057).
+ * Phương thức khác do plugin thêm qua `AuthProvider`. Phiên API là personal access token của Sanctum (ADR-057).
  */
 final class AuthService
 {
@@ -74,7 +73,7 @@ final class AuthService
      * - `none`: tạo tài khoản và đăng nhập ngay — trừ khi email/SĐT trùng hồ sơ khách vãng lai đã đặt hàng: khi đó phải xác minh
      *   (email trùng → link email; chỉ SĐT trùng → OTP nếu có kênh gửi tới SĐT, không thì link email) rồi mới nhận lịch sử đơn;
      * - `email`: giữ yêu cầu trong cache, gửi link xác minh (như trước);
-     * - `otp`: gửi mã tới SĐT qua kênh của plugin (SMS/ZNS); không có kênh tới SĐT, hoặc email trùng hồ sơ đã có đơn → link email.
+     * - `otp`: gửi mã tới SĐT qua kênh của plugin; không có kênh tới SĐT, hoặc email trùng hồ sơ đã có đơn → link email.
      * Email/SĐT đã là tài khoản → `customer.email_taken` / `customer.phone_taken`.
      *
      * @return array{status: 'registered'|'verify_email'|'verify_otp', reason: 'setting'|'existing_customer'|null, email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
@@ -240,30 +239,6 @@ final class AuthService
         } catch (UniqueConstraintViolationException) {
             throw CustomerRejected::emailTaken();
         }
-    }
-
-    /**
-     * Xác thực OTP (plugin `vani.phone-otp-login` qua `PhoneOtpLogin`) → đăng nhập. SĐT chưa có hồ sơ → tạo; profile ẩn (đã đặt hàng vãng lai) → thành tài khoản,
-     * giữ nguyên lịch sử đơn.
-     *
-     * @return array{customer: CustomerData, token: string, customer_id: int}
-     */
-    public function loginWithOtp(string $e164, string $code, ?string $device = null): array
-    {
-        $this->otp->verify($e164, OtpPurpose::Login, $code);
-
-        return DB::transaction(function () use ($e164, $device): array {
-            $guestProfile = $this->customers->activeByPhone($e164);
-            $customer = $guestProfile ?? $this->customers->findOrCreateByPhone($e164);
-            $customer = Customer::query()->whereKey($customer->id)->lockForUpdate()->firstOrFail();
-
-            if (! $customer->isRegistered()) {
-                $customer->update(['registered_at' => now(), 'phone_verified_at' => now()]);
-                event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $guestProfile !== null));
-            }
-
-            return $this->startSession($customer, $device);
-        });
     }
 
     /**

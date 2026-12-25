@@ -12,7 +12,7 @@
 
 - **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 144 test, 143 pass và 1 skip (2026-12-25). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
 - **DDD thực dụng:** bounded context và contract tách theo nghiệp vụ; `PlaceOrder` là điều phối đồng bộ qua nhiều module trên cùng database. Không có căn cứ từ bộ architecture test hiện tại để kết luận cần viết lại ranh giới module.
-- **Microkernel và plugin:** 41 plugin trong `custom/plugin/` đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
+- **Microkernel và plugin:** 36 plugin trong `custom/plugin/` đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
 - **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 còn ở mức Designed. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
 - **Database, transaction và concurrency:** MySQL/InnoDB là mục tiêu production; checkout và tồn kho dùng transaction/row locks, còn worker outbox dùng `FOR UPDATE SKIP LOCKED`. Cache và queue mặc định là database; Redis/Horizon dùng khi có nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)); không có Redis counter cho flash sale. Các cơ chế này có test concurrency, nhưng tải production chưa được đo.
 - **Ranh giới event/outbox:** event nghiệp vụ được dispatch sau commit; listener Integration sau đó ghi event feed và fan-out outbox trong transaction riêng. Đây không phải transactional outbox nguyên tử với transaction đặt đơn. Nếu process dừng giữa hai bước, reconciliation định kỳ bù các event thuộc phạm vi hỗ trợ; xem [consistency](../02-architecture/consistency.md) và [integration-platform](../11-integration/integration-platform.md).
@@ -22,7 +22,7 @@
 
 Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), [roadmap §2](../20-roadmap/roadmap.md) và git history.
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
+**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L24, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook). Kết nối dịch vụ ngoài chưa dùng đã bỏ hẳn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); Admin API đóng băng theo Owner.
 
 ## Thang trạng thái
 
@@ -75,11 +75,11 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Ordering** | Partial | Sửa đơn quốc tế, webhook sửa đơn (L117) |
 | **Fulfillment** | Partial | Nhận tại cửa hàng (`FulfillmentMethod`, Designed), chuyển giữ hàng giữa kho, chế độ external, hãng thật (plugin, chưa chốt hãng) |
 | **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
-| **Payment** | Partial | Phê duyệt hoàn tiền 2 bước, xác nhận sandbox/production cho cổng online, hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
-| **Customer** | Partial | `/me/returns`, chưa có plugin `AuthProvider` ([customer](../03-domains/customer.md)) |
+| **Payment** | Partial | Phê duyệt hoàn tiền 2 bước, hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
+| **Customer** | Partial | `/me/returns` ([customer](../03-domains/customer.md)) |
 | **Notification** | Partial | Email HTML theo theme, chiến dịch marketing, kênh dự phòng cho tin giao dịch, gửi lại từ Admin ([notification §7](../03-domains/notification.md)) |
 | **Integration** | Partial (đóng băng) | Một số endpoint ghi; connector thật ([integration-platform](../11-integration/integration-platform.md)) |
-| **Storefront** | Partial | Purge CDN theo event (L4) ([storefront](../14-storefront/storefront.md)) |
+| **Storefront** | Partial | L24, L68 ([storefront](../14-storefront/storefront.md)) |
 | **Reporting** (plugin `vani.reports`) | Partial | Báo cáo khách hàng, `vani.advanced-reports` |
 | **Content** (plugin `vani.cms`) | Partial | Thẻ bài viết |
 
@@ -101,12 +101,11 @@ Bảng và cột thật: [schema.generated](../07-database/schema.generated.md) 
 
 ## Plugin
 
-> 41 plugin trong `custom/plugin/` (2026-12-25). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
+> 36 plugin trong `custom/plugin/` (2026-12-25). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
 
 | Phân loại | Plugin |
 |---|---|
-| **Completed trong phạm vi đã chốt** (38) | `vani.abandoned-cart`, `vani.back-in-stock`, `vani.bank-statement`, `vani.bank-transfer`, `vani.bundles`, `vani.carrier-routing`, `vani.cms`, `vani.cod`, `vani.cod-risk-guard`, `vani.cost-price`, `vani.coupon-code`, `vani.einvoice`, `vani.lookbook`, `vani.loyalty`, `vani.media-webp`, `vani.phone-otp-login`, `vani.phone-vn`, `vani.preorder`, `vani.pricing-campaign`, `vani.product-reviews`, `vani.product-views`, `vani.promotion-rules`, `vani.provinces-vn`, `vani.recently-viewed`, `vani.reports`, `vani.scarcity-signals`, `vani.shipping-flat-rate`, `vani.shipping-international`, `vani.size-chart`, `vani.store-contents`, `vani.storefront-extras`, `vani.tax-vn-vat`, `vani.tiptap-editor`, `vani.tracking-pixels`, `vani.video-youtube`, `vani.warehouse`, `vani.wishlist`, `vani.workflow` |
-| **Partial — cần xác nhận nhà cung cấp / hoàn thiện luồng thật** (3) | `vani.vietqr`: [`VietQrGateway`](../../custom/plugin/VietQr/Infrastructure/VietQrGateway.php) chưa truy vấn giao dịch qua ngân hàng; hoàn tiền không gọi API ngân hàng, cần thao tác thủ công. `vani.vnpay`: contract và feature test có, nhưng sandbox TMN thật chưa được xác nhận. `vani.zalo-zns`: HTTP fake test có, OA thật và mã lỗi nhà cung cấp chưa được xác nhận. |
+| **Completed trong phạm vi đã chốt** (36) | `vani.abandoned-cart`, `vani.back-in-stock`, `vani.bank-statement`, `vani.bank-transfer`, `vani.bundles`, `vani.cms`, `vani.cod`, `vani.cod-risk-guard`, `vani.cost-price`, `vani.coupon-code`, `vani.einvoice`, `vani.lookbook`, `vani.loyalty`, `vani.media-webp`, `vani.phone-vn`, `vani.preorder`, `vani.pricing-campaign`, `vani.product-reviews`, `vani.product-views`, `vani.promotion-rules`, `vani.provinces-vn`, `vani.recently-viewed`, `vani.reports`, `vani.scarcity-signals`, `vani.shipping-flat-rate`, `vani.shipping-international`, `vani.size-chart`, `vani.store-contents`, `vani.storefront-extras`, `vani.tax-vn-vat`, `vani.tiptap-editor`, `vani.tracking-pixels`, `vani.video-youtube`, `vani.warehouse`, `vani.wishlist`, `vani.workflow` |
 
 Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (`bundled`) tự cài khi `vani:install`: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras`.
 
@@ -114,7 +113,7 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Unit + feature test | Implemented: 307 file test trong module, 71 trong plugin, 148 trong `tests/` (2026-12-25; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
+| Unit + feature test | Implemented: 316 file test trong module, 65 trong plugin, 152 trong `tests/` (2026-12-25; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
 | Architecture test | Implemented: `tests/Architecture`; luật → test: [boundaries §3](../../.ai/architecture/boundaries.md#3-luật--test-thi-hành) |
 | Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (64 file); cần cài Playwright để chạy (`npx playwright install`) |
 | Concurrency test | Implemented: `tests/Concurrency` (13 file); phạm vi ở [testing §1](../17-testing/testing.md) |
@@ -122,7 +121,7 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 
 ## Production readiness
 
-**Chưa sẵn sàng mở bán.** Đã có catalog, giá, tồn kho, giỏ hàng, khuyến mãi, đặt hàng, vận đơn, đổi trả, huỷ một phần, storefront native, tài khoản khách, thông báo, nền tảng tích hợp có schema công bố, CMS và báo cáo. Còn cần kết quả sandbox cho các plugin được chọn, thử tải staging, diễn tập khôi phục từ bucket thực, pentest và xác nhận điều kiện pháp lý, hạ tầng. [Điều kiện go-live](../20-roadmap/roadmap.md#5-go-live-gate)
+**Chưa sẵn sàng mở bán.** Đã có catalog, giá, tồn kho, giỏ hàng, khuyến mãi, đặt hàng, vận đơn, đổi trả, huỷ một phần, storefront native, tài khoản khách, thông báo, nền tảng tích hợp có schema công bố, CMS và báo cáo. Còn cần thử tải staging, diễn tập khôi phục từ bucket thực, pentest và xác nhận điều kiện pháp lý, hạ tầng. [Điều kiện go-live](../20-roadmap/roadmap.md#5-go-live-gate)
 
 `vani:production:check` kiểm tra candidate trước khi chuyển traffic. Chế độ `--runtime` kiểm tra thêm scheduler, outbox và Horizon. `vani:backup:drill --fresh` khôi phục đúng bản vừa tạo để lưu bằng chứng diễn tập. Các kết quả cần được ghi nhận trên hạ tầng triển khai. [Runbook production](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy)
 
@@ -132,7 +131,6 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 |---|---|---|
 | **P0** | Phần code xong; còn phần cần hạ tầng và người thật: MySQL managed có PITR (P0-2), đo tải 10 phút (P0-3), gắn cổng deploy (P0-4), giám sát từ bên ngoài (P0-5), nhân viên thật chạy đủ vòng đơn (P0-7). | Trạng thái từng mục: [modernization-roadmap](../20-roadmap/modernization-roadmap.md). |
 | **P1** | Chưa có bằng chứng về load test staging, pentest/CSP, restore drill trên bucket/hạ tầng thật, pháp lý và hosting Việt Nam. | Go-live gates ở [roadmap §5](../20-roadmap/roadmap.md#5-go-live-gate); chỉ đánh dấu đạt sau khi lưu kết quả trên môi trường đích. |
-| **P1** | Cổng và thông báo bên thứ ba chưa được xác nhận ngoài test doubles. VietQR chưa có query/refund qua cổng; hoàn tiền cần xử lý thủ công. Gateway từ chối khả dụng nếu thiếu tài khoản nhận tiền hoặc khoá ký. | `custom/plugin/VietQr/Infrastructure/VietQrGateway.php`, plugin `VnPay` và `ZaloZns`; chạy sandbox/OA thật cho plugin được chọn và thống nhất quy trình tiền thủ công. |
 | **P2** | API Admin chưa có implementation; một số endpoint ghi Integration API còn thiếu. | Chỉ xây Admin/Integration API khi có client và yêu cầu vận hành cụ thể. |
 | **P2 / giới hạn đã biết** | Bridge domain event → Integration outbox chạy sau commit trong transaction riêng; process có thể dừng giữa hai bước. Reconciliation bù các loại event hỗ trợ nhưng không tạo tính nguyên tử với transaction nghiệp vụ. | Theo dõi/chạy `vani:integration:reconcile-orders`; không đổi ranh giới transaction nếu chưa có quyết định/ADR mới. |
 | **P2 / giới hạn đã biết** | Extension API còn `dev`; plugin không được sandbox; cache/queue mặc định là database, nhiều web node cần cấu hình và kiểm thử Redis/Horizon; Redis counter flash sale chưa triển khai. | Không đưa code plugin không tin cậy vào cùng process. MySQL row lock là cơ chế correctness hiện tại; kiểm thử tải để quyết định nhu cầu tối ưu, không thêm Redis chỉ để thay thế invariant. |

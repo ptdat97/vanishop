@@ -15,7 +15,7 @@ Extension Points là **API quan trọng nhất của VaniShop**: VaniShop là m�
 | Cơ chế | Bản chất | Dùng khi | Ví dụ |
 |---|---|---|---|
 | **Contract** | Interface + DTO, plugin đăng ký implementation (tag container) | Capability **thay thế được**, có nhiều implementation song song, Core chọn theo cấu hình/scope | `PaymentGateway`, `ShippingCarrier`, `PromotionRule`, `TaxCalculator` |
-| **Domain Event** | DTO bất biến phát **sau khi** việc đã xảy ra (sau commit) | Phản ứng phụ, **không** thay đổi kết quả của flow đang chạy | `OrderPlaced` → gửi ZNS, webhook |
+| **Domain Event** | DTO bất biến phát **sau khi** việc đã xảy ra (sau commit) | Phản ứng phụ, **không** thay đổi kết quả của flow đang chạy | `OrderPlaced` → gửi tin, webhook |
 | **Hook** (filter/action/slot) | Điểm có tên trong flow, cho plugin sửa dữ liệu hoặc chèn hành vi/UI | Cần **can thiệp vào flow đang chạy** nhưng không thay thế cả capability | `vani.checkout.before_validate`, `vani.storefront.pdp.after_price` |
 | **Registry** | Khai báo tĩnh qua `PluginServiceProvider` | Đăng ký thứ để Core **hiển thị/nạp**: menu, trang Admin, permission, settings, route, scheduled task | `adminMenu()`, `settingsSchema()` |
 
@@ -170,7 +170,7 @@ Extension point public được đánh version theo **SemVer của API cho plugi
   - Thay đổi phá vỡ phần `stable` (đổi constructor DTO, đổi/xoá method, tách interface, đổi kiểu) không cần tăng version: ghi vào mục "Chưa phát hành" của CHANGELOG-extension (mục phá vỡ + mục **"Plugin cần cập nhật"**) và cập nhật snapshot. Không `@deprecated` trước, không giữ API cũ song song, không adapter cho plugin cũ.
   - Commit Core giữ xanh bộ test Core; plugin trong `custom/plugin` cập nhật ở commit/đợt sau (suite `Plugins` được phép đỏ ở plugin chờ cập nhật). Plugin hệ thống mà test Core phụ thuộc (`vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`) phải còn chạy được.
   - Khi cập nhật plugin: xoá mục tương ứng khỏi "Plugin cần cập nhật"; version plugin chỉ tăng khi phát hành.
-  - Ví dụ: Payment abstraction 0.5.60–0.5.62 (Core trước) → plugin VNPay/VietQR/COD/chuyển khoản cập nhật ở commit sau.
+  - Ví dụ: Payment abstraction 0.5.60–0.5.62 (Core trước) → plugin cổng thanh toán cập nhật ở commit sau.
 - [`CHANGELOG-extension.md`](CHANGELOG-extension.md) ghi mọi thay đổi extension point. **Implemented** (0.2.0).
 - **Version theo giai đoạn** ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md), thay "version theo đợt việc" 2026-11-20): ở `dev`, `vanishop.version`, `extension_api` và version plugin giữ nguyên; CHANGELOG-extension ghi vào mục "Chưa phát hành". Khi phát hành (`stable`): tăng version Core và `extension_api` đúng mức, gom mục "Chưa phát hành", plugin đổi code (trừ `Tests/`, `*.md`) tăng `version` trong `vanishop.json` — `tests/Architecture/PluginVersionTest.php` so dấu vân tay code với `plugin-versions.snapshot` (chỉ chạy ở `stable`).
 - `tests/Architecture/PluginApiSnapshotTest.php` chụp API cho plugin vào `plugin-api.snapshot` (header `Extension API x.y.z`): bề mặt đổi mà chưa cập nhật snapshot thì CI đỏ; ở `stable` còn bắt tăng `extension_api` đúng mức (xoá/đổi phần stable → major) + ghi "Extension API x.y.z" trong changelog. `PublicApiSnapshotTest` vẫn chụp toàn bộ `Contracts`, `Events`, `PluginServiceProvider` vào `public-api.snapshot` theo version Core. Không dùng abstract base cho contract — mở rộng extension contract theo hai cách ở bảng trên.

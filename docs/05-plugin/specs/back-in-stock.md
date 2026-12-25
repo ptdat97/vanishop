@@ -59,7 +59,7 @@ Hai plugin chạy độc lập. Khách vừa lưu yêu thích vừa đăng ký S
    - Lấy các đăng ký đang chờ của SKU theo thứ tự cũ trước.
    - Số khách được báo trong lô = ATS × `notify_ratio` (mặc định 3, §7 D5); 0 nghĩa là báo tất cả.
    - Kiểm tra lại SKU đang bán và sản phẩm còn hiển thị (`VariantDirectory`, `ProductCards`); không còn thì đóng đăng ký với lý do `discontinued`.
-   - Khách chưa gửi được vẫn chờ và không chiếm chỗ trong lô: SKU chưa có giá ở tiền tệ lúc đăng ký, hoặc chỉ để SĐT mà cửa hàng chưa có mẫu ZNS.
+   - Khách chưa gửi được vẫn chờ và không chiếm chỗ trong lô: SKU chưa có giá ở tiền tệ lúc đăng ký, hoặc chỉ để SĐT mà cửa hàng chưa có kênh và mẫu tin cho SĐT.
 3. Gửi tin `back_in_stock` qua `Notifier`:
    - Khoá idempotency là `back_in_stock:<subscription id>`.
    - Ngôn ngữ là ngôn ngữ khách dùng lúc đăng ký.
@@ -70,7 +70,7 @@ Hai plugin chạy độc lập. Khách vừa lưu yêu thích vừa đăng ký S
    - `product_url`: link trang sản phẩm có chọn sẵn SKU.
    - `image_url`, `price` (theo tiền tệ lúc đăng ký; trống khi cửa hàng ẩn giá với khách vãng lai).
    - `unsubscribe_url`.
-   - Mẫu mặc định là kênh `mail`. Kênh `zns` (plugin `vani.zalo-zns`) chỉ gửi khi cửa hàng đã tạo mẫu ZNS đã duyệt cho loại tin này trong Admin → Thông báo.
+   - Mẫu mặc định là kênh `mail`. Tin tới SĐT chỉ gửi khi có plugin thêm kênh (hiện không có) và cửa hàng đã tạo mẫu cho loại tin này trong Admin → Thông báo.
 5. Khách chưa được báo trong lô này vẫn ở trạng thái chờ. Plugin báo lô kế tiếp khi tồn tăng quá mức lúc báo lô trước, khi SKU hết hàng rồi có lại, hoặc sau `batch_interval` (mặc định 6 giờ, lệnh hằng giờ `vani:back-in-stock:sweep`) mà vẫn còn hàng. Giỏ giữ rồi nhả hàng trong mức cũ không tính là tăng. Lệnh này cũng báo bù khi mất event.
 6. Sau khi được báo, khách không mua và SKU hết hàng lại: đăng ký đã đóng, khách cần đăng ký lại. Mỗi đăng ký chỉ báo một lần.
 
@@ -172,7 +172,7 @@ Sản phẩm ngừng bán hay bị ẩn không có event mở cho plugin (`Produ
 | # | Câu hỏi | Đã chốt |
 |---|---|---|
 | D1 | Loại tin: **theo yêu cầu** (`transactional` — gửi được cho khách vãng lai, có link huỷ) hay **marketing** (chỉ gửi khi khách có consent marketing, khách vãng lai không nhận được) | `transactional`: khách chủ động yêu cầu đúng một tin về đúng SKU; tin vẫn có link huỷ |
-| D2 | Kênh khách nhập: chỉ email, hay email + SĐT (gửi qua ZNS nếu có mẫu) | Mặc định chỉ email; cài đặt `enabled_channels` cho bật SĐT khi cửa hàng có mẫu ZNS |
+| D2 | Kênh khách nhập: chỉ email, hay email + SĐT (gửi qua kênh của plugin nếu có) | Mặc định chỉ email; cài đặt `enabled_channels` cho bật SĐT khi có kênh gửi tới SĐT |
 | D3 | Gửi email xác nhận khi đăng ký? | Không gửi (tránh bị lợi dụng gửi thư tới người khác); chỉ báo trên trang |
 | D4 | SKU hết hàng nhưng đặt trước được (`vani.preorder`) | Không hiện form đăng ký vì khách đặt trước được ngay |
 | D5 | Báo theo lô (ATS × 3) hay báo tất cả cùng lúc | Theo lô, hệ số 3, có cài đặt; 0 = báo tất cả |

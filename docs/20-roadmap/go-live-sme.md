@@ -1,6 +1,6 @@
 # Roadmap go-live cho SME (không kết nối bên ngoài)
 
-> Trạng thái: **Planned** — lập 2026-12-03, đối chiếu Core `0.5.134`. Mục tiêu: **một cửa hàng SME mở bán và vận hành được bằng nhân viên**, chưa dùng kết nối bên ngoài nào (cổng thanh toán online, API hãng vận chuyển, Zalo/SMS, pixel quảng cáo, ERP). Kết nối ngoài bật dần sau khi mở bán (§5). Tài liệu này cụ thể hoá [go-live gate](roadmap.md#5-go-live-gate) cho giai đoạn đầu; nguồn tính năng: [module-features](../00-overview/module-features.md), [plugin-catalog](../05-plugin/plugin-catalog.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), [runbook production](../18-operations/production.md).
+> Trạng thái: **Planned** — lập 2026-12-03, đối chiếu Core `0.5.134`. Mục tiêu: **một cửa hàng SME mở bán và vận hành được bằng nhân viên**, chưa dùng kết nối bên ngoài nào (cổng thanh toán online, API hãng vận chuyển, Zalo/SMS, pixel quảng cáo, ERP); phần không làm: [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Tài liệu này cụ thể hoá [go-live gate](roadmap.md#5-go-live-gate) cho giai đoạn đầu; nguồn tính năng: [module-features](../00-overview/module-features.md), [plugin-catalog](../05-plugin/plugin-catalog.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), [runbook production](../18-operations/production.md).
 
 ## 1. Mô hình vận hành khi không có kết nối ngoài
 
@@ -16,7 +16,7 @@
 
 | Bật | Để sau go-live | Không cần |
 |---|---|---|
-| **Hệ thống:** `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn` | **Cần kết nối ngoài:** `vani.vnpay`, `vani.vietqr` (cần IPN và khoá ký), `vani.zalo-zns`, `vani.phone-otp-login`, `vani.tracking-pixels` | `vani.warehouse` (cửa hàng một kho) |
+| **Hệ thống:** `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn` | **Cần kết nối ngoài:** `vani.tracking-pixels` | `vani.warehouse` (cửa hàng một kho) |
 | **Vận hành:** `vani.reports`, `vani.cod-risk-guard`, `vani.bank-statement`, `vani.cost-price` | **Bán hàng nâng cao:** `vani.abandoned-cart`, `vani.preorder`, `vani.bundles`, `vani.lookbook`, `vani.recently-viewed`, `vani.video-youtube` | |
 | **Bán hàng:** `vani.promotion-rules` + `vani.coupon-code`, `vani.pricing-campaign` | | |
 | **Storefront:** `vani.cms` (trang chính sách — yêu cầu pháp lý), `vani.storefront-extras`, `vani.size-chart`, `vani.media-webp`, `vani.scarcity-signals`, `vani.wishlist` (tuỳ chọn) | | |
@@ -41,7 +41,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 | # | Việc | Lý do | Trạng thái |
 |---|---|---|---|
 | G1 | Cập nhật trạng thái vận đơn hàng loạt: chọn nhiều hoặc dán mã vận đơn (`shipments/bulk-status`) | Trước đây chỉ đổi được từng vận đơn; nhập mã vận đơn không đổi trạng thái; bảng kê COD báo `not_delivered` khi vận đơn chưa `delivered` — thu COD, đối soát, tự hoàn tất đơn phụ thuộc thao tác từng đơn. Chi tiết: [fulfillment](../09-order/fulfillment.md) | ✅ 2026-12-03 |
-| G2 | Nhập đủ khối lượng SKU (L11). Không cần code: Catalog → Sản phẩm lọc được "SKU chưa nhập khối lượng (đang dùng mặc định)"; xuất/nhập file sản phẩm có cột "Khối lượng (g)". Làm cùng giai đoạn 2. Phần còn lại của L11 (gửi khối lượng qua API hãng) là kết nối ngoài | Phí giao và file gửi hãng | ⬜ (nhập dữ liệu) |
+| G2 | Nhập đủ khối lượng SKU. Không cần code: Catalog → Sản phẩm lọc được "SKU chưa nhập khối lượng (đang dùng mặc định)"; xuất/nhập file sản phẩm có cột "Khối lượng (g)". Làm cùng giai đoạn 2. | Phí giao và file gửi hãng | ⬜ (nhập dữ liệu) |
 | G3 | Sửa tài liệu lệch code ghi ở [module-features](../00-overview/module-features.md) | Tránh hiểu sai khi vận hành | ✅ 2026-12-03 |
 | G4 | Hướng dẫn thao tác theo vai trò, theo ba chốt có người ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)): [staff-guide](../18-operations/staff-guide.md) | Đào tạo nhân viên | ✅ 2026-12-03 |
 
@@ -122,8 +122,5 @@ Sau cùng `vani:inventory:verify`, `vani:orders:verify-holds`, `vani:payment:ver
 
 ## 5. Sau go-live (bật dần, mỗi mục thử trên staging trước)
 
-1. Thanh toán online: `vani.vietqr`, `vani.vnpay` (sandbox thật — roadmap mục 13).
-2. Hãng vận chuyển có API (GHTK hoặc GHN): bỏ nhập tay, cước thật, webhook trạng thái.
-3. Thông báo: `vani.zalo-zns`, OTP theo SĐT (L48).
-4. Marketing: `vani.tracking-pixels`, `vani.abandoned-cart`, `vani.lookbook`, `vani.bundles`, `vani.preorder`.
-5. Kỹ thuật: CDN + purge theo event (L4), Redis/Horizon khi nhiều node.
+1. Marketing: `vani.tracking-pixels`, `vani.abandoned-cart`, `vani.lookbook`, `vani.bundles`, `vani.preorder`.
+2. Kỹ thuật: CDN, Redis/Horizon khi nhiều node.

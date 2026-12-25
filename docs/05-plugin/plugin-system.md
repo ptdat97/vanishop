@@ -17,20 +17,20 @@ Plugin  ──►  Plugin khác        (chỉ qua Contracts/Events của plugin 
 Plugin đặt tại `custom/plugin/<Name>/`, namespace `Plugin\<Name>\`. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
 
 ```
-custom/plugin/VietQr/
+custom/plugin/SamplePay/
 ├── vanishop.json                 # manifest
-├── VietQrServiceProvider.php     # extends Modules\Extension\PluginServiceProvider
+├── SamplePayServiceProvider.php     # extends Modules\Extension\PluginServiceProvider
 ├── Contracts/  Events/           # (tuỳ chọn) API công khai cho plugin khác
 ├── Domain/                       # quy tắc của plugin (thuần PHP)
 ├── Application/                  # use case của plugin
 ├── Infrastructure/               # client HTTP gọi dịch vụ ngoài, adapter
-│   └── VietQrGateway.php         # implements PaymentGateway
+│   └── SamplePayGateway.php         # implements PaymentGateway
 ├── Http/
 │   ├── Controllers/WebhookController.php
 │   └── routes/{webhooks,admin-api}.php
-├── Config/vietqr.php
-├── Database/{migrations,factories}/   # bảng plg_vietqr_*
-├── Database/Seeders/             # (0.3.53) dữ liệu ban đầu, tự chạy khi cài/nâng cấp — namespace Plugin\VietQr\Database\Seeders
+├── Config/sample-pay.php
+├── Database/{migrations,factories}/   # bảng plg_sample_pay_*
+├── Database/Seeders/             # (0.3.53) dữ liệu ban đầu, tự chạy khi cài/nâng cấp — namespace Plugin\SamplePay\Database\Seeders
 ├── Resources/{views,lang,js/Pages}/
 ├── README.md                     # đặc tả + hướng dẫn cấu hình
 └── Tests/{Unit,Feature,Contract}/
@@ -40,11 +40,11 @@ custom/plugin/VietQr/
 
 ```json
 {
-  "id": "vani.vietqr",
-  "name": { "vi": "Thanh toán VietQR", "en": "VietQR Payment" },
+  "id": "vani.sample-pay",
+  "name": { "vi": "Cổng thanh toán mẫu", "en": "Sample payment" },
   "version": "1.0.0",
   "kind": "payment_gateway",
-  "provider": "Plugin\\VietQr\\VietQrServiceProvider",
+  "provider": "Plugin\\SamplePay\\SamplePayServiceProvider",
   "requires": {
     "extension_api": "^1.0",
     "plugins": {}
@@ -53,9 +53,9 @@ custom/plugin/VietQr/
   "permissions": ["payments.write"],
   "author": "VaniShop Team",
   "data": {
-    "owned": ["plg_vietqr_transfers"],
-    "references": { "plg_vietqr_transfers.payment_public_id": "payments.public_id" },
-    "retained": ["plg_vietqr_transfers"]
+    "owned": ["plg_sample_pay_transfers"],
+    "references": { "plg_sample_pay_transfers.payment_public_id": "payments.public_id" },
+    "retained": ["plg_sample_pay_transfers"]
   }
 }
 ```
@@ -130,14 +130,14 @@ Danh sách plugin đang bật được cache trong **cache store dùng chung** (
 
 ```bash
 php artisan vani:plugin:list                      # id, version, trạng thái, tương thích
-php artisan vani:plugin:install vani.vietqr       # kiểm tra deps → chạy migration → installed
-php artisan vani:plugin:enable vani.vietqr
-php artisan vani:plugin:disable vani.vietqr [--drain | --force [--yes]]   # còn thanh toán chờ / vận đơn đang giao: --drain ngừng an toàn, --force tắt ngay (xác nhận)
+php artisan vani:plugin:install vani.lookbook       # kiểm tra deps → chạy migration → installed
+php artisan vani:plugin:enable vani.lookbook
+php artisan vani:plugin:disable vani.lookbook [--drain | --force [--yes]]   # còn thanh toán chờ / vận đơn đang giao: --drain ngừng an toàn, --force tắt ngay (xác nhận)
 php artisan vani:plugin:finish-draining           # (lịch 5 phút) tắt plugin draining đã hết việc dở dang
-php artisan vani:plugin:uninstall vani.vietqr [--purge [--drop-retained [--yes]]]   # --purge: rollback migration, xoá bảng owned (chặn khi còn tham chiếu/khoá ngoại/dữ liệu lưu giữ)
-php artisan vani:plugin:hooks [vani.vietqr]       # hook đã khai báo & listener (Core/plugin); có id: kèm phần plugin đóng góp (implementation theo tag, phần mở rộng Admin, event nghe bằng onEvent — 0.5.148)
-php artisan vani:plugin:seed vani.vietqr [--rerun]  # (0.3.53) chạy seeder chưa chạy (sau khi sửa seeder lỗi); --rerun chạy lại tất cả
-php artisan vani:plugin:upgrade vani.vietqr       # chỉ tiến version: kiểm tra tương thích Core/deps → chạy migration chưa chạy, cả khi version không đổi; failed → installed khi thành công; audit; không còn gì để chạy → mã 0
+php artisan vani:plugin:uninstall vani.lookbook [--purge [--drop-retained [--yes]]]   # --purge: rollback migration, xoá bảng owned (chặn khi còn tham chiếu/khoá ngoại/dữ liệu lưu giữ)
+php artisan vani:plugin:hooks [vani.lookbook]       # hook đã khai báo & listener (Core/plugin); có id: kèm phần plugin đóng góp (implementation theo tag, phần mở rộng Admin, event nghe bằng onEvent — 0.5.148)
+php artisan vani:plugin:seed vani.lookbook [--rerun]  # (0.3.53) chạy seeder chưa chạy (sau khi sửa seeder lỗi); --rerun chạy lại tất cả
+php artisan vani:plugin:upgrade vani.lookbook       # chỉ tiến version: kiểm tra tương thích Core/deps → chạy migration chưa chạy, cả khi version không đổi; failed → installed khi thành công; audit; không còn gì để chạy → mã 0
 php artisan vani:plugin:doctor [--json]           # nâng/hạ version chờ, migration chờ, plugin failed, thiếu manifest/provider, không tương thích, cache không dùng chung ở production; exit 1 khi có lỗi
 ```
 
@@ -196,7 +196,7 @@ Form cấu hình và khối Builder khai `FieldDefinition::richText()` cho nội
 | Hành động | Hành vi |
 |---|---|
 | install | Chạy migration trong `Database/migrations` của plugin (bảng `plg_<plugin>_*`), **rồi seeder** trong `Database/Seeders/` (0.3.53), ghi version |
-| seed (0.3.53) | Seeder = class kế thừa `Illuminate\Database\Seeder` trong `Database/Seeders/`, namespace theo provider (`Plugin\VietQr\VietQrServiceProvider` → `Plugin\VietQr\Database\Seeders\*`), chạy theo thứ tự tên file (cần thứ tự khác: một seeder gọi `$this->call([...])`). Mỗi seeder chạy **một lần cho mỗi lần cài**, trong transaction riêng, ghi `plugin_seeders(plugin_id, seeder, ran_at)`; audit ghi `seeded`. Seeder chạy khi provider của plugin **chưa** nạp trong request đó → chỉ dùng DB/model, không dùng binding của plugin. Phải idempotent (upsert/`insertOrIgnore`) vì `vani:plugin:seed --rerun` chạy lại. Seeder lỗi → plugin `failed`; sửa xong chạy `vani:plugin:seed {id}` → về `installed`. Doctor: `seeders_pending` |
+| seed (0.3.53) | Seeder = class kế thừa `Illuminate\Database\Seeder` trong `Database/Seeders/`, namespace theo provider (`Plugin\Lookbook\LookbookServiceProvider` → `Plugin\Lookbook\Database\Seeders\*`), chạy theo thứ tự tên file (cần thứ tự khác: một seeder gọi `$this->call([...])`). Mỗi seeder chạy **một lần cho mỗi lần cài**, trong transaction riêng, ghi `plugin_seeders(plugin_id, seeder, ran_at)`; audit ghi `seeded`. Seeder chạy khi provider của plugin **chưa** nạp trong request đó → chỉ dùng DB/model, không dùng binding của plugin. Phải idempotent (upsert/`insertOrIgnore`) vì `vani:plugin:seed --rerun` chạy lại. Seeder lỗi → plugin `failed`; sửa xong chạy `vani:plugin:seed {id}` → về `installed`. Doctor: `seeders_pending` |
 | demo | Không chạy khi cài. Dữ liệu demo (chỉ `db:seed --class=DemoSeeder`, ngoài production) là class `Database/<Tên>DemoContent.php` cài `Extension\Contracts\DemoContent`, đăng ký `contribute(DemoContent::TAG, …)` khi `runningInConsole() && ! isProduction()`. `seed(DemoStore $store)` lấy sản phẩm, ảnh, danh mục, khách từ `DemoStore`, chạy lại chỉ thêm phần thiếu; `DemoSeeder` gọi hai lượt (trước khi có khách, đơn và sau đó) nên thiếu dữ liệu thì bỏ qua, không báo lỗi; `links()` cho menu, `homeBlocks()` cho bố cục trang chủ demo (0.5.248); test dùng `Extension\Testing\FakeDemoStore` (0.5.247) |
 | upgrade | So version manifest với version đã cài → chạy migration chưa chạy rồi seeder chưa chạy (seeder mới của bản mới); migration **phải tương thích ngược** (expand/contract) |
 | disable | Không đụng dữ liệu |
@@ -333,4 +333,4 @@ Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks
 
 **Schema dữ liệu `extensions` (G47).** Plugin có `StorefrontEnricher` công bố hình dạng `extensions.<plugin id>` của từng tài nguyên: `openapi.json` khai `components.schemas["extension.<resource>"]` (`product`, `product_card`, `cart`, `order`, `brand`, `category`, `collection`, `store`) với `$ref` tới file trong `schemas/extensions/`; plugin không có route API đặt `paths: {}`. `StorefrontEnricherContract::define()` đối chiếu dữ liệu thật với schema ở chế độ đóng, nên phần tử mẫu phải làm enricher trả dữ liệu (tạo cài đặt, bản ghi trong closure `items`). Map theo id (vd. `low_stock`) khai bằng `additionalProperties`. Arch test `StorefrontApiFirstTest` đỏ khi enricher thiếu schema, schema thừa, hoặc enricher chưa chạy bộ contract test.
 
-Arch test `tests/Architecture/StorefrontApiFirstTest.php` đỏ khi plugin có `storefrontRoutes()` mà thiếu `openapi.json` hoặc test không gọi hai hàm trên, và đỏ khi plugin khai báo `storefrontPages()`/`accountRoutes()` mà không có `storefrontRoutes()`. Ngoại lệ ghi kèm lý do trong `PLUGIN_PAGES_WITHOUT_API`; hiện chỉ có `vani.vnpay` (trang khách quay về từ cổng thanh toán — app đọc trạng thái qua `GET /payments/{payment}`). Plugin không có trang (vd. `vani.tracking-pixels` chỉ chèn script) không thuộc diện này.
+Arch test `tests/Architecture/StorefrontApiFirstTest.php` đỏ khi plugin có `storefrontRoutes()` mà thiếu `openapi.json` hoặc test không gọi hai hàm trên, và đỏ khi plugin khai báo `storefrontPages()`/`accountRoutes()` mà không có `storefrontRoutes()`. Ngoại lệ ghi kèm lý do trong `PLUGIN_PAGES_WITHOUT_API`; hiện không có mục nào. Plugin không có trang (vd. `vani.tracking-pixels` chỉ chèn script) không thuộc diện này.

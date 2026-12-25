@@ -8,7 +8,7 @@ use Modules\Shared\Contracts\PluginApi;
 use RuntimeException;
 
 /**
- * `OtpSender::send()` ném khi không gửi được (số không dùng Zalo, nhà cung cấp lỗi…): Core thử kênh kế tiếp.
+ * `OtpSender::send()` ném khi không gửi được (số không nhận được tin, nhà cung cấp lỗi…): Core thử kênh kế tiếp.
  */
 #[PluginApi]
 final class OtpDeliveryFailed extends RuntimeException {}

@@ -229,7 +229,7 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 - **Loại:** Must Have trước cổng C.
 - **Vấn đề:** huỷ giữ tiền còn nằm trong callback sau commit; chưa có pentest.
 - **Giải pháp:** ghi bền ý định huỷ giữ tiền và quét lại; thuê pentest; thử sandbox thật.
-- **Phạm vi:** `modules/Payment`, `custom/plugin/VnPay`, `custom/plugin/VietQr`.
+- **Phạm vi:** `modules/Payment` và plugin cổng được chọn (hiện chưa có; cổng nhận USD theo [ADR-061](../19-adr/ADR-061-cross-border-markets.md)).
 - **Độ phức tạp:** Medium · **Giá trị:** bật thanh toán online an toàn · **Rủi ro:** pentest phát sinh việc mới.
 - **Xong khi:** không còn lỗi mức cao hoặc nghiêm trọng từ pentest; mọi nhánh huỷ giữ tiền chạy lại được.
 - **Test:** chết trước khi huỷ giữ tiền; callback trùng, muộn và sai thứ tự trên sandbox.

@@ -7,7 +7,7 @@ namespace Modules\Notification\Contracts\Data;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Tin đã render xong, gửi cho kênh. `meta` là tham số riêng của kênh đã render biến (vd. ZNS: template_id, params).
+ * Tin đã render xong, gửi cho kênh. `meta` là tham số riêng của kênh đã render biến (vd. mã mẫu tin ở nhà cung cấp).
  */
 #[PluginApi]
 final readonly class OutgoingMessage

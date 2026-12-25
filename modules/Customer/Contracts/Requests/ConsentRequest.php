@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Bật/tắt đồng ý nhận tin theo kênh — một hợp đồng đầu vào cho Storefront API (`PUT /me/consents`) và form hồ sơ của Blade
- * (ADR-044 §2). Kênh = mã kênh liên lạc (`email`, `sms`, `zns`, kênh plugin), không giữ danh sách cố định.
+ * (ADR-044 §2). Kênh = mã kênh liên lạc (`email`, `sms`, kênh plugin), không giữ danh sách cố định.
  */
 final class ConsentRequest extends FormRequest
 {

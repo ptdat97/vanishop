@@ -12,7 +12,7 @@ use Throwable;
 
 /**
  * Seeder của plugin (plugin-system §7): class trong `Database/Seeders/` của plugin, namespace theo provider
- * (`Plugin\VietQr\VietQrServiceProvider` → `Plugin\VietQr\Database\Seeders\*`), chạy theo thứ tự tên file. Mỗi seeder
+ * (`Plugin\Lookbook\LookbookServiceProvider` → `Plugin\Lookbook\Database\Seeders\*`), chạy theo thứ tự tên file. Mỗi seeder
  * chạy một lần cho mỗi lần cài (ghi `plugin_seeders`), trong transaction riêng. Cần thứ tự khác: một seeder gọi
  * `$this->call([...])`. Seeder phải idempotent (upsert) vì `vani:plugin:seed --rerun` chạy lại.
  */

@@ -22,7 +22,7 @@ use Modules\Customer\Contracts\Requests\ResetPasswordRequest;
 /**
  * Đăng nhập khách bằng email + mật khẩu (mặc định của Core, 0.5.12): đăng ký → link xác minh qua email → tài khoản + phiên;
  * quên mật khẩu qua link email. Trả `meta.token` (Bearer, chỉ một lần). Gửi kèm `cart_id` + `X-Vani-Cart-Token` để gộp giỏ
- * vãng lai vào giỏ của khách. OTP theo SĐT là plugin (`vani.phone-otp-login`), mạng xã hội qua `AuthProvider`.
+ * vãng lai vào giỏ của khách. Phương thức khác qua `AuthProvider`.
  */
 final class AuthController
 {

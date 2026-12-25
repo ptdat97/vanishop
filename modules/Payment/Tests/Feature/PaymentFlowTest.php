@@ -31,6 +31,7 @@ use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
 use Modules\Payment\Tests\Feature\Fixtures\FakeCollectOnDeliveryGateway;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
+use Modules\Payment\Tests\Feature\Fixtures\FakeRespondingGateway;
 use Modules\Payment\Tests\Fixtures\LimitedPayout;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -183,6 +184,21 @@ it('online: callback pending được cập nhật thành paid khi cổng giữ 
         ->and(DB::table('payment_transactions')->where('gateway_transaction_id', 'TXN-1')->count())->toBe(2)
         ->and(DB::table('payment_transactions')->where('gateway_transaction_id', 'TXN-1')->where('status', 'paid')->count())->toBe(1)
         ->and(($this->orderRow)()->payment_status)->toBe('paid');
+});
+
+it('cổng tự định dạng phản hồi (CallbackResponder): mọi kết quả đi qua cổng, HTTP 200 kèm mã riêng', function () {
+    app(Extensions::class)->tag([FakeRespondingGateway::class], GatewayRegistry::TAG);
+    $paymentId = ($this->order)('fake_responding')->json('data.payment.id');
+    $send = fn (array $payload) => $this->postJson('/api/payments/fake_responding/callback', $payload)->assertOk();
+
+    $send([...FakeOnlineGateway::callbackPayload($paymentId, 'TXN-1', 'paid', 330_000), 'amount' => '1'])->assertExactJson(['code' => 'invalid', 'txn' => null]);
+    $send(FakeOnlineGateway::callbackPayload('01JUNKNOWNPAYMENT000000000', 'TXN-1', 'paid', 330_000))->assertJsonPath('code', 'not_found');
+    $send(FakeOnlineGateway::callbackPayload($paymentId, 'TXN-1', 'paid', 1_000))->assertJsonPath('code', 'amount_mismatch');
+    expect(Payment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('pending');
+
+    $send(FakeOnlineGateway::callbackPayload($paymentId, 'TXN-2', 'paid', 330_000))->assertExactJson(['code' => 'applied', 'txn' => 'TXN-2']);
+    $send(FakeOnlineGateway::callbackPayload($paymentId, 'TXN-2', 'paid', 330_000))->assertJsonPath('code', 'duplicate');
+    expect(Payment::query()->withoutGlobalScopes()->sole()->status->value)->toBe('paid');
 });
 
 it('online: chữ ký sai bị từ chối; sai số tiền vào đối soát và lần đúng được nhận', function () {

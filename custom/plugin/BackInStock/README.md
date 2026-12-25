@@ -9,7 +9,7 @@ php artisan vani:plugin:install vani.back-in-stock && php artisan vani:plugin:en
 - **Storefront**: form trên trang sản phẩm (`vani.storefront.pdp.after_add_to_cart`), `/tai-khoan/bao-co-hang`, trang huỷ `/huy-bao-co-hang?token=…`.
 - **Storefront API** ([openapi.json](openapi.json)): `POST|GET …/x/vani-back-in-stock/subscriptions`, `DELETE …/subscriptions/{id}`, `POST …/unsubscribe`.
 - **Admin**: Catalog → Khách chờ hàng (quyền `back_in_stock.view`; xem khách chờ theo SKU, báo ngay, huỷ: `back_in_stock.manage`), cột "Khách chờ" ở Tồn kho, ô "Việc cần làm".
-- **Tin** `back_in_stock` (`Notifier`, theo yêu cầu của khách). Kênh ZNS chỉ gửi khi cửa hàng đã tạo mẫu ở Admin → Thông báo. Mẫu mặc định gửi theo ngôn ngữ khách dùng lúc đăng ký (có tiếng Việt và tiếng Anh).
+- **Tin** `back_in_stock` (`Notifier`, theo yêu cầu của khách). Tin tới số điện thoại chỉ gửi khi có plugin thêm kênh và cửa hàng đã tạo mẫu ở Admin → Thông báo. Mẫu mặc định gửi theo ngôn ngữ khách dùng lúc đăng ký (có tiếng Việt và tiếng Anh).
 - **Nghe event**: `AvailabilityChanged`, `OrderPlaced`, `CustomerMerged`, `CustomerAnonymized`.
 - **Lệnh định kỳ**: `vani:back-in-stock:sweep` (hằng giờ, báo lô kế tiếp và lần báo bị lỡ), `vani:back-in-stock:prune` (hằng ngày, hết hạn và xoá liên hệ cũ).
 - **Dữ liệu**: `plg_back_in_stock_subscriptions`, `plg_back_in_stock_batches`.

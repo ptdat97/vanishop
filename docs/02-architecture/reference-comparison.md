@@ -37,7 +37,7 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 | L11 | Gần như mọi màn hình quản trị mở cho plugin thêm trường/cột/tab/thao tác (nghiên cứu BeikeShop v3.0.0.11, 2026-10-02) | Registry có kiểu theo resource (`adminFormSection`, `adminColumn`, `adminAction`, `adminTab`, `adminFilter`), dùng chung cho Admin API | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 | L12 | Dữ liệu trả API khách bổ sung được qua điểm lọc tài nguyên | `StorefrontEnricher` batch ở Presenter, chỉ ghi dưới `extensions.<plugin-id>` | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 | L13 | Phân loại plugin theo loại capability | `kind` manifest chuẩn hoá, doctor kiểm tra contract tối thiểu | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
-| L14 | Nhà cung cấp dịch máy và công cụ trợ lý AI do plugin đăng ký | Chưa làm (dịch máy đóng băng theo Owner) | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
+| L14 | Nhà cung cấp dịch máy và công cụ trợ lý AI do plugin đăng ký | Không làm dịch máy ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8) | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 
 ## 3. Giữ khác biệt có chủ đích (ưu điểm của VaniShop)
 

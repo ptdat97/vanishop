@@ -21,21 +21,19 @@ Theo [ADR-029](../19-adr/ADR-029-commerce-microkernel.md), Core chỉ giữ mặ
 | Khuyến mãi | Engine + action `percent_off_product`, `percent_off_order`, `amount_off_product`, `amount_off_order` + voucher. **Không có rule điều kiện** trong Core — rule đến từ plugin (`vani.promotion-rules`) | |
 | Đổi trả | `days_window` | |
 | Thông báo | Email (`mail`) | |
-| Đăng nhập | Email + mật khẩu (xác minh email, quên mật khẩu); OTP theo SĐT là plugin `vani.phone-otp-login` | |
+| Đăng nhập | Email + mật khẩu (xác minh email, quên mật khẩu) | |
 | Tìm kiếm | Database — truy vấn SQL (Owner, 2026-11-12: dự án dùng truy vấn SQL qua provider `database`, không cần Meilisearch — plugin `vani.search-meilisearch` đã gỡ) | |
 | Tích hợp | Integration API, webhook, outbox/inbox, khung connector | |
 
-## 2. Ba plugin chứng minh kiến trúc (đã có trong repo)
+## 2. Plugin chứng minh kiến trúc (đã có trong repo)
 
 Mục tiêu: chứng minh **thêm capability thật mà không sửa Commerce Core** ([roadmap](../20-roadmap/roadmap.md)).
 
 | Plugin | Thư mục | Contract | Chứng minh được |
 |---|---|---|---|
 | `vani.promotion-rules` | `custom/plugin/PromotionRules` | `PromotionRule` (tag `PromotionRule::TAG`) | Rule nghiệp vụ cắm vào engine của Core: `min_order_subtotal`, `min_quantity`, `in_collections` (qua `CollectionDirectory`), `first_order_only` (qua `OrderReader`), `in_brands`, `in_customer_groups`, `customer_has_tags`; 0.5.0: `in_products`, `in_categories` (qua `CategoryDirectory`), `exclude_on_sale`, gợi ý "mua thêm" (`ExplainsIneligibility`) |
-| `vani.vietqr` | `custom/plugin/VietQr` | `PaymentGateway` (tag `PaymentGateway::TAG`) | Cổng QR động (payload QR theo số tiền/số đơn), IPN HMAC qua route chung `/api/payments/vietqr/callback` (`ReceivesCallbacks`; chỉ khả dụng khi có khoá ký trong Admin), không hoàn qua cổng (hoàn tay/`RefundPayout`), cấu hình tài khoản trong Admin |
-| `vani.zalo-zns` | `custom/plugin/ZaloZns` | `NotificationChannel` (`zns`) + `OtpSender` | ZNS theo template đã duyệt (tham số render từ biến), tự làm mới access token (refresh token xoay vòng), OTP ưu tiên ZNS rồi dự phòng SMS |
 
-Mỗi plugin chạy contract test phù hợp với contract mình triển khai: `PaymentGatewayContract` cho VietQR, contract khuyến mãi cho PromotionRules và contract kênh thông báo/OTP cho ZaloZns. Plugin chỉ đóng góp implementation khi được bật toàn cửa hàng.
+Mỗi plugin chạy contract test phù hợp với contract mình triển khai. Kết nối dịch vụ ngoài không làm (cổng tự động, hãng vận chuyển, Zalo/SMS…): [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Plugin chỉ đóng góp implementation khi được bật toàn cửa hàng.
 
 ## 3. Danh mục theo nhóm
 
@@ -45,20 +43,13 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 ### Thanh toán
 | Plugin | Contract | Đợt |
 |---|---|---|
-| `vani.vietqr` ✅ | `PaymentGateway` | P1 |
-| `vani.vnpay` ✅ | `PaymentGateway`, `CallbackResponder`, `QueriesStatus`, `RefundsPayments`, `HandlesReturn` | **Implemented** (Core 0.3.15; interface tuỳ chọn + Return URL chung từ 1.1.0); chờ chạy thử với TMN sandbox thật |
 | `vani.momo`, `vani.zalopay`, `vani.shopeepay` | `PaymentGateway` | P2 |
 | `vani.bnpl` (Kredivo, Fundiin…) | `PaymentGateway` | P3 |
 
 ### Vận chuyển
 | Plugin | Contract | Đợt |
 |---|---|---|
-| `vani.ghn` (bản mô phỏng đã gỡ ở 0.5.74, chưa chốt hãng) | `ShippingCarrier` + `ShippingRateProvider` | P2 |
-| `vani.ghtk` (chuyển từ VnShipping — [đợt M2](vanicommerce-plugin-migration.md)) | `ShippingCarrier` + `ShippingRateProvider` | P2 |
-| `vani.viettelpost`, `vani.jt`, `vani.ninjavan` | `ShippingCarrier` | P2 |
-| `vani.ahamove` | `ShippingCarrier` | P3 |
 | `vani.shipping-international` ✅ (phí giao ra nước ngoài theo nước và khối lượng, nhập bằng tiền tệ của nước đó; vượt mức cân cao nhất thì không có phương thức giao) | `ShippingRateProvider`, `StoreCountries` | **Implemented** 2026-12-24 ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 4) |
-| `vani.carrier-routing` ✅ (quy tắc tỉnh/thu hộ → hãng, lý do vào lịch sử vận đơn) | `CarrierAssignment` | **Implemented** 2026-11-15 (1.0.0, EP v3 X3) |
 | `vani.cost-price` ✅ (giá vốn theo SKU, "Giá vốn + %", giá đẹp đuôi 9.000, cảnh báo dưới giá vốn, giá vốn cho báo cáo lợi nhuận gộp) | `BulkPriceMode`, `PriceRounding`, `vani.pricing.bulk.warnings_batch`, `vani.pricing.unit_costs`, `adminColumn`/`adminTool` | **Implemented** 2026-11-16 (1.1.0, EP v3 X4; A10 0.5.19; 1.2.0 cảnh báo theo lô 0.5.205) |
 | `vani.bank-statement` ✅ (nhập sao kê, tự xác nhận chuyển khoản khớp số đơn + số tiền; chỉ đọc tiền vào, bỏ dòng ghi nợ; khoản của cổng không cho xác nhận tay và dòng lệch vào đối soát chung) | `Payments`, `Reconciliations`, `adminTool` | **Implemented** 2026-11-16 (1.0.0, EP v3 X5) |
 | `vani.preorder` ✅ (nhập hàng đang về từ file, đặt trước tới % số đang về, "Đặt trước — dự kiến có hàng" ở trang sản phẩm, chặn đẩy hãng đơn còn chờ hàng) | `BackorderPolicy`, `IncomingStock`, `Backorders`, hook `vani.fulfillment.before_push`, `adminColumn`/`adminTool` | **Implemented** 2026-11-16 (1.0.0, EP v3 X7, ADR-047) |
@@ -79,10 +70,8 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 | `vani.workflow` ✅ (tự động hoá "Khi – Nếu – Thì": sự kiện đơn/khách/vận đơn/đổi trả → điều kiện → gửi tin, phát mã riêng, tag/nhóm khách, ghi chú, chờ; thử luật trước khi bật; lượt chạy có chạy lại — [đặc tả](specs/workflow.md)) | Events `OrderPlaced`, `OrderDelivered`, `OrderCompleted`, `OrderCancelled`, `ShipmentStatusChanged`, `ReturnResolved`, `CustomerAnonymized`, `CustomerMerged`; `OrderReader`, `VariantDirectory`, `CategoryDirectory`, `CatalogLookup`, `CustomerSegments`, `CustomerNotes`, `OrderActions`, `Vouchers`, `Notifier`, `NotificationCatalog`; Core mới: mở 4 event (C1), danh sách khuyến mãi cần mã (C2) ở 0.5.200, `CustomerSegments::tags` ở 0.5.202 | **Implemented** 1.1.0 (2026-12-10; Core C1, C2 ở 0.5.200). Luật theo lịch (D6) chờ 1.x chạy thật |
 | `vani.tiptap-editor` ✅ (editor mặc định của Admin, chọn hoặc tải ảnh qua Thư viện ảnh) | `RichTextEditor` | **Implemented** 2026-12-06 (1.0.0) |
 | `vani.storefront-extras` ✅ **bundled** từ 1.10.0 (khối banner `hero`, văn bản `rich_text`, bán chạy, đã xem, video hero, trình chiếu, lưới banner, sản phẩm theo tab, biểu tượng + chữ, Markdown; "Đã xem" ở giỏ — [đặc tả](specs/storefront-extras.md)) | `StorefrontBlock`, `StorefrontBlockConfig`, `ProductCards`, `OrderStatistics`, `CatalogReader`, slot giỏ/body_end, `assets` | **Implemented** 2026-11-05 (1.0.0); 1.10.0 (2026-12-09) nhận `hero`, `rich_text` từ Core |
-| `vani.social-login` | Auth provider registry | ❄️ Đóng băng (Owner, 2026-12-09) |
 | `vani.loyalty` ✅ ([đặc tả](specs/loyalty.md): tích điểm theo đơn hoàn tất, đổi điểm trừ tiền ở checkout, hạng theo chi tiêu 12 tháng gắn nhóm khách) | `checkoutFields`, `vani.checkout.context`, `vani.service.checkout.totals`, `vani.checkout.after_validate`, `vani.order.before_create`/`after_create`, events đơn/đổi trả/khách, `OrderReader`, `CustomerSegments`, `Customers`, `Notifier`, `NotificationCatalog`, `adminTab`/`adminAction`, slot `vani.admin.order.sidebar`, `vani.storefront.pdp.after_price`, `StorefrontEnricher` (product), `vani.service.notification.request`, `vani.customer.before_delete`, `AuditLogger`; Core mới: K1 thao tác Admin có ô nhập, K2 trường checkout theo khách (0.5.203), K3 `TotalsLine` cho plugin, K4 `RuleViolation` (0.5.204) | **Implemented** 1.0.1 (2026-12-10) |
 | `vani.size-chart` ✅ (bảng size + gợi ý size; thay `vani.size-advisor`) | `StorefrontEnricher`, slot PDP, `adminFormSection` sản phẩm/danh mục/thương hiệu | **Implemented** 2026-10-14 |
-| `vani.phone-otp-login` ✅ (đăng nhập bằng OTP qua SĐT, thêm vào email + mật khẩu; API `x/vani-phone-otp-login`) | `PhoneOtpLogin`, `OtpSender`, `CustomerApiSignIn`, `storefrontRoutes`, slot tài khoản | **Implemented** (Core 0.5.12); cần kênh gửi OTP thật |
 | `vani.bundles` ✅ (combo theo sản phẩm + số lượng, giảm % cho số bộ đủ món, khung "Mua trọn bộ" ở PDP, block Combo, trang `/combo`, Storefront API) | `PromotionRule` + `ContextualPromotionAction`, `ManagedPromotions`, `Carts::addLines`, `StorefrontBlock`, slot trang `/combo` | P2 |
 
 ### Omnichannel & tồn kho
@@ -97,15 +86,12 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có trong `custom/plugin/`.
 |---|---|---|
 | `vani.einvoice` ✅ (`custom/plugin/EInvoice`, 1.0.1 — định nghĩa `EInvoiceProvider` cho plugin nhà cung cấp; có sẵn `manual`) | Events `OrderDelivered`, `OrderCompleted`, `OrderCancelled`, `ReturnResolved`; `checkoutFields()`, `OrderReader` | **Implemented** (khung, Core 0.5.187 — [đặc tả](specs/einvoice.md)) |
 | `vani.einvoice-vnpt`, `-viettel`, `-misa`… | `EInvoiceProvider` (của `vani.einvoice`) | P2 |
-| `vani.zalo-zns` ✅ | `NotificationChannel`, `OtpSender` | P1 |
-| SMS brandname (`vani.sms-brandname` qua eSMS đã gỡ ở 0.5.74, chưa chốt nhà cung cấp) | `NotificationChannel`, `OtpSender` | P2 |
 | `vani.webpush` | `NotificationChannel` | P3 |
 
 ### Marketing, tìm kiếm
 | Plugin | Contract | Đợt |
 |---|---|---|
 | `vani.tracking-pixels` ✅ (GA4, Meta, GTM; server-side Meta CAPI + GA4 MP; đồng ý cookie; Storefront API cho storefront ngoài — 1.2.1) | Slot storefront, `StorefrontEnricher`, `OrderPlaced`, sự kiện `vani:cart-updated` | **Implemented** 2026-10-14 |
-| `vani.feed-export` (Google Merchant, Meta, TikTok catalog) | `CatalogReader`, scheduled task | ❄️ Đóng băng (Owner, 2026-12-09) |
 | ~~`vani.search-meilisearch`~~ ⛔ đã gỡ 2026-11-12 | — | Không cần: dự án tìm kiếm bằng SQL (provider `database`) |
 | `vani.search-algolia` / `vani.search-elastic` | — (không có extension point tìm kiếm từ 0.5.63) | Không làm — dự án chỉ tìm bằng SQL |
 | `vani.recommendation` | Hook listing, `StorefrontBlock` | Later |

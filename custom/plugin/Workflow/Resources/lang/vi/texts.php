@@ -111,7 +111,7 @@ return [
         'picked_up' => 'Đã lấy hàng', 'in_transit' => 'Đang vận chuyển', 'out_for_delivery' => 'Đang giao', 'failed_attempt' => 'Giao không thành công',
         'delivered' => 'Đã giao', 'returning' => 'Đang hoàn', 'returned' => 'Đã hoàn về', 'cancelled' => 'Đã huỷ',
     ],
-    'payment_methods' => ['cod' => 'COD', 'bank_transfer' => 'Chuyển khoản', 'vietqr' => 'VietQR', 'vnpay' => 'VNPay'],
+    'payment_methods' => ['cod' => 'COD', 'manual_bank_transfer' => 'Chuyển khoản'],
     'sources' => ['web' => 'Website', 'app' => 'Ứng dụng', 'zalo' => 'Zalo'],
     'form' => [
         'lookup_order' => 'Số đơn, vd. VN2412001',

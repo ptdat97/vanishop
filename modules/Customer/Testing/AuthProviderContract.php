@@ -13,7 +13,7 @@ use Modules\Customer\Contracts\Data\ExternalIdentity;
  * Contract test cho AuthProvider: mã ổn định + nhãn; URL mang `state`; tham số hợp lệ → danh tính đúng nhà cung cấp,
  * subject ổn định; tham số sai → AuthProviderFailed (không ném lỗi khác).
  *
- *   AuthProviderContract::define('vani.zalo-login', fn () => app(ZaloAuthProvider::class),
+ *   AuthProviderContract::define('shop.sample-login', fn () => app(SampleAuthProvider::class),
  *       validParams: fn () => ['code' => 'ok'], invalidParams: fn () => ['code' => 'expired']);
  */
 final class AuthProviderContract

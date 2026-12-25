@@ -144,7 +144,7 @@ final class RestockNotifier
 
     /**
      * Ghi tin và đóng đăng ký trong một giao dịch: không gửi hai lần, không đóng mà chưa có tin. Khách chưa gửi được (SKU chưa có
-     * giá ở tiền tệ của họ, chỉ để SĐT mà cửa hàng chưa có mẫu ZNS) vẫn ở trạng thái chờ và không chiếm chỗ trong lô.
+     * giá ở tiền tệ của họ, chỉ để SĐT mà cửa hàng chưa có mẫu tin cho SĐT) vẫn ở trạng thái chờ và không chiếm chỗ trong lô.
      *
      * @param  array<string, mixed>  $card
      */

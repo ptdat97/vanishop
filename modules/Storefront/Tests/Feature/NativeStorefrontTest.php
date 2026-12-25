@@ -15,7 +15,10 @@ use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Application\Hooks\HookManager;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Payment\Application\GatewayRegistry;
+use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
@@ -282,6 +285,19 @@ it('chuyển khoản có chọn ngân hàng: trang đơn có ảnh QR và link l
 it('không chọn size → lỗi form ở PDP; biến thể hết hàng không thêm được', function () {
     $this->from("/san-pham/{$this->product->slug}")->post('/gio-hang', [])->assertRedirect("/san-pham/{$this->product->slug}")->assertSessionHasErrors('variant_id');
     $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 999])->assertSessionHasErrors('business');
+});
+
+it('cổng online: checkout chuyển khách sang trang của cổng; trang đơn có nút thanh toán lại tới khi cổng báo đã trả', function () {
+    app(Extensions::class)->tag([FakeOnlineGateway::class], GatewayRegistry::TAG);
+    $this->post('/gio-hang', ['variant_id' => $this->s->id]);
+    $response = $this->post('/thanh-toan', ($this->checkout)(['payment_method' => 'fake_online']));
+    $order = Order::query()->withoutGlobalScopes()->sole();
+    $paymentId = (string) DB::table('payments')->where('order_id', $order->id)->value('public_id');
+    $response->assertRedirect("https://pay.example/checkout/{$paymentId}");
+
+    $this->get("/don-hang/{$order->public_id}")->assertOk()->assertSee('Thanh toán ngay');
+    $this->postJson('/api/payments/fake_online/callback', FakeOnlineGateway::callbackPayload($paymentId, 'TXN-1', 'paid', 330_000))->assertOk();
+    $this->get("/don-hang/{$order->public_id}")->assertOk()->assertSee('Đã nhận thanh toán')->assertDontSee('Thanh toán ngay');
 });
 
 it('thanh toán lại trên Blade truyền gateway từ RetryPaymentRequest sang Payments::retry như Storefront API', function () {

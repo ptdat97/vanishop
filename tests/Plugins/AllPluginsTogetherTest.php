@@ -30,7 +30,7 @@ beforeEach(function () {
 it('mọi plugin cài và bật được cùng nhau; doctor và vani:flows không báo vấn đề', function () {
     $manifests = app(ManifestRepository::class)->all();
     Artisan::call('vani:plugin:doctor', ['--json' => true]);
-    // health_error: plugin thiếu khoá của dịch vụ ngoài (Zalo…) — môi trường test không có khoá thật, không phải xung đột.
+    // health_error: plugin thiếu khoá của dịch vụ ngoài — môi trường test không có khoá thật, không phải xung đột.
     $issues = array_values(array_filter(json_decode(Artisan::output(), true), fn (array $issue): bool => $issue['code'] !== 'health_error'));
 
     expect(array_values(array_filter(array_keys($manifests), fn (string $id): bool => ! app(PluginActivation::class)->isActive($id))))->toBe([])

@@ -33,7 +33,7 @@ Chủ shop hoặc nhân viên Marketing tự đặt các luật **"Khi … · N�
 |---|---|
 | Rẽ nhánh, vòng lặp, sơ đồ kéo thả | Khó dùng với nhân viên SME. Nhánh khác thì tạo luật khác |
 | Đổi trạng thái đơn, huỷ đơn | Tự xác nhận COD đã có ở `vani.cod` ([ADR-046](../../19-adr/ADR-046-staffed-operations-vietnam.md)). Huỷ tự động dễ gây mất đơn. Xem lại khi có nhu cầu thật (D2) |
-| Webhook, gọi dịch vụ ngoài | Kết nối ngoài đang đóng băng (Owner, 2026-11-05). Hệ thống ngoài đọc event qua Integration API |
+| Webhook, gọi dịch vụ ngoài | Không làm kết nối ngoài ([ADR-033](../../19-adr/ADR-033-out-of-scope.md) mục 8). Hệ thống ngoài đọc event qua Integration API |
 | Gửi chiến dịch hàng loạt theo phân khúc | Thuộc `vani.marketing-automation`, dựng sau trên plugin này |
 | Nhắc giỏ bỏ quên | Đã có `vani.abandoned-cart`; không làm trùng |
 | Sự kiện về sản phẩm, đăng nhập, trừ/hoàn kho | Không có ca dùng SME. Trừ/hoàn kho là việc bất biến của Core, không phải chỗ để tự động hoá |

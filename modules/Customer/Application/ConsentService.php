@@ -17,7 +17,7 @@ use Modules\Shared\Support\StoreClock;
 final class ConsentService
 {
     /**
-     * Kênh consent = mã kênh liên lạc (`email`, `sms`, `zns`, hoặc kênh plugin mới như `webpush`). Không giữ danh
+     * Kênh consent = mã kênh liên lạc (`email`, `sms`, hoặc kênh plugin mới như `webpush`). Không giữ danh
      * sách cố định: plugin kênh mới dùng được consent mà không sửa Core.
      */
     public const string CHANNEL_PATTERN = ConsentRequest::CHANNEL_PATTERN;

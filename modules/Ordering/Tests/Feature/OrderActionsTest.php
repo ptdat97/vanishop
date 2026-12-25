@@ -41,16 +41,16 @@ it('OrderActions: plugin xác nhận, ghi chú, huỷ với nguồn system:<plug
     $actions = app(OrderActions::class);
 
     app(CurrentContext::class)->runAs(ContextScope::system('test'), function () use ($actions, $order, $other) {
-        $actions->addNote($order->id, 'Khách bấm Đồng ý qua Zalo OA', 'system:vani.zalo-zns');
-        $actions->confirm($order->id, 'customer_replied_yes', 'system:vani.zalo-zns');
-        $actions->cancel($other->id, 'customer_replied_no', 'system:vani.zalo-zns');
+        $actions->addNote($order->id, 'Khách bấm Đồng ý qua Zalo OA', 'system:shop.chat-confirm');
+        $actions->confirm($order->id, 'customer_replied_yes', 'system:shop.chat-confirm');
+        $actions->cancel($other->id, 'customer_replied_no', 'system:shop.chat-confirm');
     });
 
     expect($order->fresh()->order_status->value)->not->toBe('pending')
-        ->and(DB::table('order_events')->where('order_id', $order->id)->where('to_status', 'confirmed')->value('source'))->toBe('system:vani.zalo-zns')
-        ->and(($this->event)($order, 'note')->source)->toBe('system:vani.zalo-zns')
+        ->and(DB::table('order_events')->where('order_id', $order->id)->where('to_status', 'confirmed')->value('source'))->toBe('system:shop.chat-confirm')
+        ->and(($this->event)($order, 'note')->source)->toBe('system:shop.chat-confirm')
         ->and($other->fresh()->order_status->value)->toBe('cancelled');
-    expect(fn () => $actions->cancel($order->id, 'x', 'system:vani.zalo-zns'))->not->toThrow(OrderActionRejected::class);
+    expect(fn () => $actions->cancel($order->id, 'x', 'system:shop.chat-confirm'))->not->toThrow(OrderActionRejected::class);
 });
 
 it('hook vani.order.before_confirm chặn mọi đường xác nhận; tín hiệu rủi ro của plugin lỗi bị bỏ, trang vẫn mở', function () {

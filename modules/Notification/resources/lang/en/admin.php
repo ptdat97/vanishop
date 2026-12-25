@@ -27,7 +27,7 @@ return [
         'available_variables_variable_hint' => 'Available variables: :variable_hint',
         'cancel' => 'Cancel',
         'channel' => 'Channel',
-        'channel_parameters_json_zns_template' => 'Channel parameters (JSON, e.g. ZNS: {"template_id": "123", "params": {"order_code": "{{ order_number }}"}})',
+        'channel_parameters_json' => 'Channel parameters (JSON, e.g. {"template_id": "123", "params": {"order_code": "{{ order_number }}"}})',
         'content' => 'Content',
         'delete' => 'Delete',
         'delete_message_template' => 'Delete this message template?',

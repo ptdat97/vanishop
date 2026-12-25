@@ -8,8 +8,7 @@ use Modules\Customer\Contracts\Data\CustomerData;
 
 /**
  * Service contract: đăng nhập khách cho bề mặt khác ngoài Storefront API (native storefront lưu token trong phiên).
- * Cùng quy tắc với API (ADR-024): email + mật khẩu (mặc định, 0.5.12), token mờ, chỉ lưu băm. OTP theo SĐT là plugin
- * (`PhoneOtpLogin`).
+ * Cùng quy tắc với API (ADR-024): email + mật khẩu (mặc định, 0.5.12), token mờ, chỉ lưu băm.
  *
  * Lỗi nghiệp vụ ném CustomerRejected.
  */

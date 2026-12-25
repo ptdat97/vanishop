@@ -8,7 +8,7 @@ return [
     'nothing_to_resend' => 'None of the selected messages have failed.',
     'stale' => 'This template was changed by someone else. Please reload.',
     'duplicate' => 'A template already exists for this type, channel and locale.',
-    'empty' => 'Content (or channel parameters such as a ZNS template_id) is required.',
+    'empty' => 'Content (or channel parameters) is required.',
     'subject_required' => 'Email templates need a subject.',
     'import_duties_note' => 'The total does not include import duties, taxes or customs fees charged in the destination country. The recipient pays these.',
     // Biến của tin `order_updated`.

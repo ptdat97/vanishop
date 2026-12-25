@@ -135,16 +135,16 @@ it('tỷ lệ thanh toán online thất bại: bỏ COD/chuyển khoản tay, c�
     };
     $rule = fn () => app(AlertRules::class)->evaluate()['payments.failure_rate'];
 
-    $payments('vnpay', 'failed', 4);
-    $payments('vnpay', 'paid', 5);
+    $payments('fake_online', 'failed', 4);
+    $payments('fake_online', 'paid', 5);
     $payments('cod', 'failed', 20);
-    $payments('vnpay', 'failed', 20, minutesAgo: 90);
+    $payments('fake_online', 'failed', 20, minutesAgo: 90);
     expect($rule())->toBeNull(); // 9 khoản online trong 60 phút < mẫu tối thiểu 10
 
-    $payments('vnpay', 'paid', 1);
+    $payments('fake_online', 'paid', 1);
     expect($rule())->toMatchArray(['severity' => Alert::CRITICAL])->and($rule()['detail'])->toContain('4/10');
 
-    $payments('vnpay', 'paid', 4); // 4/14 ≈ 29% ≤ 30%
+    $payments('fake_online', 'paid', 4); // 4/14 ≈ 29% ≤ 30%
     expect($rule())->toBeNull();
 });
 

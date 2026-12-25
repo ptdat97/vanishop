@@ -24,7 +24,7 @@ interface OrderStatusAction
 {
     public const string TAG = 'vani.ordering.status_actions';
 
-    /** Mã ổn định, duy nhất (a-z0-9 . _ -), vd. `vani.vnpay.requery`. */
+    /** Mã ổn định, duy nhất (a-z0-9 . _ -), vd. `vani.cod-risk-guard.recheck`. */
     public function code(): string;
 
     /** Nút cho đơn này; null = không áp dụng (sai trạng thái, không phải cổng/hãng của plugin…). */

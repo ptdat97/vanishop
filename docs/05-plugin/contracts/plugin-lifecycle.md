@@ -6,11 +6,11 @@
 
 ```json
 {
-  "id": "vani.vietqr",
-  "name": { "vi": "Thanh toán VietQR", "en": "VietQR Payment Gateway" },
+  "id": "vani.sample-pay",
+  "name": { "vi": "Cổng thanh toán mẫu", "en": "Sample payment gateway" },
   "version": "0.1.0",
   "kind": "payment_gateway",
-  "provider": "Plugin\\VietQr\\VietQrServiceProvider",
+  "provider": "Plugin\\SamplePay\\SamplePayServiceProvider",
   "requires": { "extension_api": "^1.0", "plugins": {} },
   "conflicts": [],
   "permissions": ["payments.view"],
@@ -67,15 +67,15 @@ Plugin chỉ vào hệ thống qua **mã nguồn + CI**, không upload qua Admin
 ## 4. `PluginServiceProvider`: chỉ đăng ký, không chứa logic
 
 ```php
-final class VietQrServiceProvider extends PluginServiceProvider
+final class SamplePayServiceProvider extends PluginServiceProvider
 {
-    protected function pluginId(): string { return 'vani.vietqr'; }   // trùng manifest
+    protected function pluginId(): string { return 'vani.sample-pay'; }   // trùng manifest
 
     public function register(): void { /* bind implementation, merge config */ }
 
     public function boot(): void
     {
-        $this->contribute(PaymentGateway::TAG, VietQrGateway::class);
+        $this->contribute(PaymentGateway::TAG, SamplePayGateway::class);
     }
 }
 ```
@@ -120,4 +120,4 @@ MySQL không rollback DDL: migration lỗi giữa chừng → plugin `failed`; s
 
 ## Giới hạn hiện tại
 
-- `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.vnpay`, `vani.vietqr` và `vani.zalo-zns` khai báo cấu hình trong Admin qua `settings()`; `Config/*.php` chỉ giữ giá trị mặc định, không đọc cấu hình plugin từ `.env`.
+- `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate` và `vani.tax-vn-vat` khai báo cấu hình trong Admin qua `settings()`; `Config/*.php` chỉ giữ giá trị mặc định, không đọc cấu hình plugin từ `.env`.

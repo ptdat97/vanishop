@@ -48,7 +48,7 @@ return [
         'return_received' => 'Đã nhận hàng đổi/trả',
         'return_rejected' => 'Yêu cầu đổi/trả bị từ chối',
         'retention_months' => 'Giữ nhật ký gửi tin (tháng)',
-        'retention_months_help' => 'Nhật ký email/SMS/ZNS cũ hơn số tháng này bị xoá mỗi đêm.',
+        'retention_months_help' => 'Nhật ký gửi tin cũ hơn số tháng này bị xoá mỗi đêm.',
         'staff_order_placed' => 'Báo nhân viên có đơn mới',
         'view_message_templates_send_log' => 'Xem mẫu tin và nhật ký gửi',
     ],

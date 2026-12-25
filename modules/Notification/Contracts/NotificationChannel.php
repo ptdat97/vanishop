@@ -10,7 +10,7 @@ use Modules\Notification\Contracts\Data\SendResult;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point: kênh gửi tin. Core có `mail`; SMS brandname, Zalo ZNS, web push là plugin
+ * Extension point: kênh gửi tin. Core có `mail`; kênh khác (SMS, web push…) là plugin
  * (`contribute(NotificationChannel::TAG, …)`, có hiệu lực khi plugin bật).
  *
  * Tin được gửi bất đồng bộ, có retry: `send()` không ném exception cho lỗi dự kiến mà trả
@@ -24,7 +24,7 @@ interface NotificationChannel
 
     public function code(): string;
 
-    /** Người nhận có địa chỉ phù hợp với kênh (email cho mail, SĐT cho sms/zns). */
+    /** Người nhận có địa chỉ phù hợp với kênh (email cho mail, SĐT cho kênh nhắn tin). */
     public function canReach(Recipient $recipient): bool;
 
     public function send(OutgoingMessage $message): SendResult;

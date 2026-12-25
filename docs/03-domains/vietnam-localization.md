@@ -12,7 +12,7 @@
 - **Hiện trạng:** Core khai báo contract `Shared\Contracts\AddressDirectory`; plugin hệ thống `vani.provinces-vn` (bundled) cung cấp danh mục 2 cấp (34 tỉnh/thành, 3.321 phường/xã). Checkout (API + native) kiểm `province_code` + `ward_code` hợp lệ và khớp nhau, tên lưu vào đơn lấy theo danh mục; Storefront API `GET /address/provinces`, `/address/provinces/{code}/wards`. Tắt plugin → địa chỉ nhập tự do.
 - Địa chỉ lưu: `country_code`, `province_code`, `ward_code`, `street_line` và **chuỗi snapshot** đầy đủ tại thời điểm đặt hàng (không phụ thuộc danh mục sau này).
 - **Nước khác** ([ADR-061 §6](../19-adr/ADR-061-cross-border-markets.md)): dùng `city`, `region`, `postal_code`; bốn trường tỉnh/phường là chuỗi rỗng. `country_code` trống là nước của cửa hàng, kể cả đơn cũ. Trường bắt buộc theo nước ở `Shared\Contracts\ShippingAddresses::missing()`; chỉ nhận nước thuộc thị trường đang bật. Mỗi `AddressDirectory` khai nước của mình bằng `countryCode()`. Số điện thoại theo nước giao: policy có mã trùng mã nước, không có thì chỉ nhận dạng `+…`. Hiện mới nhận qua Storefront API; form trên website và Admin làm ở đợt 3.
-- **Chưa làm:** ánh xạ địa chỉ cũ 3 cấp → mới 2 cấp (gợi ý "Phường X (trước đây thuộc Quận Y)"), bảng mã địa giới theo từng hãng vận chuyển (kết nối hãng đang đóng băng). Tìm phường/xã gõ không dấu đã có trên form checkout và sổ địa chỉ (0.5.24, lọc danh sách của tỉnh đang chọn — chưa tìm toàn quốc theo tên).
+- **Chưa làm:** ánh xạ địa chỉ cũ 3 cấp → mới 2 cấp (gợi ý "Phường X (trước đây thuộc Quận Y)"). Tìm phường/xã gõ không dấu đã có trên form checkout và sổ địa chỉ (0.5.24, lọc danh sách của tỉnh đang chọn — chưa tìm toàn quốc theo tên).
 - VAT gồm trong giá: plugin `vani.tax-vn-vat` (thuế suất ở Admin → Plugin, mặc định 10%) — kế toán xác nhận mức hiện hành.
 - Nguồn dữ liệu: danh mục đơn vị hành chính của Bộ Nội vụ, đóng gói trong plugin hệ thống `vani.provinces-vn` (`Database/data/vn-divisions-2025.json`); cập nhật = thay file + tăng version plugin.
 
@@ -35,9 +35,9 @@
 
 ## 4. Thanh toán & giao nhận *(plugin)*
 
-- **COD** vẫn chiếm tỷ trọng lớn → đầu tư: xác nhận đơn tự động (ZNS/gọi tự động), chấm điểm rủi ro "bom hàng", đối soát COD tự động ([order](../09-order/order.md)).
-- **VietQR/chuyển khoản** tăng mạnh → xác nhận tự động theo nội dung chuyển khoản.
-- **Hãng vận chuyển** phổ biến: GHN, GHTK, Viettel Post, VNPost, J&T Express, Ninja Van, BEST Express, Ahamove/Grab/Be (giao nhanh nội thành).
+- **COD** vẫn chiếm tỷ trọng lớn → đầu tư: chấm điểm rủi ro "bom hàng", đối soát COD theo bảng kê của hãng ([order](../09-order/order.md)).
+- **Chuyển khoản** tăng mạnh → mã QR điền sẵn số tiền và mã đơn ở trang đơn, xác nhận hàng loạt bằng file sao kê.
+- **Hãng vận chuyển** phổ biến: GHN, GHTK, Viettel Post, VNPost, J&T Express, Ninja Van, BEST Express, Ahamove/Grab/Be (giao nhanh nội thành). Làm việc với hãng bằng file, không nối API ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8).
 - **Cho xem hàng / thử hàng** khi nhận: tuỳ chọn cấu hình (ghi chú gửi hãng VC).
 - Ngày giao dự kiến theo tuyến nội tỉnh/liên vùng; lưu ý Tết Nguyên đán (hãng ngưng lấy hàng).
 

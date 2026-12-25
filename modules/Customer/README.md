@@ -45,7 +45,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `Customers` | interface | plugin |
 | `OtpDeliveryFailed` | class | plugin |
 | `OtpSender` | interface | tag `vani.customer.otp_senders`, plugin |
-| `PhoneOtpLogin` | interface | plugin (experimental) |
 
 ## Event
 

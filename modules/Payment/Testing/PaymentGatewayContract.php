@@ -28,7 +28,7 @@ use Modules\Shared\Domain\Money\Money;
 /**
  * Bộ contract test cho mọi PaymentGateway (Core và plugin). Trong file test Pest của plugin:
  *
- *   PaymentGatewayContract::define('vani.vietqr', fn () => new VietQrGateway(...),
+ *   PaymentGatewayContract::define('shop.sample-pay', fn () => new SamplePayGateway(...),
  *       validCallback: fn (PaymentData $p) => Request::create(...),       // callback ký đúng
  *       tamperedCallback: fn (PaymentData $p) => Request::create(...));   // callback bị sửa
  *

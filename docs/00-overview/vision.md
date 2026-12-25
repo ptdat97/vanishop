@@ -108,7 +108,7 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 | G2 | Single customer view | 100% đơn web gắn với 1 hồ sơ khách hàng hợp nhất |
 | G3 | Tồn kho chính xác | Chênh lệch tồn web vs ERP < 0,5%; oversell < 0,1% đơn |
 | G4 | Tích hợp tự động qua module Integration | ≥ 99% message tới hệ thống ngoài (ERP, ODO khi có) không cần can thiệp tay; độ trễ P95 < 60 giây |
-| G5 | Phù hợp thị trường VN | Hỗ trợ COD, VietQR, hoá đơn điện tử, địa chỉ 2 cấp mới; ví điện tử (MoMo, ZaloPay) chưa có, nằm trong [danh mục plugin](../05-plugin/plugin-catalog.md) |
+| G5 | Phù hợp thị trường VN | Hỗ trợ COD, chuyển khoản bằng mã QR, hoá đơn điện tử, địa chỉ 2 cấp mới; ví điện tử (MoMo, ZaloPay) chưa có, nằm trong [danh mục plugin](../05-plugin/plugin-catalog.md) |
 | G6 | Hiệu năng | TTFB storefront P95 < 300 ms (cache nóng), LCP mobile < 2,5 s |
 | G7 | Pháp lý | Tuân thủ quy định TMĐT, bảo vệ dữ liệu cá nhân, hoá đơn điện tử |
 | G8 | Vận hành dễ thao tác cho SME ([§2.1](#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)) | Một đơn COD thường đi từ "Cần xác nhận" tới "Đang giao" chỉ trên danh sách đơn + trang đơn, không mở trang khác; việc lặp lại hằng ngày (xác nhận, đẩy lên hãng, bàn giao) có thao tác hàng loạt; nhân viên mới tự xử lý đơn trong ngày đầu |

@@ -7,7 +7,7 @@
 | Legal Entity | Pháp nhân vận hành | Công ty có MST đứng tên bán hàng trên website; xuất hoá đơn, nhận tiền. Không có bảng riêng: mã số thuế nằm ở cài đặt của plugin hoá đơn |
 | Brand | Thương hiệu | Nhóm sản phẩm trong Catalog (trang brand, bộ lọc, điều kiện khuyến mãi, báo cáo). **Không** phải phạm vi dữ liệu |
 | Order source | Nguồn đơn | `web`, `app`, `zalo` (header `X-Vani-Source`), `exchange` (đơn đổi hàng) — thuộc tính của đơn để báo cáo; `pos` mới có nhãn, chưa nơi nào ghi; `admin` chỉ còn ở đơn cũ ([ADR-033](../19-adr/ADR-033-out-of-scope.md)) |
-| Channel | Kênh bán (khái niệm cũ) | Khái niệm của mô hình đa brand (ADR-008), đã gỡ khỏi code ở slice 12 theo ADR-028. Không nhầm với **kênh gửi tin** (email/SMS/ZNS) của Notification |
+| Channel | Kênh bán (khái niệm cũ) | Khái niệm của mô hình đa brand (ADR-008), đã gỡ khỏi code ở slice 12 theo ADR-028. Không nhầm với **kênh gửi tin** (email, SMS) của Notification |
 | Market | Thị trường | Nhóm nước giao tới dùng chung tiền tệ và ngôn ngữ mặc định; thêm ở Admin ([ADR-061](../19-adr/ADR-061-cross-border-markets.md)) |
 | Exchange rate | Tỷ giá | Số VND của một đơn vị ngoại tệ, nhập ở Admin theo thời điểm |
 | Ship to | Giao đến | Nước khách chọn trên storefront, quyết định thị trường đang xem; lưu ở cookie `vani_ship_to` |
@@ -51,7 +51,6 @@
 | Điểm mở rộng | Extension point | Contract, domain event, hook, registry mà Core cam kết cho plugin; có loại public và internal ([extension-point-catalog](../04-extension/extension-point-catalog.md)) |
 | Hook | Điểm mở rộng | Filter, kiểm tra (`validate`) và slot giao diện công khai cho plugin, khai báo ở `hooks.php` của module; hook loại action đã gỡ ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)), thay bằng domain event |
 | HĐĐT | Hoá đơn điện tử | Hoá đơn theo NĐ 123/2020 (sửa đổi NĐ 70/2025) |
-| ZNS | Zalo Notification Service | Tin nhắn giao dịch qua Zalo |
 | Clean-room | Phát triển độc lập | Quy trình đảm bảo không sao chép mã của bên thứ ba |
 | Tín hiệu rủi ro | Risk signal | Cảnh báo trên đơn chờ xác nhận (SĐT danh sách đen, từng hoàn về…) do plugin `OrderRiskSignal` chấm; mức thấp/trung bình/cao |
 | Đặt trước | Backorder có giới hạn | Bán SKU vượt tồn thật tối đa hạn mức của `BackorderPolicy`, chỉ ở kho bù tồn ([ADR-047](../19-adr/ADR-047-backorder-incoming-stock.md)) |

@@ -160,7 +160,7 @@ async function remove(template: Template): Promise<void> {
             <span v-if="form.errors.type" class="text-xs text-red-600">{{ form.errors.type }}</span>
         </label>
         <label class="block">
-            {{ t('notification::admin.templates_index.channel_parameters_json_zns_template') }}
+            {{ t('notification::admin.templates_index.channel_parameters_json') }}
             <textarea v-model="form.meta_json" rows="3" :class="[inputClass, 'font-mono text-xs']" />
             <span v-if="metaError" class="text-xs text-red-600">{{ metaError }}</span>
         </label>

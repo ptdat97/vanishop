@@ -100,9 +100,7 @@ Một số plugin đã được triển khai:
 | Plugin | Chức năng |
 |---|---|
 | `vani.cod` | Thanh toán khi nhận hàng |
-| `vani.bank-transfer` | Chuyển khoản thủ công |
-| `vani.vietqr` | Thanh toán QR động |
-| `vani.vnpay` | Cổng thanh toán VNPay |
+| `vani.bank-transfer` | Chuyển khoản thủ công, kèm mã QR ở trang đơn |
 | `vani.shipping-flat-rate` | Phí giao hàng cố định |
 | `vani.shipping-international` | Phí giao ra nước ngoài theo nước và khối lượng |
 | `vani.tax-vn-vat` | VAT Việt Nam |
@@ -112,7 +110,7 @@ Mức độ tích hợp thực tế phụ thuộc cấu hình và trạng thái 
 ### 6. Customer Management
 
 - Quản lý hồ sơ khách hàng thống nhất.
-- Đăng nhập bằng email và mật khẩu; OTP theo SĐT qua plugin `vani.phone-otp-login`.
+- Đăng nhập bằng email và mật khẩu.
 - Quản lý địa chỉ giao hàng.
 - Lịch sử mua hàng.
 - Gộp hồ sơ khách hàng.
@@ -246,7 +244,7 @@ vanishop/
 ├── custom/
 │   ├── plugin/
 │   │   ├── Cod/
-│   │   ├── VietQr/
+│   │   ├── BankTransfer/
 │   │   └── ...
 │   │
 │   └── theme/

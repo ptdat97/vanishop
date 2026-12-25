@@ -54,9 +54,6 @@ const STOREFRONT_API_PAIRS = [
     'storefront.account.delete.confirm' => ['api.storefront.v1.me.destroy'],
     'storefront.account.delete.code' => ['api.storefront.v1.me.deletion.code'],
     'storefront.track.search' => ['api.storefront.v1.orders.track'],
-    // Plugin (route chỉ có khi plugin bật).
-    'storefront.p.vani-phone-otp-login.request' => ['api.storefront.x.vani-phone-otp-login.otp.request'],
-    'storefront.p.vani-phone-otp-login.verify' => ['api.storefront.x.vani-phone-otp-login.otp.verify'],
 ];
 
 /**
@@ -97,8 +94,6 @@ const STOREFRONT_NO_INPUT = [
     'storefront.account.unsubscribe.confirm' => 'khách và kênh nằm trên URL có chữ ký (link trong email); API dùng `PUT /me/consents` (ConsentRequest)',
     'storefront.account.addresses.default' => 'Blade chỉ đặt mặc định (id trên URL); API đặt mặc định qua `PUT /me/addresses/{id}` (AddressRequest)',
     'storefront.account.addresses.destroy' => 'địa chỉ nằm trên URL',
-    'storefront.p.vani-phone-otp-login.request' => 'plugin kết nối OTP đang đóng băng (chỉ sửa lỗi) — gom khi mở lại',
-    'storefront.p.vani-phone-otp-login.verify' => 'plugin kết nối OTP đang đóng băng (chỉ sửa lỗi) — gom khi mở lại',
 ];
 
 /** Thân method của action (để tìm validate viết tay). */
@@ -389,7 +384,6 @@ const STOREFRONT_API_READ_PAIRS = [
     'storefront.account.addresses.create' => ['api.storefront.v1.address.provinces', 'api.storefront.v1.address.wards'],
     'storefront.account.addresses.edit' => ['api.storefront.v1.me.addresses.index', 'api.storefront.v1.address.wards'],
     'storefront.account.delete' => ['api.storefront.v1.me.deletion'],
-    // Plugin (route chỉ có khi plugin bật).
     'storefront.p.vani-bundles.index' => ['api.storefront.x.vani-bundles.index'],
     'storefront.p.vani-cms.blog' => ['api.storefront.x.vani-cms.posts.index', 'api.storefront.x.vani-cms.categories.index'],
     'storefront.p.vani-cms.post' => ['api.storefront.x.vani-cms.posts.show'],

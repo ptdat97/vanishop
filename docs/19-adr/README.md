@@ -41,7 +41,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [038](ADR-038-localized-storefront-urls.md) | **URL storefront theo ngôn ngữ: `vi` không tiền tố, `en` dưới `/en` với đường dẫn + slug tiếng Anh, hreflang** | Accepted |
 | [039](ADR-039-admin-ui-reka.md) | Bộ component Admin trên Reka UI (headless) + Tailwind; trang module/plugin chỉ dùng `@admin/Components` | Accepted |
 | [040](ADR-040-typed-links-menus.md) | Link có kiểu (`LinkTarget`, `LinkResolver`, extension point `LinkType`) và menu storefront theo vị trí theme khai báo; nháp/xuất bản/phiên bản | Accepted |
-| [041](ADR-041-translation-provider.md) | Dịch máy trong form bản dịch Admin: extension point `TranslationProvider` (plugin), kết quả chỉ điền vào form, nhân viên duyệt rồi lưu | Proposed — hoãn |
+| [041](ADR-041-translation-provider.md) | Dịch máy trong form bản dịch Admin: extension point `TranslationProvider` (plugin), kết quả chỉ điền vào form, nhân viên duyệt rồi lưu | Rejected (2026-12-25) — không làm |
 | [042](ADR-042-inventory-warehouse-plugins.md) | Tách vận hành kho (nhiều kho, chuyển kho, đối soát nguồn ngoài, authority ERP/POS) thành plugin `vani.warehouse`; tồn kho (Inventory) ở lại Core | Accepted |
 | [043](ADR-043-fulfillment-stays-in-core.md) | Fulfillment ở lại Core (chốt tồn, COD, đổi trả dựa vào nó); làm gọn cho SME bằng luồng thao tác trên trang đơn (menu "Giao hàng" luôn hiện theo quyền — sửa đổi 2026-12-16); hãng API, nhiều kho là plugin | Accepted |
 | [044](ADR-044-storefront-api-first.md) | Storefront API-first: API v1 là hợp đồng, Blade là một cách dùng (in-process); hành vi ở use-case; JS của theme chỉ gọi API (API nhận phiên web cùng nguồn); một mô hình mã giảm giá | Accepted (§8 sửa đổi bởi 054) |

@@ -1,6 +1,6 @@
 # Testing Strategy
 
-> Trạng thái: **Partially Implemented**. Đã có: testsuite `Modules` (`modules/*/Tests`), `Plugins` (`custom/plugin/*/Tests` và `tests/Plugins` — mọi plugin trong repo bật cùng lúc: cài/bật theo thứ tự phụ thuộc, `vani:plugin:doctor` không báo vấn đề ngoài thiếu khoá dịch vụ ngoài, `vani:flows` sạch, đặt đơn COD qua Storefront API, mở trang storefront/Admin chính; được phép đỏ khi plugin chờ cập nhật theo R38), `Architecture` (`tests/Architecture`); Pest áp dụng `TestCase` + `RefreshDatabase` cho mọi thư mục `Tests/Feature`; unit test của module không boot framework; CI chạy SQLite và MySQL 8.4. Contract test `PaymentGateway`: `Modules\Payment\Testing\PaymentGatewayContract` (áp cho `cod`, `manual_bank_transfer`, VNPay, VietQR và cổng mẫu); `ShippingCarrier`: `Modules\Fulfillment\Testing\ShippingCarrierContract` (áp cho `manual` và hãng mẫu). E2E mức API: `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php`. Concurrency test: `tests/Concurrency` (reservation, giỏ, PlaceOrder: không vượt tồn, không vượt lượt voucher, một giỏ một đơn; IPN trùng; group `concurrency`, bị loại khỏi lần chạy mặc định, tự skip nếu không phải MySQL; CI chạy bước riêng trên MySQL 8.4). Test trình duyệt (0.4.44): `tests/Browser` — Pest Browser + Playwright (Chromium), group `browser`, bị loại khỏi lần chạy mặc định; CI cài Chromium và chạy bước riêng. Contract test suite: mỗi extension point có `TAG` có `Modules\<Ctx>\Testing\<Tên>Contract` và ít nhất một implementation chạy nó (arch test `ModuleBoundaryTest`, 0.5.2). E2E storefront trên trình duyệt: `OrderJourneyTest`, `CheckoutMobileTest`, `StorefrontCartTest`.
+> Trạng thái: **Partially Implemented**. Đã có: testsuite `Modules` (`modules/*/Tests`), `Plugins` (`custom/plugin/*/Tests` và `tests/Plugins` — mọi plugin trong repo bật cùng lúc: cài/bật theo thứ tự phụ thuộc, `vani:plugin:doctor` không báo vấn đề ngoài thiếu khoá dịch vụ ngoài, `vani:flows` sạch, đặt đơn COD qua Storefront API, mở trang storefront/Admin chính; được phép đỏ khi plugin chờ cập nhật theo R38), `Architecture` (`tests/Architecture`); Pest áp dụng `TestCase` + `RefreshDatabase` cho mọi thư mục `Tests/Feature`; unit test của module không boot framework; CI chạy SQLite và MySQL 8.4. Contract test `PaymentGateway`: `Modules\Payment\Testing\PaymentGatewayContract` (áp cho `cod`, `manual_bank_transfer` và cổng mẫu); `ShippingCarrier`: `Modules\Fulfillment\Testing\ShippingCarrierContract` (áp cho `manual` và hãng mẫu). E2E mức API: `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php`. Concurrency test: `tests/Concurrency` (reservation, giỏ, PlaceOrder: không vượt tồn, không vượt lượt voucher, một giỏ một đơn; IPN trùng; group `concurrency`, bị loại khỏi lần chạy mặc định, tự skip nếu không phải MySQL; CI chạy bước riêng trên MySQL 8.4). Test trình duyệt (0.4.44): `tests/Browser` — Pest Browser + Playwright (Chromium), group `browser`, bị loại khỏi lần chạy mặc định; CI cài Chromium và chạy bước riêng. Contract test suite: mỗi extension point có `TAG` có `Modules\<Ctx>\Testing\<Tên>Contract` và ít nhất một implementation chạy nó (arch test `ModuleBoundaryTest`, 0.5.2). E2E storefront trên trình duyệt: `OrderJourneyTest`, `CheckoutMobileTest`, `StorefrontCartTest`.
 >
 > Chạy test trên MySQL local: `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest`.
 >
@@ -79,8 +79,8 @@ Nằm ở `tests/Architecture`. Bảng luật → test: [boundaries §3](../../.
 **Implemented** (P1-6, 2026-10-14). Mỗi contract mà plugin implement có một bộ test trong `Modules\<Ctx>\Testing` (plugin được phép dùng — không thuộc tầng nội bộ). Plugin gọi `define()` trong file test Pest của mình, truyền factory và dữ liệu/kịch bản mẫu; implementation mặc định của Core chạy cùng bộ test trong `tests/Feature/CoreExtensionContractsTest.php`.
 
 ```php
-// custom/plugin/ZaloZns/Tests/Feature/ZaloZnsContractTest.php
-NotificationChannelContract::define('vani.zalo-zns', fn () => app(ZnsChannel::class), fn () => new OutgoingMessage(...),
+// custom/plugin/<Plugin>/Tests/Feature/ContractsTest.php
+NotificationChannelContract::define('shop.sample-sms', fn () => app(SampleSmsChannel::class), fn () => new OutgoingMessage(...),
     unreachable: new Recipient(email: 'lan@example.com'),
     succeed: fn () => Http::fake([... 200 ...]), failTemporarily: fn () => Http::fake([... 503 ...]));
 ```
@@ -113,7 +113,7 @@ Flow tối thiểu (chạy mỗi PR vào `main`, trên MySQL):
 1. Browse PLP → PDP → chọn size → thêm giỏ.
 2. Checkout với COD → đơn `pending` → xác nhận → `confirmed`.
 3. Tạo shipment `manual` → `shipped` → `delivered` → reservation committed.
-4. (Khi có plugin) Checkout VietQR → IPN giả → `paid`.
+4. (Khi có plugin cổng online) Checkout → IPN giả → `paid`.
 
 ## 8. CI
 

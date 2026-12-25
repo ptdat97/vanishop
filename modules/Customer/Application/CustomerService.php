@@ -85,14 +85,6 @@ final class CustomerService implements Customers
         return $customer->id;
     }
 
-    /**
-     * Khách đang hoạt động có SĐT này; chưa có thì tạo profile ẩn. An toàn khi hai request cùng tạo (unique phone_active).
-     */
-    public function findOrCreateByPhone(string $e164, ?string $fullName = null): Customer
-    {
-        return $this->activeByPhone($e164) ?? $this->createByPhone($e164, $fullName);
-    }
-
     public function activeByPhone(string $e164): ?Customer
     {
         return Customer::query()->where('phone_active', $e164)->first();

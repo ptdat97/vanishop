@@ -46,6 +46,15 @@ VaniShop là phần mềm cho **một Owner, một website, một người bán*
    - **Vẫn giữ**: đổi/trả một phần đơn sau khi giao, tách vận đơn trước khi bàn giao. Cách CSKH xử lý: [hướng dẫn nhân viên §6](../18-operations/staff-guide.md#6-đổi--trả).
    - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
 
+### Bổ sung 2026-12-25 — Bỏ các kết nối dịch vụ ngoài chưa dùng (Owner)
+
+8. **Cửa hàng vận hành không cần dịch vụ ngoài nào trong nhóm dưới đây.** Đã gỡ năm plugin cùng bảng, test và tài liệu riêng: `vani.vietqr` (tự xác nhận chuyển khoản qua webhook ngân hàng), `vani.vnpay`, `vani.zalo-zns`, `vani.phone-otp-login`, `vani.carrier-routing` (chỉ có nghĩa khi nối nhiều hãng). Gỡ theo contract `PhoneOtpLogin`.
+   - **Không làm** (trước đây "đóng băng"): nối API hãng vận chuyển (GHN, GHTK…) cùng gửi khối lượng và mẫu xuất riêng từng hãng (đóng L11, L25), xoá cache CDN theo event (đóng L4), gửi tin qua Zalo hoặc SMS (đóng L48), đăng nhập bằng OTP hoặc mạng xã hội, dịch máy ([ADR-041](ADR-041-translation-provider.md)), xuất sản phẩm sang Google, Meta, TikTok.
+   - **Cách làm thay:** khách chuyển khoản bằng mã QR ở trang đơn, nhân viên xác nhận tay hoặc nhập sao kê (`vani.bank-statement`); xuất file cho hãng rồi nhập mã vận đơn, bảng kê COD bằng file; tin gửi khách qua email và nút Chép tin; đăng nhập bằng email và mật khẩu.
+   - **Vẫn giữ:** email, `vani.tracking-pixels`, `vani.video-youtube`, module Integration, `vani.einvoice` với nhà cung cấp `manual`, sao lưu lên S3. Extension point liên quan (`PaymentGateway`, `CallbackResponder`, `ShippingCarrier`, `CarrierAssignment`, `NotificationChannel`, `OtpSender`, `AuthProvider`) vẫn còn và có contract test chạy trên bản mẫu trong test của Core.
+   - Cổng nhận USD cho đơn quốc tế theo [ADR-061](ADR-061-cross-border-markets.md), không bị ảnh hưởng.
+   - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
+
 Không bị ảnh hưởng: Zalo Mini App và app dùng Storefront API (`source = zalo`, `app`); campaign và mã giảm giá của cửa hàng.
 
 ## Alternatives

@@ -9,7 +9,7 @@
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
 │ 3. Plugin nghiệp vụ   custom/plugin/*                                    │
-│    VietQR · VNPay · GHN · promotion-rules · loyalty · e-invoice · ERP ·  │
+│    cổng thanh toán · promotion-rules · loyalty · bundles · e-invoice ·   │
 │    báo cáo · wishlist · reviews …                                        │
 │  ┌────────────────────────────────────────────────────────────────────┐  │
 │  │ 2. Plugin hệ thống   custom/plugin/* (bundled, tự cài + bật)       │  │
@@ -134,7 +134,7 @@ flowchart TD
 Plugin hệ thống là plugin bình thường (manifest, `PluginServiceProvider`, contract test) với thêm:
 
 - Manifest `"bundled": true`: lệnh `vani:install` (migrate + cài/bật plugin bundled còn thiếu, chạy lại an toàn; plugin đã tắt có chủ đích giữ nguyên) — Implemented.
-- Gỡ được nếu đã có plugin khác thay thế (ví dụ VNPay thay chuyển khoản tay); tắt được khi không phải implementation cuối cùng của extension point bắt buộc (§5).
+- Gỡ được nếu đã có plugin khác thay thế (ví dụ một cổng online thay chuyển khoản tay); tắt được khi không phải implementation cuối cùng của extension point bắt buộc (§5).
 - Không được dùng internal của Core (R5) — chính các plugin này chứng minh extension point đủ dùng.
 - Đổi chính sách (phí ship theo tỉnh, ngưỡng COD, thuế suất) = sửa/cấu hình plugin, **không** chạm Core.
 
@@ -146,7 +146,7 @@ Module sở hữu contract đăng ký yêu cầu ở ServiceProvider (Implemente
 $extensions->requires(PaymentGateway::TAG, Requirement::AtLeastOne, 'Cổng thanh toán');
 ```
 
-Không đặt hằng trên interface: một class có thể implement nhiều contract (GHN vừa là `ShippingCarrier` vừa là `ShippingRateProvider`) và hằng trùng tên gây lỗi PHP. Đăng ký hiện có: `PaymentGateway`, `ShippingRateProvider`, `ShippingCarrier`, `NotificationChannel`, `OtpSender` (≥ 1); `TaxCalculator`, `PricingStrategy`, `InventoryStrategy`, `SourcingStrategy`, `ReturnPolicy` (đúng 1 — chọn qua cấu hình khi có nhiều; Core có implementation trung lập nên không bao giờ thiếu).
+Không đặt hằng trên interface: một class có thể implement nhiều contract (một hãng vừa là `ShippingCarrier` vừa là `ShippingRateProvider`) và hằng trùng tên gây lỗi PHP. Đăng ký hiện có: `PaymentGateway`, `ShippingRateProvider`, `ShippingCarrier`, `NotificationChannel`, `OtpSender` (≥ 1); `TaxCalculator`, `PricingStrategy`, `InventoryStrategy`, `SourcingStrategy`, `ReturnPolicy` (đúng 1 — chọn qua cấu hình khi có nhiều; Core có implementation trung lập nên không bao giờ thiếu).
 
 | Thời điểm | Kiểm tra |
 |---|---|

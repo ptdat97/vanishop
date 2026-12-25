@@ -30,7 +30,7 @@ use Modules\Storefront\Http\Requests\CancelOrderRequest;
 /**
  * Tài khoản khách trên native storefront: đăng nhập bằng email + mật khẩu (mặc định của Core, 0.5.12; token trong phiên), đăng
  * ký qua link xác minh email, quên mật khẩu, đơn hàng, địa chỉ. Cùng contract với Storefront API (CustomerSessions,
- * CustomerOrders). Phương thức khác (OTP của `vani.phone-otp-login`, mạng xã hội) gắn form vào slot `vani.storefront.account.login`.
+ * CustomerOrders). Phương thức khác (plugin) gắn form vào slot `vani.storefront.account.login`.
  */
 final class AccountController
 {

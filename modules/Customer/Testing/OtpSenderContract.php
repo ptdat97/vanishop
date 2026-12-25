@@ -35,7 +35,7 @@ final class OtpSenderContract
 
             it('gửi thành công không ném exception', function () use ($sender, $succeed, $contact): void {
                 $succeed();
-                $sender()->send($contact, '123456', OtpPurpose::Login);
+                $sender()->send($contact, '123456', OtpPurpose::Register);
                 expect(true)->toBeTrue();
             });
 
@@ -43,7 +43,7 @@ final class OtpSenderContract
                 $fail();
                 $thrown = null;
                 try {
-                    $sender()->send($contact, '123456', OtpPurpose::Login);
+                    $sender()->send($contact, '123456', OtpPurpose::Register);
                 } catch (Throwable $exception) {
                     $thrown = $exception;
                 }
