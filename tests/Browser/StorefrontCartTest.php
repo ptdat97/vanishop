@@ -43,11 +43,10 @@ it('bấm thêm hai lần chỉ thêm một món và phát một sự kiện, gi
         }
     JS);
     $page->assertVisible('dialog[data-vani-offcanvas-cart][open]')
-        // Đã thêm: toast nằm trong giỏ mini đang mở nên bấm đóng được.
-        ->assertVisible('[data-vani-offcanvas-cart] [data-vani-toast="success"]')
-        ->click('[data-vani-offcanvas-cart] [data-vani-toast-close]')
-        ->assertMissing('[data-vani-toast]')
         ->assertSeeIn('[data-vani-header="mobile"] [data-vani-cart-count]', '1')
+        // Đã thêm: giỏ mini tự cho thấy kết quả, không bật toast che giỏ; trình đọc màn hình vẫn được báo.
+        ->assertMissing('[data-vani-toast]')
+        ->assertScript("document.querySelector('[data-vani-cart-status]').textContent !== ''", true)
         ->assertScript('window.cartAdds', 1);
     $page->script(<<<'JS'
         () => {

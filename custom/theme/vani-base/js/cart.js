@@ -58,14 +58,15 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
     }
 
     /**
-     * Báo kết quả thao tác giỏ: toast. `quiet` (đổi số lượng): số lượng và tổng tiền đổi ngay tại chỗ, khách thường bấm liên
-     * tiếp — chỉ báo cho trình đọc màn hình (`[data-vani-cart-status]`), toast giữa màn hình sẽ che nút đang bấm.
+     * Báo kết quả thao tác giỏ: toast. Giỏ mini đang mở, hoặc `quiet` (đổi số lượng ở trang giỏ): khách thấy ngay kết quả
+     * tại chỗ, toast giữa màn hình chỉ che nội dung — chỉ báo cho trình đọc màn hình (`[data-vani-cart-status]`). Lỗi luôn là toast.
      */
     function notifyCart(message, { type = 'success', quiet = false } = {}) {
+        const silent = type !== 'error' && (quiet || offcanvas?.open);
         document.querySelectorAll('[data-vani-cart-status]').forEach((status) => {
-            status.textContent = quiet ? (message ?? '') : '';
+            status.textContent = silent ? (message ?? '') : '';
         });
-        if (message && !quiet) toast.show(message, type);
+        if (message && !silent) toast.show(message, type);
     }
 
     /** Form ô mã: `remove` bỏ một mã, `code` thêm mã (rỗng = bỏ hết). */
@@ -233,13 +234,13 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
                 if (event.target === offcanvas) cart.close();
             });
 
-            const busy = async (action, quiet = false) => {
+            const busy = async (action) => {
                 offcanvasBody?.setAttribute('aria-busy', 'true');
                 const controls = offcanvasBody?.querySelectorAll('button:enabled, input:enabled') ?? [];
                 controls.forEach((control) => { control.disabled = true; });
                 try {
                     const state = await action();
-                    notifyCart(state?.message, { quiet });
+                    notifyCart(state?.message);
                 } catch (error) {
                     // Lỗi theo trường (mã giảm giá…) hiện tại chỗ; lỗi khác: tải lại nội dung giỏ rồi báo.
                     if (error.errors?.code) {
@@ -262,7 +263,7 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
                 if (event.target.closest('[data-cart-close]')) {
                     cart.close();
                 } else if (quantity) {
-                    busy(() => cart.update(Number(quantity.dataset.line), Number(quantity.dataset.quantity)), Number(quantity.dataset.quantity) !== 0);
+                    busy(() => cart.update(Number(quantity.dataset.line), Number(quantity.dataset.quantity)));
                 } else if (remove) {
                     busy(() => cart.remove(Number(remove.dataset.line)));
                 }
