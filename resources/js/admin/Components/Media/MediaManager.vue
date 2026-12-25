@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AdminButton from '@admin/Components/AdminButton.vue';
 import AdminPanel from '@admin/Components/AdminPanel.vue';
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import ProgressBar from '@admin/Components/ProgressBar.vue';
 import { t } from '@admin/i18n';
@@ -486,7 +487,7 @@ onMounted(load);
                     <span class="absolute top-0.5 left-0.5 rounded bg-slate-900/70 px-1 text-[10px] text-white">{{ index + 1 }}</span>
                     <div class="mt-0.5 flex items-center justify-between text-xs">
                         <SortHandle v-bind="handle" />
-                        <button type="button" class="px-1 text-red-600" :aria-label="t('shared::admin.media_media_manager.deselect_name', { name: item.name })" @click="unselect(item)">×</button>
+                        <button type="button" class="px-1 text-red-600" :aria-label="t('shared::admin.media_media_manager.deselect_name', { name: item.name })" @click="unselect(item)"><CloseIcon class="size-4" /></button>
                     </div>
                 </Sortable>
             </div>

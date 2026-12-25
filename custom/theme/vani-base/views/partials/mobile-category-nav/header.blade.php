@@ -13,6 +13,6 @@
     </form>
     <button type="button" data-vani-drawer-close autofocus aria-label="{{ __('theme::common.close') }}"
         class="inline-flex size-11 shrink-0 items-center justify-center text-foreground active:bg-subtle focus-visible:outline-2 focus-visible:outline-primary">
-        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        <x-theme::close-icon />
     </button>
 </div>

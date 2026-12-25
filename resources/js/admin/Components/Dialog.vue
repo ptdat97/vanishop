@@ -5,6 +5,7 @@ let openCount = 0;
 
 <script setup lang="ts">
 import AdminButton from '@admin/Components/AdminButton.vue';
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import { t } from '@admin/i18n';
 import { confirmAction } from '@admin/confirm';
 import { nextTick, onBeforeUnmount, ref, useId, watch } from 'vue';
@@ -122,7 +123,7 @@ defineExpose({ close });
                         <p v-if="subtitle" class="truncate text-xs text-slate-500">{{ subtitle }}</p>
                     </div>
                     <slot name="actions" />
-                    <AdminButton variant="plain" class="rounded px-2 text-2xl leading-none text-slate-500 hover:bg-slate-100 hover:text-slate-800" :aria-label="t('shared::admin.dialog.close')" @click="close">×</AdminButton>
+                    <AdminButton variant="plain" class="rounded p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800" :aria-label="t('shared::admin.dialog.close')" @click="close"><CloseIcon class="size-5" /></AdminButton>
                 </header>
                 <div class="min-h-0 flex-1 overflow-y-auto" :class="size === 'large' ? 'flex flex-col p-3' : 'p-4 sm:p-6'">
                     <slot :close="close" />

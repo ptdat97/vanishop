@@ -623,7 +623,6 @@ html:has(.vani-modal[open]) {
 }
 
 .vani-notification-item button[data-vani-notification-close] {
-    line-height: 1;
     padding: 0;
     background: transparent;
     border: none;
@@ -721,10 +720,10 @@ html:has(.vani-modal[open]) {
     pointer-events: auto;
     width: 2.75rem;
     height: 2.75rem;
+    display: grid;
+    place-items: center;
     border-radius: var(--radius-full);
     color: var(--color-muted);
-    font-size: 1.25rem;
-    line-height: 1;
 }
 
 .vani-toast-close:hover {

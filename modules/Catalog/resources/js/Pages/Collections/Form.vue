@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
@@ -250,7 +251,7 @@ async function destroy(): Promise<void> {
                         <FormField class="flex-1" :for="`collection-condition-${index}`" :label="t('catalog::admin.collections.condition_type')" :error="conditionError(index)">
                             <Select :id="`collection-condition-${index}`" :model-value="condition.type" :options="typeOptions" @update:model-value="changeType(condition, $event)" />
                         </FormField>
-                        <button type="button" :class="secondaryButton" :aria-label="t('catalog::admin.collections.remove_condition')" :disabled="form.rules.conditions.length === 1" data-remove-condition @click="removeCondition(index)">✕</button>
+                        <button type="button" :class="secondaryButton" :aria-label="t('catalog::admin.collections.remove_condition')" :disabled="form.rules.conditions.length === 1" data-remove-condition @click="removeCondition(index)"><CloseIcon class="my-0.5 size-4" /></button>
                     </div>
                     <FormField v-if="condition.type === 'category'" :for="`collection-condition-${index}-ids`" :label="t('catalog::admin.collections.rule_categories')" :hint="t('catalog::admin.collections.rule_categories_hint')">
                         <MultiSelect :id="`collection-condition-${index}-ids`" v-model="condition.ids" :options="recordOptions(ruleOptions.categories)" />

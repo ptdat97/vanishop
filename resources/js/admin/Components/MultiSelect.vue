@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends string | number">
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import { t } from '@admin/i18n';
 import { controlClass, optionClass, popupClass } from '@admin/styles';
 import { matchesSearch, useAsyncOptions } from '@admin/search';
@@ -56,7 +57,7 @@ function onBackspace(event: KeyboardEvent): void {
         <ComboboxAnchor :class="controlClass" class="flex flex-wrap items-center gap-1 px-2 py-1.5 data-disabled:bg-slate-50 data-disabled:text-slate-500" :data-disabled="disabled || undefined">
             <span v-for="value in model" :key="value" class="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
                 {{ labels.get(value) ?? value }}
-                <button v-if="!disabled" type="button" class="text-indigo-400 hover:text-indigo-700" :aria-label="t('shared::admin.multi_select.remove_get', { get: labels.get(value) ?? value })" @click.stop="remove(value)">✕</button>
+                <button v-if="!disabled" type="button" class="text-indigo-400 hover:text-indigo-700" :aria-label="t('shared::admin.multi_select.remove_get', { get: labels.get(value) ?? value })" @click.stop="remove(value)"><CloseIcon class="size-3" /></button>
             </span>
             <ComboboxInput
                 :id="id"

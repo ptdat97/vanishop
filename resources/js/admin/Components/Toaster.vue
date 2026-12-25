@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import { bulkResultState, type BulkResult } from '@admin/bulkResult';
 import { t } from '@admin/i18n';
 import { firstTime, generalErrorMessages, httpErrorMessage, toast, toastState, type ToastTone } from '@admin/toast';
@@ -79,7 +80,7 @@ const iconClass: Record<ToastTone, string> = { success: 'text-emerald-700', erro
         >
             <span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold" :class="iconClass[item.tone]">{{ icon[item.tone] }}</span>
             <ToastDescription class="flex-1 whitespace-pre-line">{{ item.message }}</ToastDescription>
-            <ToastClose class="opacity-70 hover:opacity-100" :aria-label="t('shared::admin.toaster.close')">✕</ToastClose>
+            <ToastClose class="opacity-70 hover:opacity-100" :aria-label="t('shared::admin.toaster.close')"><CloseIcon class="size-4" /></ToastClose>
         </ToastRoot>
         <ToastViewport data-toaster class="fixed right-4 z-[60] flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 outline-none" />
     </ToastProvider>

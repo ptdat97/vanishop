@@ -12,7 +12,7 @@
                     class="ms-auto inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-full)] text-current hover:bg-subtle"
                     data-vani-notification-close
                     aria-label="{{ __('theme::common.close') }}"
-                    title="{{ __('theme::common.close') }}">×</button>
+                    title="{{ __('theme::common.close') }}"><x-theme::close-icon /></button>
         @endif
     </div>
 </div>

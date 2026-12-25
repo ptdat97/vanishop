@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
@@ -570,7 +571,7 @@ const enabledCount = computed(() => rows.value.length);
                                 :title="usedValueIds.has(valueId) ? t('catalog::admin.variant_matrix_editor.skus_remain_turn_off_value') : undefined"
                                 :aria-label="t('catalog::admin.variant_matrix_editor.remove_value_id', { value_id: valueName(valueId) })"
                                 @click="removeValue(axis, valueId)"
-                            >✕</button>
+                            ><CloseIcon class="size-3" /></button>
                         </span>
                     </Sortable>
                     <!-- Ảnh nhãn theo sản phẩm (tuỳ chọn): ô ảnh cho từng giá trị; trống → trang sản phẩm hiện theo kiểu hiển thị. -->

@@ -2,6 +2,7 @@
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import { getJson } from '@admin/http';
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import Combobox from '@admin/Components/Combobox.vue';
 import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
@@ -134,7 +135,7 @@ async function destroy(): Promise<void> {
                             <ul v-if="image.products.length" class="flex flex-wrap gap-1">
                                 <li v-for="(product, productIndex) in image.products" :key="product.value" class="inline-flex max-w-full items-center gap-1 rounded bg-slate-100 px-2 py-1 text-xs">
                                     <span class="min-w-0 break-words">{{ product.label }}</span>
-                                    <button v-if="can.manage" type="button" :aria-label="t('vani-lookbook::admin.form.remove_product', { name: product.label })" class="px-1 text-red-600" @click="image.products.splice(productIndex, 1)">×</button>
+                                    <button v-if="can.manage" type="button" :aria-label="t('vani-lookbook::admin.form.remove_product', { name: product.label })" class="px-1 text-red-600" @click="image.products.splice(productIndex, 1)"><CloseIcon class="size-4" /></button>
                                     <span v-if="errors[`images.${index}.product_ids.${productIndex}`]" class="text-red-600">{{ errors[`images.${index}.product_ids.${productIndex}`] }}</span>
                                 </li>
                             </ul>
@@ -149,7 +150,7 @@ async function destroy(): Promise<void> {
                             />
                             <p v-if="errors[`images.${index}.product_ids`]" class="text-sm text-red-600">{{ errors[`images.${index}.product_ids`] }}</p>
                         </div>
-                        <button v-if="can.manage" type="button" :class="dangerButton" :aria-label="t('vani-lookbook::admin.form.remove')" @click="images.splice(index, 1)">×</button>
+                        <button v-if="can.manage" type="button" :class="dangerButton" :aria-label="t('vani-lookbook::admin.form.remove')" @click="images.splice(index, 1)"><CloseIcon class="my-0.5 size-4" /></button>
                     </Sortable>
                 </section>
             </div>

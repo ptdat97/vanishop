@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CloseIcon from '@admin/Components/CloseIcon.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
@@ -122,7 +123,7 @@ async function destroy(): Promise<void> {
                             ×
                             <input v-model.number="item.quantity" type="number" min="1" :max="limits.max_quantity" :class="[inputClass, 'w-20']" :aria-label="t('vani-bundles::admin.form.quantity_for', { name: item.label })" />
                         </label>
-                        <button v-if="can.manage" type="button" :class="dangerButton" :aria-label="t('vani-bundles::admin.form.remove')" @click="form.items.splice(index, 1)">×</button>
+                        <button v-if="can.manage" type="button" :class="dangerButton" :aria-label="t('vani-bundles::admin.form.remove')" @click="form.items.splice(index, 1)"><CloseIcon class="my-0.5 size-4" /></button>
                         <p v-if="errors[`items.${index}.product_id`] || errors[`items.${index}.quantity`]" class="w-full text-sm text-red-600">{{ errors[`items.${index}.product_id`] ?? errors[`items.${index}.quantity`] }}</p>
                     </Sortable>
                     <Combobox

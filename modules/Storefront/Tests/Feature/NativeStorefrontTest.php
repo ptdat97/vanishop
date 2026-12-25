@@ -88,7 +88,7 @@ it('thông báo dùng chung hiển thị từ session flash và tin nhắn tùy 
     expect($html)->toContain('role="status"')
         ->toContain('Đã thêm sản phẩm vào giỏ.')
         ->toContain('data-vani-notification-close');
-    expect(str_contains($html, 'hidden'))->toBeFalse();
+    expect($html)->not->toMatch('/(?<!aria-)hidden/'); // icon trang trí có aria-hidden
 
     // Tin nhắn lỗi từ session flash (`error`) — cùng lúc có cả status và error.
     session()->flash('error', 'Thanh toán không thành công.');
@@ -96,7 +96,7 @@ it('thông báo dùng chung hiển thị từ session flash và tin nhắn tùy 
     expect($html)->toContain('role="alert"')
         ->toContain('Thanh toán không thành công.')
         ->toContain('Đã thêm sản phẩm vào giỏ.');
-    expect(str_contains($html, 'hidden'))->toBeFalse();
+    expect($html)->not->toMatch('/(?<!aria-)hidden/'); // icon trang trí có aria-hidden
 
     // Tin nhắn tùy chỉnh truyền vào, thoát HTML (chống XSS).
     $html = view('theme::partials.notification', [

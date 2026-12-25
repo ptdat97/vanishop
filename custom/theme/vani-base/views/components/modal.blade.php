@@ -10,9 +10,9 @@
     <div class="flex max-h-[85dvh] flex-col">
         <div class="flex items-center justify-between gap-4 border-b border-border px-5 py-4 sm:px-6">
             <h2 id="{{ $id }}-title" class="vani-panel-title">{{ $title }}</h2>
-            <button type="button" class="inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-full)] text-xl leading-none text-muted transition-colors hover:text-primary"
+            <button type="button" class="inline-flex size-11 cursor-pointer items-center justify-center rounded-[var(--radius-full)] text-muted transition-colors hover:text-primary"
                 data-vani-modal-close
-                aria-label="{{ __('theme::common.close') }}">×</button>
+                aria-label="{{ __('theme::common.close') }}"><x-theme::close-icon /></button>
         </div>
         {{ $slot }}
     </div>

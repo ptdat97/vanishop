@@ -47,7 +47,7 @@
             <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
                 @foreach ($listingView['active_filters'] as $chip)
                     <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-[var(--radius-theme)] bg-subtle px-3 text-xs tracking-[0.14em] uppercase transition-colors hover:bg-border">
-                        {{ $chip['label'] }} <span aria-hidden="true">×</span>
+                        {{ $chip['label'] }} <x-theme::close-icon class="size-4 shrink-0" />
                     </a>
                 @endforeach
                 @if ($listingView['clear_filters_url'])

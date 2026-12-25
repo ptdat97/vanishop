@@ -2,6 +2,7 @@
 import { t } from '@admin/i18n';
 import type { ListQuery } from '@admin/list';
 import type { FilterChip } from '@admin/listFilters';
+import CloseIcon from './CloseIcon.vue';
 import SavedFilters from './SavedFilters.vue';
 
 /**
@@ -37,7 +38,7 @@ const emit = defineEmits<{ submit: []; remove: [key: string] }>();
                     :aria-label="t('shared::admin.list_filter_bar.remove', { label: chip.label })"
                     @click="emit('remove', chip.key)"
                 >
-                    <svg viewBox="0 0 24 24" class="size-3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+                    <CloseIcon class="size-3" />
                 </button>
             </span>
             <button type="button" class="ml-1 font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900 disabled:opacity-50" :disabled="list.loading.value" data-filter-clear @click="props.onClear ? props.onClear() : list.clear()">
