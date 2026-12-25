@@ -637,6 +637,9 @@ it('trang chủ bố cục bán lẻ: không cuộn ngang, trong ngân sách CSS
     }
     $page->resize(1440, 900)
         ->assertScript('document.querySelector(".extras-bleed").getBoundingClientRect().width === document.documentElement.clientWidth')
+        // Thẻ đang chờ hiệu ứng xuất hiện không làm dải cuộn dọc được.
+        ->assertScript('document.querySelectorAll(".vani-rail-track [data-vani-motion]").length > 0')
+        ->assertScript('[...document.querySelectorAll(".vani-rail-track")].every((track) => { track.querySelectorAll("[data-vani-motion]").forEach((item) => item.setAttribute("data-vani-motion-pending", "")); return getComputedStyle(track).overflowY === "hidden" && track.scrollHeight === track.clientHeight; })')
         ->click('.extras-wide-rail [data-rail-next]')->wait(0.8)
         ->assertScript('document.querySelector(".extras-wide-rail [data-rail-track]").scrollLeft > 0')
         ->assertNoJavaScriptErrors();

@@ -220,10 +220,10 @@
         transition: none;
     }
 
-    html.vani-motion-ready [data-vani-motion='fade'][data-vani-motion-pending] {
+    /* Trong dải trượt chỉ mờ dần: đẩy thẻ xuống sẽ làm dải cuộn dọc được. */
+    html.vani-motion-ready :is([data-vani-motion='fade'], .vani-rail-track *)[data-vani-motion-pending] {
         transform: none;
     }
-
 }
 
 /* Phóng nhẹ khi rê chuột: chỉ thiết bị có chuột (màn cảm ứng giữ :hover sau khi chạm). */
@@ -548,7 +548,8 @@ html:has(.vani-modal[open]) {
     grid-auto-flow: column;
     grid-auto-columns: calc((100% - var(--rail-gap) * (var(--rail-items) - 1)) / var(--rail-items));
     gap: var(--rail-gap);
-    overflow-x: auto;
+    /* Chỉ cuộn ngang: để trống overflow-y thì trình duyệt tự đổi thành auto. */
+    overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
