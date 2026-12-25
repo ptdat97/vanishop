@@ -12,7 +12,7 @@
 
 - **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 144 test, 143 pass và 1 skip (2026-12-25). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
 - **DDD thực dụng:** bounded context và contract tách theo nghiệp vụ; `PlaceOrder` là điều phối đồng bộ qua nhiều module trên cùng database. Không có căn cứ từ bộ architecture test hiện tại để kết luận cần viết lại ranh giới module.
-- **Microkernel và plugin:** 36 plugin trong `custom/plugin/` đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
+- **Microkernel và plugin:** 37 plugin trong `custom/plugin/` đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
 - **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 còn ở mức Designed. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
 - **Database, transaction và concurrency:** MySQL/InnoDB là mục tiêu production; checkout và tồn kho dùng transaction/row locks, còn worker outbox dùng `FOR UPDATE SKIP LOCKED`. Cache và queue mặc định là database; Redis/Horizon dùng khi có nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)); không có Redis counter cho flash sale. Các cơ chế này có test concurrency, nhưng tải production chưa được đo.
 - **Ranh giới event/outbox:** event nghiệp vụ được dispatch sau commit; listener Integration sau đó ghi event feed và fan-out outbox trong transaction riêng. Đây không phải transactional outbox nguyên tử với transaction đặt đơn. Nếu process dừng giữa hai bước, reconciliation định kỳ bù các event thuộc phạm vi hỗ trợ; xem [consistency](../02-architecture/consistency.md) và [integration-platform](../11-integration/integration-platform.md).
@@ -22,7 +22,7 @@
 
 Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), [roadmap §2](../20-roadmap/roadmap.md) và git history.
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L24, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L158 (gửi mã đăng ký qua Zalo). Kết nối dịch vụ ngoài chưa dùng đã bỏ hẳn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); Admin API đóng băng theo Owner.
+**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L24, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L159 (đăng nhập bằng mã Zalo), L160 (Zalo chưa chạy với tài khoản thật). Kết nối dịch vụ ngoài chưa dùng đã bỏ hẳn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); Admin API đóng băng theo Owner.
 
 ## Thang trạng thái
 
@@ -101,11 +101,12 @@ Bảng và cột thật: [schema.generated](../07-database/schema.generated.md) 
 
 ## Plugin
 
-> 36 plugin trong `custom/plugin/` (2026-12-25). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
+> 37 plugin trong `custom/plugin/` (2026-12-25). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
 
 | Phân loại | Plugin |
 |---|---|
 | **Completed trong phạm vi đã chốt** (36) | `vani.abandoned-cart`, `vani.back-in-stock`, `vani.bank-statement`, `vani.bank-transfer`, `vani.bundles`, `vani.cms`, `vani.cod`, `vani.cod-risk-guard`, `vani.cost-price`, `vani.coupon-code`, `vani.einvoice`, `vani.lookbook`, `vani.loyalty`, `vani.media-webp`, `vani.phone-vn`, `vani.preorder`, `vani.pricing-campaign`, `vani.product-reviews`, `vani.product-views`, `vani.promotion-rules`, `vani.provinces-vn`, `vani.recently-viewed`, `vani.reports`, `vani.scarcity-signals`, `vani.shipping-flat-rate`, `vani.shipping-international`, `vani.size-chart`, `vani.store-contents`, `vani.storefront-extras`, `vani.tax-vn-vat`, `vani.tiptap-editor`, `vani.tracking-pixels`, `vani.video-youtube`, `vani.warehouse`, `vani.wishlist`, `vani.workflow` |
+| **Partially Implemented** (1) | `vani.zalo-zns`: gửi tin và mã xác thực đã có code và test giả lập; chưa chạy với Official Account thật (L160), chưa có đăng nhập bằng mã (L159) |
 
 Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (`bundled`) tự cài khi `vani:install`: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras`.
 
@@ -113,7 +114,7 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Unit + feature test | Implemented: 316 file test trong module, 65 trong plugin, 152 trong `tests/` (2026-12-25; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
+| Unit + feature test | Implemented: 316 file test trong module, 67 trong plugin, 152 trong `tests/` (2026-12-25; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
 | Architecture test | Implemented: `tests/Architecture`; luật → test: [boundaries §3](../../.ai/architecture/boundaries.md#3-luật--test-thi-hành) |
 | Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (64 file); cần cài Playwright để chạy (`npx playwright install`) |
 | Concurrency test | Implemented: `tests/Concurrency` (13 file); phạm vi ở [testing §1](../17-testing/testing.md) |

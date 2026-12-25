@@ -1,6 +1,6 @@
 # Roadmap go-live cho SME (không kết nối bên ngoài)
 
-> Trạng thái: **Planned** — lập 2026-12-03, đối chiếu Core `0.5.134`. Mục tiêu: **một cửa hàng SME mở bán và vận hành được bằng nhân viên**, chưa dùng kết nối bên ngoài nào (cổng thanh toán online, API hãng vận chuyển, Zalo/SMS, pixel quảng cáo, ERP); phần không làm: [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Tài liệu này cụ thể hoá [go-live gate](roadmap.md#5-go-live-gate) cho giai đoạn đầu; nguồn tính năng: [module-features](../00-overview/module-features.md), [plugin-catalog](../05-plugin/plugin-catalog.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), [runbook production](../18-operations/production.md).
+> Trạng thái: **Planned** — lập 2026-12-03, đối chiếu Core `0.5.134`. Mục tiêu: **một cửa hàng SME mở bán và vận hành được bằng nhân viên**, chưa dùng kết nối bên ngoài nào (cổng thanh toán online, API hãng vận chuyển, SMS, pixel quảng cáo, ERP); phần không làm: [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Tài liệu này cụ thể hoá [go-live gate](roadmap.md#5-go-live-gate) cho giai đoạn đầu; nguồn tính năng: [module-features](../00-overview/module-features.md), [plugin-catalog](../05-plugin/plugin-catalog.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), [runbook production](../18-operations/production.md).
 
 ## 1. Mô hình vận hành khi không có kết nối ngoài
 

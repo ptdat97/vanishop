@@ -1,0 +1,55 @@
+<?php
+
+// Chuỗi giao diện Vue của Admin (ADR-049): t('vani-zalo-zns::admin.<nhóm>.<khoá>').
+
+return [
+    'index' => [
+        'callback' => 'Địa chỉ callback',
+        'connect' => 'Kết nối Zalo',
+        'connected' => 'Đã kết nối',
+        'created_at' => 'Gửi lúc',
+        'delivered_at' => 'Tới máy khách lúc',
+        'disconnect' => 'Ngắt kết nối',
+        'disconnect_confirm' => 'Ngắt kết nối Zalo? Tin đơn hàng và mã xác thực qua Zalo sẽ dừng cho tới khi kết nối lại.',
+        'empty_messages' => 'Chưa gửi tin nào qua Zalo.',
+        'empty_templates' => 'Chưa có mẫu tin. Tạo mẫu ở Zalo, chờ duyệt rồi bấm Đồng bộ.',
+        'error' => 'Lỗi',
+        'expires_at' => 'Quyền có hiệu lực tới',
+        'last_error' => 'Lỗi gần nhất',
+        'messages' => 'Tin đã gửi',
+        'name' => 'Tên mẫu',
+        'not_connected' => 'Chưa kết nối',
+        'oa_id' => 'ID Official Account',
+        'params' => 'Tham số',
+        'purpose' => 'Loại tin',
+        'quota' => 'Hạn mức còn lại trong ngày',
+        'reconnect' => 'Kết nối lại',
+        'settings' => 'Cấu hình',
+        'setup' => 'Khai hai địa chỉ này ở ứng dụng Zalo trước khi kết nối.',
+        'status' => 'Trạng thái',
+        'subtitle' => 'Kết nối Official Account để gửi tin đơn hàng và mã xác thực. Mẫu tin soạn và duyệt ở Zalo.',
+        'sync' => 'Đồng bộ',
+        'synced_at' => 'Đồng bộ lúc',
+        'template_id' => 'ID mẫu',
+        'templates' => 'Mẫu tin',
+        'title' => 'Zalo',
+        'webhook' => 'Địa chỉ webhook',
+    ],
+    'purpose' => [
+        'notification' => 'Thông báo',
+        'otp' => 'Mã xác thực',
+    ],
+    'state' => [
+        'delivered' => 'Đã tới máy khách',
+        'failed' => 'Lỗi',
+        'sending' => 'Đang gửi',
+        'sent' => 'Đã gửi',
+    ],
+    'template_status' => [
+        'DELETE' => 'Đã xoá',
+        'DISABLE' => 'Bị khoá',
+        'ENABLE' => 'Dùng được',
+        'PENDING_REVIEW' => 'Chờ duyệt',
+        'REJECT' => 'Bị từ chối',
+    ],
+];

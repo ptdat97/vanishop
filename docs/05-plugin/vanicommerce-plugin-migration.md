@@ -53,7 +53,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | ReturnExchange | Core: Returns (nhập lại tồn, thông báo, đổi hàng) | — |
 | ProductSlug | Core: slug sản phẩm (Catalog) | Tự sinh slug không dấu từ tên |
 | VariantColor | Core: Style → Màu (mã hex) | — |
-| ZaloNotify | ⛔ không làm; nhân viên chép tin ở trang đơn | — |
+| ZaloNotify | `vani.zalo-zns` (viết mới theo tài liệu Zalo, 2026-12-25) | — |
 | ErpConnect | Core: Integration API v1 (đồng bộ delta, webhook, tồn theo SKU) | Connector ERP: đóng băng (roadmap Phase 9) |
 
 ### B. Chuyển sang — đủ extension point (16)
@@ -72,7 +72,7 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | M2 | ProductCompare | `vani.product-compare` | `storefrontPages`, slot thẻ sản phẩm |
 | M2 | ScarcitySignals | `vani.scarcity-signals` ✅ 2026-11-05 ([đặc tả](specs/scarcity-signals.md)) | `StorefrontEnricher` (product, product_card), `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByProduct` (0.3.85) |
 
-> ⛔ **Không chuyển (Owner, 2026-12-25):** VnShipping, OrderTracking, CodReconcile, Social, TwilioVerifyLogin, VnPay, ZaloNotify — kết nối dịch vụ ngoài, [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Đối soát COD làm bằng bảng kê nhập từ file.
+> ⛔ **Không chuyển (Owner, 2026-12-25):** VnShipping, OrderTracking, CodReconcile, Social, TwilioVerifyLogin, VnPay — kết nối dịch vụ ngoài, [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Đối soát COD làm bằng bảng kê nhập từ file.
 
 ### C. Chuyển sang — cần thiết kế/extension point trước (6)
 

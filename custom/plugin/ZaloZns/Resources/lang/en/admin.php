@@ -1,0 +1,55 @@
+<?php
+
+// Chuỗi giao diện Vue của Admin (ADR-049): t('vani-zalo-zns::admin.<nhóm>.<khoá>').
+
+return [
+    'index' => [
+        'callback' => 'Callback URL',
+        'connect' => 'Connect Zalo',
+        'connected' => 'Connected',
+        'created_at' => 'Sent at',
+        'delivered_at' => 'Delivered at',
+        'disconnect' => 'Disconnect',
+        'disconnect_confirm' => 'Disconnect Zalo? Order messages and verification codes through Zalo stop until it is connected again.',
+        'empty_messages' => 'No messages sent through Zalo yet.',
+        'empty_templates' => 'No templates yet. Create one at Zalo, wait for approval, then press Sync.',
+        'error' => 'Error',
+        'expires_at' => 'Authorised until',
+        'last_error' => 'Latest error',
+        'messages' => 'Sent messages',
+        'name' => 'Template name',
+        'not_connected' => 'Not connected',
+        'oa_id' => 'Official Account ID',
+        'params' => 'Parameters',
+        'purpose' => 'Message type',
+        'quota' => 'Quota left today',
+        'reconnect' => 'Reconnect',
+        'settings' => 'Settings',
+        'setup' => 'Register these two URLs in the Zalo application before connecting.',
+        'status' => 'Status',
+        'subtitle' => 'Connect the Official Account to send order messages and verification codes. Templates are written and approved at Zalo.',
+        'sync' => 'Sync',
+        'synced_at' => 'Synced at',
+        'template_id' => 'Template ID',
+        'templates' => 'Templates',
+        'title' => 'Zalo',
+        'webhook' => 'Webhook URL',
+    ],
+    'purpose' => [
+        'notification' => 'Notification',
+        'otp' => 'Verification code',
+    ],
+    'state' => [
+        'delivered' => 'Delivered',
+        'failed' => 'Failed',
+        'sending' => 'Sending',
+        'sent' => 'Sent',
+    ],
+    'template_status' => [
+        'DELETE' => 'Deleted',
+        'DISABLE' => 'Disabled',
+        'ENABLE' => 'Usable',
+        'PENDING_REVIEW' => 'Pending review',
+        'REJECT' => 'Rejected',
+    ],
+];

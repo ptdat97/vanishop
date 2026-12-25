@@ -1,0 +1,33 @@
+{
+    "id": "vani.zalo-zns",
+    "name": {
+        "vi": "Zalo (tin giao dịch và mã xác thực)",
+        "en": "Zalo (transactional messages and verification codes)"
+    },
+    "description": {
+        "vi": "Gửi tin đơn hàng và mã xác thực qua Zalo theo mẫu đã được Zalo duyệt; kết nối Official Account, đồng bộ mẫu tin và theo dõi tin đã tới máy khách.",
+        "en": "Sends order messages and verification codes through Zalo using approved templates; connects the Official Account, syncs templates and tracks delivery."
+    },
+    "version": "0.1.4",
+    "kind": "notification_channel",
+    "provider": "Plugin\\ZaloZns\\ZaloZnsServiceProvider",
+    "requires": {
+        "extension_api": "^1.110",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": [
+        "zalo_zns.manage"
+    ],
+    "author": "VaniShop Team",
+    "data": {
+        "owned": [
+            "plg_zalo_zns_connections",
+            "plg_zalo_zns_templates",
+            "plg_zalo_zns_messages"
+        ],
+        "references": {
+            "plg_zalo_zns_messages.notification_log_id": "notification_logs.id"
+        }
+    }
+}

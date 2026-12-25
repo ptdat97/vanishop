@@ -10,7 +10,7 @@
 | Route (không tính vendor, gồm 172 route của 36 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 708 | `php artisan route:list --except-vendor --json` |
 | Route thuộc module Core | 531 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 54 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
-| Plugin trong `custom/plugin/` | 36 | `php artisan vani:plugin:list` |
+| Plugin trong `custom/plugin/` | 37 | `php artisan vani:plugin:list` |
 
 - "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
 - "Storefront" = cặp trang Blade SSR (tiếng Việt, và `/en` khi cửa hàng bật tiếng Anh) + endpoint `/api/storefront/v1` dùng chung use-case ([ADR-044](../19-adr/ADR-044-storefront-api-first.md)). Route storefront do module **Storefront** khai báo, nghiệp vụ nằm ở module được ghi trong cột.
