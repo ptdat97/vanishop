@@ -54,22 +54,9 @@ Vòng theo [commerce-kernel §1](commerce-kernel.md): Shared, Identity, Extensio
 
 ## 4. Cấu trúc bên trong một module
 
-```text
-modules/<Ctx>/
-├── <Ctx>ServiceProvider.php   # extends Modules\Shared\Support\ModuleServiceProvider
-├── Contracts/                 # PUBLIC: interface + Data (DTO) + exception nghiệp vụ
-├── Events/                    # PUBLIC: domain event (dispatch sau commit)
-├── hooks.php                  # PUBLIC: hook do module công bố (registry)
-├── Domain/                    # quy tắc thuần PHP (R8)
-├── Application/               # use case, service, listener, job
-├── Persistence/               # Eloquent model, migration
-├── Http/                      # controller, request, routes/*.php
-├── Testing/                   # bộ contract test cho extension contract của module
-├── resources/{js,lang}/
-└── Tests/
-```
+Cây thư mục, vai trò từng lớp và chiều phụ thuộc: [bounded-contexts §4](bounded-contexts.md#4-cấu-trúc-một-module-pragmatic-ddd). Service provider của từng module kế thừa `Modules\Shared\Support\ModuleServiceProvider`.
 
-Plugin chỉ được dùng `Contracts`, `Events`, hook public, `PluginServiceProvider` và `Shared\Domain` (arch test R5). Chi tiết lớp: [bounded-contexts §4](bounded-contexts.md).
+Plugin chỉ được dùng `Contracts`, `Events`, hook public, `PluginServiceProvider` và `Shared\Domain` (arch test R5).
 
 ## 5. Phân lớp trong một request
 
@@ -94,7 +81,7 @@ Route (nhóm theo bề mặt) → Middleware (correlation id, scope, auth)
 
 | Hạng mục | Hiện tại | Nguồn xác thực |
 |---|---|---|
-| Module Core | 18 | `config/modules.php` |
+| Module Core | 17 | `config/modules.php` |
 | Plugin và tác vụ định kỳ | Thay đổi theo manifest và code | `custom/plugin/*/vanishop.json`, module service providers |
 | Queue | `notifications`, `fulfillment`, `default`, `catalog-sync`, `low` (theo thứ tự ưu tiên) | `config/horizon.php` |
 

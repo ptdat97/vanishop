@@ -106,8 +106,8 @@ Cấu trúc bên trong module: [bounded-contexts §4](bounded-contexts.md). Cấ
 | Admin | Inertia v3 + Vue 3 + TypeScript 5.9 + Tailwind 4 ([ADR-017](../19-adr/ADR-017-admin-ui-inertia.md)) | Implemented; độ phủ capability xem [status](../00-overview/status.md) |
 | Storefront | Blade SSR + JavaScript thuần + Tailwind 4, theme `custom/theme/vani-base` | Partially Implemented |
 | API auth | Customer Bearer token/session (storefront), web session + `staff` guard (Admin), API key + HMAC (integration) | Partially Implemented |
-| Test | Pest 5 (unit, feature, arch), Pest Browser (E2E, chưa cài) | Implemented (unit/feature/arch) |
-| Chất lượng | Pint, Larastan level ≥ 6 | Pint Implemented |
+| Test | Pest 5: unit, feature, arch, trình duyệt (`tests/Browser`, nhóm `browser`) | Implemented |
+| Chất lượng | Pint, Larastan level 6; CI chặn khi lỗi | Implemented |
 
 ## 6. Luồng request tiêu biểu
 
@@ -116,22 +116,23 @@ sequenceDiagram
     participant C as Client
     participant MW as Middleware
     participant H as Controller
-    participant A as Application (Action/Query)
+    participant A as Application (service)
     participant D as Domain
     participant P as Persistence
     participant O as Outbox
     C->>MW: HTTP request
     MW->>MW: correlation id, CurrentContext (actor, locale), auth
     MW->>H: request
-    H->>A: Command DTO (đã validate)
+    H->>A: dữ liệu đã validate
     A->>P: load aggregate (khoá nếu cần)
     A->>D: thực thi quy tắc nghiệp vụ
     A->>P: lưu (trong transaction)
-    A->>O: ghi message (cùng transaction)
-    A-->>H: Result DTO
-    H-->>C: Resource / View
-    Note over A: Domain event dispatch sau commit (afterCommit)
+    A-->>O: sau commit: domain event → listener ghi outbox (transaction riêng)
+    A-->>H: DTO
+    H-->>C: JSON / Inertia / View
 ```
+
+Khe hở giữa commit nghiệp vụ và outbox, cơ chế bù: [consistency §2](consistency.md#2-domain-event).
 
 ## 7. Thuộc tính chất lượng (NFR)
 

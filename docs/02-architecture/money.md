@@ -1,6 +1,6 @@
 # Money
 
-> Trạng thái: **Implemented** (`modules/Shared/Domain/Money`: `Money`, `Currency`; đa tiền tệ §4 vẫn Planned). Quyết định: [ADR-011](../19-adr/ADR-011-money-representation.md).
+> Trạng thái: **Implemented** (`modules/Shared/Domain/Money`: `Money`, `Currency`; đa tiền tệ §4 Partially Implemented). Quyết định: [ADR-011](../19-adr/ADR-011-money-representation.md).
 
 ## 1. Biểu diễn
 
@@ -88,4 +88,4 @@ Nguyên tắc:
 ## 5. Kiểm thử
 
 - Unit test `Money`: cộng/trừ khác tiền tệ ném lỗi, `allocate` luôn bảo toàn tổng (property-based với dữ liệu ngẫu nhiên), `percentage` làm tròn đúng.
-- Arch/CI: cấm `float` trong chữ ký method có tên chứa `price|amount|total`; grep migration cấm `->decimal(`/`->float(` cho cột tiền.
+- `MoneyLedgerTest`: cấm `float` trong chữ ký hàm có tên hoặc tham số chứa `price|amount|total`; cấm cột `decimal`/`float`/`double` trong migration của module và plugin.

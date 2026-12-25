@@ -97,7 +97,8 @@ Http ──► Application ──► Domain
 ```
 
 - `Domain` không phụ thuộc gì ngoài `Modules\Shared\Domain` (rule R8).
-- `Application` là **transaction boundary**: mỗi use case mở tối đa một transaction.
+- `Application` là **transaction boundary**: mỗi use case mở tối đa một transaction ([consistency §1](consistency.md)).
+- Ngược chiều mũi tên làm đỏ `ModuleBoundaryTest`, kể cả trong plugin; ngoại lệ ghi kèm lý do ở `INNER_LAYER_EXCEPTIONS`.
 - Module khác và plugin chỉ thấy `Contracts/` và `Events/` (rule R5, R7).
 
 ### Hai mức độ "giàu" của domain
@@ -114,23 +115,8 @@ Http ──► Application ──► Domain
 
 `App\Providers\ModuleServiceProvider` đọc `config/modules.php` (danh sách module theo thứ tự phụ thuộc) rồi đăng ký `<Context>ServiceProvider` của từng module. Service provider của module nạp route, migration, view, lang, trang Inertia, hooks.php và bind các Contract.
 
-```php
-// config/modules.php (2026-12-13) — upstream trước; Content và Reporting đã là plugin (vani.cms, vani.reports); Tenancy gộp vào Shared (ADR-055)
-return [
-    'Shared', 'Identity', 'Extension',
-    'Catalog', 'Pricing', 'Inventory', 'Cart', 'Promotion', 'Ordering', 'Customer',
-    'Payment', 'Checkout', 'Fulfillment', 'Returns', 'Notification', 'Integration', 'Storefront',
-];
-```
-
-Thứ tự này là hướng phụ thuộc: module chỉ nên dùng `Contracts` của module đứng trước (nghe `Events` thì từ module nào cũng được). Giữ bằng `tests/Architecture/ModuleBoundaryTest.php` (từ 0.5.0; không còn nợ từ 0.5.3). Với vòng 0, module thương mại dùng được toàn bộ `Shared` (shared kernel); của Identity/Extension/Tenancy chỉ dùng `Contracts`, `Events`, `Facades`, `Domain` (value type) — test C1.
+Thứ tự trong file là hướng phụ thuộc (danh sách và lý do xếp nhóm: [system-map §3](system-map.md#3-module-và-thứ-tự-nạp)): module chỉ dùng `Contracts` của module đứng trước (nghe `Events` thì từ module nào cũng được). Giữ bằng `tests/Architecture/ModuleBoundaryTest.php` (từ 0.5.0; không còn nợ từ 0.5.3). Với vòng 0, module thương mại dùng được toàn bộ `Shared` (shared kernel); của Identity/Extension chỉ dùng `Contracts`, `Events`, `Facades`, `Domain` (value type) — test C1.
 
 ## 6. Kiểm thử ranh giới
 
-Chi tiết: [testing §5](../17-testing/testing.md). Tối thiểu có các arch test sau:
-
-```php
-arch('core không phụ thuộc plugin')->expect('Modules')->not->toUse('Plugin');
-arch('domain thuần')->expect('Modules\*\Domain')->not->toUse(['Illuminate\Database', 'Illuminate\Support\Facades', 'Illuminate\Http']);
-arch('ordering không dùng persistence của inventory')->expect('Modules\Ordering')->not->toUse('Modules\Inventory\Persistence');
-```
+Mỗi luật ranh giới và test giữ nó: [boundaries §3](../../.ai/architecture/boundaries.md#3-luật--test-thi-hành).

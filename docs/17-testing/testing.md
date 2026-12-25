@@ -68,29 +68,7 @@ it('không oversell khi nhiều tiến trình cùng mua', function () {
 
 ## 5. Architecture test
 
-```php
-arch('core không phụ thuộc plugin')
-    ->expect('Modules')->not->toUse('Plugin');
-
-arch('domain không phụ thuộc hạ tầng')
-    ->expect('Modules\Inventory\Domain')   // lặp cho từng module (có thể sinh từ config/modules.php)
-    ->not->toUse(['Illuminate\Database', 'Illuminate\Support\Facades', 'Illuminate\Http']);
-
-arch('module không dùng implementation nội bộ của module khác')
-    ->expect('Modules\Ordering')
-    ->not->toUse(['Modules\Inventory\Persistence', 'Modules\Inventory\Application', 'Modules\Inventory\Domain']);
-
-arch('plugin chỉ dùng API public của core')
-    ->expect('Plugin')
-    ->not->toUse(['Modules\*\Persistence', 'Modules\*\Application', 'Modules\*\Infrastructure']); // mở rộng theo từng module nếu wildcard không được hỗ trợ
-
-arch('controller không chứa truy cập persistence')
-    ->expect('Modules\*\Http\Controllers')->not->toUse('Modules\*\Persistence');
-
-arch('không dùng float cho tiền')->expect('Modules')->not->toUse(['floatval']);
-```
-
-Nếu phiên bản Pest đang dùng không hỗ trợ wildcard ở giữa namespace, thì sinh các expectation bằng vòng lặp qua `config('modules')`.
+Nằm ở `tests/Architecture`. Bảng luật → test: [boundaries §3](../../.ai/architecture/boundaries.md#3-luật--test-thi-hành). Thêm test mới thì thêm một dòng vào bảng đó.
 
 ## 6. Contract test cho plugin
 

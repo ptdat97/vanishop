@@ -25,7 +25,7 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 | # | Khái niệm của hệ tham chiếu | Cách VaniShop áp dụng (thiết kế riêng) | Tài liệu |
 |---|---|---|---|
 | L1 | Các mặt tiền khác nhau gọi chung một tầng nghiệp vụ | Năm bề mặt (Storefront native, Storefront API, Admin, Admin API, Integration API) cùng gọi Application/Contracts; bảng bề mặt × auth × middleware kiểm chứng từ code | [system-map](system-map.md), [request-lifecycle](request-lifecycle.md) |
-| L2 | Render server là chính (SEO, tốc độ), JS cho phần tương tác; không ẩn nội dung SSR chờ JS | Native storefront Blade SSR + Alpine "đảo tương tác", dữ liệu qua JSON bridge đã render, không router phía client | [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md), [storefront §5](../14-storefront/storefront.md) |
+| L2 | Render server là chính (SEO, tốc độ), JS cho phần tương tác; không ẩn nội dung SSR chờ JS | Native storefront Blade SSR + JavaScript thuần cho "đảo tương tác", dữ liệu qua JSON bridge đã render, không router phía client | [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md), [storefront §5](../14-storefront/storefront.md) |
 | L3 | Theme đánh dấu sẵn nhiều điểm chèn UI cho plugin | Slot UI có tên trong registry hook (`type: slot`), **chỉ nối thêm**, lỗi một listener không làm sập trang; danh mục slot storefront chốt trước khi dựng theme | [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md), [extension-point-catalog §4](../04-extension/extension-point-catalog.md) |
 | L4 | Page builder kéo-thả trang chủ, plugin thêm component | `StorefrontBlock` (đã thiết kế): block có schema cho Admin editor, dữ liệu lấy qua Query | [storefront §3](../14-storefront/storefront.md) |
 | L5 | Contract riêng cho plugin thanh toán/vận chuyển, ghi rõ lỗi khi thiếu, checklist | Bộ "contract cho người viết plugin" kiểm chứng từ `Contracts/` của VaniShop | [05-plugin/contracts](../05-plugin/contracts/README.md) |
@@ -66,11 +66,10 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 
 ## 5. Việc tiếp theo
 
-1. Dựng theme `vani-base` theo [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md), khai báo slot storefront trong registry cùng lúc với view ([roadmap §3](../20-roadmap/roadmap.md)).
-2. Viết thêm contract cho người viết plugin khi extension point tương ứng có plugin thật đầu tiên (`PromotionRule`, `NotificationChannel`, `Connector`).
-3. Giữ [system-map](system-map.md) đúng với code: đếm lại số liệu khi thêm module.
-4. Đặc tả chi tiết theo từng module cho bản v3 của hệ tham chiếu (2026-11-03), gồm hàm toàn cục và kế hoạch refactor: [reference-parity-refactor](../20-roadmap/reference-parity-refactor.md).
-5. Việc học từ các nền tảng khác: §6.4.
+1. Viết thêm contract cho người viết plugin khi extension point tương ứng có plugin thật đầu tiên (`PromotionRule`, `NotificationChannel`, `Connector`).
+2. Giữ [system-map](system-map.md) đúng với code: đếm lại số liệu khi thêm module.
+3. Đặc tả chi tiết theo từng module cho bản v3 của hệ tham chiếu (2026-11-03), gồm hàm toàn cục và kế hoạch refactor: [reference-parity-refactor](../20-roadmap/reference-parity-refactor.md).
+4. Việc học từ các nền tảng khác: §6.4.
 
 ## 6. Nền tảng mã nguồn mở khác: Shopware 6, Magento 2, Sylius, Bagisto (2026-12-10)
 
@@ -111,13 +110,13 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 | Trình dựng luật dạng cây AND/OR kéo thả dùng chung cho mọi nơi | Shopware | Mạnh nhưng khó dùng với nhân viên SME. Chỉ học phần "khi – nếu – thì" ở dạng một tầng (§6.4) |
 | Cấu hình resource/grid bằng YAML | Sylius | Cách làm của Symfony; VaniShop viết bằng PHP/Vue như phần còn lại |
 | Proxy model, repository bọc Eloquent | Bagisto | Đã loại ở [ADR-035](../19-adr/ADR-035-product-links-videos-from-vanilo.md) |
-| Đa tiền tệ, thuế theo vùng | cả bốn | Đã loại ở [reference-parity §5](../20-roadmap/reference-parity-refactor.md) |
+| Thuế theo vùng | cả bốn | Đơn ra nước ngoài khách tự trả thuế nhập khẩu; nhiều tiền tệ theo thị trường đã làm ([ADR-061](../19-adr/ADR-061-cross-border-markets.md)) |
 
 ### 6.4 Học và áp dụng
 
 | # | Khái niệm | Nền tảng | Cách VaniShop áp dụng (rút gọn) | Trạng thái |
 |---|---|---|---|---|
-| O1 | Tự động hoá theo sự kiện: sự kiện nghiệp vụ → điều kiện → danh sách hành động; mỗi sự kiện khai báo mang đối tượng nào (đơn, khách) để chỉ hiện điều kiện/hành động hợp lệ | Shopware | Plugin `vani.workflow`: form một tầng "Khi – Nếu – Thì", không canvas kéo thả. Hành động chỉ gọi lệnh của nhân viên ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md) quy tắc 4). Giải quyết L73 | **Designed** (Owner duyệt 2026-12-10) — [đặc tả](../05-plugin/specs/workflow.md) |
+| O1 | Tự động hoá theo sự kiện: sự kiện nghiệp vụ → điều kiện → danh sách hành động; mỗi sự kiện khai báo mang đối tượng nào (đơn, khách) để chỉ hiện điều kiện/hành động hợp lệ | Shopware | Plugin `vani.workflow`: form một tầng "Khi – Nếu – Thì", không canvas kéo thả. Hành động chỉ gọi lệnh của nhân viên ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md) quy tắc 4). Giải quyết L73 | **Implemented** — [đặc tả](../05-plugin/specs/workflow.md) |
 | O2 | Định nghĩa điều kiện một lần, dùng lại ở nhiều nơi (khuyến mãi, phí giao, thanh toán, tự động hoá) | Shopware | **Chưa làm.** Điều kiện của `vani.workflow` để trong plugin. Chỉ đề xuất contract điều kiện dùng chung trong Core khi có nơi thứ hai thật sự cần (ADR riêng) | Planned |
-| O3 | Bộ lọc đã lưu của từng người trên lưới Admin | Magento, Shopware | Nhân viên ghim bộ lọc hàng đợi ("COD Hà Nội chờ xác nhận") ngay trên màn danh sách. Chỉ là UI Admin + một bảng nhỏ | Planned |
+| O3 | Bộ lọc đã lưu của từng người trên lưới Admin | Magento, Shopware | Nhân viên ghim bộ lọc hàng đợi ("COD Hà Nội chờ xác nhận") ngay trên màn danh sách. Chỉ là UI Admin + một bảng nhỏ | **Implemented** (`staff_saved_filters`, module Identity) |
 | O4 | Test viết theo kịch bản nghiệp vụ đọc được | Sylius | Không thêm thư viện. Đặt tên và dựng test feature theo câu chuyện của nhân viên, như `tests/Feature/Operations/StaffedCheckpointsTest` | Áp dụng dần |
