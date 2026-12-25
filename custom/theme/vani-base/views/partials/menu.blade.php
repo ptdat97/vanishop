@@ -29,7 +29,6 @@
       @if ($opensPanel)
         <button type="button" @class([
             'inline-flex min-h-11 cursor-pointer items-center gap-1.5 tracking-heading uppercase',
-            'font-medium' => $item['url'] === null,
         ])>
         @elseif ($item['url'] !== null)
           <a href="{{ $item['url'] }}" @class([

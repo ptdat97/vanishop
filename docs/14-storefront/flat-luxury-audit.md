@@ -24,6 +24,8 @@ Nội dung plugin thay đổi theo cấu hình. Trang chủ có slideshow cần 
 
 Bộ sưu tập theo mùa dẫn tới nhóm sản phẩm ở Saint Laurent; ảnh phối đồ trên trang nữ của COS dẫn tới danh mục hoặc bộ sưu tập. VaniShop áp dụng hai nguyên tắc này bằng ảnh và liên kết mà cửa hàng đã nhập trong page builder. Trên desktop, ảnh chiếm ba phần năm khối slideshow; trên điện thoại, tiêu đề và link nằm ngay dưới ảnh. [Saint Laurent](https://www.ysl.com/en-us) · [COS Womenswear](https://www.cos.com/en-us/women)
 
+**2026-12-24, Owner duyệt:** chuyển sang bố cục bán lẻ tham khảo coolmate.me, giữ màu và font của VaniShop. Góc bo 8 px thay cho góc vuông, tiêu đề khối lớn hơn, chân trang nền tối, thẻ có ô màu và nút thêm nhanh. Mô tả hiện hành ở [storefront.md](storefront.md); phần dưới là ghi nhận của đợt trước.
+
 ## Bàn giao theo giai đoạn
 
 Các đường dẫn theme dưới đây tính từ `custom/theme/vani-base`. Các kiểm thử liên luồng được chạy chung trên bản build tích hợp.

@@ -1,7 +1,7 @@
-{{-- Header máy tính (≥ md): logo trái, menu chính giữa, cụm thao tác phải (tìm kiếm, slot plugin, ngôn ngữ, tài khoản, giỏ). --}}
+{{-- Header máy tính (≥ md): logo trái, menu chính giữa, cụm thao tác phải (tìm kiếm, slot plugin, tài khoản, giỏ). Ngôn ngữ ở thanh phụ (header/topbar). --}}
 <div class="container hidden min-h-[4.5rem] grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-center gap-x-4 py-2.5 md:grid lg:grid-cols-[minmax(8rem,1fr)_auto_minmax(max-content,1fr)]" data-vani-header="desktop">
-    <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere justify-self-start font-serif text-xl font-normal tracking-[0.04em] text-primary xl:text-2xl">{{ config('app.name') }}</a>
-    <nav class="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-1 text-[12px] tracking-heading uppercase wrap-anywhere" aria-label="{{ __('theme::layout.main_menu') }}">
+    <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere justify-self-start font-serif text-2xl font-semibold text-primary">{{ config('app.name') }}</a>
+    <nav class="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-1 text-sm font-semibold uppercase [--tracking-heading:0.04em] wrap-anywhere" aria-label="{{ __('theme::layout.main_menu') }}">
         @if ($shell['menus']['header'] !== null)
             @include('theme::partials.menu', ['items' => $shell['menus']['header']])
         @else
@@ -17,13 +17,6 @@
             <i data-lucide="search" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
         </button>
         <x-vani::hook-slot name="vani.storefront.header.actions" />
-        @if (count($seo['switcher'] ?? []) > 1)
-            <nav aria-label="{{ __('theme::layout.language') }}" class="flex gap-2 px-1 text-[11px] tracking-[0.14em] uppercase">
-                @foreach ($seo['switcher'] as $option)
-                    <a href="{{ $option['url'] }}" hreflang="{{ $option['locale'] }}" lang="{{ $option['locale'] }}" title="{{ $option['label'] }}" @if ($option['current']) aria-current="true" class="inline-flex min-h-11 items-center font-medium text-primary underline decoration-gold underline-offset-4" @else class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-primary" @endif>{{ $option['locale'] }}</a>
-                @endforeach
-            </nav>
-        @endif
         {{-- Không CDN: render sẵn theo khách. Trang cache CDN: render như khách vãng lai; JS (/_vani/phien) cập nhật nhãn + số món. --}}
         <a href="{{ $shell['account']['url'] }}"
             class="vani-header-action"

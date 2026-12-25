@@ -8,8 +8,8 @@ export function readVariantState(form) {
     return states.get(source);
 }
 
-export function mountVariantPickers() {
-    document.querySelectorAll('form[data-variant-form]').forEach((form) => {
+export function mountVariantPickers(root = document) {
+    root.querySelectorAll('form[data-variant-form]').forEach((form) => {
         const picker = form.querySelector('[data-variant-picker]');
         if (!picker || !form.querySelector('script[data-variant-state]')) return;
         const fields = [...picker.querySelectorAll('[data-option-axis]')];

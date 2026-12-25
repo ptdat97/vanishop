@@ -44,6 +44,9 @@ export function mountFooterSections() {
 export function mountMainMenu() {
     const root = document.querySelector('[data-vani-header="desktop"] .navigation-menu');
     if (!root) return;
+    // Gạch chân mục của trang đang mở (kể cả khi trang nằm trong panel của mục đó).
+    const here = window.location.origin + window.location.pathname;
+    [...root.querySelectorAll('a[href]')].find((link) => link.href === here)?.closest('.navigation-menu > ul > li')?.setAttribute('data-vani-current', '');
     root.querySelectorAll('[data-popover]').forEach((panel) => {
         panel.animate = undefined;
     });

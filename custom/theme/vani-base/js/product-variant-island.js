@@ -14,17 +14,19 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
 
     const selection = shallowRef(initial);
     const variantId = form.elements.namedItem('variant_id');
-    const price = document.querySelector('[data-product-price]');
-    const rangeHtml = document.querySelector('[data-variant-range-price]')?.innerHTML ?? price?.innerHTML ?? '';
+    // Ngăn "Thêm nhanh" có giá, ảnh riêng và không đổi địa chỉ trang đang mở.
+    const scope = form.closest('[data-vani-product-scope]') ?? document;
+    const price = scope.querySelector('[data-product-price]');
+    const rangeHtml = scope.querySelector('[data-variant-range-price]')?.innerHTML ?? price?.innerHTML ?? '';
     const hasVariantPrices = variants.some((variant) => variant.price_html !== null);
-    const gallery = document.querySelector('[data-product-gallery]');
+    const gallery = scope.querySelector('[data-product-gallery]');
     const purchase = form.querySelector('[data-pdp-purchase]');
     const buyNow = form.querySelector('[data-pdp-buy-now]');
     const status = picker.querySelector('[data-variant-status]');
     const skuLabel = status.querySelector('[data-variant-sku]');
     const availability = status.querySelector('[data-variant-availability]');
     const reset = picker.querySelector('[data-variant-reset]');
-    const setContents = document.querySelector('[data-set-contents]');
+    const setContents = scope.querySelector('[data-set-contents]');
 
     const selectedVariant = (values) => options.every(({ code }) => Object.hasOwn(values, code))
         ? variants.find((variant) => matches(variant, values))
@@ -102,10 +104,12 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         }
         if (previousId !== variantId.value) variantId.dispatchEvent(new Event('change', { bubbles: true }));
 
-        const url = new URL(window.location.href);
-        if (variant) url.searchParams.set('sku', variant.sku);
-        else url.searchParams.delete('sku');
-        if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+        if (scope === document) {
+            const url = new URL(window.location.href);
+            if (variant) url.searchParams.set('sku', variant.sku);
+            else url.searchParams.delete('sku');
+            if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+        }
         gallery?.dispatchEvent(new CustomEvent('vani:gallery-filter', { detail: { indexes: images } }));
     }
 

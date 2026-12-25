@@ -8,7 +8,7 @@
         "color-background": "#fcfcfb",
         "color-subtle": "#f4f3ef",
         "color-border": "#e5e3dc",
-        "radius": "0px",
+        "radius": "8px",
         "font-sans": "'Anivele', ui-sans-serif, system-ui, sans-serif"
     },
     "menus": {
@@ -16,6 +16,10 @@
             "label": "Menu chính (đầu trang)",
             "depth": 3,
             "mega": true
+        },
+        "topbar": {
+            "label": "Thanh phụ trên đầu trang (máy tính)",
+            "depth": 1
         },
         "mobile": {
             "label": "Menu di động",

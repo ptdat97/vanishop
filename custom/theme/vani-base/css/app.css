@@ -543,6 +543,74 @@ html:has(.vani-modal[open]) {
     display: none;
 }
 
+/* Dải trượt ngang: cuộn của trình duyệt, rail.js thêm thanh tiến độ và nút. --rail-items: số ô thấy được. */
+.vani-rail {
+    --rail-items: 2.15;
+    --rail-gap: 0.75rem;
+}
+
+.vani-rail-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - var(--rail-gap) * (var(--rail-items) - 1)) / var(--rail-items));
+    gap: var(--rail-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+.vani-rail-track > * {
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.vani-rail-controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.vani-rail-progress {
+    flex: 1;
+    overflow: hidden;
+    height: 2px;
+    margin-inline-end: 1rem;
+    background: var(--color-border);
+}
+
+.vani-rail-progress > span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+}
+
+.vani-rail-button {
+    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-full);
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.vani-rail-button:disabled {
+    opacity: 0.3;
+}
+
+@media (width >= 48rem) {
+    .vani-rail {
+        --rail-items: 4.2;
+        --rail-gap: 1.25rem;
+    }
+
+    .vani-rail-button {
+        display: block;
+    }
+}
+
 /* =========================================================
    10.5. THÔNG BÁO DÙNG CHUNG
    Thành phần `theme::partials.notification` (status / error / warning / info).
@@ -830,7 +898,6 @@ html:has(.vani-modal[open]) {
 }
 
 .vani-panel-title,
-.vani-section-title,
 .vani-checkout-heading {
     @apply font-sans text-[13px] leading-normal font-medium tracking-heading uppercase wrap-anywhere;
 }
@@ -852,6 +919,10 @@ html:has(.vani-modal[open]) {
 .vani-editorial-title,
 .vani-slide-title {
     font-size: clamp(2rem, 5vw, 4.75rem);
+}
+
+.vani-section-title {
+    @apply font-serif text-[clamp(1.5rem,2.6vw,2.25rem)] leading-tight font-semibold wrap-anywhere;
 }
 
 [data-extras-slides] figure:has(figcaption) {
@@ -935,7 +1006,7 @@ html:has(.vani-modal[open]) {
     inset-inline: 0;
     inset-block-end: 0;
     height: 1px;
-    background-color: #000;
+    background-color: currentColor;
     transform: scaleX(0);
     transform-origin: left center;
     pointer-events: none;
@@ -943,7 +1014,8 @@ html:has(.vani-modal[open]) {
     content: '';
 }
 
-:where(a, button):focus-visible .vani-hover-underline::after {
+:where(a, button):focus-visible .vani-hover-underline::after,
+[data-vani-current] > :is(a, button) .vani-hover-underline::after {
     transform: scaleX(1);
 }
 
@@ -1038,7 +1110,7 @@ html:has(.vani-modal[open]) {
 }
 
 @media (min-width: 768px) {
-    #vani-cart-drawer {
+    :is(#vani-cart-drawer, #vani-quick-add) {
         width: 29rem;
     }
 
@@ -1062,8 +1134,60 @@ html:has(.vani-modal[open]) {
 }
 
 @layer components {
+    .vani-pill,
+    .vani-quick-add {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: var(--radius-full);
+        transition:
+            background-color 200ms,
+            color 200ms;
+
+        &:hover {
+            background: var(--color-primary);
+            color: #ffffff;
+        }
+    }
+
+    .vani-pill {
+        padding-inline: 1.25rem;
+        border: 1px solid;
+    }
+
+    .vani-quick-add {
+        position: absolute;
+        right: 0.5rem;
+        bottom: 0.5rem;
+        z-index: 1;
+        width: 2.75rem;
+        background: rgb(255 255 255 / 0.9);
+    }
+
+    .vani-quick-add svg {
+        width: 1.25rem;
+    }
+
+    .vani-swatch {
+        @apply inline-flex size-7 items-center justify-center rounded-[var(--radius-full)] border border-transparent aria-pressed:border-primary;
+    }
+
+    .vani-swatch span {
+        @apply size-5 rounded-[var(--radius-full)] border border-border;
+    }
+
     .vani-site-footer {
         --footer-row-height: 2.75rem;
+        /* Nền tối: lớp màu bên trong (kể cả cột của plugin) đổi theo token, không cần lớp riêng. */
+        --color-background: var(--vani-color-primary, #181816);
+        --color-surface: var(--color-background);
+        --color-primary: #ffffff;
+        --color-foreground: #ffffff;
+        --color-muted: rgb(255 255 255 / 0.72);
+        --color-border: rgb(255 255 255 / 0.2);
+        --color-gold: #ffffff;
     }
 
     @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
@@ -1072,13 +1196,13 @@ html:has(.vani-modal[open]) {
         }
     }
 
-    .vani-site-footer :where(nav a, address a, address > p, h2) {
+    .vani-site-footer :where(nav a, address a, .vani-footer-heading) {
         display: inline-flex;
         min-height: var(--footer-row-height);
         align-items: center;
     }
 
-    .vani-site-footer :where(h2) {
+    .vani-site-footer :where(.vani-footer-heading) {
         display: flex;
     }
 
@@ -1508,8 +1632,7 @@ html:has(.vani-modal[open]) {
 @layer components {
     .vani-site-footer .vani-footer-heading,
     .vani-site-footer .vani-panel-title {
-        @apply mb-0 text-xs font-medium leading-5 md:mb-4
-               uppercase tracking-heading text-primary;
+        @apply mb-0 text-sm leading-5 font-semibold tracking-normal normal-case text-primary md:mb-3;
     }
 
     .vani-site-footer .vani-footer-column {
@@ -1530,18 +1653,6 @@ html:has(.vani-modal[open]) {
 
     .vani-site-footer nav li {
         @apply m-0 p-0;
-    }
-
-    .vani-site-footer address {
-        @apply m-0 gap-0 text-sm leading-6 not-italic md:gap-2;
-    }
-
-    .vani-site-footer address p {
-        @apply m-0;
-    }
-
-    .vani-site-footer address ul {
-        @apply m-0;
     }
 
     .vani-site-footer a {

@@ -8,7 +8,7 @@
         <span class="sr-only">{{ __('theme::common.categories') }}</span>
         <i data-lucide="menu" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
     </button>
-    <a href="{{ vani_route('storefront.home') }}" class="col-start-2 max-w-[55vw] truncate text-center font-serif text-lg font-normal tracking-[0.04em] text-primary">{{ config('app.name') }}</a>
+    <a href="{{ vani_route('storefront.home') }}" class="col-start-2 max-w-[55vw] truncate text-center font-serif text-xl font-semibold text-primary">{{ config('app.name') }}</a>
     <div class="col-start-3 justify-self-end">
         @include('theme::partials.header.cart')
     </div>

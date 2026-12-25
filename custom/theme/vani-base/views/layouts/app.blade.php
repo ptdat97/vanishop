@@ -41,6 +41,9 @@
         @include('theme::partials.cart-drawer-content')
     </x-theme::drawer>
     @include('theme::partials.account-login-drawer')
+    @unless ($checkoutChrome)
+        @include('theme::partials.quick-add-drawer')
+    @endunless
     @include('theme::partials.layout.client-data')
     <x-vani::hook-slot name="vani.storefront.layout.body_end" />
     <x-theme::toast />

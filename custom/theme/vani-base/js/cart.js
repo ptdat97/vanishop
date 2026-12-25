@@ -276,8 +276,8 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
         }
     }
 
-    function mountProductCart() {
-        document.querySelectorAll('form[data-variant-form]').forEach((form) => {
+    function mountProductCart(root = document) {
+        root.querySelectorAll('form[data-variant-form]').forEach((form) => {
             form.addEventListener('submit', async (event) => {
                 if (!urls.cart_add) return;
                 event.preventDefault();
@@ -295,6 +295,7 @@ export function createCart({ urls, request, cartPage, firstError, toast }) {
                         window.location.href = state.redirect;
                         return;
                     }
+                    form.closest('dialog')?.close();
                     cart.open(state);
                 } catch (failure) {
                     if (failure.status === 422 && error) {

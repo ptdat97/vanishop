@@ -4,6 +4,8 @@ import { listing, mountListingNavigation } from './listing.js';
 import { mountAccountMenu, mountDialogs, mountFooterSections, mountMainMenu, mountSearchSuggestions } from './header.js';
 import { createSession } from './session.js';
 import { mountProduct } from './product.js';
+import { mountProductCards } from './product-card.js';
+import { mountRails } from './rail.js';
 import { mountVariantPickers } from './product-variants.js';
 import { mountQuantitySteppers } from './quantity.js';
 import { createToast, mountDeclaredToasts, mountPageToasts, pageToast, removeWithAnimation } from './toast.js';
@@ -257,6 +259,8 @@ if (lightboxes.length) {
 mountProduct({ loadVendor, mountLightbox });
 mountVariantPickers();
 mountQuantitySteppers();
+mountRails();
+mountProductCards({ request, mountVariantPickers, mountProductCart });
 
 mountCartPage();
 

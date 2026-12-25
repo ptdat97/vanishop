@@ -97,6 +97,8 @@ final class LayoutComposer
             'session_url' => $pageCache ? LocalizedUrls::route('storefront.session', ['locale' => $locale]) : null,
             'menus' => [
                 'header' => $headerMenu,
+                // Thanh link phụ trên đầu trang; chưa xuất bản → theme không hiện.
+                'topbar' => $this->menus->items('topbar', $locale) ?? [],
                 'mobile' => $this->menus->items('mobile', $locale) ?? $headerMenu,
                 // Vị trí chưa xuất bản bị bỏ; không vị trí nào → theme hiện link mặc định.
                 'footer' => $footerMenus,

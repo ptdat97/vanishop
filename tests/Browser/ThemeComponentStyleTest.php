@@ -22,9 +22,9 @@ it('nền, chữ, thanh cuộn của trang, nút chính và bộ số lượng t
     ])->toBe([
         'html' => ['rgba(0, 0, 0, 0)', 'normal', 'auto', 'auto'],
         'body' => ['rgb(252, 252, 251)', 'rgb(24, 24, 22)', '23.1px'],
-        'button' => ['rgb(24, 24, 22)', 'rgb(255, 255, 255)', '0px', '12px', '12px'],
+        'button' => ['rgb(24, 24, 22)', 'rgb(255, 255, 255)', '8px', '12px', '12px'],
         'link' => ['rgb(24, 24, 22)', 'none'],
-        'quantity' => ['1px', 'rgb(229, 227, 220)', '0px', '46px'],
+        'quantity' => ['1px', 'rgb(229, 227, 220)', '8px', '46px'],
     ]);
 });
 
@@ -74,26 +74,26 @@ it('nút đặc gọn và nút viền theo giao diện Flat Luxury', function (s
 })->with([
     'nút đặc gọn, cả dòng (đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] button[type="submit"]', [
         'display' => 'inline-flex', 'background-color' => 'rgb(24, 24, 22)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
-        'border-radius' => '0px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '12px', 'font-weight' => '500',
+        'border-radius' => '8px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '12px', 'font-weight' => '500',
         'line-height' => '16.5px', 'height' => '44px', 'text-transform' => 'uppercase', 'letter-spacing' => '1.92px',
     ]],
     'nút đặc gọn trong lưới (tra cứu đơn)' => ['/tra-cuu-don', 'main form button[type="submit"]', [
         'display' => 'flex', 'background-color' => 'rgb(24, 24, 22)', 'color' => 'rgb(255, 255, 255)', 'border-top-width' => '0px',
-        'border-radius' => '0px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '12px', 'font-weight' => '500',
+        'border-radius' => '8px', 'padding-top' => '8px', 'padding-right' => '16px', 'font-size' => '12px', 'font-weight' => '500',
         'line-height' => '16.5px', 'height' => '44px', 'text-transform' => 'uppercase', 'letter-spacing' => '1.92px',
     ]],
     'nút viền (mở bộ lọc)' => ['/tim-kiem?q=dam', 'button[aria-controls="vani-listing-filters"]', [
         'display' => 'flex', 'background-color' => 'rgb(255, 255, 255)', 'color' => 'rgb(24, 24, 22)', 'border-top-width' => '1px',
-        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '0px', 'padding-right' => '16px',
+        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '8px', 'padding-top' => '0px', 'padding-right' => '16px',
         'font-size' => '12px', 'font-weight' => '500', 'line-height' => '16.5px', 'min-height' => '44px', 'height' => '44px',
     ]],
     'ô nhập (email đăng nhập)' => ['/tai-khoan/dang-nhap', 'form[data-vani-login] input[name="email"]', [
         'display' => 'inline-block', 'width' => '640px', 'margin-top' => '4px', 'background-color' => 'rgb(255, 255, 255)', 'border-top-width' => '1px',
-        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
+        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '8px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
     ]],
     'ô nhập (mã đơn, tra cứu)' => ['/tra-cuu-don', '#number', [
         'display' => 'inline-block', 'margin-top' => '4px', 'background-color' => 'rgb(255, 255, 255)', 'border-top-width' => '1px',
-        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '0px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
+        'border-top-color' => 'rgb(229, 227, 220)', 'border-radius' => '8px', 'padding-top' => '8px', 'padding-left' => '14px', 'font-size' => '16px', 'height' => '44px',
     ], 541.391],
 ]);
 

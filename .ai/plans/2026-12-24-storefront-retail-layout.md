@@ -11,7 +11,7 @@ Học bố cục và cách trưng bày. Không chép mã, ảnh, chữ, font hay
 
 | # | Coolmate | VaniShop hiện có | Việc cần làm | Nơi sửa |
 |---|---|---|---|---|
-| 1 | Thanh phụ trên cùng: link giới thiệu, cửa hàng, ngôn ngữ | Chưa có | Vị trí menu `topbar`; chuyển nút ngôn ngữ của bản máy tính lên đây | Theme |
+| 1 | Thanh phụ trên cùng: link giới thiệu, cửa hàng, ngôn ngữ | Chưa có | Vị trí menu `topbar`; chuyển nút ngôn ngữ của bản máy tính lên đây | Theme, một dòng ở `LayoutComposer` |
 | 2 | Logo trái, menu giữa chữ đậm, biểu tượng phải | Đã có, chữ 12 px giãn rộng | Tăng cỡ chữ, gạch chân mục đang mở | Theme |
 | 3 | Ảnh lớn hết chiều ngang, chữ và nút đè lên ảnh | `extras_slideshow`: ảnh bên trái, chữ trong ô bên phải | Thêm lựa chọn bố cục "chữ trên ảnh, hết chiều ngang"; giữ bố cục cũ | StorefrontExtras, theme |
 | 4 | Dải ảnh tròn "Cảm hứng lên đồ" | `lookbook_latest`: thẻ lớn | Thêm kiểu "ảnh tròn" | Lookbook |
@@ -26,7 +26,7 @@ Học bố cục và cách trưng bày. Không chép mã, ảnh, chữ, font hay
 | 13 | Cam kết: biểu tượng, chữ, link | `extras_features` chưa có link | Thêm link cho từng ô | StorefrontExtras |
 | 14 | Chân trang tối, hàng liên hệ phía trên các cột | Chân trang sáng, đủ dữ liệu | Hàng liên hệ, nút lên đầu trang, tông tối | Theme |
 | 15 | Thẻ hàng: ô màu, đổi ảnh theo màu | Chỉ ghi "3 màu" dù dữ liệu đã có màu | Tối đa 5 ô màu và "+N"; bấm thì đổi ảnh, link mở đúng màu | Theme, **Core C1** |
-| 16 | Thẻ hàng: nút thêm nhanh vào giỏ | Chưa có | Mở ngăn chọn màu/size rồi thêm giỏ, đọc `GET products/{slug}`, dùng luồng thêm giỏ hiện có | Theme |
+| 16 | Thẻ hàng: nút thêm nhanh vào giỏ | Chưa có | Mở ngăn chọn màu/size rồi thêm giỏ, lấy biểu mẫu từ HTML trang sản phẩm, dùng luồng thêm giỏ hiện có | Theme |
 | 17 | Nhãn "Bán chạy" trên thẻ | Có slot `plp.card_badges` | Gắn nhãn từ dữ liệu của khối bán chạy | StorefrontExtras |
 | 18 | Điểm sao trên thẻ | Đặc tả `vani.product-reviews` đã duyệt, chưa có mã | Việc riêng theo đặc tả | Đợt sau |
 | 19 | Trang Nam/Nữ dựng bằng khối | Chỉ trang chủ dựng được bằng khối | **Core C3** | Đợt sau |
@@ -61,9 +61,9 @@ Màu nền khối dùng danh sách tông có sẵn (sáng, ấm, tối, nhấn),
 | # | Việc | Nơi sửa | Test | Trạng thái |
 |---|---|---|---|---|
 | 1 | Core C1, C2 | `modules/Catalog`, `docs/api/schemas/storefront` | Feature Catalog, Architecture | ✅ |
-| 2 | Nền chung: token, tiêu đề khối kèm nút, dải trượt có thanh tiến độ | `custom/theme/vani-base` | ThemeComponents, trình duyệt | ⬜ |
-| 3 | Thẻ sản phẩm: ô màu, thêm nhanh | theme | Trình duyệt: đổi màu, thêm giỏ, hết hàng, bàn phím | ⬜ |
-| 4 | Thanh phụ, menu, chân trang | theme | StorefrontHeader, MainMenu | ⬜ |
+| 2 | Nền chung: token, tiêu đề khối kèm nút, dải trượt có thanh tiến độ | `custom/theme/vani-base` | ThemeComponents, trình duyệt | ✅ |
+| 3 | Thẻ sản phẩm: ô màu, thêm nhanh | theme | Trình duyệt: đổi màu, thêm giỏ, hết hàng, bàn phím | ✅ |
+| 4 | Thanh phụ, menu, chân trang | theme | StorefrontHeader, MainMenu | ✅ |
 | 5 | Khối: Dải sản phẩm, Ô danh mục lớn, Dải bộ sưu tập, Lưới câu chuyện; bố cục ảnh lớn; link cam kết; nhãn bán chạy | StorefrontExtras | Feature từng khối, số truy vấn | ⬜ |
 | 6 | Khối ưu đãi có đếm ngược; Lookbook ảnh tròn | PricingCampaign, Lookbook | Feature, trình duyệt | ⬜ |
 | 7 | Nội dung mẫu cho bố cục mới; đo 320–1920 px và ngân sách | plugin trên, `tests/Browser` | StorefrontMobileBudget | ⬜ |

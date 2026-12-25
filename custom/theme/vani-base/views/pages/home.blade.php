@@ -10,7 +10,7 @@
     @else
         <section class="mb-16 md:mb-24" aria-labelledby="home-new-arrivals">
             <div class="mb-6 flex flex-wrap items-center justify-between gap-x-4">
-                <h1 id="home-new-arrivals" class="vani-section-title vani-page-title">{{ __('theme::catalog.new_arrivals') }}</h1>
+                <h1 id="home-new-arrivals" class="vani-section-title">{{ __('theme::catalog.new_arrivals') }}</h1>
                 @if ($newest !== [])
                     <a href="{{ vani_route('storefront.search') }}" class="vani-text-link">{{ __('theme::product.browse_all_products') }}</a>
                 @endif

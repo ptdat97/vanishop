@@ -184,7 +184,7 @@ it('ảnh nhãn theo sản phẩm thay cho kiểu hiển thị; không có thì 
         ->and($image->getAttribute('class'))->toContain('aspect-[2/3]', 'object-cover')
         ->and($dom->query('.//img', $label($dom, $this->navy))->length)->toBe(0)
         ->and($label($dom, $this->navy)->getAttribute('class'))->toContain('rounded-[var(--radius-full)]', 'size-11')
-        ->and($sizeLabel->getAttribute('class'))->toContain('rounded-none', 'min-h-11', 'min-w-11')
+        ->and($sizeLabel->getAttribute('class'))->toContain('rounded-[var(--radius-theme)]', 'min-h-11', 'min-w-11')
         ->and($dom->query('.//img', $sizeLabel)->length)->toBe(0);
     $this->getJson("/api/storefront/v1/products/{$this->slug}")->assertOk()
         ->assertJsonPath('data.options.0.values.0.label_image_url', $url)
