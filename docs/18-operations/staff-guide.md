@@ -101,6 +101,11 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
    - **Đổi size/màu**: hệ thống tạo đơn thay thế, tự xác nhận và tạo vận đơn. Cùng mẫu không tính chênh; khác mẫu bù trừ theo giá hiện tại.
 5. Đơn COD hoặc chuyển khoản: hoàn tiền là **chuyển khoản tay cho khách**, rồi bấm **Đã chuyển trả** (mục 7).
 
+**Khách chỉ muốn nhận một phần lúc giao:** cửa hàng không giao một phần kiện, khách liên hệ CSKH. Có hai cách ghi được trên hệ thống:
+
+- Khách nhận và trả tiền cả kiện, sau đó CSKH tạo yêu cầu đổi/trả cho món không lấy (bước 1).
+- Khách không nhận cả kiện: kiện hoàn về, khách đặt lại món muốn mua trên web.
+
 ## 7. Hoàn tiền (Owner / quản lý)
 
 - **Thanh toán** → khoản của đơn → **Hoàn tiền** (số tiền ≤ số đã thu).

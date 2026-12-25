@@ -39,6 +39,13 @@ VaniShop là phần mềm cho **một Owner, một website, một người bán*
    - Đơn cũ có `source = admin` giữ nguyên, vẫn xem, lọc và xuất được; không đơn mới nào ghi nguồn này.
    - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
 
+### Bổ sung 2026-12-25 — Không giao một phần kiện hàng (Owner)
+
+7. **Khách không nhận một phần kiện lúc giao.** Khách muốn giữ vài món và trả phần còn lại thì liên hệ CSKH; vận đơn chỉ có "đã giao" hoặc "hoàn về" cả kiện.
+   - **Không làm**: thao tác "Giao một phần" trên vận đơn, chia tiền COD theo món khách giữ (đóng L150).
+   - **Vẫn giữ**: đổi/trả một phần đơn sau khi giao, tách vận đơn trước khi bàn giao. Cách CSKH xử lý: [hướng dẫn nhân viên §6](../18-operations/staff-guide.md#6-đổi--trả).
+   - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
+
 Không bị ảnh hưởng: Zalo Mini App và app dùng Storefront API (`source = zalo`, `app`); campaign và mã giảm giá của cửa hàng.
 
 ## Alternatives
