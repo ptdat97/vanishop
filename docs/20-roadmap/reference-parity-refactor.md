@@ -419,9 +419,9 @@ Thứ tự trong một đợt theo nguyên tắc của roadmap: **Correctness �
 
 ## 6b. Giới hạn còn lại — để xử lý sau (Owner, 2026-11-05)
 
-Chỉ giữ mục **còn mở hoặc làm dở**; mục đóng thì gỡ khỏi bảng, chi tiết ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), tài liệu gốc của chủ đề và git history. Số L không dùng lại; số tiếp theo: **L147**.
+Chỉ giữ mục **còn mở hoặc làm dở**; mục đóng thì gỡ khỏi bảng, chi tiết ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), tài liệu gốc của chủ đề và git history. Số L không dùng lại; số tiếp theo: **L150**.
 
-Đã đóng (rà lại 2026-12-25): mọi số từ L1 đến L144 không có trong các bảng dưới. L27 đóng vì đã có trong code: địa chỉ theo quốc gia (`Countries::addressFormat()`, [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), chuẩn hoá chữ bỏ dấu dùng được cho mọi ngôn ngữ chữ Latinh. L143 đóng 2026-12-25: chênh lệch với cổng vào "Đối soát lệch". L142 đóng 2026-12-25: cảnh báo và số đo lệch tồn chỉ tính phiên đối soát mới nhất. L104 đóng 2026-12-25: thao tác hàng loạt, nhập/xuất file và trang Tổng quan đã rà xong. L141 đóng: controller plugin không tự truy vấn, test R9/D4 kiểm cả plugin.
+Đã đóng (rà lại 2026-12-25): mọi số từ L1 đến L148 không có trong các bảng dưới. L27 đóng vì đã có trong code: địa chỉ theo quốc gia (`Countries::addressFormat()`, [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), chuẩn hoá chữ bỏ dấu dùng được cho mọi ngôn ngữ chữ Latinh. L143 đóng 2026-12-25: chênh lệch với cổng vào "Đối soát lệch". L142 đóng 2026-12-25: cảnh báo và số đo lệch tồn chỉ tính phiên đối soát mới nhất. L104 đóng 2026-12-25: thao tác hàng loạt, nhập/xuất file và trang Tổng quan đã rà xong. L141 đóng: controller plugin không tự truy vấn, test R9/D4 kiểm cả plugin.
 
 ### Chờ bên ngoài: dịch vụ ngoài đang đóng băng, hạ tầng thật, hoặc phụ thuộc chưa duyệt
 
@@ -448,8 +448,7 @@ Chỉ giữ mục **còn mở hoặc làm dở**; mục đóng thì gỡ khỏi 
 | L117 (2026-12-18) | Sửa đơn trước giao: đổi size/màu cùng mẫu (giữ giá) và ✅ sửa phí giao kèm phần tăng/giảm tiền dùng chung (2026-12-25, [order §2.4](../09-order/order.md)); ✅ thêm sản phẩm/tăng số lượng (2026-12-25, order §2.5); ✅ đổi sang mẫu khác (2026-12-25, order §2.6). `vani.loyalty` tính lại điểm theo từng lần sửa. Sửa đơn chưa hỗ trợ đơn quốc tế và chưa phát webhook riêng. ✅ Khách nhận tin `order_updated` sau mỗi lần sửa hàng hoặc tiền (2026-12-25). Hoá đơn điện tử nhân viên lập tay trước khi giao không tự đổi theo đơn sửa sau đó (lập khi giao xong, mặc định, thì đúng): phải huỷ hoặc thay thế hoá đơn bằng tay. ✅ Đổi size chuyển lượt dùng suất giá theo, huỷ sau đó hoàn đúng (2026-12-23). Suất đặt riêng cho từng size vẫn tính vào size lúc mua. Đổi size chưa phát webhook Integration riêng (`order.line_variant_changed`, Integration đang đóng băng) | Ordering, Payment, Pricing, Integration | Sửa đơn xong; còn đơn quốc tế, webhook |
 | L145 (2026-12-25) | Mã OTP hết hạn trong `customer_otps` không được dọn (token phiên và token email đã có lịch dọn) | Customer | Thêm vào `model:prune` như các bảng khác |
 | L146 (2026-12-25) | Bảng `legal_entities` và contract `LegalEntityDirectory` không chức năng nào dùng, không có màn sửa; plugin hoá đơn tự giữ mã số thuế người bán trong cài đặt của mình | Shared, `vani.einvoice` | Owner chọn: gỡ bảng và contract, hoặc làm màn sửa rồi cho hoá đơn đọc từ đó. Nên gỡ nếu chưa có nhu cầu |
-| L147 (2026-12-25) | Lịch sử đơn gửi `data` của sự kiện `address_changed` (có số nhà, đường cũ và mới) xuống trang đơn cả khi nhân viên không có `customers.pii`: màn hình không hiện, nhưng đọc được trong dữ liệu trang | Ordering | Che `street_line` trong `data` khi `OrderQueries::detail()` che liên hệ |
-| L148 (2026-12-25) | Đổi địa chỉ khi vận đơn đã đặt ở hãng vẫn lưu được mà không báo: hãng giữ địa chỉ cũ | Ordering, Fulfillment | Từ chối như sửa số điện thoại ([order §2.7](../09-order/order.md)), hoặc huỷ và tạo lại vận đơn sau commit như sửa phí giao |
+| L149 (2026-12-25) | Nhân viên có `orders.manage` nhưng không có `customers.pii` mở form đổi địa chỉ thấy số nhà là `***`; lưu mà không gõ lại thì đơn mang số nhà `***` | Ordering | Ô số nhà để trống và bắt nhập lại, hoặc cần `customers.pii` như sửa số điện thoại ([order §2.7](../09-order/order.md)) |
 
 ### Làm dần khi sửa tới file
 

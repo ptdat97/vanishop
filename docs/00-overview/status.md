@@ -22,7 +22,7 @@
 
 Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), [roadmap §2](../20-roadmap/roadmap.md) và git history.
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L145 (dọn mã OTP hết hạn), L146 (pháp nhân), L147 (lịch sử đổi địa chỉ lộ số nhà), L148 (đổi địa chỉ khi vận đơn đã đặt ở hãng). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
+**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L145 (dọn mã OTP hết hạn), L146 (pháp nhân), L149 (đổi địa chỉ khi không được xem số nhà). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
 
 ## Thang trạng thái
 
@@ -72,7 +72,7 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Cart** | Completed | — |
 | **Promotion** | Partial | Báo cáo campaign chưa tính đơn chỉ hưởng giá bảng giá ([promotion](../03-domains/promotion.md)) |
 | **Checkout** | Partial | Thuế trên phí ship |
-| **Ordering** | Partial | Đổi địa chỉ khi vận đơn đã đặt ở hãng (L148); sửa đơn quốc tế, webhook sửa đơn (L117) |
+| **Ordering** | Partial | Đổi địa chỉ khi không được xem số nhà (L149); sửa đơn quốc tế, webhook sửa đơn (L117) |
 | **Fulfillment** | Partial | Nhận tại cửa hàng (`FulfillmentMethod`, Designed), chuyển giữ hàng giữa kho, chế độ external, hãng thật (plugin, chưa chốt hãng) |
 | **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
 | **Payment** | Partial | Phê duyệt hoàn tiền 2 bước, xác nhận sandbox/production cho cổng online, hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |

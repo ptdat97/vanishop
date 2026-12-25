@@ -217,12 +217,7 @@ final class OrderQueries
         $address = array_map('strval', (array) $order->shipping_address);
         if ($maskContacts && ! $masked) {
             $customer = ['full_name' => ContactMask::name((string) ($customer['full_name'] ?? '')), 'phone' => ContactMask::phone((string) ($customer['phone'] ?? '')), 'email' => ContactMask::email($customer['email'] ?? null)];
-            $address = [...$address, 'street_line' => ContactMask::HIDDEN];
-            foreach (['full_name' => ContactMask::name(...), 'phone' => ContactMask::phone(...)] as $field => $mask) {
-                if (isset($address[$field])) {
-                    $address[$field] = $mask($address[$field]);
-                }
-            }
+            $address = $this->maskAddress($address);
         }
         if ($masked) {
             $customer = ['full_name' => ContactMask::name((string) ($customer['full_name'] ?? '')), 'phone' => ContactMask::phone((string) ($customer['phone'] ?? '')), 'email' => null];
@@ -258,7 +253,7 @@ final class OrderQueries
             adjustments: $order->adjustments->map(fn (OrderAdjustment $adjustment): array => [
                 'type' => $adjustment->type, 'code' => $adjustment->code, 'label' => $adjustment->label, 'amount' => $adjustment->amount,
             ])->all(),
-            events: $this->events($order->id, internal: ! $masked, includeWorkHistory: $includeWorkHistory),
+            events: $this->events($order->id, internal: ! $masked, includeWorkHistory: $includeWorkHistory, maskContacts: $maskContacts),
             cancellableByCustomer: OrderPolicy::customerCanCancel($order->order_status, (string) $order->fulfillment_status),
             lockVersion: $order->lock_version,
             source: (string) $order->source,
@@ -272,9 +267,42 @@ final class OrderQueries
     }
 
     /**
+     * @param  array<string, mixed>  $address
+     * @return array<string, mixed>
+     */
+    private function maskAddress(array $address): array
+    {
+        $address['street_line'] = ContactMask::HIDDEN;
+        foreach (['full_name' => ContactMask::name(...), 'phone' => ContactMask::phone(...)] as $field => $mask) {
+            if (isset($address[$field])) {
+                $address[$field] = $mask((string) $address[$field]);
+            }
+        }
+
+        return $address;
+    }
+
+    /**
+     * Sự kiện đổi địa chỉ lưu địa chỉ đầy đủ: che như địa chỉ của đơn (L147).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function eventData(string $type, array $data, bool $maskContacts): array
+    {
+        if ($maskContacts && $type === 'address_changed') {
+            foreach (['from', 'to'] as $side) {
+                $data[$side] = $this->maskAddress((array) ($data[$side] ?? []));
+            }
+        }
+
+        return $data;
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
-    private function events(int $orderId, bool $internal, bool $includeWorkHistory): array
+    private function events(int $orderId, bool $internal, bool $includeWorkHistory, bool $maskContacts): array
     {
         return DB::table('order_events')->where('order_id', $orderId)
             ->when(! $internal, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->whereIn('type', ['placed', 'status_changed']))
@@ -287,7 +315,7 @@ final class OrderQueries
                 'reason' => $internal ? $event->reason : null,
                 'source' => $internal ? $event->source : null,
                 'actor' => $internal && $event->actor_type !== null ? $event->actor_type.($event->actor_id !== null ? '#'.$event->actor_id : '') : null,
-                'data' => $internal && $event->data !== null ? json_decode((string) $event->data, true) : null,
+                'data' => $internal && $event->data !== null ? $this->eventData($event->type, (array) json_decode((string) $event->data, true), $maskContacts) : null,
                 'at' => StoreClock::iso((string) $event->created_at),
                 // Mốc thời gian (giây, UTC) để Admin gộp với sự kiện vận đơn/thanh toán (0.3.96).
                 'ts' => strtotime((string) $event->created_at.' UTC') ?: 0,

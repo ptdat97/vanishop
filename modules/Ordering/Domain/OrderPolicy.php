@@ -55,7 +55,7 @@ final class OrderPolicy
             && in_array($paymentStatus, ['cod_pending', 'paid', 'partially_refunded'], true);
     }
 
-    /** Đổi địa chỉ giao: hàng chưa rời kho, đơn còn mở. Vận đơn đã đặt ở hãng thì plugin hãng phải cập nhật lại. */
+    /** Đổi địa chỉ giao: hàng chưa rời kho, đơn còn mở. Vận đơn đã đặt ở hãng: Fulfillment từ chối. */
     public static function canChangeAddress(OrderStatus $status, string $fulfillmentStatus): bool
     {
         return in_array($status, [OrderStatus::Pending, OrderStatus::Confirmed, OrderStatus::Processing], true)

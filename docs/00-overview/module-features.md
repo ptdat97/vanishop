@@ -215,7 +215,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Đối soát COD | Đọc bảng kê COD của hãng (chọn cột, nhớ theo mẫu file), xem trước, áp vào sổ đối soát của Payment; ghi/điều chỉnh phí hãng theo kiện (cả kiện hoàn), sửa tay trên trang đơn | `cod-statements/preview`, `cod-statements/{token}/columns`, `cod-statements/{token}/apply`, `shipments/{id}/carrier-fee` |
 | Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |
 | Lịch | Hoàn tất đơn đã giao hết và hết hạn đổi trả (mỗi giờ) | `vani:orders:complete-delivered` |
-| Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancellationRecorded` (huỷ cả đơn hoặc một phần) → huỷ, dựng lại vận đơn; `OrderAmountChangeRecorded`, `OrderLineVariantChanged` → dựng lại vận đơn; `OrderPhoneChangeRecorded` → từ chối khi vận đơn đã đặt ở hãng; `OrderStatusOverridden` → tất toán | — |
+| Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancellationRecorded` (huỷ cả đơn hoặc một phần) → huỷ, dựng lại vận đơn; `OrderAmountChangeRecorded`, `OrderLineVariantChanged` → dựng lại vận đơn; `OrderRecipientChangeRecorded` → từ chối khi vận đơn đã đặt ở hãng; `OrderStatusOverridden` → tất toán | — |
 
 ### Returns
 
@@ -278,7 +278,7 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `OrderLinesCancelled` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderLineVariantChanged` (Ordering) | Fulfillment → dựng lại vận đơn · Notification → tin đơn được sửa |
 | `OrderAmountChangeRecorded` (Ordering, trong transaction sửa đơn) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi |
-| `OrderPhoneChangeRecorded` (Ordering, trong transaction sửa đơn) | Fulfillment → từ chối khi vận đơn đã đặt ở hãng với số cũ |
+| `OrderRecipientChangeRecorded` (Ordering, trong transaction sửa đơn) | Fulfillment → từ chối đổi số điện thoại, địa chỉ khi vận đơn đã đặt ở hãng |
 | `OrderAmountChanged` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
 | `ShipmentStatusChanged` (Fulfillment) | Payment → thu khoản uỷ quyền · Notification → tin giao hàng |

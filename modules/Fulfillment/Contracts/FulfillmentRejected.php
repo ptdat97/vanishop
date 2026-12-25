@@ -68,10 +68,10 @@ final class FulfillmentRejected extends BusinessRuleViolation
         return new self('shipment.booking_in_progress', 409, __('fulfillment::messages.booking_in_progress'));
     }
 
-    /** Sửa số điện thoại của đơn khi vận đơn đã đặt, hoặc đang đặt, ở hãng với số cũ (L144). */
-    public static function phoneAlreadyBooked(): self
+    /** Sửa số điện thoại, địa chỉ của đơn khi vận đơn đã đặt, hoặc đang đặt, ở hãng (L144, L148). */
+    public static function recipientAlreadyBooked(): self
     {
-        return new self('shipment.phone_already_booked', 409, __('fulfillment::messages.phone_already_booked'));
+        return new self('shipment.recipient_already_booked', 409, __('fulfillment::messages.recipient_already_booked'));
     }
 
     public function errorCode(): string

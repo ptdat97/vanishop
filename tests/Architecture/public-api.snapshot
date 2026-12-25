@@ -877,7 +877,7 @@ class Modules\Fulfillment\Contracts\FulfillmentRejected extends Modules\Shared\D
   static trackingTaken(): self
   static splitInvalid(): self
   static bookingInProgress(): self
-  static phoneAlreadyBooked(): self
+  static recipientAlreadyBooked(): self
   errorCode(): string
   status(): int
   details(): array
@@ -1474,14 +1474,14 @@ class Modules\Ordering\Events\OrderLinesCancelled
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
-class Modules\Ordering\Events\OrderPhoneChangeRecorded
-  __construct(int $orderId)
 class Modules\Ordering\Events\OrderPlaced
   __construct(int $orderId, string $publicId, string $number, ?int $customerId, int $totalAmount, string $currencyCode, ?string $locale = NULL)
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Ordering\Events\OrderRecipientChangeRecorded
+  __construct(int $orderId)
 class Modules\Ordering\Events\OrderStatusOverridden
   __construct(int $orderId, string $publicId, string $reservationKey, string $from, string $to, string $reason)
   static dispatch(...$arguments)

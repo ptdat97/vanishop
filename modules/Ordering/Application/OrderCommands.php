@@ -32,7 +32,7 @@ use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
-use Modules\Ordering\Events\OrderPhoneChangeRecorded;
+use Modules\Ordering\Events\OrderRecipientChangeRecorded;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
@@ -129,7 +129,8 @@ final class OrderCommands implements OrderActions
     }
 
     /**
-     * Có danh mục địa giới: mã tỉnh/phường phải hợp lệ, tên lấy theo danh mục (cùng quy tắc checkout).
+     * Có danh mục địa giới: mã tỉnh/phường phải hợp lệ, tên lấy theo danh mục (cùng quy tắc checkout). Vận đơn đã đặt ở hãng:
+     * Fulfillment từ chối (L148).
      *
      * @param  array{province_code?: string|null, province_name?: string|null, ward_code?: string|null, ward_name?: string|null, city?: string|null, region?: string|null, postal_code?: string|null, street_line: string}  $address
      */
@@ -156,6 +157,7 @@ final class OrderCommands implements OrderActions
             $order->update(['shipping_address' => $address, 'lock_version' => $order->lock_version + 1]);
             $this->event($order->id, 'address_changed', $reason, ['from' => $old, 'to' => $address]);
             $this->audit->record('order.address_changed', 'order', $order->id, ['reason' => $reason]);
+            event(new OrderRecipientChangeRecorded($order->id));
         }, attempts: 3);
     }
 
@@ -188,7 +190,7 @@ final class OrderCommands implements OrderActions
             $masked = ['from' => ContactMask::phone($old), 'to' => ContactMask::phone($new)];
             $this->event($order->id, 'phone_changed', $reason, $masked);
             $this->audit->record('order.phone_changed', 'order', $order->id, ['reason' => $reason, ...$masked]);
-            event(new OrderPhoneChangeRecorded($order->id));
+            event(new OrderRecipientChangeRecorded($order->id));
         }, attempts: 3);
     }
 

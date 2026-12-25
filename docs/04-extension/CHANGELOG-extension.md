@@ -18,7 +18,10 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
 - **Mới — đổi sang mẫu khác trước khi giao (L117):** `OrderAmountChanged::$kind` có thêm `line_replaced` (hằng `LINE_REPLACED`), `changesLines()` trả `true`; `difference()` có thể bằng 0. `OrderActionRejected` thêm `cannotReplaceLine`, `invalidReplacement`. `OrderReader::replacements()`: các lần đổi mẫu của đơn (dòng, số lượng, tiền đổi đi, tiền mẫu mới, ưu đãi thu hồi). Plugin giữ số liệu theo dòng hàng phải xử lý cả dòng cũ bớt số lượng; `vani.loyalty` đã sửa.
 - **Phá vỡ — `PriceQuotas::release()`, `move()` (L117):** nhận `QuotaLine` (có `priceListCode`) thay cho variant và số lượng, vì một đơn nay có thể có hai dòng cùng SKU ở hai bảng giá: chỉ hoàn hoặc chuyển suất của đúng bảng giá dòng đó đã dùng. **Plugin cần cập nhật** nếu tự cài đặt hoặc gọi hai hàm này; trong repo không có.
 
-- **Mới — sửa số điện thoại của đơn (L144):** `OrderData::$recipient['phone']` có thể đổi trước khi hàng rời kho mà `customerId` giữ nguyên, nên plugin phải đọc từ đơn mỗi lần dùng, không giữ bản sao. `OrderActionRejected::cannotChangePhone()`. Giữa module: event trong transaction `OrderPhoneChangeRecorded`, `FulfillmentRejected::phoneAlreadyBooked()`. Plugin trong repo không cần sửa.
+- **Mới — sửa số điện thoại của đơn (L144):** `OrderData::$recipient['phone']` có thể đổi trước khi hàng rời kho mà `customerId` giữ nguyên, nên plugin phải đọc từ đơn mỗi lần dùng, không giữ bản sao. `OrderActionRejected::cannotChangePhone()`. Giữa module: event trong transaction `OrderRecipientChangeRecorded`, `FulfillmentRejected::recipientAlreadyBooked()`. Plugin trong repo không cần sửa.
+
+- **Đổi hành vi — đổi địa chỉ khi vận đơn đã đặt ở hãng (L148):** bị từ chối (`FulfillmentRejected::recipientAlreadyBooked()`), trước đây lưu được mà hãng vẫn giữ địa chỉ cũ. Plugin hãng không cần tự cập nhật địa chỉ.
+- **Sửa — che địa chỉ trong lịch sử đơn (L147):** `OrderDetail::$events` của người không có `customers.pii` che số nhà trong sự kiện `address_changed`. Plugin không cần sửa.
 
 - **Mới — kết quả thao tác hàng loạt cho plugin (L104):** `Modules\Shared\Http\BulkResult` thêm vào class hỗ trợ plugin được dùng (`PLUGIN_PUBLIC_SUPPORT`): `skip($nhãn, $lý_do, $url)` cho từng mục bị bỏ qua rồi `flash($redirect, $câu_tóm_tắt)`; Admin tự mở hộp kết quả gom theo lý do. Plugin không cần sửa.
 

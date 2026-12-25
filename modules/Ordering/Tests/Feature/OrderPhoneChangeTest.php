@@ -100,7 +100,7 @@ it('vận đơn đã đặt hoặc đang đặt ở hãng: từ chối, đơn kh
     DB::table('shipments')->where('id', $shipment->id)->update(['booking_started_at' => null, 'booking_lease' => null]);
 
     ($this->system)(fn () => app(FulfillmentService::class)->book($shipment->id, 'VD-1'));
-    ($this->change)($order, '0987654321')->assertSessionHasErrors(['business' => __('fulfillment::messages.phone_already_booked')]);
+    ($this->change)($order, '0987654321')->assertSessionHasErrors(['business' => __('fulfillment::messages.recipient_already_booked')]);
     expect($order->fresh()->customer_phone)->toBe('+84912345678')
         ->and(DB::table('order_events')->where('type', 'phone_changed')->exists())->toBeFalse();
 
@@ -108,6 +108,23 @@ it('vận đơn đã đặt hoặc đang đặt ở hãng: từ chối, đơn kh
     ($this->change)($order, '0987654321')->assertSessionHasNoErrors();
     ($this->system)(fn () => app(FulfillmentService::class)->createForOrder($order->id));
     expect(($this->system)(fn () => app(FulfillmentService::class)->data(($this->shipment)($order)))->recipient['phone'])->toBe('+84987654321');
+});
+
+it('đổi địa chỉ khi vận đơn đã đặt ở hãng: từ chối, đơn không đổi; huỷ vận đơn rồi đổi được (L148)', function () {
+    $order = ($this->place)();
+    $shipment = ($this->shipment)($order);
+    $change = fn () => $this->put("/admin/orders/orders/{$order->id}/shipping-address", [
+        ...$order->shipping_address, 'street_line' => '99 Lê Lai', 'reason' => 'khách đổi', 'lock_version' => $order->fresh()->lock_version,
+    ]);
+    ($this->system)(fn () => app(FulfillmentService::class)->book($shipment->id, 'VD-1'));
+
+    $change()->assertSessionHasErrors(['business' => __('fulfillment::messages.recipient_already_booked')]);
+    expect($order->fresh()->shipping_address)->toEqual($order->shipping_address)
+        ->and(DB::table('order_events')->where('type', 'address_changed')->exists())->toBeFalse();
+
+    ($this->system)(fn () => app(FulfillmentService::class)->cancel($shipment->id, 'đổi địa chỉ'));
+    $change()->assertSessionHasNoErrors();
+    expect($order->fresh()->shipping_address['street_line'])->toBe('99 Lê Lai');
 });
 
 it('đơn giao nước ngoài: số đọc theo nước giao', function () {
