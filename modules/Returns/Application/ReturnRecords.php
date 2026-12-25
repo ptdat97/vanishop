@@ -19,6 +19,7 @@ use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Domain\ReturnCondition;
 use Modules\Returns\Domain\ReturnProgress;
 use Modules\Returns\Domain\ReturnStatus;
+use Modules\Returns\Events\ReturnStatusChanged;
 use Modules\Returns\Persistence\Models\ReturnAttachment;
 use Modules\Returns\Persistence\Models\ReturnLine;
 use Modules\Returns\Persistence\Models\ReturnRequest;
@@ -92,6 +93,7 @@ final class ReturnRecords
 
         $return->update(['status' => $to, 'lock_version' => $return->lock_version + 1]);
         $this->event($return, $from, $to, $note, $source);
+        event(new ReturnStatusChanged($return->id, $return->order_id, $from->value, $to->value));
     }
 
     public function event(ReturnRequest $return, ?ReturnStatus $from, ReturnStatus $to, ?string $note, string $source): void

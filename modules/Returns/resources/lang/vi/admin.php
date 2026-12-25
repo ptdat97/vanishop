@@ -120,7 +120,7 @@ return [
         'refunded' => '· đã hoàn',
         'reject' => 'Từ chối',
         'reject_request_number' => 'Từ chối yêu cầu :number?',
-        'rejection_reason' => 'Lý do từ chối',
+        'rejection_reason' => 'Lý do từ chối (gửi cho khách)',
         'request_number' => 'Yêu cầu :number',
         'return_exchange_number' => 'Đổi/trả :number',
         'return_reason_store_s_fault' => 'Lý do trả là lỗi do cửa hàng — nên để cửa hàng chịu phí ship.',

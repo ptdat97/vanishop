@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Notification\Application\AdminQueries;
 use Modules\Notification\Application\ChannelRegistry;
+use Modules\Notification\Application\FailedNotifications;
 use Modules\Notification\Application\TemplateAdmin;
 use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
@@ -112,7 +113,20 @@ final class NotificationController
                 'sent_at' => StoreClock::format($log->sent_at),
             ])->all(),
             'pagination' => ListPage::props($page),
+            'can' => ['resend' => Gate::allows('notifications.manage')],
         ]);
+    }
+
+    /** Gửi lại tin lỗi đã chọn (vd. sau khi sửa cấu hình SMTP). */
+    public function resend(Request $request, FailedNotifications $failed): RedirectResponse
+    {
+        Gate::authorize('notifications.manage');
+        $data = $request->validate(['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['integer']]);
+        $count = $failed->resend(array_values(array_unique(array_map(intval(...), $data['ids']))));
+
+        return $count === 0
+            ? back()->with('error', __('notification::messages.nothing_to_resend'))
+            : back()->with('success', __('notification::messages.resent', ['count' => $count]));
     }
 
     /**

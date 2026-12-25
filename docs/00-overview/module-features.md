@@ -7,7 +7,7 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 176 route của 41 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 710 | `php artisan route:list --except-vendor --json` |
+| Route (không tính vendor, gồm 176 route của 41 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 711 | `php artisan route:list --except-vendor --json` |
 | Route thuộc module Core | 532 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 54 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 41 | `php artisan vani:plugin:list` |
@@ -35,7 +35,7 @@
 | 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 10 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
 | 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 19 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
-| 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, email thử | 6 route | — | [notification](../03-domains/notification.md) |
+| 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, gửi lại tin lỗi, email thử | 7 route | — | [notification](../03-domains/notification.md) |
 | 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
 | 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 170 route (SSR `vi` + `en`, 45 endpoint API) | [storefront](../14-storefront/storefront.md) |
 
@@ -233,11 +233,11 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route Admin (`notifications/…`) |
 |---|---|---|
 | Mẫu tin | CRUD mẫu theo loại × kênh × ngôn ngữ | `templates*` |
-| Nhật ký | Xem tin đã gửi/lỗi | `logs` |
+| Nhật ký | Xem tin đã gửi/lỗi, gửi lại tin lỗi | `logs`, `logs/resend` |
 | Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
 | Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh là plugin (ví dụ `vani.zalo-zns`) | — |
 | Lịch | Dọn nhật ký cũ (03:30) | `model:prune` (`NotificationLog` là `MassPrunable`) |
-| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged` và các event sửa đơn → gửi tin cho khách | — |
+| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged`, `PaymentCaptured`, `RefundCompleted`, `ReturnRequested`, `ReturnStatusChanged` và các event sửa đơn → gửi tin cho khách | — |
 
 ### Integration (đóng băng tăng trưởng)
 
@@ -281,6 +281,8 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `OrderAmountChanged` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
 | `ShipmentStatusChanged` (Fulfillment) | Payment → thu khoản uỷ quyền · Notification → tin giao hàng |
+| `PaymentCaptured`, `RefundCompleted` (Payment) | Notification → tin đã nhận tiền, đã hoàn tiền |
+| `ReturnRequested`, `ReturnStatusChanged` (Returns) | Notification → tin từng bước đổi/trả |
 | `PriceChanged` (Pricing) | Pricing → đồng bộ giá niêm yết, tính lại giá set · Catalog → xoá page cache |
 | `ProductListingProjected` (Catalog) | Pricing → chỉ mục giá · Inventory → tồn trên listing, lưới tồn |
 | `AvailabilityChanged` (Inventory) | Inventory → listing, lưới tồn, tồn của set · Catalog → xoá page cache |

@@ -4,6 +4,8 @@ return [
     'unsubscribe_footer' => 'Không muốn nhận email ưu đãi nữa? Huỷ nhận tin tại: :url',
     'saved' => 'Đã lưu mẫu tin.',
     'deleted' => 'Đã xoá mẫu tin.',
+    'resent' => 'Đã xếp hàng gửi lại :count tin.',
+    'nothing_to_resend' => 'Không có tin lỗi nào trong các tin đã chọn.',
     'stale' => 'Mẫu tin đã được người khác cập nhật. Vui lòng tải lại trang.',
     'duplicate' => 'Đã có mẫu tin cho loại tin, kênh và ngôn ngữ này.',
     'empty' => 'Cần nội dung (hoặc tham số của kênh, vd. ZNS template_id).',
@@ -28,5 +30,18 @@ return [
         'due_on_delivery' => 'Thu khi giao hàng: :amount',
         'paid' => 'Đã thanh toán.',
         'awaiting_payment' => 'Chưa thanh toán, đang chờ khách trả tiền.',
+    ],
+    // Biến của tin `payment_request`.
+    'payment_request' => [
+        'bank' => 'Ngân hàng: :value',
+        'account_number' => 'Số tài khoản: :value',
+        'account_name' => 'Chủ tài khoản: :value',
+        'transfer_content' => 'Nội dung chuyển khoản: :value',
+        'deadline' => 'Vui lòng thanh toán trước :time, quá giờ đơn sẽ tự huỷ.',
+    ],
+    // Biến của tin đổi/trả.
+    'return_updated' => [
+        'address' => 'Địa chỉ nhận hàng trả: :value',
+        'reject_reason' => 'Lý do: :value',
     ],
 ];

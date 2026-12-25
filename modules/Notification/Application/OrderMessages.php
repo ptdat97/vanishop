@@ -9,9 +9,12 @@ use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Payment\Contracts\Data\PaymentView;
+use Modules\Returns\Contracts\Data\ReturnView;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\MoneyFormatter;
+use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreCurrency;
 use Modules\Shared\Support\StoreLocale;
 
@@ -25,6 +28,7 @@ final class OrderMessages
         private readonly OrderReader $orders,
         private readonly OrderItemsText $items,
         private readonly MoneyFormatter $money,
+        private readonly ReturnAddress $returnAddress,
     ) {}
 
     /** Đơn thay thế khi đổi hàng do hệ thống tạo: tin riêng, cùng khoá idempotency với tin đặt đơn. */
@@ -82,6 +86,54 @@ final class OrderMessages
         return $this->request($order, $type, "{$type}:{$shipmentId}", $shipment === null ? [] : [
             'carrier' => $shipment->carrierLabel, 'tracking_number' => (string) $shipment->trackingNumber,
         ]);
+    }
+
+    /** Nhắc khách trả tiền: chỉ để nhân viên chép, hệ thống không tự gửi. */
+    public function paymentRequest(OrderData $order, PaymentView $payment): NotificationRequest
+    {
+        $locale = $this->locale($order);
+        $text = fn (string $key, array $replace = []): string => __("notification::messages.payment_request.{$key}", $replace, $locale);
+        $values = $payment->action->instructions ?? [];
+        // Số tiền đã nằm trong câu mở đầu của mẫu.
+        $lines = array_map(fn (string $key): string => $text($key, ['value' => (string) $values[$key]]),
+            array_filter(['bank', 'account_number', 'account_name', 'transfer_content'], fn (string $key): bool => ($values[$key] ?? '') !== ''));
+
+        return $this->request($order, 'payment_request', "payment_request:{$payment->publicId}", [
+            'amount_due' => $this->amount($payment->amount, $payment->currencyCode, $locale),
+            'payment_instructions' => implode("\n", $lines),
+            'payment_deadline' => $payment->expiresAt === null ? '' : $text('deadline', ['time' => (string) StoreClock::format($payment->expiresAt)]),
+        ]);
+    }
+
+    public function paymentReceived(OrderData $order, string $paymentKey, int $amount): NotificationRequest
+    {
+        return $this->request($order, 'payment_received', "payment_received:{$paymentKey}", ['paid_amount' => $this->amount($amount, $order->currencyCode, $this->locale($order))]);
+    }
+
+    public function refunded(OrderData $order, string $refundKey, int $amount): NotificationRequest
+    {
+        return $this->request($order, 'refund_completed', "refund_completed:{$refundKey}", ['refund_amount' => $this->amount($amount, $order->currencyCode, $this->locale($order))]);
+    }
+
+    /** Tin theo trạng thái hiện tại của yêu cầu đổi/trả; null khi trạng thái không báo khách. */
+    public function returned(OrderData $order, ReturnView $return): ?NotificationRequest
+    {
+        if (! in_array($return->status, ['requested', 'approved', 'received', 'rejected'], true)) {
+            return null;
+        }
+        $text = fn (string $key, string $value): string => $value === '' ? '' : __("notification::messages.return_updated.{$key}", ['value' => $value], $this->locale($order));
+
+        return $this->request($order, "return_{$return->status}", "return_{$return->status}:{$return->id}", [
+            'return_number' => $return->number,
+            'return_items' => implode("\n", array_map(fn (array $line): string => "- {$line['quantity']} × {$line['name']} ({$line['sku']})", $return->lines)),
+            'return_address' => $return->status === 'approved' ? $text('address', $this->returnAddress->forOrder($order->id)) : '',
+            'reject_reason' => $return->status === 'rejected' ? $text('reject_reason', trim((string) (array_last($return->events)['note'] ?? ''))) : '',
+        ]);
+    }
+
+    private function amount(int $amount, string $currency, string $locale): string
+    {
+        return $this->money->format(Money::of($amount, $currency), $locale);
     }
 
     /**

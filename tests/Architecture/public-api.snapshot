@@ -1963,6 +1963,12 @@ class Modules\Returns\Events\ReturnResolved
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Returns\Events\ReturnStatusChanged
+  __construct(int $returnId, int $orderId, string $from, string $to)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Shared\Contracts\AddressDirectory
   const TAG = 'vani.address.directories'
   code(): string

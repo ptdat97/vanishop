@@ -4,6 +4,8 @@ return [
     'unsubscribe_footer' => 'No longer want promotional emails? Unsubscribe here: :url',
     'saved' => 'Template saved.',
     'deleted' => 'Template deleted.',
+    'resent' => ':count messages queued to send again.',
+    'nothing_to_resend' => 'None of the selected messages have failed.',
     'stale' => 'This template was changed by someone else. Please reload.',
     'duplicate' => 'A template already exists for this type, channel and locale.',
     'empty' => 'Content (or channel parameters such as a ZNS template_id) is required.',
@@ -28,5 +30,18 @@ return [
         'due_on_delivery' => 'Collect on delivery: :amount',
         'paid' => 'Paid.',
         'awaiting_payment' => 'Not paid yet, waiting for the customer to pay.',
+    ],
+    // Variables of the `payment_request` message.
+    'payment_request' => [
+        'bank' => 'Bank: :value',
+        'account_number' => 'Account number: :value',
+        'account_name' => 'Account name: :value',
+        'transfer_content' => 'Transfer message: :value',
+        'deadline' => 'Please pay before :time, or the order will be cancelled automatically.',
+    ],
+    // Variables of the return messages.
+    'return_updated' => [
+        'address' => 'Return address: :value',
+        'reject_reason' => 'Reason: :value',
     ],
 ];

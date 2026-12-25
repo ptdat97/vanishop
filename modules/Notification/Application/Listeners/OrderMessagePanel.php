@@ -14,6 +14,8 @@ use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Payment\Contracts\Payments;
+use Modules\Returns\Contracts\Returns;
 
 /**
  * Thẻ "Nhắn khách" trên trang đơn Admin (slot vani.admin.order.sidebar, L151): nhân viên chép tin đã điền sẵn rồi dán vào
@@ -37,6 +39,8 @@ final class OrderMessagePanel
     public function __construct(
         private readonly OrderReader $orders,
         private readonly ShipmentReader $shipments,
+        private readonly Payments $payments,
+        private readonly Returns $returns,
         private readonly OrderMessages $messages,
         private readonly NotificationService $notifications,
     ) {}
@@ -53,7 +57,7 @@ final class OrderMessagePanel
         }
 
         $actions = [];
-        foreach ($this->requests($order, $detail) as [$request, $suffix]) {
+        foreach ([...$this->returnRequests($order), ...$this->refundRequests($order), ...$this->requests($order, $detail)] as [$request, $suffix]) {
             $text = $this->notifications->text($request);
             if ($text !== null && $text !== '') {
                 $actions[] = ['key' => "copy-{$request->key}", 'label' => __("notification::texts.order_message_panel.copy.{$request->type}").$suffix, 'copy' => $text];
@@ -95,7 +99,51 @@ final class OrderMessagePanel
 
         $update = $this->lastUpdate($order, $detail);
 
-        return [...($update === null ? [] : [[$update, '']]), [$this->messages->placed($order), '']];
+        return [...$this->paymentRequests($order), ...($update === null ? [] : [[$update, '']]), [$this->messages->placed($order), '']];
+    }
+
+    /**
+     * Đơn trả trước: còn chờ tiền thì tin nhắc kèm tài khoản nhận tiền, đã trả thì tin đã nhận tiền.
+     *
+     * @return list<array{NotificationRequest, string}>
+     */
+    private function paymentRequests(OrderData $order): array
+    {
+        $payment = $this->payments->latestForOrder($order->id);
+        if ($payment === null || $this->payments->collectsOnDelivery($payment->gatewayCode)) {
+            return [];
+        }
+
+        return match ($payment->status) {
+            'pending' => [[$this->messages->paymentRequest($order, $payment), '']],
+            'paid' => [[$this->messages->paymentReceived($order, $payment->publicId, $payment->amount), '']],
+            default => [],
+        };
+    }
+
+    /**
+     * Khoản hoàn gần nhất đã chuyển xong.
+     *
+     * @return list<array{NotificationRequest, string}>
+     */
+    private function refundRequests(OrderData $order): array
+    {
+        $refund = array_last($this->payments->settlementsForOrder($order->id)['refunds']);
+
+        return $refund === null ? [] : [[$this->messages->refunded($order, $refund['refund_id'], $refund['amount']), '']];
+    }
+
+    /**
+     * Yêu cầu đổi/trả gần nhất, theo trạng thái lúc này.
+     *
+     * @return list<array{NotificationRequest, string}>
+     */
+    private function returnRequests(OrderData $order): array
+    {
+        $return = array_last($this->returns->forOrder($order->id));
+        $request = $return === null ? null : $this->messages->returned($order, $return);
+
+        return $request === null ? [] : [[$request, '']];
     }
 
     /** Tin cho lần sửa đơn gần nhất. */

@@ -18,6 +18,13 @@ use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderPlaced;
+use Modules\Payment\Contracts\Payments;
+use Modules\Payment\Events\PaymentCaptured;
+use Modules\Payment\Events\RefundCompleted;
+use Modules\Returns\Contracts\Data\ReturnView;
+use Modules\Returns\Contracts\Returns;
+use Modules\Returns\Events\ReturnRequested;
+use Modules\Returns\Events\ReturnStatusChanged;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Throwable;
@@ -33,6 +40,8 @@ final class SendOrderNotifications
         private readonly OrderReader $orders,
         private readonly OrderMessages $messages,
         private readonly ShipmentReader $shipments,
+        private readonly Payments $payments,
+        private readonly Returns $returns,
         private readonly CurrentContext $context,
     ) {}
 
@@ -84,16 +93,50 @@ final class SendOrderNotifications
         });
     }
 
+    /** Tiền thu khi giao đã có tin "đã giao"; tiền về sau khi đơn huỷ thì hệ thống tự hoàn và khách nhận tin hoàn tiền. */
+    public function paymentCaptured(PaymentCaptured $event): void
+    {
+        $this->send($event->orderId, 'payment_received', fn (OrderData $order): ?NotificationRequest => $order->status->value === 'cancelled' || $this->payments->collectsOnDelivery($event->gatewayCode)
+            ? null
+            : $this->messages->paymentReceived($order, (string) $event->paymentId, $event->amount));
+    }
+
+    public function refundCompleted(RefundCompleted $event): void
+    {
+        $this->send($event->orderId, 'refund_completed', fn (OrderData $order): NotificationRequest => $this->messages->refunded($order, (string) $event->refundId, $event->amount));
+    }
+
+    /** Chính sách tự duyệt thì khách chỉ nhận tin đã duyệt. */
+    public function returnRequested(ReturnRequested $event): void
+    {
+        $this->returnUpdated($event->orderId, $event->returnId, 'requested');
+    }
+
+    public function returnStatusChanged(ReturnStatusChanged $event): void
+    {
+        $this->returnUpdated($event->orderId, $event->returnId, $event->to);
+    }
+
+    private function returnUpdated(int $orderId, int $returnId, string $status): void
+    {
+        $this->send($orderId, "return_{$status}", function (OrderData $order) use ($returnId, $status): ?NotificationRequest {
+            $return = array_find($this->returns->forOrder($order->id), fn (ReturnView $return): bool => $return->id === $returnId);
+
+            return $return?->status === $status ? $this->messages->returned($order, $return) : null;
+        });
+    }
+
     /**
-     * @param  Closure(OrderData): NotificationRequest  $message
+     * @param  Closure(OrderData): ?NotificationRequest  $message
      */
     private function send(int $orderId, string $type, Closure $message): void
     {
         try {
             $this->context->runAs(ContextScope::system("notification {$type}"), function () use ($orderId, $message): void {
                 $order = $this->orders->find($orderId);
-                if ($order !== null) {
-                    $this->notifier->notify($message($order));
+                $request = $order === null ? null : $message($order);
+                if ($request !== null) {
+                    $this->notifier->notify($request);
                 }
             });
         } catch (Throwable $exception) {

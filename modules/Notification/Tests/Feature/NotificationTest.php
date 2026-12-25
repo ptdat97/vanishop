@@ -193,7 +193,7 @@ it('Admin: xem/sửa mẫu tin (khoá lạc quan, chống trùng), xem nhật k�
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'notifications.view', 'notifications.manage'])->create(), 'staff');
 
     $this->get('/admin/notifications/templates')->assertInertia(fn (Assert $page) => $page->component('Notification::Templates/Index')
-        ->has('templates', 14)->where('channels', ['mail'])); // 7 loại tin × vi/en (L2)
+        ->has('templates', 28)->where('channels', ['mail'])); // 14 loại tin × vi/en (L2)
     $template = NotificationTemplate::query()->where('type', 'order_placed')->where('locale', 'vi')->sole();
     $this->put("/admin/notifications/templates/{$template->id}", ['subject' => 'Mới', 'lock_version' => 0])->assertSessionHasNoErrors();
     $this->put("/admin/notifications/templates/{$template->id}", ['subject' => 'Cũ', 'lock_version' => 0])->assertSessionHasErrors('lock_version');

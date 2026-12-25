@@ -27,7 +27,7 @@ flowchart LR
 
 - **Chọn mẫu tin**: với mỗi kênh, mẫu đang bật của loại tin; locale của người nhận ghi đè `vi` (tin đơn hàng: `orders.locale` — 0.3.62). Kênh chỉ dùng khi plugin cung cấp kênh đang bật và `canReach()` người nhận (email cho `mail`, SĐT cho `sms`/`zns`).
 - **Render lúc xếp hàng**: `subject`, `body` và mọi chuỗi trong `meta` (tham số riêng của kênh, vd. ZNS `template_id` + `params`) được render rồi lưu vào nhật ký → mọi lần thử gửi cùng một nội dung.
-- **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>` (cả đơn đổi hàng), `order_updated:<mã lần sửa>`, `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`, `staff_order_placed:<order id>:<sha1 email>`.
+- **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>` (cả đơn đổi hàng), `order_updated:<mã lần sửa>`, `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`, `staff_order_placed:<order id>:<sha1 email>`, `payment_received:<payment id>`, `refund_completed:<refund id>`, `return_<trạng thái>:<return id>`.
 - **Retry**: `SendResult::retryable` → thử lại (backoff 1m, 5m, 15m, 1h; tối đa 5 lần), `permanent` → `failed`. Exception bất ngờ coi như retryable.
 - Tin marketing cần consent theo kênh. Email nhận phải khớp email hiện tại đã xác minh của khách. Core kiểm tra khi xếp hàng và trước mỗi lần gửi. Nhật ký ghi `skipped` với `consent.missing` hoặc `email.unverified`. Tin giao dịch dùng thông tin liên hệ trên đơn.
 - **Biến rỗng:** dòng của mẫu chỉ có một biến mà biến đó rỗng thì bỏ cả dòng. `{{ import_duties_note }}` (tin đặt đơn và đang giao) chỉ có nội dung ở đơn quốc tế ([ADR-061 §8](../19-adr/ADR-061-cross-border-markets.md)). Tiền trong tin viết theo ngôn ngữ người nhận.
@@ -44,9 +44,16 @@ flowchart LR
 | `order_cancelled` | `OrderCancelled` | như trên, không có `items` |
 | `shipment_shipped` | vận đơn sang `picked_up`/`in_transit` (một lần mỗi vận đơn) | + `carrier`, `tracking_number` |
 | `shipment_delivered` | vận đơn `delivered` | + `carrier`, `tracking_number` |
+| `payment_request` | **không tự gửi**: nhân viên chép ở trang đơn khi đơn trả trước còn chờ tiền | + `amount_due`, `payment_instructions` (ngân hàng, số và chủ tài khoản, nội dung chuyển khoản; rỗng với cổng online), `payment_deadline` |
+| `payment_received` | `PaymentCaptured`, trừ tiền thu khi giao và đơn đã huỷ | + `paid_amount` |
+| `refund_completed` | `RefundCompleted`: tiền đã chuyển xong, không phải lúc tạo khoản hoàn | + `refund_amount` |
+| `return_requested` | `ReturnRequested`; chính sách tự duyệt thì chỉ gửi tin đã duyệt | + `return_number`, `return_items` |
+| `return_approved` | `ReturnStatusChanged` sang `approved` | + `return_address`: địa chỉ kho đã giao đơn nếu kho đó nhận hàng trả, không thì kho nhận hàng trả ưu tiên cao nhất; chưa kho nào có địa chỉ thì bỏ dòng này |
+| `return_received` | sang `received` | như `return_requested` |
+| `return_rejected` | sang `rejected` | + `reject_reason`: lý do nhân viên ghi, **khách đọc được** |
 | `staff_order_placed` (L153) | `OrderPlaced`, trừ đơn đổi hàng. **Gửi nhân viên**: mỗi địa chỉ ở Admin → Cài đặt → Đơn hàng & đổi trả → Email nhận báo đơn mới một tin; để trống thì không báo | `store_name`, `customer_name`, `order_number`, `total`, `items`, `payment_note` (thu khi giao, đã trả hoặc chờ trả), `order_url` (trang đơn trong Admin, cần đăng nhập). Không có số điện thoại, địa chỉ của khách. Theo ngôn ngữ mặc định của cửa hàng |
 
-Loại tin được khai báo qua `NotificationCatalog` (Core: 7 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 7 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
+Loại tin được khai báo qua `NotificationCatalog` (Core: 14 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 14 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
 
 ## 4. Contract
 
@@ -73,8 +80,10 @@ interface Notifier
 
 `/{admin}/notifications/templates` (quyền `notifications.view` / `notifications.manage`, cấp Owner): danh sách, thêm/sửa/xoá mẫu tin (khoá lạc quan, không trùng loại × kênh × locale, audit). `/{admin}/notifications/logs`: nhật ký gửi, người nhận đã che.
 
-**Chép tin cho khách (L151):** trang đơn có thẻ "Nhắn khách" (quyền `customers.pii`): nút chép tin đã điền sẵn để dán vào Zalo, Messenger, SMS, cho khách không để email. Nội dung là mẫu `mail` đang bật, dựng bằng đúng biến và filter của tin tự gửi (`OrderMessages`). Chỉ hiện tin hợp tình trạng đơn: chưa giao → đã nhận đơn, và lần sửa gần nhất nếu có; đã giao cho hãng → đang giao/đã giao theo từng kiện; đã huỷ → tin huỷ; hàng hoàn → không có. Tắt mẫu thì mất nút. Chép không ghi vào nhật ký gửi.
+**Gửi lại tin lỗi:** chọn tin ở nhật ký rồi bấm Gửi lại (quyền `notifications.manage`, tối đa 100 tin một lần, có audit). Dùng lại nội dung và khoá idempotency cũ; tin không ở trạng thái lỗi bị bỏ qua, tin marketing được kiểm consent lần nữa. Tổng quan có ô "Tin gửi khách bị lỗi" đếm 7 ngày gần nhất.
+
+**Chép tin cho khách (L151):** trang đơn có thẻ "Nhắn khách" (quyền `customers.pii`): nút chép tin đã điền sẵn để dán vào Zalo, Messenger, SMS, cho khách không để email. Nội dung là mẫu `mail` đang bật, dựng bằng đúng biến và filter của tin tự gửi (`OrderMessages`). Chỉ hiện tin hợp tình trạng đơn: chưa giao → đã nhận đơn, và lần sửa gần nhất nếu có; đã giao cho hãng → đang giao/đã giao theo từng kiện; đã huỷ → tin huỷ; hàng hoàn → không có. Đơn trả trước chưa giao có thêm tin nhắc thanh toán hoặc đã nhận tiền; yêu cầu đổi/trả và khoản hoàn gần nhất có tin theo trạng thái lúc đó. Tắt mẫu thì mất nút. Chép không ghi vào nhật ký gửi.
 
 ## 7. Chưa có
 
-Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), gửi lại tin lỗi từ Admin, chiến dịch marketing, kênh dự phòng cho tin giao dịch (ZNS lỗi → SMS; hiện chỉ OTP có dự phòng).
+Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing, kênh dự phòng cho tin giao dịch (ZNS lỗi → SMS; hiện chỉ OTP có dự phòng).

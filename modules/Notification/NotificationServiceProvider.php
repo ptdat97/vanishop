@@ -16,6 +16,7 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Application\Channels\MailChannel;
 use Modules\Notification\Application\InMemoryNotificationCatalog;
 use Modules\Notification\Application\Listeners\AlertStaffOfNewOrder;
+use Modules\Notification\Application\Listeners\NotificationDashboardTasks;
 use Modules\Notification\Application\Listeners\OrderMessagePanel;
 use Modules\Notification\Application\Listeners\SendOrderNotifications;
 use Modules\Notification\Application\Mail\MailSettings;
@@ -33,6 +34,10 @@ use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderPlaced;
+use Modules\Payment\Events\PaymentCaptured;
+use Modules\Payment\Events\RefundCompleted;
+use Modules\Returns\Events\ReturnRequested;
+use Modules\Returns\Events\ReturnStatusChanged;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\Settings;
@@ -80,6 +85,13 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $catalog->define(new NotificationType('order_cancelled', 'notification::texts.notification_service_provider.order_cancelled', $order));
         $catalog->define(new NotificationType('shipment_shipped', 'notification::texts.notification_service_provider.order_out_delivery', [...$order, 'carrier', 'tracking_number', 'import_duties_note']));
         $catalog->define(new NotificationType('shipment_delivered', 'notification::texts.notification_service_provider.order_delivered', [...$order, 'carrier', 'tracking_number']));
+        $catalog->define(new NotificationType('payment_request', 'notification::texts.notification_service_provider.payment_request', [...$order, 'amount_due', 'payment_instructions', 'payment_deadline']));
+        $catalog->define(new NotificationType('payment_received', 'notification::texts.notification_service_provider.payment_received', [...$order, 'paid_amount']));
+        $catalog->define(new NotificationType('refund_completed', 'notification::texts.notification_service_provider.refund_completed', [...$order, 'refund_amount']));
+        $catalog->define(new NotificationType('return_requested', 'notification::texts.notification_service_provider.return_requested', [...$order, 'return_number', 'return_items']));
+        $catalog->define(new NotificationType('return_approved', 'notification::texts.notification_service_provider.return_approved', [...$order, 'return_number', 'return_items', 'return_address']));
+        $catalog->define(new NotificationType('return_received', 'notification::texts.notification_service_provider.return_received', [...$order, 'return_number', 'return_items']));
+        $catalog->define(new NotificationType('return_rejected', 'notification::texts.notification_service_provider.return_rejected', [...$order, 'return_number', 'return_items', 'reject_reason']));
         $catalog->define(new NotificationType(AlertStaffOfNewOrder::TYPE, 'notification::texts.notification_service_provider.staff_order_placed', [...$order, 'items', 'payment_note']));
 
         $permissions->register('notifications.view', 'notification::texts.notification_service_provider.view_message_templates_send_log', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING]);
@@ -96,7 +108,12 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         Event::listen(OrderLinesCancelled::class, [SendOrderNotifications::class, 'orderLinesCancelled']);
         Event::listen(OrderLineVariantChanged::class, [SendOrderNotifications::class, 'orderLineVariantChanged']);
         Event::listen(ShipmentStatusChanged::class, [SendOrderNotifications::class, 'shipmentStatusChanged']);
+        Event::listen(PaymentCaptured::class, [SendOrderNotifications::class, 'paymentCaptured']);
+        Event::listen(RefundCompleted::class, [SendOrderNotifications::class, 'refundCompleted']);
+        Event::listen(ReturnRequested::class, [SendOrderNotifications::class, 'returnRequested']);
+        Event::listen(ReturnStatusChanged::class, [SendOrderNotifications::class, 'returnStatusChanged']);
 
+        Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(NotificationDashboardTasks::class)());
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderMessagePanel::class)($order), priority: 115);
 
         StaffAlertSettings::define($this->app->make(Settings::class));

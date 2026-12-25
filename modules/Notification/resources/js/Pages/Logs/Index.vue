@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
+import AdminButton from '@admin/Components/AdminButton.vue';
+import { confirmAction } from '@admin/confirm';
 import DataTable from '@admin/Components/DataTable.vue';
 import ListFilterBar from '@admin/Components/ListFilterBar.vue';
 import { filterChips } from '@admin/listFilters';
@@ -11,8 +13,8 @@ import Select from '@admin/Components/Select.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { codeOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
-import { Head } from '@inertiajs/vue3';
-import { computed, reactive } from 'vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { computed, reactive, ref } from 'vue';
 
 const props = defineProps<{
     baseUrl: string;
@@ -34,6 +36,7 @@ const props = defineProps<{
         sent_at: string | null;
     }>;
     pagination: ListPageProps;
+    can: { resend: boolean };
 }>();
 
 const columns = [
@@ -53,6 +56,21 @@ const chips = computed(() =>
         { key: 'status', label: t('notification::admin.logs_index.status'), value: props.filters.status, options: props.labels.log_status },
     ]),
 );
+
+const selected = ref<number[]>([]);
+const resendForm = useForm({ ids: [] as number[] });
+const failedIds = computed(() => props.logs.filter((log) => log.status === 'failed' && selected.value.includes(log.id)).map((log) => log.id));
+
+async function resend(): Promise<void> {
+    const confirmed = await confirmAction({
+        title: t('notification::admin.logs_index.resend_confirm_title'),
+        message: t('notification::admin.logs_index.resend_confirm_message'),
+        confirmLabel: t('notification::admin.logs_index.resend'),
+    });
+    if (confirmed === false) return;
+    resendForm.ids = failedIds.value;
+    resendForm.post(`${props.baseUrl}/resend`, { preserveScroll: true, onSuccess: () => (selected.value = []) });
+}
 
 function search(page?: number, pageSize = props.pagination.per_page, sort = props.sort): void {
     list.visit({ ...filters, ...list.sortQuery(sort), page, per_page: pageSize });
@@ -81,7 +99,10 @@ function changePageSize(pageSize: number): void {
         <button type="submit" :class="secondaryButton">{{ t('notification::admin.logs_index.apply') }}</button>
     </ListFilterBar>
 
-    <DataTable :columns="columns" :rows="logs" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :row-class="() => 'align-top'" :empty-text="t('notification::admin.logs_index.no_messages_yet')">
+    <DataTable v-model:selected="selected" :selectable="can.resend" :row-label="(row) => `${typeLabels[row.type] ?? row.type} ${row.recipient}`" :columns="columns" :rows="logs" :sort="sort" :list="list" @sort="(next) => search(1, pagination.per_page, next)" :row-class="() => 'align-top'" :empty-text="t('notification::admin.logs_index.no_messages_yet')">
+        <template #bulk>
+            <AdminButton variant="secondary" :disabled="resendForm.processing || failedIds.length === 0" data-resend-notifications @click="resend">{{ t('notification::admin.logs_index.resend') }}</AdminButton>
+        </template>
         <template #cell-created_at="{ row }">
             {{ row.created_at }}
             <div v-if="row.sent_at" class="text-slate-400">{{ t('notification::admin.logs_index.sent_sent', { sent_at: row.sent_at }) }}</div>

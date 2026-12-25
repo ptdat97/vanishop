@@ -120,7 +120,7 @@ return [
         'refunded' => '· refunded',
         'reject' => 'Reject',
         'reject_request_number' => 'Reject request :number?',
-        'rejection_reason' => 'Rejection reason',
+        'rejection_reason' => 'Rejection reason (sent to the customer)',
         'request_number' => 'Request :number',
         'return_exchange_number' => 'Return/exchange :number',
         'return_reason_store_s_fault' => 'The return reason is the store\'s fault — the store should pay the shipping fee.',

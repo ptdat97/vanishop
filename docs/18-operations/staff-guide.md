@@ -52,9 +52,11 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 Đơn tự sang **Hoàn tất** khi mọi kiện đã giao và hết hạn đổi trả.
 
-**Nhắn khách không để email:** mở trang đơn, thẻ **Nhắn khách**, bấm **Chép tin…** rồi dán vào Zalo, Messenger hoặc SMS. Tin đã điền sẵn tên, mã đơn, món, tiền, mã vận đơn; nút đổi theo tình trạng đơn. Sửa câu chữ ở **Thông báo** → mẫu email của loại tin đó. Hệ thống không biết bạn đã gửi hay chưa.
+**Nhắn khách không để email:** mở trang đơn, thẻ **Nhắn khách**, bấm **Chép tin…** rồi dán vào Zalo, Messenger hoặc SMS. Tin đã điền sẵn tên, mã đơn, món, tiền, mã vận đơn; nút đổi theo tình trạng đơn, gồm cả nhắc chuyển khoản kèm số tài khoản, đã nhận tiền, đã hoàn tiền và từng bước đổi/trả. Sửa câu chữ ở **Thông báo** → mẫu email của loại tin đó. Hệ thống không biết bạn đã gửi hay chưa.
 
 **Khách nhắn tin hoặc gọi điện muốn mua:** gửi link sản phẩm để khách tự đặt trên web; Admin không có màn tạo đơn. Khách đặt nhầm thì sửa ngay trên trang đơn trước khi giao (thêm hàng, đổi mẫu, địa chỉ, số điện thoại).
+
+**Tin gửi khách bị lỗi** (ô ở Tổng quan, cho người có quyền sửa mẫu tin): bấm vào để xem lỗi, sửa ở **Cài đặt** → **Email gửi đi** nếu do cấu hình, rồi chọn các tin và bấm **Gửi lại**.
 
 ## 4. Đơn chuyển khoản
 
@@ -90,7 +92,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 ## 6. Đổi / trả
 
-1. Khách gửi yêu cầu trên web (trang đơn), hoặc CSKH tạo hộ từ trang đơn khi khách gọi. Khách muốn hoàn tiền thì hỏi luôn ngân hàng, số và tên chủ tài khoản, nhập vào ô **Tài khoản nhận tiền hoàn**.
+1. Khách gửi yêu cầu trên web (trang đơn), hoặc CSKH tạo hộ từ trang đơn khi khách gọi. Khách muốn hoàn tiền thì hỏi luôn ngân hàng, số và tên chủ tài khoản, nhập vào ô **Tài khoản nhận tiền hoàn**. Khách có email được báo khi yêu cầu được nhận, duyệt, từ chối, khi hàng về tới cửa hàng và khi tiền đã hoàn. Lý do từ chối bạn ghi được gửi cho khách. Tin duyệt có địa chỉ gửi hàng về lấy từ kho nhận hàng trả, nên hãy điền địa chỉ kho trước.
 2. **Đổi/trả** → yêu cầu "Chờ duyệt" → **Duyệt** hoặc **Từ chối** (ghi lý do). Duyệt được nhiều yêu cầu một lúc.
 3. Khi hàng về: **Xác nhận đã nhận hàng**, ghi tình trạng từng món — món bán lại được tự nhập kho, món hư hỏng không nhập.
 4. Hoàn tất (quyền hoàn tiền — Owner/quản lý). Vai trò Vận hành đơn dừng ở bước 3, trang yêu cầu báo đang chờ người có quyền:
