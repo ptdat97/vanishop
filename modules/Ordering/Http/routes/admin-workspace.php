@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Ordering\Http\Controllers\Admin\CommercialInvoiceController;
 use Modules\Ordering\Http\Controllers\Admin\OrderAdditionController;
 use Modules\Ordering\Http\Controllers\Admin\OrderController;
+use Modules\Ordering\Http\Controllers\Admin\OrderReplacementController;
 use Modules\Ordering\Http\Controllers\Admin\OrderStatusController;
 
 // Prefix: /{admin}/orders — tên route: admin.orders.*
@@ -29,4 +30,7 @@ Route::post('orders/{order}/shipping-fee', [OrderController::class, 'changeShipp
 Route::get('orders/{order}/lines/variants', [OrderAdditionController::class, 'variants'])->name('orders.lines.variants');
 Route::post('orders/{order}/lines/preview', [OrderAdditionController::class, 'preview'])->name('orders.lines.preview');
 Route::post('orders/{order}/lines', [OrderAdditionController::class, 'store'])->name('orders.lines.store');
+// Đổi sang mẫu khác trước khi hàng rời kho (L117).
+Route::post('orders/{order}/lines/{line}/replace/preview', [OrderReplacementController::class, 'preview'])->whereNumber('line')->name('orders.lines.replace.preview');
+Route::post('orders/{order}/lines/{line}/replace', [OrderReplacementController::class, 'store'])->whereNumber('line')->name('orders.lines.replace');
 Route::post('orders/{order}/notes', [OrderController::class, 'addNote'])->name('orders.notes');

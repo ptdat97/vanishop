@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Ordering\Contracts\Data\OrderLineComponent;
+use Modules\Pricing\Contracts\Data\QuotaLine;
 
 /**
  * @property int $id
@@ -74,6 +75,43 @@ final class OrderLine extends Model
             ]);
         }
         $this->unsetRelation('components');
+    }
+
+    /**
+     * Tiền của `$quantity` đơn vị, làm tròn xuống; phần còn lại của dòng giữ nguyên tổng chính xác.
+     *
+     * @return array{subtotal: int, discount: int, tax: int, total: int}
+     */
+    public function shareOf(int $quantity): array
+    {
+        $share = fn (int $amount): int => intdiv($amount * $quantity, $this->quantity);
+        $part = ['subtotal' => $share($this->subtotal_amount), 'discount' => $share($this->discount_amount), 'tax' => $share($this->tax_amount)];
+        // Giữ đúng "thành tiền = tạm tính − giảm giá" sau làm tròn (tổng đơn = Σ dòng + phí giao).
+        $part['total'] = $this->total_amount === $this->subtotal_amount - $this->discount_amount ? $part['subtotal'] - $part['discount'] : $share($this->total_amount);
+
+        return $part;
+    }
+
+    /**
+     * Bớt `$quantity` đơn vị khỏi dòng (huỷ một phần, đổi sang mẫu khác); chưa lưu.
+     *
+     * @return array{subtotal: int, discount: int, tax: int, total: int} tiền của phần bớt
+     */
+    public function takeOut(int $quantity): array
+    {
+        $part = $this->shareOf($quantity);
+        $this->fill([
+            'quantity' => $this->quantity - $quantity, 'cancelled_quantity' => $this->cancelled_quantity + $quantity,
+            'subtotal_amount' => $this->subtotal_amount - $part['subtotal'], 'discount_amount' => $this->discount_amount - $part['discount'],
+            'tax_amount' => $this->tax_amount - $part['tax'], 'total_amount' => $this->total_amount - $part['total'],
+        ]);
+
+        return $part;
+    }
+
+    public function quotaLine(int $quantity): QuotaLine
+    {
+        return new QuotaLine($this->variant_id, (int) $this->product_id, $quantity, $this->price_list_code);
     }
 
     protected function casts(): array

@@ -18,6 +18,7 @@ return [
     ],
     'order_commands' => [
         'lines_added' => 'Thêm hàng',
+        'line_replaced' => 'Đổi sang mẫu khác',
         'shipping_fee_changed' => 'Sửa phí giao',
         'partial_cancellation' => 'Huỷ một phần: ',
         'revoke_promotions_no_longer_qualify' => 'Thu hồi khuyến mãi không còn đủ điều kiện',

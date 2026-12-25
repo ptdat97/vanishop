@@ -18,6 +18,7 @@ return [
     ],
     'order_commands' => [
         'lines_added' => 'Items added',
+        'line_replaced' => 'Item replaced',
         'shipping_fee_changed' => 'Shipping fee changed',
         'partial_cancellation' => 'Partial cancellation:',
         'revoke_promotions_no_longer_qualify' => 'Revoke promotions that no longer qualify',

@@ -122,6 +122,19 @@ final class OrderActionRejected extends BusinessRuleViolation
         return new self('order.added_lines_over_quota', 422, implode(' ', $issues));
     }
 
+    public static function cannotReplaceLine(): self
+    {
+        return new self('order.cannot_replace_line', 409, __('ordering::messages.cannot_replace_line'));
+    }
+
+    /**
+     * @param  string  $why  `quantity` | `same_product` | `unavailable` | `line_fees` | `price_changed` | `zero_total`
+     */
+    public static function invalidReplacement(string $why): self
+    {
+        return new self('order.invalid_replacement', 422, __("ordering::messages.invalid_replacement.{$why}"));
+    }
+
     /** Tổng đơn tăng mà nhân viên chưa xác nhận khách đã đồng ý (L117). */
     public static function customerAgreementRequired(): self
     {

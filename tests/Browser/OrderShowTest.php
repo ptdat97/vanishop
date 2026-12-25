@@ -7,6 +7,7 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Ordering\Application\OrderStatusChanger;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Tests\Feature\OrderEditHelpers;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers;
 use Modules\Shared\Context\ContextScope;
@@ -14,6 +15,7 @@ use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../modules/Ordering/Tests/Feature/OrderEditHelpers.php';
 
 /*
 | Trang đơn Admin trên trình duyệt thật: lỗi JS lúc render (vd. "Cannot access … before initialization") làm trang trắng
@@ -21,7 +23,7 @@ require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.
 */
 
 beforeEach(function () {
-    ['s' => $this->s, 'm' => $this->m] = C::store();
+    ['s' => $this->s, 'm' => $this->m, 'brand' => $this->brand, 'location' => $this->location] = C::store();
     $this->place = function (): Order {
         $s = $this->s;
         $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
@@ -288,4 +290,40 @@ it('thêm hàng trên điện thoại: hộp vừa màn hình, không tràn ngan
         ->click("[data-add-more=\"{$line->id}\"]")->assertSeeIn('[data-new-total]', '630.000');
     expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
     $page->screenshot(filename: 'add-lines-mobile');
+});
+
+it('đổi mẫu khác: tìm mẫu mới, thấy phần chênh rồi lưu; cùng mẫu thì được chỉ sang đổi size/màu', function () {
+    C::autoConfirmCod();
+    $dress = OrderEditHelpers::product($this, 'Váy xếp ly', 400_000);
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+    $line = $order->lines()->sole();
+
+    visit("/admin/orders/orders/{$order->id}")
+        ->click("[data-replace-line=\"{$line->id}\"]")
+        ->type('[data-replace-line-form] [role=combobox]', $this->m->sku)
+        ->click("[role=option]:has-text(\"{$this->m->sku}\")")
+        ->assertSee('Đây là cùng mẫu.')->assertButtonDisabled('[data-replace-submit]')
+        ->type('[data-replace-line-form] [role=combobox]', $dress->sku)
+        ->click("[role=option]:has-text(\"{$dress->sku}\")")
+        ->assertSeeIn('[data-replace-target]', 'Còn 10')->assertSeeIn('[data-new-total]', '430.000')->assertSeeIn('[data-difference]', '100.000')
+        ->fill('[data-replace-reason]', 'Khách đổi ý')
+        ->assertButtonDisabled('[data-replace-submit]')
+        ->click('[data-customer-agreed]')->click('[data-replace-submit]')
+        ->assertSee('Đã đổi sang mẫu khác.')->assertSeeIn('[data-line-replaced-history]', "{$this->s->sku} (Đầm lụa) → {$dress->sku} (Váy xếp ly) × 1")
+        ->assertNoJavaScriptErrors();
+    expect($order->fresh()->total_amount)->toBe(430_000);
+});
+
+it('đổi mẫu khác trên điện thoại: hộp vừa màn hình, không tràn ngang', function () {
+    $dress = OrderEditHelpers::product($this, 'Váy xếp ly', 400_000);
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+
+    $page = visit("/admin/orders/orders/{$order->id}")->resize(390, 844)
+        ->click("[data-replace-line=\"{$order->lines()->value('id')}\"]")
+        ->type('[data-replace-line-form] [role=combobox]', $dress->sku)
+        ->click("[role=option]:has-text(\"{$dress->sku}\")")->assertSeeIn('[data-new-total]', '430.000');
+    expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+    $page->screenshot(filename: 'replace-line-mobile');
 });

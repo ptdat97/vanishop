@@ -46,9 +46,9 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 | Brand của sản phẩm | `order_lines.brand_id` + `brand_name` (snapshot; brand là thuộc tính Catalog, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`admin`/`pos`; `exchange` cho đơn thay thế), `currency_code`. Đơn không có scope brand/channel/legal entity |
 
-**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (`OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); phí giao (§2.4) và thêm hàng (§2.5) trước khi hàng rời kho; ghi chú; `meta` của plugin.
+**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (`OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); phí giao (§2.4), thêm hàng (§2.5) và đổi sang mẫu khác (§2.6) trước khi hàng rời kho; ghi chú; `meta` của plugin.
 
-**Chưa thay đổi được**: giá, giảm giá, thuế của dòng hàng đã đặt; chưa đổi sang mẫu khác (Owner đã duyệt cho phép trước khi hàng rời kho, [ADR-012](../19-adr/ADR-012-order-snapshot.md), L117). Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi size/màu cùng mẫu trước khi giao (§2.3), sửa phí giao (§2.4), thêm hàng (§2.5), đổi hàng sau giao (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
+**Chưa thay đổi được**: giá, giảm giá, thuế của dòng hàng đã đặt ([ADR-012](../19-adr/ADR-012-order-snapshot.md)). Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi size/màu cùng mẫu trước khi giao (§2.3), sửa phí giao (§2.4), thêm hàng (§2.5), đổi sang mẫu khác (§2.6), đổi hàng sau giao (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
 
 ### 2.1 Huỷ một phần (Implemented, 0.3.18)
 
@@ -93,7 +93,7 @@ Khách nhắn đổi size/màu trước khi nhận hàng: Admin → đơn → "�
 - **Đổi một phần số lượng** → tách dòng: dòng mới mang q đơn vị, tiền chia theo tỷ lệ q/Q (làm tròn như huỷ một phần), khuyến mãi theo dòng (`meta.promotions`, `promotions_requested`) chia theo mốc `promotions_basis_qty` — tầng giá (§2.2) vẫn khớp tổng. Dòng có phí gắn dòng (khắc tên…) chỉ đổi được toàn bộ số lượng.
 - **Cùng transaction**: hàng giữ chuyển sang variant mới (`InventoryReservation::swapQuantities` — nhả và giữ trong một lượt khoá dòng tồn, [inventory §4](../08-inventory/inventory.md)); thiếu hàng → từ chối, không nhả gì. `order_events` `line_variant_changed` (từ/sang SKU, số lượng, dòng mới) + audit, `lock_version` tăng.
 - **Sau commit** (`OrderLineVariantChanged`, `#[PluginApi]`): Fulfillment huỷ vận đơn chưa rời kho (cả ở hãng) và tạo lại theo dòng hiện tại.
-- **Chưa có**: đổi sang mẫu khác (backlog §6b, L117).
+- Đổi sang mẫu khác: §2.6 (theo giá hiện tại, không giữ giá cũ).
 
 ### 2.4 Sửa phí giao trước khi giao (Implemented, L117)
 
@@ -118,6 +118,18 @@ Admin → đơn → "Thêm hàng" (chọn SKU bất kỳ) hoặc "Thêm số lư
 - **Cùng transaction**: giữ hàng vào reservation của đơn, trừ suất giá (vượt giới hạn mỗi khách → từ chối), ghi dòng, cộng `subtotal_amount`, `tax_amount`, `total_amount`, `order_adjustments` và `order_events` `lines_added`, audit, `lock_version`. Thiếu hàng → từ chối toàn bộ.
 - **Tiền và vận đơn**: như §2.4, nhưng vận đơn chưa rời kho luôn được tạo lại vì hàng trong kiện đổi. `OrderAmountChanged` mang `kind = lines_added`; `vani.loyalty` tích điểm cho phần mua thêm.
 - Luật giỏ hàng của plugin (`vani.cart.validate_line`) không chạy: nhân viên quyết định. Khách không tự nhận tin và chưa có webhook riêng.
+
+### 2.6 Đổi sang mẫu khác trước khi giao (Implemented, L117)
+
+Admin → đơn → "Đổi mẫu khác" trên dòng (`orders.manage`), `OrderReplacements::replace()`. Đổi một phần hoặc cả số lượng của dòng, lấy cùng số lượng mẫu mới.
+
+- **Điều kiện**: như thêm hàng (§2.5). Từ chối: cùng mẫu (dùng §2.3 để giữ giá), dòng có phí kèm theo (khắc tên, gói quà), đơn COD mà tổng mới về 0.
+- **Tiền**: phần đổi rời dòng cũ cùng giảm giá của nó, chia như huỷ một phần (§2.1). Mẫu mới là dòng mới theo giá bán hiện tại, không được giảm. Phí giao giữ nguyên.
+- **Khuyến mãi của hàng còn lại** xét trên **cả đơn sau khi đổi**: mẫu mới (`meta.replaced_change_id`) tính vào điều kiện, ví dụ ngưỡng tiền hàng. Mỗi khuyến mãi chỉ bị thu hồi phần đang giữ vượt quá mức mà cả đơn mới được hưởng, và tổng thu hồi không quá tiền của phần đổi đi. Nhờ vậy mã giảm số tiền cố định không bị chia bớt sang mẫu mới. Các lần huỷ một phần sau đó xét theo cùng quy tắc. Đổi một dòng khách thêm sau khi đặt thì mẫu mới vẫn không tính vào khuyến mãi, như dòng cũ.
+- **Trước khi lưu** nhân viên thấy tiền hàng đổi đi, giá mẫu mới, phần ưu đãi mất và tổng mới. Bản xem trước chạy đúng phép tính lúc lưu rồi bỏ mọi thay đổi. Lý do, đồng ý của khách và kiểm tổng: như §2.5.
+- **Cùng transaction**: trả suất giá của mẫu cũ rồi mới tính giá và trừ suất mẫu mới; hàng giữ chuyển trong một lượt; `order_adjustments` `line_replaced` và `promotion_clawback`, `order_events` `line_replaced`, audit, ngân sách khuyến mãi, `lock_version`.
+- **Tiền và vận đơn**: như §2.5; tổng giảm thì trừ tiền thu hộ, phần đã thu thì hoàn. `OrderAmountChanged` mang `kind = line_replaced`, kể cả khi tổng không đổi.
+- Dòng cũ hiện số lượng đã đổi ở "đã huỷ"; lịch sử đơn ghi từ SKU nào sang SKU nào.
 
 ## 3. Trạng thái: 4 chiều độc lập
 

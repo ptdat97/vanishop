@@ -22,6 +22,8 @@ use Modules\Shared\Domain\Money\Money;
  *   tổng trước đó (khách không phải trả nhiều hơn số đã đồng ý).
  * - Dựa trên chi tiết giảm giá theo từng khuyến mãi trên dòng (`order_lines.meta.promotions`, ghi lúc đặt); dòng không
  *   có chi tiết → không thu hồi.
+ * - Đơn có hàng đổi sang mẫu khác (order §2.6): mẫu mới được tính vào điều kiện nhưng không được giảm, nên mỗi khuyến mãi chỉ
+ *   bị thu hồi phần vượt quá mức mà cả đơn hiện tại được hưởng.
  * - `meta.promotions` lưu số tiền ứng với `meta.promotions_basis_qty` đơn vị; phần còn lại theo tỷ lệ số lượng hiện tại.
  */
 final class PromotionClawback
@@ -63,6 +65,7 @@ final class PromotionClawback
 
         $byLine = [];
         $byPromotion = [];
+        $excess = $active->contains(fn (OrderLine $line): bool => isset($line->meta[LinePromotions::REPLACED])) ? $this->excess($active, $rechecked) : null;
         foreach ($active as $line) {
             $claw = 0;
             foreach ($this->retained($line) as $promotionId => $retained) {
@@ -70,8 +73,11 @@ final class PromotionClawback
                     continue; // không kiểm tra lại được → giữ
                 }
                 $now = ($rechecked[$promotionId][$line->id] ?? Money::zero($currency))->amount;
-                $amount = min(max(0, $retained - $now), $line->discount_amount - $claw);
+                $amount = min(max(0, $retained - $now), $line->discount_amount - $claw, $excess[$promotionId] ?? PHP_INT_MAX);
                 if ($amount > 0) {
+                    if ($excess !== null) {
+                        $excess[$promotionId] -= $amount;
+                    }
                     $claw += $amount;
                     $byPromotion[$promotionId][$line->id] = $amount;
                 }
@@ -106,12 +112,76 @@ final class PromotionClawback
     }
 
     /**
+     * Phần giảm giá đang giữ vượt quá mức cả đơn hiện tại được hưởng, theo từng khuyến mãi.
+     *
+     * @param  Collection<int, OrderLine>  $lines
+     * @param  array<int, array<int, Money>>  $rechecked
+     * @return array<int, int> promotion id => số tiền
+     */
+    private function excess(Collection $lines, array $rechecked): array
+    {
+        $excess = [];
+        foreach ($this->currentByPromotion($lines) as $promotionId => $retained) {
+            $excess[$promotionId] = max(0, $retained - array_sum(array_map(fn (Money $amount): int => $amount->amount, $rechecked[$promotionId] ?? [])));
+        }
+
+        return $excess;
+    }
+
+    /**
+     * Trừ phần thu hồi vào các dòng; chưa lưu.
+     *
+     * @param  Collection<int, OrderLine>  $lines  theo id
+     * @param  array{total: int, lines: array<int, int>, promotions: array<int, int>, detail: array<int, array<int, int>>}  $clawback
+     * @return int thuế tăng thêm
+     */
+    public function apply(Order $order, Collection $lines, array $clawback): int
+    {
+        $addedTax = 0;
+        foreach ($clawback['lines'] as $lineId => $amount) {
+            $line = $lines->get($lineId);
+            $total = $line->total_amount + $amount;
+            // Thuế theo tỷ lệ thành tiền (đúng cho VAT đã gồm trong giá); dòng đang 0đ → tính VAT đã gồm theo thuế suất.
+            $tax = $line->total_amount > 0
+                ? intdiv(2 * $line->tax_amount * $total + $line->total_amount, 2 * $line->total_amount)
+                : Money::of($total, $order->currency_code)->includedTax($line->tax_rate_bp)->amount;
+            $addedTax += $tax - $line->tax_amount;
+            $line->fill([
+                'discount_amount' => $line->discount_amount - $amount, 'total_amount' => $total, 'tax_amount' => $tax,
+                'meta' => $this->lineMetaAfter($line, $clawback['detail'][$lineId] ?? []),
+            ]);
+        }
+
+        return $addedTax;
+    }
+
+    /**
+     * Ghi điều chỉnh thu hồi và cập nhật ngân sách, lượt dùng khuyến mãi theo giảm giá còn thực sự trên đơn.
+     *
+     * @param  Collection<int, OrderLine>  $lines  đã trừ phần thu hồi
+     * @param  array{total: int, lines: array<int, int>, promotions: array<int, int>, detail: array<int, array<int, int>>}  $clawback
+     * @param  string  $code  mã lần huỷ hoặc lần sửa
+     */
+    public function record(Order $order, Collection $lines, array $clawback, int $addedTax, string $code): void
+    {
+        if ($clawback['total'] > 0) {
+            DB::table('order_adjustments')->insert([
+                'order_id' => $order->id, 'type' => 'promotion_clawback', 'source' => 'core', 'code' => $code,
+                'label' => __('ordering::texts.order_commands.revoke_promotions_no_longer_qualify'), 'amount' => $clawback['total'],
+                'meta' => json_encode(['lines' => $clawback['lines'], 'promotions' => $clawback['promotions'], 'tax' => $addedTax], JSON_UNESCAPED_UNICODE),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        $this->promotions->adjustUsage($order->id, $this->currentByPromotion($lines));
+    }
+
+    /**
      * Ghi lại giảm giá còn lại theo từng khuyến mãi trên dòng sau khi thu hồi (để lần huỷ sau tính đúng).
      *
      * @param  array<int, int>  $clawedByPromotion  promotion id => số tiền thu hồi trên dòng này
      * @return array<string, mixed> meta mới của dòng
      */
-    public function lineMetaAfter(OrderLine $line, array $clawedByPromotion): array
+    private function lineMetaAfter(OrderLine $line, array $clawedByPromotion): array
     {
         $current = $this->retained($line);
         // Đề xuất trước trần (0.5.199) đổi sang cùng mốc số lượng mới. Khuyến mãi bị thu hồi trên dòng thì bỏ: phần giảm
@@ -131,7 +201,7 @@ final class PromotionClawback
      * @param  Collection<int, OrderLine>  $lines
      * @return array<int, int> promotion id => số tiền
      */
-    public function currentByPromotion(Collection $lines): array
+    private function currentByPromotion(Collection $lines): array
     {
         $current = [];
         foreach ($lines as $line) {

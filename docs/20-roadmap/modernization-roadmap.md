@@ -10,7 +10,7 @@
 | Sao lưu DB | MySQL 8.4 managed tại Việt Nam, có PITR |
 | Ngưỡng tải | Mở mềm 30/50/20; chính thức 500/200/50 (đơn/phút, trang/giây, API/giây) |
 | Pentest | Trước khi bật cổng thanh toán online |
-| Sửa đơn L117 | Owner duyệt làm ngay (2026-12-25): sửa phí giao ✅, thêm hàng ✅, đổi mẫu |
+| Sửa đơn L117 | Owner duyệt làm ngay (2026-12-25): sửa phí giao ✅, thêm hàng ✅, đổi mẫu ✅ |
 
 ## 2. Bốn cổng
 

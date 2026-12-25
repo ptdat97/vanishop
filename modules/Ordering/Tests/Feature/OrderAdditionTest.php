@@ -7,17 +7,13 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Application\CarrierRegistry;
-use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
 use Modules\Ordering\Application\OrderCommands;
-use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Persistence\Models\Order;
-use Modules\Payment\Application\GatewayRegistry;
-use Modules\Payment\Persistence\Models\Payment;
-use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
+use Modules\Ordering\Tests\Feature\OrderEditHelpers as H;
 use Modules\Pricing\Contracts\Data\ManagedPriceList;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
 use Modules\Pricing\Contracts\ManagedPriceLists;
@@ -25,68 +21,15 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Persistence\Models\Price;
 use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Persistence\Models\ReturnRequest;
-use Modules\Shared\Context\ContextScope;
-use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
 
-require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/OrderEditHelpers.php';
 
 /*
 | Thêm hàng, tăng số lượng trước khi hàng rời kho (L117 đợt 2): dòng cũ giữ giá và ưu đãi, hàng thêm theo giá hiện tại; tổng
 | đơn, tồn giữ, khoản phải thu và vận đơn luôn khớp nhau. Đơn 1 × S 300.000 + phí giao 30.000; M giá 200.000.
 */
-beforeEach(function () {
-    C::autoConfirmCod();
-    app(Extensions::class)->tag([FakeOnlineGateway::class], GatewayRegistry::TAG);
-    ['s' => $this->s, 'm' => $this->m, 'brand' => $this->brand] = C::store();
-    $this->place = function (array $payload = [], int $quantity = 1): Order {
-        $created = $this->postJson('/api/storefront/v1/carts')->assertCreated();
-        $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
-        $cart = $created->json('data.id');
-        $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => $quantity], $headers)->assertOk();
-        $payload = C::orderPayload($payload);
-        $total = $this->postJson("/api/storefront/v1/checkout/{$cart}/quote", $payload, $headers)->assertOk()->json('data.total.amount');
-        $this->postJson("/api/storefront/v1/checkout/{$cart}/orders", [...$payload, 'expected_total' => $total], [...$headers, 'Idempotency-Key' => "k-{$cart}"])->assertCreated();
-
-        return Order::query()->latest('id')->firstOrFail();
-    };
-    $this->paid = function (): Order {
-        $order = ($this->place)(['payment_method' => 'fake_online']);
-        $payment = Payment::query()->where('order_id', $order->id)->sole();
-        $this->postJson('/api/payments/fake_online/callback', FakeOnlineGateway::callbackPayload($payment->public_id, "TXN-{$order->id}", 'paid', 330_000))->assertOk();
-
-        return $order->fresh();
-    };
-    $this->lines = fn (array $quantities): array => array_map(fn (int $id, int $quantity): array => ['variant_id' => $id, 'quantity' => $quantity], array_keys($quantities), $quantities);
-    $this->add = fn (Order $order, array $quantities, int $expectedTotal, array $with = []) => $this->post("/admin/orders/orders/{$order->id}/lines", [
-        'lines' => ($this->lines)($quantities), 'reason' => 'khách mua thêm', 'expected_total' => $expectedTotal, 'customer_agreed' => true, 'lock_version' => $order->fresh()->lock_version, ...$with,
-    ]);
-    $this->system = fn (Closure $call) => app(CurrentContext::class)->runAs(ContextScope::system('test'), $call);
-    $this->shipment = fn (Order $order): Shipment => Shipment::query()->where('order_id', $order->id)->where('status', '!=', 'cancelled')->sole();
-    $this->shipped = fn (Order $order): array => ($this->shipment)($order)->lines()->orderBy('order_line_id')->pluck('quantity', 'order_line_id')->all();
-    $this->deliver = fn (Order $order) => ($this->system)(function () use ($order) {
-        $shipment = ($this->shipment)($order);
-        app(FulfillmentService::class)->book($shipment->id, "T-{$order->id}");
-        foreach ([ShipmentStatus::PickedUp, ShipmentStatus::Delivered] as $status) {
-            app(FulfillmentService::class)->updateStatus($shipment->id, $status, "{$status->value}-{$order->id}", 'staff');
-        }
-    });
-    $this->payments = fn (Order $order): array => Payment::query()->where('order_id', $order->id)->orderBy('id')->get()
-        ->map(fn (Payment $payment): array => [$payment->amount, $payment->refunded_amount, $payment->status->value])->all();
-    $this->reserved = fn (int $variantId): int => (int) DB::table('stock_levels')->where('variant_id', $variantId)->value('reserved');
-    $this->clean = function (Order $order): void {
-        $this->artisan('vani:fulfillment:verify-shipments', ['--grace' => 0])->assertSuccessful();
-        $this->artisan('vani:payment:verify')->assertSuccessful();
-        // Tầng giá (I7) và tổng dòng khớp tổng đơn.
-        $order = $order->fresh();
-        $pricing = app(OrderReader::class)->priceBreakdown($order->id);
-        expect($pricing->subtotal - $pricing->promotionDiscount - $pricing->voucherDiscount - $pricing->otherDiscount + $pricing->shipping + $pricing->fees)->toBe($pricing->total)
-            ->and((int) $order->lines()->sum('total_amount') + $order->shipping_amount)->toBe($order->total_amount)
-            ->and((int) $order->lines()->sum('subtotal_amount'))->toBe($order->subtotal_amount)
-            ->and((int) $order->lines()->sum('tax_amount'))->toBe($order->tax_amount);
-    };
-    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'orders.cancel', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');
-});
+beforeEach(fn () => H::prepare($this));
 
 it('COD chờ thu: thêm mẫu khác và tăng số lượng, dòng cũ giữ nguyên, tiền thu hộ và vận đơn theo tổng mới', function () {
     $order = ($this->place)();

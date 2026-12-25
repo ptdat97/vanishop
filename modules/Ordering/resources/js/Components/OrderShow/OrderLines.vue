@@ -22,6 +22,7 @@ const props = defineProps<{
         change_variant: boolean;
         change_shipping_fee: boolean;
         add_lines: boolean;
+        replace_line: boolean;
     };
 }>();
 
@@ -30,6 +31,7 @@ const emit = defineEmits<{
     changeShippingFee: [];
     /** Có `line`: thêm số lượng cho SKU của dòng đó. */
     addLines: [line?: OrderLine];
+    replaceLine: [line: OrderLine];
 }>();
 
 /** "Mã giảm giá: Giảm 50k"; tên khuyến mãi đã tự mở đầu bằng nhãn (mã tạo từ plugin) thì không lặp nhãn. */
@@ -232,6 +234,11 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
                     class="mt-1 text-xs text-indigo-600 hover:underline" :data-change-variant="row.id"
                     @click="openVariantChange(row)">
                     {{ t('ordering::admin.orders_show.change_variant') }}
+                </button>
+                <button v-if="can.replace_line && row.quantity > 0" type="button"
+                    class="ml-3 mt-1 text-xs text-indigo-600 hover:underline" :data-replace-line="row.id"
+                    @click="emit('replaceLine', row)">
+                    {{ t('ordering::admin.orders_show.replace_line') }}
                 </button>
                 <button v-if="can.add_lines && row.quantity > 0" type="button"
                     class="ml-3 mt-1 text-xs text-indigo-600 hover:underline" :data-add-more="row.id"

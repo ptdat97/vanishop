@@ -773,6 +773,8 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static invalidAddedLines(string $why): self
   static addedLineOutOfStock(string $sku, int $available): self
   static addedLinesOverQuota(array $issues): self
+  static cannotReplaceLine(): self
+  static invalidReplacement(string $why): self
   static customerAgreementRequired(): self
   static stale(): self
   static cannotConfirmReceipt(): self
@@ -839,6 +841,7 @@ interface Modules\Ordering\Contracts\PackingSlipTemplate [experimental]
 class Modules\Ordering\Events\OrderAmountChanged
   const SHIPPING_FEE = 'shipping_fee'
   const LINES_ADDED = 'lines_added'
+  const LINE_REPLACED = 'line_replaced'
   __construct(int $orderId, string $publicId, string $changeId, string $kind, int $fromTotal, int $toTotal, string $reason, string $source)
   changesLines(): bool
   difference(): int

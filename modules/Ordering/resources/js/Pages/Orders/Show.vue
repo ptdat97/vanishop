@@ -18,6 +18,7 @@ import ChangeShippingFeeDialog from '../../Components/OrderShow/ChangeShippingFe
 import ChangeVariantDialog from '../../Components/OrderShow/ChangeVariantDialog.vue';
 import CustomerCard from '../../Components/OrderShow/CustomerCard.vue';
 import OrderHistory from '../../Components/OrderShow/OrderHistory.vue';
+import ReplaceLineDialog from '../../Components/OrderShow/ReplaceLineDialog.vue';
 import OrderLines from '../../Components/OrderShow/OrderLines.vue';
 import ShippingAddressCard from '../../Components/OrderShow/ShippingAddressCard.vue';
 import StatusCard from '../../Components/OrderShow/StatusCard.vue';
@@ -91,6 +92,7 @@ const props = defineProps<{
         change_variant: boolean;
         change_shipping_fee: boolean;
         add_lines: boolean;
+        replace_line: boolean;
         note: boolean;
     };
 
@@ -136,6 +138,7 @@ const cancellingLines = ref(false);
 const historyCard = ref<InstanceType<typeof OrderHistory> | null>(null);
 const shippingFeeDialog = ref<InstanceType<typeof ChangeShippingFeeDialog> | null>(null);
 const addLinesDialog = ref<InstanceType<typeof AddLinesDialog> | null>(null);
+const replaceLineDialog = ref<InstanceType<typeof ReplaceLineDialog> | null>(null);
 const variantDialog = ref<InstanceType<typeof ChangeVariantDialog> | null>(null);
 
 /* --------------------------------------------------------------------------
@@ -385,7 +388,7 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
             <!-- Order lines -->
             <OrderLines v-model:cancelling="cancellingLines" :url="url" :order="order" :price-list-names="priceListNames" :can="can"
                 @change-variant="variantDialog?.open($event)" @change-shipping-fee="shippingFeeDialog?.open()"
-                @add-lines="addLinesDialog?.open($event)" />
+                @add-lines="addLinesDialog?.open($event)" @replace-line="replaceLineDialog?.open($event)" />
 
             <!-- Plugin tabs -->
             <ExtensionTabs :tabs="extensions.tabs" />
@@ -449,6 +452,8 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
     <ChangeVariantDialog ref="variantDialog" :url="url" :lock-version="order.lockVersion" :variant-choices="variantChoices" />
     <!-- Add items -->
     <AddLinesDialog ref="addLinesDialog" :url="url" :order="order" />
+
+    <ReplaceLineDialog ref="replaceLineDialog" :url="url" :order="order" />
     <!-- Change shipping fee -->
     <ChangeShippingFeeDialog ref="shippingFeeDialog" :url="url" :order="order" />
 </template>

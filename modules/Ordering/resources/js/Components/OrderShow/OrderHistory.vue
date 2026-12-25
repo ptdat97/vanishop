@@ -151,6 +151,9 @@ defineExpose({ focusNote });
                     <p v-if="item.event.type === 'line_variant_changed' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-variant-change-history>
                         {{ variantChangeText(item.event.data) }}
                     </p>
+                    <p v-if="item.event.type === 'line_replaced' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-line-replaced-history>
+                        {{ variantChangeText(item.event.data) }}
+                    </p>
                     <p v-if="item.event.type === 'lines_added' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-lines-added-history>
                         {{ linesAddedText(item.event.data) }}
                     </p>

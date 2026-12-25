@@ -5,15 +5,15 @@ import Dialog from '@admin/Components/Dialog.vue';
 import FormField from '@admin/Components/FormField.vue';
 import Icon from '@admin/Components/Icon.vue';
 import { useAdminForm } from '@admin/forms';
-import { getJson, HttpError, postJson } from '@admin/http';
 import { useMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { Option } from '@admin/types';
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 import AmountChangeSummary from './AmountChangeSummary.vue';
+import { matchOf, searchVariants, useLinePreview, type VariantMatch } from './linePreview';
 import type { OrderLine, OrderView } from './types';
 
-type AddedLine = { variant_id: number; sku: string; name: string; quantity: number };
+type AddedLine = VariantMatch & { quantity: number };
 type Preview = {
     lines: Array<{ variant_id: number; quantity: number; unit_amount: number; compare_at_amount: number | null; total_amount: number; available: number | null }>;
     unavailable: number[];
@@ -31,9 +31,6 @@ const props = defineProps<{
 const money = useMoney();
 const dialogOpen = ref(false);
 const sku = ref('');
-const preview = ref<Preview | null>(null);
-const previewError = ref('');
-const calculating = ref(false);
 
 function emptyForm() {
     return { lines: [] as AddedLine[], reason: '', expected_total: props.order.amounts.total, customer_agreed: false, lock_version: props.order.lockVersion };
@@ -41,54 +38,25 @@ function emptyForm() {
 
 const { form, save } = useAdminForm(emptyForm(), { leaveGuard: false, lockVersion: () => props.order.lockVersion });
 
-let timer: ReturnType<typeof setTimeout> | undefined;
-let request = 0;
-
-function cancelPreview(): void {
-    clearTimeout(timer);
-    request++;
-}
-
-onUnmounted(cancelPreview);
-
 const validQuantities = computed(() => form.lines.every((line) => Number.isInteger(line.quantity) && line.quantity >= 1 && line.quantity <= 1000));
 
-/** Tính lại sau khi ngừng sửa; tổng cũ bỏ ngay để không lưu theo số đã lỗi thời. */
-function recalculate(delay = 300): void {
-    cancelPreview();
-    preview.value = null;
-    previewError.value = '';
+const { preview, error: previewError, calculating, recalculate: requestPreview } = useLinePreview<Preview>(
+    () => (form.lines.length > 0 && validQuantities.value ? { url: `${props.url}/lines/preview`, data: { lines: form.lines.map(({ variant_id, quantity }) => ({ variant_id, quantity })) } } : null),
+    (result) => {
+        form.expected_total = result.total;
+    },
+);
+
+function recalculate(delay?: number): void {
     form.customer_agreed = false;
-    calculating.value = form.lines.length > 0 && validQuantities.value;
-    if (!calculating.value) return;
-
-    const current = request;
-    timer = setTimeout(async () => {
-        try {
-            const result = await postJson<Preview>(`${props.url}/lines/preview`, { lines: form.lines.map(({ variant_id, quantity }) => ({ variant_id, quantity })) });
-            if (current !== request) return;
-            preview.value = result;
-            form.expected_total = result.total;
-        } catch (error) {
-            if (current === request) previewError.value = error instanceof HttpError ? error.message : t('ordering::admin.orders_show.add_lines_failed');
-        } finally {
-            if (current === request) calculating.value = false;
-        }
-    }, delay);
-}
-
-async function searchVariants(term: string): Promise<Option[]> {
-    if (term.trim().length < 2) return [];
-    const { data } = await getJson<{ data: Array<Omit<AddedLine, 'quantity'>> }>(`${props.url}/lines/variants`, { q: term.trim() });
-
-    return data.map((item) => ({ value: `${item.variant_id}|${item.sku}|${item.name}`, label: `${item.sku} — ${item.name}` }));
+    requestPreview(delay);
 }
 
 function addVariant(option: Option): void {
-    const [id, code, ...name] = String(option.value).split('|');
-    const existing = form.lines.find((line) => line.variant_id === Number(id));
+    const match = matchOf(option);
+    const existing = form.lines.find((line) => line.variant_id === match.variant_id);
     if (existing) existing.quantity++;
-    else form.lines.push({ variant_id: Number(id), sku: code, name: name.join('|'), quantity: 1 });
+    else form.lines.push({ ...match, quantity: 1 });
     sku.value = '';
     recalculate(0);
 }
@@ -147,7 +115,7 @@ defineExpose({ open });
 <template>
     <Dialog v-model:open="dialogOpen" :title="t('ordering::admin.orders_show.add_lines')" :dirty="form.isDirty">
         <form id="add-lines-form" class="space-y-4" data-add-lines-form @submit.prevent="submit">
-            <Combobox v-model="sku" :search="searchVariants" :placeholder="t('ordering::admin.orders_show.add_lines_search')"
+            <Combobox v-model="sku" :search="(term) => searchVariants(url, term)" :placeholder="t('ordering::admin.orders_show.add_lines_search')"
                 :aria-label="t('ordering::admin.orders_show.add_lines_search_label')" :empty-text="t('ordering::admin.orders_show.add_lines_none_found')"
                 data-add-lines-search @select="addVariant" />
 

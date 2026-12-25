@@ -28,6 +28,7 @@ use Modules\Ordering\Application\LineVariantChoices;
 use Modules\Ordering\Application\OrderAdditions;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Application\OrderQueries;
+use Modules\Ordering\Application\OrderReplacements;
 use Modules\Ordering\Application\OrderShowData;
 use Modules\Ordering\Application\OrderStatusChanger;
 use Modules\Ordering\Application\OrderWork;
@@ -281,6 +282,7 @@ final class OrderController
                 'change_variant' => $canManage && OrderPolicy::staffCanChangeVariant($order->order_status, (string) $order->fulfillment_status),
                 'change_shipping_fee' => $canManage && OrderCommands::canChangeAmounts($order),
                 'add_lines' => $canManage && OrderAdditions::allowed($order),
+                'replace_line' => $canManage && OrderReplacements::allowed($order),
                 'note' => $canManage,
             ],
             'extensions' => ['actions' => $screen->actions('order', 'detail'), 'tabs' => $screen->tabs('order', $order->id)],

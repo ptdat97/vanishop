@@ -37,11 +37,9 @@ use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Pricing\Contracts\Data\QuotaLine;
 use Modules\Pricing\Contracts\PriceQuotas;
-use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Contracts\ShippingAddresses;
-use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\StoreCurrency;
 
@@ -57,7 +55,6 @@ final class OrderCommands implements OrderActions
         private readonly ShippingAddresses $addresses,
         private readonly InventoryReservation $inventory,
         private readonly PromotionClawback $clawback,
-        private readonly PromotionEngine $promotions,
         private readonly Settings $settings,
         private readonly OrderReader $orders,
         private readonly CancellationReasons $cancellationReasons,
@@ -206,13 +203,7 @@ final class OrderCommands implements OrderActions
             $release = [];
             foreach ($quantities as $lineId => $quantity) {
                 $line = $lines->get($lineId);
-                // Phần của q/Q đơn vị, làm tròn xuống; phần còn lại giữ nguyên tổng chính xác.
                 $share = fn (int $amount): int => intdiv($amount * $quantity, $line->quantity);
-                $part = ['subtotal' => $share($line->subtotal_amount), 'discount' => $share($line->discount_amount), 'tax' => $share($line->tax_amount)];
-                // Giữ đúng "thành tiền = tạm tính − giảm giá" sau làm tròn (tổng đơn = Σ dòng + phí giao).
-                $part['total'] = $line->total_amount === $line->subtotal_amount - $line->discount_amount
-                    ? $part['subtotal'] - $part['discount']
-                    : $share($line->total_amount);
                 $feePart = ['amount' => 0, 'tax' => 0];
                 foreach ($lineFees->get($line->id, collect()) as $fee) {
                     /** @var OrderFee $fee */
@@ -222,11 +213,8 @@ final class OrderCommands implements OrderActions
                     $feePart = ['amount' => $feePart['amount'] + $amount, 'tax' => $feePart['tax'] + $tax];
                 }
                 $fees = ['amount' => $fees['amount'] + $feePart['amount'], 'tax' => $fees['tax'] + $feePart['tax']];
-                $line->update([
-                    'quantity' => $line->quantity - $quantity, 'cancelled_quantity' => $line->cancelled_quantity + $quantity,
-                    'subtotal_amount' => $line->subtotal_amount - $part['subtotal'], 'discount_amount' => $line->discount_amount - $part['discount'],
-                    'tax_amount' => $line->tax_amount - $part['tax'], 'total_amount' => $line->total_amount - $part['total'],
-                ]);
+                $part = $line->takeOut($quantity);
+                $line->save();
                 foreach ($totals as $key => $value) {
                     $totals[$key] = $value + $part[$key];
                 }
@@ -239,20 +227,8 @@ final class OrderCommands implements OrderActions
             $clawback = $cause === LineCancellationCause::Customer
                 ? $this->clawback->calculate($order, $lines, $totals['total'])
                 : ['total' => 0, 'lines' => [], 'promotions' => [], 'detail' => []];
-            $clawbackTax = 0;
-            foreach ($clawback['lines'] as $lineId => $amount) {
-                $line = $lines->get($lineId);
-                $total = $line->total_amount + $amount;
-                // Thuế theo tỷ lệ thành tiền (đúng cho VAT đã gồm trong giá); dòng đang 0đ → tính VAT đã gồm theo thuế suất.
-                $tax = $line->total_amount > 0
-                    ? intdiv(2 * $line->tax_amount * $total + $line->total_amount, 2 * $line->total_amount)
-                    : Money::of($total, $order->currency_code)->includedTax($line->tax_rate_bp)->amount;
-                $clawbackTax += $tax - $line->tax_amount;
-                $line->update([
-                    'discount_amount' => $line->discount_amount - $amount, 'total_amount' => $total, 'tax_amount' => $tax,
-                    'meta' => $this->clawback->lineMetaAfter($line, $clawback['detail'][$lineId] ?? []),
-                ]);
-            }
+            $clawbackTax = $this->clawback->apply($order, $lines, $clawback);
+            $lines->each(fn (OrderLine $line): bool => $line->save());
             $net = $totals['total'] + $fees['amount'] - $clawback['total'];
 
             $order->update([
@@ -266,18 +242,9 @@ final class OrderCommands implements OrderActions
                 'order_id' => $order->id, 'type' => 'cancellation', 'source' => 'core', 'code' => $cancellationId, 'label' => __('ordering::texts.order_commands.partial_cancellation').$reason,
                 'amount' => -($totals['total'] + $fees['amount']), 'meta' => json_encode(['lines' => $breakdown, 'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax']]], JSON_UNESCAPED_UNICODE), 'created_at' => now(), 'updated_at' => now(),
             ]);
-            if ($clawback['total'] > 0) {
-                DB::table('order_adjustments')->insert([
-                    'order_id' => $order->id, 'type' => 'promotion_clawback', 'source' => 'core', 'code' => $cancellationId,
-                    'label' => __('ordering::texts.order_commands.revoke_promotions_no_longer_qualify'), 'amount' => $clawback['total'],
-                    'meta' => json_encode(['lines' => $clawback['lines'], 'promotions' => $clawback['promotions'], 'tax' => $clawbackTax], JSON_UNESCAPED_UNICODE),
-                    'created_at' => now(), 'updated_at' => now(),
-                ]);
-            }
-            // Ngân sách/lượt dùng khuyến mãi phản ánh giảm giá còn thực sự trên đơn (cả phần của hàng đã huỷ).
-            $this->promotions->adjustUsage($order->id, $this->clawback->currentByPromotion($lines));
+            $this->clawback->record($order, $lines, $clawback, $clawbackTax, $cancellationId);
             $this->inventory->releaseQuantities((string) $order->reservation_key, $release, "order_lines_cancelled:{$cancellationId}");
-            $this->quotas->release($order->id, array_map(fn (int $lineId, int $quantity): QuotaLine => self::quotaLine($lines->get($lineId), $quantity), array_keys($quantities), $quantities));
+            $this->quotas->release($order->id, array_map(fn (int $lineId, int $quantity): QuotaLine => $lines->get($lineId)->quotaLine($quantity), array_keys($quantities), $quantities));
             $this->event($order->id, 'lines_cancelled', $reason, [
                 'cancellation_id' => $cancellationId, 'cause' => $cause->value, 'lines' => $breakdown,
                 'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax'], 'promotion_clawback' => $clawback['total'], 'net' => $net],
@@ -339,7 +306,7 @@ final class OrderCommands implements OrderActions
                 throw OrderActionRejected::invalidVariantChange('out_of_stock');
             }
 
-            $this->quotas->move($order->id, self::quotaLine($line, $quantity), $variantId);
+            $this->quotas->move($order->id, $line->quotaLine($quantity), $variantId);
 
             $from = ['variant_id' => (int) $line->variant_id, 'sku' => $line->sku, 'label' => VariantOptionsText::label((array) $line->variant_options)];
             $snapshot = [
@@ -353,11 +320,8 @@ final class OrderCommands implements OrderActions
                 $changed = $line;
             } else {
                 // Phần chuyển sang dòng mới: q/Q đơn vị, làm tròn xuống (cùng quy tắc huỷ một phần); dòng gốc giữ phần còn lại.
-                $share = fn (int $amount): int => intdiv($amount * $quantity, $line->quantity);
-                $part = ['subtotal_amount' => $share($line->subtotal_amount), 'discount_amount' => $share($line->discount_amount), 'tax_amount' => $share($line->tax_amount)];
-                $part['total_amount'] = $line->total_amount === $line->subtotal_amount - $line->discount_amount
-                    ? $part['subtotal_amount'] - $part['discount_amount']
-                    : $share($line->total_amount);
+                $share = $line->shareOf($quantity);
+                $part = ['subtotal_amount' => $share['subtotal'], 'discount_amount' => $share['discount'], 'tax_amount' => $share['tax'], 'total_amount' => $share['total']];
                 [$keptMeta, $movedMeta] = $this->splitLineMeta($line, $quantity);
 
                 $changed = $line->replicate();
@@ -418,11 +382,6 @@ final class OrderCommands implements OrderActions
             $this->amounts->record($order, (string) Str::ulid(), OrderAmountChanged::SHIPPING_FEE, 'shipping_fee_changed', $fromTotal, $reason,
                 ['type' => 'shipping_fee', 'label' => __('ordering::texts.order_commands.shipping_fee_changed'), 'amount' => $amount - $old, 'meta' => $fees], $fees);
         }, attempts: 3);
-    }
-
-    private static function quotaLine(OrderLine $line, int $quantity): QuotaLine
-    {
-        return new QuotaLine((int) $line->variant_id, (int) $line->product_id, $quantity, $line->price_list_code);
     }
 
     /** Đơn còn sửa được phần tiền (L117); đơn quốc tế thì chưa. */
