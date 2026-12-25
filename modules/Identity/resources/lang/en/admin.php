@@ -3,6 +3,30 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'audit_index' => [
+        'title' => 'Activity log',
+        'subtitle' => ':total entries · archived entries are not included; customer contact details are always masked',
+        'time' => 'Time',
+        'actor' => 'Performed by',
+        'all_staff' => 'All staff',
+        'action' => 'Action',
+        'all_actions' => 'All actions',
+        'subject' => 'Subject',
+        'all_subjects' => 'All subject types',
+        'subject_code' => 'Subject code',
+        'subject_placeholder' => 'Order number, product code…',
+        'from' => 'From date',
+        'to' => 'To date',
+        'apply' => 'Filter',
+        'empty' => 'No activity has been recorded yet.',
+        'changes' => 'Changes',
+        'no_changes' => 'This action recorded no further details.',
+        'ip' => 'IP address',
+        'browser' => 'Browser',
+        'correlation' => 'Log correlation ID',
+        'action_code' => 'Action code',
+        'open_subject' => 'Open :subject',
+    ],
     'admin_path' => [
         'title' => 'Admin path',
         'subtitle' => 'The address of the admin area. Only a super admin (full-access role) can change it.',

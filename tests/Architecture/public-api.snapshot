@@ -931,11 +931,15 @@ interface Modules\Identity\Contracts\AdminNavigation
 interface Modules\Identity\Contracts\AuditLogger
   record(string $action, ?string $subjectType = NULL, string|int|null $subjectId = NULL, array $changes = array (
 )): void
+interface Modules\Identity\Contracts\AuditSubjects
+  define(Modules\Identity\Contracts\Data\AuditSubject $subject): void
 interface Modules\Identity\Contracts\Authorizer
   allows(int $staffUserId, string $permission): bool
   isSuperAdmin(int $staffUserId): bool
 interface Modules\Identity\Contracts\CurrentStaff
   id(): ?int
+class Modules\Identity\Contracts\Data\AuditSubject
+  __construct(string $type, string $route, string $permission, Closure $records, ?string $code = NULL, ?string $routeKey = NULL)
 interface Modules\Identity\Contracts\PermissionRegistry
   const WILDCARD = '*'
   const PRESET_ORDER_OPS = 'order_ops'

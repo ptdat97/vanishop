@@ -90,6 +90,8 @@ use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\AdminSearchProvider;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
+use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Pricing\Events\PriceChanged;
@@ -162,6 +164,13 @@ final class CatalogServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // Nhật ký thao tác: mã và link của đối tượng.
+        $auditSubjects = $this->app->make(AuditSubjects::class);
+        $auditSubjects->define(new AuditSubject('product', 'admin.catalog.products.edit', 'catalog.manage', fn () => Product::query(), 'product_code'));
+        $auditSubjects->define(new AuditSubject('category', 'admin.catalog.categories.edit', 'catalog.manage', fn () => Category::query(), 'slug'));
+        $auditSubjects->define(new AuditSubject('collection', 'admin.catalog.collections.edit', 'catalog.manage', fn () => ProductCollection::query(), 'slug'));
+        $auditSubjects->define(new AuditSubject('brand', 'admin.catalog.brands.edit', 'catalog.manage', fn () => Brand::query(), 'code'));
+        $auditSubjects->define(new AuditSubject('attribute', 'admin.catalog.attributes.edit', 'catalog.manage', fn () => Attribute::query(), 'code'));
         $this->app->make(Extensions::class)->tag([ProductAdminSearch::class], AdminSearchProvider::TAG);
         // Ảnh chọn ở cấu hình kiểu `media` là "đang dùng" trong Thư viện ảnh (backlog L22).
         Event::listen(SettingChanged::class, DeclareSettingMedia::class);

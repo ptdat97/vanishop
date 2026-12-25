@@ -4,7 +4,7 @@
 
 ## Trách nhiệm
 
-Nhân viên, vai trò theo phạm vi (Owner/location), đăng nhập Admin, nhật ký audit; danh mục quyền, phạm vi và menu Admin (contract).
+Nhân viên, vai trò theo phạm vi (Owner/location), đăng nhập Admin, nhật ký audit và màn xem; danh mục quyền, phạm vi và menu Admin (contract).
 
 ## Bất biến
 
@@ -28,6 +28,7 @@ Nhân viên, vai trò theo phạm vi (Owner/location), đăng nhập Admin, nh�
 |---|---|---|
 | `AdminNavigation` | interface | giữa module |
 | `AuditLogger` | interface | plugin |
+| `AuditSubjects` | interface | giữa module — mã và link của đối tượng ở màn Nhật ký thao tác (`Data\AuditSubject`) |
 | `Authorizer` | interface | giữa module |
 | `PermissionRegistry` | interface | giữa module |
 | `StaffDirectory` | interface | giữa module |

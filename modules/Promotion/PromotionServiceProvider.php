@@ -10,6 +10,8 @@ use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
+use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Application\Actions\AmountOffAction;
@@ -32,6 +34,8 @@ use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Contracts\VoucherPromotions;
 use Modules\Promotion\Contracts\Vouchers;
+use Modules\Promotion\Persistence\Models\Campaign;
+use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -69,6 +73,10 @@ final class PromotionServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // Nhật ký thao tác: mã và link của đối tượng.
+        $auditSubjects = $this->app->make(AuditSubjects::class);
+        $auditSubjects->define(new AuditSubject('campaign', 'admin.promotion.campaigns.edit', 'promotion.view', fn () => Campaign::query(), 'code'));
+        $auditSubjects->define(new AuditSubject('promotion', 'admin.promotion.promotions.edit', 'promotion.manage', fn () => Promotion::query(), 'name'));
         $permissions->register('promotion.view', 'promotion::texts.promotion_service_provider.view_promotions', [PermissionRegistry::PRESET_MARKETING, PermissionRegistry::PRESET_ANALYST]);
         $permissions->register('promotion.manage', 'promotion::texts.promotion_service_provider.create_edit_promotions_vouchers', [PermissionRegistry::PRESET_MARKETING]);
 

@@ -305,6 +305,10 @@ function translationUnusedKeys(): array
         foreach ($dirs as $dir) {
             foreach (glob("{$dir}/vi/*.php") ?: [] as $path) {
                 $group = basename($path, '.php');
+                // Chữ của nhật ký thao tác gom theo namespace lúc chạy (Identity `AuditTexts`): AuditTextsTest kiểm thừa/thiếu.
+                if ($group === 'audit') {
+                    continue;
+                }
                 foreach (array_keys(translationFlatten(translationGroup($dir, 'vi', $group) ?? [])) as $key) {
                     $full = "{$namespace}::{$group}.{$key}";
                     // Dùng cả nhóm (`namespace::nhóm`, `namespace::nhóm.nhánh`) là dùng mọi khoá bên trong.

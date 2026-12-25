@@ -17,6 +17,8 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
+use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Inventory\Application\AuthoritySyncService;
 use Modules\Inventory\Application\AvailabilitySnapshot;
@@ -64,6 +66,8 @@ use Modules\Inventory\Contracts\StockMovements;
 use Modules\Inventory\Contracts\StockOverview;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Inventory\Persistence\Models\StockCount;
+use Modules\Inventory\Persistence\Models\StockReceipt;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
@@ -119,6 +123,10 @@ final class InventoryServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // Nhật ký thao tác: mã và link của đối tượng.
+        $auditSubjects = $this->app->make(AuditSubjects::class);
+        $auditSubjects->define(new AuditSubject('stock_count', 'admin.inventory.counts.show', 'inventory.view', fn () => StockCount::query(), 'number'));
+        $auditSubjects->define(new AuditSubject('stock_receipt', 'admin.inventory.receipts.show', 'inventory.view', fn () => StockReceipt::query(), 'number'));
         // Danh sách kho giao online nhớ trong request (OnlineLocations, scoped) — kho đổi thì tra lại.
         $forgetLocations = fn () => $this->app->resolved(OnlineLocations::class) ? $this->app->make(OnlineLocations::class)->forget() : null;
         Location::saved($forgetLocations);

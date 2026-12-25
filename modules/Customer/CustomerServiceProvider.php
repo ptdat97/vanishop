@@ -53,6 +53,8 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
+use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderAmountChanged;
@@ -120,6 +122,8 @@ final class CustomerServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation, Router $router): void
     {
+        // Nhật ký thao tác: mã và link của đối tượng.
+        $this->app->make(AuditSubjects::class)->define(new AuditSubject('customer', 'admin.customers.show', 'customers.view', fn () => Customer::query(), routeKey: 'public_id'));
         $this->app->make(Extensions::class)->tag([CustomerAdminSearch::class], AdminSearchProvider::TAG);
         $this->prunableModels([CustomerOtp::class]);
         // Xác minh khi khách tự đăng ký (0.5.114): Admin → Cài đặt → Bán hàng & thuế.

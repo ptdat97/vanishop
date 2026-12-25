@@ -3,6 +3,30 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'audit_index' => [
+        'title' => 'Nhật ký thao tác',
+        'subtitle' => ':total dòng · chỉ gồm phần chưa lưu trữ; thông tin liên hệ của khách luôn bị che',
+        'time' => 'Lúc',
+        'actor' => 'Người thực hiện',
+        'all_staff' => 'Mọi nhân viên',
+        'action' => 'Hành động',
+        'all_actions' => 'Mọi hành động',
+        'subject' => 'Đối tượng',
+        'all_subjects' => 'Mọi loại đối tượng',
+        'subject_code' => 'Mã đối tượng',
+        'subject_placeholder' => 'Số đơn, mã sản phẩm…',
+        'from' => 'Từ ngày',
+        'to' => 'Đến ngày',
+        'apply' => 'Lọc',
+        'empty' => 'Chưa có thao tác nào được ghi.',
+        'changes' => 'Nội dung thay đổi',
+        'no_changes' => 'Thao tác này không ghi thêm nội dung.',
+        'ip' => 'Địa chỉ IP',
+        'browser' => 'Trình duyệt',
+        'correlation' => 'Mã đối chiếu log',
+        'action_code' => 'Mã hành động',
+        'open_subject' => 'Mở :subject',
+    ],
     'admin_path' => [
         'title' => 'Đường dẫn Admin',
         'subtitle' => 'Địa chỉ vào trang quản trị. Chỉ super admin (vai trò toàn quyền) đổi được.',

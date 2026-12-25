@@ -17,6 +17,8 @@ use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Identity\Contracts\AdminNavigation;
+use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Pricing\Application\BaseListPriceReader;
 use Modules\Pricing\Application\BasePriceImporter;
@@ -48,6 +50,7 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Pricing\Contracts\PricingStrategy;
 use Modules\Pricing\Events\PriceChanged;
+use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Data\OperationTask;
@@ -89,6 +92,8 @@ final class PricingServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // Nhật ký thao tác: mã và link của đối tượng.
+        $this->app->make(AuditSubjects::class)->define(new AuditSubject('price_list', 'admin.pricing.price-lists.edit', 'pricing.manage', fn () => PriceList::query(), 'code'));
         // Danh sách sản phẩm Admin: cột "Giá bán" (trước cột tồn) + thao tác "Đổi giá"/"Đưa vào bảng giá".
         $screen = $this->app->make(AdminScreen::class);
         $screen->moduleColumn('product', 'pricing', fn (array $productIds): ?array => $this->app->make(ProductListPrices::class)->column($productIds), order: 100);

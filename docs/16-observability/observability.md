@@ -88,7 +88,7 @@ Công cụ: Laravel Pulse (dashboard ứng dụng) + Prometheus/Grafana tự hos
 
 ## 6. Audit và event log
 
-- `audit_logs` (ai làm gì với dữ liệu nào) ([security](../15-security/security.md)).
+- `audit_logs` (ai làm gì với dữ liệu nào); màn xem trong Admin ([security §3](../15-security/security.md#3-audit-log)). Chi tiết mỗi dòng có `correlation_id` để tra log.
 - `order_events`, `stock_movements`, `payment_transactions`, `integration_outbox/inbox` là **event log nghiệp vụ**, đủ để dựng lại diễn biến của một đơn.
 - Admin có màn hình "Timeline đơn hàng": gộp tất cả các log trên theo `order_id`/`correlation_id`.
 

@@ -9,6 +9,8 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rules\Password;
 use Modules\Identity\Application\AdminPathSetting;
+use Modules\Identity\Application\AuditSubjectRegistry;
+use Modules\Identity\Application\AuditTexts;
 use Modules\Identity\Application\ContextCurrentStaff;
 use Modules\Identity\Application\DatabaseAuditLogger;
 use Modules\Identity\Application\EloquentStaffNames;
@@ -21,13 +23,17 @@ use Modules\Identity\Console\CreateStaffCommand;
 use Modules\Identity\Console\ResetStaffPasswordCommand;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Identity\Contracts\AuditSubjects;
 use Modules\Identity\Contracts\Authorizer;
 use Modules\Identity\Contracts\CurrentStaff;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Contracts\StaffDirectory;
 use Modules\Identity\Contracts\StaffNames;
+use Modules\Identity\Http\Controllers\Admin\AuditLogController;
 use Modules\Identity\Http\Middleware\ConfigureAdminSession;
 use Modules\Identity\Http\Middleware\ResolveStaffContext;
+use Modules\Identity\Persistence\Models\Role;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
@@ -51,6 +57,9 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->app->singleton(PermissionRegistry::class, InMemoryPermissionRegistry::class);
         $this->app->scoped(Authorizer::class, RbacAuthorizer::class);
         $this->app->scoped(AuditLogger::class, DatabaseAuditLogger::class);
+        $this->app->singleton(AuditSubjectRegistry::class);
+        $this->app->scoped(AuditTexts::class);
+        $this->app->alias(AuditSubjectRegistry::class, AuditSubjects::class);
         $this->app->bind(CurrentStaff::class, ContextCurrentStaff::class);
         $this->app->bind(StaffNames::class, EloquentStaffNames::class);
         $this->app->bind(StaffDirectory::class, EloquentStaffNames::class);
@@ -86,10 +95,16 @@ final class IdentityServiceProvider extends ModuleServiceProvider
 
         $permissions->register('admin.access', 'identity::texts.identity_service_provider.access_admin_area');
         $permissions->register('staff.manage', 'identity::texts.identity_service_provider.manage_staff_roles');
+        $permissions->register(AuditLogController::PERMISSION, 'identity::texts.identity_service_provider.view_audit_log');
         $navigation->add('staff', 'identity::texts.identity_service_provider.staff', 'admin.staff.index', 'staff.manage', 810, group: 'system');
         $navigation->tab('staff', 'staff', 'identity::texts.tabs.staff_staff', 'admin.staff.index', 'staff.manage', 10);
         $navigation->tab('staff', 'roles', 'identity::texts.tabs.staff_roles', 'admin.staff.roles.index', 'staff.manage', 20);
+        $navigation->add('audit', 'identity::texts.identity_service_provider.audit_log', 'admin.audit.index', AuditLogController::PERMISSION, 820, group: 'system');
         $navigation->add('admin-path', 'identity::texts.admin_path.nav', 'admin.security.admin-path.edit', self::SUPER_ADMIN, 830, group: 'system');
+
+        $subjects = $this->app->make(AuditSubjects::class);
+        $subjects->define(new AuditSubject('staff_user', 'admin.staff.edit', 'staff.manage', fn () => StaffUser::query(), 'name'));
+        $subjects->define(new AuditSubject('role', 'admin.staff.roles.edit', 'staff.manage', fn () => Role::query(), 'name'));
 
         // Permission đã khai báo trong registry được quyết định bởi RBAC của Identity.
         Gate::before(function (mixed $user, string $ability) use ($permissions): ?bool {
@@ -106,6 +121,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-profile.php'));
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-security.php'));
         $this->loadAdminSectionRoutes('staff', $this->modulePath('Http/routes/admin-workspace.php'));
+        $this->loadAdminSectionRoutes('audit', $this->modulePath('Http/routes/admin-audit.php'));
         $this->bootModuleResources();
 
         if ($this->app->runningInConsole()) {

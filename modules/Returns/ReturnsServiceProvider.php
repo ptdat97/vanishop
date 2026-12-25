@@ -15,6 +15,8 @@ use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
+use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderSettings;
@@ -30,6 +32,7 @@ use Modules\Returns\Contracts\ReturnPolicy;
 use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Listeners\PurgeAnonymizedCustomerAttachments;
+use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
@@ -58,6 +61,8 @@ final class ReturnsServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // Nhật ký thao tác: mã và link của đối tượng.
+        $this->app->make(AuditSubjects::class)->define(new AuditSubject('return_request', 'admin.returns.returns.show', 'returns.view', fn () => ReturnRequest::query(), 'number'));
         // `vani:flows`: chốt vận hành (ADR-046), bước dựng lúc xem (plugin đang bật).
         $this->app->make(Flows::class)->describe(ReturnsFlows::APPROVE, 'returns::texts.flows.approve', fn (): array => $this->app->make(ReturnsFlows::class)->approve());
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(ReturnDashboardTasks::class)());

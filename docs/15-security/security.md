@@ -62,6 +62,9 @@ Phân quyền theo team ở **mức module** (Owner 2026-11-19): team không là
 - Ghi `audit_logs` (append-only): actor, IP, user agent, hành động, đối tượng, giá trị trước/sau (đã che trường nhạy cảm), `trace_id`.
 - Bắt buộc audit: đăng nhập Admin, thay đổi giá/KM, trạng thái đơn, hoàn tiền, điều chỉnh tồn, phân quyền, export dữ liệu, xem hồ sơ khách đầy đủ (truy cập PII), cấu hình thanh toán.
 - Lưu tối thiểu 2 năm (hoặc theo chính sách pháp chế).
+- **Màn xem (L155):** Admin → Hệ thống → Nhật ký thao tác (`/{admin}/audit`), chỉ đọc, quyền `audit.view` không nằm trong vai trò mẫu nào. Lọc theo người, hành động, đối tượng (loại, và mã như số đơn, mã sản phẩm hoặc id) và ngày theo giờ cửa hàng; mặc định hiện thao tác của nhân viên. Không hiện dòng đã chuyển sang `audit_logs_archive`.
+- Màn này luôn che số điện thoại, email, địa chỉ, tên người nhận và số tài khoản, kể cả số điện thoại và email nằm trong ghi chú, vì `audit.view` không kèm `customers.pii`. Tên khách gõ trong ghi chú tự do không nhận ra được nên không che. Giá trị trong DB giữ nguyên như lúc ghi.
+- Ghi một hành động mới thì khai tên của nó, loại đối tượng và khoá mới trong nhóm dịch `<namespace>::audit` (`actions`, `subjects`, `fields`) của module hoặc plugin ghi (`AuditTextsTest`). Đối tượng có trang xem trong Admin thì module khai `Identity\Contracts\AuditSubjects` để hiện mã và link.
 
 ## 4. Bảo vệ dữ liệu cá nhân (NĐ 13/2023, Luật BVDLCN 2025)
 

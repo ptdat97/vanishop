@@ -18,6 +18,7 @@ Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ 
 - Hoàn tiền (**Thanh toán**) và hoàn tất đổi/trả có hoàn tiền (**Đổi/trả**).
 - Sửa giá bán (**Giá bán**).
 - Đổi trạng thái đơn ngoài thứ tự, ẩn danh khách, quản lý nhân viên, plugin.
+- Xem **Nhật ký thao tác** (ai đã sửa gì, lúc nào).
 
 ## 2. Việc mỗi ngày
 
@@ -125,5 +126,6 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 | Đơn kẹt ở **Sự cố giao hàng** (giao không thành công, hoàn về) | Gọi khách; giao lại thì cập nhật theo hãng; hoàn về thì "Đã hoàn về" để nhập kho, rồi huỷ đơn |
 | Bảng kê COD có dòng lệch | Thanh toán → đối soát → xem từng dòng, ghi cách xử lý |
 | Khách báo chuyển khoản nhưng chưa thấy | Kiểm sao kê; khớp thì **Xác nhận đã nhận tiền**; không khớp thì giữ ở Chờ thanh toán và hỏi khách |
+| Cần biết ai đã sửa đơn, giá, tồn hoặc cài đặt | Owner mở **Hệ thống** → **Nhật ký thao tác**, gõ số đơn hoặc mã sản phẩm, bấm vào dòng để xem chi tiết |
 | Không bấm được nút (bị ẩn hoặc báo lỗi quyền) | Báo Owner kiểm vai trò ở **Nhân viên** |
 | Trang lỗi hoặc không đặt được đơn | Báo người phụ trách kỹ thuật kèm số đơn và giờ xảy ra; không thử đặt lại nhiều lần |

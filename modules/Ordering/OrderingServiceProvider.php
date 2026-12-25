@@ -12,6 +12,8 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
+use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Inventory\Contracts\ReservationOwner;
 use Modules\Ordering\Application\CancellationReasons;
@@ -42,6 +44,7 @@ use Modules\Ordering\Contracts\OrderRisks;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Contracts\OrderWriter;
+use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
@@ -81,6 +84,8 @@ final class OrderingServiceProvider extends ModuleServiceProvider
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void
     {
+        // Nhật ký thao tác: mã và link của đối tượng.
+        $this->app->make(AuditSubjects::class)->define(new AuditSubject('order', 'admin.orders.orders.show', 'orders.view', fn () => Order::query(), 'number'));
         $this->app->make(Extensions::class)->tag([OrderAdminSearch::class], AdminSearchProvider::TAG);
         // Thẻ "Đã bán / Doanh thu 30 ngày" trên trang sửa sản phẩm (Catalog đứng trước Ordering).
         $this->app->make(AdminScreen::class)->moduleInsights('product', 'ordering', fn (int $productId): array => $this->app->make(ProductSalesInsights::class)($productId));

@@ -7,8 +7,8 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 176 route của 41 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 711 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 532 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Route (không tính vendor, gồm 176 route của 41 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 712 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 531 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 54 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 41 | `php artisan vani:plugin:list` |
 
@@ -22,7 +22,7 @@
 | Vòng | Module | Tính năng chính | Admin | Storefront / API | Tài liệu |
 |---|---|---|---|---|---|
 | 0 | Shared | Tiền, idempotency, số thứ tự, page cache; cửa hàng, thị trường và tỷ giá, cấu hình namespace (gộp Tenancy, [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) | (qua Extension → Cài đặt) | `GET /store` | [money](../02-architecture/money.md) |
-| 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, bộ lọc lưu sẵn, audit | 31 route | — | [security](../15-security/security.md) |
+| 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, bộ lọc lưu sẵn, nhật ký thao tác | 32 route | — | [security](../15-security/security.md) |
 | 0 | Extension | Plugin, hook, cài đặt, thị trường, báo cáo, widget | 31 route | — | [extension-model](../04-extension/extension-model.md) |
 | 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 84 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Pricing | Bảng giá, giá hàng loạt, hạn mức giá | 24 route | giá thành viên | [catalog-pricing](../03-domains/catalog-pricing.md) |
@@ -68,7 +68,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Vai trò (RBAC) | CRUD vai trò, vai trò mẫu cho 4 team, quyền theo nhóm/plugin, quyền `customers.pii` che liên hệ khách | `staff/roles` |
 | Bảo mật | Đổi đường dẫn Admin | `security/admin-path`, `vani:admin-path` |
 | Bộ lọc lưu sẵn | Mỗi nhân viên lưu, mở lại, xoá bộ lọc của các danh sách Admin | `bo-loc` |
-| Audit | Nhật ký chỉ thêm; lưu trữ dòng cũ sang `audit_logs_archive` | `vani:audit:archive` (21:30 hằng ngày) |
+| Nhật ký thao tác | Màn chỉ đọc, lọc theo người, hành động, đối tượng, ngày; bảng chỉ thêm; lưu trữ dòng cũ sang `audit_logs_archive` | `audit`, `vani:audit:archive` (21:30 hằng ngày) |
 | Khởi tạo | Tạo Owner, đặt lại mật khẩu nhân viên từ CLI | `vani:staff:create-owner`, `vani:staff:reset-password` |
 
 ### Extension
