@@ -96,6 +96,32 @@ final class OrderActionRejected extends BusinessRuleViolation
         return new self('order.invalid_shipping_fee', 422, __("ordering::messages.invalid_shipping_fee.{$why}"));
     }
 
+    public static function cannotAddLines(): self
+    {
+        return new self('order.cannot_add_lines', 409, __('ordering::messages.cannot_add_lines'));
+    }
+
+    /**
+     * @param  string  $why  `unavailable` | `price_changed`
+     */
+    public static function invalidAddedLines(string $why): self
+    {
+        return new self('order.invalid_added_lines', 422, __("ordering::messages.invalid_added_lines.{$why}"));
+    }
+
+    public static function addedLineOutOfStock(string $sku, int $available): self
+    {
+        return new self('order.added_line_out_of_stock', 409, __('ordering::messages.added_line_out_of_stock', ['sku' => $sku, 'available' => $available]));
+    }
+
+    /**
+     * @param  list<string>  $issues  lý do của Pricing, đã dịch
+     */
+    public static function addedLinesOverQuota(array $issues): self
+    {
+        return new self('order.added_lines_over_quota', 422, implode(' ', $issues));
+    }
+
     /** Tổng đơn tăng mà nhân viên chưa xác nhận khách đã đồng ý (L117). */
     public static function customerAgreementRequired(): self
     {

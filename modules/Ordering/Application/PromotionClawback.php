@@ -45,7 +45,11 @@ final class PromotionClawback
         }
 
         $currency = $order->currency_code;
-        $active = $lines->filter(fn (OrderLine $line): bool => $line->quantity > 0);
+        // Hàng thêm sau khi đặt không tính vào khuyến mãi, nên cũng không được chia phần giảm của hàng cũ khi kiểm tra lại.
+        $active = $lines->filter(fn (OrderLine $line): bool => $line->quantity > 0 && ! isset($line->meta[LinePromotions::ADDED]));
+        if ($active->isEmpty()) {
+            return $none;
+        }
         $rechecked = $this->promotions->recheck(new PromotionContext(
             $order->customer_id,
             $currency,

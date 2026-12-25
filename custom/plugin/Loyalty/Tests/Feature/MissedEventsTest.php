@@ -12,6 +12,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
+use Modules\Ordering\Application\OrderAdditions;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Contracts\Data\LineCancellationCause;
 use Modules\Ordering\Contracts\Data\OrderData;
@@ -143,6 +144,29 @@ it('mất sự kiện huỷ một phần rồi hoàn tất: kết quả bằng k
 
     // Huỷ M (180.000 / 450.000): thu 18 điểm tích, trả 200 điểm đã dùng; còn 27 điểm thành khả dụng.
     expect(($this->balance)())->toBe(['available' => 727, 'pending' => 0, 'spend_12m' => 270_000]);
+})->with(['mất sự kiện' => true, 'listener chạy đủ' => false]);
+
+it('thêm hàng vào đơn rồi bớt chính hàng đó: tích thêm đúng phần mua thêm, không trả lại điểm đã dùng', function (bool $lost) {
+    $order = ($this->place)();
+    $lockVersion = fn (): int => (int) Order::query()->whereKey($order->id)->value('lock_version');
+    $steps = function () use ($order, $lockVersion): void {
+        app(OrderAdditions::class)->add($order->id, [$this->m->id => 2], 'Khách mua thêm', $lockVersion(), $order->totalAmount + 400_000, true);
+        $added = collect(app(OrderReader::class)->lines($order->id))->where('variantId', $this->m->id)->last();
+        app(OrderCommands::class)->cancelLines($order->id, [$added->id => 1], 'Khách bớt', $lockVersion(), LineCancellationCause::Customer);
+        ($this->deliver)($order);
+        app(OrderTransitions::class)->transition($order->id, OrderStatus::Completed, 'test', 'system');
+    };
+    if ($lost) {
+        ($this->lost)($steps);
+        ($this->replayTwice)(1);
+    } else {
+        ($this->system)($steps);
+        $this->travel(11)->minutes();
+        ($this->replayTwice)(0);
+    }
+
+    // 450.000 lúc đặt + 400.000 mua thêm − 200.000 bớt = 650.000 → 65 điểm; 500 điểm đã dùng nằm ở hàng cũ nên giữ nguyên.
+    expect(($this->balance)())->toBe(['available' => 565, 'pending' => 0, 'spend_12m' => 650_000]);
 })->with(['mất sự kiện' => true, 'listener chạy đủ' => false]);
 
 it('mất sự kiện trả hàng: thu điểm tích và trả điểm đã dùng của phần trả, kể cả khi đơn không đổi gần đây', function () {

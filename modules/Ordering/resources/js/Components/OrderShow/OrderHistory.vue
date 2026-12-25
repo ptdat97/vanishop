@@ -29,6 +29,11 @@ function feeChangeText(data: Record<string, unknown>): string {
     return `${money(Number(data.from ?? 0))} → ${money(Number(data.to ?? 0))}`;
 }
 
+/** Lịch sử: "SKU × số lượng, SKU × số lượng". */
+function linesAddedText(data: Record<string, unknown>): string {
+    return ((data.lines ?? []) as Array<{ sku: string; quantity: number }>).map((line) => `${line.sku} × ${line.quantity}`).join(', ');
+}
+
 /** Lịch sử: "SKU cũ (nhãn) → SKU mới (nhãn) × số lượng". */
 function variantChangeText(data: Record<string, unknown>): string {
     const side = (value: unknown): string => {
@@ -145,6 +150,9 @@ defineExpose({ focusNote });
                     <p v-if="item.event.type === 'note' && item.event.data" class="mt-0.5 whitespace-pre-line text-slate-700">{{ item.event.data.note }}</p>
                     <p v-if="item.event.type === 'line_variant_changed' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-variant-change-history>
                         {{ variantChangeText(item.event.data) }}
+                    </p>
+                    <p v-if="item.event.type === 'lines_added' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-lines-added-history>
+                        {{ linesAddedText(item.event.data) }}
                     </p>
                     <p v-if="item.event.type === 'shipping_fee_changed' && item.event.data" class="mt-0.5 text-xs tabular-nums text-slate-600" data-shipping-fee-history>
                         {{ feeChangeText(item.event.data) }}

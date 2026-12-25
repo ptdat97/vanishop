@@ -90,7 +90,7 @@ it('huỷ một phần hoàn suất theo số lượng huỷ; huỷ cả đơn h
     $quotas = app(PriceQuotas::class);
     DB::transaction(fn () => $quotas->consume(9101, 7, [new QuotaLine($this->s->id, $this->s->product_id, 3, $code)]));
 
-    $quotas->release(9101, [$this->s->id => 1]);
+    $quotas->release(9101, [new QuotaLine($this->s->id, $this->s->product_id, 1, $code)]);
     expect($quotas->status($listId)[0]->sold)->toBe(2);
 
     $quotas->revert(9101);

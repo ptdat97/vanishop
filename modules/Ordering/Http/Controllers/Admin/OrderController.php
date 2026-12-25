@@ -25,6 +25,7 @@ use Modules\Ordering\Application\CancellationReasons;
 use Modules\Ordering\Application\CommercialInvoice;
 use Modules\Ordering\Application\CustomerStatusLabel;
 use Modules\Ordering\Application\LineVariantChoices;
+use Modules\Ordering\Application\OrderAdditions;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Application\OrderQueries;
 use Modules\Ordering\Application\OrderShowData;
@@ -279,6 +280,7 @@ final class OrderController
                 'change_address' => $canManage && OrderPolicy::canChangeAddress($order->order_status, (string) $order->fulfillment_status),
                 'change_variant' => $canManage && OrderPolicy::staffCanChangeVariant($order->order_status, (string) $order->fulfillment_status),
                 'change_shipping_fee' => $canManage && OrderCommands::canChangeAmounts($order),
+                'add_lines' => $canManage && OrderAdditions::allowed($order),
                 'note' => $canManage,
             ],
             'extensions' => ['actions' => $screen->actions('order', 'detail'), 'tabs' => $screen->tabs('order', $order->id)],

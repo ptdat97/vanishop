@@ -52,7 +52,8 @@ Khách mua hàng được tích điểm. Điểm dùng để **trừ tiền ở 
 - **Tiền tệ**: chỉ đơn dùng tiền tệ của cửa hàng được tích và tiêu điểm ([ADR-061](../../19-adr/ADR-061-cross-border-markets.md) §9).
 - **Cơ sở tính** (D2): tiền hàng khách thực trả = Σ dòng đơn sau mọi giảm giá (kể cả phần giảm bằng điểm), **không** tính phí giao, phí khác (`FeeProvider`), thuế đã gồm trong giá. Đọc qua `OrderReader::lines` / `priceBreakdown`.
 - **Công thức**: `floor(cơ sở / đơn vị tích) × hệ số hạng`, làm tròn xuống. Hạng lấy tại thời điểm đặt đơn và ghi vào dòng sổ.
-- **Khi đặt đơn** (`OrderPlacing`, trong transaction đặt hàng): ghi `earn` trạng thái chờ, khoá duy nhất `(order_id, earn)`. Đơn và điểm cùng được ghi hoặc cùng rollback, nên không có đơn mất điểm vì tiến trình chết sau commit.
+- **Khi đặt đơn** (`OrderPlacing`, trong transaction đặt hàng): ghi `earn` trạng thái chờ, khoá duy nhất `(order_id, earn, reference rỗng)`. Đơn và điểm cùng được ghi hoặc cùng rollback, nên không có đơn mất điểm vì tiến trình chết sau commit.
+- **Khách mua thêm vào đơn** (`OrderAmountChanged`, `changesLines()`): ghi thêm dòng `earn` chờ cho phần tiền hàng tăng, cùng hệ số hạng lúc đặt (`reference = purchased:<tiền hàng đã mua>`). Đơn không có dòng `earn` lúc đặt thì không tích thêm.
 - **Khi hoàn tất** (`OrderCompleted` — đã giao hết và qua hạn đổi trả, hoặc khách xác nhận đã nhận và bỏ quyền đổi trả): ghi `release`, điểm thành khả dụng, hạn = ngày hoàn tất + N tháng (D4).
 - **Huỷ đơn** (`OrderCancelled`): huỷ phần điểm chờ còn lại (`revert`).
 - **Huỷ một phần** (`OrderLinesCancelled`) và **trả hàng** (`ReturnResolved` với tiền hoàn > 0): thu hồi theo tỷ lệ tiền của dòng bị huỷ/trả trên cơ sở tính. Đơn còn chờ → trừ điểm chờ. Đơn đã hoàn tất (hiếm: nhân viên hoàn tất tay rồi vẫn nhận trả) → trừ điểm khả dụng, **không để âm**: phần thiếu ghi vào nhật ký để nhân viên xử lý.

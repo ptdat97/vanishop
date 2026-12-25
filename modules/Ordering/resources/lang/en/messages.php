@@ -54,6 +54,13 @@ return [
     ],
     'customer_agreement_required' => 'The total goes up: check with the customer and tick that they agreed before saving.',
     'shipping_fee_changed' => 'Shipping fee changed.',
+    'lines_added' => 'Items added to the order.',
+    'cannot_add_lines' => 'Items can only be added to an open domestic order that has not shipped and is paid or cash-on-delivery pending. For an exchange order, create a new order.',
+    'invalid_added_lines' => [
+        'unavailable' => 'An item is not on sale or has no price. Remove that line and try again.',
+        'price_changed' => 'A price just changed. Check the new total, tell the customer and save again.',
+    ],
+    'added_line_out_of_stock' => 'Not enough stock for :sku, :available left.',
     'note_added' => 'Note added.',
     'deletion_open_order' => 'order :number is not completed',
     'deletion_open_return' => 'the return of order :number is in progress',

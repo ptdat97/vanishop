@@ -26,7 +26,7 @@ final class OrderNotificationVariables
         if ($order === null || $order->customerId === null) {
             return $request;
         }
-        $earned = Entry::query()->where('type', Entry::EARN)->where('order_id', $order->id)->value('points');
+        $earned = Entry::query()->where('type', Entry::EARN)->where('order_id', $order->id)->sum('points');
         $used = (int) ($order->meta[LoyaltyServiceProvider::ID]['redeem_points'] ?? 0);
         $format = $this->money->number(...);
 

@@ -11,7 +11,7 @@ use Modules\Ordering\Events\OrderAmountChangeRecorded;
 use Throwable;
 
 /**
- * Tổng đơn đổi (L117) làm tiền thu hộ đổi → vận đơn chưa rời kho được huỷ và tạo lại. Vận đơn thủ công: cùng transaction;
+ * Sửa đơn (L117) làm hàng hoặc tiền thu hộ đổi → vận đơn chưa rời kho được huỷ và tạo lại. Vận đơn thủ công: cùng transaction;
  * vận đơn đã đặt ở hãng: sau commit (`vani:fulfillment:verify-shipments` báo đơn còn lệch nếu bước này mất).
  */
 final class RebuildShipmentsOnAmountChange
@@ -24,7 +24,7 @@ final class RebuildShipmentsOnAmountChange
     public function handle(OrderAmountChangeRecorded $event): void
     {
         $orderId = $event->change->orderId;
-        if (! $this->fulfillment->codOutdated($orderId)) {
+        if (! $this->fulfillment->outdated($orderId, $event->change->changesLines())) {
             return;
         }
         if (! $this->fulfillment->requiresCarrierCancellation($orderId)) {

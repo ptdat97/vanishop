@@ -16,6 +16,7 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Ordering\Contracts\Data\OrderDetail;
+use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
@@ -92,6 +93,7 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
         $this->onEvent(OrderPlacing::class, [OrderPoints::class, 'placed']);
         $this->onEvent(OrderCompleted::class, [OrderPoints::class, 'completed']);
         $this->onEvent(OrderCancelled::class, [OrderPoints::class, 'cancelled']);
+        $this->onEvent(OrderAmountChanged::class, [OrderPoints::class, 'amountChanged']);
         $this->onEvent(OrderLinesCancelled::class, [OrderPoints::class, 'linesCancelled']);
         $this->onEvent(ReturnResolved::class, [OrderPoints::class, 'returnResolved']);
         $this->onEvent(CustomerMerged::class, function (CustomerMerged $event): void {

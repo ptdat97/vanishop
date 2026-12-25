@@ -68,6 +68,54 @@ final class Ledger
     }
 
     /**
+     * Khách mua thêm vào đơn đã đặt: ghi thêm điểm chờ cho phần tiền hàng tăng, cùng hệ số hạng lúc đặt. `$purchased` là tiền
+     * hàng khách đã mua trên đơn, chưa trừ phần huỷ — chạy lại với cùng số thì không ghi. Đơn không có dòng tích → bỏ qua.
+     */
+    public function earnMore(int $orderId, int $purchased): bool
+    {
+        return DB::transaction(function () use ($orderId, $purchased): bool {
+            if ($this->earned($orderId) === null) {
+                return false;
+            }
+            $account = $this->lock($this->pendingOf($orderId)[0]);
+            $earned = $this->earned($orderId); // tính lại sau khi khoá
+            if ($earned === null || $purchased <= $earned['base'] || $this->exists(Entry::RELEASE, $orderId, '')) {
+                return false;
+            }
+            $multiplier = (int) ($earned['first']->meta['multiplier_bp'] ?? 10_000);
+            $unit = $this->settings->earnUnit();
+            $points = Points::earn($purchased, $unit, $multiplier) - Points::earn($earned['base'], $unit, $multiplier);
+            // Ghi cả khi chưa đủ một điểm: cơ sở của đơn phải đúng để lần huỷ sau thu hồi đúng tỷ lệ.
+            $entry = $this->record((int) $account->customer_id, Entry::EARN, Entry::PENDING, $points, $orderId, "purchased:{$purchased}",
+                tierCode: $earned['first']->tier_code, meta: ['base' => $purchased - $earned['base'], 'multiplier_bp' => $multiplier]);
+            if ($entry === null) {
+                return false;
+            }
+            $account->pending += $points;
+            $account->save();
+
+            return true;
+        });
+    }
+
+    /**
+     * Tổng điểm tích và cơ sở của đơn: dòng lúc đặt cộng các lần mua thêm. null = đơn không có dòng tích.
+     *
+     * @phpstan-impure đọc lại sau khi khoá
+     *
+     * @return array{first: Entry, points: int, base: int}|null
+     */
+    private function earned(int $orderId): ?array
+    {
+        $entries = Entry::query()->where('type', Entry::EARN)->where('order_id', $orderId)->orderBy('id')->get();
+        $first = $entries->first();
+
+        return $first === null ? null : [
+            'first' => $first, 'points' => (int) $entries->sum('points'), 'base' => (int) $entries->sum(fn (Entry $entry): int => (int) ($entry->meta['base'] ?? 0)),
+        ];
+    }
+
+    /**
      * Đơn hoàn tất (spec §3): điểm chờ còn lại của đơn thành khả dụng, hạn N tháng; chi tiêu xét hạng tăng theo cơ sở còn lại.
      * Trả [khách, điểm] đã chuyển, null khi không có gì.
      *
@@ -76,13 +124,12 @@ final class Ledger
     public function release(int $orderId): ?array
     {
         return DB::transaction(function () use ($orderId): ?array {
-            $earn = Entry::query()->where('type', Entry::EARN)->where('order_id', $orderId)->first();
-            if ($earn === null) {
+            if ($this->earned($orderId) === null) {
                 return null;
             }
             $account = $this->lock($this->pendingOf($orderId)[0]);
             [$customerId, $pending] = $this->pendingOf($orderId); // tính lại sau khi khoá
-            $base = $this->remainingBase($orderId, (int) ($earn->meta['base'] ?? 0));
+            $base = $this->remainingBase($orderId, $this->earned($orderId)['base'] ?? 0);
             $entry = $pending > 0 ? $this->record($customerId, Entry::RELEASE, Entry::AVAILABLE, $pending, $orderId, '', spend: $base) : null;
             if ($entry === null) {
                 return null;
@@ -104,16 +151,15 @@ final class Ledger
     public function revert(int $orderId, string $reference, ?int $amount): int
     {
         return DB::transaction(function () use ($orderId, $reference, $amount): int {
-            $earn = Entry::query()->where('type', Entry::EARN)->where('order_id', $orderId)->first();
-            if ($earn === null) {
+            $earned = $this->earned($orderId);
+            if ($earned === null) {
                 return 0;
             }
-            $base = (int) ($earn->meta['base'] ?? 0);
             $released = Entry::query()->where('type', Entry::RELEASE)->where('order_id', $orderId)->first();
             if ($released === null) {
                 $account = $this->lock($this->pendingOf($orderId)[0]);
                 [$customerId, $pending] = $this->pendingOf($orderId); // tính lại sau khi khoá
-                $points = $amount === null ? $pending : min($pending, Points::share($earn->points, $amount, $base));
+                $points = $amount === null ? $pending : min($pending, Points::share($earned['points'], $amount, $earned['base']));
                 if ($points <= 0 || $this->record($customerId, Entry::REVERT, Entry::PENDING, -$points, $orderId, $reference, meta: ['amount' => $amount]) === null) {
                     return 0;
                 }
@@ -127,7 +173,7 @@ final class Ledger
             }
             $customerId = $released->customer_id;
             $account = $this->lock($customerId);
-            $wanted = Points::share($earn->points, $amount, $base);
+            $wanted = Points::share($earned['points'], $amount, $earned['base']);
             $points = min($wanted, $account->available);
             $spend = -min($amount, max(0, $released->spend_amount));
             if (($points <= 0 && $spend === 0) || $this->exists(Entry::REVERT, $orderId, $reference)) {

@@ -10,6 +10,9 @@ namespace Modules\Ordering\Domain;
  */
 final class LinePromotions
 {
+    /** `meta` của dòng thêm sau khi đặt (mã lần sửa, L117): không tham gia khuyến mãi của đơn. */
+    public const string ADDED = 'added_change_id';
+
     /**
      * @param  array<string, mixed>|null  $meta
      * @return array<int, int> promotion id => số tiền (làm tròn xuống)

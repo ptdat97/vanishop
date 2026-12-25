@@ -17,9 +17,14 @@ final readonly class OrderAmountChanged implements ShouldDispatchAfterCommit
 {
     use Dispatchable;
 
+    public const string SHIPPING_FEE = 'shipping_fee';
+
+    /** Thêm hàng hoặc tăng số lượng: dòng mới trên đơn. */
+    public const string LINES_ADDED = 'lines_added';
+
     /**
      * @param  string  $changeId  mã lần sửa, duy nhất (`order_adjustments.code`)
-     * @param  string  $kind  phần của đơn được sửa: `shipping_fee`
+     * @param  self::*  $kind  phần của đơn được sửa
      */
     public function __construct(
         public int $orderId,
@@ -31,6 +36,12 @@ final readonly class OrderAmountChanged implements ShouldDispatchAfterCommit
         public string $reason,
         public string $source,
     ) {}
+
+    /** Hàng trong đơn đổi: vận đơn chưa rời kho phải dựng lại dù tiền thu hộ không đổi. */
+    public function changesLines(): bool
+    {
+        return $this->kind === self::LINES_ADDED;
+    }
 
     /** Dương: khách trả thêm; âm: khách được bớt. */
     public function difference(): int

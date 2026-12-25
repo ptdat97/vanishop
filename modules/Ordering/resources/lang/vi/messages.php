@@ -54,6 +54,13 @@ return [
     ],
     'customer_agreement_required' => 'Tổng đơn tăng: hãy hỏi khách và đánh dấu khách đã đồng ý trước khi lưu.',
     'shipping_fee_changed' => 'Đã sửa phí giao.',
+    'lines_added' => 'Đã thêm hàng vào đơn.',
+    'cannot_add_lines' => 'Chỉ thêm hàng được vào đơn trong nước còn mở, hàng chưa rời kho và thanh toán là COD chờ thu hoặc đã thu. Đơn đổi hàng thì tạo đơn mới.',
+    'invalid_added_lines' => [
+        'unavailable' => 'Có sản phẩm không bán hoặc chưa có giá. Hãy bỏ dòng đó rồi thử lại.',
+        'price_changed' => 'Giá vừa thay đổi. Kiểm tra lại tổng mới, báo khách rồi lưu lại.',
+    ],
+    'added_line_out_of_stock' => ':sku không đủ hàng, còn :available.',
     'note_added' => 'Đã thêm ghi chú.',
     'deletion_open_order' => 'đơn :number chưa hoàn tất',
     'deletion_open_return' => 'đổi trả của đơn :number đang xử lý',

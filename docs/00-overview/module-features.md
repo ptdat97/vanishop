@@ -181,7 +181,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route Admin (`orders/…`) |
 |---|---|---|
 | Danh sách đơn | Lọc theo trạng thái/thanh toán, tìm số đơn hoặc SĐT, hàng đợi công việc ("Cần xác nhận"…), nhãn rủi ro | `orders` |
-| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi size/màu dòng trước khi giao (L41), sửa phí giao trước khi giao (L117), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|change-variant|shipping-fee|status|status-actions/{code}|confirmation/{channel}` |
+| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi size/màu dòng trước khi giao (L41), sửa phí giao và thêm hàng trước khi giao (L117), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|change-variant|shipping-fee|lines|status|status-actions/{code}|confirmation/{channel}` |
 | Hàng loạt | Xác nhận, đổi trạng thái, gửi xác nhận, nhận việc | `orders/bulk-confirm|bulk-status|bulk-confirmation/{channel}|bulk-work` |
 | In & xuất | In phiếu giao (mẫu do plugin thay được), xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/export` |
 | Storefront | Xem đơn bằng token, tra cứu số đơn + SĐT (thông tin bị che), huỷ đơn, xác nhận đã nhận hàng, lịch sử đơn của tài khoản | `/orders/{order}`, `/orders/track`, `/orders/{order}/cancel|received`, `/me/orders*`; Blade `don-hang/{order}`, `tra-cuu-don`, `tai-khoan/don-hang*` |

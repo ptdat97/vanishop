@@ -6,7 +6,7 @@ import MoneyText from '@admin/Components/MoneyText.vue';
 import Select from '@admin/Components/Select.vue';
 import { useAdminForm, useLeaveGuard } from '@admin/forms';
 import { useMoney } from '@admin/money';
-import { dangerButton, inputClass, secondaryButton } from '@admin/styles';
+import { compactButton, dangerButton, inputClass, secondaryButton } from '@admin/styles';
 import { computed, watch } from 'vue';
 import PricingTrace from '../PricingTrace.vue';
 import type { OrderLine, OrderView } from './types';
@@ -21,12 +21,15 @@ const props = defineProps<{
     can: {
         change_variant: boolean;
         change_shipping_fee: boolean;
+        add_lines: boolean;
     };
 }>();
 
 const emit = defineEmits<{
     changeVariant: [line: OrderLine];
     changeShippingFee: [];
+    /** Có `line`: thêm số lượng cho SKU của dòng đó. */
+    addLines: [line?: OrderLine];
 }>();
 
 /** "Mã giảm giá: Giảm 50k"; tên khuyến mãi đã tự mở đầu bằng nhãn (mã tạo từ plugin) thì không lặp nhãn. */
@@ -230,6 +233,11 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
                     @click="openVariantChange(row)">
                     {{ t('ordering::admin.orders_show.change_variant') }}
                 </button>
+                <button v-if="can.add_lines && row.quantity > 0" type="button"
+                    class="ml-3 mt-1 text-xs text-indigo-600 hover:underline" :data-add-more="row.id"
+                    @click="emit('addLines', row)">
+                    {{ t('ordering::admin.orders_show.add_lines_more') }}
+                </button>
             </template>
 
             <template #cell-quantity="{ row }">
@@ -278,6 +286,10 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
                 <MoneyText :amount="row.total_amount" />
             </template>
         </DataTable>
+
+        <div v-if="can.add_lines && !cancellingLines" class="border-t border-slate-100 px-4 py-2">
+            <button type="button" :class="compactButton" data-add-lines @click="emit('addLines')">{{ t('ordering::admin.orders_show.add_lines') }}</button>
+        </div>
 
         <!-- Partial cancellation -->
         <form v-if="cancellingLines"

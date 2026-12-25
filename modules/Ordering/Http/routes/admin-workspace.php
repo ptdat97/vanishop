@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Ordering\Http\Controllers\Admin\CommercialInvoiceController;
+use Modules\Ordering\Http\Controllers\Admin\OrderAdditionController;
 use Modules\Ordering\Http\Controllers\Admin\OrderController;
 use Modules\Ordering\Http\Controllers\Admin\OrderStatusController;
 
@@ -25,4 +26,7 @@ Route::post('orders/{order}/cancel-lines', [OrderController::class, 'cancelLines
 Route::put('orders/{order}/shipping-address', [OrderController::class, 'updateAddress'])->name('orders.shipping-address');
 Route::post('orders/{order}/change-variant', [OrderController::class, 'changeVariant'])->name('orders.change-variant');
 Route::post('orders/{order}/shipping-fee', [OrderController::class, 'changeShippingFee'])->name('orders.shipping-fee');
+Route::get('orders/{order}/lines/variants', [OrderAdditionController::class, 'variants'])->name('orders.lines.variants');
+Route::post('orders/{order}/lines/preview', [OrderAdditionController::class, 'preview'])->name('orders.lines.preview');
+Route::post('orders/{order}/lines', [OrderAdditionController::class, 'store'])->name('orders.lines.store');
 Route::post('orders/{order}/notes', [OrderController::class, 'addNote'])->name('orders.notes');

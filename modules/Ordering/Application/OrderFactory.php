@@ -8,8 +8,6 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use Modules\Catalog\Contracts\CustomsDirectory;
-use Modules\Extension\Facades\Hook;
 use Modules\Ordering\Contracts\Data\OrderDraft;
 use Modules\Ordering\Contracts\Data\OrderFeeDraft;
 use Modules\Ordering\Contracts\Data\OrderLineDraft;
@@ -36,16 +34,12 @@ final class OrderFactory implements OrderWriter
         private readonly CurrentContext $context,
         private readonly Settings $settings,
         private readonly ExchangeRates $rates,
-        private readonly CustomsDirectory $customs,
+        private readonly OrderLineRecorder $lines,
     ) {}
 
     public function create(OrderDraft $draft): PlacedOrder
     {
         $this->assertBalanced($draft);
-        $variantIds = array_values(array_unique(array_merge(...array_map(fn (OrderLineDraft $line): array => [$line->variantId, ...array_column($line->components, 'variantId')], $draft->lines))));
-        $unitCosts = (array) Hook::filter('vani.pricing.unit_costs', [], $variantIds);
-        // Đơn quốc tế: chụp dữ liệu hải quan lúc đặt cho hoá đơn thương mại (ADR-061 §8).
-        $customs = $draft->currencyCode === StoreCurrency::code() ? [] : $this->customs->forVariants(array_map(fn (OrderLineDraft $line): int => $line->variantId, $draft->lines));
         $now = StoreClock::now();
         $period = OrderNumber::period($now);
         $number = OrderNumber::format((string) $this->settings->get('core', OrderSettings::NUMBER_PREFIX), $period, $this->sequences->next('order', $period));
@@ -64,30 +58,7 @@ final class OrderFactory implements OrderWriter
             'note' => $draft->note, 'reservation_key' => $draft->reservationKey, 'source_cart_id' => $draft->sourceCartId, 'parent_order_id' => $draft->parentOrderId, 'placed_at' => now(),
         ]);
 
-        $lineIds = [];
-        foreach ($draft->lines as $line) {
-            $meta = array_filter(['options' => $line->options, 'promotions' => $line->promotions, 'pricing_trace' => $line->pricingTrace, 'promotions_requested' => $line->promotionsRequested]);
-            $unitCost = self::unitCost($line, $unitCosts);
-            if ($unitCost !== null) {
-                $meta['unit_cost_at_sale'] = $unitCost;
-            }
-            if (isset($customs[$line->variantId])) {
-                $meta['customs'] = $customs[$line->variantId]->toArray();
-            }
-            /** @var OrderLine $created */
-            $created = $order->lines()->create([
-                'variant_id' => $line->variantId, 'product_id' => $line->productId, 'sku' => $line->sku, 'product_name' => $line->productName, 'brand_id' => $line->brandId, 'brand_name' => $line->brandName,
-                'variant_options' => $line->variantOptions === [] ? null : $line->variantOptions, 'image_url' => $line->imageUrl, 'quantity' => $line->quantity, 'unit_amount' => $line->unitAmount,
-                'compare_at_amount' => $line->compareAtAmount, 'subtotal_amount' => $line->subtotalAmount, 'discount_amount' => $line->discountAmount,
-                'total_amount' => $line->totalAmount, 'tax_rate_bp' => $line->taxRateBp, 'tax_amount' => $line->taxAmount,
-                'meta' => $meta === [] ? null : $meta,
-                'price_list_code' => $line->priceListCode,
-            ]);
-            if ($line->components !== []) {
-                $created->replaceComponents($line->components);
-            }
-            $lineIds[] = $created->id;
-        }
+        $lineIds = array_map(fn (OrderLine $line): int => $line->id, $this->lines->record($order, $draft->lines));
         foreach ($draft->fees as $fee) {
             $order->fees()->create([
                 'order_line_id' => $fee->lineIndex === null ? null : $lineIds[$fee->lineIndex], 'source' => $fee->source, 'code' => $fee->code, 'label' => $fee->label,
@@ -112,31 +83,6 @@ final class OrderFactory implements OrderWriter
         event(new OrderPlaced($order->id, $order->public_id, $number, $draft->customerId, $draft->totalAmount, $draft->currencyCode, $order->locale));
 
         return new PlacedOrder($order->id, $order->public_id, $number, OrderStatus::Pending->value, $draft->paymentStatus, $draft->totalAmount, $draft->currencyCode, $accessToken);
-    }
-
-    /**
-     * Giá vốn một đơn vị lúc đặt. Set (ADR-059) chưa nhập giá vốn riêng → tổng giá vốn các món; thiếu giá vốn của một món thì
-     * coi như chưa biết (báo cáo xếp vào doanh thu thiếu giá vốn, không báo lãi khống).
-     *
-     * @param  array<int, mixed>  $unitCosts
-     */
-    private static function unitCost(OrderLineDraft $line, array $unitCosts): ?int
-    {
-        $known = fn (int $variantId): ?int => is_int($unitCosts[$variantId] ?? null) && $unitCosts[$variantId] >= 0 ? $unitCosts[$variantId] : null;
-        $own = $known($line->variantId);
-        if ($own !== null || $line->components === []) {
-            return $own;
-        }
-        $total = 0;
-        foreach ($line->components as $component) {
-            $cost = $known($component->variantId);
-            if ($cost === null) {
-                return null;
-            }
-            $total += $cost * $component->quantity;
-        }
-
-        return $total;
     }
 
     /**

@@ -57,15 +57,16 @@ interface PriceQuotas
     public function revert(int $orderId): void;
 
     /**
-     * Huỷ một phần: hoàn suất theo số lượng huỷ của từng variant.
+     * Huỷ một phần: hoàn suất theo số lượng huỷ của từng dòng. Chỉ hoàn suất thuộc bảng giá của dòng — cùng SKU có thể nằm ở
+     * hai dòng, một dòng giá ưu đãi và một dòng giá thường (L117).
      *
-     * @param  array<int, int>  $quantities  variant id => số lượng huỷ
+     * @param  list<QuotaLine>  $lines  số lượng = phần huỷ
      */
-    public function release(int $orderId, array $quantities): void;
+    public function release(int $orderId, array $lines): void;
 
     /**
      * Đổi size/màu giữ nguyên giá: lượt đã dùng đi theo variant mới để huỷ sau đó vẫn hoàn được. Số đã bán không đổi — đơn vẫn
-     * hưởng giá của suất cũ, kể cả suất đặt riêng cho variant cũ.
+     * hưởng giá của suất cũ, kể cả suất đặt riêng cho variant cũ. `$from`: variant cũ, bảng giá của dòng và số lượng đổi.
      */
-    public function move(int $orderId, int $fromVariantId, int $toVariantId, int $quantity): void;
+    public function move(int $orderId, QuotaLine $from, int $toVariantId): void;
 }

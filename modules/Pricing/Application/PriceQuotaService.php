@@ -127,6 +127,13 @@ final class PriceQuotaService implements PriceQuotas
                 }
             }
             foreach ($byVariant as $variantId => $variantQuantity) {
+                // Mỗi (suất, đơn, variant) một dòng: thêm hàng vào đơn (L117) cộng vào dòng đã có, để `release` không hoàn gấp đôi.
+                $usage = DB::table('price_quota_usages')->where('price_quota_id', $quotaId)->where('order_id', $orderId)->where('variant_id', $variantId)->lockForUpdate()->first(['id', 'quantity']);
+                if ($usage !== null) {
+                    DB::table('price_quota_usages')->where('id', $usage->id)->update(['quantity' => (int) $usage->quantity + $variantQuantity, 'updated_at' => now()]);
+
+                    continue;
+                }
                 DB::table('price_quota_usages')->insert([
                     'price_quota_id' => $quotaId, 'order_id' => $orderId, 'variant_id' => $variantId, 'customer_id' => $customerId,
                     'quantity' => $variantQuantity, 'created_at' => now(), 'updated_at' => now(),
@@ -145,22 +152,38 @@ final class PriceQuotaService implements PriceQuotas
         });
     }
 
-    public function release(int $orderId, array $quantities): void
+    public function release(int $orderId, array $lines): void
     {
-        DB::transaction(function () use ($orderId, $quantities): void {
-            $usages = DB::table('price_quota_usages')->where('order_id', $orderId)->whereIn('variant_id', array_keys($quantities))->where('quantity', '>', 0)->lockForUpdate()->get();
+        $lines = array_filter($lines, fn (QuotaLine $line): bool => $line->priceListCode !== null && $line->quantity > 0);
+        if ($lines === []) {
+            return;
+        }
+        DB::transaction(function () use ($orderId, $lines): void {
+            $quantities = [];
+            foreach ($lines as $line) {
+                $quantities[$line->priceListCode][$line->variantId] = ($quantities[$line->priceListCode][$line->variantId] ?? 0) + $line->quantity;
+            }
+            $usages = DB::table('price_quota_usages')->where('order_id', $orderId)->whereIn('variant_id', array_column($lines, 'variantId'))->where('quantity', '>', 0)->lockForUpdate()->get();
+            $codes = $this->listCodes($usages);
             foreach ($usages as $usage) {
-                $this->give($usage, min((int) $usage->quantity, (int) ($quantities[(int) $usage->variant_id] ?? 0)));
+                $this->give($usage, min((int) $usage->quantity, (int) ($quantities[$codes[(int) $usage->price_quota_id] ?? ''][(int) $usage->variant_id] ?? 0)));
             }
         });
     }
 
-    public function move(int $orderId, int $fromVariantId, int $toVariantId, int $quantity): void
+    public function move(int $orderId, QuotaLine $from, int $toVariantId): void
     {
-        DB::transaction(function () use ($orderId, $fromVariantId, $toVariantId, $quantity): void {
-            $usages = DB::table('price_quota_usages')->where('order_id', $orderId)->whereIn('variant_id', [$fromVariantId, $toVariantId])->lockForUpdate()->get();
-            foreach ($usages->where('variant_id', $fromVariantId)->where('quantity', '>', 0) as $usage) {
-                $moved = min((int) $usage->quantity, $quantity);
+        if ($from->priceListCode === null) {
+            return;
+        }
+        DB::transaction(function () use ($orderId, $from, $toVariantId): void {
+            $usages = DB::table('price_quota_usages')->where('order_id', $orderId)->whereIn('variant_id', [$from->variantId, $toVariantId])->lockForUpdate()->get();
+            $codes = $this->listCodes($usages);
+            foreach ($usages->where('variant_id', $from->variantId)->where('quantity', '>', 0) as $usage) {
+                if (($codes[(int) $usage->price_quota_id] ?? null) !== $from->priceListCode) {
+                    continue;
+                }
+                $moved = min((int) $usage->quantity, $from->quantity);
                 DB::table('price_quota_usages')->where('id', $usage->id)->update(['quantity' => (int) $usage->quantity - $moved, 'updated_at' => now()]);
                 // Mỗi (suất, đơn, variant) một dòng: `release` hoàn theo từng dòng, hai dòng sẽ hoàn gấp đôi.
                 $target = $usages->where('variant_id', $toVariantId)->firstWhere('price_quota_id', $usage->price_quota_id);
@@ -316,6 +339,17 @@ final class PriceQuotaService implements PriceQuotas
         if ($variantIds !== []) {
             SyncListPricesJob::dispatch(array_values(array_unique($variantIds)));
         }
+    }
+
+    /**
+     * @param  Collection<int, \stdClass>  $usages
+     * @return array<int, string> id suất => mã bảng giá
+     */
+    private function listCodes(Collection $usages): array
+    {
+        return $usages->isEmpty() ? [] : DB::table('price_quotas')->join('price_lists', 'price_lists.id', '=', 'price_quotas.price_list_id')
+            ->whereIn('price_quotas.id', $usages->pluck('price_quota_id')->unique()->values()->all())->pluck('price_lists.code', 'price_quotas.id')
+            ->map(fn (mixed $code): string => (string) $code)->all();
     }
 
     private function give(object $usage, int $quantity): void

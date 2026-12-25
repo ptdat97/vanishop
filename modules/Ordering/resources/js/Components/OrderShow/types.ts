@@ -26,6 +26,7 @@ export type PanelAction = {
 
 export type OrderLine = {
     id: number;
+    variant_id: number;
     cancelled_quantity: number;
     sku: string;
     name: string;

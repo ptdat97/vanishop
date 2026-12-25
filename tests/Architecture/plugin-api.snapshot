@@ -769,6 +769,10 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static invalidVariantChange(string $why): self
   static cannotChangeShippingFee(): self
   static invalidShippingFee(string $why): self
+  static cannotAddLines(): self
+  static invalidAddedLines(string $why): self
+  static addedLineOutOfStock(string $sku, int $available): self
+  static addedLinesOverQuota(array $issues): self
   static customerAgreementRequired(): self
   static stale(): self
   static cannotConfirmReceipt(): self
@@ -833,7 +837,10 @@ interface Modules\Ordering\Contracts\PackingSlipTemplate [experimental]
   label(): string
   view(): string
 class Modules\Ordering\Events\OrderAmountChanged
+  const SHIPPING_FEE = 'shipping_fee'
+  const LINES_ADDED = 'lines_added'
   __construct(int $orderId, string $publicId, string $changeId, string $kind, int $fromTotal, int $toTotal, string $reason, string $source)
+  changesLines(): bool
   difference(): int
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
@@ -1079,8 +1086,8 @@ interface Modules\Pricing\Contracts\PriceQuotas
   check(array $lines, ?int $customerId): array
   consume(int $orderId, ?int $customerId, array $lines): void
   revert(int $orderId): void
-  release(int $orderId, array $quantities): void
-  move(int $orderId, int $fromVariantId, int $toVariantId, int $quantity): void
+  release(int $orderId, array $lines): void
+  move(int $orderId, Modules\Pricing\Contracts\Data\QuotaLine $from, int $toVariantId): void
 interface Modules\Pricing\Contracts\PriceResolver
   forVariants(array $variantIds, Modules\Pricing\Contracts\Data\PricingContext $context): array
 interface Modules\Pricing\Contracts\PriceRounding [experimental]

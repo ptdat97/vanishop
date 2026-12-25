@@ -29,13 +29,13 @@ use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Domain\LinePromotions;
 use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Ordering\Events\OrderAmountChanged;
-use Modules\Ordering\Events\OrderAmountChangeRecorded;
 use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
+use Modules\Pricing\Contracts\Data\QuotaLine;
 use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Promotion\Contracts\PromotionEngine;
 use Modules\Shared\Context\CurrentContext;
@@ -65,6 +65,7 @@ final class OrderCommands implements OrderActions
         private readonly VariantDirectory $variants,
         private readonly LineComponents $components,
         private readonly PriceQuotas $quotas,
+        private readonly AmountChangeRecorder $amounts,
     ) {}
 
     /**
@@ -276,11 +277,7 @@ final class OrderCommands implements OrderActions
             // Ngân sách/lượt dùng khuyến mãi phản ánh giảm giá còn thực sự trên đơn (cả phần của hàng đã huỷ).
             $this->promotions->adjustUsage($order->id, $this->clawback->currentByPromotion($lines));
             $this->inventory->releaseQuantities((string) $order->reservation_key, $release, "order_lines_cancelled:{$cancellationId}");
-            $releasedQuotas = [];
-            foreach ($cancelled as $line) {
-                $releasedQuotas[$line['variant_id']] = ($releasedQuotas[$line['variant_id']] ?? 0) + $line['quantity'];
-            }
-            $this->quotas->release($order->id, $releasedQuotas);
+            $this->quotas->release($order->id, array_map(fn (int $lineId, int $quantity): QuotaLine => self::quotaLine($lines->get($lineId), $quantity), array_keys($quantities), $quantities));
             $this->event($order->id, 'lines_cancelled', $reason, [
                 'cancellation_id' => $cancellationId, 'cause' => $cause->value, 'lines' => $breakdown,
                 'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax'], 'promotion_clawback' => $clawback['total'], 'net' => $net],
@@ -342,7 +339,7 @@ final class OrderCommands implements OrderActions
                 throw OrderActionRejected::invalidVariantChange('out_of_stock');
             }
 
-            $this->quotas->move($order->id, (int) $line->variant_id, $variantId, $quantity);
+            $this->quotas->move($order->id, self::quotaLine($line, $quantity), $variantId);
 
             $from = ['variant_id' => (int) $line->variant_id, 'sku' => $line->sku, 'label' => VariantOptionsText::label((array) $line->variant_options)];
             $snapshot = [
@@ -397,10 +394,7 @@ final class OrderCommands implements OrderActions
     public function changeShippingFee(int $orderId, int $amount, string $reason, int $expectedLockVersion, bool $customerAgreed = false): void
     {
         DB::transaction(function () use ($orderId, $amount, $reason, $expectedLockVersion, $customerAgreed): void {
-            $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
-            if ($order->lock_version !== $expectedLockVersion) {
-                throw OrderActionRejected::stale();
-            }
+            $order = $this->amounts->lock($orderId, $expectedLockVersion);
             if (! self::canChangeAmounts($order)) {
                 throw OrderActionRejected::cannotChangeShippingFee();
             }
@@ -412,30 +406,23 @@ final class OrderCommands implements OrderActions
                 $amount === $old => throw OrderActionRejected::invalidShippingFee('unchanged'),
                 // Khoản COD không ghi được số 0.
                 $toTotal <= 0 && $order->payment_status === 'cod_pending' => throw OrderActionRejected::invalidShippingFee('zero_total'),
-                $toTotal > $fromTotal && ! $customerAgreed => throw OrderActionRejected::customerAgreementRequired(),
                 default => null,
             };
+            $this->amounts->requireAgreement($fromTotal, $toTotal, $customerAgreed);
 
             $order->update([
                 'shipping_amount' => $amount, 'total_amount' => $toTotal, 'shipping_method' => [...$order->shipping_method, 'fee' => $amount],
                 'lock_version' => $order->lock_version + 1,
             ]);
-            $changeId = (string) Str::ulid();
-            DB::table('order_adjustments')->insert([
-                'order_id' => $order->id, 'type' => 'shipping_fee', 'source' => 'core', 'code' => $changeId, 'label' => __('ordering::texts.order_commands.shipping_fee_changed'),
-                'amount' => $amount - $old, 'meta' => json_encode(['from' => $old, 'to' => $amount, 'reason' => $reason], JSON_UNESCAPED_UNICODE), 'created_at' => now(), 'updated_at' => now(),
-            ]);
-            $data = [
-                'change_id' => $changeId, 'from' => $old, 'to' => $amount, 'from_total' => $fromTotal, 'to_total' => $toTotal,
-                'customer_agreed' => $toTotal > $fromTotal, 'currency' => $order->currency_code,
-            ];
-            $this->event($order->id, 'shipping_fee_changed', $reason, $data);
-            $this->audit->record('order.shipping_fee_changed', 'order', $order->id, ['reason' => $reason, ...$data]);
-
-            $change = new OrderAmountChanged($order->id, $order->public_id, $changeId, 'shipping_fee', $fromTotal, $toTotal, $reason, 'staff');
-            event(new OrderAmountChangeRecorded($change));
-            event($change);
+            $fees = ['from' => $old, 'to' => $amount];
+            $this->amounts->record($order, (string) Str::ulid(), OrderAmountChanged::SHIPPING_FEE, 'shipping_fee_changed', $fromTotal, $reason,
+                ['type' => 'shipping_fee', 'label' => __('ordering::texts.order_commands.shipping_fee_changed'), 'amount' => $amount - $old, 'meta' => $fees], $fees);
         }, attempts: 3);
+    }
+
+    private static function quotaLine(OrderLine $line, int $quantity): QuotaLine
+    {
+        return new QuotaLine((int) $line->variant_id, (int) $line->product_id, $quantity, $line->price_list_code);
     }
 
     /** Đơn còn sửa được phần tiền (L117); đơn quốc tế thì chưa. */

@@ -7,6 +7,7 @@ namespace Plugin\Loyalty\Application;
 use Modules\Checkout\Events\OrderPlacing;
 use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderLinesCancelled;
@@ -58,7 +59,16 @@ final class OrderPoints
 
     public function linesCancelled(OrderLinesCancelled $event): void
     {
-        $this->takeBackLines($event->orderId, $event->cancellationId, array_sum(array_map(fn (array $line): int => (int) $line['amount'], $event->lines)));
+        // Tiền dòng của event gồm cả phí kèm dòng; so với đơn giá phải dùng số không có phí.
+        $recorded = array_column($this->orders->cancellations($event->orderId), 'lines', 'cancellation_id');
+        $this->takeBackLines($event->orderId, $event->cancellationId, array_sum(array_column($event->lines, 'amount')), $recorded[$event->cancellationId] ?? $event->lines);
+    }
+
+    public function amountChanged(OrderAmountChanged $event): void
+    {
+        if ($event->changesLines()) {
+            $this->earnMore($event->orderId);
+        }
     }
 
     public function returnResolved(ReturnResolved $event): void
@@ -86,9 +96,27 @@ final class OrderPoints
         return $this->takeBack($orderId, 'cancel', null);
     }
 
-    public function takeBackLines(int $orderId, string $cancellationId, int $amount): bool
+    /**
+     * Hàng thêm vào đơn sau khi đặt. Tiền hàng đã mua = dòng hiện tại + phần đã huỷ − khuyến mãi thu hồi, nên không phụ thuộc
+     * thứ tự chạy với listener huỷ một phần.
+     */
+    public function earnMore(int $orderId): bool
     {
-        return $this->takeBack($orderId, "cancellation:{$cancellationId}", $amount);
+        $purchased = $this->base($orderId);
+        foreach ($this->orders->cancellations($orderId) as $cancellation) {
+            $purchased += array_sum(array_column($cancellation['lines'], 'amount')) - $cancellation['promotion_clawback'];
+        }
+
+        return $this->ledger->earnMore($orderId, $purchased);
+    }
+
+    /**
+     * @param  int  $amount  tiền của phần huỷ, gồm phí kèm dòng
+     * @param  list<array{order_line_id: int, variant_id: int, quantity: int, amount: int}>  $lines
+     */
+    public function takeBackLines(int $orderId, string $cancellationId, int $amount, array $lines): bool
+    {
+        return $this->takeBack($orderId, "cancellation:{$cancellationId}", $amount, $this->discounted($orderId, $lines, 'amount'));
     }
 
     /**
@@ -99,14 +127,35 @@ final class OrderPoints
         $total = array_sum(array_map(fn (array $line): int => (int) $line['refund_amount'], $lines));
         $amount = $lines === [] ? $refundedAmount : min($total, max($refundedAmount, 0));
 
-        return $amount > 0 && $this->takeBack($orderId, "return:{$returnId}", $amount);
+        return $amount > 0 && $this->takeBack($orderId, "return:{$returnId}", $amount, $lines === [] ? $amount : min($amount, $this->discounted($orderId, $lines, 'refund_amount')));
     }
 
-    /** Thu hồi điểm tích và trả lại điểm đã dùng của phần đơn bị huỷ/trả (`amount` null = cả đơn). */
-    private function takeBack(int $orderId, string $reference, ?int $amount): bool
+    /**
+     * Phần tiền của các dòng có giảm giá. Điểm đã dùng trừ vào các dòng lúc đặt; hàng mua thêm sau đó không được giảm, nên huỷ
+     * hay trả hàng đó không trả lại điểm.
+     *
+     * @param  list<array<string, mixed>>  $lines  có `order_line_id`, `quantity` và số tiền ở `$key`
+     */
+    private function discounted(int $orderId, array $lines, string $key): int
+    {
+        $ordered = array_column($this->orders->lines($orderId), null, 'id');
+        $amount = 0;
+        foreach ($lines as $line) {
+            $orderLine = $ordered[(int) $line['order_line_id']] ?? null;
+            // Dòng đã huỷ hết không còn giảm giá: so tiền phần huỷ với đơn giá.
+            if ($orderLine === null || $orderLine->discountAmount > 0 || (int) $line[$key] < $orderLine->unitAmount * (int) $line['quantity']) {
+                $amount += (int) $line[$key];
+            }
+        }
+
+        return $amount;
+    }
+
+    /** Thu hồi điểm tích theo `$amount` và trả lại điểm đã dùng theo `$redeemedAmount` của phần đơn bị huỷ/trả (null = cả đơn). */
+    private function takeBack(int $orderId, string $reference, ?int $amount, ?int $redeemedAmount = null): bool
     {
         $reverted = $this->ledger->revert($orderId, $reference, $amount);
-        $refunded = $this->ledger->refundRedeemed($orderId, $reference, $amount);
+        $refunded = $this->ledger->refundRedeemed($orderId, $reference, $redeemedAmount);
 
         return $reverted > 0 || $refunded > 0;
     }

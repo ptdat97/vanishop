@@ -28,6 +28,7 @@ const AFTER_COMMIT_POINTS = [
     'custom/plugin/EInvoice/EInvoiceServiceProvider.php: ReturnResolved → closure' => ['swept', 'vani:einvoice:verify', 'custom/plugin/EInvoice/Tests/Feature/EInvoiceTest.php'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: CustomerAnonymized → closure' => ['swept', 'vani:customers:replay', 'custom/plugin/Loyalty/Tests/Feature/LoyaltyPluginTest.php'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: CustomerMerged → closure' => ['swept', 'vani:customers:replay', 'custom/plugin/Loyalty/Tests/Feature/LoyaltyPluginTest.php'],
+    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderAmountChanged → OrderPoints@amountChanged' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderCancelled → OrderPoints@cancelled' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderCompleted → OrderPoints@completed' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
     'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderLinesCancelled → OrderPoints@linesCancelled' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],

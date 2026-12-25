@@ -382,12 +382,12 @@ final class FulfillmentService implements ShipmentBooking
                 && ($this->registry->carrier($shipment->carrier_code)?->capabilities()->cancel ?? false));
     }
 
-    /** Đơn có vận đơn mà tổng thu hộ khác số còn phải thu khi giao. */
-    public function codOutdated(int $orderId): bool
+    /** Đơn có vận đơn mà hàng vừa đổi, hoặc tổng thu hộ khác số còn phải thu khi giao. */
+    public function outdated(int $orderId, bool $linesChanged): bool
     {
         $amounts = Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->pluck('cod_amount');
 
-        return $amounts->isNotEmpty() && (int) $amounts->sum() !== $this->orders->find($orderId)?->dueOnDelivery;
+        return $amounts->isNotEmpty() && ($linesChanged || (int) $amounts->sum() !== $this->orders->find($orderId)?->dueOnDelivery);
     }
 
     /**

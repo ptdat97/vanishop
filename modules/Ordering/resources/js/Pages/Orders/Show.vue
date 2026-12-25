@@ -13,6 +13,7 @@ import { compactButton, primaryButton, secondaryButton } from '@admin/styles';
 import type { ExtensionDetail } from '@admin/types';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
+import AddLinesDialog from '../../Components/OrderShow/AddLinesDialog.vue';
 import ChangeShippingFeeDialog from '../../Components/OrderShow/ChangeShippingFeeDialog.vue';
 import ChangeVariantDialog from '../../Components/OrderShow/ChangeVariantDialog.vue';
 import CustomerCard from '../../Components/OrderShow/CustomerCard.vue';
@@ -89,6 +90,7 @@ const props = defineProps<{
         change_address: boolean;
         change_variant: boolean;
         change_shipping_fee: boolean;
+        add_lines: boolean;
         note: boolean;
     };
 
@@ -133,6 +135,7 @@ const cancellingLines = ref(false);
 
 const historyCard = ref<InstanceType<typeof OrderHistory> | null>(null);
 const shippingFeeDialog = ref<InstanceType<typeof ChangeShippingFeeDialog> | null>(null);
+const addLinesDialog = ref<InstanceType<typeof AddLinesDialog> | null>(null);
 const variantDialog = ref<InstanceType<typeof ChangeVariantDialog> | null>(null);
 
 /* --------------------------------------------------------------------------
@@ -381,7 +384,8 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
         <div class="max-lg:contents lg:col-span-2 lg:space-y-6" data-grid-contents>
             <!-- Order lines -->
             <OrderLines v-model:cancelling="cancellingLines" :url="url" :order="order" :price-list-names="priceListNames" :can="can"
-                @change-variant="variantDialog?.open($event)" @change-shipping-fee="shippingFeeDialog?.open()" />
+                @change-variant="variantDialog?.open($event)" @change-shipping-fee="shippingFeeDialog?.open()"
+                @add-lines="addLinesDialog?.open($event)" />
 
             <!-- Plugin tabs -->
             <ExtensionTabs :tabs="extensions.tabs" />
@@ -443,6 +447,8 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
     </div>
     <!-- Change size/colour -->
     <ChangeVariantDialog ref="variantDialog" :url="url" :lock-version="order.lockVersion" :variant-choices="variantChoices" />
+    <!-- Add items -->
+    <AddLinesDialog ref="addLinesDialog" :url="url" :order="order" />
     <!-- Change shipping fee -->
     <ChangeShippingFeeDialog ref="shippingFeeDialog" :url="url" :order="order" />
 </template>

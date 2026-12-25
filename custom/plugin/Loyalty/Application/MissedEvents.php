@@ -14,7 +14,7 @@ use Modules\Returns\Contracts\ReturnStatistics;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
 
 /**
- * Bù điểm khi listener không chạy (tiến trình chết sau commit, plugin tạm tắt): so đơn đã huỷ, huỷ một phần, trả hàng, hoàn
+ * Bù điểm khi listener không chạy (tiến trình chết sau commit, plugin tạm tắt): so đơn mua thêm hàng, đã huỷ, huỷ một phần, trả hàng, hoàn
  * tất với sổ điểm rồi chạy lại đúng thao tác của listener. Khoá chống trùng của sổ (`type, order_id, reference`) giữ cho việc
  * đã ghi không bị ghi lần nữa.
  *
@@ -93,10 +93,11 @@ final class MissedEvents
 
     private function replayOrder(OrderData $order): bool
     {
-        $changed = false;
+        // Hàng mua thêm trước: thu hồi của lần huỷ sau tính theo cơ sở đã gồm phần mua thêm.
+        $changed = $this->points->earnMore($order->id);
         foreach ($this->orders->cancellations($order->id) as $cancellation) {
             // Tiền hàng của phần huỷ, như Σ `OrderLinesCancelled::$lines[].amount` (số ròng cộng lại khuyến mãi thu hồi).
-            $changed = $this->points->takeBackLines($order->id, $cancellation['cancellation_id'], $cancellation['amount'] + $cancellation['promotion_clawback']) || $changed;
+            $changed = $this->points->takeBackLines($order->id, $cancellation['cancellation_id'], $cancellation['amount'] + $cancellation['promotion_clawback'], $cancellation['lines']) || $changed;
         }
 
         return match ($order->status) {

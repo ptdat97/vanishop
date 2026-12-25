@@ -253,3 +253,39 @@ it('sửa phí giao trên điện thoại: hộp vừa màn hình, không tràn 
     expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
     $page->screenshot(filename: 'shipping-fee-mobile');
 });
+
+it('thêm hàng: tìm SKU, thấy giá, tồn, tổng mới rồi lưu; tăng số lượng từ dòng đang có', function () {
+    C::autoConfirmCod();
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+
+    $page = visit("/admin/orders/orders/{$order->id}")
+        ->click('[data-add-lines]')
+        ->assertButtonDisabled('[data-add-lines-submit]')
+        ->type('[data-add-lines-form] [role=combobox]', $this->m->sku)
+        ->click("[role=option]:has-text(\"{$this->m->sku}\")")
+        ->assertSeeIn('[data-new-total]', '530.000')->assertSeeIn('[data-difference]', '200.000')
+        ->fill('[data-add-lines-reason]', 'Khách nhắn thêm')
+        ->assertButtonDisabled('[data-add-lines-submit]')
+        ->click('[data-customer-agreed]')->click('[data-add-lines-submit]')
+        ->assertSee('Đã thêm hàng vào đơn.')->assertSeeIn('[data-lines-added-history]', "{$this->m->sku} × 1");
+    expect($order->fresh()->total_amount)->toBe(530_000);
+
+    $line = $order->lines()->where('variant_id', $this->s->id)->sole();
+    $page->click("[data-add-more=\"{$line->id}\"]")
+        ->assertSeeIn("[data-added-line=\"{$this->s->sku}\"]", 'Còn 9')->assertSeeIn('[data-new-total]', '830.000')
+        ->fill("[data-added-line=\"{$this->s->sku}\"] input", '10')
+        ->assertSeeIn("[data-added-line=\"{$this->s->sku}\"]", 'Không đủ hàng')->assertButtonDisabled('[data-add-lines-submit]')
+        ->assertNoJavaScriptErrors();
+});
+
+it('thêm hàng trên điện thoại: hộp vừa màn hình, không tràn ngang', function () {
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+    $line = $order->lines()->first();
+
+    $page = visit("/admin/orders/orders/{$order->id}")->resize(390, 844)
+        ->click("[data-add-more=\"{$line->id}\"]")->assertSeeIn('[data-new-total]', '630.000');
+    expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+    $page->screenshot(filename: 'add-lines-mobile');
+});
