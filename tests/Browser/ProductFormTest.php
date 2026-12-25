@@ -277,3 +277,23 @@ it('hộp xác nhận nổi trên popup biến thể cả khi vào trang sửa b
         ->assertVisible('[data-save-variants]')
         ->assertNoJavaScriptErrors();
 });
+
+it('ma trận nhiều SKU: bảng chi tiết vẽ 60 dòng đầu rồi vẽ thêm; sửa một dòng rồi lưu thì các SKU chưa vẽ vẫn nguyên (L110)', function () {
+    $product = T::product(null, ['product_code' => 'NHIEU01']);
+    PricingTestHelpers::variants($product, array_map(fn (int $i): string => "S{$i}-", range(1, 90)));
+    $rows = '() => document.querySelectorAll("[role=dialog] .vani-table tbody tr").length';
+
+    $page = visit("/admin/catalog/products/{$product->id}/edit")->click('[data-open-variants]')
+        ->assertSeeIn('[role="dialog"] [data-more-rows]', '30');
+    expect($page->script($rows))->toBe(60);
+    $page->fill('[role="dialog"] input[aria-label="Barcode"] >> nth=0', '8930000000017')
+        ->click('[role="dialog"] [data-more-rows] button')
+        ->assertNotPresent('[role="dialog"] [data-more-rows]');
+    expect($page->script($rows))->toBe(90);
+    $page->keys('[role="dialog"]', ['Escape'])->press('Lưu')->assertSee('Đã lưu')->assertNoJavaScriptErrors();
+
+    $variants = T::seed(fn () => Variant::query()->where('product_id', $product->id)->get(['barcode', 'status']));
+    expect($variants)->toHaveCount(90)
+        ->and($variants->pluck('barcode')->filter()->all())->toBe(['8930000000017'])
+        ->and($variants->pluck('status')->unique())->toHaveCount(1);
+});

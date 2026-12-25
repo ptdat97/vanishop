@@ -42,15 +42,15 @@ it('phiên lớn: bảng vẽ 200 dòng đầu, cuộn tới cuối thì vẽ th
         'stock_count_id' => $countId, 'variant_id' => 900_000 + $i, 'counted' => 1, 'on_hand_at_count' => 1, 'counted_at' => now(),
     ], range(1, 450)));
 
-    $page = visit("/admin/inventory/counts/{$countId}")->assertSeeIn('[data-count-more]', '250');
+    $page = visit("/admin/inventory/counts/{$countId}")->assertSeeIn('[data-more-rows]', '250');
     expect($page->script('() => document.querySelectorAll("tbody tr").length'))->toBe(200);
 
-    $page->script('() => document.querySelector("[data-count-more]").scrollIntoView()');
+    $page->script('() => document.querySelector("[data-more-rows]").scrollIntoView()');
     expect($page->script('() => new Promise((r) => setTimeout(() => r(document.querySelectorAll("tbody tr").length), 300))'))->toBeGreaterThan(200);
 
     $page->type('[data-count-find]', '#900450');
     expect($page->script('() => new Promise((r) => setTimeout(() => r(document.querySelectorAll("tbody tr").length), 200))'))->toBe(1);
-    $page->assertMissing('[data-count-more]')->assertNoJavaScriptErrors();
+    $page->assertMissing('[data-more-rows]')->assertNoJavaScriptErrors();
 });
 
 it('kiểm kê trên máy tính bảng dọc: ô số đếm đủ rộng để gõ; điện thoại ô rộng hết nửa thẻ', function () {

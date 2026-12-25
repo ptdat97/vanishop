@@ -281,6 +281,9 @@ return [
         'server_error' => 'The server ran into an error, try again later. If it keeps happening, tell an administrator.',
         'failed_status' => 'Could not complete the action (error code :status).',
     ],
+    'show_more_rows' => [
+        'more' => 'Show more (:count rows left)',
+    ],
     'toaster' => [
         'close' => 'Close',
         'notifications' => 'Notifications',

@@ -21,7 +21,6 @@ return [
     ],
     'counts_show' => [
         'find_sku' => 'Find SKU or name',
-        'show_more' => 'Show more (:count SKUs left)',
         'add' => 'Add',
         'add_from_file' => 'Add from file',
         'applied_applied' => 'applied :applied_at',

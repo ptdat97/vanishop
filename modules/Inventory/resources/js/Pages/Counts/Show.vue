@@ -3,12 +3,13 @@ import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import FileInput from '@admin/Components/FileInput.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
+import ShowMoreRows from '@admin/Components/ShowMoreRows.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { confirmAction } from '@admin/confirm';
 import { HttpError, postJson } from '@admin/http';
+import { useProgressiveRows } from '@admin/progressiveRows';
 import { inputClass, primaryButton, secondaryButton, dangerButton } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { useIntersectionObserver } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 
 type Line = { variant_id: number; sku: string; name: string; counted: number; on_hand_at_count: number; on_hand: number; delta: number; new_on_hand: number };
@@ -37,15 +38,8 @@ const shown = computed(() => {
     return props.lines.filter((line) => (!onlyDiff.value || line.delta !== 0) && (term === '' || line.sku.toLowerCase().includes(term) || line.name.toLowerCase().includes(term)));
 });
 const RENDER_STEP = 200;
-const renderLimit = ref(RENDER_STEP);
-const rendered = computed(() => shown.value.slice(0, renderLimit.value));
-const hiddenCount = computed(() => Math.max(0, shown.value.length - renderLimit.value));
-const showMore = (): void => {
-    renderLimit.value += RENDER_STEP;
-};
-watch([onlyDiff, find], () => (renderLimit.value = RENDER_STEP));
-const moreSentinel = ref<HTMLElement | null>(null);
-useIntersectionObserver(moreSentinel, ([entry]) => entry?.isIntersecting && showMore(), { rootMargin: '400px' });
+const { rendered, hiddenCount, showMore, reset } = useProgressiveRows(() => shown.value, RENDER_STEP);
+watch([onlyDiff, find], reset);
 const summary = computed(() => ({
     skus: props.lines.length,
     diff: props.lines.filter((line) => line.delta !== 0).length,
@@ -155,7 +149,5 @@ async function cancel(): Promise<void> {
             </span>
         </template>
     </DataTable>
-    <div v-if="hiddenCount" ref="moreSentinel" class="mt-3 text-center" data-count-more>
-        <button type="button" :class="secondaryButton" @click="showMore">{{ t('inventory::admin.counts_show.show_more', { count: hiddenCount }) }}</button>
-    </div>
+    <ShowMoreRows :count="hiddenCount" @more="showMore" />
 </template>

@@ -8,12 +8,14 @@ import MediaField from '@admin/Components/Media/MediaField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import Offcanvas from '@admin/Components/Offcanvas.vue';
 import Select from '@admin/Components/Select.vue';
+import ShowMoreRows from '@admin/Components/ShowMoreRows.vue';
 import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
 import { confirmAction } from '@admin/confirm';
 import { useLeaveGuard } from '@admin/forms';
 import { labelOptions } from '@admin/options';
 import { useStoreLocales } from '@admin/locales';
+import { useProgressiveRows } from '@admin/progressiveRows';
 import { slugify } from '@admin/slug';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { toast } from '@admin/toast';
@@ -377,6 +379,8 @@ function rowError(rowKey: string, variantId: number | null): string | null {
 
     return [...own, ...(provided ? [provided] : [])].join(' ') || null;
 }
+// Sản phẩm nhiều trăm SKU: vẽ dần bảng chi tiết, dòng có lỗi luôn được vẽ (L110). Lưu và áp hàng loạt vẫn tính trên mọi dòng.
+const { rendered: renderedRows, hiddenCount: hiddenRows, showMore: showMoreRows } = useProgressiveRows(() => rows.value, 60, (row) => Object.keys(errors.value).length > 0 && rowError(row.key, row.draft.variantId) !== null);
 const valueImageErrors = computed(() => Object.fromEntries(Object.entries(errors.value).filter(([field]) => field.startsWith('variants.images'))));
 const axisErrors = computed(() => Object.entries(errors.value).filter(([field]) => field === 'axes' || field.startsWith('axes.') || field === 'adopt_single').map(([, message]) => message));
 
@@ -757,7 +761,7 @@ const enabledCount = computed(() => rows.value.length);
                 <div class="min-w-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
                     <DataTable
                         :columns="tableColumns"
-                        :rows="rows"
+                        :rows="renderedRows"
                         :row-key="(row) => row.key"
                         :row-label="(row) => row.draft.sku"
                         :row-class="() => 'align-top'"
@@ -811,6 +815,7 @@ const enabledCount = computed(() => rows.value.length);
                         <template #expanded="{ row }"><p class="text-xs text-red-600">{{ rowError(row.key, row.draft.variantId) }}</p></template>
                     </DataTable>
                 </div>
+                <ShowMoreRows :count="hiddenRows" @more="showMoreRows" />
                 <!-- Ảnh của một SKU: bảng trượt bên phải, vẫn thấy ma trận phía sau. -->
                 <Offcanvas
                     :open="imageVariant !== null"

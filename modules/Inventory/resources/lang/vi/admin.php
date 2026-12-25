@@ -21,7 +21,6 @@ return [
     ],
     'counts_show' => [
         'find_sku' => 'Tìm SKU hoặc tên',
-        'show_more' => 'Hiện thêm (còn :count SKU)',
         'add' => 'Thêm',
         'add_from_file' => 'Thêm từ file',
         'applied_applied' => 'áp dụng :applied_at',

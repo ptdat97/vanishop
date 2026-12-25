@@ -281,6 +281,9 @@ return [
         'server_error' => 'Máy chủ gặp lỗi, thử lại sau. Nếu lỗi lặp lại, hãy báo quản trị.',
         'failed_status' => 'Không thực hiện được (mã lỗi :status).',
     ],
+    'show_more_rows' => [
+        'more' => 'Hiện thêm (còn :count dòng)',
+    ],
     'toaster' => [
         'close' => 'Đóng',
         'notifications' => 'Thông báo',
