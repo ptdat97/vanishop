@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
 import DateInput from '@admin/Components/DateInput.vue';
@@ -251,7 +251,7 @@ function removeCover(): void {
                 <Sortable v-if="chosen.length" v-slot="{ item: product, index, handle }" :model-value="chosen" tag="ol" item-tag="li" list-class="space-y-1 text-sm" item-class="flex items-center gap-1" :item-key="(product) => product.id" :item-label="(product) => product.name" :disabled="!can.manage" @update:model-value="reorderProducts">
                         <SortHandle v-if="can.manage" v-bind="handle" />
                         <span class="flex-1 truncate" :class="product.visible === false ? 'text-slate-400' : ''">{{ product.name }}<template v-if="product.visible === false"> {{ t('vani-cms::admin.content_form.hidden') }}</template></span>
-                        <button v-if="can.manage" type="button" class="px-1 text-red-600" :aria-label="t('vani-cms::admin.content_form.remove')" @click="removeProduct(index)"><CloseIcon class="size-4" /></button>
+                        <button v-if="can.manage" type="button" class="px-1 text-red-600" :aria-label="t('vani-cms::admin.content_form.remove')" @click="removeProduct(index)"><Icon name="x" class="size-4" /></button>
                 </Sortable>
                 <template v-if="can.manage && chosen.length < MAX_PRODUCTS">
                     <Combobox :key="chosen.length" model-value="" :search="searchProducts" :placeholder="t('vani-cms::admin.content_form.search_products_name_code')" :aria-label="t('vani-cms::admin.content_form.add_product')" @select="addProduct" />

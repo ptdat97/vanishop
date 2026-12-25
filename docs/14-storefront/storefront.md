@@ -355,9 +355,7 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | `<x-theme::alert>` | Khung thông báo: `type` (`success`, `error`, `warning`, `info`), `as` (thẻ bọc, mặc định `div`); role mặc định `alert` (error) / `status` (success), truyền `role` để đổi. |
   | `<x-theme::modal>` | `<dialog class="vani-modal">` có thanh tiêu đề và nút đóng: `id`, `title`; slot là nội dung. Mở bằng `data-vani-modal-open="<id>"`; thuộc tính khác (class, `data-*`, `data-vani-modal-autoopen`) vào `<dialog>`. Plugin dùng cho popup (vd. bảng size). |
   | `<x-theme::drawer>` | `<dialog class="vani-drawer">`: `id`, `title`, `header` (false: nội dung tự dựng tiêu đề `id="<id>-title"` và nút `data-vani-drawer-close`), `close-attributes` (thuộc tính cho nút đóng); slot là nội dung. |
-  | `<x-theme::close-icon>` | Dấu X (hình Lucide) cho mọi nút đóng / bỏ chọn; cỡ mặc định `size-5`, đổi bằng `class`. SVG nội tuyến nên dùng được trong `<template>` và HTML thay bằng JS; không gõ ký tự ×. |
-  | `<x-theme::chevron-icon>` | Mũi tên (hình Lucide) cho nút trước / sau của trình chiếu, thư viện ảnh, dải trượt: `direction` (`left`, `right`); cỡ như `close-icon`. |
-  | `<x-theme::arrow-icon>` | Mũi tên có thân (hình Lucide) cho link "xem thêm" và "lên đầu trang": `direction` (`right`, `up`); cỡ mặc định `size-4`. |
+  | `<x-theme::icon>` | Biểu tượng Lucide (đóng, mũi tên, dấu tích, phát video…): `name` theo tên Lucide, cỡ mặc định `size-5`, đổi bằng `class`. SVG nội tuyến nên dùng được trong `<template>` và HTML thay bằng JS; không gõ ký tự × › ✓ làm biểu tượng (dãy sao đánh giá giữ ký tự ★). |
   | `<x-theme::empty-state>` | Trạng thái trống: `message`, `action-url` + `action-label` (link), hoặc slot thay link. Lớp `vani-empty-state`. |
   | `<x-theme::error-state>` | Trang lỗi (`resources/views/errors/*`): `code`, `title`, `message`; slot `icon` (SVG), slot mặc định là các nút. |
   | `<x-theme::error>` | Lỗi không gắn với ô (`business`, nhóm lựa chọn): `name` (chuỗi hoặc mảng); slot in sau thông báo. |

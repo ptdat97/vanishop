@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ArrowIcon from '@admin/Components/ArrowIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import { t } from '@admin/i18n';
 import { controlClass, optionClass, popupClass } from '@admin/styles';
 import { matchesSearch, useAsyncOptions } from '@admin/search';
@@ -70,7 +70,7 @@ function onOpen(open: boolean): void {
                 class="w-full rounded-md bg-transparent px-3 py-2 focus:outline-hidden"
                 @update:model-value="onSearch"
             />
-            <ComboboxTrigger class="self-stretch px-2 text-slate-400 max-sm:px-4" :aria-label="t('shared::admin.combobox.open_list')"><ArrowIcon name="chevron-down" class="size-4" /></ComboboxTrigger>
+            <ComboboxTrigger class="self-stretch px-2 text-slate-400 max-sm:px-4" :aria-label="t('shared::admin.combobox.open_list')"><Icon name="chevron-down" class="size-4" /></ComboboxTrigger>
         </ComboboxAnchor>
         <ComboboxPortal>
             <ComboboxContent position="popper" :side-offset="4" :class="popupClass" class="max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto">
@@ -85,7 +85,7 @@ function onOpen(open: boolean): void {
                         :text-value="option.label"
                         :class="optionClass"
                     >
-                        <ComboboxItemIndicator class="absolute left-2 text-indigo-600">✓</ComboboxItemIndicator>
+                        <ComboboxItemIndicator class="absolute left-2 text-indigo-600"><Icon name="check" class="size-4" /></ComboboxItemIndicator>
                         {{ option.label }}
                     </ComboboxItem>
                     <p v-if="matching.length > MAX_SHOWN" class="px-3 py-2 text-xs text-slate-500">{{ t('shared::admin.combobox.max_shown_more_results_keep', { max_shown: matching.length - MAX_SHOWN }) }}</p>

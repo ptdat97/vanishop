@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends string | number | boolean | null">
+import Icon from '@admin/Components/Icon.vue';
 import { t } from '@admin/i18n';
 import { controlClass, popupSurfaceClass } from '@admin/styles';
 import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui';
@@ -71,7 +72,7 @@ const selected = computed({
                         class="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm leading-snug wrap-anywhere text-slate-900 outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-60 data-highlighted:bg-slate-100 data-highlighted:outline-1 data-highlighted:-outline-offset-1 data-highlighted:outline-slate-500 data-highlighted:outline-solid data-[state=checked]:bg-slate-50"
                     >
                         <SelectItemText>{{ item.label }}</SelectItemText>
-                        <SelectItemIndicator class="shrink-0 text-slate-700">✓</SelectItemIndicator>
+                        <SelectItemIndicator class="shrink-0 text-slate-700"><Icon name="check" class="size-4" /></SelectItemIndicator>
                     </SelectItem>
                 </SelectViewport>
             </SelectContent>

@@ -1,6 +1,5 @@
 <script setup lang="ts" generic="T extends string | number">
-import ArrowIcon from '@admin/Components/ArrowIcon.vue';
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import { t } from '@admin/i18n';
 import { controlClass, optionClass, popupClass } from '@admin/styles';
 import { matchesSearch, useAsyncOptions } from '@admin/search';
@@ -58,7 +57,7 @@ function onBackspace(event: KeyboardEvent): void {
         <ComboboxAnchor :class="controlClass" class="flex flex-wrap items-center gap-1 px-2 py-1.5 data-disabled:bg-slate-50 data-disabled:text-slate-500" :data-disabled="disabled || undefined">
             <span v-for="value in model" :key="value" class="inline-flex items-center gap-1 rounded bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700">
                 {{ labels.get(value) ?? value }}
-                <button v-if="!disabled" type="button" class="text-indigo-400 hover:text-indigo-700" :aria-label="t('shared::admin.multi_select.remove_get', { get: labels.get(value) ?? value })" @click.stop="remove(value)"><CloseIcon class="size-3" /></button>
+                <button v-if="!disabled" type="button" class="text-indigo-400 hover:text-indigo-700" :aria-label="t('shared::admin.multi_select.remove_get', { get: labels.get(value) ?? value })" @click.stop="remove(value)"><Icon name="x" class="size-3" /></button>
             </span>
             <ComboboxInput
                 :id="id"
@@ -68,7 +67,7 @@ function onBackspace(event: KeyboardEvent): void {
                 @update:model-value="onSearch"
                 @keydown.backspace="onBackspace"
             />
-            <ComboboxTrigger class="px-1 text-slate-400" :aria-label="t('shared::admin.multi_select.open_list')"><ArrowIcon name="chevron-down" class="size-4" /></ComboboxTrigger>
+            <ComboboxTrigger class="px-1 text-slate-400" :aria-label="t('shared::admin.multi_select.open_list')"><Icon name="chevron-down" class="size-4" /></ComboboxTrigger>
         </ComboboxAnchor>
         <ComboboxPortal>
             <ComboboxContent position="popper" :side-offset="4" :class="popupClass" class="max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto">
@@ -83,7 +82,7 @@ function onBackspace(event: KeyboardEvent): void {
                         :text-value="option.label"
                         :class="optionClass"
                     >
-                        <ComboboxItemIndicator class="absolute left-2 text-indigo-600">✓</ComboboxItemIndicator>
+                        <ComboboxItemIndicator class="absolute left-2 text-indigo-600"><Icon name="check" class="size-4" /></ComboboxItemIndicator>
                         {{ option.label }}
                     </ComboboxItem>
                     <p v-if="matching.length > MAX_SHOWN" class="px-3 py-2 text-xs text-slate-500">{{ t('shared::admin.multi_select.max_shown_more_results_keep', { max_shown: matching.length - MAX_SHOWN }) }}</p>

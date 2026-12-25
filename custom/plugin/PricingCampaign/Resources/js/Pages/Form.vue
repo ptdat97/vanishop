@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import MoneyInput from '@admin/Components/MoneyInput.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
@@ -230,7 +230,7 @@ const option = (prefix: string, values: string[]) => values.map((value) => ({ va
                         <template #cell-sale="{ row }"><template v-if="salePrice(row, row.list_min) !== null"><MoneyText :amount="salePrice(row, row.list_min) ?? 0" /><template v-if="row.list_max !== row.list_min && salePrice(row, row.list_max) !== null && salePrice(row, row.list_max) !== salePrice(row, row.list_min)"> – <MoneyText :amount="salePrice(row, row.list_max) ?? 0" /></template></template><span v-else class="text-red-600">{{ t('vani-pricing-campaign::admin.form.no_discount') }}</span></template>
                         <template #cell-quota="{ row }"><input v-model.number="row.quota" type="number" min="1" :class="[inputClass, 'sm:w-16']" :aria-label="t('vani-pricing-campaign::admin.form.quota')" /></template>
                         <template #cell-per_customer="{ row }"><input v-model.number="row.per_customer" type="number" min="1" :class="[inputClass, 'sm:w-16']" :aria-label="t('vani-pricing-campaign::admin.form.per_customer')" /></template>
-                        <template #cell-actions="{ row, index }"><button v-if="can.manage" type="button" class="text-red-600" :aria-label="t('vani-pricing-campaign::admin.form.remove')" @click="form.items.splice(index, 1)"><CloseIcon class="size-4" /></button><span v-else class="sr-only">{{ row.product_id }}</span></template>
+                        <template #cell-actions="{ row, index }"><button v-if="can.manage" type="button" class="text-red-600" :aria-label="t('vani-pricing-campaign::admin.form.remove')" @click="form.items.splice(index, 1)"><Icon name="x" class="size-4" /></button><span v-else class="sr-only">{{ row.product_id }}</span></template>
                         <template #expanded="{ row }"><p class="text-sm text-red-600">{{ itemError(row) }}</p></template>
                     </DataTable>
                     <p class="mt-2 text-xs text-slate-500">{{ t('vani-pricing-campaign::admin.form.strategy_hint', { symbol }) }}</p>

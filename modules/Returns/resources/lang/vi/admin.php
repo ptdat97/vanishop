@@ -46,7 +46,7 @@ return [
         'exchange_sku_sku' => 'Đổi sang SKU cho :sku',
         'instead_refund_enter_replacement_sku' => 'thay vì hoàn tiền — nhập SKU thay thế cho từng dòng trả. Cùng mẫu (đổi size/màu): không tính chênh; mẫu khác: theo giá hiện tại, khách bù phần thiếu (COD) hoặc được hoàn phần thừa. Đơn thay thế tạo khi nhận hàng trả, miễn phí giao.',
         'note_what_customer_reported' => 'Ghi chú (nội dung khách báo)',
-        'order_number' => '← Đơn :number',
+        'order_number' => 'Đơn :number',
         'products' => 'Sản phẩm',
         'purchased' => 'Đã mua',
         'quantity_return' => 'Số lượng trả',

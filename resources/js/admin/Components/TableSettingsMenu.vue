@@ -3,6 +3,7 @@
  * Menu cài đặt bảng của `DataTable`: chọn cột hiển thị (cột đầu và cột thao tác luôn hiện) và mật độ dòng. Lựa chọn lưu
  * theo nhân viên trên trình duyệt (`@admin/tableSettings`).
  */
+import Icon from '@admin/Components/Icon.vue';
 import { t } from '@admin/i18n';
 import { optionClass, popupClass } from '@admin/styles';
 import type { TableDensity } from '@admin/tableSettings';
@@ -53,7 +54,7 @@ const labelClass = 'px-2 pt-2 pb-1 text-[11px] font-medium tracking-[0.08em] tex
                     @select.prevent
                     @update:model-value="(visible: boolean) => emit('toggle', column.key, visible)"
                 >
-                    <DropdownMenuItemIndicator class="absolute left-2 text-indigo-700">✓</DropdownMenuItemIndicator>
+                    <DropdownMenuItemIndicator class="absolute left-2 text-indigo-700"><Icon name="check" class="size-4" /></DropdownMenuItemIndicator>
                     {{ column.label }}
                 </DropdownMenuCheckboxItem>
                 <!-- Điện thoại vẽ dòng thành thẻ: mật độ dòng không có tác dụng. -->
@@ -61,7 +62,7 @@ const labelClass = 'px-2 pt-2 pb-1 text-[11px] font-medium tracking-[0.08em] tex
                 <DropdownMenuLabel :class="labelClass" class="max-sm:hidden">{{ t('shared::admin.data_table.row_density') }}</DropdownMenuLabel>
                 <DropdownMenuRadioGroup class="max-sm:hidden" :model-value="density" @update:model-value="(value) => emit('density', value === 'compact' ? 'compact' : 'comfortable')">
                     <DropdownMenuRadioItem v-for="option in ['comfortable', 'compact']" :key="option" :value="option" :class="optionClass" :data-density="option" @select.prevent>
-                        <DropdownMenuItemIndicator class="absolute left-2 text-indigo-700">●</DropdownMenuItemIndicator>
+                        <DropdownMenuItemIndicator class="absolute left-2 text-indigo-700"><Icon name="check" class="size-4" /></DropdownMenuItemIndicator>
                         {{ t(`shared::admin.data_table.density_${option}`) }}
                     </DropdownMenuRadioItem>
                 </DropdownMenuRadioGroup>

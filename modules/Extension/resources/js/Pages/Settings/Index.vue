@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t, tc } from '@admin/i18n';
-import ArrowIcon from '@admin/Components/ArrowIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import { inputClass, secondaryButton } from '@admin/styles';
 import { confirmAction } from '@admin/confirm';
@@ -72,7 +72,7 @@ const preview = (labels: string[]): string => labels.slice(0, 3).join(' · ') + 
                     <span class="min-w-0 flex-1">
                         <span class="flex items-center justify-between gap-2">
                             <span class="text-base font-semibold text-slate-900">{{ group.title }}</span>
-                            <ArrowIcon name="arrow-right" class="size-4 shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-slate-700" />
+                            <Icon name="arrow-right" class="size-4 shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-slate-700" />
                         </span>
                         <span class="mt-1 block text-slate-600">{{ group.description }}</span>
                         <span class="mt-2 block truncate text-xs text-slate-400">{{ preview(group.labels) }}</span>

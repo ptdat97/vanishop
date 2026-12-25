@@ -13,6 +13,6 @@
     </form>
     <button type="button" data-vani-drawer-close autofocus aria-label="{{ __('theme::common.close') }}"
         class="inline-flex size-11 shrink-0 items-center justify-center text-foreground active:bg-subtle focus-visible:outline-2 focus-visible:outline-primary">
-        <x-theme::close-icon />
+        <x-theme::icon name="x" />
     </button>
 </div>

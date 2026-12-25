@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import AdminButton from '@admin/Components/AdminButton.vue';
 import AdminPanel from '@admin/Components/AdminPanel.vue';
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import Pagination from '@admin/Components/Pagination.vue';
 import ProgressBar from '@admin/Components/ProgressBar.vue';
 import { t } from '@admin/i18n';
@@ -386,7 +386,7 @@ onMounted(load);
                 :style="{ paddingLeft: `${0.5 + depth(path) * 0.75}rem` }"
                 @click="openFolder(path)"
             >
-                {{ path === '' ? '🗂' : '📁' }} {{ folderName(path) }}
+                <Icon :name="path === '' ? 'folders' : 'folder'" class="mr-1 inline size-4 align-text-bottom" />{{ folderName(path) }}
             </button>
             <div v-if="canManage" class="flex flex-wrap gap-x-3 gap-y-1 border-t border-slate-100 pt-2 text-xs">
                 <AdminButton variant="text" @click="createFolder">{{ t('shared::admin.media_media_manager.folder') }}</AdminButton>
@@ -453,14 +453,14 @@ onMounted(load);
                         <div class="relative aspect-square bg-slate-100">
                             <video v-if="item.kind === 'video' && !item.thumb_url" :src="`${item.url}#t=0.5`" muted playsinline preload="metadata" class="h-full w-full object-cover" />
                             <img v-else :src="item.thumb_url ?? item.url" :alt="item.name" loading="lazy" class="h-full w-full object-cover" />
-                            <span v-if="item.kind === 'video'" class="absolute bottom-1 left-1 rounded bg-slate-900/80 px-1.5 text-[10px] text-white">▶ Video</span>
+                            <span v-if="item.kind === 'video'" class="absolute bottom-1 left-1 inline-flex items-center gap-1 rounded bg-slate-900/80 px-1.5 text-[10px] text-white"><Icon name="play" class="size-2.5 fill-current" />Video</span>
                             <span v-if="item.usages_count" class="absolute top-1 left-1 rounded bg-emerald-600/90 px-1.5 text-[10px] text-white">{{ t('shared::admin.media_media_manager.use_usages_count', { usages_count: item.usages_count }) }}</span>
-                            <span v-if="selected.has(item.id)" class="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs text-white">✓</span>
+                            <span v-if="selected.has(item.id)" class="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600 text-xs text-white"><Icon name="check" class="size-3.5" /></span>
                         </div>
                         <div class="p-1.5 text-xs">
                             <p class="truncate font-medium">{{ item.name }}</p>
                             <p class="text-slate-400"><template v-if="item.width">{{ item.width }}×{{ item.height }} · </template>{{ size(item.size_bytes) }}</p>
-                            <p v-if="searching" class="truncate text-slate-400">📁 {{ folderName(item.folder) }}</p>
+                            <p v-if="searching" class="truncate text-slate-400"><Icon name="folder" class="mr-1 inline size-3.5 align-text-bottom" />{{ folderName(item.folder) }}</p>
                         </div>
                     </button>
                 </div>
@@ -487,7 +487,7 @@ onMounted(load);
                     <span class="absolute top-0.5 left-0.5 rounded bg-slate-900/70 px-1 text-[10px] text-white">{{ index + 1 }}</span>
                     <div class="mt-0.5 flex items-center justify-between text-xs">
                         <SortHandle v-bind="handle" />
-                        <button type="button" class="px-1 text-red-600" :aria-label="t('shared::admin.media_media_manager.deselect_name', { name: item.name })" @click="unselect(item)"><CloseIcon class="size-4" /></button>
+                        <button type="button" class="px-1 text-red-600" :aria-label="t('shared::admin.media_media_manager.deselect_name', { name: item.name })" @click="unselect(item)"><Icon name="x" class="size-4" /></button>
                     </div>
                 </Sortable>
             </div>

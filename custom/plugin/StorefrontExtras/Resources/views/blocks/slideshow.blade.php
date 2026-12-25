@@ -34,8 +34,8 @@
             @endforeach
         </div>
         @if ($multiple)
-            <button type="button" class="vani-carousel-nav left-2" data-carousel-prev aria-label="{{ __('theme::common.previous_image') }}"><x-theme::chevron-icon direction="left" /></button>
-            <button type="button" class="vani-carousel-nav right-2" data-carousel-next aria-label="{{ __('theme::common.next_image') }}"><x-theme::chevron-icon direction="right" /></button>
+            <button type="button" class="vani-carousel-nav left-2" data-carousel-prev aria-label="{{ __('theme::common.previous_image') }}"><x-theme::icon name="chevron-left" /></button>
+            <button type="button" class="vani-carousel-nav right-2" data-carousel-next aria-label="{{ __('theme::common.next_image') }}"><x-theme::icon name="chevron-right" /></button>
         @endif
     </section>
 @endif

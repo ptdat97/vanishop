@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon, { type IconName } from '@admin/Components/Icon.vue';
 import { bulkResultState, type BulkResult } from '@admin/bulkResult';
 import { t } from '@admin/i18n';
 import { firstTime, generalErrorMessages, httpErrorMessage, toast, toastState, type ToastTone } from '@admin/toast';
@@ -62,7 +62,7 @@ const toneClass: Record<ToastTone, string> = {
     warning: 'border-amber-200 border-l-amber-600 bg-white text-slate-800',
     info: 'border-slate-200 border-l-slate-900 bg-white text-slate-800',
 };
-const icon: Record<ToastTone, string> = { success: '✓', error: '!', warning: '!', info: 'i' };
+const icon: Record<ToastTone, IconName> = { success: 'circle-check', error: 'circle-alert', warning: 'triangle-alert', info: 'info' };
 const iconClass: Record<ToastTone, string> = { success: 'text-emerald-700', error: 'text-red-700', warning: 'text-amber-700', info: 'text-slate-900' };
 </script>
 
@@ -78,9 +78,9 @@ const iconClass: Record<ToastTone, string> = { success: 'text-emerald-700', erro
             :class="toneClass[item.tone]"
             :data-toast="item.tone"
         >
-            <span aria-hidden="true" class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-xs font-semibold" :class="iconClass[item.tone]">{{ icon[item.tone] }}</span>
+            <Icon :name="icon[item.tone]" class="size-5 shrink-0" :class="iconClass[item.tone]" />
             <ToastDescription class="flex-1 whitespace-pre-line">{{ item.message }}</ToastDescription>
-            <ToastClose class="opacity-70 hover:opacity-100" :aria-label="t('shared::admin.toaster.close')"><CloseIcon class="size-4" /></ToastClose>
+            <ToastClose class="opacity-70 hover:opacity-100" :aria-label="t('shared::admin.toaster.close')"><Icon name="x" class="size-4" /></ToastClose>
         </ToastRoot>
         <ToastViewport data-toaster class="fixed right-4 z-[60] flex w-96 max-w-[calc(100vw-2rem)] flex-col gap-2 outline-none" />
     </ToastProvider>

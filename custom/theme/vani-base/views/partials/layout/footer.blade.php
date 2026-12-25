@@ -1,5 +1,5 @@
 {{-- Storefront footer: hàng liên hệ, các cột menu, dòng cuối. Màu nền tối đặt bằng token ở css/app.css (.vani-site-footer). --}}
-<a href="#" class="mt-16 flex min-h-12 items-center justify-center gap-2 bg-subtle text-sm" data-vani-to-top>{{ __('theme::layout.back_to_top') }}<x-theme::arrow-icon direction="up" /></a>
+<a href="#" class="mt-16 flex min-h-12 items-center justify-center gap-2 bg-subtle text-sm" data-vani-to-top>{{ __('theme::layout.back_to_top') }}<x-theme::icon name="arrow-up" class="size-4 shrink-0" /></a>
 <footer class="vani-site-footer bg-background text-muted">
 
     @if ($contact = $shell['contact'])

@@ -13,7 +13,7 @@
         @if ($links !== [])
             <div class="flex flex-wrap gap-2">
                 @foreach ($links as $link)
-                    <a href="{{ $link['url'] }}" class="vani-pill">{{ $link['label'] }}<x-theme::arrow-icon /></a>
+                    <a href="{{ $link['url'] }}" class="vani-pill">{{ $link['label'] }}<x-theme::icon name="arrow-right" class="size-4 shrink-0" /></a>
                 @endforeach
             </div>
         @endif

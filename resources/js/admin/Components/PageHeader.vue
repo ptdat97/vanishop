@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ArrowIcon from '@admin/Components/ArrowIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import { t } from '@admin/i18n';
 import { rememberedListUrl } from '@admin/list';
 import { actionFocusClass } from '@admin/styles';
@@ -34,7 +34,7 @@ const backHref = computed(() => (props.backUrl ? rememberedListUrl(props.backUrl
                 :title="t('shared::admin.layout.back')"
                 data-page-back
             >
-                <ArrowIcon name="arrow-left" class="size-4" />
+                <Icon name="arrow-left" class="size-4" />
             </Link>
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">

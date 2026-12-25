@@ -6,7 +6,7 @@ export type CountryRate = { code: string; name: string; currency: string; bands:
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
@@ -35,7 +35,7 @@ const errors = computed(() => form.errors as Record<string, string | undefined>)
             <FormField class="flex-1" :label="t('vani-shipping-international::admin.rates.fee')" :error="errors[`bands.${index}.fee`]" required>
                 <MoneyInput v-model="band.fee" :currency="country.currency" :disabled="!canManage" />
             </FormField>
-            <button v-if="canManage" type="button" :class="dangerButton" class="mt-6" :aria-label="t('vani-shipping-international::admin.rates.remove', { number: index + 1 })" @click="form.bands.splice(index, 1)"><CloseIcon class="my-0.5 size-4" /></button>
+            <button v-if="canManage" type="button" :class="dangerButton" class="mt-6" :aria-label="t('vani-shipping-international::admin.rates.remove', { number: index + 1 })" @click="form.bands.splice(index, 1)"><Icon name="x" class="my-0.5 size-4" /></button>
         </div>
         <p v-if="errors.bands" class="text-sm text-red-600">{{ errors.bands }}</p>
         <div v-if="canManage" class="flex justify-between gap-3">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
@@ -538,7 +538,7 @@ const enabledCount = computed(() => rows.value.length);
         <aside class="space-y-3" :aria-label="t('catalog::admin.variant_matrix_editor.variant_options')">
             <div class="flex items-baseline justify-between gap-2">
                 <h3 class="text-sm font-semibold text-slate-900">{{ t('catalog::admin.variant_matrix_editor.text_1_options') }}</h3>
-                <a :href="urls.option_types" target="_blank" class="text-xs text-indigo-600 underline">{{ t('catalog::admin.variant_matrix_editor.option_catalogue') }}</a>
+                <a :href="urls.option_types" target="_blank" class="inline-flex items-center gap-0.5 text-xs text-indigo-600 underline">{{ t('catalog::admin.variant_matrix_editor.option_catalogue') }}<Icon name="arrow-up-right" class="size-3.5" /></a>
             </div>
             <p class="text-xs text-slate-500">{{ t('catalog::admin.variant_matrix_editor.up_3_axes_colour_size') }}</p>
         <!-- Bước 1 — Tuỳ chọn: trục (kéo để đổi thứ tự) và giá trị (kéo để đổi thứ tự hiển thị) -->
@@ -571,7 +571,7 @@ const enabledCount = computed(() => rows.value.length);
                                 :title="usedValueIds.has(valueId) ? t('catalog::admin.variant_matrix_editor.skus_remain_turn_off_value') : undefined"
                                 :aria-label="t('catalog::admin.variant_matrix_editor.remove_value_id', { value_id: valueName(valueId) })"
                                 @click="removeValue(axis, valueId)"
-                            ><CloseIcon class="size-3" /></button>
+                            ><Icon name="x" class="size-3" /></button>
                         </span>
                     </Sortable>
                     <!-- Ảnh nhãn theo sản phẩm (tuỳ chọn): ô ảnh cho từng giá trị; trống → trang sản phẩm hiện theo kiểu hiển thị. -->

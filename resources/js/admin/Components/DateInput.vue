@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ArrowIcon from '@admin/Components/ArrowIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import { controlClass, popupClass } from '@admin/styles';
 import { t } from '@admin/i18n';
 import type { SharedProps } from '@admin/types';
@@ -64,14 +64,14 @@ const value = computed<DateValue | undefined>({
                     <DatePickerInput v-else :part="segment.part" class="rounded px-0.5 tabular-nums focus:bg-indigo-50 focus:text-indigo-700 focus:outline-none data-placeholder:text-slate-400">{{ segment.value }}</DatePickerInput>
                 </template>
             </div>
-            <DatePickerTrigger class="ml-2 text-slate-400 hover:text-slate-700" :aria-label="t('shared::admin.date_input.open_calendar')">📅</DatePickerTrigger>
+            <DatePickerTrigger class="ml-2 text-slate-400 hover:text-slate-700" :aria-label="t('shared::admin.date_input.open_calendar')"><Icon name="calendar" class="size-4" /></DatePickerTrigger>
         </DatePickerField>
         <DatePickerContent :side-offset="4" :class="popupClass" class="p-3">
             <DatePickerCalendar v-slot="{ weekDays, grid }">
                 <DatePickerHeader class="mb-2 flex items-center justify-between">
-                    <DatePickerPrev class="rounded px-2 py-1 text-slate-600 hover:bg-slate-100" :aria-label="t('shared::admin.date_input.previous_month')"><ArrowIcon name="chevron-left" class="my-0.5 size-4" /></DatePickerPrev>
+                    <DatePickerPrev class="rounded px-2 py-1 text-slate-600 hover:bg-slate-100" :aria-label="t('shared::admin.date_input.previous_month')"><Icon name="chevron-left" class="my-0.5 size-4" /></DatePickerPrev>
                     <DatePickerHeading class="text-sm font-medium" />
-                    <DatePickerNext class="rounded px-2 py-1 text-slate-600 hover:bg-slate-100" :aria-label="t('shared::admin.date_input.next_month')"><ArrowIcon name="chevron-right" class="my-0.5 size-4" /></DatePickerNext>
+                    <DatePickerNext class="rounded px-2 py-1 text-slate-600 hover:bg-slate-100" :aria-label="t('shared::admin.date_input.next_month')"><Icon name="chevron-right" class="my-0.5 size-4" /></DatePickerNext>
                 </DatePickerHeader>
                 <DatePickerGrid v-for="month in grid" :key="month.value.toString()" class="w-full border-collapse select-none">
                     <DatePickerGridHead>

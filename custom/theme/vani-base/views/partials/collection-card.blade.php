@@ -16,6 +16,6 @@
                 <p class="mt-1 line-clamp-2 text-muted">{{ $collection['description'] }}</p>
             @endif
         </div>
-        <x-theme::chevron-icon direction="right" class="size-4 shrink-0 text-muted mt-0.5" />
+        <x-theme::icon name="chevron-right" class="size-4 shrink-0 text-muted mt-0.5" />
     </div>
 </a>

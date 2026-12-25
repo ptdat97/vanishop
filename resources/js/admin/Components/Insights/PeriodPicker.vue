@@ -4,7 +4,7 @@
  * tuỳ chọn hai ngày. Đổi kỳ = tải lại trang với `?preset=` (và `start`/`end` khi tuỳ chọn), giữ cuộn. Màn hình nhỏ:
  * một ô chọn kỳ thay hàng nút, ô ngày chỉ hiện khi chọn "Tuỳ chọn" (L115).
  */
-import ArrowIcon from '@admin/Components/ArrowIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import DateInput from '@admin/Components/DateInput.vue';
 import Select from '@admin/Components/Select.vue';
 import { t } from '@admin/i18n';
@@ -56,7 +56,7 @@ function chooseOnMobile(preset: string): void {
         </button>
         <div class="flex flex-wrap items-center gap-2" :class="mobilePreset === 'custom' ? '' : 'max-md:hidden'" data-period-custom>
             <div class="w-40"><DateInput v-model="start" :aria-label="t('shared::admin.period_picker.from')" /></div>
-            <ArrowIcon name="arrow-right" class="size-4 shrink-0 text-slate-400" />
+            <Icon name="arrow-right" class="size-4 shrink-0 text-slate-400" />
             <div class="w-40"><DateInput v-model="end" :aria-label="t('shared::admin.period_picker.to')" /></div>
             <button type="button" :class="[secondaryButton, active('custom')]" :aria-pressed="period.preset === 'custom'" @click="choose('custom')">{{ t('shared::admin.period_picker.apply') }}</button>
         </div>

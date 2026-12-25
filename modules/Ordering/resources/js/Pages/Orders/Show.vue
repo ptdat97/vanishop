@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
-import ArrowIcon from '@admin/Components/ArrowIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
 import ExtensionTabs from '@admin/Components/Extensions/ExtensionTabs.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
@@ -368,7 +368,7 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
                 }}
             </span>
 
-            <ArrowIcon v-if="index < steps.length - 1" name="chevron-right" class="size-3.5 shrink-0 text-slate-300" />
+            <Icon v-if="index < steps.length - 1" name="chevron-right" class="size-3.5 shrink-0 text-slate-300" />
         </li>
     </ol>
 

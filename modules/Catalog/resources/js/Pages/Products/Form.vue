@@ -4,6 +4,7 @@ import { useAdminForm } from '@admin/forms';
 import DateInput from '@admin/Components/DateInput.vue';
 import ExtensionFormSections from '@admin/Components/Extensions/ExtensionFormSections.vue';
 import FormField from '@admin/Components/FormField.vue';
+import Icon from '@admin/Components/Icon.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import FullscreenDialog from '@admin/Components/FullscreenDialog.vue';
 import MediaField from '@admin/Components/Media/MediaField.vue';
@@ -342,7 +343,7 @@ async function destroy(): Promise<void> {
                         <h2 class="text-sm font-medium">{{ t('catalog::admin.products_form.attributes') }}</h2>
                         <div class="flex items-center gap-3 text-xs">
                             <button type="button" class="text-indigo-600 underline" @click="quickAttribute.open = !quickAttribute.open">{{ t('catalog::admin.products_form.new_attribute') }}</button>
-                            <a :href="attributeUrls.index" target="_blank" class="text-indigo-600 underline">{{ t('catalog::admin.products_form.manage_attributes') }}</a>
+                            <a :href="attributeUrls.index" target="_blank" class="inline-flex items-center gap-0.5 text-indigo-600 underline">{{ t('catalog::admin.products_form.manage_attributes') }}<Icon name="arrow-up-right" class="size-3.5" /></a>
                         </div>
                     </div>
                     <p v-if="!attributeDefinitions.length && !quickAttribute.open" class="text-sm text-slate-500 sm:col-span-2">{{ t('catalog::admin.products_form.no_attributes_yet_material_fit') }}</p>

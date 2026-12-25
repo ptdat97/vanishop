@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Icon from '@admin/Components/Icon.vue';
 import MoneyInput from '@admin/Components/MoneyInput.vue';
 import AdminPanel from '@admin/Components/AdminPanel.vue';
 import FormField from '@admin/Components/FormField.vue';
@@ -174,7 +175,7 @@ async function dryRun(): Promise<void> {
         </PageHeader>
 
         <div v-if="rule?.warnings.length" class="mb-4 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800" data-workflow-warning>
-            <p v-for="warning in rule.warnings" :key="warning">⚠ {{ warning }}</p>
+            <p v-for="warning in rule.warnings" :key="warning"><Icon name="triangle-alert" class="mr-1 inline size-4 align-text-bottom" />{{ warning }}</p>
         </div>
 
         <p v-if="rule?.open_runs" class="mb-4 rounded-md border border-sky-200 bg-sky-50 p-3 text-sm text-sky-800" data-workflow-open-runs>

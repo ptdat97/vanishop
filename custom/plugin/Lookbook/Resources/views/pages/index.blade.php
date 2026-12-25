@@ -14,8 +14,8 @@
         </div>
         @if ($paginator->hasPages())
             <nav aria-label="{{ __('vani-lookbook::storefront.pagination') }}" class="mt-10 flex justify-between text-xs tracking-[0.12em] uppercase">
-                @if ($paginator->previousPageUrl())<a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="vani-text-link">{{ __('vani-lookbook::storefront.previous') }}</a>@else<span></span>@endif
-                @if ($paginator->nextPageUrl())<a href="{{ $paginator->nextPageUrl() }}" rel="next" class="vani-text-link">{{ __('vani-lookbook::storefront.next') }}</a>@endif
+                @if ($paginator->previousPageUrl())<a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="vani-text-link gap-2"><x-theme::icon name="arrow-left" class="size-4 shrink-0" />{{ __('vani-lookbook::storefront.previous') }}</a>@else<span></span>@endif
+                @if ($paginator->nextPageUrl())<a href="{{ $paginator->nextPageUrl() }}" rel="next" class="vani-text-link gap-2">{{ __('vani-lookbook::storefront.next') }}<x-theme::icon name="arrow-right" class="size-4 shrink-0" /></a>@endif
             </nav>
         @endif
     @endif

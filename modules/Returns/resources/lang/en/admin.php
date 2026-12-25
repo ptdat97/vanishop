@@ -46,7 +46,7 @@ return [
         'exchange_sku_sku' => 'Exchange SKU for :sku',
         'instead_refund_enter_replacement_sku' => 'instead of a refund — enter a replacement SKU for each returned line. Same product (size/colour swap): no price difference; another product: at the current price, the customer pays the difference (COD) or is refunded the excess. The replacement order is created when the return is received, with free shipping.',
         'note_what_customer_reported' => 'Note (what the customer reported)',
-        'order_number' => '← Order :number',
+        'order_number' => 'Order :number',
         'products' => 'Products',
         'purchased' => 'Purchased',
         'quantity_return' => 'Quantity to return',

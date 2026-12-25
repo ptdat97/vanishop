@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
+import Icon from '@admin/Components/Icon.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { primaryButton, secondaryButton } from '@admin/styles';
@@ -59,7 +60,7 @@ function createTemplates(): void {
             <template #cell-name="{ row }">
                 <span class="font-medium">{{ row.name }}</span>
                 <div class="text-xs text-slate-500">{{ t('vani-workflow::admin.index.when', { trigger: row.trigger_label }) }}</div>
-                <div v-for="warning in row.warnings" :key="warning" class="text-xs text-amber-700" data-workflow-warning>⚠ {{ warning }}</div>
+                <div v-for="warning in row.warnings" :key="warning" class="text-xs text-amber-700" data-workflow-warning><Icon name="triangle-alert" class="mr-1 inline size-3.5 align-text-bottom" />{{ warning }}</div>
             </template>
             <template #cell-failed="{ row }">
                 <Link v-if="row.failed" :href="row.failed_url" class="font-medium text-red-600 hover:underline">{{ row.failed }}</Link>

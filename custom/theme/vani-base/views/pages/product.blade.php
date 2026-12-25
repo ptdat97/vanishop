@@ -52,8 +52,8 @@
                         <img data-gallery-placeholder src="{{ $gallery['placeholder'] }}" alt="" class="pointer-events-none absolute inset-0 h-full w-full object-cover" @if ($gallery['visible_count'] > 0) loading="lazy" hidden @endif>
                     @endif
                     @if ($gallery['navigation'])
-                        <button type="button" class="vani-carousel-nav left-2 min-h-11 min-w-11" data-gallery-previous data-js-only @if ($gallery['visible_count'] < 2) hidden @else disabled @endif aria-label="{{ __('theme::common.previous_image') }}"><x-theme::chevron-icon direction="left" /></button>
-                        <button type="button" class="vani-carousel-nav right-2 min-h-11 min-w-11" data-gallery-next data-js-only @if ($gallery['visible_count'] < 2) hidden @endif aria-label="{{ __('theme::common.next_image') }}"><x-theme::chevron-icon direction="right" /></button>
+                        <button type="button" class="vani-carousel-nav left-2 min-h-11 min-w-11" data-gallery-previous data-js-only @if ($gallery['visible_count'] < 2) hidden @else disabled @endif aria-label="{{ __('theme::common.previous_image') }}"><x-theme::icon name="chevron-left" /></button>
+                        <button type="button" class="vani-carousel-nav right-2 min-h-11 min-w-11" data-gallery-next data-js-only @if ($gallery['visible_count'] < 2) hidden @endif aria-label="{{ __('theme::common.next_image') }}"><x-theme::icon name="chevron-right" /></button>
                         <span class="pointer-events-none absolute right-2 bottom-2 rounded-[var(--radius-full)] bg-surface/95 px-2.5 py-1 text-[11px] tabular-nums text-foreground" data-js-only data-gallery-counter @if ($gallery['visible_count'] < 2) hidden @endif>
                             <span data-gallery-position>1</span> / <span data-gallery-total>{{ $gallery['visible_count'] }}</span>
                         </span>
@@ -67,7 +67,7 @@
                                 @if ($thumb['thumb_url'])
                                     <img src="{{ $thumb['thumb_url'] }}" alt="" loading="lazy" decoding="async" width="{{ $thumb['width'] }}" height="{{ $thumb['height'] }}" class="h-full w-full object-cover">
                                 @else
-                                    <span class="flex h-full w-full items-center justify-center bg-black text-lg text-white" aria-hidden="true">▶</span>
+                                    <span class="flex h-full w-full items-center justify-center bg-black text-white"><x-theme::icon name="play" class="size-5 fill-current" /></span>
                                 @endif
                             </button>
                         @endforeach

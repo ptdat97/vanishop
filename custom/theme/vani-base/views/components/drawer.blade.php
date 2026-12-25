@@ -14,7 +14,7 @@
                 <h2 id="{{ $id }}-title" class="vani-panel-title">{{ $title }}</h2>
                 <button type="button" class="inline-flex size-11 items-center justify-center rounded-[var(--radius-full)] text-muted transition-colors hover:text-primary"
                     data-vani-drawer-close {{ new \Illuminate\View\ComponentAttributeBag($closeAttributes) }}
-                    aria-label="{{ __('theme::common.close') }}"><x-theme::close-icon /></button>
+                    aria-label="{{ __('theme::common.close') }}"><x-theme::icon name="x" /></button>
             </div>
         @endif
         {{ $slot }}

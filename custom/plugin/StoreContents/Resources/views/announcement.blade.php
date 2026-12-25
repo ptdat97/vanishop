@@ -7,8 +7,8 @@
         <p data-line @if ($index > 0) hidden @endif>{!! $line !!}</p>
     @endforeach
     @if (count($announcement['lines']) > 1)
-        <button type="button" data-prev hidden class="absolute inset-y-0 left-0 min-w-11 rounded-[var(--radius-full)]" aria-label="{{ __('vani-store-contents::storefront.previous_announcement') }}"><x-theme::chevron-icon direction="left" class="mx-auto size-4" /></button>
-        <button type="button" data-next hidden class="absolute inset-y-0 right-0 min-w-11 rounded-[var(--radius-full)]" aria-label="{{ __('vani-store-contents::storefront.next_announcement') }}"><x-theme::chevron-icon direction="right" class="mx-auto size-4" /></button>
+        <button type="button" data-prev hidden class="absolute inset-y-0 left-0 min-w-11 rounded-[var(--radius-full)]" aria-label="{{ __('vani-store-contents::storefront.previous_announcement') }}"><x-theme::icon name="chevron-left" class="mx-auto size-4" /></button>
+        <button type="button" data-next hidden class="absolute inset-y-0 right-0 min-w-11 rounded-[var(--radius-full)]" aria-label="{{ __('vani-store-contents::storefront.next_announcement') }}"><x-theme::icon name="chevron-right" class="mx-auto size-4" /></button>
     @endif
     @if ($scriptSrc !== '')
         <script src="{{ $scriptSrc }}" defer></script>

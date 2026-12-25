@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import { confirmAction, promptFields } from '@admin/confirm';
 import { t } from '@admin/i18n';
 import { hasFilters, savedQuery } from '@admin/listFilters';
@@ -61,7 +61,7 @@ async function remove(filter: SavedFilter): Promise<void> {
         >
             <button type="button" class="min-w-0 truncate py-0.5 pr-1 pl-2.5 font-medium max-sm:py-2" :aria-current="isActive(filter) ? 'page' : undefined" :disabled="disabled || busy" data-saved-filter-open @click="open(filter)">{{ filter.name }}</button>
             <button type="button" class="inline-flex size-5 max-sm:size-9 shrink-0 items-center justify-center rounded-full opacity-70 hover:opacity-100" :aria-label="t('shared::admin.saved_filters.delete', { name: filter.name })" :disabled="busy" data-saved-filter-delete @click="remove(filter)">
-                <CloseIcon class="size-3" />
+                <Icon name="x" class="size-3" />
             </button>
         </span>
         <button v-if="canSave" type="button" class="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900 disabled:opacity-50" :disabled="disabled || busy" data-saved-filter-save @click="save">{{ t('shared::admin.saved_filters.save') }}</button>

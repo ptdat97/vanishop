@@ -2,7 +2,7 @@
 import MoneyInput from '@admin/Components/MoneyInput.vue';
 import { t } from '@admin/i18n';
 import AdminButton from '@admin/Components/AdminButton.vue';
-import CloseIcon from '@admin/Components/CloseIcon.vue';
+import Icon from '@admin/Components/Icon.vue';
 import FormField from '@admin/Components/FormField.vue';
 import MediaPicker from '@admin/Components/Media/MediaPicker.vue';
 import Select from '@admin/Components/Select.vue';
@@ -156,7 +156,7 @@ function removeImage(imageId: number): void {
             <div class="flex flex-wrap items-start gap-2">
                 <div v-for="image in variant.images" :key="image.id" class="relative">
                     <img :src="image.url" alt="" class="h-24 w-18 rounded border border-slate-200 object-cover" />
-                    <AdminButton variant="plain" class="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white text-xs text-red-700 shadow" :aria-label="t('catalog::admin.default_variant_editor.delete_image')" @click="removeImage(image.id)"><CloseIcon class="size-3.5" /></AdminButton>
+                    <AdminButton variant="plain" class="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white text-xs text-red-700 shadow" :aria-label="t('catalog::admin.default_variant_editor.delete_image')" @click="removeImage(image.id)"><Icon name="x" class="size-3.5" /></AdminButton>
                 </div>
                 <AdminButton @click="picking = true">{{ t('catalog::admin.default_variant_editor.image_2') }}</AdminButton>
             </div>

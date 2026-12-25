@@ -2,6 +2,7 @@
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import FormField from '@admin/Components/FormField.vue';
+import Icon from '@admin/Components/Icon.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { useDateTime } from '@admin/datetime';
@@ -62,7 +63,7 @@ function submit(): void {
         :title="t('returns::admin.returns_create.create_return_exchange_request_order', { number: order.number })"
         :subtitle="t('returns::admin.returns_create.create_customer_s_behalf_phone')"
     >
-        <Link :href="orderUrl" :class="secondaryButton">{{ t('returns::admin.returns_create.order_number', { number: order.number }) }}</Link>
+        <Link :href="orderUrl" :class="secondaryButton" class="gap-1.5"><Icon name="arrow-left" class="size-4" />{{ t('returns::admin.returns_create.order_number', { number: order.number }) }}</Link>
     </PageHeader>
 
     <p v-if="deadlineText" class="mb-4 text-sm text-slate-600">{{ t('returns::admin.returns_create.return_deadline_under_policy_deadline', { deadline_text: deadlineText }) }}</p>
