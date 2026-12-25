@@ -41,7 +41,7 @@ VaniShop ưu tiên mô hình SME trước: giao diện quản trị đơn giản
 
 ## Trạng thái hiện tại
 
-Snapshot source ngày 2026-12-12: Core `0.5.244`, Extension API `1.106.0`, 18 module và 38 plugin. Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
+Snapshot source ngày 2026-12-25: Core `0.5.248`, Extension API `1.110.0`, 17 module và 41 plugin. Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
 
 **Chưa sẵn sàng mở bán production.** Còn cần xác minh tích hợp được chọn trên sandbox/OA thật, load test staging, pentest/CSP, diễn tập khôi phục trên hạ tầng/bucket thực, điều kiện pháp lý và hosting. Tình trạng theo module/plugin, P0/P1/P2 và bằng chứng nằm trong [docs/00-overview/status.md](docs/00-overview/status.md); lịch sử API plugin ở [CHANGELOG-extension](docs/04-extension/CHANGELOG-extension.md).
 
@@ -88,6 +88,7 @@ Snapshot source ngày 2026-12-12: Core `0.5.244`, Extension API `1.106.0`, 18 mo
 - Tra cứu đơn hàng cho khách hàng.
 - Quản lý thanh toán và hoàn tiền.
 - Quản lý vận đơn và giao hàng.
+- Sửa đơn trước khi giao: phí giao, thêm hàng, đổi size/màu hoặc đổi mẫu.
 - Hỗ trợ luồng đổi trả và hoàn tiền.
 
 ### 5. Payment & Fulfillment
@@ -103,6 +104,7 @@ Một số plugin đã được triển khai:
 | `vani.vietqr` | Thanh toán QR động |
 | `vani.vnpay` | Cổng thanh toán VNPay |
 | `vani.shipping-flat-rate` | Phí giao hàng cố định |
+| `vani.shipping-international` | Phí giao ra nước ngoài theo nước và khối lượng |
 | `vani.tax-vn-vat` | VAT Việt Nam |
 
 Mức độ tích hợp thực tế phụ thuộc cấu hình và trạng thái triển khai của từng plugin. Không phải mọi luồng đều đã sẵn sàng cho production.
@@ -133,6 +135,7 @@ Mức độ tích hợp thực tế phụ thuộc cấu hình và trạng thái 
 - Quản lý nội dung thông qua plugin CMS.
 - Trang chủ cấu thành từ các block.
 - Menu và nội dung storefront.
+- Nhiều thị trường, tiền tệ và ngôn ngữ, thêm ở Admin ([ADR-061](docs/19-adr/ADR-061-cross-border-markets.md)).
 - SEO metadata.
 - Hỗ trợ mở rộng theme và storefront bằng extension points.
 

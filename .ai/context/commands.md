@@ -10,7 +10,8 @@
 | Theo suite (`phpunit.xml`) | `--testsuite=Modules` · `Plugins` · `Architecture` · `Unit` · `Feature` |
 | Ranh giới + hợp đồng (bắt buộc khi đụng `Contracts/`, `Events/`, `hooks.php`, route API, plugin) | `php artisan test --compact --testsuite=Architecture` |
 | Concurrency (MySQL) | `vendor/bin/pest --compact --group=concurrency` |
-| Trình duyệt Admin | `vendor/bin/pest --compact --group=browser` |
+| Trình duyệt (Admin, storefront), điều kiện như CI | `npm run build && APP_URL=http://localhost:8000 REDIS_PORT=1 vendor/bin/pest --compact --group=browser` |
+| `php artisan migrate*` trên DB tạm | Phải đặt `VANI_PLUGINS_CACHE` riêng, xem [testing](../../docs/17-testing/testing.md) |
 | Cả bộ, chia phần như CI (chạy song song tại máy thì mỗi tiến trình một `TEST_TOKEN`, dùng MySQL thì thêm một DB riêng) | `TEST_TOKEN=1 vendor/bin/pest --compact --shard=1/3` |
 | Commit có được phép deploy không (CI xanh trên `main`) | `scripts/ci/deploy-gate.sh [SHA]` |
 | Type coverage như CI | `vendor/bin/pest --type-coverage --min=100` |

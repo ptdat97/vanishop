@@ -2,7 +2,7 @@
 
 > **Mục tiêu hiện tại (2026-12-01): một cửa hàng, một người bán; ưu tiên trải nghiệm vận hành SME.** ERP connector vẫn đóng băng ([roadmap](../20-roadmap/roadmap.md)); hạng mục ngoài phạm vi: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
 >
-> **Đối chiếu source ngày 2026-12-23, Core `0.5.248`, Extension API `1.110.0`**: 17 module, 40 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
+> **Đối chiếu source ngày 2026-12-25, Core `0.5.248`, Extension API `1.110.0`**: 17 module, 41 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
 >
 > Đếm lại: phiên bản `config/vanishop.php`; module `config/modules.php`; plugin `ls -d custom/plugin/*/ | wc -l`; trạng thái plugin `php artisan vani:plugin:list`.
 
@@ -10,13 +10,13 @@
 
 Đánh giá mới nhất (2026-12-22): [architecture-assessment](../20-roadmap/architecture-assessment.md); việc tiếp theo: [modernization-roadmap](../20-roadmap/modernization-roadmap.md).
 
-- **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 136 test, 135 pass và 1 skip (2026-12-23). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
+- **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 144 test, 143 pass và 1 skip (2026-12-25). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
 - **DDD thực dụng:** bounded context và contract tách theo nghiệp vụ; `PlaceOrder` là điều phối đồng bộ qua nhiều module trên cùng database. Không có căn cứ từ bộ architecture test hiện tại để kết luận cần viết lại ranh giới module.
-- **Microkernel và plugin:** 40 plugin trong `custom/plugin/` đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
+- **Microkernel và plugin:** 41 plugin trong `custom/plugin/` đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
 - **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 còn ở mức Designed. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
 - **Database, transaction và concurrency:** MySQL/InnoDB là mục tiêu production; checkout và tồn kho dùng transaction/row locks, còn worker outbox dùng `FOR UPDATE SKIP LOCKED`. Cache và queue mặc định là database; Redis/Horizon dùng khi có nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)); không có Redis counter cho flash sale. Các cơ chế này có test concurrency, nhưng tải production chưa được đo.
 - **Ranh giới event/outbox:** event nghiệp vụ được dispatch sau commit; listener Integration sau đó ghi event feed và fan-out outbox trong transaction riêng. Đây không phải transactional outbox nguyên tử với transaction đặt đơn. Nếu process dừng giữa hai bước, reconciliation định kỳ bù các event thuộc phạm vi hỗ trợ; xem [consistency](../02-architecture/consistency.md) và [integration-platform](../11-integration/integration-platform.md).
-- **Phân loại hoàn thiện:** `Completed` nghĩa là hoàn tất trong phạm vi một cửa hàng/VND đã chốt, không có nghĩa mọi tính năng thương mại đã có. Không có module nào được xếp `Needs Refactor` chỉ dựa trên bằng chứng hiện có; các giới hạn cụ thể và việc còn thiếu được ghi ở bảng module, backlog và P0/P1/P2 bên dưới.
+- **Phân loại hoàn thiện:** `Completed` nghĩa là hoàn tất trong phạm vi một cửa hàng đã chốt (bán trong nước bằng VND; bán ra nước ngoài theo [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), không có nghĩa mọi tính năng thương mại đã có. Không có module nào được xếp `Needs Refactor` chỉ dựa trên bằng chứng hiện có; các giới hạn cụ thể và việc còn thiếu được ghi ở bảng module, backlog và P0/P1/P2 bên dưới.
 
 ## Đợt 0.5.x (từ 2026-11-17)
 
@@ -44,6 +44,11 @@
 | Đơn, vận đơn (2026-12-18) | Đổi size/màu trên đơn trước khi giao (L41); đối soát phí hãng: ánh xạ cột, kiện hoàn, sửa phí (L42) | Chưa phát hành |
 | Set bán một SKU ([ADR-059](../19-adr/ADR-059-set-sku-components.md), 2026-12-19) | Set có món theo biến thể, tồn/giữ hàng/vận đơn/đổi trả theo món, giá và trang sản phẩm, báo cáo bán theo món, giỏ/thanh toán/đơn liệt kê món, file sản phẩm (L118–L121) | Chưa phát hành |
 | Dữ liệu demo (2026-12-19) | Dựng lại: mọi tính năng có dữ liệu nhìn thấy; plugin có `Database/<Tên>DemoContent.php` | Chưa phát hành |
+| Bán ra nước ngoài ([ADR-061](../19-adr/ADR-061-cross-border-markets.md) đợt 1–4, 2026-12-24) | Thị trường, tiền tệ, tỷ giá và ngôn ngữ thêm ở Admin; giá, giỏ, khuyến mãi, thanh toán, hoàn tiền theo tiền tệ; "Giao đến" và địa chỉ theo nước; phí giao quốc tế, dữ liệu hải quan, hoá đơn thương mại. Đợt 5 chờ điều kiện §10 của ADR | Chưa phát hành |
+| Sửa đơn trước khi giao (L117, 2026-12-25) | Sửa phí giao, thêm hàng, tăng số lượng, đổi sang mẫu khác; tiền chênh tự thu thêm hoặc hoàn; khách nhận tin sau mỗi lần sửa ([order §2.4–2.6](../09-order/order.md)) | Chưa phát hành |
+| Storefront (2026-12-24 → 12-25) | Bố cục bán lẻ mới, thẻ sản phẩm có ô màu và thêm nhanh, tìm kiếm toàn màn hình, thanh toán báo lỗi tại ô; trình chiếu không dùng Swiper, biểu tượng Lucide ([storefront](../14-storefront/storefront.md)) | Chưa phát hành |
+| Plugin mới (2026-12-24 → 12-25) | `vani.back-in-stock`, `vani.product-reviews`, `vani.shipping-international` | Chưa phát hành |
+| Vận hành Admin (2026-12-23 → 12-25) | Thao tác hàng loạt báo từng mục bị bỏ qua, xem trước khi nhập file, bộ lọc lưu sẵn, Tổng quan mở đúng việc cần xử lý; chênh lệch với cổng thanh toán vào "Đối soát lệch" (L104, L116, L142, L143) | Chưa phát hành |
 
 **Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
 
@@ -75,7 +80,7 @@
 | Locale `vi` (mới cài chỉ tiếng Việt; bật `en` ở Admin → Cài đặt → Cửa hàng, test chạy `vi,en`), tiền `VND`, `APP_NAME=VaniShop` | Implemented | `.env`, `.env.example` |
 | Inertia v3 + Vue 3 + TypeScript 5.9 (Admin) | Implemented | `resources/js/admin.ts`; build + `vue-tsc` pass |
 | Bộ component Admin trên Reka UI ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) | Implemented | `AdminButton`, `AdminPanel`, `ProgressBar`, `PageHeader`, bảng, phân trang, ô nhập và hộp thoại dùng chung. `AdminUiTest` kiểm tra quy ước của trang module và plugin. |
-| CI | Implemented (chạy trên GitHub từ 2026-12-22, khoảng 10 phút mỗi lượt) | `.github/workflows/ci.yml`: clean-room, license, Pint, vue-tsc, build, Pest (SQLite + MySQL 8.4), concurrency group trên MySQL 8.4 |
+| CI | Implemented (chạy trên GitHub từ 2026-12-22; 16–19 phút mỗi lượt, 2026-12-25) | `.github/workflows/ci.yml`; các job và bước: [testing §8](../17-testing/testing.md#8-ci) |
 | Larastan | Implemented | Level 6, không còn baseline (2026-12-18, L51; chỗ cố ý kiểm dữ liệu plugin trả sai kiểu dùng `@phpstan-ignore` có lý do), CI chặn lỗi mới; type coverage 100% (CI `--min=100` từ 2026-12-03); `composer audit` trong CI (ADR-032) |
 | Redis, Horizon | Implemented (tuỳ chọn) | Horizon đã cài + cấu hình (hàng đợi ưu tiên, dashboard dưới Admin, quyền `system.monitor`); Redis lỗi thì gián đoạn, không chuyển về database ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). Mặc định vẫn là `database`; một web node không cần Redis ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)) |
 | Lưu trữ S3 tại VN, backup, metric | Partially Implemented | S3 (`VANI_MEDIA_DISK=s3`, disk `s3_backup`), backup hằng đêm + monitor, Pulse tự host, cảnh báo tự động qua email/plugin (0.3.30); đã diễn tập khôi phục trên staging Docker (2026-12-22), chưa trên hạ tầng thật (ADR-032) |
@@ -137,9 +142,9 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Unit + feature test | Implemented: 281 file test trong module, 67 trong plugin, 129 trong `tests/` (2026-12-23; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
+| Unit + feature test | Implemented: 307 file test trong module, 71 trong plugin, 148 trong `tests/` (2026-12-25; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
 | Architecture test (R4, R5, R8, R9, R28, R29, strict types, không dùng hàm debug) | Implemented: `tests/Architecture/ArchitectureTest.php`, `MicrokernelTest.php` (R28: không implementation/mã/id plugin trong `modules/`), R29 vòng 0 không dùng module thương mại (0.3.39) |
-| Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (49 file); cần cài Playwright để chạy (`npx playwright install`) |
+| Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (64 file); cần cài Playwright để chạy (`npx playwright install`) |
 | Concurrency test | Implemented: `tests/Concurrency/ReservationConcurrencyTest.php` (12 tiến trình, tồn 5 → đúng 5 thành công; nhiều SKU đảo thứ tự không deadlock), `CartConcurrencyTest.php` (8 tiến trình cùng thêm vào một giỏ → cộng dồn đủ, một dòng), `CheckoutConcurrencyTest.php` (8 khách/tồn 3 → 3 đơn, cùng SĐT → đúng một hồ sơ khách; voucher 2 lượt/6 khách → 2 đơn; một giỏ đặt 5 lần song song → 1 đơn), `PaymentCallbackConcurrencyTest.php` (6 IPN trùng cùng lúc → 1 lần ghi nhận), `ReturnConcurrencyTest.php` (4 yêu cầu trả toàn bộ cùng lúc → 1), `OutboxConcurrencyTest.php` (4 worker, 40 message/10 đơn → mỗi message gửi đúng một lần, đúng thứ tự trong từng đơn) |
 | Observability | Partially: correlation id (header + `Context` + **ghi vào mọi dòng log** qua `App\Logging\ContextProcessor`); metric tối thiểu qua `Shared\Contracts\Metrics` → Pulse (counter nghiệp vụ/đối soát, gauge mỗi phút, thẻ "Thương mại"); `GET /health` tổng hợp (0.3.25); cảnh báo tự động `vani:alerts:check` (13 điều kiện, `alert_states`, kênh `mail` + `AlertChannel` cho plugin, ô Tổng quan — 0.3.30). Chưa có: tracing |
 

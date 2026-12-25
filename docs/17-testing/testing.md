@@ -1,12 +1,16 @@
 # Testing Strategy
 
-> Trạng thái: **Partially Implemented**. Đã có: testsuite `Modules` (`modules/*/Tests`), `Plugins` (`custom/plugin/*/Tests` và `tests/Plugins` — mọi plugin trong repo bật cùng lúc: cài/bật theo thứ tự phụ thuộc, `vani:plugin:doctor` không báo vấn đề ngoài thiếu khoá dịch vụ ngoài, `vani:flows` sạch, đặt đơn COD qua Storefront API, mở trang storefront/Admin chính; được phép đỏ khi plugin chờ cập nhật theo R38), `Architecture` (`tests/Architecture`); Pest áp dụng `TestCase` + `RefreshDatabase` cho mọi thư mục `Tests/Feature`; unit test của module không boot framework; CI chạy SQLite và MySQL 8.4. Contract test `PaymentGateway`: `Modules\Payment\Testing\PaymentGatewayContract` (áp cho `cod`, `manual_bank_transfer`, VNPay, VietQR và cổng mẫu); `ShippingCarrier`: `Modules\Fulfillment\Testing\ShippingCarrierContract` (áp cho `manual` và hãng mẫu). E2E (mức API, chưa có trình duyệt): `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php`. Concurrency test: `tests/Concurrency` (reservation, giỏ, PlaceOrder: không vượt tồn, không vượt lượt voucher, một giỏ một đơn; IPN trùng; group `concurrency`, bị loại khỏi lần chạy mặc định, tự skip nếu không phải MySQL; CI chạy bước riêng trên MySQL 8.4). Test trình duyệt (0.4.44): `tests/Browser` — Pest Browser + Playwright (Chromium), group `browser`, bị loại khỏi lần chạy mặc định; CI cài Chromium và chạy bước riêng. Contract test suite: mỗi extension point có `TAG` có `Modules\<Ctx>\Testing\<Tên>Contract` và ít nhất một implementation chạy nó (arch test `ModuleBoundaryTest`, 0.5.2). E2E storefront trên trình duyệt: `OrderJourneyTest`, `CheckoutMobileTest`, `StorefrontCartTest`.
+> Trạng thái: **Partially Implemented**. Đã có: testsuite `Modules` (`modules/*/Tests`), `Plugins` (`custom/plugin/*/Tests` và `tests/Plugins` — mọi plugin trong repo bật cùng lúc: cài/bật theo thứ tự phụ thuộc, `vani:plugin:doctor` không báo vấn đề ngoài thiếu khoá dịch vụ ngoài, `vani:flows` sạch, đặt đơn COD qua Storefront API, mở trang storefront/Admin chính; được phép đỏ khi plugin chờ cập nhật theo R38), `Architecture` (`tests/Architecture`); Pest áp dụng `TestCase` + `RefreshDatabase` cho mọi thư mục `Tests/Feature`; unit test của module không boot framework; CI chạy SQLite và MySQL 8.4. Contract test `PaymentGateway`: `Modules\Payment\Testing\PaymentGatewayContract` (áp cho `cod`, `manual_bank_transfer`, VNPay, VietQR và cổng mẫu); `ShippingCarrier`: `Modules\Fulfillment\Testing\ShippingCarrierContract` (áp cho `manual` và hãng mẫu). E2E mức API: `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php`. Concurrency test: `tests/Concurrency` (reservation, giỏ, PlaceOrder: không vượt tồn, không vượt lượt voucher, một giỏ một đơn; IPN trùng; group `concurrency`, bị loại khỏi lần chạy mặc định, tự skip nếu không phải MySQL; CI chạy bước riêng trên MySQL 8.4). Test trình duyệt (0.4.44): `tests/Browser` — Pest Browser + Playwright (Chromium), group `browser`, bị loại khỏi lần chạy mặc định; CI cài Chromium và chạy bước riêng. Contract test suite: mỗi extension point có `TAG` có `Modules\<Ctx>\Testing\<Tên>Contract` và ít nhất một implementation chạy nó (arch test `ModuleBoundaryTest`, 0.5.2). E2E storefront trên trình duyệt: `OrderJourneyTest`, `CheckoutMobileTest`, `StorefrontCartTest`.
 >
 > Chạy test trên MySQL local: `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest`.
 >
 > Trình duyệt thật (form, toast, dialog của Admin): `npm run build && npx playwright install chromium && vendor/bin/pest --group=browser`. `tests/Pest.php` bật lại Vite cho thư mục `Browser` (TestCase tắt Vite cho test HTTP). Lưu ý: `visit()` chỉ mở trang ở thao tác đầu tiên — kiểm một điều trên trang trước khi đổi dữ liệu phía server. Lỗi thì ảnh chụp ở `tests/Browser/Screenshots`.
+>
+> Test trình duyệt không được dựa vào máy dev. CI không có Redis và không có `vanishop.test`, nên trước khi push chạy như CI: `APP_URL=http://localhost:8000 REDIS_PORT=1 vendor/bin/pest --compact --group=browser`. Trang có thể chưa chạy xong JS khi `click` đã qua: cần JS thì chờ `assertScript('document.readyState', 'complete')`; đo màu, vị trí thì chờ hiệu ứng dừng.
 
 > Concurrency (nhiều tiến trình, MySQL thật): `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest --group=concurrency`. Test dùng `DatabaseTruncation` (không dùng transaction bọc test vì các tiến trình con phải thấy dữ liệu).
+>
+> **Chạy `php artisan migrate*` tay trên DB tạm thì phải đặt thêm `VANI_PLUGINS_CACHE=storage/framework/testing/plugins-tam.php`.** DB trống làm Core xoá file cache plugin; không đặt biến này thì mất file của web đang chạy trên máy và mọi trang plugin trả 404. Đã lỡ thì dựng lại bằng `php artisan vani:plugin:cache`. Test qua `pest` đã tách sẵn trong `phpunit.xml`.
 >
 > Nếu `pest` thoát mà không in gì (Laravel PAO của Boost nuốt output khi có fatal error), chạy lại với `PAO_DISABLE=1` để thấy lỗi.
 
@@ -115,14 +119,14 @@ Flow tối thiểu (chạy mỗi PR vào `main`, trên MySQL):
 
 Các job chạy song song, độc lập ([ci.yml](../../.github/workflows/ci.yml)): `secret scan`, `quality`, `sqlite` (2 phần), `mysql` (3 phần), `redis` (2 phần), `concurrency + migration`, `browser`. Bộ chính chia bằng `pest --shard=i/n`. CI chạy sau khi commit đã lên `main`, nên commit đỏ bị chặn ở bước deploy ([production §5](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy)).
 
-| Bước | Công cụ |
+| Job | Kiểm gì |
 |---|---|
-| Format | `vendor/bin/pint --test` |
-| Static analysis | Larastan level ≥ 6 |
-| Unit + Architecture | Pest (SQLite) |
-| Feature + Integration + Concurrency | Pest với service MySQL 8.4 |
-| Plugin | Test của mọi `custom/plugin/*` + contract test |
-| Clean-room & license | Grep chuỗi cấm, `composer licenses` ([clean-room](../01-principles/clean-room-license.md)) |
-| E2E | Pest Browser (mỗi lần push) |
+| `secret scan` | gitleaks trên toàn bộ lịch sử ([security](../15-security/security.md)) |
+| `quality` | [clean-room](../01-principles/clean-room-license.md), giấy phép, Pint, Larastan level 6, type coverage 100%, `composer audit`, `npm audit`, vue-tsc, `test:dnd`, `test:admin`, build |
+| `sqlite`, `mysql`, `redis` | Bộ chính (module, plugin, Architecture, Feature) trên SQLite, MySQL 8.4, và với cache + session ở Redis |
+| `concurrency + migration` | Group `concurrency`, group `mysql`, rollback rồi migrate lại, `vani:docs:schema --check`, vòng đời plugin trên MySQL 8.4 |
+| `browser` | Group `browser` trên Chromium |
+
+Bộ chính bỏ qua các group `browser`, `concurrency`, `mysql`, `performance` (nhóm cuối chỉ chạy tay); type coverage và quét khoá cũng là lệnh riêng. Chạy bộ chính đạt chưa có nghĩa CI đạt. Lệnh từng bước: [commands](../../.ai/context/commands.md).
 
 Mục tiêu coverage: ≥ 80% cho `Domain/` và `Application/` của Inventory, Checkout, Ordering, Payment, Promotion, Fulfillment.

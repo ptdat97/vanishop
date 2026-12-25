@@ -143,6 +143,7 @@ StorefrontExtras có block `extras_featured_collection` tại Admin → Giao di�
 - Cache trang, cache API và `SharedPageData` tách theo thị trường. Ở chế độ `cdn`, trang chỉ được CDN giữ khi khách xem đúng thị trường mặc định của URL; quy tắc cần đặt ở CDN: [operations](../18-operations/operations.md).
 - Theme: `$shell['ship_to']` (`null` khi chỉ có một thị trường) và `$seo['switcher']`, in ở `partials/layout/preferences`. `js/ship-to.js` ghi cookie rồi tải lại trang; đổi tiền tệ thì bỏ khoảng giá đang lọc.
 - Checkout có ô quốc gia khi cửa hàng giao hơn một nước. Đổi nước thì `js/checkout.js` ghi cookie rồi gửi form với `action=quote`: trang dựng lại theo thị trường mới, giữ thông tin liên hệ, bỏ địa chỉ của nước cũ. Địa chỉ đã lưu chỉ gợi ý địa chỉ của nước đang giao.
+- Khách đổi "Giao đến" hoặc nước ở checkout trước khi JS tải xong: lúc gắn, script so ô chọn với lựa chọn server in sẵn (`changedBeforeMount` trong `js/ship-to.js`), khác thì áp luôn. Vì vậy hai ô phải in `selected` cho lựa chọn hiện tại.
 - Ô địa chỉ của checkout và sổ địa chỉ lấy từ `AddressOptions::form()`: nước cửa hàng dùng tỉnh/phường, nước khác dùng `partials/international-address`. Sổ địa chỉ nhận mọi nước đang giao, `js/address-form.js` đổi bộ ô tại chỗ.
 - `price_min`, `price_max` trong URL và API theo đơn vị nhỏ nhất của tiền tệ. Ô nhập trên trang theo đơn vị chính, `listing.js` nhân `data-price-scale` khi gửi.
 - `GET /store` trả `market.current`, `market.options[]` (kèm bộ ô địa chỉ và ô bắt buộc của từng nước) để storefront ngoài tự làm ô chọn và form địa chỉ.

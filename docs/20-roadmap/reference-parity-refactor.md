@@ -421,7 +421,7 @@ Thứ tự trong một đợt theo nguyên tắc của roadmap: **Correctness �
 
 Chỉ giữ mục **còn mở hoặc làm dở**; mục đóng thì gỡ khỏi bảng, chi tiết ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), tài liệu gốc của chủ đề và git history. Số L không dùng lại; số tiếp theo: **L144**.
 
-Đã đóng (rà lại 2026-12-25): mọi số từ L1 đến L141 không có trong các bảng dưới. L27 đóng vì đã có trong code: địa chỉ theo quốc gia (`Countries::addressFormat()`, [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), chuẩn hoá chữ bỏ dấu dùng được cho mọi ngôn ngữ chữ Latinh. L143 đóng 2026-12-25: chênh lệch với cổng vào "Đối soát lệch". L142 đóng 2026-12-25: cảnh báo và số đo lệch tồn chỉ tính phiên đối soát mới nhất. L104 đóng 2026-12-25: thao tác hàng loạt, nhập/xuất file và trang Tổng quan đã rà xong. L141 đóng: controller plugin không tự truy vấn, test R9/D4 kiểm cả plugin.
+Đã đóng (rà lại 2026-12-25): mọi số từ L1 đến L143 không có trong các bảng dưới. L27 đóng vì đã có trong code: địa chỉ theo quốc gia (`Countries::addressFormat()`, [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), chuẩn hoá chữ bỏ dấu dùng được cho mọi ngôn ngữ chữ Latinh. L143 đóng 2026-12-25: chênh lệch với cổng vào "Đối soát lệch". L142 đóng 2026-12-25: cảnh báo và số đo lệch tồn chỉ tính phiên đối soát mới nhất. L104 đóng 2026-12-25: thao tác hàng loạt, nhập/xuất file và trang Tổng quan đã rà xong. L141 đóng: controller plugin không tự truy vấn, test R9/D4 kiểm cả plugin.
 
 ### Chờ bên ngoài: dịch vụ ngoài đang đóng băng, hạ tầng thật, hoặc phụ thuộc chưa duyệt
 
