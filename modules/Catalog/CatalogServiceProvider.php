@@ -23,6 +23,7 @@ use Modules\Catalog\Application\Media\EloquentMediaDirectory;
 use Modules\Catalog\Application\Media\EloquentMediaUrls;
 use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Application\Media\ImageSizes;
+use Modules\Catalog\Application\Media\LibraryMediaUploads;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Media\MediaModels;
 use Modules\Catalog\Application\Products\EloquentCustomsDirectory;
@@ -54,6 +55,7 @@ use Modules\Catalog\Contracts\ImageFormat;
 use Modules\Catalog\Contracts\ListingAvailability;
 use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Catalog\Contracts\MediaUploads;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Contracts\ProductViewRecorder;
 use Modules\Catalog\Contracts\PublicationSchedule;
@@ -134,6 +136,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         // Bộ lọc phụ của SkuPicker (EP v3 X1): plugin lọc SKU theo dữ liệu riêng (bộ sưu tập, nhãn…); id = variant id.
         $this->app->make(AdminScreen::class)->declareResource('variant');
         $this->app->bind(MediaDirectory::class, EloquentMediaDirectory::class);
+        $this->app->bind(MediaUploads::class, LibraryMediaUploads::class);
         // Scoped: ghi nhớ ảnh đã tra trong một request (một trang tra cùng ảnh nhiều lần).
         $this->app->scoped(MediaUrls::class, EloquentMediaUrls::class);
         $this->app->bind(ProductViewRecorder::class, ProductViewBeacon::class);

@@ -48,7 +48,7 @@ final class MediaManager
     }
 
     /**
-     * Có từ khoá → tìm theo tên trong mọi thư mục; không có → ảnh của thư mục đang mở (không gồm thư mục con).
+     * Có từ khoá → tìm theo tên trong mọi thư mục (trừ ảnh khách gửi qua plugin); không có → ảnh của thư mục đang mở (không gồm thư mục con).
      *
      * @param  array{folder?: string|null, keyword?: string|null, sort?: string|null, order?: string|null, kind?: string|null}  $filters
      * @return LengthAwarePaginator<int, Media>
@@ -66,7 +66,8 @@ final class MediaManager
             ->when(($filters['kind'] ?? null) === 'image', fn (Builder $query) => $query->where('mime_type', 'not like', 'video/%'))
             ->when(
                 $keyword !== '',
-                fn (Builder $query) => $query->where('original_name', 'like', '%'.addcslashes($keyword, '%_\\').'%'),
+                fn (Builder $query) => $query->where('original_name', 'like', '%'.addcslashes($keyword, '%_\\').'%')
+                    ->whereRaw('substr(folder, 1, ?) <> ?', [strlen(MediaLibrary::UPLOADS_FOLDER), MediaLibrary::UPLOADS_FOLDER]),
                 fn (Builder $query) => $query->where('folder', (string) ($filters['folder'] ?? '')),
             )
             ->orderBy($sort, $order)

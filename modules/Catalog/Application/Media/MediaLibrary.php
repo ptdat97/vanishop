@@ -17,13 +17,17 @@ use Modules\Catalog\Persistence\Models\Mediable;
  */
 final class MediaLibrary
 {
+    /** Thư mục hệ thống chứa ảnh khách gửi qua plugin (MediaUploads); nhân viên không tạo được tên có `_`. */
+    public const string UPLOADS_FOLDER = '_uploads/';
+
     public function __construct(
         private readonly string $disk,
         private readonly ImageCache $cache,
     ) {}
 
     /**
-     * Ảnh trùng nội dung với ảnh đã có → trả ảnh cũ (giữ thư mục/tên của ảnh cũ).
+     * Ảnh trùng nội dung với ảnh đã có → trả ảnh cũ (giữ thư mục/tên của ảnh cũ). Riêng ảnh khách gửi mà nhân viên tải lại
+     * thì chuyển sang thư mục của nhân viên: từ đó là ảnh của thư viện, `MediaUploads::discard()` không xoá nữa.
      */
     public function store(UploadedFile $file, string $folder = ''): Media
     {
@@ -36,6 +40,10 @@ final class MediaLibrary
             $storage = Storage::disk($existing->disk);
             if (! $storage->exists($existing->path)) {
                 $storage->putFileAs(dirname($existing->path), $file, basename($existing->path));
+            }
+
+            if (str_starts_with($existing->folder, self::UPLOADS_FOLDER) && ! str_starts_with($folder, self::UPLOADS_FOLDER)) {
+                $existing->update(['folder' => $folder, 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255)]);
             }
 
             if ($existing->isVideo() && ($existing->width === null || $existing->height === null)) {

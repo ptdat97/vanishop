@@ -449,4 +449,12 @@ return [
         'args' => ['order' => 'array<string, mixed> (OrderPresenter::present)'],
         'description' => 'Sau thông tin đơn tìm thấy trên trang tra cứu đơn hàng.',
     ],
+    'vani.storefront.structured_data.product' => [
+        'type' => 'filter',
+        'visibility' => 'public',
+        'since' => '0.5',
+        'on_error' => 'skip',
+        'args' => ['data' => 'array<string, mixed> (schema.org Product)', 'product' => 'array<string, mixed> (ProductViews::detail)'],
+        'description' => 'Thêm khoá vào JSON-LD Product (aggregateRating, review) ở trang sản phẩm và seo.json_ld của Storefront API. Khoá Core dựng không đổi được; lỗi hoặc kiểu khác mảng thì giữ dữ liệu của Core.',
+    ],
 ];

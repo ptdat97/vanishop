@@ -1,6 +1,7 @@
 <?php
 
 use Modules\Catalog\Contracts\MediaUrls;
+use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Storefront\View\ProductPage;
 use Modules\Storefront\View\VariantSelector;
 
@@ -41,6 +42,19 @@ it('JSON-LD: mọi SKU cùng giá → Offer một giá; khác giá → khoảng 
     expect($offers(300_000, 300_000))->toBe(['@type' => 'Offer', 'price' => 300_000, 'priceCurrency' => 'VND',
         'availability' => 'https://schema.org/InStock', 'url' => route('storefront.product', 'dam-lua')])
         ->and($offers(200_000, 300_000))->toMatchArray(['@type' => 'AggregateOffer', 'lowPrice' => 200_000, 'highPrice' => 300_000]);
+});
+
+it('JSON-LD: hook thêm được khoá mới, không đổi khoá của Core (kể cả khoá đang vắng); listener lỗi giữ dữ liệu Core', function () {
+    $hooks = app(HookManager::class);
+    $jsonLd = fn (): array => json_decode(app(ProductPage::class)->for(($this->product)())['meta']['json_ld'][0], true);
+    $core = $jsonLd();
+    $hooks->onFilter('vani.storefront.structured_data.product', fn (array $data, array $product): array => [
+        ...$data, 'name' => 'Tên khác', 'offers' => ['@type' => 'Offer', 'price' => 1], 'aggregateRating' => ['@type' => 'AggregateRating', 'ratingValue' => 4.5, 'reviewCount' => $product['id']],
+    ]);
+    $hooks->onFilter('vani.storefront.structured_data.product', fn (): never => throw new RuntimeException('lỗi plugin'));
+
+    expect($core)->not->toHaveKey('offers')
+        ->and($jsonLd())->toBe([...$core, 'aggregateRating' => ['@type' => 'AggregateRating', 'ratingValue' => 4.5, 'reviewCount' => 1]]);
 });
 
 it('gallery: ảnh phóng to chưa có metadata gốc dùng srcset; thiếu ảnh chung chỉ hiện khung ảnh thay thế', function () {

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application\Seo;
 
+use Modules\Extension\Facades\Hook;
 use Modules\Shared\Domain\Money\Currency;
 
 /**
@@ -11,12 +12,18 @@ use Modules\Shared\Domain\Money\Currency;
  */
 final class StructuredData
 {
+    /** Khoá do Core dựng (có thể vắng khi thiếu dữ liệu, vd. `offers` khi chưa có giá): plugin không đặt được. */
+    private const array PRODUCT_KEYS = ['@context', '@type', 'name', 'sku', 'image', 'description', 'brand', 'url', 'offers'];
+
     /**
+     * Plugin thêm khoá mới (vd. `aggregateRating`) qua filter `vani.storefront.structured_data.product`; khoá của Core
+     * luôn giữ giá trị Core dựng.
+     *
      * @param  array<string, mixed>  $product  ProductViews::detail
      */
     public static function product(array $product): string
     {
-        return self::encode(array_filter([
+        $data = array_filter([
             '@context' => 'https://schema.org',
             '@type' => 'Product',
             'name' => $product['name'],
@@ -26,7 +33,11 @@ final class StructuredData
             'brand' => $product['brand'] === null ? null : ['@type' => 'Brand', 'name' => $product['brand']['name']],
             'url' => $product['url'] ?? null,
             'offers' => $product['price'] === null ? null : self::offer($product),
-        ], fn (mixed $value): bool => $value !== null));
+        ], fn (mixed $value): bool => $value !== null);
+        $filtered = Hook::filter('vani.storefront.structured_data.product', $data, $product);
+        $added = is_array($filtered) ? array_diff_key($filtered, array_flip(self::PRODUCT_KEYS)) : [];
+
+        return self::encode([...$data, ...array_filter($added, fn (mixed $value, int|string $key): bool => is_string($key) && $value !== null, ARRAY_FILTER_USE_BOTH)]);
     }
 
     /**

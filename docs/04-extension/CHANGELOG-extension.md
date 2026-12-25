@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — hook `vani.storefront.structured_data.product` và contract `MediaUploads`:** plugin thêm khoá vào JSON-LD `Product` (khoá Core dựng giữ nguyên); plugin lưu ảnh khách gửi qua `Catalog\Contracts\MediaUploads` (`store`, `discard`), ảnh nằm ở `_uploads/<plugin id>` và không hiện trong Thư viện ảnh. Implementation mới chạy `MediaUploadsContract`. Plugin không cần sửa.
+
 - **Phá vỡ — theme, trình chiếu (L140):** `.vani-carousel` chạy bằng cuộn của trình duyệt, không tải Swiper. HTML mới: `.vani-carousel[data-interval]` > `.vani-carousel-track[data-carousel-track]` > slide; bỏ `swiper`, `swiper-wrapper`, `swiper-slide`, `data-carousel` (JSON), `[data-carousel-pagination]`. Gỡ gói `swiper` và `window.vaniLoadVendor('swiper')`; plugin cần Swiper thì tự đóng gói. **Plugin cần cập nhật** nếu tự in `.vani-carousel`; trong repo chỉ có `vani.storefront-extras`, đã sửa.
 
 - **Mới — `sku` trong ô màu của thẻ sản phẩm:** `colors[]` (`product-card.v1`, `ProductCards`) thêm `sku`: SKU đang bán đầu tiên của màu, null khi màu chưa có SKU đang bán. Client nối `?sku=` để mở trang chi tiết đúng màu.

@@ -120,6 +120,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `StockOverview`, `StockJournal` | Đọc: duyệt SKU còn tồn bán online theo lô (0.5.97, báo cáo hàng bán chậm); sổ biến động theo SKU; `increases` đọc biến động tăng tồn theo mã để bù sự kiện mất. **Implemented** | Inventory |
 | `CollectionDirectory` | Bộ sưu tập chứa từng sản phẩm: `idsForProducts` (lưu lựa chọn, rule khuyến mãi), `slugsForProducts`. **Implemented** | Catalog |
 | `MediaDirectory` | Dùng ảnh của Thư viện ảnh: tra URL theo id, khai báo nơi đang dùng (`syncUsages`). **Implemented** (0.3.29) | Catalog |
+| `MediaUploads` | Lưu ảnh do khách gửi (`store`: JPEG/PNG/WebP, giới hạn dung lượng của Core, chống trùng) vào thư mục hệ thống `_uploads/<plugin id>`, không hiện trong Thư viện ảnh; `discard` xoá khi không còn nơi dùng. **Implemented** (tham chiếu `vani.product-reviews`) | Catalog |
 | `ProductCards` | Thẻ sản phẩm cho storefront theo id hoặc bộ lọc, cùng dạng lưới sản phẩm. Khối có thẻ cài thêm `PrefetchesProductCards` để Core dựng một lần. **Implemented** (0.3.43, 0.5.125) | Storefront |
 | `CustomerProductPrices` | Giá theo khách đang đăng nhập cho danh sách sản phẩm. **Implemented** | Storefront |
 | `SharedPageData` | Dữ liệu giống nhau ở mọi trang công khai (menu, mã giảm giá công khai): tính một lần, dùng tới lượt xoá cache trang kế tiếp hoặc mốc `PublicPageExpiry`. **Implemented** | Storefront |
@@ -176,6 +177,7 @@ Hook có ba loại: `filter` (sửa giá trị), `validate` (chặn thao tác, t
 | `vani.payment.before_refund` | validate | không | Chặn hoàn tiền do nhân viên tạo; tham số `(PaymentView, Money, reason)`. **Implemented** (0.4.60) |
 | `vani.pricing.bulk.warnings_batch` | filter | không | Cảnh báo thêm theo SKU ở trang làm việc bảng giá, tóm tắt, xem trước, tổng quan giá (chỉ thêm, không chặn) — cả tập dòng một lượt, plugin đọc theo lô. **Implemented** (0.5.205, thay `vani.pricing.bulk.warnings` 0.4.62 theo từng SKU; EP v3 X4) |
 | `vani.pricing.unit_costs` | filter | không | Giá vốn đơn vị theo variant id (vd. `vani.cost-price`). Từ 0.5.71, đọc theo lô trong transaction tạo đơn để chụp vào dòng đơn. Trả số nguyên không âm, bỏ khoá của SKU chưa có giá vốn. |
+| `vani.storefront.structured_data.product` | filter | không | Thêm khoá vào JSON-LD `Product` (`aggregateRating`, `review`) ở trang sản phẩm và `seo.json_ld` của Storefront API; tham số `(data, product)`; khoá Core dựng (`name`, `offers`…) không đổi được, lỗi listener bị bỏ qua. **Implemented** (tham chiếu `vani.product-reviews`) |
 | `vani.integration.order_payload` | filter | không | Bổ sung payload canonical gửi đối tác; tham số `(payload, OrderData)`; chỉ được **thêm** khoá. **Implemented** (0.3) |
 | `vani.admin.dashboard.tasks` | slot | 0.3.101 | Ô "Việc cần làm" đầu trang tổng quan; trả `list<{key, label, count, url, tone?, hint?, order?}>`. **Implemented** (Ordering, Returns, Fulfillment, Payment, Inventory) |
 | `vani.admin.order.sidebar` | slot | — | Panel trên trang đơn Admin; tham số `OrderDetail`, trả `{title, rows[{label, value}], link?, actions?}` — `actions` (0.3.96): `{key, label, url, data?, fields?, confirm?, tone?, primary?}`. **Implemented** (Payment, Fulfillment, Returns) |
@@ -319,7 +321,6 @@ Microkernel chỉ đúng khi plugin trong [plugin-catalog](../05-plugin/plugin-c
 |---|---|---|---|
 | `FulfillmentMethod` (`pickup`) + contract ghi trạng thái vận đơn cho plugin (`ShipmentRecorder`) | Contract | `vani.store-omnichannel` | P2 |
 | `ErpConnector` (mở rộng `Connector`) | Contract | connector ERP ([erp-integration](../11-integration/erp-integration.md)) | ❄️ Đóng băng |
-| `MediaUploads`, hook `vani.storefront.structured_data.product` | Contract, hook | `vani.product-reviews` ([đặc tả](../05-plugin/specs/product-reviews.md)) | Sau go-live |
 | `adminApiRoutes()` | Registry | POS/app quản trị của plugin | P3 |
 | `integrationMessageTypes()` + JSON Schema | Registry | connector ERP | Khi chốt ERP |
 

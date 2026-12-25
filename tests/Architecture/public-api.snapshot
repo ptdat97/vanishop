@@ -224,6 +224,9 @@ interface Modules\Catalog\Contracts\MediaDirectory
   find(array $ids): array
   syncUsages(string $ownerType, int $ownerId, string $role, array $mediaIds): void
   releaseUsages(string $ownerType, ?int $ownerId = NULL): void
+interface Modules\Catalog\Contracts\MediaUploads
+  store(Illuminate\Http\UploadedFile $file, string $source): Modules\Catalog\Contracts\Data\MediaData
+  discard(int $mediaId): void
 interface Modules\Catalog\Contracts\MediaUrls
   url(int $mediaId, string|int|null $size = NULL, ?string $group = NULL): ?string
   urls(array $mediaIds, string|int|null $size = NULL, ?string $group = NULL): array
