@@ -13,7 +13,5 @@ final readonly class OtpRequest
         public string $subject,
         public OtpRecipient $recipient,
         public string $ip,
-        /** ULID của lần xác thực khi nơi gọi phải trả nó trước lúc gửi; null = tự sinh. */
-        public ?string $challengeId = null,
     ) {}
 }

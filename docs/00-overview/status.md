@@ -22,7 +22,7 @@
 
 Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), [roadmap §2](../20-roadmap/roadmap.md) và git history.
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L24, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L159 (đăng nhập bằng mã Zalo), L160 (Zalo chưa chạy với tài khoản thật). Kết nối dịch vụ ngoài chưa dùng đã bỏ hẳn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); Admin API đóng băng theo Owner.
+**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L24, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L160 (Zalo chưa chạy với tài khoản thật). Kết nối dịch vụ ngoài chưa dùng đã bỏ hẳn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); Admin API đóng băng theo Owner.
 
 ## Thang trạng thái
 
@@ -106,7 +106,7 @@ Bảng và cột thật: [schema.generated](../07-database/schema.generated.md) 
 | Phân loại | Plugin |
 |---|---|
 | **Completed trong phạm vi đã chốt** (36) | `vani.abandoned-cart`, `vani.back-in-stock`, `vani.bank-statement`, `vani.bank-transfer`, `vani.bundles`, `vani.cms`, `vani.cod`, `vani.cod-risk-guard`, `vani.cost-price`, `vani.coupon-code`, `vani.einvoice`, `vani.lookbook`, `vani.loyalty`, `vani.media-webp`, `vani.phone-vn`, `vani.preorder`, `vani.pricing-campaign`, `vani.product-reviews`, `vani.product-views`, `vani.promotion-rules`, `vani.provinces-vn`, `vani.recently-viewed`, `vani.reports`, `vani.scarcity-signals`, `vani.shipping-flat-rate`, `vani.shipping-international`, `vani.size-chart`, `vani.store-contents`, `vani.storefront-extras`, `vani.tax-vn-vat`, `vani.tiptap-editor`, `vani.tracking-pixels`, `vani.video-youtube`, `vani.warehouse`, `vani.wishlist`, `vani.workflow` |
-| **Partially Implemented** (1) | `vani.zalo-zns`: gửi tin và mã xác thực đã có code và test giả lập; chưa chạy với Official Account thật (L160), chưa có đăng nhập bằng mã (L159) |
+| **Partially Implemented** (1) | `vani.zalo-zns`: gửi tin và mã xác thực đã có code và test giả lập; chưa chạy với Official Account thật (L160) |
 
 Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (`bundled`) tự cài khi `vani:install`: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras`.
 

@@ -30,6 +30,16 @@ interface OneTimeCodes
     public function issue(OtpRequest $request): OtpIssued;
 
     /**
+     * Như `issue()` nhưng người yêu cầu không biết được mã có gửi hay không: giới hạn tần suất áp dụng như nhau, `$allowed` và việc
+     * gửi chạy sau khi đã trả lời, gửi lỗi chỉ ghi log. Dùng khi chỉ một số tài khoản được nhận mã.
+     *
+     * @param  callable(): bool  $allowed
+     *
+     * @throws OtpRejected
+     */
+    public function issueQuietly(OtpRequest $request, callable $allowed): OtpIssued;
+
+    /**
      * Dùng mã mới nhất của `subject` (một lần).
      *
      * @throws OtpRejected

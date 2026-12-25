@@ -15,6 +15,7 @@ use Modules\Identity\Http\Requests\StaffRequest;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
+use Modules\Shared\Support\Phones;
 
 /**
  * Admin → Nhân viên (reference-parity §3.3-1): mời, sửa tên + vai trò theo phạm vi, khoá/mở khoá. Không xoá cứng.
@@ -114,6 +115,7 @@ final class StaffController
             'labels' => __('identity::labels'),
             'staff' => $staff === null ? null : [
                 ...$staff->only(['id', 'name', 'email', 'status']),
+                'phone' => $staff->phone === null ? null : Phones::display($staff->phone),
                 'last_login_at' => $staff->last_login_at?->toIso8601String(),
                 'is_self' => $staff->is(request()->user('staff')),
             ],

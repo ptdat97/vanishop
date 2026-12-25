@@ -16,7 +16,7 @@ type Assignment = { role_id: number | null };
 const props = defineProps<{
     baseUrl: string;
     labels: { staff_status: Record<string, string> };
-    staff: null | { id: number; name: string; email: string; status: string; last_login_at: string | null; is_self: boolean };
+    staff: null | { id: number; name: string; email: string; phone: string | null; status: string; last_login_at: string | null; is_self: boolean };
     assignments: Assignment[];
     roles: Array<{ id: number; code: string; name: string }>;
 }>();
@@ -50,7 +50,7 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
 
 <template>
     <Head :title="staff ? t('identity::admin.staff_form.staff_name', { name: staff.name }) : t('identity::admin.staff_form.invite_staff')" />
-    <PageHeader :back-url="baseUrl" :title="staff ? t('identity::admin.staff_form.staff_name', { name: staff.name }) : t('identity::admin.staff_form.invite_staff')" :subtitle="staff ? `${staff.email} · ${labels.staff_status[staff.status] ?? staff.status}` : t('identity::admin.staff_form.staff_receive_email_set_their')">
+    <PageHeader :back-url="baseUrl" :title="staff ? t('identity::admin.staff_form.staff_name', { name: staff.name }) : t('identity::admin.staff_form.invite_staff')" :subtitle="staff ? `${staff.email}${staff.phone ? ` · ${staff.phone}` : ''} · ${labels.staff_status[staff.status] ?? staff.status}` : t('identity::admin.staff_form.staff_receive_email_set_their')">
         <template v-if="staff && !staff.is_self">
             <button v-if="staff.status === 'invited'" :class="secondaryButton" @click="action('resend-invite')">{{ t('identity::admin.staff_form.resend_invitation') }}</button>
             <button v-if="staff.status !== 'locked'" :class="dangerButton" @click="action('lock', { title: t('identity::admin.staff_form.lock_staff_member'), message: t('identity::admin.staff_form.staff_member_signed_out_cannot'), confirmLabel: t('identity::admin.staff_form.lock') })">{{ t('identity::admin.staff_form.lock') }}</button>

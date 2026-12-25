@@ -21,6 +21,10 @@ return [
         'identity.staff.password_reset' => 'Đặt lại mật khẩu',
         'identity.staff.password_reset_requested' => 'Yêu cầu đặt lại mật khẩu',
         'identity.staff.password_link_issued' => 'Cấp link đặt mật khẩu',
+        'identity.staff.phone_verified' => 'Xác minh số điện thoại',
+        'identity.staff.phone_removed' => 'Bỏ số điện thoại',
+        'identity.staff.login_code_sent' => 'Yêu cầu mã đăng nhập Admin',
+        'identity.staff.login_code_failed' => 'Nhập sai mã đăng nhập Admin',
     ],
     'subjects' => [
         'staff_user' => 'Nhân viên',
@@ -81,6 +85,7 @@ return [
         'ends_at' => 'Kết thúc',
         'currency' => 'Tiền tệ',
         'attempts' => 'Số lần thử',
+        'phone_login' => 'Đăng nhập bằng mã',
     ],
     'actors' => [
         'all' => 'Tất cả, gồm cả hệ thống',

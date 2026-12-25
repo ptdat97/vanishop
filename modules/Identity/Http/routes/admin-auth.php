@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Identity\Http\Controllers\Admin\AdminLocaleController;
 use Modules\Identity\Http\Controllers\Admin\StaffPasswordController;
+use Modules\Identity\Http\Controllers\Admin\StaffPhoneSessionController;
 use Modules\Identity\Http\Controllers\Admin\StaffSessionController;
 use Modules\Shared\Support\AdminPath;
 
@@ -10,6 +11,11 @@ Route::prefix(AdminPath::prefix())->name('admin.')->middleware('vani.admin')->gr
     Route::middleware('guest:staff')->group(function (): void {
         Route::get('login', [StaffSessionController::class, 'create'])->name('login');
         Route::post('login', [StaffSessionController::class, 'store'])->name('login.store');
+
+        // Mã gửi tới số điện thoại, chỉ vai trò được bật (ADR-020).
+        Route::post('login/ma', [StaffPhoneSessionController::class, 'sendCode'])->middleware('throttle:20,1,admin-login-code')->name('login.phone.code');
+        Route::post('login/ma/xac-nhan', [StaffPhoneSessionController::class, 'store'])->name('login.phone.store');
+        Route::delete('login/ma', [StaffPhoneSessionController::class, 'cancel'])->name('login.phone.cancel');
 
         // Link một lần qua email (reference-parity §3.3): quên mật khẩu, lời mời đặt mật khẩu lần đầu.
         Route::get('quen-mat-khau', [StaffPasswordController::class, 'forgot'])->name('password.request');

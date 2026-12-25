@@ -12,14 +12,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property string $name
  * @property bool $is_system
+ * @property bool $phone_login nhân viên có vai trò này được đăng nhập Admin bằng mã gửi tới số điện thoại
  */
 final class Role extends Model
 {
-    protected $fillable = ['code', 'name', 'is_system'];
+    protected $fillable = ['code', 'name', 'is_system', 'phone_login'];
 
     protected function casts(): array
     {
-        return ['is_system' => 'boolean'];
+        return ['is_system' => 'boolean', 'phone_login' => 'boolean'];
     }
 
     /**

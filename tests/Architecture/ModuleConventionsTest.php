@@ -14,6 +14,7 @@ require_once __DIR__.'/conventions.php';
 /** Action Admin không cần quyền module: chỉ cần đăng nhập (hoặc là trang đăng nhập/khôi phục mật khẩu). */
 const ADMIN_ACTIONS_WITHOUT_PERMISSION = [
     'Identity/Http/Controllers/Admin/StaffSessionController.php' => '*', // đăng nhập/đăng xuất
+    'Identity/Http/Controllers/Admin/StaffPhoneSessionController.php' => '*', // đăng nhập bằng mã (chưa đăng nhập)
     'Identity/Http/Controllers/Admin/StaffPasswordController.php' => '*', // quên mật khẩu, lời mời (chưa đăng nhập)
     'Identity/Http/Controllers/Admin/ProfileController.php' => '*', // hồ sơ của chính nhân viên
     'Identity/Http/Controllers/Admin/AdminLocaleController.php' => '*', // ngôn ngữ Admin của chính nhân viên

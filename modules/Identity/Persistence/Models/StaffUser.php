@@ -16,6 +16,8 @@ use Modules\Identity\Persistence\Database\Factories\StaffUserFactory;
  * @property int $id
  * @property string $name
  * @property string $email
+ * @property string|null $phone E.164, chỉ lưu sau khi nhân viên nhập đúng mã gửi tới số đó
+ * @property Carbon|null $phone_verified_at
  * @property string $status
  * @property string|null $locale ngôn ngữ Admin riêng (null = mặc định của cửa hàng)
  * @property Carbon|null $last_login_at
@@ -33,7 +35,7 @@ final class StaffUser extends Authenticatable
     /** Bị khoá bởi quản trị — không đăng nhập, không nhận link đặt lại mật khẩu. Không xoá cứng nhân viên (audit). */
     public const string STATUS_LOCKED = 'locked';
 
-    protected $fillable = ['name', 'email', 'password', 'status', 'locale', 'last_login_at'];
+    protected $fillable = ['name', 'email', 'phone', 'phone_verified_at', 'password', 'status', 'locale', 'last_login_at'];
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -42,6 +44,7 @@ final class StaffUser extends Authenticatable
         return [
             'password' => 'hashed',
             'last_login_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
         ];
     }
 

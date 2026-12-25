@@ -21,6 +21,10 @@ return [
         'identity.staff.password_reset' => 'Reset password',
         'identity.staff.password_reset_requested' => 'Requested password reset',
         'identity.staff.password_link_issued' => 'Issued password link',
+        'identity.staff.phone_verified' => 'Verified phone number',
+        'identity.staff.phone_removed' => 'Removed phone number',
+        'identity.staff.login_code_sent' => 'Requested an Admin sign-in code',
+        'identity.staff.login_code_failed' => 'Entered a wrong Admin sign-in code',
     ],
     'subjects' => [
         'staff_user' => 'Staff',
@@ -81,6 +85,7 @@ return [
         'ends_at' => 'Ends at',
         'currency' => 'Currency',
         'attempts' => 'Attempts',
+        'phone_login' => 'Sign in with a code',
     ],
     'actors' => [
         'all' => 'Everyone, including the system',

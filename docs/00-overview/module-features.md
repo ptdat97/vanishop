@@ -7,7 +7,7 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 172 route của 36 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 708 | `php artisan route:list --except-vendor --json` |
+| Route (không tính vendor, gồm 172 route của 36 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 728 | `php artisan route:list --except-vendor --json` |
 | Route thuộc module Core | 531 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 54 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 37 | `php artisan vani:plugin:list` |
@@ -22,7 +22,7 @@
 | Vòng | Module | Tính năng chính | Admin | Storefront / API | Tài liệu |
 |---|---|---|---|---|---|
 | 0 | Shared | Tiền, idempotency, số thứ tự, page cache; cửa hàng, thị trường và tỷ giá, cấu hình namespace (gộp Tenancy, [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) | (qua Extension → Cài đặt) | `GET /store` | [money](../02-architecture/money.md) |
-| 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, bộ lọc lưu sẵn, nhật ký thao tác | 32 route | — | [security](../15-security/security.md) |
+| 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, bộ lọc lưu sẵn, nhật ký thao tác | 38 route | — | [security](../15-security/security.md) |
 | 0 | Extension | Plugin, hook, cài đặt, thị trường, báo cáo, widget | 31 route | — | [extension-model](../04-extension/extension-model.md) |
 | 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 84 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Pricing | Bảng giá, giá hàng loạt, hạn mức giá | 24 route | giá thành viên | [catalog-pricing](../03-domains/catalog-pricing.md) |
@@ -30,14 +30,14 @@
 | 1 | Promotion | Khuyến mãi, mã giảm giá, chiến dịch | 17 route | áp mã vào giỏ | [promotion](../03-domains/promotion.md) |
 | 1 | Cart | Giỏ theo token, gộp giỏ, giỏ bỏ quên | — | giỏ hàng | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế | — | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
-| 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 26 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
+| 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 30 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
 | 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, sửa đơn trước khi giao, huỷ, in phiếu | 26 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
 | 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 10 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
 | 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 19 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
 | 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, gửi lại tin lỗi, email thử | 7 route | — | [notification](../03-domains/notification.md) |
 | 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
-| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 170 route (SSR `vi` + `en`, 45 endpoint API) | [storefront](../14-storefront/storefront.md) |
+| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 184 route (SSR `vi` + `en`, 49 endpoint API) | [storefront](../14-storefront/storefront.md) |
 
 ## Vòng 0 — Microkernel
 

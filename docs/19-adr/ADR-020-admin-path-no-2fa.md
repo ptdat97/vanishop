@@ -30,3 +30,6 @@ Làm sao giảm bề mặt tấn công của Admin khi không có 2FA.
 
 ## Trade-offs
 Tiện lợi hơn, đổi lại rủi ro cao hơn khi mật khẩu bị lộ. Có thể xem lại quyết định này bằng một ADR mới (ví dụ bật 2FA riêng cho vai trò nhạy cảm).
+
+## Bổ sung 2026-12-25 (Owner): đăng nhập bằng mã gửi tới số điện thoại
+Nhân viên có thể đăng nhập bằng mã **thay cho** email và mật khẩu, không phải lớp thứ hai: quyết định không dùng 2FA giữ nguyên. Mặc định tắt, bật theo từng vai trò. Ai cầm được điện thoại hoặc tài khoản nhận tin của nhân viên thì vào được Admin với quyền của họ, nên vai trò toàn quyền (`*`) và vai trò quản lý nhân viên (`staff.manage`) luôn phải dùng mật khẩu. Luật chi tiết: [security §2](../15-security/security.md).

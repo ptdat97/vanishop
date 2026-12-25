@@ -29,4 +29,9 @@ return [
     'saved_filter_replaced' => 'Filter ":name" replaced.',
     'saved_filter_deleted' => 'Filter deleted.',
     'saved_filter_limit' => 'Each list keeps at most :max filters. Delete one, then save again.',
+    'phone_taken' => 'Another staff member already uses this phone number.',
+    'phone_code_sent' => 'Code sent to the phone number.',
+    'phone_verified' => 'Phone number verified.',
+    'phone_removed' => 'Phone number removed.',
+    'role_password_only' => 'Roles that manage staff must sign in with email and password.',
 ];

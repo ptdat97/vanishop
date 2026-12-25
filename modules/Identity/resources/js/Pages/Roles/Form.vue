@@ -7,19 +7,29 @@ import PageHeader from '@admin/Components/PageHeader.vue';
 import { confirmAction } from '@admin/confirm';
 import { inputClass } from '@admin/styles';
 import { Head, router, usePage } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 const props = defineProps<{
     baseUrl: string;
-    role: null | { id: number; code: string; name: string; is_system: boolean; permissions: string[]; assigned: boolean };
+    role: null | { id: number; code: string; name: string; is_system: boolean; phone_login: boolean; permissions: string[]; assigned: boolean };
     groups: Array<{ key: string; permissions: Array<{ code: string; label: string }> }>;
     presets: Array<{ key: string; code: string; name: string; description: string; permissions: string[] }>;
+    passwordOnly: string[];
 }>();
 
 const { form, save } = useAdminForm({
     code: props.role ? undefined : '',
     name: props.role?.name ?? '',
     permissions: [...(props.role?.permissions ?? [])],
+    phone_login: props.role?.phone_login ?? false,
+});
+
+// Vai trò quản lý nhân viên phải đăng nhập bằng mật khẩu: bỏ chọn và khoá ô.
+const passwordOnly = computed(() => form.permissions.some((code) => props.passwordOnly.includes(code)));
+watch(passwordOnly, (locked) => {
+    if (locked) {
+        form.phone_login = false;
+    }
 });
 
 // Vai trò mẫu: điền tên, mã và các quyền của mẫu (chỉ quyền đang có trong danh mục).
@@ -103,6 +113,16 @@ const errors = computed(() => usePage().props.errors as Record<string, string>);
                             <span>{{ permission.label }} <span class="font-mono text-xs text-slate-400">{{ permission.code }}</span></span>
                         </label>
                     </div>
+                </div>
+                <div class="rounded-md border border-slate-200 p-3">
+                    <label class="flex items-start gap-2 text-sm">
+                        <input v-model="form.phone_login" type="checkbox" class="mt-1" :disabled="passwordOnly" data-role-phone-login />
+                        <span>
+                            <span class="font-medium">{{ t('identity::admin.roles_form.phone_login') }}</span>
+                            <span class="mt-1 block text-xs text-slate-500">{{ passwordOnly ? t('identity::admin.roles_form.phone_login_locked') : t('identity::admin.roles_form.phone_login_hint') }}</span>
+                        </span>
+                    </label>
+                    <p v-if="form.errors.phone_login" class="mt-1 text-sm text-red-600">{{ form.errors.phone_login }}</p>
                 </div>
             </div>
         </fieldset>

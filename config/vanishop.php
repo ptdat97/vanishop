@@ -64,8 +64,8 @@ return [
         'idle_minutes' => (int) env('VANI_ADMIN_IDLE_MINUTES', 30),
         // Đăng nhập sai quá N lần (theo email + IP) → khoá tạm (thời gian khoá do RateLimiter, 60 giây).
         'login_max_attempts' => (int) env('VANI_ADMIN_LOGIN_MAX_ATTEMPTS', 5),
-        // Mã một lần của nhân viên (OneTimeCodes): chặt hơn khách. Hiệu lực mã giữ 5 phút như khách vì mẫu tin ghi sẵn thời hạn.
-        'otp' => ['per_phone' => 3, 'per_ip' => 5, 'window' => 3600, 'ttl' => 300, 'max_attempts' => 3, 'cooldown' => 60],
+        // Mã một lần của nhân viên (OneTimeCodes): chặt hơn khách; cả cửa hàng thường chung một IP nên mức theo IP để 20 lần/giờ. Hiệu lực mã giữ 5 phút như khách vì mẫu tin ghi sẵn thời hạn.
+        'otp' => ['per_phone' => 5, 'per_ip' => 20, 'window' => 3600, 'ttl' => 300, 'max_attempts' => 3, 'cooldown' => 60],
         // Kiểm tra mật khẩu có trong danh sách bị lộ (gọi dịch vụ ngoài, chỉ gửi 5 ký tự đầu của hash SHA-1).
         'check_breached_passwords' => (bool) env('VANI_ADMIN_CHECK_BREACHED_PASSWORDS', env('APP_ENV') === 'production'),
     ],

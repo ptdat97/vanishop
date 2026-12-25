@@ -121,7 +121,7 @@
 | [`return_reasons`](#return_reasons) | 8 |
 | [`return_requests`](#return_requests) | 20 |
 | [`role_permissions`](#role_permissions) | 2 |
-| [`roles`](#roles) | 6 |
+| [`roles`](#roles) | 7 |
 | [`sessions`](#sessions) | 6 |
 | [`settings`](#settings) | 7 |
 | [`shipment_events`](#shipment_events) | 9 |
@@ -132,7 +132,7 @@
 | [`staff_password_reset_tokens`](#staff_password_reset_tokens) | 3 |
 | [`staff_role_assignments`](#staff_role_assignments) | 5 |
 | [`staff_saved_filters`](#staff_saved_filters) | 7 |
-| [`staff_users`](#staff_users) | 10 |
+| [`staff_users`](#staff_users) | 12 |
 | [`stock_count_lines`](#stock_count_lines) | 7 |
 | [`stock_counts`](#stock_counts) | 10 |
 | [`stock_grid_index`](#stock_grid_index) | 10 |
@@ -2164,6 +2164,7 @@ Khoá ngoại: role_id → roles(id) on delete cascade
 | `code` | varchar(64) |  |  |
 | `name` | varchar(255) |  |  |
 | `is_system` | tinyint(1) |  | `0` |
+| `phone_login` | tinyint(1) |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 
@@ -2332,6 +2333,8 @@ Khoá ngoại: staff_user_id → staff_users(id) on delete cascade
 | `id` | bigint unsigned |  |  |
 | `name` | varchar(255) |  |  |
 | `email` | varchar(255) |  |  |
+| `phone` | varchar(16) | có |  |
+| `phone_verified_at` | timestamp | có |  |
 | `password` | varchar(255) |  |  |
 | `status` | varchar(16) |  | `active` |
 | `locale` | varchar(8) | có |  |
@@ -2340,7 +2343,7 @@ Khoá ngoại: staff_user_id → staff_users(id) on delete cascade
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 
-Index: PK (id); unique (email)
+Index: PK (id); unique (email); unique (phone)
 
 ## stock_count_lines
 

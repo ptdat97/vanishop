@@ -100,7 +100,8 @@ final class StaffAdministration
 
         DB::transaction(function () use ($staff): void {
             $this->lockOwners();
-            $staff->forceFill(['status' => StaffUser::STATUS_LOCKED, 'remember_token' => Str::random(60)])->save();
+            // Trả số điện thoại: người khác dùng lại được số, mở khoá thì nhân viên phải xác minh lại.
+            $staff->forceFill(['status' => StaffUser::STATUS_LOCKED, 'remember_token' => Str::random(60), 'phone' => null, 'phone_verified_at' => null])->save();
             $this->assertOwnerRemains();
         });
         $this->passwords->revoke($staff);

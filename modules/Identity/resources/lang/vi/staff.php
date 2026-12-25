@@ -29,4 +29,9 @@ return [
     'saved_filter_replaced' => 'Đã thay bộ lọc ":name".',
     'saved_filter_deleted' => 'Đã xoá bộ lọc.',
     'saved_filter_limit' => 'Mỗi danh sách lưu tối đa :max bộ lọc. Xoá bớt rồi lưu lại.',
+    'phone_taken' => 'Số điện thoại này đã dùng cho một nhân viên khác.',
+    'phone_code_sent' => 'Đã gửi mã tới số điện thoại.',
+    'phone_verified' => 'Đã xác minh số điện thoại.',
+    'phone_removed' => 'Đã bỏ số điện thoại.',
+    'role_password_only' => 'Vai trò quản lý nhân viên phải đăng nhập bằng email và mật khẩu.',
 ];

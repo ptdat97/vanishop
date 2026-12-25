@@ -2040,7 +2040,7 @@ enum Modules\Shared\Contracts\Data\OtpPurpose
 class Modules\Shared\Contracts\Data\OtpRecipient
   __construct(string $phone, ?string $email = NULL, ?string $fullName = NULL)
 class Modules\Shared\Contracts\Data\OtpRequest
-  __construct(Modules\Shared\Contracts\Data\OtpAudience $audience, Modules\Shared\Contracts\Data\OtpPurpose $purpose, string $subject, Modules\Shared\Contracts\Data\OtpRecipient $recipient, string $ip, ?string $challengeId = NULL)
+  __construct(Modules\Shared\Contracts\Data\OtpAudience $audience, Modules\Shared\Contracts\Data\OtpPurpose $purpose, string $subject, Modules\Shared\Contracts\Data\OtpRecipient $recipient, string $ip)
 class Modules\Shared\Contracts\Data\SettingDefinition
   const TYPES = array (
   0 => 'string',
@@ -2093,6 +2093,7 @@ interface Modules\Shared\Contracts\OneTimeCodes
   canReach(Modules\Shared\Contracts\Data\OtpRecipient $recipient): bool
   reachesPhones(): bool
   issue(Modules\Shared\Contracts\Data\OtpRequest $request): Modules\Shared\Contracts\Data\OtpIssued
+  issueQuietly(Modules\Shared\Contracts\Data\OtpRequest $request, callable $allowed): Modules\Shared\Contracts\Data\OtpIssued
   verify(Modules\Shared\Contracts\Data\OtpAudience $audience, Modules\Shared\Contracts\Data\OtpPurpose $purpose, string $subject, string $code): void
   verifyChallenge(Modules\Shared\Contracts\Data\OtpAudience $audience, Modules\Shared\Contracts\Data\OtpPurpose $purpose, string $challengeId, string $code): string
 interface Modules\Shared\Contracts\OperationTasks

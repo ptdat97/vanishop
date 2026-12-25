@@ -124,7 +124,7 @@ it('giới hạn theo IP dù đổi số; nhân viên bị giới hạn chặt h
     }
     expect(($this->errorOf)(fn () => ($this->issue)('+84987654321')))->toBe(OtpRejected::RATE_LIMITED);
 
-    foreach (range(1, 5) as $n) {
+    foreach (range(1, 20) as $n) {
         ($this->issue)('+8491234560'.$n, OtpAudience::Staff);
     }
     expect(($this->errorOf)(fn () => ($this->issue)('+84987654321', OtpAudience::Staff)))->toBe(OtpRejected::RATE_LIMITED);

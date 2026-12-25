@@ -26,17 +26,17 @@ final class RoleAdministration
     /**
      * @param  list<string>  $permissions
      */
-    public function create(StaffUser $actor, string $code, string $name, array $permissions): Role
+    public function create(StaffUser $actor, string $code, string $name, array $permissions, bool $phoneLogin = false): Role
     {
         $this->staff->assertHolds($actor, $permissions);
 
-        $role = DB::transaction(function () use ($code, $name, $permissions): Role {
-            $role = Role::query()->create(['code' => $code, 'name' => $name, 'is_system' => false]);
+        $role = DB::transaction(function () use ($code, $name, $permissions, $phoneLogin): Role {
+            $role = Role::query()->create(['code' => $code, 'name' => $name, 'is_system' => false, 'phone_login' => $phoneLogin]);
             $role->syncPermissions($permissions);
 
             return $role;
         });
-        $this->audit->record('identity.role.created', 'role', $role->id, ['code' => $code, 'permissions' => array_values(array_unique($permissions))]);
+        $this->audit->record('identity.role.created', 'role', $role->id, ['code' => $code, 'permissions' => array_values(array_unique($permissions)), 'phone_login' => $phoneLogin]);
 
         return $role;
     }
@@ -44,20 +44,22 @@ final class RoleAdministration
     /**
      * @param  list<string>  $permissions
      */
-    public function update(StaffUser $actor, Role $role, string $name, array $permissions): void
+    public function update(StaffUser $actor, Role $role, string $name, array $permissions, bool $phoneLogin = false): void
     {
         $this->assertEditable($role);
         $before = $role->permissions()->pluck('permission')->all();
-        $this->staff->assertHolds($actor, array_diff($permissions, $before));
+        $loginChanged = $phoneLogin !== $role->phone_login;
+        // Mở thêm một đường đăng nhập cho vai trò cũng như cấp quyền của vai trò đó.
+        $this->staff->assertHolds($actor, $loginChanged && $phoneLogin ? $permissions : array_diff($permissions, $before));
 
-        DB::transaction(function () use ($role, $name, $permissions): void {
-            $role->forceFill(['name' => $name])->save();
+        DB::transaction(function () use ($role, $name, $permissions, $phoneLogin): void {
+            $role->forceFill(['name' => $name, 'phone_login' => $phoneLogin])->save();
             $role->syncPermissions($permissions);
         });
         $this->audit->record('identity.role.updated', 'role', $role->id, [
             'added' => array_values(array_diff($permissions, $before)),
             'removed' => array_values(array_diff($before, $permissions)),
-        ]);
+        ] + ($loginChanged ? ['phone_login' => $phoneLogin] : []));
     }
 
     public function delete(Role $role): void

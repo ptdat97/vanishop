@@ -11,6 +11,7 @@ use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Requests\PhoneCodeRequest;
 use Modules\Customer\Contracts\Requests\PhoneLoginRequest;
+use Modules\Shared\Http\PendingCode;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\SignedInCustomer;
 use Modules\Storefront\Contracts\CustomerSignIn;
@@ -36,11 +37,11 @@ final class PhoneLoginController
         if (! $this->sessions->phoneLoginEnabled()) {
             return redirect()->to(LocalizedUrls::route('storefront.account.login'));
         }
-        $pending = $request->boolean('change') ? null : $this->pending($request);
+        $pending = $request->boolean('change') ? null : PendingCode::get($request->session(), self::PENDING);
 
         return view('theme::pages.account.login-phone', [
-            'phone' => $pending['phone'] ?? null,
-            'resendIn' => $pending === null ? 0 : max(0, $pending['resend_at'] - now()->getTimestamp()),
+            'phone' => $pending?->phone,
+            'resendIn' => $pending?->resendIn() ?? 0,
         ]);
     }
 
@@ -53,23 +54,20 @@ final class PhoneLoginController
         } catch (CustomerRejected $exception) {
             return redirect()->to($page)->withInput()->withErrors(['phone' => $exception->getMessage()]);
         }
-        $now = now()->getTimestamp();
-        $request->session()->put(self::PENDING, [
-            'challenge_id' => $issued->challengeId, 'phone' => $phone, 'resend_at' => $now + $issued->resendIn, 'expires_at' => $now + $issued->expiresIn,
-        ]);
+        PendingCode::put($request->session(), self::PENDING, $issued, $phone);
 
         return redirect()->to($page);
     }
 
     public function verify(PhoneLoginRequest $request): RedirectResponse
     {
-        $pending = $this->pending($request);
+        $pending = PendingCode::get($request->session(), self::PENDING);
         $page = LocalizedUrls::route('storefront.account.login.phone');
         if ($pending === null) {
             return redirect()->to($page)->withErrors(['phone' => __('customer::messages.otp_invalid')]);
         }
         try {
-            $session = $this->sessions->loginWithCode($pending['challenge_id'], $request->validated()['code'], 'web');
+            $session = $this->sessions->loginWithCode($pending->challengeId, $request->validated()['code'], 'web');
         } catch (CustomerRejected $exception) {
             if ($exception->errorCode() === 'customer.otp_invalid') {
                 return redirect()->to($page)->withErrors(['code' => $exception->getMessage()]);
@@ -82,15 +80,5 @@ final class PhoneLoginController
         $request->session()->forget(self::PENDING);
 
         return redirect()->to($this->signIn->signIn($request, $session['token'], $session['customer']->id));
-    }
-
-    /**
-     * @return array{challenge_id: string, phone: string, resend_at: int, expires_at: int}|null
-     */
-    private function pending(Request $request): ?array
-    {
-        $pending = $request->session()->get(self::PENDING);
-
-        return is_array($pending) && $pending['expires_at'] > now()->getTimestamp() ? $pending : null;
     }
 }

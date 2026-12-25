@@ -56,6 +56,59 @@ final class OtpChallenges implements OneTimeCodes
     public function issue(OtpRequest $request): OtpIssued
     {
         $limits = $this->limits[$request->audience->value];
+        $senders = $this->sendersFor($request->recipient);
+        $this->admit($request, $limits, $senders);
+
+        $code = OtpCode::generate();
+        $challenge = $this->open($request, (string) Str::ulid(), $code, $limits);
+        $channel = $this->deliver($challenge, $request, $code, $senders);
+        if ($channel === null) {
+            Cache::forget($this->cooldownKey($request));
+
+            throw OtpRejected::unavailable();
+        }
+
+        return new OtpIssued($challenge->public_id, $channel, $limits->ttl, $limits->cooldown);
+    }
+
+    public function issueQuietly(OtpRequest $request, callable $allowed): OtpIssued
+    {
+        $limits = $this->limits[$request->audience->value];
+        $senders = $this->sendersFor($request->recipient);
+        $this->admit($request, $limits, $senders);
+
+        $id = (string) Str::ulid();
+        defer(function () use ($request, $limits, $senders, $allowed, $id): void {
+            // Số không được nhận mã vẫn có dòng riêng: lúc nhập mã, hai trường hợp tốn thời gian như nhau.
+            $code = OtpCode::generate();
+            $challenge = $this->open($request, $id, $code, $limits);
+            if ($allowed()) {
+                $this->deliver($challenge, $request, $code, $senders);
+            }
+        })->always();
+
+        return new OtpIssued($id, $senders[0]->channel(), $limits->ttl, $limits->cooldown);
+    }
+
+    public function verify(OtpAudience $audience, OtpPurpose $purpose, string $subject, string $code): void
+    {
+        $this->consume($audience, $purpose, $code, fn (Builder $query): Builder => $query->where('subject', $subject));
+    }
+
+    public function verifyChallenge(OtpAudience $audience, OtpPurpose $purpose, string $challengeId, string $code): string
+    {
+        return $this->consume($audience, $purpose, $code, fn (Builder $query): Builder => $query->where('public_id', $challengeId));
+    }
+
+    /**
+     * Kiểm và tính một lượt xin mã.
+     *
+     * @param  list<OtpSender>  $senders
+     *
+     * @phpstan-assert non-empty-list<OtpSender> $senders
+     */
+    private function admit(OtpRequest $request, OtpLimits $limits, array $senders): void
+    {
         $phoneKey = "otp:{$request->audience->value}:subject:{$request->subject}";
         $ipKey = "otp:{$request->audience->value}:ip:{$request->ip}";
         foreach ([$phoneKey => $limits->perPhone, $ipKey => $limits->perIp] as $key => $max) {
@@ -63,22 +116,30 @@ final class OtpChallenges implements OneTimeCodes
                 throw OtpRejected::rateLimited(RateLimiter::availableIn($key));
             }
         }
-        $senders = $this->sendersFor($request->recipient);
         if ($senders === []) {
             throw OtpRejected::unavailable();
         }
 
         // `add` là một thao tác nguyên tử: hai yêu cầu cùng lúc chỉ một yêu cầu được gửi.
-        $cooldownKey = "otp:{$request->audience->value}:{$request->purpose->value}:cooldown:{$request->subject}";
+        $cooldownKey = $this->cooldownKey($request);
         if ($limits->cooldown > 0 && ! Cache::add($cooldownKey, now()->getTimestamp() + $limits->cooldown, $limits->cooldown)) {
             throw OtpRejected::rateLimited((int) Cache::get($cooldownKey) - now()->getTimestamp());
         }
         RateLimiter::hit($phoneKey, $limits->window);
         RateLimiter::hit($ipKey, $limits->window);
+    }
 
-        $code = OtpCode::generate();
-        $challenge = $this->open($request, $code, $limits);
+    private function cooldownKey(OtpRequest $request): string
+    {
+        return "otp:{$request->audience->value}:{$request->purpose->value}:cooldown:{$request->subject}";
+    }
 
+    /**
+     * @param  list<OtpSender>  $senders
+     * @return string|null kênh đã gửi; null khi mọi kênh đều lỗi
+     */
+    private function deliver(OtpChallenge $challenge, OtpRequest $request, string $code, array $senders): ?string
+    {
         ExternalCalls::guard('otp.send');
         foreach ($senders as $sender) {
             try {
@@ -92,34 +153,20 @@ final class OtpChallenges implements OneTimeCodes
             // Người dùng có thể nhập mã trước khi kênh trả lời: không kéo trạng thái đã xác thực về "đã gửi".
             OtpChallenge::query()->whereKey($challenge->id)->where('status', OtpChallenge::PENDING)->update(['status' => OtpChallenge::SENT]);
 
-            return new OtpIssued($challenge->public_id, $sender->channel(), $limits->ttl, $limits->cooldown);
+            return $sender->channel();
         }
-
         $challenge->update(['status' => OtpChallenge::FAILED]);
-        Cache::forget($cooldownKey);
 
-        throw OtpRejected::unavailable();
+        return null;
     }
 
-    public function verify(OtpAudience $audience, OtpPurpose $purpose, string $subject, string $code): void
+    private function open(OtpRequest $request, string $id, string $code, OtpLimits $limits): OtpChallenge
     {
-        $this->consume($audience, $purpose, $code, fn (Builder $query): Builder => $query->where('subject', $subject));
-    }
-
-    public function verifyChallenge(OtpAudience $audience, OtpPurpose $purpose, string $challengeId, string $code): string
-    {
-        return $this->consume($audience, $purpose, $code, fn (Builder $query): Builder => $query->where('public_id', $challengeId));
-    }
-
-    private function open(OtpRequest $request, string $code, OtpLimits $limits): OtpChallenge
-    {
-        return DB::transaction(function () use ($request, $code, $limits): OtpChallenge {
+        return DB::transaction(function () use ($request, $id, $code, $limits): OtpChallenge {
             $previous = OtpChallenge::query()->where('audience', $request->audience->value)->where('subject', $request->subject)
                 ->where('purpose', $request->purpose->value);
             $resends = (clone $previous)->where('created_at', '>', now()->subSeconds($limits->window))->count();
             $previous->whereIn('status', OtpChallenge::OPEN)->update(['status' => OtpChallenge::EXPIRED]);
-
-            $id = $request->challengeId ?? (string) Str::ulid();
 
             return OtpChallenge::query()->create([
                 'public_id' => $id, 'audience' => $request->audience->value, 'purpose' => $request->purpose->value, 'subject' => $request->subject,

@@ -16,7 +16,7 @@ Hai phần sau độc lập: tắt mã xác thực không ảnh hưởng tin đ�
 2. Admin → Plugin → Zalo: nhập App ID, khoá bí mật ứng dụng, khoá bí mật webhook của OA.
 3. Admin → Hệ thống → Zalo: chép địa chỉ callback và webhook sang ứng dụng Zalo, bấm **Kết nối Zalo**.
 4. Tin đơn hàng: tạo mẫu kênh `zns` ở Admin → Thông báo với tham số thay cho nội dung, ví dụ `{"template_id": "231234", "params": {"order_code": "{{ order_number }}"}}`.
-5. Mã xác thực: nhập ID mẫu loại OTP rồi bật. Muốn khách xác minh số điện thoại khi đăng ký thì chọn cách xác minh OTP trong cài đặt khách hàng; muốn khách đăng nhập bằng mã thì bật "Đăng nhập bằng mã gửi tới số điện thoại" cùng chỗ.
+5. Mã xác thực: nhập ID mẫu loại OTP rồi bật. Muốn khách xác minh số điện thoại khi đăng ký thì chọn cách xác minh OTP trong cài đặt khách hàng; muốn khách đăng nhập bằng mã thì bật "Đăng nhập bằng mã gửi tới số điện thoại" cùng chỗ. Nhân viên: bật ở từng vai trò (Admin → Vai trò), rồi mỗi người tự xác minh số ở Hồ sơ của tôi.
 
 ## Quy ước
 

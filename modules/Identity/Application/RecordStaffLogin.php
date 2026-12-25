@@ -27,7 +27,8 @@ final class RecordStaffLogin
         private readonly CurrentContext $context,
     ) {}
 
-    public function handle(StaffUser $staff, ?string $ip): void
+    /** `$via`: cách đăng nhập khi không phải mật khẩu. */
+    public function handle(StaffUser $staff, ?string $ip, ?string $via = null): void
     {
         $knownIp = AuditLog::query()
             ->where('actor_type', 'staff')
@@ -39,8 +40,8 @@ final class RecordStaffLogin
 
         $staff->forceFill(['last_login_at' => now()])->save();
 
-        $this->context->runAs(new ContextScope(Actor::staff($staff->id, $staff->email)), function () use ($staff, $ip, $knownIp, $isFirstLogin): void {
-            $this->audit->record(self::ACTION_LOGIN, 'staff_user', $staff->id);
+        $this->context->runAs(new ContextScope(Actor::staff($staff->id, $staff->email)), function () use ($staff, $ip, $via, $knownIp, $isFirstLogin): void {
+            $this->audit->record(self::ACTION_LOGIN, 'staff_user', $staff->id, $via === null ? [] : ['via' => $via]);
 
             if (! $knownIp && ! $isFirstLogin) {
                 $this->audit->record(self::ACTION_NEW_IP, 'staff_user', $staff->id, ['ip' => $ip]);

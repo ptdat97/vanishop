@@ -20,6 +20,8 @@ Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ 
 - Đổi trạng thái đơn ngoài thứ tự, ẩn danh khách, quản lý nhân viên, plugin.
 - Xem **Nhật ký thao tác** (ai đã sửa gì, lúc nào).
 
+**Đăng nhập bằng mã** gửi tới số điện thoại: Owner bật ở từng vai trò, rồi mỗi người vào **Hồ sơ của tôi** nhập số và mã để xác minh. Owner và người quản lý nhân viên luôn đăng nhập bằng email và mật khẩu. Mất điện thoại: báo Owner khoá tài khoản ngay; mở khoá xong phải xác minh lại số.
+
 ## 2. Việc mỗi ngày
 
 Có đơn mới thì cửa hàng nhận email, bấm link trong email để mở đơn (Owner đặt địa chỉ nhận ở **Cài đặt** → **Đơn hàng & đổi trả** → **Email nhận báo đơn mới**).
