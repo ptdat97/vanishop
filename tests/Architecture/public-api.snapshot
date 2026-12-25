@@ -1461,7 +1461,7 @@ class Modules\Ordering\Events\OrderDelivered
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
 class Modules\Ordering\Events\OrderLineVariantChanged
-  __construct(int $orderId, string $publicId, int $lineId, int $newLineId, int $fromVariantId, int $toVariantId, int $quantity, string $reason, string $source)
+  __construct(int $orderId, string $publicId, int $lineId, int $newLineId, int $fromVariantId, int $toVariantId, int $quantity, string $reason, string $source, string $changeId)
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)

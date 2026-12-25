@@ -23,7 +23,10 @@ use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\NotificationChannel;
 use Modules\Notification\Contracts\Notifier;
 use Modules\Notification\Persistence\Models\NotificationLog;
+use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
+use Modules\Ordering\Events\OrderLinesCancelled;
+use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
@@ -68,6 +71,7 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $order = ['store_name', 'customer_name', 'order_number', 'total', 'order_url'];
         $catalog->define(new NotificationType('order_placed', 'notification::texts.notification_service_provider.order_placed', [...$order, 'items', 'import_duties_note']));
         $catalog->define(new NotificationType('exchange_placed', 'notification::texts.notification_service_provider.exchange_placed', [...$order, 'items', 'original_order_number']));
+        $catalog->define(new NotificationType('order_updated', 'notification::texts.notification_service_provider.order_updated', [...$order, 'change', 'items', 'total_note', 'payment_note']));
         $catalog->define(new NotificationType('order_cancelled', 'notification::texts.notification_service_provider.order_cancelled', $order));
         $catalog->define(new NotificationType('shipment_shipped', 'notification::texts.notification_service_provider.order_out_delivery', [...$order, 'carrier', 'tracking_number', 'import_duties_note']));
         $catalog->define(new NotificationType('shipment_delivered', 'notification::texts.notification_service_provider.order_delivered', [...$order, 'carrier', 'tracking_number']));
@@ -81,6 +85,9 @@ final class NotificationServiceProvider extends ModuleServiceProvider
 
         Event::listen(OrderPlaced::class, [SendOrderNotifications::class, 'orderPlaced']);
         Event::listen(OrderCancelled::class, [SendOrderNotifications::class, 'orderCancelled']);
+        Event::listen(OrderAmountChanged::class, [SendOrderNotifications::class, 'orderAmountChanged']);
+        Event::listen(OrderLinesCancelled::class, [SendOrderNotifications::class, 'orderLinesCancelled']);
+        Event::listen(OrderLineVariantChanged::class, [SendOrderNotifications::class, 'orderLineVariantChanged']);
         Event::listen(ShipmentStatusChanged::class, [SendOrderNotifications::class, 'shipmentStatusChanged']);
 
         MailSettings::define($this->app->make(Settings::class));

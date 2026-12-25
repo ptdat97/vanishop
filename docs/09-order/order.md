@@ -105,7 +105,7 @@ Admin → đơn → "Sửa phí giao" ở dòng phí giao (`orders.manage`), `Or
 - **Cùng transaction** (`OrderAmountChangeRecorded`): Payment tất toán chênh lệch ([payment §5](../10-payment/payment.md#5-cod-và-chuyển-khoản-thủ-công-core)); vận đơn thủ công chưa rời kho được huỷ và tạo lại nếu tiền thu hộ đổi. Vận đơn đã đặt ở hãng: huỷ và tạo lại sau commit.
 - **Sau commit**: `OrderAmountChanged` (`#[PluginApi]`), Customer tính lại thống kê.
 - **Số còn phải thu khi giao** (`OrderData::$dueOnDelivery`): cả tổng đơn khi `cod_pending`, hoặc `orders.supplement_due_amount` khi đơn đã trả trước. Vận đơn, phiếu giao, phân hãng, trang đơn của khách và Admin đều đọc số này.
-- Khách không tự nhận tin khi phí đổi: nhân viên báo khách lúc hỏi ý kiến.
+- Khách nhận tin `order_updated` sau mỗi lần sửa ở §2.1, §2.3–§2.6 ([notification §3](../03-domains/notification.md)).
 
 ### 2.5 Thêm hàng, tăng số lượng trước khi giao (Implemented, L117)
 
@@ -117,7 +117,7 @@ Admin → đơn → "Thêm hàng" (chọn SKU bất kỳ) hoặc "Thêm số lư
 - **Trước khi lưu** nhân viên thấy giá, số còn bán được, tổng mới và số khách trả thêm. Server tính lại lúc lưu; tổng khác số nhân viên đã thấy → từ chối. Lý do bắt buộc, phải đánh dấu khách đã đồng ý.
 - **Cùng transaction**: giữ hàng vào reservation của đơn, trừ suất giá (vượt giới hạn mỗi khách → từ chối), ghi dòng, cộng `subtotal_amount`, `tax_amount`, `total_amount`, `order_adjustments` và `order_events` `lines_added`, audit, `lock_version`. Thiếu hàng → từ chối toàn bộ.
 - **Tiền và vận đơn**: như §2.4, nhưng vận đơn chưa rời kho luôn được tạo lại vì hàng trong kiện đổi. `OrderAmountChanged` mang `kind = lines_added`; `vani.loyalty` tích điểm cho phần mua thêm.
-- Luật giỏ hàng của plugin (`vani.cart.validate_line`) không chạy: nhân viên quyết định. Khách không tự nhận tin và chưa có webhook riêng.
+- Luật giỏ hàng của plugin (`vani.cart.validate_line`) không chạy: nhân viên quyết định. Chưa có webhook riêng.
 
 ### 2.6 Đổi sang mẫu khác trước khi giao (Implemented, L117)
 

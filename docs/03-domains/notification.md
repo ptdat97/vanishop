@@ -27,7 +27,7 @@ flowchart LR
 
 - **Chọn mẫu tin**: với mỗi kênh, mẫu đang bật của loại tin; locale của người nhận ghi đè `vi` (tin đơn hàng: `orders.locale` — 0.3.62). Kênh chỉ dùng khi plugin cung cấp kênh đang bật và `canReach()` người nhận (email cho `mail`, SĐT cho `sms`/`zns`).
 - **Render lúc xếp hàng**: `subject`, `body` và mọi chuỗi trong `meta` (tham số riêng của kênh, vd. ZNS `template_id` + `params`) được render rồi lưu vào nhật ký → mọi lần thử gửi cùng một nội dung.
-- **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>` (cả đơn đổi hàng), `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`.
+- **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>` (cả đơn đổi hàng), `order_updated:<mã lần sửa>`, `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`.
 - **Retry**: `SendResult::retryable` → thử lại (backoff 1m, 5m, 15m, 1h; tối đa 5 lần), `permanent` → `failed`. Exception bất ngờ coi như retryable.
 - Tin marketing cần consent theo kênh. Email nhận phải khớp email hiện tại đã xác minh của khách. Core kiểm tra khi xếp hàng và trước mỗi lần gửi. Nhật ký ghi `skipped` với `consent.missing` hoặc `email.unverified`. Tin giao dịch dùng thông tin liên hệ trên đơn.
 - **Biến rỗng:** dòng của mẫu chỉ có một biến mà biến đó rỗng thì bỏ cả dòng. `{{ import_duties_note }}` (tin đặt đơn và đang giao) chỉ có nội dung ở đơn quốc tế ([ADR-061 §8](../19-adr/ADR-061-cross-border-markets.md)). Tiền trong tin viết theo ngôn ngữ người nhận.
@@ -40,11 +40,12 @@ flowchart LR
 |---|---|---|
 | `order_placed` | `OrderPlaced` | `store_name`, `customer_name`, `order_number`, `total`, `order_url` (trang tra cứu điền sẵn mã đơn; khách nhập số điện thoại để xem), `items` (mỗi dòng một món) |
 | `exchange_placed` | `OrderPlaced` của đơn thay thế khi đổi hàng (`source = exchange`), thay cho `order_placed` | như `order_placed` + `original_order_number`; `total` là phần khách bù khi nhận hàng |
+| `order_updated` | nhân viên sửa đơn trước khi giao ([order §2](../09-order/order.md)): `OrderAmountChanged` (phí giao, thêm hàng, đổi mẫu), `OrderLinesCancelled`, `OrderLineVariantChanged`; mỗi lần sửa một tin | như `order_placed` (trừ `import_duties_note`) + `change` (đã đổi gì), `total_note` (tăng/giảm bao nhiêu), `payment_note` (số cần trả khi nhận hàng, hoặc hoàn phần trả thừa); hai biến cuối rỗng khi không áp dụng. Lý do nhân viên ghi là nội bộ, không có trong tin. Đổi địa chỉ chưa có tin |
 | `order_cancelled` | `OrderCancelled` | như trên, không có `items` |
 | `shipment_shipped` | vận đơn sang `picked_up`/`in_transit` (một lần mỗi vận đơn) | + `carrier`, `tracking_number` |
 | `shipment_delivered` | vận đơn `delivered` | + `carrier`, `tracking_number` |
 
-Loại tin được khai báo qua `NotificationCatalog` (Core: 5 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 5 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
+Loại tin được khai báo qua `NotificationCatalog` (Core: 6 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 6 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu SMS/ZNS tạo trong Admin → Thông báo khi bật plugin (SMS phải khớp mẫu đăng ký với nhà mạng; ZNS cần template Zalo đã duyệt).
 
 ## 4. Contract
 

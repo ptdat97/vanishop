@@ -268,9 +268,9 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `OrderPlaced` (Ordering) | Customer → số liệu khách, ngôn ngữ ưa dùng · Notification → tin đặt hàng |
 | `OrderConfirmed` (Ordering) | Fulfillment → tạo vận đơn nháp |
 | `OrderCancelled` (Ordering) | Checkout → nhả hàng + hoàn lượt mã · Fulfillment → huỷ vận đơn · Payment → tất toán · Pricing → trả hạn mức · Customer → số liệu · Notification → tin huỷ |
-| `OrderLinesCancelled` (Ordering) | Fulfillment → dựng lại vận đơn · Payment → tất toán một phần · Pricing → trả hạn mức · Customer → số liệu |
-| `OrderLineVariantChanged` (Ordering) | Fulfillment → dựng lại vận đơn |
-| `OrderAmountChanged` (Ordering) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi (cùng transaction, `OrderAmountChangeRecorded`) · Customer → số liệu |
+| `OrderLinesCancelled` (Ordering) | Fulfillment → dựng lại vận đơn · Payment → tất toán một phần · Pricing → trả hạn mức · Customer → số liệu · Notification → tin đơn được sửa |
+| `OrderLineVariantChanged` (Ordering) | Fulfillment → dựng lại vận đơn · Notification → tin đơn được sửa |
+| `OrderAmountChanged` (Ordering) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi (cùng transaction, `OrderAmountChangeRecorded`) · Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
 | `ShipmentStatusChanged` (Fulfillment) | Payment → thu COD / thu khoản uỷ quyền · Notification → tin giao hàng |
 | `PriceChanged` (Pricing) | Pricing → đồng bộ giá niêm yết · Catalog → xoá page cache |

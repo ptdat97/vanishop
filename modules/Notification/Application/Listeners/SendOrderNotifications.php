@@ -14,7 +14,10 @@ use Modules\Notification\Contracts\Notifier;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
+use Modules\Ordering\Events\OrderLinesCancelled;
+use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -52,6 +55,47 @@ final class SendOrderNotifications
         $this->send($event->orderId, 'order_cancelled', "order_cancelled:{$event->orderId}");
     }
 
+    /** Phí giao, thêm hàng, đổi mẫu (L117). */
+    public function orderAmountChanged(OrderAmountChanged $event): void
+    {
+        $this->orderUpdated($event->orderId, $event->changeId, $event->kind, $event->toTotal - $event->fromTotal);
+    }
+
+    public function orderLinesCancelled(OrderLinesCancelled $event): void
+    {
+        $this->orderUpdated($event->orderId, $event->cancellationId, 'lines_cancelled', -$event->amount);
+    }
+
+    public function orderLineVariantChanged(OrderLineVariantChanged $event): void
+    {
+        $this->orderUpdated($event->orderId, $event->changeId, 'line_variant_changed', 0);
+    }
+
+    /**
+     * Cửa hàng sửa đơn trước khi giao. Lý do nhân viên ghi là nội bộ nên không có trong tin.
+     *
+     * @param  int  $difference  tổng đơn tăng (dương) hoặc giảm (âm)
+     */
+    private function orderUpdated(int $orderId, string $changeId, string $kind, int $difference): void
+    {
+        $this->send($orderId, 'order_updated', "order_updated:{$changeId}", function (OrderData $order, string $locale) use ($kind, $difference): array {
+            $money = fn (int $amount): string => $this->money->format(Money::of($amount, $order->currencyCode), $locale);
+            $text = fn (string $key, array $replace = []): string => __("notification::messages.order_updated.{$key}", $replace, $locale);
+
+            return [
+                'change' => $text("changes.{$kind}"),
+                'items' => $this->items($order->id),
+                'total_note' => $difference === 0 ? '' : $text($difference > 0 ? 'total_increased' : 'total_decreased', ['amount' => $money(abs($difference))]),
+                'payment_note' => match (true) {
+                    $order->dueOnDelivery > 0 => $text('due_on_delivery', ['amount' => $money($order->dueOnDelivery)]),
+                    // Phần giảm có thể mới chỉ trừ vào khoản thu thêm chưa thu, nên không khẳng định có tiền hoàn.
+                    $difference < 0 && in_array($order->paymentStatus, ['paid', 'partially_refunded'], true) => $text('refund'),
+                    default => '',
+                },
+            ];
+        });
+    }
+
     public function shipmentStatusChanged(ShipmentStatusChanged $event): void
     {
         $type = match ($event->to) {
@@ -79,18 +123,18 @@ final class SendOrderNotifications
         return $order->parentOrderId === null ? '' : ($this->orders->numbers([$order->parentOrderId])[$order->parentOrderId] ?? '');
     }
 
-    /** Món trong đơn, mỗi dòng một món: `- 2 × Đầm lụa (Đen / M)`. */
+    /** Món còn trong đơn, mỗi dòng một món: `- 2 × Đầm lụa (Đen / M)`. */
     private function items(int $orderId): string
     {
         return implode("\n", array_map(function (OrderLineData $line): string {
             $variant = VariantOptionsText::label($line->variantOptions);
 
             return "- {$line->quantity} × {$line->productName}".($variant === '' ? '' : " ({$variant})");
-        }, $this->orders->lines($orderId)));
+        }, array_filter($this->orders->lines($orderId), fn (OrderLineData $line): bool => $line->quantity > 0)));
     }
 
     /**
-     * @param  (callable(OrderData): array<string, string>)|null  $extra
+     * @param  (callable(OrderData, string): array<string, string>)|null  $extra
      */
     private function send(int $orderId, string $type, string $key, ?callable $extra = null): void
     {
@@ -121,7 +165,7 @@ final class SendOrderNotifications
                     'total' => $this->money->format(Money::of($order->totalAmount, $order->currencyCode), $locale),
                     'import_duties_note' => $order->currencyCode === StoreCurrency::code() ? '' : __('notification::messages.import_duties_note', [], $locale),
                     'order_url' => LocalizedUrls::route('storefront.track', ['number' => $order->number], $locale),
-                    ...($extra === null ? [] : $extra($order)),
+                    ...($extra === null ? [] : $extra($order, $locale)),
                 ];
 
                 $this->notifier->notify(new NotificationRequest($type, $key, $recipient, $variables));

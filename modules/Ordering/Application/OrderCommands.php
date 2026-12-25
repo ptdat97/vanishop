@@ -344,7 +344,7 @@ final class OrderCommands implements OrderActions
             ]);
             $this->audit->record('order.line_variant_changed', 'order', $order->id, ['reason' => $reason, 'line_id' => $line->id, 'new_line_id' => $changed->id, 'quantity' => $quantity, 'from' => $from['sku'], 'to' => $to['sku']]);
 
-            event(new OrderLineVariantChanged($order->id, $order->public_id, $line->id, $changed->id, $from['variant_id'], $variantId, $quantity, $reason, 'staff'));
+            event(new OrderLineVariantChanged($order->id, $order->public_id, $line->id, $changed->id, $from['variant_id'], $variantId, $quantity, $reason, 'staff', $changeId));
 
             return $changed->id;
         }, attempts: 3);

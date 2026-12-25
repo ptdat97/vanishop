@@ -21,6 +21,7 @@ final readonly class OrderLineVariantChanged implements ShouldDispatchAfterCommi
     /**
      * @param  int  $lineId  dòng gốc
      * @param  int  $newLineId  dòng mang variant mới (= `$lineId` khi đổi hết số lượng của dòng)
+     * @param  string  $changeId  mã lần đổi, duy nhất
      */
     public function __construct(
         public int $orderId,
@@ -32,5 +33,6 @@ final readonly class OrderLineVariantChanged implements ShouldDispatchAfterCommi
         public int $quantity,
         public string $reason,
         public string $source,
+        public string $changeId,
     ) {}
 }
