@@ -6,6 +6,7 @@ namespace Modules\Customer\Application\Listeners;
 
 use Modules\Customer\Application\CustomerStats;
 use Modules\Ordering\Contracts\OrderReader;
+use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderPlaced;
@@ -20,7 +21,7 @@ final class RefreshCustomerStats
         private readonly CurrentContext $context,
     ) {}
 
-    public function handle(OrderPlaced|OrderCancelled|OrderLinesCancelled $event): void
+    public function handle(OrderPlaced|OrderCancelled|OrderLinesCancelled|OrderAmountChanged $event): void
     {
         $customerId = $event instanceof OrderPlaced
             ? $event->customerId

@@ -20,11 +20,13 @@ const props = defineProps<{
     priceListNames: Record<string, string>;
     can: {
         change_variant: boolean;
+        change_shipping_fee: boolean;
     };
 }>();
 
 const emit = defineEmits<{
     changeVariant: [line: OrderLine];
+    changeShippingFee: [];
 }>();
 
 /** "Mã giảm giá: Giảm 50k"; tên khuyến mãi đã tự mở đầu bằng nhãn (mã tạo từ plugin) thì không lặp nhãn. */
@@ -470,6 +472,11 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
                             },
                         )
                     }}
+
+                    <button v-if="can.change_shipping_fee" type="button" class="ml-1 text-xs text-indigo-600 hover:underline"
+                        data-change-shipping-fee @click="emit('changeShippingFee')">
+                        {{ t('ordering::admin.orders_show.change_shipping_fee') }}
+                    </button>
                 </dt>
 
                 <dd>
@@ -508,6 +515,13 @@ useLeaveGuard(() => cancellingLines.value && cancelLinesForm.isDirty);
                         )
                     }}
                 </dd>
+            </div>
+
+            <div v-if="order.amounts.due_on_delivery > 0 && order.amounts.due_on_delivery !== order.amounts.total"
+                class="flex justify-between gap-3 font-medium text-amber-700" data-due-on-delivery>
+                <dt>{{ t('ordering::admin.orders_show.due_on_delivery') }}</dt>
+
+                <dd>{{ money(order.amounts.due_on_delivery) }}</dd>
             </div>
 
             <div class="flex justify-between gap-3 text-xs text-slate-500">

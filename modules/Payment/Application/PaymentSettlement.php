@@ -45,7 +45,8 @@ use Throwable;
  *
  * Một đơn có thể có nhiều lượt thanh toán (thanh toán lại, đổi cổng). Mọi lần ghi nhận tiền khoá **tất cả** khoản của đơn
  * theo id tăng dần: các lượt được xử lý tuần tự, đơn chỉ thu một lần — lượt về sau khi đơn đã được trả bằng lượt khác tự
- * hoàn (`duplicate_payment`) hoặc huỷ giữ tiền; lượt thắng huỷ các lượt còn chờ.
+ * hoàn (`duplicate_payment`) hoặc huỷ giữ tiền; lượt thắng huỷ các lượt còn chờ. Khoản thu thêm khi giao của đơn đã trả
+ * (`Payment::isSupplement()`, L117) không phải lượt trùng: cộng với khoản chính mới đủ tổng đơn.
  */
 final class PaymentSettlement
 {
@@ -169,8 +170,10 @@ final class PaymentSettlement
     public function collectCod(int $orderId, int $amount, string $shipmentReference, ?int $expected = null): void
     {
         DB::transaction(function () use ($orderId, $amount, $shipmentReference, $expected): void {
-            $payment = $this->records->lockOrderPayments($orderId)
-                ->first(fn (Payment $candidate): bool => $this->records->collectsOnDelivery($candidate->gateway_code));
+            $candidates = $this->records->lockOrderPayments($orderId)
+                ->filter(fn (Payment $candidate): bool => $this->records->collectsOnDelivery($candidate->gateway_code));
+            // Đơn có thể có hai khoản thu khi giao: khoản chính đã thu và khoản thu thêm (L117) — hãng đang nộp khoản còn chờ.
+            $payment = $candidates->first(fn (Payment $candidate): bool => $candidate->status === PaymentStatus::Pending) ?? $candidates->first();
             if ($payment === null || $payment->status->everCollected()) {
                 return;
             }
@@ -284,6 +287,7 @@ final class PaymentSettlement
                 }
             }
 
+            $this->refunds->syncSupplementDue($orderId);
             $collectedOrAuthorized = $payments->contains(fn (Payment $payment): bool => $payment->status->everCollected() || $payment->status === PaymentStatus::Authorized);
             if ($payments->isNotEmpty() && ! $collectedOrAuthorized) {
                 $this->transitions->setPaymentStatus($orderId, 'voided', 'order_cancelled', 'system');
@@ -362,12 +366,21 @@ final class PaymentSettlement
         $this->move($payment, PaymentStatus::Paid, ['paid_at' => now()]);
         event(new PaymentCaptured($payment->id, $payment->order_id, $payment->amount, $payment->gateway_code, $payment->public_id));
 
+        if ($payment->isSupplement()) {
+            // Phần thu thêm khi giao của đơn đã trả trước (L117): trạng thái thanh toán của đơn giữ theo khoản chính.
+            $this->refunds->syncSupplementDue($payment->order_id);
+            if ($this->orders->find($payment->order_id)?->status === OrderStatus::Cancelled) {
+                $this->refunds->refundRemaining($payment->id, 'late_payment_after_cancel', "late-payment:{$payment->id}");
+            }
+
+            return;
+        }
         if ($siblings->contains(fn (Payment $sibling): bool => $sibling->status->everCollected())) {
             // Đơn đã được trả bằng lượt khác (khách thanh toán lại rồi lượt cũ mới báo về): tiền thu trùng → tự hoàn,
             // trạng thái thanh toán của đơn giữ theo lượt đã thu. Ghi lệnh hoàn ngay trong transaction này (RefundService chỉ
             // gọi cổng sau commit): tiến trình chết sau commit vẫn còn lệnh hoàn (L122).
             Log::warning('Đơn đã được thanh toán bằng lượt khác — tự hoàn khoản thu trùng.', ['payment' => $payment->public_id, 'order_id' => $payment->order_id]);
-            $this->refunds->refundRemaining($payment->id, 'duplicate_payment', "duplicate-payment:{$payment->id}");
+            $this->refunds->refundRemaining($payment->id, RefundService::DUPLICATE, "duplicate-payment:{$payment->id}");
 
             return;
         }

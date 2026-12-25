@@ -100,6 +100,8 @@ final class OrderPresenter
             // Đơn giao ra nước ngoài (ADR-061 §8): người nhận trả thuế nhập khẩu và phí hải quan, chưa nằm trong `total`.
             'import_duties_excluded' => $order->currencyCode !== StoreCurrency::code(),
             'total' => $money($order->amounts['total']),
+            // Còn phải trả khi nhận hàng: cả đơn khi trả khi nhận hàng, phần thu thêm khi đơn đã trả trước rồi tăng tổng (L117); 0 = không.
+            'due_on_delivery' => $money($order->amounts['due_on_delivery']),
             // Tầng giá (Phase 8): niêm yết, giảm giá bán, khuyến mãi tự động, mã giảm giá, giảm khác (đã trừ vào tổng).
             'pricing' => $order->pricing === [] ? null : [
                 'list_amount' => $money($order->pricing['list_amount']), 'markdown' => $money($order->pricing['markdown']),

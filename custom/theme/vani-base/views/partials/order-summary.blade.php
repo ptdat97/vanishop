@@ -40,6 +40,9 @@
         <div class="flex justify-between"><dt class="text-muted">{{ $fee['label'] }}</dt><dd class="tabular-nums" data-vani-value="order.fee" data-vani-amount="{{ $fee['amount']['amount'] }}">{{ $fee['amount']['formatted'] }}</dd></div>
     @endforeach
     <div class="flex justify-between border-t border-border pt-2.5 text-base font-medium text-primary"><dt>{{ __('theme::checkout.total') }}</dt><dd class="tabular-nums" data-vani-value="order.total" data-vani-amount="{{ $order['total']['amount'] }}">{{ $order['total']['formatted'] }}</dd></div>
+    @if ($order['due_on_delivery']['amount'] > 0 && $order['due_on_delivery']['amount'] !== $order['total']['amount'])
+        <div class="flex justify-between font-medium"><dt>{{ __('theme::checkout.due_on_delivery') }}</dt><dd class="tabular-nums" data-vani-value="order.due_on_delivery" data-vani-amount="{{ $order['due_on_delivery']['amount'] }}">{{ $order['due_on_delivery']['formatted'] }}</dd></div>
+    @endif
 </dl>
 @isset($deliveryLines)
     @include('theme::partials.order-delivery')

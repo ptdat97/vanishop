@@ -26,6 +26,7 @@ use Modules\Fulfillment\Application\Listeners\ApplyOrderCancellation;
 use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
 use Modules\Fulfillment\Application\Listeners\OrderListShipments;
 use Modules\Fulfillment\Application\Listeners\OrderShipmentPanel;
+use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnAmountChange;
 use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesChanged;
 use Modules\Fulfillment\Application\Listeners\SettleOrderOnStatusOverride;
 use Modules\Fulfillment\Application\Listeners\ShipmentDashboardTasks;
@@ -44,6 +45,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
+use Modules\Ordering\Events\OrderAmountChangeRecorded;
 use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderConfirmed;
 use Modules\Ordering\Events\OrderLineVariantChanged;
@@ -97,6 +99,7 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
 
         Event::listen(OrderConfirmed::class, CreateShipmentsOnConfirm::class);
         Event::listen(OrderCancellationRecorded::class, ApplyOrderCancellation::class);
+        Event::listen(OrderAmountChangeRecorded::class, RebuildShipmentsOnAmountChange::class);
         Event::listen(OrderStatusOverridden::class, SettleOrderOnStatusOverride::class);
         Event::listen(OrderLineVariantChanged::class, RebuildShipmentsOnLinesChanged::class);
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderShipmentPanel::class)($order), priority: 95);

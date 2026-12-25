@@ -26,6 +26,7 @@
         "tax_included",
         "import_duties_excluded",
         "total",
+        "due_on_delivery",
         "pricing",
         "timeline",
         "shipments",
@@ -611,6 +612,27 @@
                     "type": "string"
                 }
             }
+        },
+        "due_on_delivery": {
+            "type": "object",
+            "required": [
+                "amount",
+                "currency",
+                "formatted"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "integer"
+                },
+                "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                },
+                "formatted": {
+                    "type": "string"
+                }
+            },
+            "description": "Còn phải trả khi nhận hàng: cả đơn khi trả khi nhận hàng, phần thu thêm khi đơn đã trả trước rồi tăng tổng; 0 = không còn gì phải trả."
         },
         "pricing": {
             "type": "object",

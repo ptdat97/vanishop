@@ -111,8 +111,8 @@ final class FulfillmentService implements ShipmentBooking
             }
 
             $ids = [];
-            // Thu hộ: cổng thu tiền khi giao đặt đơn ở `cod_pending` (GatewayCapabilities::collectsOnDelivery).
-            $cod = ShipmentCod::amounts(count($proposals), $order->paymentStatus === 'cod_pending', $order->totalAmount);
+            // Thu hộ: cả đơn khi trả khi nhận hàng, hoặc phần thu thêm của đơn đã trả trước (L117).
+            $cod = ShipmentCod::amounts(count($proposals), $order->dueOnDelivery);
             foreach ($proposals as $index => $proposal) {
                 $shipment = Shipment::query()->create([
                     'public_id' => (string) Str::ulid(), 'order_id' => $orderId, 'location_id' => $proposal->locationId,
@@ -175,7 +175,8 @@ final class FulfillmentService implements ShipmentBooking
 
             $orderLines = collect($this->orders->lines($shipment->order_id))->keyBy('id');
             $movedCod = 0;
-            if ($shipment->cod_amount > 0) {
+            // Phần thu thêm của đơn đã trả trước không phải tiền hàng của kiện nào: giữ ở kiện đầu.
+            if ($shipment->cod_amount > 0 && $this->orders->find($shipment->order_id)?->paymentStatus === 'cod_pending') {
                 foreach ($move as $lineId => $quantity) {
                     $orderLine = $orderLines[$lineId] ?? null;
                     $movedCod += $orderLine === null || $orderLine->quantity === 0 ? 0 : intdiv($orderLine->totalAmount * $quantity, $orderLine->quantity);
@@ -379,6 +380,14 @@ final class FulfillmentService implements ShipmentBooking
             ->contains(fn (Shipment $shipment): bool => $shipment->status->canMoveTo(ShipmentStatus::Cancelled)
                 && $shipment->tracking_number !== null
                 && ($this->registry->carrier($shipment->carrier_code)?->capabilities()->cancel ?? false));
+    }
+
+    /** Đơn có vận đơn mà tổng thu hộ khác số còn phải thu khi giao. */
+    public function codOutdated(int $orderId): bool
+    {
+        $amounts = Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->pluck('cod_amount');
+
+        return $amounts->isNotEmpty() && (int) $amounts->sum() !== $this->orders->find($orderId)?->dueOnDelivery;
     }
 
     /**

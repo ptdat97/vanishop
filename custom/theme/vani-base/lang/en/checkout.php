@@ -25,6 +25,7 @@ return [
     'subtotal' => 'Subtotal',
     'import_duties_excluded' => 'The total does not include import duties, taxes or customs fees charged in the destination country. The recipient pays these.',
     'tax_included_amount' => 'Tax included: :amount',
+    'due_on_delivery' => 'Due on delivery',
     'total' => 'Total',
     'contact' => 'Contact',
     'shipping_method' => 'Shipping method',

@@ -20,7 +20,7 @@ final readonly class OrderDetail
      * @param  list<array<string, mixed>>  $lines
      * @param  list<array<string, mixed>>  $adjustments
      * @param  list<array<string, mixed>>  $events
-     * @param  array<string, int>  $amounts  subtotal, discount, shipping, fees, tax, total
+     * @param  array<string, int>  $amounts  subtotal, discount, shipping, fees, tax, total, due_on_delivery (còn phải thu khi giao)
      */
     public function __construct(
         public int $id,

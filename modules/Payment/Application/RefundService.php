@@ -42,6 +42,9 @@ use Throwable;
  */
 final class RefundService
 {
+    /** Lý do hoàn lượt thu trùng: đơn đã được trả bằng lượt khác. */
+    public const string DUPLICATE = 'duplicate_payment';
+
     public function __construct(
         private readonly GatewayRegistry $gateways,
         private readonly OrderReader $orders,
@@ -75,45 +78,95 @@ final class RefundService
         $this->create($paymentId, null, $reason, $idempotencyKey);
     }
 
+    /**
+     * Hoàn theo đơn: lấy từ khoản mới nhất đủ số cần hoàn. Đơn có khoản thu thêm khi giao (L117) mà không khoản nào đủ → chia
+     * qua các khoản, mới nhất trước; phần đầu mang `$idempotencyKey`, phần sau thêm id khoản.
+     */
     public function refundOrder(int $orderId, Money $amount, string $reason, string $idempotencyKey): void
     {
-        $payment = Payment::query()->where('order_id', $orderId)->whereIn('status', [PaymentStatus::Paid, PaymentStatus::PartiallyRefunded])
-            ->orderByDesc('id')->get()
-            ->first(fn (Payment $payment): bool => RefundRules::refundable($payment->amount, $payment->refunded_amount) >= $amount->amount);
-
-        if ($payment === null) {
-            throw PaymentRejected::refundExceeds((int) Payment::query()->where('order_id', $orderId)->get()
-                ->sum(fn (Payment $payment): int => $payment->status->hasCollected() ? RefundRules::refundable($payment->amount, $payment->refunded_amount) : 0));
-        }
-
-        $this->refund($payment->id, $amount, $reason, $idempotencyKey);
+        DB::transaction(function () use ($orderId, $amount, $reason, $idempotencyKey): void {
+            $payments = $this->records->lockOrderPayments($orderId);
+            if (Refund::query()->where('idempotency_key', $idempotencyKey)->exists()) {
+                return;
+            }
+            $refundable = $payments->filter(fn (Payment $payment): bool => $payment->status->hasCollected())->sortByDesc('id')
+                ->mapWithKeys(fn (Payment $payment): array => [$payment->id => RefundRules::refundable($payment->amount, $payment->refunded_amount)])->all();
+            $shares = RefundRules::split($refundable, $amount->amount) ?? throw PaymentRejected::refundExceeds(array_sum($refundable));
+            foreach (array_keys($shares) as $index => $paymentId) {
+                $this->refund($paymentId, Money::of($shares[$paymentId], $amount->currency->code), $reason, $index === 0 ? $idempotencyKey : "{$idempotencyKey}:{$paymentId}");
+            }
+        }, attempts: 3);
     }
 
     /**
-     * Huỷ một phần đơn: COD chờ thu → giảm số tiền cần thu (vận đơn tạo lại mang số mới); đã thu → hoàn phần huỷ
-     * (idempotent theo lần huỷ). Thanh toán online chưa trả không được huỷ một phần (OrderPolicy).
+     * Huỷ một phần đơn: tiền phần huỷ trừ vào số cần thu, phần đã thu thì hoàn (idempotent theo lần huỷ).
      */
     public function settlePartialCancellation(int $orderId, int $amount, string $cancellationId, string $reason): void
     {
-        if ($amount <= 0) {
+        $this->settleAmountChange($orderId, -max(0, $amount), "order_lines_cancelled:{$reason}", "lines-cancel:{$cancellationId}");
+    }
+
+    /**
+     * Tổng đơn đổi `$difference` trước khi giao (huỷ một phần, sửa đơn L117). Gọi trong transaction sửa đơn, một lần mỗi lần
+     * sửa; vận đơn dựng lại sau đó mang số phải thu mới.
+     *
+     * Giảm: trừ vào khoản đang chờ thu khi giao, phần còn lại hoàn từ khoản đã thu. Tăng: cộng vào khoản đang chờ thu khi
+     * giao; đơn đã trả đủ thì mở một khoản thu thêm khi giao ({@see Payment::isSupplement()}). Thanh toán online chưa trả
+     * không sửa được (OrderPolicy).
+     */
+    public function settleAmountChange(int $orderId, int $difference, string $reason, string $idempotencyKey): void
+    {
+        if ($difference === 0) {
             return;
         }
 
-        DB::transaction(function () use ($orderId, $amount, $cancellationId, $reason): void {
+        DB::transaction(function () use ($orderId, $difference, $reason, $idempotencyKey): void {
             // Cùng thứ tự khoá với ghi nhận tiền (khoá chính, id tăng dần): IPN/thu COD đến cùng lúc không deadlock.
             $payments = $this->records->lockOrderPayments($orderId);
-            $cod = $payments->first(fn (Payment $payment): bool => $payment->status === PaymentStatus::Pending && $this->records->collectsOnDelivery($payment->gateway_code));
-            if ($cod !== null) {
-                $cod->update(['amount' => CodRules::amountAfterPartialCancellation((int) $cod->amount, $amount), 'lock_version' => $cod->lock_version + 1]);
-                $this->audit->record('payment.amount_reduced', 'payment', $cod->id, ['by' => $amount, 'cancellation' => $cancellationId]);
+            $due = $payments->first(fn (Payment $payment): bool => $payment->status === PaymentStatus::Pending && $this->records->collectsOnDelivery($payment->gateway_code));
 
-                return;
+            if ($difference > 0) {
+                $due === null ? $this->openSupplement($orderId, $difference) : $this->changeAmountDue($due, $due->amount + $difference, $idempotencyKey);
+            } else {
+                $refund = -$difference;
+                if ($due !== null) {
+                    [$left, $refund] = CodRules::reduce((int) $due->amount, $refund);
+                    $this->changeAmountDue($due, $left, $idempotencyKey);
+                }
+                if ($refund > 0 && $payments->contains(fn (Payment $payment): bool => $payment->status->hasCollected())) {
+                    $this->refundOrder($orderId, Money::of($refund, (string) $payments->first()->currency_code), $reason, $idempotencyKey);
+                }
             }
-
-            if ($payments->contains(fn (Payment $payment): bool => $payment->status->hasCollected())) {
-                $this->refundOrder($orderId, Money::of($amount, (string) $payments->first()->currency_code), "order_lines_cancelled:{$reason}", "lines-cancel:{$cancellationId}");
-            }
+            $this->syncSupplementDue($orderId);
         }, attempts: 3);
+    }
+
+    /** Ghi lên đơn phần còn phải thu thêm khi giao; gọi sau mỗi lần khoản thu thêm đổi số tiền hoặc trạng thái. */
+    public function syncSupplementDue(int $orderId): void
+    {
+        $this->transitions->setSupplementDue($orderId, (int) Payment::query()->where('order_id', $orderId)->where('status', PaymentStatus::Pending)->get()
+            ->filter(fn (Payment $payment): bool => $payment->isSupplement())->sum('amount'));
+    }
+
+    private function changeAmountDue(Payment $payment, int $amount, string $change): void
+    {
+        $from = (int) $payment->amount;
+        // Khoản thu thêm về 0: đơn đã trả đủ, không còn gì phải thu.
+        $payment->update($amount === 0 && $payment->isSupplement()
+            ? ['status' => $payment->status->transitionTo(PaymentStatus::Cancelled), 'lock_version' => $payment->lock_version + 1]
+            : ['amount' => $amount, 'lock_version' => $payment->lock_version + 1]);
+        $this->audit->record('payment.amount_due_changed', 'payment', $payment->id, ['from' => $from, 'to' => $amount, 'change' => $change]);
+    }
+
+    private function openSupplement(int $orderId, int $amount): void
+    {
+        $gateway = $this->gateways->collectOnDelivery() ?? throw PaymentRejected::noCollectOnDelivery();
+        $order = $this->orders->find($orderId) ?? throw PaymentRejected::notFound();
+        $payment = Payment::query()->create([
+            'public_id' => (string) Str::ulid(), 'order_id' => $orderId, 'gateway_code' => $gateway->code(), 'amount' => $amount,
+            'currency_code' => $order->currencyCode, 'status' => PaymentStatus::Pending, 'expires_at' => null, 'meta' => ['supplement' => true],
+        ]);
+        $this->audit->record('payment.supplement_opened', 'payment', $payment->id, ['amount' => $amount]);
     }
 
     /**
@@ -209,18 +262,16 @@ final class RefundService
 
             $refund = Refund::query()->create([
                 'public_id' => (string) Str::ulid(), 'payment_id' => $payment->id, 'amount' => $decision->amount,
-                'status' => RefundStatus::initial($automatic)->value, 'reason' => $reason, 'idempotency_key' => $idempotencyKey,
+                'status' => RefundStatus::initial($automatic)->value, 'reason' => mb_substr($reason, 0, 255), 'idempotency_key' => $idempotencyKey,
                 'requested_by_type' => $actor?->type->value, 'requested_by_id' => $actor?->id,
             ]);
 
             $refunded = $payment->refunded_amount + $decision->amount;
             $status = $payment->status->transitionTo(RefundRules::statusAfterRefund((int) $payment->amount, $refunded));
             $payment->update(['refunded_amount' => $refunded, 'status' => $status, 'lock_version' => $payment->lock_version + 1]);
-            // Hoàn lượt thu trùng: đơn vẫn được trả bằng lượt khác → trạng thái thanh toán của đơn giữ theo lượt đó.
-            $paidByAnother = Payment::query()->where('order_id', $payment->order_id)->whereKeyNot($payment->id)->get()
-                ->contains(fn (Payment $other): bool => $other->status->hasCollected());
-            if (! $paidByAnother) {
-                $this->transitions->setPaymentStatus($payment->order_id, $status->value, "refund:{$refund->public_id}", 'system');
+            $orderStatus = $this->orderStatusAfterRefund($payment, $status, $reason);
+            if ($orderStatus !== null) {
+                $this->transitions->setPaymentStatus($payment->order_id, $orderStatus->value, "refund:{$refund->public_id}", 'system');
             }
             $this->audit->record('payment.refund_created', 'payment', $payment->id, ['refund' => $refund->public_id, 'amount' => $decision->amount, 'reason' => $reason]);
             event(new RefundCreated($refund->id, $payment->id, $payment->order_id, $decision->amount, $refund->status));
@@ -232,6 +283,24 @@ final class RefundService
             // Đang trong transaction của nghiệp vụ gọi (vd. hoàn tất đổi trả): chỉ gọi cổng khi nghiệp vụ đó commit.
             DB::afterCommit(fn () => $this->executeGatewayRefund($refund, $payment));
         }
+    }
+
+    /**
+     * Trạng thái thanh toán của đơn sau khi hoàn một khoản; null = giữ nguyên. Hoàn lượt thu trùng: đơn vẫn được trả bằng lượt
+     * khác → giữ theo lượt đó. Khoản chính và khoản thu thêm khi giao (L117) cùng trả cho đơn → còn giữ tiền ở một trong hai là
+     * hoàn một phần.
+     */
+    private function orderStatusAfterRefund(Payment $payment, PaymentStatus $status, string $reason): ?PaymentStatus
+    {
+        $others = Payment::query()->where('order_id', $payment->order_id)->whereKeyNot($payment->id)->get()
+            ->filter(fn (Payment $other): bool => $other->status->hasCollected());
+        if ($others->isEmpty()) {
+            return $status;
+        }
+
+        return $reason !== self::DUPLICATE && ($payment->isSupplement() || $others->contains(fn (Payment $other): bool => $other->isSupplement()))
+            ? PaymentStatus::PartiallyRefunded
+            : null;
     }
 
     /**

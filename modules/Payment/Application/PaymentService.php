@@ -70,13 +70,7 @@ final class PaymentService implements Payments
 
     public function collectOnDeliveryGateway(): ?string
     {
-        foreach ($this->gateways->all() as $code => $gateway) {
-            if ($gateway->capabilities()->collectsOnDelivery && $this->extensions->acceptsNewTransactions($gateway)) {
-                return (string) $code;
-            }
-        }
-
-        return null;
+        return $this->gateways->collectOnDelivery()?->code();
     }
 
     public function offlineGateways(): array
@@ -159,11 +153,12 @@ final class PaymentService implements Payments
 
     /**
      * Khoản đại diện cho đơn: lượt đã thu/đang giữ tiền (có thể không phải lượt mới nhất — lượt cũ báo trả muộn sau khi
-     * khách thanh toán lại), không có thì lượt mới nhất.
+     * khách thanh toán lại), không có thì lượt mới nhất. Khoản thu thêm khi giao (L117) chỉ là một phần đơn nên xét sau cùng.
      */
     public function latestForOrder(int $orderId): ?PaymentView
     {
-        $payments = Payment::query()->where('order_id', $orderId)->orderByDesc('id')->get();
+        $payments = Payment::query()->where('order_id', $orderId)->orderByDesc('id')->get()
+            ->sortBy(fn (Payment $payment): int => $payment->isSupplement() ? 1 : 0)->values();
         $payment = $payments->first(fn (Payment $payment): bool => $payment->status->everCollected() || $payment->status === PaymentStatus::Authorized)
             ?? $payments->first();
 
@@ -180,7 +175,7 @@ final class PaymentService implements Payments
             if ($settled !== null) {
                 throw PaymentRejected::invalidState($settled->status->value);
             }
-            if (! $current->status->canRetry()) {
+            if (! $current->status->canRetry() || $current->isSupplement()) {
                 throw PaymentRejected::invalidState($current->status->value);
             }
             if ($current->expires_at !== null && ! $current->expires_at->isFuture()) {

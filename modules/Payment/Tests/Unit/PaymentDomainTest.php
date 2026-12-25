@@ -40,7 +40,10 @@ it('hoàn tiền: hết phần còn lại thì bỏ qua; chưa thu thì từ ch�
         ->and(RefundRules::statusAfterRefund(300_000, 100_000))->toBe(PaymentStatus::PartiallyRefunded)
         ->and(RefundRules::isAutomatic(true, false, 100_000, 300_000))->toBeFalse()   // hoàn một phần, cổng chỉ hoàn toàn phần
         ->and(RefundRules::isAutomatic(true, false, 300_000, 300_000))->toBeTrue()
-        ->and(RefundRules::isAutomatic(false, true, 300_000, 300_000))->toBeFalse();
+        ->and(RefundRules::isAutomatic(false, true, 300_000, 300_000))->toBeFalse()
+        ->and(RefundRules::split([2 => 20_000, 1 => 300_000], 100_000))->toBe([1 => 100_000])   // một khoản đủ thì không chia
+        ->and(RefundRules::split([2 => 20_000, 1 => 300_000], 320_000))->toBe([2 => 20_000, 1 => 300_000])
+        ->and(RefundRules::split([2 => 20_000, 1 => 300_000], 320_001))->toBeNull();
 });
 
 it('khoản hoàn: ban đầu theo cách hoàn; chỉ ghi nhận đã chuyển trả khi đang chờ hoặc đang chuyển', function () {
@@ -54,7 +57,8 @@ it('COD và khớp số tiền', function () {
     expect(CodRules::canCollectManually(PaymentStatus::Pending, 330_000, true))->toBeTrue()
         ->and(CodRules::canCollectManually(PaymentStatus::Pending, 0, true))->toBeFalse()
         ->and(CodRules::canCollectManually(PaymentStatus::Pending, 330_000, false))->toBeFalse()
-        ->and(CodRules::amountAfterPartialCancellation(100_000, 150_000))->toBe(0)
+        ->and(CodRules::reduce(100_000, 30_000))->toBe([70_000, 0])
+        ->and(CodRules::reduce(100_000, 150_000))->toBe([0, 50_000])
         ->and(PaymentAmount::matches(330_000, 'VND', Money::vnd(330_000)))->toBeTrue()
         ->and(PaymentAmount::matches(330_000, 'VND', Money::vnd(300_000)))->toBeFalse();
 });

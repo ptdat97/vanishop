@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import ActivityTimeline from '@admin/Components/ActivityTimeline.vue';
+import { useMoney } from '@admin/money';
 import { inputClass, secondaryButton } from '@admin/styles';
 import { useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
@@ -20,6 +21,13 @@ const props = defineProps<{
         status_reasons: Record<string, Record<string, string>>;
     };
 }>();
+
+const money = useMoney();
+
+/** Lịch sử: "phí cũ → phí mới". */
+function feeChangeText(data: Record<string, unknown>): string {
+    return `${money(Number(data.from ?? 0))} → ${money(Number(data.to ?? 0))}`;
+}
 
 /** Lịch sử: "SKU cũ (nhãn) → SKU mới (nhãn) × số lượng". */
 function variantChangeText(data: Record<string, unknown>): string {
@@ -137,6 +145,9 @@ defineExpose({ focusNote });
                     <p v-if="item.event.type === 'note' && item.event.data" class="mt-0.5 whitespace-pre-line text-slate-700">{{ item.event.data.note }}</p>
                     <p v-if="item.event.type === 'line_variant_changed' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-variant-change-history>
                         {{ variantChangeText(item.event.data) }}
+                    </p>
+                    <p v-if="item.event.type === 'shipping_fee_changed' && item.event.data" class="mt-0.5 text-xs tabular-nums text-slate-600" data-shipping-fee-history>
+                        {{ feeChangeText(item.event.data) }}
                     </p>
                 </template>
                 <template v-else>

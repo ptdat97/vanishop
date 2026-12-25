@@ -22,6 +22,12 @@ final class PaymentRejected extends BusinessRuleViolation
         return new self('payment.gateway_unavailable', 422, __('payment::messages.gateway_unavailable'), ['gateway' => $code]);
     }
 
+    /** Đơn đã trả cần thu thêm khi giao mà không có cổng thu khi giao nào đang bật (L117). */
+    public static function noCollectOnDelivery(): self
+    {
+        return new self('payment.no_collect_on_delivery', 422, __('payment::messages.no_collect_on_delivery'));
+    }
+
     public static function notFound(): self
     {
         return new self('payment.not_found', 404, __('payment::messages.not_found'));

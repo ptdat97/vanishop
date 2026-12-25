@@ -54,6 +54,7 @@ use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
+use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderPlaced;
@@ -153,6 +154,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderCustomerNotesPanel::class)($order), priority: 120);
         Event::listen(OrderCancelled::class, RefreshCustomerStats::class);
         Event::listen(OrderLinesCancelled::class, RefreshCustomerStats::class);
+        Event::listen(OrderAmountChanged::class, RefreshCustomerStats::class);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:customers:replay')->dailyAt('04:05')->withoutOverlapping()->onOneServer();

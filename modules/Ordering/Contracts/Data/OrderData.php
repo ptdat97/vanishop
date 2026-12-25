@@ -44,5 +44,7 @@ final readonly class OrderData
         public ?int $parentOrderId = null,
         /** Ngôn ngữ khách dùng lúc đặt (0.3.62, ADR-038 §8): mẫu thông báo theo ngôn ngữ này. */
         public ?string $locale = null,
+        /** Số tiền còn phải thu khi giao (L117): cả đơn khi trả khi nhận hàng, phần thu thêm khi đơn đã trả trước; 0 = không thu. */
+        public int $dueOnDelivery = 0,
     ) {}
 }

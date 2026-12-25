@@ -278,6 +278,7 @@ final class OrderController
                 'cancel_lines' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancelLines($order->order_status, (string) $order->fulfillment_status, (string) $order->payment_status),
                 'change_address' => $canManage && OrderPolicy::canChangeAddress($order->order_status, (string) $order->fulfillment_status),
                 'change_variant' => $canManage && OrderPolicy::staffCanChangeVariant($order->order_status, (string) $order->fulfillment_status),
+                'change_shipping_fee' => $canManage && OrderCommands::canChangeAmounts($order),
                 'note' => $canManage,
             ],
             'extensions' => ['actions' => $screen->actions('order', 'detail'), 'tabs' => $screen->tabs('order', $order->id)],
@@ -416,8 +417,8 @@ final class OrderController
                     'lines' => $lines->all(),
                     // Số món phải bỏ vào kiện: set tính theo từng món của nó.
                     'item_count' => $lines->sum(fn (array $line): int => $line['components'] === [] ? $line['quantity'] : array_sum(array_column($line['components'], 'quantity'))),
-                    // Thu hộ khi đơn trả khi nhận hàng và chưa thu.
-                    'collect_on_delivery' => $order->payment_status === 'cod_pending' ? $money->formatAmount($order->total_amount, $order->currency_code) : null,
+                    // Thu hộ: cả đơn khi trả khi nhận hàng, phần thu thêm khi đơn đã trả trước (L117).
+                    'collect_on_delivery' => $order->dueOnDelivery() > 0 ? $money->formatAmount($order->dueOnDelivery(), $order->currency_code) : null,
                     'total' => $money->formatAmount($order->total_amount, $order->currency_code),
                     'note' => $order->note,
                 ];
@@ -561,6 +562,20 @@ final class OrderController
         $commands->changeLineVariant($order->id, (int) $data['line_id'], (int) $data['variant_id'], (int) $data['quantity'], $data['reason'], (int) $data['lock_version']);
 
         return back()->with('success', __('ordering::messages.variant_changed'));
+    }
+
+    public function changeShippingFee(Order $order, Request $request, OrderCommands $commands): RedirectResponse
+    {
+        Gate::authorize('orders.manage');
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:0', 'max:1000000000'],
+            'reason' => ['required', 'string', 'max:255'],
+            'customer_agreed' => ['sometimes', 'boolean'],
+            'lock_version' => ['required', 'integer', 'min:0'],
+        ]);
+        $commands->changeShippingFee($order->id, (int) $data['amount'], $data['reason'], (int) $data['lock_version'], $request->boolean('customer_agreed'));
+
+        return back()->with('success', __('ordering::messages.shipping_fee_changed'));
     }
 
     public function updateAddress(Order $order, ShippingAddressRequest $request, OrderCommands $commands): RedirectResponse

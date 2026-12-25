@@ -37,7 +37,8 @@ final class OrderPaymentPanel
         $base = route('admin.payment.payments.index');
         foreach (Payment::query()->where('order_id', $order->id)->orderBy('id')->get() as $payment) {
             $gateway = $this->gateways->get($payment->gateway_code);
-            $rows[] = ['label' => $gateway?->label() ?? $payment->gateway_code, 'value' => ($labels[$payment->status->value] ?? $payment->status->value).' · '.$money($payment->amount)];
+            $label = $gateway?->label() ?? $payment->gateway_code;
+            $rows[] = ['label' => $payment->isSupplement() ? __('payment::texts.order_payment_panel.supplement', ['label' => $label]) : $label, 'value' => ($labels[$payment->status->value] ?? $payment->status->value).' · '.$money($payment->amount)];
             $pendingRefunds = Refund::query()->where('payment_id', $payment->id)->whereIn('status', ['requested', 'paying_out'])->get();
             if ($payment->refunded_amount > 0) {
                 $rows[] = ['label' => __('payment::texts.order_payment_panel.refunded'), 'value' => $money($payment->refunded_amount).($pendingRefunds->isNotEmpty() ? __('payment::texts.order_payment_panel.awaiting_payout').$money((int) $pendingRefunds->sum('amount')).')' : '')];

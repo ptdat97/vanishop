@@ -2548,6 +2548,10 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].discount.amount: integer
     $.data[].discount.currency: string
     $.data[].discount.formatted: string
+    $.data[].due_on_delivery: object
+    $.data[].due_on_delivery.amount: integer
+    $.data[].due_on_delivery.currency: string
+    $.data[].due_on_delivery.formatted: string
     $.data[].extensions: object optional
     $.data[].fees: array
     $.data[].fees[]: object
@@ -2794,6 +2798,10 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -3036,6 +3044,10 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -3404,6 +3416,10 @@ GET /orders/track security[]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -3646,6 +3662,10 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -3888,6 +3908,10 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -4204,6 +4228,10 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -4460,6 +4488,10 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -4758,6 +4790,10 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -5007,6 +5043,10 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object
@@ -5263,6 +5303,10 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.discount.amount: integer
     $.data.discount.currency: string
     $.data.discount.formatted: string
+    $.data.due_on_delivery: object
+    $.data.due_on_delivery.amount: integer
+    $.data.due_on_delivery.currency: string
+    $.data.due_on_delivery.formatted: string
     $.data.extensions: object optional
     $.data.fees: array
     $.data.fees[]: object

@@ -27,6 +27,11 @@ interface OrderTransitions
     public function setPaymentStatus(int $orderId, string $paymentStatus, string $reason, string $source): void;
 
     /**
+     * Phần đơn đã trả trước còn phải thu thêm khi giao (tổng đơn tăng sau khi trả, L117), 0 = không còn — gọi bởi Payment.
+     */
+    public function setSupplementDue(int $orderId, int $amount): void;
+
+    /**
      * Cập nhật chiều giao hàng (fulfillment_status, tính từ các shipment) — gọi bởi Fulfillment. Ghi order_events.
      */
     public function setFulfillmentStatus(int $orderId, string $fulfillmentStatus, string $reason, string $source): void;

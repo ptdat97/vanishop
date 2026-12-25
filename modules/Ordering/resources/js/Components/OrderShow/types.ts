@@ -128,6 +128,8 @@ export type OrderView = {
         fees?: number;
         tax: number;
         total: number;
+        /** Còn phải thu khi giao: cả đơn khi trả khi nhận hàng, phần thu thêm khi đơn đã trả trước. */
+        due_on_delivery: number;
     };
     customer: {
         full_name: string;

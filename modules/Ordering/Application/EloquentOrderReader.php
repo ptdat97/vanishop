@@ -221,6 +221,7 @@ final class EloquentOrderReader implements OrderReader
             shippingMethod: (array) ($order->shipping_method ?? []),
             parentOrderId: $order->parent_order_id === null ? null : (int) $order->parent_order_id,
             locale: $order->locale,
+            dueOnDelivery: $order->dueOnDelivery(),
         );
     }
 }

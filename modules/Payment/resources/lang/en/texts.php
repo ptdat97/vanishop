@@ -4,6 +4,7 @@
 
 return [
     'order_payment_panel' => [
+        'supplement' => ':label (extra)',
         'awaiting_payout' => ' (awaiting payout',
         'capture' => 'Capture',
         'cash_collected' => 'Cash collected',

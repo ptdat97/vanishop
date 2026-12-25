@@ -4,6 +4,7 @@
 
 return [
     'order_payment_panel' => [
+        'supplement' => ':label (thu thêm)',
         'awaiting_payout' => ' (chờ chuyển trả ',
         'capture' => 'Thu tiền',
         'cash_collected' => 'Đã thu tiền ',

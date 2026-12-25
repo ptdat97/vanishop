@@ -25,6 +25,7 @@ return [
     'subtotal' => 'Tạm tính',
     'import_duties_excluded' => 'Tổng tiền chưa gồm thuế nhập khẩu, thuế nội địa và phí hải quan tại nước nhận. Người nhận trả các khoản này.',
     'tax_included_amount' => 'Đã gồm thuế :amount',
+    'due_on_delivery' => 'Còn trả khi nhận hàng',
     'total' => 'Tổng',
     'contact' => 'Liên hệ',
     'shipping_method' => 'Phương thức vận chuyển',

@@ -35,6 +35,15 @@ final class Payment extends Model
         'gateway_reference', 'expires_at', 'paid_at', 'meta', 'lock_version',
     ];
 
+    /**
+     * Khoản thu thêm khi giao của đơn đã trả trước (tổng đơn tăng sau khi trả, L117) — cộng với khoản chính mới đủ tổng
+     * đơn, không phải lượt thanh toán trùng.
+     */
+    public function isSupplement(): bool
+    {
+        return ($this->meta['supplement'] ?? false) === true;
+    }
+
     protected function casts(): array
     {
         return [

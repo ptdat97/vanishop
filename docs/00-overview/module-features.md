@@ -181,7 +181,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route Admin (`orders/…`) |
 |---|---|---|
 | Danh sách đơn | Lọc theo trạng thái/thanh toán, tìm số đơn hoặc SĐT, hàng đợi công việc ("Cần xác nhận"…), nhãn rủi ro | `orders` |
-| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi size/màu dòng trước khi giao (L41), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|change-variant|status|status-actions/{code}|confirmation/{channel}` |
+| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi size/màu dòng trước khi giao (L41), sửa phí giao trước khi giao (L117), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|change-variant|shipping-fee|status|status-actions/{code}|confirmation/{channel}` |
 | Hàng loạt | Xác nhận, đổi trạng thái, gửi xác nhận, nhận việc | `orders/bulk-confirm|bulk-status|bulk-confirmation/{channel}|bulk-work` |
 | In & xuất | In phiếu giao (mẫu do plugin thay được), xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/export` |
 | Storefront | Xem đơn bằng token, tra cứu số đơn + SĐT (thông tin bị che), huỷ đơn, xác nhận đã nhận hàng, lịch sử đơn của tài khoản | `/orders/{order}`, `/orders/track`, `/orders/{order}/cancel|received`, `/me/orders*`; Blade `don-hang/{order}`, `tra-cuu-don`, `tai-khoan/don-hang*` |
@@ -270,6 +270,7 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `OrderCancelled` (Ordering) | Checkout → nhả hàng + hoàn lượt mã · Fulfillment → huỷ vận đơn · Payment → tất toán · Pricing → trả hạn mức · Customer → số liệu · Notification → tin huỷ |
 | `OrderLinesCancelled` (Ordering) | Fulfillment → dựng lại vận đơn · Payment → tất toán một phần · Pricing → trả hạn mức · Customer → số liệu |
 | `OrderLineVariantChanged` (Ordering) | Fulfillment → dựng lại vận đơn |
+| `OrderAmountChanged` (Ordering) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi (cùng transaction, `OrderAmountChangeRecorded`) · Customer → số liệu |
 | `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
 | `ShipmentStatusChanged` (Fulfillment) | Payment → thu COD / thu khoản uỷ quyền · Notification → tin giao hàng |
 | `PriceChanged` (Pricing) | Pricing → đồng bộ giá niêm yết · Catalog → xoá page cache |

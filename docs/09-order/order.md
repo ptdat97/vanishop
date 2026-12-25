@@ -46,9 +46,9 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 | Brand của sản phẩm | `order_lines.brand_id` + `brand_name` (snapshot; brand là thuộc tính Catalog, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`admin`/`pos`; `exchange` cho đơn thay thế), `currency_code`. Đơn không có scope brand/channel/legal entity |
 
-**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (`OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); ghi chú; `meta` của plugin.
+**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao **trước khi** fulfillment bắt đầu (`OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); phí giao trước khi hàng rời kho (§2.4); ghi chú; `meta` của plugin.
 
-**Không bao giờ thay đổi**: giá, giảm giá, thuế của đơn; không thêm sản phẩm mới. Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi size/màu cùng mẫu trước khi giao (§2.3), đổi hàng sau giao (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
+**Chưa thay đổi được**: giá, giảm giá, thuế của dòng hàng đã đặt; chưa thêm sản phẩm mới (Owner đã duyệt cho phép trước khi hàng rời kho, [ADR-012](../19-adr/ADR-012-order-snapshot.md), L117). Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi size/màu cùng mẫu trước khi giao (§2.3), sửa phí giao (§2.4), đổi hàng sau giao (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
 
 ### 2.1 Huỷ một phần (Implemented, 0.3.18)
 
@@ -93,7 +93,19 @@ Khách nhắn đổi size/màu trước khi nhận hàng: Admin → đơn → "�
 - **Đổi một phần số lượng** → tách dòng: dòng mới mang q đơn vị, tiền chia theo tỷ lệ q/Q (làm tròn như huỷ một phần), khuyến mãi theo dòng (`meta.promotions`, `promotions_requested`) chia theo mốc `promotions_basis_qty` — tầng giá (§2.2) vẫn khớp tổng. Dòng có phí gắn dòng (khắc tên…) chỉ đổi được toàn bộ số lượng.
 - **Cùng transaction**: hàng giữ chuyển sang variant mới (`InventoryReservation::swapQuantities` — nhả và giữ trong một lượt khoá dòng tồn, [inventory §4](../08-inventory/inventory.md)); thiếu hàng → từ chối, không nhả gì. `order_events` `line_variant_changed` (từ/sang SKU, số lượng, dòng mới) + audit, `lock_version` tăng.
 - **Sau commit** (`OrderLineVariantChanged`, `#[PluginApi]`): Fulfillment huỷ vận đơn chưa rời kho (cả ở hãng) và tạo lại theo dòng hiện tại.
-- **Chưa có**: đổi sang mẫu khác, thêm sản phẩm/tăng số lượng, sửa phí giao (backlog §6b).
+- **Chưa có**: đổi sang mẫu khác, thêm sản phẩm/tăng số lượng (backlog §6b, L117).
+
+### 2.4 Sửa phí giao trước khi giao (Implemented, L117)
+
+Admin → đơn → "Sửa phí giao" ở dòng phí giao (`orders.manage`), `OrderCommands::changeShippingFee()`.
+
+- **Điều kiện** (`OrderPolicy::staffCanChangeAmounts`): đơn chờ xác nhận/đã xác nhận/đang xử lý, hàng chưa rời kho, thanh toán `cod_pending`, `paid` hoặc `partially_refunded`. Từ chối: online chưa trả (link đã cấp mang số cũ), đơn quốc tế, đơn COD mà tổng mới về 0.
+- **Trước khi lưu** nhân viên thấy tổng cũ, tổng mới, số khách trả thêm hoặc được bớt. Lý do bắt buộc. Tổng tăng thì phải đánh dấu khách đã đồng ý, server kiểm lại.
+- **Dữ liệu**: `shipping_amount`, `shipping_method.fee` và `total_amount` đổi cùng một chênh lệch; dòng hàng, khuyến mãi, thuế giữ nguyên nên tầng giá (§2.2) vẫn khớp. Ghi `order_adjustments` `shipping_fee` (`code` = mã lần sửa), `order_events` `shipping_fee_changed` (phí và tổng trước/sau), audit; `lock_version` tăng.
+- **Cùng transaction** (`OrderAmountChangeRecorded`): Payment tất toán chênh lệch ([payment §5](../10-payment/payment.md#5-cod-và-chuyển-khoản-thủ-công-core)); vận đơn thủ công chưa rời kho được huỷ và tạo lại nếu tiền thu hộ đổi. Vận đơn đã đặt ở hãng: huỷ và tạo lại sau commit.
+- **Sau commit**: `OrderAmountChanged` (`#[PluginApi]`), Customer tính lại thống kê.
+- **Số còn phải thu khi giao** (`OrderData::$dueOnDelivery`): cả tổng đơn khi `cod_pending`, hoặc `orders.supplement_due_amount` khi đơn đã trả trước. Vận đơn, phiếu giao, phân hãng, trang đơn của khách và Admin đều đọc số này.
+- Khách không tự nhận tin khi phí đổi: nhân viên báo khách lúc hỏi ý kiến.
 
 ## 3. Trạng thái: 4 chiều độc lập
 

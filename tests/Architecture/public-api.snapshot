@@ -1233,7 +1233,7 @@ class Modules\Ordering\Contracts\Data\OrderData
 ), array $shippingAddress = array (
 ), string $fulfillmentStatus = 'unfulfilled', ?string $placedAt = NULL, ?string $updatedAt = NULL, array $meta = array (
 ), string $source = 'web', array $shippingMethod = array (
-), ?int $parentOrderId = NULL, ?string $locale = NULL)
+), ?int $parentOrderId = NULL, ?string $locale = NULL, int $dueOnDelivery = 0)
 class Modules\Ordering\Contracts\Data\OrderDetail
   __construct(int $id, string $publicId, string $number, string $orderStatus, string $paymentStatus, string $fulfillmentStatus, string $returnStatus, string $paymentMethod, array $customerStatus, string $currencyCode, array $amounts, array $customer, array $shippingAddress, array $shippingMethod, ?string $note, string $placedAt, array $lines, array $adjustments, array $events, bool $cancellableByCustomer, int $lockVersion, string $source = 'web', array $pricing = array (
 ), array $receipt = array (
@@ -1331,6 +1331,9 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static invalidCancelQuantities(): self
   static cannotChangeVariant(): self
   static invalidVariantChange(string $why): self
+  static cannotChangeShippingFee(): self
+  static invalidShippingFee(string $why): self
+  static customerAgreementRequired(): self
   static stale(): self
   static cannotConfirmReceipt(): self
   static notFound(): self
@@ -1396,6 +1399,7 @@ interface Modules\Ordering\Contracts\OrderTransitions
   transition(int $orderId, Modules\Ordering\Contracts\Data\OrderStatus $to, string $reason, string $source, ?string $reasonCode = NULL): bool
   can(int $orderId, Modules\Ordering\Contracts\Data\OrderStatus $to): bool
   setPaymentStatus(int $orderId, string $paymentStatus, string $reason, string $source): void
+  setSupplementDue(int $orderId, int $amount): void
   setFulfillmentStatus(int $orderId, string $fulfillmentStatus, string $reason, string $source): void
   setDeliveryIssue(int $orderId, ?string $deliveryIssue, string $reason, string $source): void
   setReturnStatus(int $orderId, string $returnStatus, string $reason, string $source): void
@@ -1408,6 +1412,15 @@ interface Modules\Ordering\Contracts\PackingSlipTemplate
   code(): string
   label(): string
   view(): string
+class Modules\Ordering\Events\OrderAmountChangeRecorded
+  __construct(Modules\Ordering\Events\OrderAmountChanged $change)
+class Modules\Ordering\Events\OrderAmountChanged
+  __construct(int $orderId, string $publicId, string $changeId, string $kind, int $fromTotal, int $toTotal, string $reason, string $source)
+  difference(): int
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 class Modules\Ordering\Events\OrderCancellationRecorded
   __construct(Modules\Ordering\Events\OrderCancelled|Modules\Ordering\Events\OrderLinesCancelled $cancellation)
 class Modules\Ordering\Events\OrderCancelled
@@ -1557,6 +1570,7 @@ interface Modules\Payment\Contracts\PaymentGateway
   initiate(Modules\Payment\Contracts\Data\PaymentData $payment): Modules\Payment\Contracts\Data\PaymentInitiation
 class Modules\Payment\Contracts\PaymentRejected extends Modules\Shared\Domain\BusinessRuleViolation
   static gatewayUnavailable(string $code): self
+  static noCollectOnDelivery(): self
   static notFound(): self
   static invalidState(string $status): self
   static expired(): self

@@ -83,6 +83,25 @@ final class OrderActionRejected extends BusinessRuleViolation
         return new self('order.invalid_variant_change', 422, __("ordering::messages.invalid_variant_change.{$why}"));
     }
 
+    public static function cannotChangeShippingFee(): self
+    {
+        return new self('order.cannot_change_shipping_fee', 409, __('ordering::messages.cannot_change_shipping_fee'));
+    }
+
+    /**
+     * @param  string  $why  `negative` | `unchanged` | `zero_total`
+     */
+    public static function invalidShippingFee(string $why): self
+    {
+        return new self('order.invalid_shipping_fee', 422, __("ordering::messages.invalid_shipping_fee.{$why}"));
+    }
+
+    /** Tổng đơn tăng mà nhân viên chưa xác nhận khách đã đồng ý (L117). */
+    public static function customerAgreementRequired(): self
+    {
+        return new self('order.customer_agreement_required', 422, __('ordering::messages.customer_agreement_required'));
+    }
+
     public static function stale(): self
     {
         return new self('order.stale', 409, __('ordering::messages.stale'));

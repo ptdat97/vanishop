@@ -17,6 +17,7 @@ return [
         'store_error_out_stock_wrong' => 'Lỗi shop (hết hàng, sai giá…)',
     ],
     'order_commands' => [
+        'shipping_fee_changed' => 'Sửa phí giao',
         'partial_cancellation' => 'Huỷ một phần: ',
         'revoke_promotions_no_longer_qualify' => 'Thu hồi khuyến mãi không còn đủ điều kiện',
     ],

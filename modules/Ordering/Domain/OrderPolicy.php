@@ -45,6 +45,16 @@ final class OrderPolicy
             && in_array($paymentStatus, ['cod_pending', 'paid', 'partially_refunded'], true);
     }
 
+    /**
+     * Sửa phần tiền của đơn trước khi giao (L117): còn mở, hàng chưa rời kho, trong nước. COD chờ thu → sửa số thu hộ; đã thu →
+     * thu thêm khi giao hoặc hoàn lại. Online chưa trả: link đã cấp mang số tiền cũ → không.
+     */
+    public static function staffCanChangeAmounts(OrderStatus $status, string $fulfillmentStatus, string $paymentStatus, bool $international): bool
+    {
+        return ! $international && self::canChangeAddress($status, $fulfillmentStatus)
+            && in_array($paymentStatus, ['cod_pending', 'paid', 'partially_refunded'], true);
+    }
+
     /** Đổi địa chỉ giao: hàng chưa rời kho, đơn còn mở. Vận đơn đã đặt ở hãng thì plugin hãng phải cập nhật lại. */
     public static function canChangeAddress(OrderStatus $status, string $fulfillmentStatus): bool
     {

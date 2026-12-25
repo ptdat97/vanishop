@@ -35,9 +35,9 @@ it('set: kho giao phải đang giữ đủ mọi món của set, không lấy h�
 });
 
 it('COD thu ở vận đơn đầu; đơn trả trước không thu', function () {
-    expect(ShipmentCod::amounts(2, true, 330_000))->toBe([330_000, 0])
-        ->and(ShipmentCod::amounts(2, false, 330_000))->toBe([0, 0])
-        ->and(ShipmentCod::amounts(0, true, 330_000))->toBe([]);
+    expect(ShipmentCod::amounts(2, 330_000))->toBe([330_000, 0])
+        ->and(ShipmentCod::amounts(2, 0))->toBe([0, 0])
+        ->and(ShipmentCod::amounts(0, 330_000))->toBe([]);
 });
 
 it('chờ đặt và hết lượt đặt lại', function () {

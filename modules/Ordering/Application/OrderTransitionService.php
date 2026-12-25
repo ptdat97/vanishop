@@ -127,6 +127,20 @@ final class OrderTransitionService implements OrderTransitions
         }, attempts: 3);
     }
 
+    public function setSupplementDue(int $orderId, int $amount): void
+    {
+        if ($amount < 0) {
+            throw new InvalidArgumentException('Số phải thu thêm không được âm.');
+        }
+
+        DB::transaction(function () use ($orderId, $amount): void {
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            if ($order->supplement_due_amount !== $amount) {
+                $order->update(['supplement_due_amount' => $amount, 'lock_version' => $order->lock_version + 1]);
+            }
+        }, attempts: 3);
+    }
+
     public function setFulfillmentStatus(int $orderId, string $fulfillmentStatus, string $reason, string $source): void
     {
         if (! in_array($fulfillmentStatus, FulfillmentStatus::VALUES, true)) {

@@ -17,6 +17,7 @@ return [
     'captured' => 'Payment captured.',
     'expired' => 'The payment window for this order has expired.',
     'cod_collected' => 'Cash on delivery recorded as collected.',
+    'no_collect_on_delivery' => 'This order is paid, so the extra must be collected on delivery, but no cash-on-delivery method is on. Turn one on and try again.',
     'refund_blocked' => 'Refund cannot be created yet: :reasons',
     'payout_failed' => 'Payout via :channel failed: :message',
     'payout_done' => 'Paid out via :channel (ref :reference).',

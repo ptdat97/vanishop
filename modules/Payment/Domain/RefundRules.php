@@ -39,6 +39,31 @@ final class RefundRules
         return $requested <= 0 || $requested > $refundable ? RefundDecision::exceeds($refundable) : RefundDecision::accept($requested, $refundable);
     }
 
+    /**
+     * Chia số tiền hoàn qua các khoản của đơn: khoản đầu tiên đủ một mình thì lấy hết ở đó, không khoản nào đủ thì lấy lần
+     * lượt theo thứ tự đưa vào. Tổng không đủ → null.
+     *
+     * @param  array<int, int>  $refundable  id khoản => số còn hoàn được
+     * @return array<int, int>|null
+     */
+    public static function split(array $refundable, int $amount): ?array
+    {
+        $single = array_find_key($refundable, fn (int $available): bool => $available >= $amount);
+        if ($single !== null) {
+            return [$single => $amount];
+        }
+        $shares = [];
+        foreach ($refundable as $paymentId => $available) {
+            $share = min($available, $amount);
+            if ($share > 0) {
+                $shares[$paymentId] = $share;
+                $amount -= $share;
+            }
+        }
+
+        return $amount === 0 ? $shares : null;
+    }
+
     public static function isAutomatic(bool $gatewayRefunds, bool $gatewayRefundsPartially, int $amount, int $refundable): bool
     {
         return $gatewayRefunds && ($amount === $refundable || $gatewayRefundsPartially);

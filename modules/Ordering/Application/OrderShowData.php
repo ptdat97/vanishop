@@ -36,7 +36,7 @@ final class OrderShowData
     /** Loại của sự kiện đơn theo `order_events.type`; loại khác → `other`. */
     private const array EVENT_KINDS = [
         'placed' => 'status', 'status_changed' => 'status', 'status_overridden' => 'status', 'payment_status_changed' => 'payment',
-        'delivery_issue_changed' => 'shipping', 'note' => 'note',
+        'delivery_issue_changed' => 'shipping', 'shipping_fee_changed' => 'payment', 'note' => 'note',
     ];
 
     public function __construct(

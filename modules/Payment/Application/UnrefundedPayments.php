@@ -65,8 +65,9 @@ final class UnrefundedPayments
             $cancelled = $this->cancelled($orderId);
             $note = __($cancelled ? 'payment::texts.unrefunded_payments.order_cancelled' : 'payment::texts.unrefunded_payments.collected_twice');
 
-            // Đơn còn hiệu lực: lượt thu đầu là tiền của đơn, chỉ các lượt sau phải trả lại.
-            return ($cancelled ? $held : $held->slice(1))
+            // Đơn còn hiệu lực: lượt thu đầu là tiền của đơn, chỉ các lượt sau phải trả lại; khoản thu thêm khi giao (L117) cũng
+            // là tiền của đơn.
+            return ($cancelled ? $held : $held->reject(fn (Payment $payment): bool => $payment->isSupplement())->values()->slice(1))
                 ->filter(fn (Payment $payment): bool => $this->reconciliations->record('payment', "unrefunded:{$payment->public_id}", false,
                     $orderId, $payment->id, 0, RefundRules::refundable($payment->amount, $payment->refunded_amount), $note))
                 ->count();

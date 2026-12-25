@@ -224,3 +224,32 @@ it('đơn USD: trang đơn, danh sách và trang thanh toán hiện và nhập t
     expect($page->script("() => { const box = document.querySelector('[data-refund-form] [data-money-input]'); return [box.querySelector('input').value, box.querySelector('span').textContent.trim()]; }"))->toBe(['66,50', '$']);
     $page->assertNoJavaScriptErrors();
 });
+
+it('sửa phí giao: thấy tổng mới và phần thu thêm trước khi lưu, tổng tăng phải đánh dấu khách đã đồng ý', function () {
+    C::autoConfirmCod();
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+
+    visit("/admin/orders/orders/{$order->id}")
+        ->click('[data-change-shipping-fee]')
+        ->assertButtonDisabled('[data-shipping-fee-submit]')
+        ->fill('[data-shipping-fee-amount]', '50000')->fill('[data-shipping-fee-reason]', 'Giao ra đảo')
+        ->assertSeeIn('[data-new-total]', '350.000')->assertSeeIn('[data-difference]', '20.000')
+        ->assertButtonDisabled('[data-shipping-fee-submit]')
+        ->click('[data-customer-agreed]')->click('[data-shipping-fee-submit]')
+        ->assertSee('Đã sửa phí giao.')->assertSeeIn('[data-shipping-fee-history]', '30.000')->assertSeeIn('[data-shipping-fee-history]', '50.000')
+        ->assertNoJavaScriptErrors();
+
+    expect($order->fresh()->total_amount)->toBe(350_000);
+});
+
+it('sửa phí giao trên điện thoại: hộp vừa màn hình, không tràn ngang', function () {
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+
+    $page = visit("/admin/orders/orders/{$order->id}")->resize(390, 844)
+        ->click('[data-change-shipping-fee]')->fill('[data-shipping-fee-amount]', '10000')
+        ->assertSeeIn('[data-difference]', '20.000')->assertMissing('[data-customer-agreed]');
+    expect($page->script('document.documentElement.scrollWidth <= window.innerWidth'))->toBeTrue();
+    $page->screenshot(filename: 'shipping-fee-mobile');
+});

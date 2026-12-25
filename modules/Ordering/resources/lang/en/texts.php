@@ -17,6 +17,7 @@ return [
         'store_error_out_stock_wrong' => 'Store error (out of stock, wrong price…)',
     ],
     'order_commands' => [
+        'shipping_fee_changed' => 'Shipping fee changed',
         'partial_cancellation' => 'Partial cancellation:',
         'revoke_promotions_no_longer_qualify' => 'Revoke promotions that no longer qualify',
     ],

@@ -97,7 +97,7 @@ final class StaleShipments
         }
 
         // Có kiện đã đi thì tiền có thể đã thu một phần: bảng kê COD đối chiếu, không phải lệnh này.
-        $expected = array_sum(ShipmentCod::amounts(count($shipments), $order->paymentStatus === 'cod_pending', $order->totalAmount));
+        $expected = array_sum(ShipmentCod::amounts(count($shipments), $order->dueOnDelivery));
 
         return ! $anyLeft && $cod !== $expected ? self::COD : null;
     }

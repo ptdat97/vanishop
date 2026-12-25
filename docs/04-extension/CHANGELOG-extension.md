@@ -10,6 +10,9 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — sửa phí giao trước khi giao (L117):** event `Ordering\Events\OrderAmountChanged` (`#[PluginApi]`, sau commit: `changeId`, `kind` = `shipping_fee`, `fromTotal`, `toTotal`, `difference()`). `OrderData::$dueOnDelivery` = tiền người giao phải thu; `OrderDetail::$amounts['due_on_delivery']` và Storefront API `GET /orders/{id}` thêm `due_on_delivery`. `OrderTransitions::setSupplementDue()`, `PaymentRejected::noCollectOnDelivery()`.
+- **Đổi hành vi — đơn đã trả vẫn có thể còn tiền thu khi giao (L117):** `cod_amount` của vận đơn có thể lớn hơn 0 khi `paymentStatus` là `paid`; đơn có thể có hai khoản đã thu mà không phải trả trùng, mỗi khoản một `PaymentCaptured`. `Payments::refundOrder()` chia qua các khoản khi không khoản nào đủ. Plugin tự tính tiền thu hộ từ `cod_pending` phải đọc `dueOnDelivery`; không plugin nào trong repo cần sửa.
+
 - **Mới — kết quả thao tác hàng loạt cho plugin (L104):** `Modules\Shared\Http\BulkResult` thêm vào class hỗ trợ plugin được dùng (`PLUGIN_PUBLIC_SUPPORT`): `skip($nhãn, $lý_do, $url)` cho từng mục bị bỏ qua rồi `flash($redirect, $câu_tóm_tắt)`; Admin tự mở hộp kết quả gom theo lý do. Plugin không cần sửa.
 
 - **Mới — trường checkout hiện theo ô tích:** `FieldDefinition::onlyWhen('<khoá bool>')` (thuộc tính `showWhen`); báo giá trả `extra_fields[].show_when` (string hoặc null). Trường chỉ hiện, chỉ bắt buộc và chỉ được kiểm khi khách tích ô đó. Client tự dựng ô nhập phải đọc `show_when` trước khi áp `required`. Chỉ có hiệu lực ở checkout, form Admin bỏ qua. Plugin không cần sửa.

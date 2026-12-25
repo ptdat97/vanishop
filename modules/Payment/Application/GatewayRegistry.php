@@ -29,4 +29,10 @@ final class GatewayRegistry
     {
         return $this->extensions->implementations(self::TAG, PaymentGateway::class);
     }
+
+    /** Cổng thu khi giao đầu tiên còn nhận giao dịch mới. */
+    public function collectOnDelivery(): ?PaymentGateway
+    {
+        return array_find($this->all(), fn (PaymentGateway $gateway): bool => $gateway->capabilities()->collectsOnDelivery && $this->extensions->acceptsNewTransactions($gateway));
+    }
 }

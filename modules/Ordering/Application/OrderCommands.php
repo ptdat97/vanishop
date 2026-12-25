@@ -28,6 +28,8 @@ use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Domain\LinePromotions;
 use Modules\Ordering\Domain\OrderPolicy;
+use Modules\Ordering\Events\OrderAmountChanged;
+use Modules\Ordering\Events\OrderAmountChangeRecorded;
 use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
@@ -40,9 +42,11 @@ use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Support\Countries;
+use Modules\Shared\Support\StoreCurrency;
 
 /**
- * Thao tác trên đơn ngoài luồng đặt hàng: xác nhận, huỷ, đổi địa chỉ, đổi size/màu, ghi chú. Mọi thao tác ghi order_events.
+ * Thao tác trên đơn ngoài luồng đặt hàng: xác nhận, huỷ, đổi địa chỉ, đổi size/màu, sửa phí giao, ghi chú. Mọi thao tác ghi order_events.
  */
 final class OrderCommands implements OrderActions
 {
@@ -383,6 +387,62 @@ final class OrderCommands implements OrderActions
 
             return $changed->id;
         }, attempts: 3);
+    }
+
+    /**
+     * Sửa phí giao trước khi hàng rời kho (L117). Hàng, giá và khuyến mãi giữ nguyên; tổng đơn đổi đúng bằng chênh lệch phí.
+     * Cùng transaction: Payment đổi số thu hộ, tạo phần thu thêm khi giao (đơn đã trả) hoặc lập khoản hoàn; Fulfillment dựng
+     * lại vận đơn theo số phải thu mới. Tổng tăng → nhân viên phải xác nhận khách đã đồng ý.
+     */
+    public function changeShippingFee(int $orderId, int $amount, string $reason, int $expectedLockVersion, bool $customerAgreed = false): void
+    {
+        DB::transaction(function () use ($orderId, $amount, $reason, $expectedLockVersion, $customerAgreed): void {
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            if ($order->lock_version !== $expectedLockVersion) {
+                throw OrderActionRejected::stale();
+            }
+            if (! self::canChangeAmounts($order)) {
+                throw OrderActionRejected::cannotChangeShippingFee();
+            }
+            $old = $order->shipping_amount;
+            $fromTotal = $order->total_amount;
+            $toTotal = $fromTotal - $old + $amount;
+            match (true) {
+                $amount < 0 => throw OrderActionRejected::invalidShippingFee('negative'),
+                $amount === $old => throw OrderActionRejected::invalidShippingFee('unchanged'),
+                // Khoản COD không ghi được số 0.
+                $toTotal <= 0 && $order->payment_status === 'cod_pending' => throw OrderActionRejected::invalidShippingFee('zero_total'),
+                $toTotal > $fromTotal && ! $customerAgreed => throw OrderActionRejected::customerAgreementRequired(),
+                default => null,
+            };
+
+            $order->update([
+                'shipping_amount' => $amount, 'total_amount' => $toTotal, 'shipping_method' => [...$order->shipping_method, 'fee' => $amount],
+                'lock_version' => $order->lock_version + 1,
+            ]);
+            $changeId = (string) Str::ulid();
+            DB::table('order_adjustments')->insert([
+                'order_id' => $order->id, 'type' => 'shipping_fee', 'source' => 'core', 'code' => $changeId, 'label' => __('ordering::texts.order_commands.shipping_fee_changed'),
+                'amount' => $amount - $old, 'meta' => json_encode(['from' => $old, 'to' => $amount, 'reason' => $reason], JSON_UNESCAPED_UNICODE), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $data = [
+                'change_id' => $changeId, 'from' => $old, 'to' => $amount, 'from_total' => $fromTotal, 'to_total' => $toTotal,
+                'customer_agreed' => $toTotal > $fromTotal, 'currency' => $order->currency_code,
+            ];
+            $this->event($order->id, 'shipping_fee_changed', $reason, $data);
+            $this->audit->record('order.shipping_fee_changed', 'order', $order->id, ['reason' => $reason, ...$data]);
+
+            $change = new OrderAmountChanged($order->id, $order->public_id, $changeId, 'shipping_fee', $fromTotal, $toTotal, $reason, 'staff');
+            event(new OrderAmountChangeRecorded($change));
+            event($change);
+        }, attempts: 3);
+    }
+
+    /** Đơn còn sửa được phần tiền (L117); đơn quốc tế thì chưa. */
+    public static function canChangeAmounts(Order $order): bool
+    {
+        return OrderPolicy::staffCanChangeAmounts($order->order_status, (string) $order->fulfillment_status, (string) $order->payment_status,
+            international: $order->currency_code !== StoreCurrency::code() || $order->shipping_address['country_code'] !== Countries::store());
     }
 
     /**

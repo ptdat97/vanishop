@@ -17,6 +17,7 @@ return [
     'captured' => 'Đã thu tiền.',
     'expired' => 'Đơn đã hết hạn thanh toán.',
     'cod_collected' => 'Đã ghi nhận thu tiền khi giao.',
+    'no_collect_on_delivery' => 'Đơn đã thanh toán, phần thu thêm phải thu khi giao mà chưa bật cách trả khi nhận hàng nào. Hãy bật rồi thử lại.',
     'refund_blocked' => 'Chưa hoàn tiền được: :reasons',
     'payout_failed' => 'Chuyển trả qua :channel không thành công: :message',
     'payout_done' => 'Đã chuyển trả qua :channel (mã :reference).',
