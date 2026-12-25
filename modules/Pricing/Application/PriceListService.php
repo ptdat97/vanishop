@@ -171,6 +171,16 @@ final class PriceListService
         });
     }
 
+    /** Tắt bảng giá của plugin đang tắt (L79): giá hết hiệu lực như khi lưu hoặc xoá bảng giá. */
+    public function deactivate(PriceList $list): void
+    {
+        DB::transaction(function () use ($list): void {
+            $list->forceFill(['status' => 'inactive', 'lock_version' => $list->lock_version + 1])->save();
+            $this->audit->record('pricing.price_list.deactivated', 'price_list', $list->id, ['code' => $list->code, 'managed_by' => $list->managed_by]);
+            event(new PriceChanged($list->id, $list->prices()->pluck('variant_id')->all()));
+        });
+    }
+
     public function delete(PriceList $list): void
     {
         DB::transaction(function () use ($list): void {

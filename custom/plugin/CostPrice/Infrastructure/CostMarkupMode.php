@@ -31,7 +31,8 @@ final class CostMarkupMode implements BulkPriceMode
     public function compute(array $variantIds, float $value, array $listAmounts): array
     {
         $costs = $this->costs->of($variantIds);
+        $basisPoints = 10_000 + (int) round($value * 100);
 
-        return array_map(fn (int $id): ?int => isset($costs[$id]) ? (int) round($costs[$id] * (100 + $value) / 100) : null, array_combine($variantIds, $variantIds));
+        return array_map(fn (int $id): ?int => isset($costs[$id]) ? intdiv($costs[$id] * $basisPoints + 5_000, 10_000) : null, array_combine($variantIds, $variantIds));
     }
 }

@@ -7,6 +7,8 @@ it('tính giá mới từ giá niêm yết: giảm %, giảm số tiền, đồn
 })->with([
     'giảm 30% làm tròn' => ['percent', 3000, 1000, 299_000, 209_000],
     'giảm 30% không làm tròn' => ['percent', 3000, 0, 299_000, 209_300],
+    'đúng nửa bước → làm tròn lên' => ['amount', 500, 1000, 299_000, 299_000],
+    'dưới nửa bước → làm tròn xuống' => ['amount', 501, 1000, 299_000, 298_000],
     'giảm 100% → 0đ' => ['percent', 10_000, 1000, 299_000, 0],
     'giảm số tiền vượt giá → 0đ' => ['amount', 500_000, 1000, 299_000, 0],
     'đồng giá không làm tròn' => ['fixed', 199_500, 1000, null, 199_500],

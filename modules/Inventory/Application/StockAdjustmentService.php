@@ -101,7 +101,7 @@ final class StockAdjustmentService
             event(new AvailabilityChanged([$variantId]));
 
             return true;
-        });
+        }, attempts: 3);
     }
 
     private function guardAuthority(Location $location): void

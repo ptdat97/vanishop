@@ -1,6 +1,7 @@
 <?php
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -11,6 +12,7 @@ use Modules\Pricing\Contracts\ListPriceReader;
 use Modules\Pricing\Contracts\ManagedPriceLists;
 use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Contracts\PriceResolver;
+use Modules\Pricing\Events\PriceChanged;
 use Modules\Pricing\Persistence\Models\PriceHistory;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
@@ -83,8 +85,12 @@ it('Admin có thể tắt bảng giá của plugin đang tắt nhưng bị chặ
     $this->actingAs(T::staff(['admin.access', 'pricing.view', 'pricing.manage']), 'staff');
 
     // Plugin vani.pricing-campaign chưa bật ở test này → Admin tắt được bảng giá.
+    Event::fake([PriceChanged::class]);
     $this->post("/admin/pricing/price-lists/{$id}/deactivate")->assertRedirect();
     expect(T::seed(fn () => PriceList::query()->findOrFail($id))->status)->toBe('inactive');
+    // Giá niêm yết để lọc và cache trang tính lại theo event này; thao tác có vết audit.
+    Event::assertDispatched(PriceChanged::class, fn (PriceChanged $event): bool => $event->variantIds === [$this->s->id]);
+    $this->assertDatabaseHas('audit_logs', ['action' => 'pricing.price_list.deactivated', 'subject_id' => $id]);
 });
 
 it('ListPriceReader: giá niêm yết theo variant, không lẫn giá sale đang áp', function () {

@@ -59,7 +59,7 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 | Inbound tồn từ ERP đến sai thứ tự | So `version`/`occurred_at`; bản cũ bị bỏ qua và ghi log |
 | Outbox dispatcher nhiều worker | `SELECT … FOR UPDATE SKIP LOCKED`; một aggregate chỉ xử lý tuần tự |
 | Sinh số đơn | `number_sequences` + `FOR UPDATE` |
-| Deadlock | Retry transaction tối đa 3 lần với jitter (`DB::transaction($fn, attempts: 3)`) |
+| Deadlock | Giao dịch khoá dòng ở Inventory, Ordering, Payment, Fulfillment, Returns chạy lại tối đa 3 lần (`DB::transaction($fn, attempts: 3)`, kiểm bằng `TransactionBoundaryTest`). Closure nạp lại model bên trong: model nạp từ ngoài vẫn giữ thay đổi của lần đã rollback. Hết lượt → `503 server.busy` |
 
 ## 5. Xử lý lỗi
 

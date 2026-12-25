@@ -35,6 +35,6 @@ final class ReturnService implements InventoryReturns
 
             $this->ledger->save($record, $after, MovementType::Return, $reason, $reference);
             event(new AvailabilityChanged([$variantId]));
-        });
+        }, attempts: 3);
     }
 }

@@ -70,7 +70,7 @@ final class UnrefundedPayments
                 ->filter(fn (Payment $payment): bool => $this->reconciliations->record('payment', "unrefunded:{$payment->public_id}", false,
                     $orderId, $payment->id, 0, RefundRules::refundable($payment->amount, $payment->refunded_amount), $note))
                 ->count();
-        });
+        }, attempts: 3);
     }
 
     private function cancelled(int $orderId): bool

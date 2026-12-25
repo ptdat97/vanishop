@@ -46,7 +46,8 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | R26 | Extension point có TAG có contract test + implementation; hook có listener trong repo (ngoại lệ: `HOOKS_WITHOUT_LISTENER`, chỉ được ngắn lại) | `ModuleBoundaryTest` |
 | Quy ước backend | File class có `strict_types`; class cụ thể `final` (trừ lớp cha); action Admin kiểm tra quyền (trực tiếp, FormRequest/trait, helper, service phân quyền cài đặt) | `ModuleConventionsTest` |
 | Quy ước plugin | Plugin có README (§10.5); implement contract Core có bộ kit `Modules\*\Testing\<Interface>Contract` thì gọi `define()` trong Tests (§10.4); `strict_types`/`final`; action route Admin kiểm tra quyền | `PluginConventionsTest` |
-| R16, R17 | Không cột FLOAT/DOUBLE/DECIMAL (migration module/plugin); không UPDATE/DELETE hàng loạt trên bảng sổ (trừ chuyển sang `*_archive`) | `MoneyLedgerTest` |
+| [consistency §4](../../docs/02-architecture/consistency.md#4-concurrency) | Giao dịch khoá dòng ở module giữ hàng/tiền khai `attempts` (chạy lại khi deadlock) | `TransactionBoundaryTest` |
+| R16, R17 | Không cột FLOAT/DOUBLE/DECIMAL (migration module/plugin), không `float` trong chữ ký hàm về tiền; không UPDATE/DELETE hàng loạt trên bảng sổ (trừ chuyển sang `*_archive`) | `MoneyLedgerTest` |
 | [Danh mục bất biến](../../docs/07-database/database.md#2-danh-mục-bất-biến) | Mỗi mã `BB` có module sở hữu, tên CHECK và file test có thật | `InvariantCatalogTest` |
 | R40 | Tác vụ sau commit đụng tiền, hàng, điểm để lại bản ghi hoặc có lệnh quét; chỗ mới phân loại vào `AFTER_COMMIT_POINTS` | `AfterCommitRecoveryTest` |
 | R29 | Vòng 0 không tham chiếu module thương mại | `ArchitectureTest` |

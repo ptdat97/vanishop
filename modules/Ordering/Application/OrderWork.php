@@ -116,6 +116,6 @@ final class OrderWork
             }
 
             return ['updated' => $updated, 'unchanged' => $orders->count() - $updated, 'missing' => count($ids) - $orders->count()];
-        }, 3);
+        }, attempts: 3);
     }
 }

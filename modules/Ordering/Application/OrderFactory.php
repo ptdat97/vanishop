@@ -203,6 +203,6 @@ final class OrderFactory implements OrderWriter
             }
 
             return $orders->count();
-        });
+        }, attempts: 3);
     }
 }

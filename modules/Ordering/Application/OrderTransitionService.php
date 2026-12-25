@@ -99,7 +99,7 @@ final class OrderTransitionService implements OrderTransitions
             };
 
             return true;
-        });
+        }, attempts: 3);
     }
 
     public function can(int $orderId, OrderStatus $to): bool
@@ -124,7 +124,7 @@ final class OrderTransitionService implements OrderTransitions
             $from = $order->payment_status;
             $order->update(['payment_status' => $paymentStatus, 'lock_version' => $order->lock_version + 1]);
             $this->record($order->id, 'payment_status_changed', $from, $paymentStatus, $reason, $source);
-        });
+        }, attempts: 3);
     }
 
     public function setFulfillmentStatus(int $orderId, string $fulfillmentStatus, string $reason, string $source): void
@@ -145,7 +145,7 @@ final class OrderTransitionService implements OrderTransitions
             if ($fulfillmentStatus === 'delivered') {
                 event(new OrderDelivered($order->id, $order->public_id, $order->number, $source));
             }
-        });
+        }, attempts: 3);
     }
 
     public function setDeliveryIssue(int $orderId, ?string $deliveryIssue, string $reason, string $source): void
@@ -163,7 +163,7 @@ final class OrderTransitionService implements OrderTransitions
             $from = $order->delivery_issue;
             $order->update(['delivery_issue' => $deliveryIssue, 'lock_version' => $order->lock_version + 1]);
             $this->record($order->id, 'delivery_issue_changed', $from, $deliveryIssue, $reason, $source);
-        });
+        }, attempts: 3);
     }
 
     public function setReturnStatus(int $orderId, string $returnStatus, string $reason, string $source): void
@@ -181,7 +181,7 @@ final class OrderTransitionService implements OrderTransitions
             $from = (string) $order->return_status;
             $order->update(['return_status' => $returnStatus, 'lock_version' => $order->lock_version + 1]);
             $this->record($order->id, 'return_status_changed', $from, $returnStatus, $reason, $source);
-        });
+        }, attempts: 3);
     }
 
     public function lock(int $orderId): void

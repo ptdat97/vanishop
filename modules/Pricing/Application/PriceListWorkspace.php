@@ -423,7 +423,7 @@ final class PriceListWorkspace
             $listAmount = $base[$id] ?? null;
             if ($mode !== null) {
                 $raw = $fromPlugin[$id] ?? null;
-                $new = is_int($raw) ? max(0, $rounding === null && $rule->roundTo > 0 ? (int) (round($raw / $rule->roundTo) * $rule->roundTo) : $raw) : null;
+                $new = is_int($raw) ? max(0, $rounding === null && $rule->roundTo > 0 ? BulkPriceRule::toStep($raw, $rule->roundTo) : $raw) : null;
             } else {
                 $new = $rounding === null ? $rule->apply($listAmount) : (new BulkPriceRule($rule->mode, $rule->value, 0))->apply($listAmount);
             }

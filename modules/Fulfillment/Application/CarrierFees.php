@@ -39,6 +39,6 @@ final readonly class CarrierFees
             $this->audit->record('fulfillment.carrier_fee_adjusted', 'shipment', $shipment->id, ['from' => $previous, 'to' => $fee, 'reason' => $reason, 'source' => $source]);
 
             return true;
-        });
+        }, attempts: 3);
     }
 }

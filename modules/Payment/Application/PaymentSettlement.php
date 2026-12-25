@@ -139,7 +139,7 @@ final class PaymentSettlement
                 $this->capture($payment, $amount, $source);
             }
             $this->commands->complete($command, $payment);
-        });
+        }, attempts: 3);
     }
 
     public function confirmManually(int $paymentId, string $note): void
@@ -343,7 +343,7 @@ final class PaymentSettlement
                 $this->move($locked, PaymentStatus::Cancelled);
             }
             $this->commands->complete($command, $locked);
-        });
+        }, attempts: 3);
     }
 
     private function capture(Payment $payment, Money $amount, string $source, string $orderPaymentStatus = 'paid'): void

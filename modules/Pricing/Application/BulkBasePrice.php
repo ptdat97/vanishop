@@ -114,8 +114,8 @@ final class BulkBasePrice
             }
             $amount = match ($mode) {
                 'set' => $value,
-                'percent_down' => self::round($oldAmount * (100 - $value) / 100),
-                'percent_up' => self::round($oldAmount * (100 + $value) / 100),
+                'percent_down' => self::percentOf($oldAmount, 100 - $value),
+                'percent_up' => self::percentOf($oldAmount, 100 + $value),
                 'amount_down' => $oldAmount - $value,
                 'clear_compare' => $oldAmount,
             };
@@ -133,8 +133,9 @@ final class BulkBasePrice
         return ['products' => $products, 'skipped' => $skipped, 'rows' => $rows];
     }
 
-    private static function round(float $amount): int
+    /** Phần trăm của giá, làm tròn nửa lên tới bội của ROUND trong một phép chia nguyên (R16). */
+    private static function percentOf(int $amount, int $percent): int
     {
-        return (int) (round($amount / self::ROUND) * self::ROUND);
+        return intdiv($amount * $percent + 50 * self::ROUND, 100 * self::ROUND) * self::ROUND;
     }
 }

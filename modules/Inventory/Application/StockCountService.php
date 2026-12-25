@@ -72,7 +72,7 @@ final class StockCountService
                     'counted_at' => now(),
                 ])->save();
             }
-        });
+        }, attempts: 3);
     }
 
     public function removeLine(StockCount $count, int $variantId): void
@@ -80,7 +80,7 @@ final class StockCountService
         DB::transaction(function () use ($count, $variantId): void {
             $count = $this->locked($count);
             StockCountLine::query()->where('stock_count_id', $count->id)->where('variant_id', $variantId)->delete();
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -143,7 +143,7 @@ final class StockCountService
             $count = $this->locked($count);
             $count->forceFill(['status' => StockCount::CANCELLED])->save();
             $this->audit->record('inventory.count.cancelled', 'stock_count', $count->id, ['number' => $count->number]);
-        });
+        }, attempts: 3);
     }
 
     private function locked(StockCount $count): StockCount

@@ -88,7 +88,7 @@ final class StockReceiptService
             $this->audit->record('inventory.receipt.saved', 'stock_receipt', $receipt->id, ['number' => $receipt->number, 'lines' => count($lines)]);
 
             return $receipt;
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -132,7 +132,7 @@ final class StockReceiptService
             $this->guardDraft($receipt);
             $receipt->forceFill(['status' => StockReceipt::CANCELLED, 'lock_version' => $receipt->lock_version + 1])->save();
             $this->audit->record('inventory.receipt.cancelled', 'stock_receipt', $receipt->id, ['number' => $receipt->number]);
-        });
+        }, attempts: 3);
     }
 
     private function guardDraft(StockReceipt $receipt): void

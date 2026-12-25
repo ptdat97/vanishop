@@ -1,7 +1,7 @@
 <?php
 
 /*
-| R16: tiền là số nguyên minor unit — không cột FLOAT/DOUBLE/DECIMAL.
+| R16: tiền là số nguyên minor unit — không cột FLOAT/DOUBLE/DECIMAL, không `float` trong chữ ký hàm về tiền (money.md §5).
 | R17: sổ (ledger) là append-only — không UPDATE/DELETE. Model của sổ chặn `updating`/`deleting`, nhưng lệnh hàng loạt
 | (`Model::query()->update()`, `DB::table()->delete()`) bỏ qua event model; test này chặn chúng trong mã nguồn. Lưu trữ
 | sang bảng `*_archive` (`vani:audit:archive`) không tính là xoá.
@@ -47,6 +47,26 @@ it('R16: migration của module/plugin không tạo cột FLOAT/DOUBLE/DECIMAL (
     }
 
     expect($offenders)->toBe([]);
+});
+
+it('R16: chữ ký hàm về tiền không nhận hoặc trả float', function () {
+    $offenders = [];
+    $found = 0;
+    foreach (ledgerSources(['app', 'modules', 'custom/plugin'], migrations: false) as $path => $source) {
+        preg_match_all('/function\s+(\w+)\s*\(([^{};]*?)\)\s*(?::\s*([\w\\\\|?]+))?\s*[{;]/', $source, $functions, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
+        foreach ($functions as $function) {
+            [$name, $parameters, $return] = [$function[1][0], $function[2][0], $function[3][0] ?? ''];
+            $money = preg_match('/price|amount|total/i', $name) === 1;
+            $found += $money ? 1 : 0;
+            if (preg_match('/\bfloat\b[\w|]*\s+&?\$\w*(?:price|amount|total)/i', $parameters) === 1
+                || ($money && preg_match('/\bfloat\b/', $parameters.' '.$return) === 1)) {
+                $offenders[] = "{$path}:".(substr_count($source, "\n", 0, $function[0][1]) + 1)." {$name}()";
+            }
+        }
+    }
+
+    expect($found)->toBeGreaterThan(50, 'Không thấy hàm nào về tiền — mẫu tìm kiếm đã lỗi thời?')
+        ->and($offenders)->toBe([]);
 });
 
 it('R17: không UPDATE/DELETE hàng loạt trên bảng sổ (chỉ chuyển sang *_archive)', function () {

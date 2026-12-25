@@ -52,10 +52,16 @@ final readonly class BulkPriceRule
             return null;
         }
         if ($this->roundTo > 0 && $this->mode !== 'fixed') {
-            $amount = (int) (round($amount / $this->roundTo) * $this->roundTo);
+            $amount = self::toStep($amount, $this->roundTo);
         }
 
         return max(0, $amount);
+    }
+
+    /** Làm tròn nửa lên tới bội của `$step`, bằng số nguyên (R16). */
+    public static function toStep(int $amount, int $step): int
+    {
+        return intdiv(2 * $amount + $step, 2 * $step) * $step;
     }
 
     /**

@@ -205,7 +205,7 @@ final class PaymentService implements Payments
             $this->audit->record('payment.retried', 'payment', $next->id, ['from' => $current->public_id, 'gateway' => $target]);
 
             return $next->public_id;
-        });
+        }, attempts: 3);
 
         return $this->initiate($publicId);
     }

@@ -72,7 +72,9 @@ final class AuthorizationCommands
     /** Xong, hoặc không còn gì để làm. Dòng "Đối soát lệch" đang mở của lệnh này được khép lại. */
     public function complete(AuthorizationCommand $command, Payment $payment): void
     {
-        $command->update(['status' => AuthorizationCommandStatus::Done, 'last_error' => null]);
+        // Lệnh được nạp ngoài transaction của nơi gọi: transaction chạy lại sau deadlock thì model vẫn giữ `done` của lần đã
+        // rollback và update() bỏ qua vì tưởng không có gì đổi.
+        $command->refresh()->update(['status' => AuthorizationCommandStatus::Done, 'last_error' => null]);
         $settled = $command->action === AuthorizationAction::Capture ? (int) $payment->amount : 0;
         $this->reconciliations->matchOpen('payment', $this->reference($command, $payment), $payment->order_id, $settled, $settled,
             __("payment::texts.authorization_commands.{$command->action->value}_done"));
@@ -91,7 +93,7 @@ final class AuthorizationCommands
             $this->reconciliations->record('payment', $this->reference($command, $payment), false, $payment->order_id, $payment->id,
                 $capture ? (int) $payment->amount : 0, $capture ? 0 : (int) $payment->amount,
                 __("payment::texts.authorization_commands.{$command->action->value}_failed").($error === '' ? '' : ": {$error}"));
-        });
+        }, attempts: 3);
     }
 
     private function reference(AuthorizationCommand $command, Payment $payment): string

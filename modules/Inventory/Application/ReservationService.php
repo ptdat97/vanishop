@@ -354,7 +354,7 @@ final class ReservationService implements InventoryReservation
                 }
             }
             event(new AvailabilityChanged($rows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all()));
-        });
+        }, attempts: 3);
     }
 
     public function reservedLines(string $key): array

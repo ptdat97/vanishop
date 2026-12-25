@@ -133,7 +133,7 @@ final class FulfillmentService implements ShipmentBooking
             $this->syncOrder($orderId);
 
             return $ids;
-        });
+        }, attempts: 3);
 
         if ($carrier->capabilities()->autoBooking && $this->fulfillmentSettings->bookOnCreate()) {
             $this->pushToCarrier($ids);
@@ -201,7 +201,7 @@ final class FulfillmentService implements ShipmentBooking
             $this->syncOrder($shipment->order_id);
 
             return $new->id;
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -257,7 +257,7 @@ final class FulfillmentService implements ShipmentBooking
             $shipment->update(['booking_started_at' => now(), 'booking_lease' => $lease]);
 
             return $shipment;
-        });
+        }, attempts: 3);
 
         try {
             $carrier = $this->registry->carrier($shipment->carrier_code);
@@ -288,7 +288,7 @@ final class FulfillmentService implements ShipmentBooking
                 }
 
                 $this->apply($shipment, ShipmentStatus::Created, "booked:{$shipment->public_id}", 'system', null, [], strict: true);
-            });
+            }, attempts: 3);
         } catch (Throwable $exception) {
             // Hãng lỗi, mã vận đơn trùng…: trả lease để lần sau (job thử lại, nhân viên bấm lại) đặt được ngay.
             Shipment::query()->whereKey($shipmentId)->where('booking_lease', $lease)->update(['booking_started_at' => null, 'booking_lease' => null]);
@@ -325,7 +325,7 @@ final class FulfillmentService implements ShipmentBooking
             Log::warning('Đặt vận đơn với hãng lỗi.', ['shipment' => $shipment->public_id, 'carrier' => $shipment->carrier_code, 'exception' => $exception]);
             $shipment->update(['last_error' => mb_substr($exception->getMessage(), 0, 255)]);
             if (BookingRetry::exhausted((int) $shipment->booking_attempts, $maxAttempts, $shipment->status)) {
-                DB::transaction(fn () => $this->apply(Shipment::query()->whereKey($shipmentId)->lockForUpdate()->firstOrFail(), ShipmentStatus::BookingFailed, "booking_failed:{$shipment->booking_attempts}", 'system', $exception->getMessage(), [], strict: false));
+                DB::transaction(fn () => $this->apply(Shipment::query()->whereKey($shipmentId)->lockForUpdate()->firstOrFail(), ShipmentStatus::BookingFailed, "booking_failed:{$shipment->booking_attempts}", 'system', $exception->getMessage(), [], strict: false), attempts: 3);
 
                 return;
             }

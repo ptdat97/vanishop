@@ -97,6 +97,6 @@ final class StockVerifier
             $this->ledger->save($record, new StockLevel($locationId, $variantId, $current->onHand, $active, $current->safetyStock, $current->syncVersion), MovementType::Reconcile, 'verify_repair_reserved');
 
             return true;
-        });
+        }, attempts: 3);
     }
 }

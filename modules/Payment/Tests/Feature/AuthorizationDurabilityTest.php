@@ -208,3 +208,17 @@ it('hai nơi cùng thu: lần sau bị cổng từ chối vì đã thu → khôn
         ->and(($this->commands)())->toBe(['capture:done'])
         ->and(($this->mismatches)())->toBe([]);
 });
+
+it('giao dịch khép lệnh bị rollback rồi chạy lại (deadlock) → lệnh vẫn được ghi là xong', function () {
+    $commands = app(AuthorizationCommands::class);
+    $command = $commands->request($this->payment, AuthorizationAction::Capture, 'test');
+    $close = fn (bool $deadlock) => DB::transaction(function () use ($commands, $command, $deadlock): void {
+        $commands->complete($command, $this->payment);
+        throw_if($deadlock, new RuntimeException('deadlock'));
+    });
+
+    expect(fn () => $close(true))->toThrow(RuntimeException::class)
+        ->and(($this->commands)())->toBe(['capture:pending']);
+    $close(false);
+    expect(($this->commands)())->toBe(['capture:done']);
+});

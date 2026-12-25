@@ -150,7 +150,7 @@ final class ReturnService implements Returns
             event(new ReturnRequested($return->id, $orderId, $return->number, $source, $return->public_id));
 
             return $return;
-        });
+        }, attempts: 3);
 
         return $this->records->view($return->fresh());
     }
@@ -205,7 +205,7 @@ final class ReturnService implements Returns
             $this->records->move($locked, ReturnStatus::InTransit, $tracking === null ? $notePrefix : "{$notePrefix}: {$tracking}", $source);
             $this->records->syncOrder($locked->order_id);
             $this->audit->record('return.in_transit', 'return_request', $locked->id, ['number' => $locked->number, 'tracking' => $tracking, 'source' => $source]);
-        });
+        }, attempts: 3);
 
         return $this->records->view($return->fresh());
     }
@@ -245,7 +245,7 @@ final class ReturnService implements Returns
                 foreach ($stored as $file) {
                     ReturnAttachment::query()->create(['return_request_id' => $locked->id, 'disk' => $disk, ...$file, 'source' => $source, 'created_at' => now()]);
                 }
-            });
+            }, attempts: 3);
         } catch (\Throwable $exception) {
             Storage::disk($disk)->delete(array_column($stored, 'path'));
 
@@ -283,7 +283,7 @@ final class ReturnService implements Returns
             $this->records->move($return, $to, $note, $source);
             $this->records->syncOrder($return->order_id);
             $this->audit->record("return.{$to->value}", 'return_request', $return->id, ['number' => $return->number, 'note' => $note]);
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -336,7 +336,7 @@ final class ReturnService implements Returns
             $this->records->move($return, ReturnStatus::Received, $note, 'staff');
             $this->records->syncOrder($return->order_id);
             $this->audit->record('return.received', 'return_request', $return->id, ['conditions' => $conditions] + ($damaged === [] ? [] : ['damaged' => $damaged]));
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -418,7 +418,7 @@ final class ReturnService implements Returns
             $this->records->syncOrder($return->order_id);
             $this->audit->record('return.resolved', 'return_request', $return->id, ['refunded' => $amount] + ($returnShippingFee > 0 ? ['return_shipping_fee' => $returnShippingFee, 'return_shipping_payer' => $returnShippingPayer] : []));
             event(new ReturnResolved($return->id, $return->order_id, $amount, $return->public_id, $return->number, lines: $this->records->resolvedLines($return)));
-        });
+        }, attempts: 3);
     }
 
     /**

@@ -94,7 +94,7 @@ final class OrderCommands implements OrderActions
                 throw OrderActionRejected::cannotComplete();
             }
             $this->transitions->transition($order->id, OrderStatus::Completed, 'staff_completed: '.$reason, 'staff', $reasonCode);
-        });
+        }, attempts: 3);
         $this->audit->record('order.completed', 'order', $orderId, ['reason' => $reason]);
     }
 
@@ -151,7 +151,7 @@ final class OrderCommands implements OrderActions
             $order->update(['shipping_address' => $address, 'lock_version' => $order->lock_version + 1]);
             $this->event($order->id, 'address_changed', $reason, ['from' => $old, 'to' => $address]);
             $this->audit->record('order.address_changed', 'order', $order->id, ['reason' => $reason]);
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -382,7 +382,7 @@ final class OrderCommands implements OrderActions
             event(new OrderLineVariantChanged($order->id, $order->public_id, $line->id, $changed->id, $from['variant_id'], $variantId, $quantity, $reason, 'staff'));
 
             return $changed->id;
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -439,7 +439,7 @@ final class OrderCommands implements OrderActions
                 && $order->return_status === 'none' && ($waiveReturns || $windowPassed)) {
                 $this->transitions->transition($order->id, OrderStatus::Completed, 'customer_confirmed_received', $source);
             }
-        });
+        }, attempts: 3);
     }
 
     public function addNote(int $orderId, string $note, string $source = 'staff'): void

@@ -113,7 +113,7 @@ final class RefundService
             if ($payments->contains(fn (Payment $payment): bool => $payment->status->hasCollected())) {
                 $this->refundOrder($orderId, Money::of($amount, (string) $payments->first()->currency_code), "order_lines_cancelled:{$reason}", "lines-cancel:{$cancellationId}");
             }
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -176,7 +176,7 @@ final class RefundService
             $payment = Payment::query()->whereKey($refund->payment_id)->firstOrFail();
             $this->audit->record('payment.refund_completed', 'refund', $refund->id, ['amount' => $refund->amount, 'note' => $note]);
             event(new RefundCompleted($refund->id, $payment->id, $payment->order_id, (int) $refund->amount, $refund->public_id, $payment->public_id));
-        });
+        }, attempts: 3);
     }
 
     /**
@@ -226,7 +226,7 @@ final class RefundService
             event(new RefundCreated($refund->id, $payment->id, $payment->order_id, $decision->amount, $refund->status));
 
             return [$refund, $payment];
-        });
+        }, attempts: 3);
 
         if ($refund !== null && $refund->status === RefundStatus::Processing->value) {
             // Đang trong transaction của nghiệp vụ gọi (vd. hoàn tất đổi trả): chỉ gọi cổng khi nghiệp vụ đó commit.
@@ -302,7 +302,7 @@ final class RefundService
             }
 
             return $result->outcome;
-        });
+        }, attempts: 3);
     }
 
     private function completeGatewayRefund(Refund $refund, Payment $payment, ?string $gatewayReference): void

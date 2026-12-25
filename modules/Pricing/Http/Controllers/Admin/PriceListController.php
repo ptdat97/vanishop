@@ -138,13 +138,13 @@ final class PriceListController
     }
 
     /** Cho Admin tắt bảng giá của plugin đang tắt (L79). */
-    public function deactivate(PriceList $priceList, PluginDirectory $plugins): RedirectResponse
+    public function deactivate(PriceList $priceList, PriceListService $service, PluginDirectory $plugins): RedirectResponse
     {
         Gate::authorize('pricing.manage');
         if (! $priceList->isManaged() || ($plugins->find((string) $priceList->managed_by)->enabled ?? false)) {
             abort(403);
         }
-        $priceList->forceFill(['status' => 'inactive'])->save();
+        $service->deactivate($priceList);
 
         return back()->with('success', __('pricing::messages.deactivated'));
     }
