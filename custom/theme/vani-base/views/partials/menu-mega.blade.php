@@ -6,7 +6,7 @@
 --}}
 @php([$groups, $links] = collect($item['children'])->partition(fn (array $child): bool => $child['children'] !== []))
 @php($linkColumns = $links->isEmpty() && $item['url'] !== null ? collect([collect()]) : $links->chunk(7)->values())
-<div data-popover data-vani-mega-menu class="absolute inset-x-0 top-full z-20 hidden border-y border-border bg-surface text-sm font-normal normal-case tracking-normal before:absolute before:inset-x-0 before:bottom-full before:h-4 group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block">
+<div data-popover data-vani-mega-menu class="absolute inset-x-0 top-full z-20 hidden shadow-sm bg-surface text-sm font-normal normal-case tracking-normal before:absolute before:inset-x-0 before:bottom-full before:h-4 group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block">
     <div class="container flex max-h-[calc(100dvh-8rem)] justify-center gap-8 overflow-y-auto py-8 lg:gap-10 xl:gap-16">
         @if ($linkColumns->isNotEmpty() || $groups->isNotEmpty())
             <div class="flex min-w-0 flex-wrap content-start gap-x-5 gap-y-6 xl:gap-x-10" data-vani-mega-columns>

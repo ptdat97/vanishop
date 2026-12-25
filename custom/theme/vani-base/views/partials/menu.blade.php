@@ -13,7 +13,7 @@
 <ul @class([
     'flex flex-wrap items-center justify-center gap-x-6 gap-y-1' =>
         $level === 1,
-    'absolute left-0 top-full z-20 hidden min-w-52 rounded-[var(--radius-theme)] border border-border bg-surface p-2 text-sm font-normal normal-case tracking-normal shadow-none group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block' =>
+    'absolute left-0 top-full z-20 hidden min-w-58 rounded-[var(--radius-theme)] bg-surface p-4 text-sm font-normal normal-case tracking-normal shadow-sm group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block' =>
         $level === 2,
     'pl-3' => $level > 2,
 ]) @if ($level === 2) data-popover @endif>
@@ -28,18 +28,18 @@
     <li @class(['group' => $opensPanel, 'relative' => $opensPanel && !$mega])>
       @if ($opensPanel)
         <button type="button" @class([
-            'inline-flex min-h-11 cursor-pointer items-center gap-1.5 tracking-heading uppercase',
+            'flex min-h-11 cursor-pointer items-center gap-1.5 tracking-heading uppercase',
         ])>
         @elseif ($item['url'] !== null)
           <a href="{{ $item['url'] }}" @class([
-              'inline-flex min-h-11 items-center gap-1.5',
+              'flex min-h-11 items-center gap-1.5',
               'tracking-heading uppercase' => $level === 1,
               'flex min-h-11 items-center rounded-[var(--radius-theme)] px-3 py-1.5 hover:bg-subtle' =>
                   $level > 1,
           ])>
           @else
             <span @class([
-                'inline-flex min-h-11 items-center gap-1.5 font-medium',
+                'flex min-h-11 items-center gap-1.5 font-medium',
                 'block px-3 py-1.5 text-[11px] tracking-[0.14em] uppercase text-muted' =>
                     $level > 1,
             ])>
