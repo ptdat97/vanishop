@@ -6,6 +6,7 @@ namespace Plugin\Loyalty\Application;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Identity\Contracts\AuditLogger;
 use Plugin\Loyalty\LoyaltyServiceProvider;
@@ -31,6 +32,28 @@ final class Tiers
     public function all(): Collection
     {
         return LoyaltyTier::query()->orderBy('threshold_amount')->orderBy('id')->get();
+    }
+
+    /**
+     * Lưu cả bảng hạng (khoá lạc quan theo tổng `lock_version`).
+     *
+     * @param  list<array<string, mixed>>  $rows  dòng đã kiểm ở form
+     */
+    public function saveTable(array $rows, int $lockVersion): void
+    {
+        DB::transaction(function () use ($rows, $lockVersion): void {
+            if ((int) LoyaltyTier::query()->lockForUpdate()->sum('lock_version') !== $lockVersion) {
+                throw ValidationException::withMessages(['lock_version' => __('vani-loyalty::admin.errors.stale')]);
+            }
+            foreach ($rows as $row) {
+                $tier = LoyaltyTier::query()->findOrFail($row['id']);
+                $tier->fill([
+                    'name' => $row['name'], 'threshold_amount' => (int) $row['threshold_amount'], 'earn_multiplier_bp' => (int) round(((float) $row['earn_multiplier']) * 10_000),
+                    'customer_group_id' => $row['customer_group_id'] ?? null, 'birthday_points' => (int) $row['birthday_points'], 'lock_version' => $tier->lock_version + 1,
+                ])->save();
+            }
+            $this->audit->record('loyalty.tiers.updated', 'loyalty_tier', 0, ['tiers' => array_map(fn (array $row): array => ['id' => $row['id'], 'threshold_amount' => $row['threshold_amount']], $rows)]);
+        });
     }
 
     /** Hạng hiện tại của khách (chưa có tài khoản → hạng thấp nhất). */

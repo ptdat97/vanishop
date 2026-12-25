@@ -14,7 +14,6 @@ use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Contracts\StoreCurrencies;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\CouponCode\CouponCodeServiceProvider;
-use Plugin\CouponCode\Domain\CouponTerms;
 use Plugin\CouponCode\Persistence\Coupon;
 
 /**

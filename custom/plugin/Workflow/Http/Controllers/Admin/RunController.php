@@ -14,12 +14,11 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Customer\Contracts\Customers;
-use Modules\Identity\Contracts\AuditLogger;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
-use Plugin\Workflow\Jobs\ProcessRun;
+use Plugin\Workflow\Application\RunAdministration;
 use Plugin\Workflow\Persistence\WorkflowRule;
 use Plugin\Workflow\Persistence\WorkflowRun;
 
@@ -86,31 +85,18 @@ final class RunController
         ]);
     }
 
-    /** Chạy lại lượt lỗi: tiếp từ bước lỗi (tin đã gửi có khoá idempotency, không gửi lại). */
-    public function retry(Request $request, AuditLogger $audit): RedirectResponse
+    public function retry(Request $request, RunAdministration $administration): RedirectResponse
     {
         Gate::authorize('workflow.manage');
-        $ids = $this->ids($request);
-        $runs = WorkflowRun::query()->whereIn('id', $ids)->where('status', WorkflowRun::FAILED)->pluck('id')->all();
-        WorkflowRun::query()->whereIn('id', $runs)->update(['status' => WorkflowRun::PENDING, 'attempts' => 0, 'due_at' => now()->addMinutes(2), 'updated_at' => now()]);
-        foreach ($runs as $id) {
-            ProcessRun::dispatch((int) $id)->afterCommit();
-        }
-        $audit->record('workflow.runs.retried', 'workflow_run', null, ['ids' => $runs]);
 
-        return back()->with('success', __('vani-workflow::texts.runs_retried', ['count' => count($runs)]));
+        return back()->with('success', __('vani-workflow::texts.runs_retried', ['count' => $administration->retry($this->ids($request))]));
     }
 
-    public function cancel(Request $request, AuditLogger $audit): RedirectResponse
+    public function cancel(Request $request, RunAdministration $administration): RedirectResponse
     {
         Gate::authorize('workflow.manage');
-        $ids = $this->ids($request);
-        $runs = WorkflowRun::query()->whereIn('id', $ids)->whereIn('status', WorkflowRun::OPEN)->pluck('id')->all();
-        WorkflowRun::query()->whereIn('id', $runs)->whereIn('status', WorkflowRun::OPEN)
-            ->update(['status' => WorkflowRun::CANCELLED, 'due_at' => null, 'updated_at' => now()]);
-        $audit->record('workflow.runs.cancelled', 'workflow_run', null, ['ids' => $runs]);
 
-        return back()->with('success', __('vani-workflow::texts.runs_cancelled', ['count' => count($runs)]));
+        return back()->with('success', __('vani-workflow::texts.runs_cancelled', ['count' => $administration->cancel($this->ids($request))]));
     }
 
     /**

@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
+use Modules\Storefront\Application\PageCache\PageCacheMode;
 use Modules\Storefront\Contracts\PageSeo;
-use Modules\Storefront\Http\Middleware\PublicPageCache;
 
 /**
  * Thẻ SEO theo ngôn ngữ cho layout (ADR-038 §5–7):
@@ -49,7 +49,7 @@ final class PageAlternates implements PageSeo
         $query = $this->request->getQueryString();
         $switch = array_map(fn (string $url): string => $query !== null && $query !== '' ? "{$url}?{$query}" : $url, $routeUrls);
         $translated = $declared['translated'] ?? array_keys($urls);
-        $public = (bool) $this->request->attributes->get(PublicPageCache::PUBLIC_PAGE) && ! ($declared['noindex'] ?? false);
+        $public = (bool) $this->request->attributes->get(PageCacheMode::PUBLIC_PAGE) && ! ($declared['noindex'] ?? false);
 
         $switcher = [];
         foreach (StoreLocale::options() as $option) {

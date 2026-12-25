@@ -11,6 +11,7 @@ use Modules\Shared\Contracts\InTransactionEvent;
 |    chưa commit (dev/test), nên cả bộ test kiểm quy tắc này trên luồng thật.
 | 3. Giao dịch khoá dòng ở module giữ hàng/tiền chạy lại khi deadlock (docs/02-architecture/consistency.md §4). Closure phải
 |    nạp lại model bên trong: model nạp từ ngoài vẫn giữ thay đổi của lần đã rollback.
+| 4. Listener không mở transaction (§1): phần ghi ở service. Controller: ModuleBoundaryTest R9.
 */
 
 /** Event được phép phát ngay (kèm lý do). */
@@ -96,4 +97,11 @@ it('giao dịch có khoá dòng ở module giữ hàng/tiền khai attempts đ�
 
     expect($found)->toBeGreaterThanOrEqual(36, 'Không thấy giao dịch có khoá dòng — mẫu tìm kiếm đã lỗi thời?')
         ->and($missing)->toBe([], 'Thêm `attempts: 3` và nạp lại model trong closure');
+});
+
+it('listener không mở transaction, gọi service làm việc đó', function () {
+    $files = [...(glob(base_path('{modules,custom/plugin}/*/Application/Listeners/*.php'), GLOB_BRACE) ?: []), ...(glob(base_path('custom/plugin/*/Application/*Listener*.php')) ?: [])];
+    $offenders = array_filter($files, fn (string $file): bool => str_contains((string) file_get_contents($file), 'DB::transaction('));
+
+    expect($files)->not->toBeEmpty()->and(array_values($offenders))->toBe([]);
 });

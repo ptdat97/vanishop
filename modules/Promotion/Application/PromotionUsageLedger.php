@@ -55,6 +55,33 @@ final class PromotionUsageLedger
         }
     }
 
+    /** Gộp hồ sơ khách (L75): voucher riêng và lượt đã dùng chuyển sang hồ sơ được giữ. */
+    public function mergeCustomer(int $sourceId, int $targetId): void
+    {
+        DB::transaction(function () use ($sourceId, $targetId): void {
+            DB::table('vouchers')->where('customer_id', $sourceId)->update(['customer_id' => $targetId]);
+
+            $now = now();
+            $rows = DB::table('promotion_customer_usages')->where('customer_id', $sourceId)->get();
+            foreach ($rows as $row) {
+                DB::table('promotion_customer_usages')->insertOrIgnore([
+                    'promotion_id' => $row->promotion_id,
+                    'customer_id' => $targetId,
+                    'used_count' => 0,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+                DB::table('promotion_customer_usages')
+                    ->where('promotion_id', $row->promotion_id)
+                    ->where('customer_id', $targetId)
+                    ->increment('used_count', (int) $row->used_count, ['updated_at' => $now]);
+            }
+            DB::table('promotion_customer_usages')->where('customer_id', $sourceId)->delete();
+
+            DB::table('promotion_usages')->where('customer_id', $sourceId)->update(['customer_id' => $targetId]);
+        });
+    }
+
     /** Huỷ đơn: trả lượt và ngân sách. Gọi lại không trả thêm (lượt đã `reverted`). */
     public function revert(int $orderId): void
     {

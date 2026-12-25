@@ -21,8 +21,8 @@ use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Contracts\PublicPageExpiry;
 use Modules\Storefront\Contracts\SharedPageData;
+use Plugin\CouponCode\Application\CouponTerms;
 use Plugin\CouponCode\CouponCodeServiceProvider;
-use Plugin\CouponCode\Domain\CouponTerms;
 use Plugin\CouponCode\Persistence\Coupon;
 
 /**

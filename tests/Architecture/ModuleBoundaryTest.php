@@ -243,6 +243,57 @@ it('R9/D4: controller không tự truy vấn — không ::query(), DB::, gọi t
     expect($offenders)->toBe([]);
 });
 
+it('R9: controller (Core và plugin) không ghi model và không mở transaction — phần ghi ở service của Application', function () {
+    $writes = '/->(?:update|forceFill|fill|create|insert|upsert|updateOrCreate|increment|decrement)\(\[|->(?:save|delete|forceDelete|restore)\(\)|\bDB::(?:transaction|beginTransaction)\(/';
+    $offenders = [];
+    foreach ([...(glob(base_path('modules/*/Http/Controllers')) ?: []), ...(glob(base_path('custom/plugin/*/Http/Controllers')) ?: [])] as $directory) {
+        foreach (boundaryFiles($directory) as $path) {
+            $code = (string) file_get_contents($path);
+            preg_match_all($writes, $code, $matches, PREG_OFFSET_CAPTURE);
+            foreach ($matches[0] as [$text, $offset]) {
+                $offenders[] = boundaryRelative($path).':'.(substr_count(substr($code, 0, $offset), "\n") + 1)." {$text}";
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
+/** Tham chiếu ngược chiều được giữ (kèm lý do) — chỉ được ngắn lại. */
+const INNER_LAYER_EXCEPTIONS = [
+    'modules/Catalog/Persistence/Models/Media.php -> Application\\Media\\ImageCache' => 'url()/srcset() là lối tắt đọc cho view và Presenter; bỏ thì mọi nơi in ảnh phải tự gọi ImageCache',
+];
+
+it('bounded-contexts §4: phụ thuộc trong module/plugin đi một chiều Http → Application → Domain, Persistence → Domain', function () {
+    $forbidden = [
+        'Domain' => ['Application', 'Http', 'Persistence', 'Console'],
+        'Persistence' => ['Application', 'Http', 'Console'],
+        'Application' => ['Http', 'Console'],
+        'Contracts' => ['Application', 'Http', 'Persistence', 'Console'],
+        'Events' => ['Application', 'Http', 'Persistence', 'Console'],
+    ];
+    $found = [];
+    foreach ([...(glob(base_path('modules/*'), GLOB_ONLYDIR) ?: []), ...(glob(base_path('custom/plugin/*'), GLOB_ONLYDIR) ?: [])] as $directory) {
+        $owner = (str_contains($directory, '/custom/plugin/') ? 'Plugin' : 'Modules').'\\'.basename($directory).'\\';
+        foreach ($forbidden as $layer => $outer) {
+            foreach (boundaryFiles("{$directory}/{$layer}") as $path) {
+                foreach (token_get_all((string) file_get_contents($path)) as $token) {
+                    if (! is_array($token) || ! in_array($token[0], [T_NAME_QUALIFIED, T_NAME_FULLY_QUALIFIED], true)) {
+                        continue;
+                    }
+                    $name = ltrim($token[1], '\\');
+                    if (str_starts_with($name, $owner) && in_array(explode('\\', $name)[2] ?? '', $outer, true)) {
+                        $found[boundaryRelative($path).' -> '.substr($name, strlen($owner))] = true;
+                    }
+                }
+            }
+        }
+    }
+
+    expect(array_values(array_diff(array_keys($found), array_keys(INNER_LAYER_EXCEPTIONS))))->toBe([])
+        ->and(array_values(array_diff(array_keys(INNER_LAYER_EXCEPTIONS), array_keys($found))))->toBe([], 'Đã hết — xoá khỏi INNER_LAYER_EXCEPTIONS.');
+});
+
 it('D5: mỗi module có README.md liệt kê đủ bảng sở hữu (không lệch khỏi migration)', function () {
     $modules = require base_path('config/modules.php');
     $problems = [];

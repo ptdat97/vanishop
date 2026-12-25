@@ -18,7 +18,6 @@ use Modules\Shared\Http\RequestMarket;
 use Modules\Storefront\Application\Maintenance;
 use Modules\Storefront\Application\PriceVisibility;
 use Modules\Storefront\Contracts\PublicPageExpiry;
-use Modules\Storefront\Http\Middleware\PublicPageCache;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -213,7 +212,7 @@ final class CachedResponses
 
     private function allowsCdn(Request $request, bool $api): bool
     {
-        if (PublicPageCache::mode() !== PublicPageCache::MODE_CDN || ($api && $this->prices->membersOnly())) {
+        if (PageCacheMode::current() !== PageCacheMode::CDN || ($api && $this->prices->membersOnly())) {
             return false;
         }
         // Khách đã đổi "Giao đến" (cookie): CDN không phân biệt được bản này với bản mặc định của URL (ADR-061 §2).
@@ -238,10 +237,10 @@ final class CachedResponses
     private function finish(Request $request, Response $response, string $state, ?string $reason, bool $shareable, bool $api, array $tags = [], ?int $expiresAt = null): Response
     {
         $this->metrics->increment('page_cache.requests', key: strtolower($state));
-        $request->attributes->set(PublicPageCache::TAGS_ATTRIBUTE, $tags);
-        $response->headers->set(PublicPageCache::HEADER, $state);
+        $request->attributes->set(PageCacheMode::TAGS_ATTRIBUTE, $tags);
+        $response->headers->set(PageCacheMode::HEADER, $state);
         if ($reason !== null) {
-            $response->headers->set(PublicPageCache::HEADER.'-Reason', $reason);
+            $response->headers->set(PageCacheMode::HEADER.'-Reason', $reason);
         }
         // HTML: ngôn ngữ nằm trong URL (ADR-038). API: ngôn ngữ và thị trường theo header.
         $response->headers->set('Vary', $api ? 'Accept-Encoding, X-Vani-Locale, '.RequestMarket::HEADER : 'Accept-Encoding');

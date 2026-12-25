@@ -16,6 +16,7 @@ use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Http\SessionlessRoutes;
 use Modules\Storefront\Application\PageCache\CachedResponses;
+use Modules\Storefront\Application\PageCache\PageCacheMode;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -33,25 +34,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class PublicPageCache
 {
-    /** Có mặt khi trang chạy không phiên (`app`, `cdn`): HTML chung cho mọi khách. */
-    public const string ATTRIBUTE = 'vani.page_cache';
-
-    /** Có mặt trên mọi trang công khai, ở mọi chế độ (SEO: canonical, hreflang). */
-    public const string PUBLIC_PAGE = 'vani.public_page';
-
     /** Middleware do cache trang điều phối thay cho nhóm route công khai. */
     public const array SESSIONLESS = [...SessionlessRoutes::MIDDLEWARE, 'vani.customer-session', 'vani.theme'];
-
-    public const string MODE_APP = 'app';
-
-    public const string MODE_CDN = 'cdn';
-
-    public const string MODE_OFF = 'off';
-
-    public const string HEADER = 'X-Vani-Cache';
-
-    /** Tag của trang trả về (gỡ lỗi: `vani:page-cache:tags`). */
-    public const string TAGS_ATTRIBUTE = 'vani.page_cache.tags';
 
     public function __construct(
         private readonly Router $router,
@@ -61,27 +45,14 @@ final class PublicPageCache
         private readonly UseActiveTheme $theme,
     ) {}
 
-    public static function mode(): string
-    {
-        $mode = (string) config('vanishop.storefront.page_cache.mode', self::MODE_APP);
-
-        return in_array($mode, [self::MODE_APP, self::MODE_CDN, self::MODE_OFF], true) ? $mode : self::MODE_APP;
-    }
-
-    /** Trang công khai chạy không phiên (HTML chung cho mọi khách). */
-    public static function sessionless(): bool
-    {
-        return self::mode() !== self::MODE_OFF;
-    }
-
     public function handle(Request $request, Closure $next): Response
     {
-        $request->attributes->set(self::PUBLIC_PAGE, true);
-        if (! self::sessionless()) {
+        $request->attributes->set(PageCacheMode::PUBLIC_PAGE, true);
+        if (PageCacheMode::current() === PageCacheMode::OFF) {
             return $this->theme->handle($request, fn (Request $request): Response => $this->withSession($request, $next));
         }
 
-        $request->attributes->set(self::ATTRIBUTE, true);
+        $request->attributes->set(PageCacheMode::ATTRIBUTE, true);
 
         return $this->responses->respond($request, function (Request $request) use ($next): Response {
             View::share('errors', new ViewErrorBag);

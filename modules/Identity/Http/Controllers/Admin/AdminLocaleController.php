@@ -7,7 +7,7 @@ namespace Modules\Identity\Http\Controllers\Admin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Modules\Identity\Contracts\AuditLogger;
+use Modules\Identity\Application\StaffProfile;
 use Modules\Identity\Http\Middleware\UseAdminLocale;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Support\StoreLocale;
@@ -18,15 +18,14 @@ use Modules\Shared\Support\StoreLocale;
  */
 final class AdminLocaleController
 {
-    public function update(Request $request, AuditLogger $audit): RedirectResponse
+    public function update(Request $request, StaffProfile $profile): RedirectResponse
     {
         $data = $request->validate(['locale' => ['required', 'string', Rule::in(StoreLocale::supported())]]);
         $request->session()->put(UseAdminLocale::SESSION_KEY, $data['locale']);
 
         $staff = $request->user('staff');
-        if ($staff instanceof StaffUser && $staff->locale !== $data['locale']) {
-            $staff->update(['locale' => $data['locale']]);
-            $audit->record('identity.staff.profile_updated', 'staff_user', $staff->id, ['locale' => $staff->locale]);
+        if ($staff instanceof StaffUser) {
+            $profile->changeLocale($staff, $data['locale']);
         }
 
         return back();

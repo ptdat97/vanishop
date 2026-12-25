@@ -6,14 +6,11 @@ namespace Modules\Identity\Http\Controllers\Admin;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Modules\Identity\Contracts\AuditLogger;
+use Modules\Identity\Application\StaffProfile;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Support\StoreLocale;
 
@@ -34,33 +31,26 @@ final class ProfileController
         ]);
     }
 
-    public function update(Request $request, AuditLogger $audit): RedirectResponse
+    public function update(Request $request, StaffProfile $profile): RedirectResponse
     {
         $staff = $this->staff($request);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'locale' => ['nullable', 'string', Rule::in(StoreLocale::supported())],
         ]);
-        $staff->update(['name' => trim($data['name']), 'locale' => $data['locale'] ?? null]);
-        $audit->record('identity.staff.profile_updated', 'staff_user', $staff->id, ['locale' => $staff->locale]);
+        $profile->update($staff, $data['name'], $data['locale'] ?? null);
 
         return back()->with('success', __('identity::staff.profile_saved', [], $staff->locale ?? StoreLocale::default()));
     }
 
-    public function updatePassword(Request $request, AuditLogger $audit): RedirectResponse
+    public function updatePassword(Request $request, StaffProfile $profile): RedirectResponse
     {
         $staff = $this->staff($request);
         $data = $request->validate([
             'current_password' => ['required', 'string'],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ]);
-        if (! Hash::check($data['current_password'], (string) $staff->password)) {
-            throw ValidationException::withMessages(['current_password' => __('identity::staff.current_password_wrong')]);
-        }
-
-        // Đổi remember token: "ghi nhớ đăng nhập" ở máy khác hết hiệu lực; phiên này giữ nguyên.
-        $staff->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
-        $audit->record('identity.staff.password_changed', 'staff_user', $staff->id);
+        $profile->changePassword($staff, $data['current_password'], $data['password']);
 
         return back()->with('success', __('identity::staff.password_changed'));
     }

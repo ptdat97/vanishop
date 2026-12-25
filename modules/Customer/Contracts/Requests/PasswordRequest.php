@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Modules\Customer\Contracts\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Modules\Customer\Http\Middleware\AuthenticateCustomer;
+use Modules\Customer\Contracts\CustomerRejected;
+use Modules\Customer\Contracts\CustomerSessions;
 
 /**
  * Đặt/đổi mật khẩu khách — một hợp đồng đầu vào cho Storefront API (`PUT /me/password`) và form của Blade (ADR-044 §2).
@@ -18,7 +19,8 @@ final class PasswordRequest extends FormRequest
      */
     public function rules(): array
     {
-        $hasPassword = AuthenticateCustomer::customer($this)->password !== null;
+        $customer = $this->attributes->get(CustomerSessions::REQUEST_ATTRIBUTE) ?? throw CustomerRejected::unauthenticated();
+        $hasPassword = data_get($customer, 'password') !== null;
 
         return [
             'current_password' => [$hasPassword ? 'required' : 'nullable', 'string', 'max:200'],

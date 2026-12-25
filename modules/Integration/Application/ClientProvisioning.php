@@ -103,4 +103,11 @@ final class ClientProvisioning
 
         return [$subscription, $secret];
     }
+
+    /** Mở lại webhook đã tạm dừng vì lỗi kéo dài. */
+    public function resume(WebhookSubscription $subscription): void
+    {
+        $subscription->update(['status' => 'active', 'failing_since' => null]);
+        $this->audit->record('integration.subscription.resumed', 'integration_webhook_subscription', $subscription->id);
+    }
 }

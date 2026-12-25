@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Plugin\ShippingInternational\Http\Controllers\Admin;
 
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Shared\Contracts\StoreCountries;
 use Modules\Shared\Contracts\StoreCurrencies;
+use Plugin\ShippingInternational\Application\CountryRates;
 use Plugin\ShippingInternational\Domain\WeightBands;
 use Plugin\ShippingInternational\Persistence\CountryRate;
 
@@ -44,7 +43,7 @@ final class RateController
         ]);
     }
 
-    public function update(Request $request, string $country): RedirectResponse
+    public function update(Request $request, string $country, CountryRates $rates): RedirectResponse
     {
         Gate::authorize('shipping_international.manage');
         $sold = array_find($this->foreignCountries(), fn (array $item): bool => $item['code'] === $country) ?? abort(404);
@@ -55,36 +54,9 @@ final class RateController
             'lock_version' => ['nullable', 'integer'],
         ]);
         $bands = new WeightBands(array_map(fn (array $band): array => ['max_grams' => (int) $band['max_grams'], 'fee' => (int) $band['fee']], array_values($data['bands'])));
-        $this->save($sold, $bands, isset($data['lock_version']) ? (int) $data['lock_version'] : null);
+        $rates->save($sold['code'], $sold['currency'], $bands, isset($data['lock_version']) ? (int) $data['lock_version'] : null);
 
         return back()->with('success', __('vani-shipping-international::texts.saved', ['country' => $sold['name']]));
-    }
-
-    /**
-     * @param  array{code: string, name: string, currency: string}  $country
-     */
-    private function save(array $country, WeightBands $bands, ?int $lockVersion): void
-    {
-        $values = ['currency_code' => $country['currency'], 'bands' => $bands->bands];
-        if ($lockVersion === null) {
-            try {
-                CountryRate::query()->create(['country_code' => $country['code'], 'lock_version' => 0, ...$values]);
-
-                return;
-            } catch (UniqueConstraintViolationException) {
-                throw $this->stale();
-            }
-        }
-        $updated = CountryRate::query()->where('country_code', $country['code'])->where('lock_version', $lockVersion)
-            ->update([...$values, 'bands' => json_encode($bands->bands, JSON_THROW_ON_ERROR), 'lock_version' => $lockVersion + 1]);
-        if ($updated === 0) {
-            throw $this->stale();
-        }
-    }
-
-    private function stale(): ValidationException
-    {
-        return ValidationException::withMessages(['lock_version' => __('vani-shipping-international::texts.stale')]);
     }
 
     /**

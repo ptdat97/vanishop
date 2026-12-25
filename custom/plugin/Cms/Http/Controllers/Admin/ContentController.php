@@ -8,7 +8,6 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -23,6 +22,7 @@ use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\Cms\Application\ContentEditor;
 use Plugin\Cms\Infrastructure\CmsMedia;
 use Plugin\Cms\Infrastructure\ContentTranslations;
 use Plugin\Cms\Infrastructure\Markdown;
@@ -44,6 +44,7 @@ final class ContentController
         private readonly Markdown $markdown,
         private readonly CatalogReader $catalog,
         private readonly ContentTranslations $translations,
+        private readonly ContentEditor $editor,
     ) {}
 
     public function index(Request $request, string $kind): Response
@@ -106,10 +107,7 @@ final class ContentController
     {
         Gate::authorize('cms.manage');
         $item = $this->find($kind, $id);
-        DB::transaction(function () use ($item, $kind): void {
-            $item->delete();
-            $this->media->releaseUsages($this->ownerType($kind), $item->id);
-        });
+        $this->editor->delete($item);
 
         return redirect()->route("admin.plugins.vani-cms.{$kind}.index")->with('success', __('vani-cms::texts.content_controller.deleted'));
     }
@@ -251,27 +249,13 @@ final class ContentController
         if (trim($data['body']) === '') {
             throw ValidationException::withMessages(['body' => __('validation.required', ['attribute' => __('vani-cms::admin.content_form.rich_content')])]);
         }
-        $item->fill([...$data, 'published_at' => $publishedAt, ...($kind === 'posts' ? [
+        $this->editor->save($item, [...$data, 'published_at' => $publishedAt, ...($kind === 'posts' ? [
             'cover_media_id' => $removeCover ? null : $cover,
             'cover_mobile_media_id' => $removeCover ? null : $mobile,
         ] : []), ...($kind === 'pages' ? [
             'show_in_header' => $request->boolean('show_in_header'), 'show_in_footer' => $request->boolean('show_in_footer'),
             'sort_order' => (int) ($data['sort_order'] ?? 0),
-        ] : [])]);
-        DB::transaction(function () use ($item, $kind, $translations): void {
-            $item->save();
-            $bodies = [$item->body, ...$this->translations->save($item, $translations)];
-            // Ảnh đang dùng (bìa + chèn trong bài) → Thư viện ảnh không cho xoá.
-            $this->media->syncUsages($this->ownerType($kind), $item->id, 'body', array_values(array_unique(array_merge(...array_map(Markdown::mediaIds(...), $bodies)))));
-            if ($item instanceof Post) {
-                $this->media->syncUsages(CmsMedia::POST, $item->id, 'cover', array_values(array_filter([$item->cover_media_id, $item->cover_mobile_media_id])));
-            }
-        });
-    }
-
-    private function ownerType(string $kind): string
-    {
-        return $kind === 'pages' ? CmsMedia::PAGE : CmsMedia::POST;
+        ] : [])], $translations);
     }
 
     private function status(Content $item): string

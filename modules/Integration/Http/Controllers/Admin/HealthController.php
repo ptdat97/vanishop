@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use Modules\Identity\Contracts\AuditLogger;
+use Modules\Integration\Application\ClientProvisioning;
 use Modules\Integration\Application\HealthQueries;
 use Modules\Integration\Application\ReplayService;
 use Modules\Integration\Domain\MessageStatus;
@@ -68,11 +68,10 @@ final class HealthController
         return back()->with('success', __('integration::messages.replayed', ['count' => $count]));
     }
 
-    public function resumeSubscription(WebhookSubscription $subscription, AuditLogger $audit): RedirectResponse
+    public function resumeSubscription(WebhookSubscription $subscription, ClientProvisioning $clients): RedirectResponse
     {
         Gate::authorize('integration.manage');
-        $subscription->update(['status' => 'active', 'failing_since' => null]);
-        $audit->record('integration.subscription.resumed', 'integration_webhook_subscription', $subscription->id);
+        $clients->resume($subscription);
 
         return back()->with('success', __('integration::messages.resumed'));
     }

@@ -12,13 +12,13 @@ use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CustomerSessionState;
 use Modules\Storefront\Application\Menus\MenuPresenter;
+use Modules\Storefront\Application\PageCache\PageCacheMode;
 use Modules\Storefront\Application\Seo\PageAlternates;
 use Modules\Storefront\Application\Seo\StoreShare;
 use Modules\Storefront\Application\Seo\StructuredData;
 use Modules\Storefront\Application\ShipTo;
 use Modules\Storefront\Application\StoreProfile;
 use Modules\Storefront\Http\Controllers\Web\CartController;
-use Modules\Storefront\Http\Middleware\PublicPageCache;
 
 /**
  * Dữ liệu dựng sẵn cho `theme::layouts.app` (và partial nó include): `$shell` gom mọi thứ layout cần tính — chế độ cache
@@ -48,7 +48,7 @@ final class LayoutComposer
     public function compose(View $view): void
     {
         $locale = App::getLocale();
-        $pageCache = $this->request->attributes->has(PublicPageCache::ATTRIBUTE);
+        $pageCache = $this->request->attributes->has(PageCacheMode::ATTRIBUTE);
         $themeSettings = $this->store->themeSettings($locale);
 
         $view->with([

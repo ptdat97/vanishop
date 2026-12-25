@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Plugin\Workflow\Application;
 
-use Illuminate\Support\Facades\DB;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Customer\Events\CustomerRegistered;
@@ -19,7 +18,6 @@ use Modules\Payment\Events\PaymentCaptured;
 use Modules\Returns\Events\ReturnRequested;
 use Modules\Returns\Events\ReturnResolved;
 use Plugin\Workflow\Domain\Triggers;
-use Plugin\Workflow\Persistence\WorkflowRun;
 
 /**
  * Nối event Core (sau commit) vào luật: mỗi event → sự kiện của plugin + đối tượng (chỉ id). Khách của đơn đọc lại qua
@@ -41,7 +39,7 @@ final class EventListeners
         ReturnResolved::class => Triggers::RETURN_RESOLVED,
     ];
 
-    public function __construct(private readonly EventIntake $intake, private readonly OrderReader $orders) {}
+    public function __construct(private readonly EventIntake $intake, private readonly OrderReader $orders, private readonly RunAdministration $runs) {}
 
     public function handle(object $event): void
     {
@@ -75,29 +73,12 @@ final class EventListeners
     /** Ẩn danh khách: huỷ lượt đang chờ của khách (spec §6). */
     public function anonymized(CustomerAnonymized $event): void
     {
-        WorkflowRun::query()->where('customer_id', $event->customerId)->whereIn('status', WorkflowRun::OPEN)
-            ->update(['status' => WorkflowRun::CANCELLED, 'due_at' => null, 'updated_at' => now()]);
+        $this->runs->cancelOfCustomer($event->customerId);
     }
 
-    /**
-     * Gộp hồ sơ: chuyển lượt chạy và khoá "mỗi khách một lần" sang hồ sơ được giữ. Hồ sơ giữ đã có khoá của cùng luật thì
-     * giữ khoá cũ (đã chạy cho hồ sơ giữ) — không bao giờ mở thêm lượt.
-     */
+    /** Gộp hồ sơ: chuyển lượt chạy sang hồ sơ được giữ. */
     public function merged(CustomerMerged $event): void
     {
-        DB::transaction(function () use ($event): void {
-            $suffix = "|customer:{$event->sourceId}";
-            $runs = WorkflowRun::query()->where('customer_id', $event->sourceId)->lockForUpdate()->get(['id', 'dedupe_key']);
-            foreach ($runs as $run) {
-                $values = ['customer_id' => $event->targetId, 'updated_at' => now()];
-                if (str_ends_with($run->dedupe_key, $suffix)) {
-                    $target = substr($run->dedupe_key, 0, -strlen($suffix))."|customer:{$event->targetId}";
-                    if (! WorkflowRun::query()->where('dedupe_key', $target)->exists()) {
-                        $values['dedupe_key'] = $target;
-                    }
-                }
-                WorkflowRun::query()->whereKey($run->id)->update($values);
-            }
-        });
+        $this->runs->moveCustomer($event->sourceId, $event->targetId);
     }
 }

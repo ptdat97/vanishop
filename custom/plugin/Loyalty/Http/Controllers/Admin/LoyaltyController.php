@@ -7,7 +7,6 @@ namespace Plugin\Loyalty\Http\Controllers\Admin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -16,12 +15,12 @@ use Inertia\Response;
 use Modules\Customer\Contracts\CustomerDirectory;
 use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Contracts\CustomerSegments;
-use Modules\Identity\Contracts\AuditLogger;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Loyalty\Application\AdminPanels;
+use Plugin\Loyalty\Application\Tiers;
 use Plugin\Loyalty\Persistence\LoyaltyAccount;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
 use Plugin\Loyalty\Persistence\LoyaltyTier;
@@ -87,7 +86,7 @@ final class LoyaltyController
     /**
      * Lưu cả bảng hạng (khoá lạc quan theo tổng `lock_version`). Hạng thấp nhất luôn ngưỡng 0.
      */
-    public function tiers(Request $request, CustomerSegments $segments, AuditLogger $audit): RedirectResponse
+    public function tiers(Request $request, CustomerSegments $segments, Tiers $tiers): RedirectResponse
     {
         Gate::authorize('loyalty.manage');
         $groupIds = array_column($segments->groups(), 'id');
@@ -108,19 +107,7 @@ final class LoyaltyController
         if (count($groups) !== count(array_unique($groups))) {
             throw ValidationException::withMessages(['tiers' => __('vani-loyalty::admin.errors.group_reused')]);
         }
-        DB::transaction(function () use ($data, $audit): void {
-            if ((int) LoyaltyTier::query()->lockForUpdate()->sum('lock_version') !== (int) $data['lock_version']) {
-                throw ValidationException::withMessages(['lock_version' => __('vani-loyalty::admin.errors.stale')]);
-            }
-            foreach ($data['tiers'] as $row) {
-                $tier = LoyaltyTier::query()->findOrFail($row['id']);
-                $tier->fill([
-                    'name' => $row['name'], 'threshold_amount' => (int) $row['threshold_amount'], 'earn_multiplier_bp' => (int) round(((float) $row['earn_multiplier']) * 10_000),
-                    'customer_group_id' => $row['customer_group_id'] ?? null, 'birthday_points' => (int) $row['birthday_points'], 'lock_version' => $tier->lock_version + 1,
-                ])->save();
-            }
-            $audit->record('loyalty.tiers.updated', 'loyalty_tier', 0, ['tiers' => array_map(fn (array $row): array => ['id' => $row['id'], 'threshold_amount' => $row['threshold_amount']], $data['tiers'])]);
-        });
+        $tiers->saveTable(array_values($data['tiers']), (int) $data['lock_version']);
 
         return back()->with('success', __('vani-loyalty::admin.saved'));
     }

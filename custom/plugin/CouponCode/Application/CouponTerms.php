@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Plugin\CouponCode\Domain;
+namespace Plugin\CouponCode\Application;
 
 use Plugin\CouponCode\Persistence\Coupon;
 

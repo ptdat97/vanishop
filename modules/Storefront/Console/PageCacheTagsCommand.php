@@ -8,7 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
-use Modules\Storefront\Http\Middleware\PublicPageCache;
+use Modules\Storefront\Application\PageCache\PageCacheMode;
 
 /**
  * Gỡ lỗi cache trang (ADR-051 §8): mở một URL công khai như khách vãng lai, in trạng thái cache và các tag của trang.
@@ -25,9 +25,9 @@ final class PageCacheTagsCommand extends Command
         $request = Request::create(str_starts_with($url, 'http') ? $url : url($url));
         $response = $kernel->handle($request);
 
-        $this->line('Trạng thái: '.$response->getStatusCode().' '.($response->headers->get(PublicPageCache::HEADER) ?? '— (không phải trang công khai)')
-            .(($reason = $response->headers->get(PublicPageCache::HEADER.'-Reason')) !== null ? " ({$reason})" : ''));
-        $tags = (array) $request->attributes->get(PublicPageCache::TAGS_ATTRIBUTE, []);
+        $this->line('Trạng thái: '.$response->getStatusCode().' '.($response->headers->get(PageCacheMode::HEADER) ?? '— (không phải trang công khai)')
+            .(($reason = $response->headers->get(PageCacheMode::HEADER.'-Reason')) !== null ? " ({$reason})" : ''));
+        $tags = (array) $request->attributes->get(PageCacheMode::TAGS_ATTRIBUTE, []);
         $this->line('Tag ('.count($tags).'): '.($tags === [] ? '—' : implode(', ', $tags)));
         $pending = array_intersect($invalidator->pending(), $tags);
         if ($pending !== []) {

@@ -6,15 +6,15 @@ namespace Plugin\Cms\Http\Controllers\Admin;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
-use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\RichText;
+use Plugin\Cms\Application\ContentEditor;
 use Plugin\Cms\Infrastructure\ContentTranslations;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Post;
@@ -25,7 +25,7 @@ use Plugin\Cms\Persistence\Post;
  */
 final class CategoryController
 {
-    public function __construct(private readonly MediaDirectory $media, private readonly ContentTranslations $translations) {}
+    public function __construct(private readonly ContentEditor $editor, private readonly ContentTranslations $translations) {}
 
     public function index(): Response
     {
@@ -53,7 +53,7 @@ final class CategoryController
             throw ValidationException::withMessages(['name' => __('vani-cms::texts.category_controller.most').Category::MAX.__('vani-cms::texts.category_controller.categories')]);
         }
         $data = $this->validated($request, null);
-        DB::transaction(fn () => $this->save(new Category, $data));
+        $this->editor->saveCategory(new Category, Arr::except($data, 'translations'), $data['translations']);
 
         return back()->with('success', __('vani-cms::texts.category_controller.category_saved'));
     }
@@ -62,7 +62,7 @@ final class CategoryController
     {
         Gate::authorize('cms.manage');
         $data = $this->validated($request, $category);
-        DB::transaction(fn () => $this->save($category, $data));
+        $this->editor->saveCategory($category, Arr::except($data, 'translations'), $data['translations']);
 
         return back()->with('success', __('vani-cms::texts.category_controller.category_saved'));
     }
@@ -70,23 +70,9 @@ final class CategoryController
     public function destroy(Category $category): RedirectResponse
     {
         Gate::authorize('cms.manage');
-        DB::transaction(function () use ($category): void {
-            Post::query()->where('category_id', $category->id)->update(['category_id' => null]);
-            $this->media->releaseUsages('vani.cms.category', $category->id);
-            $category->delete();
-        });
+        $this->editor->deleteCategory($category);
 
         return back()->with('success', __('vani-cms::texts.category_controller.category_deleted'));
-    }
-
-    /** @param array<string, mixed> $data */
-    private function save(Category $category, array $data): void
-    {
-        $translations = $data['translations'];
-        unset($data['translations']);
-        $category->fill($data)->save();
-        $bodies = [$category->description ?? '', ...$this->translations->save($category, $translations)];
-        $this->media->syncUsages('vani.cms.category', $category->id, 'rich-text', array_values(array_unique(array_merge(...array_map(RichText::mediaIds(...), $bodies)))));
     }
 
     /**

@@ -28,8 +28,8 @@ use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\CouponCode\Application\Coupons;
+use Plugin\CouponCode\Application\CouponTerms;
 use Plugin\CouponCode\CouponCodeServiceProvider;
-use Plugin\CouponCode\Domain\CouponTerms;
 use Plugin\CouponCode\Infrastructure\IssueCouponCodes;
 use Plugin\CouponCode\Persistence\Coupon;
 

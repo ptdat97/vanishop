@@ -11,6 +11,7 @@ use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Storefront\Application\PageCache\CachedResponses;
+use Modules\Storefront\Application\PageCache\PageCacheMode;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,7 +32,7 @@ final class PublicApiCache
 
     public function handle(Request $request, Closure $next): Response
     {
-        if (PublicPageCache::mode() === PublicPageCache::MODE_OFF) {
+        if (PageCacheMode::current() === PageCacheMode::OFF) {
             return $request->isMethodSafe()
                 ? $this->readOnly->run(fn (): Response => $this->availability->readOnly(fn (): Response => $next($request)))
                 : $next($request);

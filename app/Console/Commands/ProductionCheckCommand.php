@@ -11,8 +11,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Vite;
 use Modules\Extension\Application\Plugins\PluginDoctor;
+use Modules\Storefront\Application\PageCache\PageCacheMode;
 use Modules\Storefront\Application\Seo\StoreShare;
-use Modules\Storefront\Http\Middleware\PublicPageCache;
 use Throwable;
 
 final class ProductionCheckCommand extends Command
@@ -138,7 +138,7 @@ final class ProductionCheckCommand extends Command
      */
     private function pageCache(): array
     {
-        if (PublicPageCache::mode() === PublicPageCache::MODE_OFF) {
+        if (PageCacheMode::current() === PageCacheMode::OFF) {
             return $this->passed();
         }
         $driver = (string) config('cache.stores.'.config('cache.default').'.driver');
