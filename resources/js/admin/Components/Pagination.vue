@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import { PaginationEllipsis, PaginationList, PaginationListItem, PaginationNext, PaginationPrev, PaginationRoot } from 'reka-ui';
+import ArrowIcon from '@admin/Components/ArrowIcon.vue';
 import Select from '@admin/Components/Select.vue';
 import { actionFocusClass } from '@admin/styles';
 import type { ListPageProps } from '@admin/types';
@@ -54,7 +55,7 @@ const perPageChoices = computed(() => (perPageOptions.value ?? []).map((value) =
         <nav v-if="last > 1" :class="{ 'ml-auto': !compact }" :aria-label="t('shared::admin.pagination.list_pagination')">
             <PaginationRoot :page="current" :total="last" :items-per-page="1" :sibling-count="1" show-edges @update:page="emit('change', $event)">
                 <PaginationList v-slot="{ items }" class="flex flex-wrap items-center gap-1">
-                    <PaginationPrev :class="[item, inactiveItem]" :aria-label="t('shared::admin.pagination.previous_page')">‹</PaginationPrev>
+                    <PaginationPrev :class="[item, inactiveItem]" :aria-label="t('shared::admin.pagination.previous_page')"><ArrowIcon name="chevron-left" class="mx-auto my-0.5 size-4" /></PaginationPrev>
                     <template v-for="(entry, index) in items" :key="index">
                         <PaginationListItem
                             v-if="entry.type === 'page'"
@@ -65,7 +66,7 @@ const perPageChoices = computed(() => (perPageOptions.value ?? []).map((value) =
                         </PaginationListItem>
                         <PaginationEllipsis v-else :index="index" class="px-2 text-slate-400">…</PaginationEllipsis>
                     </template>
-                    <PaginationNext :class="[item, inactiveItem]" :aria-label="t('shared::admin.pagination.next_page')">›</PaginationNext>
+                    <PaginationNext :class="[item, inactiveItem]" :aria-label="t('shared::admin.pagination.next_page')"><ArrowIcon name="chevron-right" class="mx-auto my-0.5 size-4" /></PaginationNext>
                 </PaginationList>
             </PaginationRoot>
         </nav>

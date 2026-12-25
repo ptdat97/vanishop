@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends string | number">
+import ArrowIcon from '@admin/Components/ArrowIcon.vue';
 import CloseIcon from '@admin/Components/CloseIcon.vue';
 import { t } from '@admin/i18n';
 import { controlClass, optionClass, popupClass } from '@admin/styles';
@@ -67,7 +68,7 @@ function onBackspace(event: KeyboardEvent): void {
                 @update:model-value="onSearch"
                 @keydown.backspace="onBackspace"
             />
-            <ComboboxTrigger class="px-1 text-slate-400" :aria-label="t('shared::admin.multi_select.open_list')">▾</ComboboxTrigger>
+            <ComboboxTrigger class="px-1 text-slate-400" :aria-label="t('shared::admin.multi_select.open_list')"><ArrowIcon name="chevron-down" class="size-4" /></ComboboxTrigger>
         </ComboboxAnchor>
         <ComboboxPortal>
             <ComboboxContent position="popper" :side-offset="4" :class="popupClass" class="max-h-72 w-(--reka-combobox-trigger-width) overflow-y-auto">

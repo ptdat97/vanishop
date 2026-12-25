@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ArrowIcon from '@admin/Components/ArrowIcon.vue';
 import { AdminChart } from '@admin/Components/Charts';
 import DataTable from '@admin/Components/DataTable.vue';
 import { t } from '@admin/i18n';
@@ -21,8 +22,8 @@ const change = computed(() => (props.data.kind === 'metric' ? changePercent(prop
         </div>
         <div v-if="data.previous !== null && data.previous !== undefined" class="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs" :title="t('shared::admin.insights.previous_value', { value: formatValue(data.previous, data.format) })">
             <template v-if="change !== null">
-                <span class="font-medium tabular-nums" :class="change >= 0 ? 'text-emerald-700' : 'text-red-700'">
-                    <span aria-hidden="true">{{ change >= 0 ? '▲' : '▼' }}</span>
+                <span class="inline-flex items-center gap-0.5 font-medium tabular-nums" :class="change >= 0 ? 'text-emerald-700' : 'text-red-700'">
+                    <ArrowIcon :name="change >= 0 ? 'arrow-up' : 'arrow-down'" class="size-3" />
                     {{ formatValue(Math.abs(change), 'percent') }}
                 </span>
                 <span class="text-slate-500">{{ t('shared::admin.insights.vs_previous') }}</span>

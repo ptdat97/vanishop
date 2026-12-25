@@ -16,6 +16,6 @@
             @endif
             <h3><span class="vani-hover-underline">{{ $category['name'] }}</span></h3>
         </div>
-        <span aria-hidden="true" class="text-muted">›</span>
+        <x-theme::chevron-icon direction="right" class="size-4 shrink-0 text-muted" />
     </div>
 </a>

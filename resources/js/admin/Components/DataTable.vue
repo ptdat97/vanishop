@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="Row extends object, SelectionKey extends string | number = number">
+import ArrowIcon from '@admin/Components/ArrowIcon.vue';
 import { panelClass } from '@admin/styles';
 import { t } from '@admin/i18n';
 import { nextSort, type ListQuery, type ListSortState } from '@admin/list';
@@ -242,7 +243,7 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                             @click="emit('sort', nextSort(sort, column.key))"
                         >
                             <slot :name="`head-${column.key}`" :column="column">{{ column.label }}</slot>
-                            <span aria-hidden="true" class="text-xs">{{ sort?.key === column.key ? (sort.direction === 'asc' ? '▲' : '▼') : '↕' }}</span>
+                            <ArrowIcon :name="sort?.key === column.key ? (sort.direction === 'asc' ? 'chevron-up' : 'chevron-down') : 'chevrons-up-down'" class="size-3 shrink-0" />
                         </button>
                         <slot v-else :name="`head-${column.key}`" :column="column">{{ column.label }}</slot>
                     </th>
