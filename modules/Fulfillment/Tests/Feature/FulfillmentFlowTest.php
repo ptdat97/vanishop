@@ -568,8 +568,8 @@ it('vận hành tay COD (go-live SME kịch bản 1): xuất file gửi hãng �
     }
     $filled = tempnam(sys_get_temp_dir(), 'vani-test-').'.xlsx';
     SimpleXlsx::write($filled, $export);
-    $this->post("{$this->ship}/import-tracking", ['file' => new UploadedFile($filled, 'gui-hang.xlsx', null, null, true)])
-        ->assertSessionHas('success', 'Đã ghi 2 mã vận đơn; 0 dòng đã có mã; 0 dòng lỗi.');
+    $tracking = $this->post("{$this->ship}/import-tracking", ['file' => new UploadedFile($filled, 'gui-hang.xlsx', null, null, true)])->assertOk()->viewData('page')['props'];
+    $this->post($tracking['urls']['apply'])->assertSessionHas('success', 'Đã ghi 2 mã vận đơn.');
 
     $shipments = Shipment::query()->withoutGlobalScopes()->orderBy('id')->get();
     $this->post("{$this->ship}/bulk-hand-over", ['shipment_ids' => $shipments->modelKeys()])->assertSessionHasNoErrors();

@@ -144,16 +144,11 @@ return [
     'stock_import' => [
         'apply_change_changes' => 'Áp dụng :change thay đổi',
         'current' => 'Hiện tại',
-        'file_has_no_lines_change' => 'File không có dòng nào cần thay đổi.',
-        'hide_unchanged_lines' => 'Ẩn dòng không đổi',
         'large_file_showing_count_lines' => 'File lớn: hiện :count dòng cần chú ý trước (lỗi, thay đổi) — còn :hidden_lines dòng không hiện; tổng ở trên tính đủ. Trên 1.000 thay đổi thì áp dụng chạy nền, trang Tồn kho hiện tiến độ.',
-        'lines' => 'Dòng',
         'new' => 'Mới',
-        'no_lines' => 'Không có dòng nào.',
         'nothing_written_yet_check_then' => 'Chưa ghi gì. Kiểm tra rồi bấm Áp dụng — dòng có tồn thay đổi sau bước này sẽ được bỏ qua.',
-        'preview_file' => 'Xem trước: :file',
-        'result' => 'Kết quả',
         'stock_import_preview' => 'Xem trước nhập tồn',
+        'warehouse' => 'Kho',
     ],
     'stock_index' => [
         'product_code' => 'Mã sản phẩm',

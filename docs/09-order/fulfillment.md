@@ -53,7 +53,7 @@ Shop SME lấy hàng theo đợt (sáng/chiều). Vận đơn chỉ có ở hãn
 |---|---|---|---|
 | Đơn được xác nhận | — | `pending_booking` ("Chờ đóng gói") | Tạo vận đơn nháp: kho, dòng, số tiền thu hộ; đơn `processing`. **Không** gọi hãng |
 | Lọc và in | Lọc hàng đợi "Chờ đóng gói" theo hãng/ngày → chọn nhiều → in phiếu giao (mã vạch số đơn) | `pending_booking` | Phiếu gồm dòng hàng, COD, địa chỉ |
-| Đóng gói, đẩy lên hãng | Hãng API: chọn các đơn đã đóng gói → **Đẩy lên hãng** (hàng loạt). Hãng nhập tay: tạo đơn ở web hãng (xuất file) → nhập mã vận đơn (từng đơn hoặc nhập file) | `created` (có mã) | Hãng API: `BookShipmentJob` sau commit, lỗi → `booking_failed` vào hàng đợi "Sự cố giao hàng" |
+| Đóng gói, đẩy lên hãng | Hãng API: chọn các đơn đã đóng gói → **Đẩy lên hãng** (hàng loạt). Hãng nhập tay: tạo đơn ở web hãng (xuất file) → nhập mã vận đơn (từng đơn hoặc nhập file: xem trước từng dòng rồi mới ghi) | `created` (có mã) | Hãng API: `BookShipmentJob` sau commit, lỗi → `booking_failed` vào hàng đợi "Sự cố giao hàng" |
 | Bàn giao shipper | Chọn nhiều → **Đã bàn giao** (`bulk-hand-over`) hoặc webhook của hãng | `picked_up` | Chốt hàng đang giữ (trừ tồn) |
 | Giao / hoàn | — (hãng báo) hoặc nhân viên cập nhật tay: từng vận đơn, chọn nhiều, hoặc dán mã vận đơn copy từ trang của hãng (`bulk-status`) | `delivered` / `failed_attempt` / `returning` / `returned` | COD ghi nhận; hàng hoàn nhập lại kho |
 

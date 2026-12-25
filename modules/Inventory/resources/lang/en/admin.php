@@ -144,16 +144,11 @@ return [
     'stock_import' => [
         'apply_change_changes' => 'Apply :change changes',
         'current' => 'Current',
-        'file_has_no_lines_change' => 'The file has no lines to change.',
-        'hide_unchanged_lines' => 'Hide unchanged lines',
         'large_file_showing_count_lines' => 'Large file: showing :count lines that need attention first (errors, changes) — :hidden_lines lines not shown; the totals above are complete. Over 1,000 changes are applied in the background, with progress on the Inventory page.',
-        'lines' => 'Lines',
         'new' => 'New',
-        'no_lines' => 'No lines.',
         'nothing_written_yet_check_then' => 'Nothing written yet. Check, then click Apply — lines whose stock changes after this step are skipped.',
-        'preview_file' => 'Preview: :file',
-        'result' => 'Result',
         'stock_import_preview' => 'Stock import preview',
+        'warehouse' => 'Warehouse',
     ],
     'stock_index' => [
         'product_code' => 'Product code',

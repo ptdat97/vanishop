@@ -97,6 +97,15 @@ return [
         'not_saved_yet_check_fields' => 'Not saved yet: check the fields with errors.',
         'unsaved_changes_lost' => 'Unsaved changes will be lost.',
     ],
+    'import_preview' => [
+        'line' => 'Line',
+        'result' => 'Result',
+        'file' => 'Preview: :file',
+        'nothing_to_apply' => 'The file has no lines to save.',
+        'hide_unchanged' => 'Hide unchanged lines',
+        'empty' => 'No lines.',
+        'hidden_lines' => 'Long file: showing :count lines that need attention first (errors, changes); :hidden lines are not shown. The totals above are complete.',
+    ],
     'insights' => [
         'chart_loading' => 'Loading chart…',
         'loading' => 'Loading figures…',

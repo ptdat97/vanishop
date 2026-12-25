@@ -31,6 +31,15 @@ return [
         'show_only_mismatched_rows' => 'Show only mismatched rows',
         'tracking_number' => 'Tracking number',
     ],
+    'shipments_import' => [
+        'title' => 'Tracking number import preview',
+        'subtitle' => 'Nothing is saved yet; check, then click Save. Shipments that no longer await a tracking number are skipped.',
+        'apply' => 'Save :count tracking numbers',
+        'order' => 'Order',
+        'recipient' => 'Recipient',
+        'tracking' => 'Tracking number',
+        'carrier' => 'Carrier',
+    ],
     'shipments_index' => [
         'all' => 'All',
         'queues' => 'Shipment queues',

@@ -31,6 +31,15 @@ return [
         'show_only_mismatched_rows' => 'Chỉ hiện dòng không khớp',
         'tracking_number' => 'Mã vận đơn',
     ],
+    'shipments_import' => [
+        'title' => 'Xem trước nhập mã vận đơn',
+        'subtitle' => 'Chưa ghi gì, kiểm tra rồi bấm Ghi mã. Vận đơn không còn chờ mã sẽ được bỏ qua.',
+        'apply' => 'Ghi :count mã vận đơn',
+        'order' => 'Đơn',
+        'recipient' => 'Người nhận',
+        'tracking' => 'Mã vận đơn',
+        'carrier' => 'Hãng',
+    ],
     'shipments_index' => [
         'all' => 'Tất cả',
         'queues' => 'Hàng đợi vận đơn',

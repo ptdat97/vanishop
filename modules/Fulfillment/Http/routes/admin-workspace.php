@@ -15,6 +15,7 @@ Route::post('shipments/bulk-hand-over', [ShipmentController::class, 'bulkHandOve
 Route::post('shipments/bulk-status', [ShipmentController::class, 'bulkStatus'])->name('shipments.bulk-status');
 Route::get('shipments/export', [ShipmentController::class, 'export'])->name('shipments.export');
 Route::post('shipments/import-tracking', [ShipmentController::class, 'importTracking'])->name('shipments.import-tracking');
+Route::post('shipments/import-tracking/{token}', [ShipmentController::class, 'applyTracking'])->where('token', '[A-Za-z0-9]{40}')->name('shipments.import-tracking.apply');
 Route::post('shipments/{shipment}/book', [ShipmentController::class, 'book'])->name('shipments.book');
 Route::post('shipments/{shipment}/status', [ShipmentController::class, 'status'])->name('shipments.status');
 Route::post('shipments/{shipment}/carrier-fee', [ShipmentController::class, 'carrierFee'])->name('shipments.carrier-fee');

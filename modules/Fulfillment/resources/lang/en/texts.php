@@ -3,14 +3,6 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
-    'carrier_handoff' => [
-        'could_not_find_store_s' => 'Could not find the store\'s order number column (format',
-        'could_not_find_tracking_number' => 'Could not find the tracking number column (header containing "vận đơn", "tracking"…).',
-        'line_line_get_message' => 'Line :line: :get_message',
-        'line_line_order_number_has' => 'Line :line: order :number has no shipment awaiting a tracking number.',
-        'line_line_order_number_not' => 'Line :line: order :number not found.',
-        'line_line_tracking_number_tracking' => 'Line :line: tracking number ":tracking" is invalid.',
-    ],
     'carrier_webhook_controller' => [
         'status_status_not_standard' => 'Status [:status] is not standard.',
     ],
@@ -48,7 +40,7 @@ return [
     'order_list_shipments' => [
         'carrier_when_file_has_no' => 'Carrier (when the file has no carrier column)',
         'create_shipment' => 'Create shipment',
-        'excel_file_exported_carrier_filled' => 'Excel file exported by the carrier (or the filled-in "Export file for the carrier" file): needs the store\'s order number column and the tracking number column; the carrier column if present.',
+        'excel_file_exported_carrier_filled' => 'Excel file exported by the carrier (or the filled-in "Export file for the carrier" file): needs the store\'s order number column and the tracking number column; the carrier column if present. You see a preview before anything is saved.',
         'export_file_carrier' => 'Export file for the carrier',
         'hand_carrier' => 'Hand to carrier',
         'handed_over_carrier' => 'Handed over to the carrier',

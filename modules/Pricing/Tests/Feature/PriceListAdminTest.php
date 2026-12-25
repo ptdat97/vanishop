@@ -8,6 +8,7 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Pricing\Application\PriceListFile;
+use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Application\PriceListWorkspace;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
 use Modules\Pricing\Contracts\PriceQuotas;
@@ -419,7 +420,7 @@ it('xuất file bảng giá: SKU, sản phẩm, tuỳ chọn, giá niêm yết, 
         ->and([$rows[1][0], $rows[1][3], $rows[1][4], $rows[1][5]])->toBe([$this->s->sku, '300000', '199000', '250000']);
 });
 
-it('nhập file: cập nhật/thêm theo SKU, 0đ hợp lệ, ô trống giữ nguyên; dòng lỗi được báo, dòng khác vẫn ghi', function () {
+it('nhập file: xem trước chưa ghi gì; áp dụng cập nhật/thêm theo SKU, 0đ hợp lệ, ô trống giữ nguyên, dòng lỗi bị bỏ', function () {
     $sale = P::priceList(['code' => 'sale-1111', 'type' => 'sale'], [$this->s->id => [199_000]]);
     $csv = implode("\n", [
         'SKU;Sản phẩm;Giá;Giá gạch',
@@ -431,11 +432,42 @@ it('nhập file: cập nhật/thêm theo SKU, 0đ hợp lệ, ô trống giữ n
         "{$this->m->sku};Áo;100000;90000",
     ]);
 
-    $this->post("{$this->base}/{$sale->id}/import", ['file' => UploadedFile::fake()->createWithContent('gia.csv', $csv)])
-        ->assertSessionHas('success', 'Đã nhập file: cập nhật 2 giá, 0 giá không đổi, 3 dòng lỗi.')
-        ->assertSessionHasErrors(['import.0' => 'Dòng 6 ('.$this->m->sku.'): giá không hợp lệ — nhập số đồng, vd. 199000 hoặc 199.000.']);
+    $amounts = fn (): array => Price::query()->where('price_list_id', $sale->id)->orderBy('variant_id')->pluck('amount', 'variant_id')->all();
+    $props = $this->post("{$this->base}/{$sale->id}/import", ['file' => UploadedFile::fake()->createWithContent('gia.csv', $csv)])
+        ->assertOk()->assertInertia(fn (Assert $page) => $page->component('Pricing::PriceLists/Import'))->viewData('page')['props'];
+    expect(array_column($props['preview']['lines'], 'status', 'line'))->toBe([2 => 'change', 3 => 'new', 4 => 'unknown_sku', 6 => 'invalid', 7 => 'compare'])
+        ->and($props['preview']['lines'][0])->current->toBe(199_000)->new->toBe(189_000)
+        ->and($props['preview']['summary'])->toBe(['change' => 1, 'new' => 1, 'unknown_sku' => 1, 'invalid' => 1, 'compare' => 1])
+        ->and($amounts())->toBe([$this->s->id => 199_000]);
 
-    expect(Price::query()->where('price_list_id', $sale->id)->orderBy('variant_id')->pluck('amount', 'variant_id')->all())->toBe([$this->s->id => 189_000, $this->m->id => 0]);
+    $this->post($props['urls']['apply'])->assertRedirect("{$this->base}/{$sale->id}/prices")->assertSessionHas('success', 'Đã nhập file: cập nhật 2 giá.')->assertSessionMissing('bulk_result');
+    expect($amounts())->toBe([$this->s->id => 189_000, $this->m->id => 0]);
+    $this->post($props['urls']['apply'])->assertSessionHasErrors('business'); // dùng một lần
+});
+
+it('nhập file: giá vừa bị người khác đổi sau khi xem trước thì giữ nguyên và báo lại; token của bảng khác không dùng được; trùng SKU dùng dòng sau', function () {
+    $sale = P::priceList(['code' => 'sale-1111', 'type' => 'sale'], [$this->s->id => [199_000, 250_000]]);
+    $other = P::priceList(['code' => 'sale-1212', 'type' => 'sale'], []);
+    $preview = fn (string $rows): array => $this->post("{$this->base}/{$sale->id}/import", ['text' => "SKU\tGiá\tGiá gạch\n{$rows}"])->assertOk()->viewData('page')['props'];
+    $amount = fn (int $variant): ?int => Price::query()->where('price_list_id', $sale->id)->where('variant_id', $variant)->value('amount');
+
+    $props = $preview("{$this->s->sku}\t180000\t250000\n{$this->m->sku}\t170000\t\n{$this->m->sku}\t160000\t");
+    expect(array_column($props['preview']['lines'], 'status'))->toBe(['change', 'duplicate', 'new']);
+    app(PriceListService::class)->setPrices($sale, [['variant_id' => $this->s->id, 'amount' => 150_000, 'compare_at_amount' => 250_000]]);
+    $this->post($props['urls']['apply'])->assertSessionHas('success', 'Đã nhập file: cập nhật 1 giá.')
+        ->assertSessionHas('bulk_result.skipped', [['label' => $this->s->sku, 'reason' => 'Giá vừa được đổi sau khi xem trước nên giữ nguyên.', 'url' => null]]);
+    expect($amount($this->s->id))->toBe(150_000)->and($amount($this->m->id))->toBe(160_000);
+
+    // Chỉ đổi giá gạch cũng là thay đổi; không đổi gì thì không có gì để áp dụng.
+    expect($preview("{$this->s->sku}\t150000\t")['preview']['lines'][0])->status->toBe('change')->current_compare->toBe(250_000)->new_compare->toBeNull()
+        ->and($preview("{$this->s->sku}\t150000\t250000")['urls']['apply'])->toBeNull();
+
+    $props = $preview("{$this->s->sku}\t140000\t");
+    $this->post(str_replace("/{$sale->id}/", "/{$other->id}/", $props['urls']['apply']))->assertSessionHasErrors('business');
+    expect(Price::query()->where('price_list_id', $other->id)->count())->toBe(0)->and($amount($this->s->id))->toBe(150_000);
+
+    $this->actingAs(T::staff(['admin.access', 'pricing.view']), 'staff');
+    $this->post($props['urls']['apply'])->assertForbidden();
 });
 
 it('nhập file: thiếu cột SKU/Giá bị từ chối; bảng niêm yết không nhập ở đây', function () {

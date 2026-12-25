@@ -6,6 +6,7 @@ namespace Modules\Fulfillment\Http\Controllers\Admin;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -361,9 +362,9 @@ final class ShipmentController
     }
 
     /**
-     * Nhập mã vận đơn từ file (.xlsx hãng xuất, hoặc file xuất ở trên đã điền; .csv) — 0.3.97.
+     * Nhập mã vận đơn từ file (.xlsx hãng xuất, hoặc file xuất ở trên đã điền; .csv) → trang xem trước, chưa ghi gì.
      */
-    public function importTracking(Request $request, CarrierHandoff $handoff): RedirectResponse
+    public function importTracking(Request $request, CarrierHandoff $handoff): Response
     {
         Gate::authorize('fulfillment.manage');
         $data = $request->validate([
@@ -376,17 +377,36 @@ final class ShipmentController
         } catch (\RuntimeException $exception) {
             throw ValidationException::withMessages(['file' => $exception->getMessage()]);
         }
-        $result = $handoff->import($rows, $data['carrier'] ?? null);
+        $preview = $handoff->preview($rows, $file->getClientOriginalName(), $data['carrier'] ?? null);
+        $preview['lines'] = array_map(fn (array $line): array => [
+            ...Arr::except($line, 'order_id'), 'order_url' => $line['order_id'] === null ? null : route('admin.orders.orders.show', $line['order_id']),
+        ], $preview['lines']);
 
-        $redirect = back()->with('success', __('fulfillment::messages.tracking_imported', ['booked' => $result['booked'], 'unchanged' => $result['unchanged'], 'errors' => count($result['errors'])]));
+        return Inertia::render('Fulfillment::Shipments/ImportTracking', [
+            'preview' => Arr::except($preview, 'token'),
+            'statusLabels' => __('fulfillment::labels.tracking_import_status'),
+            'urls' => [
+                'back' => route('admin.orders.orders.index'),
+                'apply' => $preview['token'] === null ? null : route('admin.fulfillment.shipments.import-tracking.apply', $preview['token']),
+            ],
+        ]);
+    }
 
-        // Mỗi dòng lỗi một khoá (Inertia chỉ chuyển câu đầu tiên của mỗi khoá).
-        $errors = [];
-        foreach (array_slice($result['errors'], 0, 30) as $index => $message) {
-            $errors["import.{$index}"] = $message;
+    /** Ghi các mã vận đơn đã xem trước; vận đơn không ghi được báo từng mục kèm lý do. */
+    public function applyTracking(string $token, CarrierHandoff $handoff): RedirectResponse
+    {
+        Gate::authorize('fulfillment.manage');
+        $redirect = redirect()->route('admin.orders.orders.index');
+        $done = $handoff->apply($token);
+        if ($done === null) {
+            return $redirect->withErrors(['business' => __('fulfillment::messages.tracking_import_expired')]);
+        }
+        $result = new BulkResult;
+        foreach ($done['skipped'] as $item) {
+            $result->skip("{$item['number']} · {$item['tracking']}", $item['reason'], route('admin.orders.orders.show', $item['order_id']));
         }
 
-        return $errors === [] ? $redirect : $redirect->withErrors($errors);
+        return $result->flash($redirect, __('fulfillment::messages.tracking_imported', ['booked' => $done['booked']]));
     }
 
     /**

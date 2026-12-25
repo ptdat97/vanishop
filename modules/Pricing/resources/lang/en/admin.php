@@ -62,6 +62,15 @@ return [
         'type' => 'Type',
         'use' => 'In use',
     ],
+    'price_lists_import' => [
+        'title' => 'Price import preview',
+        'subtitle' => '“:name”: nothing is saved yet; check, then click Update. Prices changed by someone else in the meantime are kept.',
+        'apply' => 'Update :count prices',
+        'sku' => 'SKU, product',
+        'current' => 'Current price',
+        'new' => 'New price',
+        'compare' => 'Compare-at price',
+    ],
     'price_lists_index' => [
         'currency' => 'Currency',
         'managed' => 'Plugin',
@@ -119,6 +128,7 @@ return [
         'excel_xlsx_csv_file_columns' => 'Excel (.xlsx) or CSV file with columns',
         'export_file' => 'Export file',
         'first_row_column' => 'in the first row; column',
+        'import_preview' => 'Preview',
         'import_prices' => 'Import prices',
         'list' => 'List',
         'list_price' => '% of the list price',

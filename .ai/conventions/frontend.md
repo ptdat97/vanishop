@@ -18,6 +18,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 | Form tạo/sửa | `forms.ts` → `useAdminForm` (chống gửi lặp, `lockVersion`, cảnh báo rời trang) |
 | Xác nhận / hỏi lý do | `confirm.ts` → `confirmAction`, `promptFields` (không `window.confirm`) |
 | Thông báo | `toast.ts` → `toast()`; flash từ server tự thành toast — trang không tự vẽ khung lỗi chung. Thao tác hàng loạt có mục bị bỏ qua → `BulkResultDialog` tự mở (server: `BulkResult`); báo ngay trong hộp thoại xem trước → `SkippedItems.vue` |
+| Nhập file theo dòng (tồn, giá, mã vận đơn) | `Components/ImportPreview.vue`: trang xem trước rồi mới ghi; server giữ dữ liệu theo token dùng một lần (`DurableCache`), bỏ qua dòng đã đổi sau khi xem trước và báo bằng `BulkResult` |
 | Tiền, ngày | `MoneyText.vue`, `money.ts` (`useMoney`; dòng có tiền tệ riêng thì truyền `currency`, trang của một đơn thì `provideCurrency`), `datetime.ts` — không ghi cứng `₫`/`vi-VN` |
 | Trạng thái | `StatusBadge.vue`; nhãn do server dịch qua `<module>::labels` (không bảng nhãn trong Vue) |
 | Kéo-thả | `Sortable.vue` (chỉ component này được import thư viện kéo-thả) |

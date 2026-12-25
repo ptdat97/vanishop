@@ -4,6 +4,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Contracts\Settings;
@@ -34,6 +35,9 @@ beforeEach(function () {
     };
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'fulfillment.view', 'fulfillment.manage']), 'staff');
     $this->upload = fn (string $name, string $path) => new UploadedFile($path, $name, null, null, true);
+    /** Tải file lên → props của trang xem trước. */
+    $this->preview = fn (string $name, string $path, ?string $carrier = null): array => $this->post('/admin/fulfillment/shipments/import-tracking', ['file' => ($this->upload)($name, $path), 'carrier' => $carrier])
+        ->assertOk()->viewData('page')['props'];
     $this->tmp = fn (string $extension) => tempnam(sys_get_temp_dir(), 'vani-test-').'.'.$extension;
 });
 
@@ -85,23 +89,25 @@ it('nhập mã vận đơn từ file Excel hãng xuất (mã đơn của shop �
         ['GHN1003', 'LUM2611-999999', 'GHN', 'Chờ lấy hàng'],
     ]);
 
-    $this->post('/admin/fulfillment/shipments/import-tracking', ['file' => ($this->upload)('ghn.xlsx', $path), 'carrier' => 'GHN Express'])->assertRedirect()
-        ->assertSessionHas('success', 'Đã ghi 2 mã vận đơn; 0 dòng đã có mã; 1 dòng lỗi.')
-        ->assertSessionHasErrors(['import.0' => 'Dòng 4: không có đơn LUM2611-999999.']);
+    $props = ($this->preview)('ghn.xlsx', $path, 'GHN Express');
+    expect(array_column($props['preview']['lines'], 'status', 'line'))->toBe([2 => 'change', 3 => 'change', 4 => 'unknown_order'])
+        ->and($props['preview']['lines'][1])->carrier->toBe('GHN Express')->order_url->toBe(route('admin.orders.orders.show', $b->id))
+        ->and(Shipment::query()->whereNotNull('tracking_number')->count())->toBe(0);
+    $this->post($props['urls']['apply'])->assertRedirect(route('admin.orders.orders.index'))->assertSessionHas('success', 'Đã ghi 2 mã vận đơn.')->assertSessionMissing('bulk_result');
     expect(Shipment::query()->where('order_id', $a->id)->sole()->only(['tracking_number', 'service_code']))->toBe(['tracking_number' => 'GHN1001', 'service_code' => 'GHN'])
         ->and(Shipment::query()->where('order_id', $b->id)->sole()->service_code)->toBe('GHN Express')
         ->and(Shipment::query()->where('order_id', $b->id)->sole()->status->value)->toBe('created');
 
-    $this->post('/admin/fulfillment/shipments/import-tracking', ['file' => ($this->upload)('ghn.xlsx', $path)])->assertRedirect()
-        ->assertSessionHas('success', 'Đã ghi 0 mã vận đơn; 2 dòng đã có mã; 1 dòng lỗi.');
+    $again = ($this->preview)('ghn.xlsx', $path);
+    expect($again['preview']['summary'])->toBe(['same' => 2, 'unknown_order' => 1])->and($again['urls']['apply'])->toBeNull();
+    $this->post($props['urls']['apply'])->assertSessionHasErrors('business'); // dùng một lần
 });
 
 it('nhập mã từ CSV phân cách ";" (Excel VN) và từ chính file xuất đã điền; file không có cột số đơn bị từ chối', function () {
     $a = ($this->place)();
     $csv = ($this->tmp)('csv');
     file_put_contents($csv, "\xEF\xBB\xBF"."Mã đơn;Mã vận đơn;Hãng\n{$a->number};JT0009;J&T\n");
-    $this->post('/admin/fulfillment/shipments/import-tracking', ['file' => ($this->upload)('jt.csv', $csv)])->assertRedirect()
-        ->assertSessionHas('success', 'Đã ghi 1 mã vận đơn; 0 dòng đã có mã; 0 dòng lỗi.');
+    $this->post(($this->preview)('jt.csv', $csv)['urls']['apply'])->assertSessionHas('success', 'Đã ghi 1 mã vận đơn.');
     expect(Shipment::query()->where('order_id', $a->id)->sole()->tracking_number)->toBe('JT0009');
 
     // File xuất của chính hệ thống, nhân viên điền "Mã vận đơn" rồi tải lên lại.
@@ -111,16 +117,34 @@ it('nhập mã từ CSV phân cách ";" (Excel VN) và từ chính file xuất �
     $export[1][12] = 'VTP777';
     $filled = ($this->tmp)('xlsx');
     SimpleXlsx::write($filled, $export);
-    $this->post('/admin/fulfillment/shipments/import-tracking', ['file' => ($this->upload)('filled.xlsx', $filled)])->assertRedirect();
+    $this->post(($this->preview)('filled.xlsx', $filled)['urls']['apply'])->assertSessionHasNoErrors();
     expect(Shipment::query()->where('order_id', $b->id)->sole()->only(['tracking_number', 'service_code']))->toBe(['tracking_number' => 'VTP777', 'service_code' => 'Viettel Post']);
 
     $bad = ($this->tmp)('csv');
     file_put_contents($bad, "Tracking,Note\nX1,abc\n");
     $this->post('/admin/fulfillment/shipments/import-tracking', ['file' => ($this->upload)('bad.csv', $bad)])->assertRedirect()
-        ->assertSessionHasErrors('import.0');
+        ->assertSessionHasErrors('file');
 
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'fulfillment.view']), 'staff');
     $this->post('/admin/fulfillment/shipments/import-tracking', ['file' => ($this->upload)('jt.csv', $csv)])->assertForbidden();
+});
+
+it('nhập mã vận đơn: mã trùng trong file, mã đã dùng, mã sai và vận đơn đổi sau khi xem trước đều được báo, không ghi đè', function () {
+    [$a, $b, $c, $d] = [($this->place)(), ($this->place)(), ($this->place)(), ($this->place)()];
+    $shipment = fn (Order $order): Shipment => Shipment::query()->where('order_id', $order->id)->sole();
+    app(FulfillmentService::class)->book($shipment($d)->id, 'CU-1');
+    $csv = ($this->tmp)('csv');
+    file_put_contents($csv, "Mã đơn;Mã vận đơn\n{$a->number};M1\n{$a->number};M1\n{$b->number};M1\n{$b->number};CU-1\n{$c->number};M 3\n{$c->number};M3\n{$d->number};M4\n");
+
+    $props = ($this->preview)('ma.csv', $csv);
+    expect(array_column($props['preview']['lines'], 'status', 'line'))
+        ->toBe([2 => 'change', 3 => 'duplicate', 4 => 'taken', 5 => 'taken', 6 => 'invalid', 7 => 'change', 8 => 'no_shipment']);
+
+    app(FulfillmentService::class)->book($shipment($a)->id, 'TAY-1');
+    $this->post($props['urls']['apply'])->assertSessionHas('success', 'Đã ghi 1 mã vận đơn.')->assertSessionHas('bulk_result.skipped', [
+        ['label' => "{$a->number} · M1", 'reason' => 'Vận đơn không còn chờ mã (đã có mã hoặc đã huỷ sau khi xem trước).', 'url' => route('admin.orders.orders.show', $a->id)],
+    ]);
+    expect($shipment($a)->tracking_number)->toBe('TAY-1')->and($shipment($c)->tracking_number)->toBe('M3')->and($shipment($b)->tracking_number)->toBeNull();
 });
 
 /** File .xlsx kiểu Excel/hãng xuất: chuỗi trong sharedStrings.xml (ô `t="s"`), không phải ô chữ nội tuyến. */

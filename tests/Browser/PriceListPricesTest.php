@@ -82,13 +82,15 @@ it('bảng giá niêm yết: chỉ xem, chỉ đường sửa giá ở sản ph�
     visit("/admin/pricing/price-lists/{$base->id}/prices")->assertSee('chỉ xem ở đây')->assertSee('Sửa giá ở danh sách sản phẩm')->assertDontSee('Thêm sản phẩm')->assertNoJavaScriptErrors();
 });
 
-it('nhập giá từ file: chọn tệp, nhập, bảng hiện giá mới; dòng lỗi hiện trong hộp thoại', function () {
+it('nhập giá từ file: chọn tệp, xem trước giá mới và dòng lỗi, áp dụng rồi về bảng giá', function () {
     $path = tempnam(sys_get_temp_dir(), 'gia').'.csv';
     file_put_contents($path, "SKU;Giá\n{$this->s->sku};150.000\nKHONG-CO;1000\n");
 
     $page = visit("/admin/pricing/price-lists/{$this->list->id}/prices");
     $page->click('[data-import]')->attach('input[type="file"]', $path)->click('[data-import-submit]')
-        ->assertSee('Dòng 3: không có SKU "KHONG-CO".');
+        ->assertSee('Xem trước: ')->assertSee('KHONG-CO')->assertSee('Không có SKU')->assertSee('150.000');
+    expect(Price::query()->where('price_list_id', $this->list->id)->where('variant_id', $this->s->id)->value('amount'))->not->toBe(150_000);
+    $page->click('[data-apply]')->assertSee('Đã nhập file: cập nhật 1 giá.');
 
     $page->assertNoJavaScriptErrors();
     expect(Price::query()->where('price_list_id', $this->list->id)->pluck('amount', 'variant_id')->all())->toBe([$this->s->id => 150_000]);
@@ -99,6 +101,7 @@ it('dán hai dòng giá từ Excel và cập nhật cùng lúc', function () {
         ->click('[data-import]')
         ->fill('[data-paste-prices]', "SKU\tGiá\tGiá gạch\n{$this->s->sku}\t180.000\t220.000\n{$this->m->sku}\t200000\t")
         ->click('[data-import-submit]')
+        ->click('[data-apply]')
         ->assertValue('input[aria-label="Giá '.$this->s->sku.'"]', '180.000')
         ->assertValue('input[aria-label="Giá '.$this->m->sku.'"]', '200.000')
         ->assertNoJavaScriptErrors();

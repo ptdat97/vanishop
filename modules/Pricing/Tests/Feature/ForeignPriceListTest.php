@@ -85,14 +85,15 @@ it('nhập và xuất file bảng USD giữ phần lẻ', function () {
     ($this->create)();
     $usd = PriceList::query()->where('code', 'base-usd')->sole();
     $csv = "SKU,Giá,Giá gạch\n{$this->s->sku},19.99,\"1,234.50\"\n{$this->m->sku},\"24,5\",\n";
-    $this->post("{$this->base}/{$usd->id}/import", ['file' => UploadedFile::fake()->createWithContent('gia.csv', $csv)])->assertSessionHasNoErrors();
+    $preview = $this->post("{$this->base}/{$usd->id}/import", ['file' => UploadedFile::fake()->createWithContent('gia.csv', $csv)])->assertSessionHasNoErrors();
+    $this->post($preview->viewData('page')['props']['urls']['apply'])->assertSessionHasNoErrors();
 
     expect(($this->amounts)())->toBe([$this->s->id => 1_999, $this->m->id => 2_450])
         ->and(Price::query()->where('variant_id', $this->s->id)->where('price_list_id', $usd->id)->value('compare_at_amount'))->toBe(123_450);
     $rows = app(PriceListFile::class)->export($usd);
     expect(array_slice($rows[1], 3))->toBe(['19.99', '19.99', '1234.50']);
 
-    $this->post("{$this->base}/{$usd->id}/import", ['text' => "SKU\tGiá\n{$this->s->sku}\t19.999.5\n"])->assertSessionHasErrors('import.0');
+    $this->post("{$this->base}/{$usd->id}/import", ['text' => "SKU\tGiá\n{$this->s->sku}\t19.999.5\n"])->assertInertia(fn (Assert $page) => $page->where('preview.lines.0.status', 'invalid')->where('priceList.currency', 'USD')->where('urls.apply', null));
 });
 
 it('làm tròn giá theo số chữ số lẻ của tiền tệ; yên và won theo hàng trăm', function (string $currency, string $code, int $amount, int $expected) {

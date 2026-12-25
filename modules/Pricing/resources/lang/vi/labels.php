@@ -9,6 +9,7 @@ return [
     'price_list_status' => ['active' => 'Đang dùng', 'inactive' => 'Tắt'],
     'history' => ['system' => 'Hệ thống', 'staff_removed' => 'Nhân viên đã xoá'],
     'matrix' => ['label' => 'Giá', 'price' => 'Giá bán (niêm yết)', 'compare_at' => 'Giá so sánh', 'compare_at_help' => 'Giá gạch ngang; để trống nếu không giảm.'],
+    'import_status' => ['change' => 'Đổi giá', 'new' => 'Thêm vào bảng giá', 'same' => 'Không đổi', 'invalid' => 'Giá không đọc được', 'compare' => 'Giá gạch phải lớn hơn giá', 'unknown_sku' => 'Không có SKU', 'duplicate' => 'Trùng SKU, dùng dòng sau'],
     'price_list_state' => ['running' => 'Đang chạy', 'scheduled' => 'Sắp chạy', 'expired' => 'Đã hết hạn', 'disabled' => 'Tắt', 'outside_window' => 'Ngoài khung giờ'],
     'bulk' => [
         'mode' => 'Cách tính', 'value' => 'Giá trị',

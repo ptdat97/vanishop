@@ -97,6 +97,15 @@ return [
         'not_saved_yet_check_fields' => 'Chưa lưu được: kiểm tra các ô báo lỗi.',
         'unsaved_changes_lost' => 'Các thay đổi chưa lưu sẽ mất.',
     ],
+    'import_preview' => [
+        'line' => 'Dòng',
+        'result' => 'Kết quả',
+        'file' => 'Xem trước: :file',
+        'nothing_to_apply' => 'File không có dòng nào cần ghi.',
+        'hide_unchanged' => 'Ẩn dòng không đổi',
+        'empty' => 'Không có dòng nào.',
+        'hidden_lines' => 'File dài: hiện :count dòng cần chú ý trước (lỗi, thay đổi), còn :hidden dòng không hiện. Số đếm ở trên tính đủ.',
+    ],
     'insights' => [
         'chart_loading' => 'Đang tải biểu đồ…',
         'loading' => 'Đang tải số liệu…',

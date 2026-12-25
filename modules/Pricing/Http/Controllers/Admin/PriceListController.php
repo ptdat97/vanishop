@@ -7,6 +7,7 @@ namespace Modules\Pricing\Http\Controllers\Admin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -30,6 +31,7 @@ use Modules\Pricing\Http\Requests\BulkPricesRequest;
 use Modules\Pricing\Http\Requests\PriceListRequest;
 use Modules\Pricing\Http\Requests\PricesRequest;
 use Modules\Pricing\Persistence\Models\PriceList;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\DelimitedSpreadsheetRows;
 use Modules\Shared\Support\MoneyFormatter;
@@ -307,9 +309,9 @@ final class PriceListController
     }
 
     /**
-     * Nhập giá từ file (.xlsx/.csv): cột SKU + Giá (+ Giá gạch). Dòng lỗi được báo, dòng hợp lệ vẫn được ghi.
+     * Nhập giá từ file (.xlsx/.csv) hoặc dòng dán từ Excel: cột SKU + Giá (+ Giá gạch) → trang xem trước, chưa ghi gì.
      */
-    public function import(PriceList $priceList, Request $request, PriceListFile $file): RedirectResponse
+    public function import(PriceList $priceList, Request $request, PriceListFile $file): Response
     {
         Gate::authorize('pricing.manage');
         $this->ensureEditable($priceList);
@@ -319,22 +321,41 @@ final class PriceListController
         ]);
         $field = $request->hasFile('file') ? 'file' : 'text';
         try {
-            $rows = $field === 'file'
-                ? SpreadsheetRows::fromUpload($request->file('file'))
-                : DelimitedSpreadsheetRows::parse($data['text']);
+            $rows = $field === 'file' ? SpreadsheetRows::fromUpload($request->file('file')) : DelimitedSpreadsheetRows::parse($data['text']);
         } catch (\RuntimeException $exception) {
             throw ValidationException::withMessages([$field => $exception->getMessage()]);
         }
-        $result = $file->import($priceList, $rows);
-        $redirect = back()->with('success', __('pricing::messages.imported', ['changed' => $result['changed'], 'unchanged' => $result['unchanged'], 'errors' => count($result['errors'])]));
+        $preview = $file->preview($priceList, $rows, $field === 'file' ? $request->file('file')->getClientOriginalName() : __('pricing::messages.import_pasted'));
 
-        // Mỗi dòng lỗi một khoá (Inertia chỉ chuyển câu đầu tiên của mỗi khoá).
-        $errors = [];
-        foreach (array_slice($result['errors'], 0, 30) as $index => $message) {
-            $errors["import.{$index}"] = $message;
+        return Inertia::render('Pricing::PriceLists/Import', [
+            'priceList' => ['name' => $priceList->name, 'currency' => $priceList->currency_code],
+            'preview' => Arr::except($preview, 'token'),
+            'statusLabels' => __('pricing::labels.import_status'),
+            'urls' => [
+                'back' => route('admin.pricing.price-lists.prices', $priceList),
+                'apply' => $preview['token'] === null ? null : route('admin.pricing.price-lists.import.apply', [$priceList, $preview['token']]),
+            ],
+        ]);
+    }
+
+    /** Ghi các giá đã xem trước; giá vừa bị người khác đổi được báo lại, không ghi đè. */
+    public function applyImport(PriceList $priceList, string $token, PriceListFile $file): RedirectResponse
+    {
+        Gate::authorize('pricing.manage');
+        $this->ensureEditable($priceList);
+        $redirect = redirect()->route('admin.pricing.price-lists.prices', $priceList);
+        $done = $file->apply($priceList, $token);
+        if ($done === null) {
+            return $redirect->withErrors(['business' => __('pricing::messages.import_expired')]);
+        }
+        $result = new BulkResult;
+        foreach (['conflicts' => 'import_skip_conflict', 'missing' => 'import_skip_missing'] as $group => $reason) {
+            foreach ($done[$group] as $sku) {
+                $result->skip($sku, __("pricing::messages.{$reason}"));
+            }
         }
 
-        return $errors === [] ? $redirect : $redirect->withErrors($errors);
+        return $result->flash($redirect, __('pricing::messages.imported', ['changed' => $done['changed']]));
     }
 
     public function updatePrices(PriceList $priceList, PricesRequest $request, PriceListService $service): RedirectResponse

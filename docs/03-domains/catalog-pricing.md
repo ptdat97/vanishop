@@ -161,7 +161,7 @@ Core dùng strategy được cấu hình cho cửa hàng; giá trả về vẫn 
 ### 6.1a Thao tác Admin (0.4.55–0.4.57)
 
 - **Một bảng giá niêm yết** (mã `base`): giá bán thường, sửa ở sản phẩm (form/ma trận, sửa trong ô và "Đổi giá" ở danh sách sản phẩm); trang bảng giá chỉ xem. Bảng sale/thành viên tạo bằng Loại + Tên + khung giờ (mã, độ ưu tiên tự sinh).
-- **Trang làm việc của bảng giá**: mọi SKU trong bảng, sửa trong ô, chọn nhiều → áp giá (giảm %, giảm số tiền, đồng giá — tính từ giá niêm yết, làm tròn 1.000đ, có xem trước) hoặc gỡ; thêm sản phẩm (tìm theo tên/mã/SKU) hoặc "Đưa vào bảng giá…" từ danh sách sản phẩm; xuất/nhập file.
+- **Trang làm việc của bảng giá**: mọi SKU trong bảng, sửa trong ô, chọn nhiều → áp giá (giảm %, giảm số tiền, đồng giá — tính từ giá niêm yết, làm tròn 1.000đ, có xem trước) hoặc gỡ; thêm sản phẩm (tìm theo tên/mã/SKU) hoặc "Đưa vào bảng giá…" từ danh sách sản phẩm; xuất/nhập file. Nhập file hoặc dán dòng từ Excel: xem trước giá đang có cạnh giá mới (token 30 phút, dùng một lần) rồi mới ghi; giá bị người khác đổi sau khi xem trước thì giữ nguyên và báo lại.
 - Cảnh báo **không chặn** (giá sale được về 0đ — Owner 2026-11-15): 0đ, không thấp hơn giá niêm yết, giảm vượt mức trần khuyến mãi của cửa hàng, chưa có giá niêm yết.
 
 ### 6.2 Lịch sử giá & tuân thủ

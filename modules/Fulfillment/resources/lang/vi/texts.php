@@ -3,14 +3,6 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
-    'carrier_handoff' => [
-        'could_not_find_store_s' => 'Không tìm thấy cột số đơn của shop (dạng ',
-        'could_not_find_tracking_number' => 'Không tìm thấy cột mã vận đơn (tiêu đề có "vận đơn", "tracking"…).',
-        'line_line_get_message' => 'Dòng :line: :get_message',
-        'line_line_order_number_has' => 'Dòng :line: đơn :number không có vận đơn đang chờ mã.',
-        'line_line_order_number_not' => 'Dòng :line: không có đơn :number.',
-        'line_line_tracking_number_tracking' => 'Dòng :line: mã vận đơn ":tracking" không hợp lệ.',
-    ],
     'carrier_webhook_controller' => [
         'status_status_not_standard' => 'Trạng thái [:status] không chuẩn.',
     ],
@@ -48,7 +40,7 @@ return [
     'order_list_shipments' => [
         'carrier_when_file_has_no' => 'Hãng (khi file không có cột hãng)',
         'create_shipment' => 'Tạo vận đơn',
-        'excel_file_exported_carrier_filled' => 'File Excel hãng xuất (hoặc file "Xuất file cho hãng" đã điền mã): cần cột số đơn của shop và cột mã vận đơn; cột hãng nếu có.',
+        'excel_file_exported_carrier_filled' => 'File Excel hãng xuất (hoặc file "Xuất file cho hãng" đã điền mã): cần cột số đơn của shop và cột mã vận đơn; cột hãng nếu có. Có bước xem trước, chưa ghi gì.',
         'export_file_carrier' => 'Xuất file cho hãng',
         'hand_carrier' => 'Đẩy lên hãng',
         'handed_over_carrier' => 'Đã bàn giao cho hãng',

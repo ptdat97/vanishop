@@ -108,7 +108,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 |---|---|---|
 | Giá niêm yết | Một bảng `base` cho mọi SKU; sửa giá theo sản phẩm; áp giá hàng loạt có xem trước | `base-prices/{productId}`, `base-prices/bulk(/preview)` |
 | Bảng giá | Bảng sale/thành viên theo lịch + ưu tiên; CRUD, ngừng, thêm/bớt sản phẩm, ứng viên, sửa giá trong bảng, tạo bảng hàng loạt từ sản phẩm (xem trước) | `price-lists*` |
-| Nhập/xuất | Xuất/nhập file giá của một bảng | `price-lists/{id}/export|import` |
+| Nhập/xuất | Xuất/nhập file giá của một bảng; xem trước giá cũ/mới rồi mới ghi | `price-lists/{id}/export|import(/{token})` |
 | Lịch sử | Nhật ký đổi giá (`price_history`) | `history` |
 | Hạn mức giá | Giới hạn số lượng mua theo giá (`PriceQuotas`), trả lượt khi huỷ đơn/huỷ dòng | — |
 | Storefront | Giá thành viên cho khách đăng nhập | `GET /me/prices` |
@@ -205,7 +205,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 |---|---|---|
 | Vận đơn | Danh sách, tạo, tách kiện, huỷ, đổi trạng thái thủ công từng vận đơn hoặc hàng loạt (chọn nhiều, dán mã vận đơn) | `fulfillment/shipments`, `shipments/{id}/split|cancel|status`, `shipments/bulk-status` |
 | Đẩy lên hãng | Đặt chỗ, đẩy từng vận đơn/hàng loạt, tạo hàng loạt, bàn giao shipper hàng loạt (mặc định thủ công — ADR-046) | `shipments/{id}/book|push`, `shipments/bulk-create|bulk-push|bulk-hand-over` |
-| Mã vận đơn | Nhập mã theo file cho hãng không có API, xuất danh sách | `shipments/import-tracking`, `shipments/export` |
+| Mã vận đơn | Nhập mã theo file cho hãng không có API (xem trước rồi ghi), xuất danh sách | `shipments/import-tracking(/{token})`, `shipments/export` |
 | Webhook hãng | Nhận trạng thái, chỉ đi tiến (webhook cũ không làm lùi) | `api/shipping/{carrier}/webhook` |
 | Đối soát COD | Đọc bảng kê COD của hãng (chọn cột, nhớ theo mẫu file), xem trước, áp vào sổ đối soát của Payment; ghi/điều chỉnh phí hãng theo kiện (cả kiện hoàn), sửa tay trên trang đơn | `cod-statements/preview`, `cod-statements/{token}/columns`, `cod-statements/{token}/apply`, `shipments/{id}/carrier-fee` |
 | Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |

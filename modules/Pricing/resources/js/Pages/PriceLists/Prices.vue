@@ -223,14 +223,10 @@ function continueToRule(): void {
 // Nhập/xuất file: file xuất cũng là mẫu nhập (sửa cột Giá / Giá gạch rồi nhập lại).
 const importOpen = ref(false);
 const importForm = useForm({ file: null as File | null, text: '' });
-const importErrors = computed(() => Object.entries(importForm.errors as Record<string, string>).filter(([key]) => key.startsWith('import.') || key === 'file' || key === 'text').map(([, message]) => message));
+const importErrors = computed(() => Object.entries(importForm.errors as Record<string, string>).filter(([key]) => key === 'file' || key === 'text').map(([, message]) => message));
+/** Server trả trang xem trước; lỗi đọc file hiện ngay trong bảng trượt. */
 function submitImport(): void {
-    importForm.post(`${listUrl.value}/import`, { forceFormData: true, preserveScroll: true, onSuccess: () => {
-        if (!importErrors.value.length) {
-            importOpen.value = false;
-            importForm.reset();
-        }
-    } });
+    importForm.post(`${listUrl.value}/import`, { forceFormData: true });
 }
 
 const columns = computed(() => [
@@ -355,7 +351,7 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
             </ul>
         </div>
         <template #footer>
-            <button type="button" :class="primaryButton" :disabled="(!importForm.file && !importForm.text.trim()) || importForm.processing" data-import-submit @click="submitImport">{{ t('pricing::admin.price_lists_prices.import_prices') }}</button>
+            <button type="button" :class="primaryButton" :disabled="(!importForm.file && !importForm.text.trim()) || importForm.processing" data-import-submit @click="submitImport">{{ t('pricing::admin.price_lists_prices.import_preview') }}</button>
         </template>
     </Offcanvas>
 

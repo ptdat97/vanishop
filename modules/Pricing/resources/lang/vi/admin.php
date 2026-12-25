@@ -62,6 +62,15 @@ return [
         'type' => 'Loại',
         'use' => 'Đang dùng',
     ],
+    'price_lists_import' => [
+        'title' => 'Xem trước nhập giá',
+        'subtitle' => '“:name”: chưa ghi gì, kiểm tra rồi bấm Cập nhật. Giá vừa bị người khác đổi sẽ được giữ nguyên.',
+        'apply' => 'Cập nhật :count giá',
+        'sku' => 'SKU, sản phẩm',
+        'current' => 'Giá đang có',
+        'new' => 'Giá mới',
+        'compare' => 'Giá gạch',
+    ],
     'price_lists_index' => [
         'currency' => 'Tiền tệ',
         'managed' => 'Plugin',
@@ -119,6 +128,7 @@ return [
         'excel_xlsx_csv_file_columns' => 'File Excel (.xlsx) hoặc CSV có cột',
         'export_file' => 'Xuất file',
         'first_row_column' => 'ở dòng đầu; cột',
+        'import_preview' => 'Xem trước',
         'import_prices' => 'Nhập giá',
         'list' => 'Niêm yết',
         'list_price' => '% so với giá niêm yết',
