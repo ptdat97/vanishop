@@ -5,6 +5,7 @@ import { filterChips } from '@admin/listFilters';
 import AdminButton from '@admin/Components/AdminButton.vue';
 import DataTable from '@admin/Components/DataTable.vue';
 import DateInput from '@admin/Components/DateInput.vue';
+import Icon from '@admin/Components/Icon.vue';
 import ListFilterBar from '@admin/Components/ListFilterBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Pagination from '@admin/Components/Pagination.vue';
@@ -99,7 +100,7 @@ const columns = computed(() => [
                 <span class="font-medium">{{ row.product }}</span>
                 <div v-if="row.variant" class="text-xs text-slate-500">{{ row.variant }}</div>
             </template>
-            <template #cell-rating="{ row }"><span class="whitespace-nowrap" :class="row.rating <= 2 ? 'text-red-700' : ''">{{ row.rating }} ★</span></template>
+            <template #cell-rating="{ row }"><span class="inline-flex items-center gap-1" :class="row.rating <= 2 ? 'text-red-700' : ''">{{ row.rating }}<Icon name="star" class="size-3.5 fill-current" /></span></template>
             <template #cell-review="{ row }">
                 <div v-if="row.title" class="font-medium">{{ row.title }}</div>
                 <p class="line-clamp-2 max-w-md">{{ row.body }}</p>

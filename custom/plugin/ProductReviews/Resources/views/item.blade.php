@@ -44,9 +44,9 @@
                     <legend class="vani-field-label">{{ __('vani-product-reviews::storefront.rating') }} <span aria-hidden="true">*</span></legend>
                     <div class="flex" data-review-stars>
                         @foreach ([1, 2, 3, 4, 5] as $star)
-                            <label class="flex size-11 cursor-pointer items-center justify-center text-2xl text-border has-focus-visible:outline-2">
+                            <label class="flex size-11 cursor-pointer items-center justify-center text-border has-focus-visible:outline-2">
                                 <input class="sr-only" type="radio" name="rating" value="{{ $star }}" @checked(($item['review']['rating'] ?? null) === $star)>
-                                <span aria-hidden="true">★</span><span class="sr-only">{{ __('vani-product-reviews::storefront.stars', ['count' => $star]) }}</span>
+                                <x-theme::icon name="star" class="size-6 fill-current" /><span class="sr-only">{{ __('vani-product-reviews::storefront.stars', ['count' => $star]) }}</span>
                             </label>
                         @endforeach
                     </div>

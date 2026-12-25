@@ -1186,6 +1186,19 @@ html:not(.js) [data-js-only] {
         --footer-row-height: 2.75rem;
     }
 
+    /* Dãy 5 sao (hình "star" của Lucide làm khuôn cắt), tô tới --stars (0%–100%); cỡ theo cỡ chữ. */
+    .vani-stars {
+        display: inline-block;
+        flex-shrink: 0;
+        width: 5.75em;
+        height: 1.15em;
+        vertical-align: middle;
+        background: linear-gradient(to right, var(--color-gold) var(--stars, 0%), var(--color-border) 0);
+        /* no-inline: chỉ trang có sao mới tải hình. */
+        mask: url('./star.svg?no-inline') 0 0 / 20% 100%;
+        forced-color-adjust: none;
+    }
+
     /* Nền tối: lớp màu bên trong (kể cả phần của plugin) đổi theo token, không cần lớp riêng. */
     .vani-site-footer,
     [data-tone='dark'],

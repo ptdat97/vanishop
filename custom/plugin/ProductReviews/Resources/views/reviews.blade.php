@@ -13,7 +13,7 @@
                 <ul class="min-w-0 flex-1 text-xs text-muted">
                     @foreach ([5, 4, 3, 2, 1] as $star)
                         <li class="flex items-center gap-2">
-                            <span class="w-6 shrink-0 tabular-nums">{{ $star }} ★</span>
+                            <span class="flex w-6 shrink-0 items-center gap-1 tabular-nums">{{ $star }}<x-theme::icon name="star" class="size-3 fill-current" /></span>
                             <span class="h-1 flex-1 bg-subtle" aria-hidden="true"><span class="block h-full bg-primary" style="width: {{ round($distribution[$star] / $summary['count'] * 100) }}%"></span></span>
                             <span class="w-6 shrink-0 text-end tabular-nums">{{ vani_number($distribution[$star]) }}</span>
                         </li>

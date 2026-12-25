@@ -19,7 +19,7 @@
                 node.textContent = text ?? '';
                 node.hidden = !text;
             };
-            item.querySelector('[data-reviews-stars]').style.width = `${review.rating * 20}%`;
+            item.querySelector('[data-reviews-stars]').style.setProperty('--stars', `${review.rating * 20}%`);
             put('rating', box.dataset.stars.replace('__N__', review.rating));
             put('author', review.author);
             put('date', review.published_at ? date.format(new Date(review.published_at)) : '');
