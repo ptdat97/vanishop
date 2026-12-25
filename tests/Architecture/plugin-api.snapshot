@@ -758,6 +758,7 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static confirmBlocked(array $reasons): self
   static cannotCancel(): self
   static cannotChangeAddress(): self
+  static cannotChangePhone(): self
   static invalidAddress(): self
   static cannotComplete(): self
   static statusChangeBlocked(string $message): self

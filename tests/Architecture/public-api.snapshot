@@ -877,6 +877,7 @@ class Modules\Fulfillment\Contracts\FulfillmentRejected extends Modules\Shared\D
   static trackingTaken(): self
   static splitInvalid(): self
   static bookingInProgress(): self
+  static phoneAlreadyBooked(): self
   errorCode(): string
   status(): int
   details(): array
@@ -1324,6 +1325,7 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static confirmBlocked(array $reasons): self
   static cannotCancel(): self
   static cannotChangeAddress(): self
+  static cannotChangePhone(): self
   static invalidAddress(): self
   static cannotComplete(): self
   static statusChangeBlocked(string $message): self
@@ -1472,6 +1474,8 @@ class Modules\Ordering\Events\OrderLinesCancelled
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Ordering\Events\OrderPhoneChangeRecorded
+  __construct(int $orderId)
 class Modules\Ordering\Events\OrderPlaced
   __construct(int $orderId, string $publicId, string $number, ?int $customerId, int $totalAmount, string $currencyCode, ?string $locale = NULL)
   static dispatch(...$arguments)

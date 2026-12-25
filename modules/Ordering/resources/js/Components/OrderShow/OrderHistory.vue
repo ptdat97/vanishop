@@ -148,6 +148,9 @@ defineExpose({ focusNote });
                     <span v-if="item.note" class="text-slate-500"> ({{ item.note }})</span>
                     <span v-if="item.event.actor" class="text-xs text-slate-400"> · {{ item.event.actor }}</span>
                     <p v-if="item.event.type === 'note' && item.event.data" class="mt-0.5 whitespace-pre-line text-slate-700">{{ item.event.data.note }}</p>
+                    <p v-if="item.event.type === 'phone_changed' && item.event.data" class="mt-0.5 text-xs tabular-nums text-slate-600" data-phone-history>
+                        {{ item.event.data.from }} → {{ item.event.data.to }}
+                    </p>
                     <p v-if="item.event.type === 'line_variant_changed' && item.event.data" class="mt-0.5 font-mono text-xs text-slate-600" data-variant-change-history>
                         {{ variantChangeText(item.event.data) }}
                     </p>

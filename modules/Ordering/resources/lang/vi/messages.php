@@ -36,6 +36,10 @@ return [
     'lines_cancelled' => 'Đã huỷ một phần đơn.',
     'address_invalid' => 'Tỉnh/thành hoặc phường/xã không hợp lệ theo danh mục hành chính hiện hành.',
     'address_changed' => 'Đã đổi địa chỉ giao hàng.',
+    'cannot_change_phone' => 'Đơn đã bắt đầu giao hoặc đã đóng, không thể sửa số điện thoại.',
+    'phone_invalid' => 'Số điện thoại không đúng, vui lòng kiểm tra lại.',
+    'phone_unchanged' => 'Số mới trùng số đang lưu.',
+    'phone_changed' => 'Đã sửa số điện thoại của đơn.',
     'cannot_change_variant' => 'Chỉ đổi size/màu được khi đơn còn mở và hàng chưa rời kho.',
     'invalid_variant_change' => [
         'quantity' => 'Số lượng đổi không hợp lệ (vượt số còn lại hoặc dòng không thuộc đơn).',

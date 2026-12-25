@@ -71,6 +71,21 @@ it('cảnh báo khi rời đơn đang sửa địa chỉ và gửi được lý 
     expect($order->fresh()->order_status)->toBe(OrderStatus::Cancelled);
 });
 
+it('sửa số điện thoại của đơn: số sai báo ngay dưới ô nhập, số đúng hiện trên thẻ Khách và lịch sử', function () {
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'customers.pii']), 'staff');
+
+    visit("/admin/orders/orders/{$order->id}")->click('#order-edit-phone')
+        ->fill('#order-phone', '12345')->fill('#order-phone-reason', 'Khách ghi sai số')
+        ->click('[data-phone-form] button[type="submit"]')->assertSee('Số điện thoại không đúng')
+        ->fill('#order-phone', '0987654321')->click('[data-phone-form] button[type="submit"]')
+        ->assertSee('Đã sửa số điện thoại của đơn.')
+        ->assertSeeIn('[data-customer-phone]', '0987654321')
+        ->assertSeeIn('[data-phone-history]', '091****678 → 098****321')
+        ->assertMissing('[data-phone-form]')->assertNoJavaScriptErrors();
+    expect($order->fresh()->customer_phone)->toBe('+84987654321');
+});
+
 it('đổi trạng thái riêng lẻ và hàng loạt tải đúng lý do theo trạng thái mới', function () {
     [$single, $bulk] = [($this->place)(), ($this->place)()];
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'orders.cancel']), 'staff');

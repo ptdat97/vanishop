@@ -28,6 +28,7 @@ return [
     'split_done' => 'Shipment split: the later part is a new shipment waiting to be packed. Push the in-stock part to the carrier as usual.',
     'split_invalid' => 'Choose a quantity to ship later for at least one line, and keep at least one item to ship first.',
     'booking_in_progress' => 'This shipment is being booked with the carrier, please wait a few seconds and reload.',
+    'phone_already_booked' => 'The shipment is already booked with the carrier under the old number. Cancel the shipment, change the phone number, then create the shipment again.',
     'created' => 'Shipment created.',
     'booked' => 'Tracking number recorded.',
     'updated' => 'Shipment status updated.',

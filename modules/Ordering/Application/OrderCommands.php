@@ -32,6 +32,7 @@ use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
+use Modules\Ordering\Events\OrderPhoneChangeRecorded;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
@@ -40,7 +41,9 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Contracts\ShippingAddresses;
+use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\Countries;
+use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreCurrency;
 
 /**
@@ -153,6 +156,39 @@ final class OrderCommands implements OrderActions
             $order->update(['shipping_address' => $address, 'lock_version' => $order->lock_version + 1]);
             $this->event($order->id, 'address_changed', $reason, ['from' => $old, 'to' => $address]);
             $this->audit->record('order.address_changed', 'order', $order->id, ['reason' => $reason]);
+        }, attempts: 3);
+    }
+
+    /**
+     * Sửa số điện thoại liên hệ của đơn trước khi hàng rời kho (L144). Chỉ đơn này đổi: hồ sơ khách và `customer_id` giữ
+     * nguyên, kể cả khi số mới là của khách khác. Số đọc theo luật của nước giao. Vận đơn đã đặt ở hãng: Fulfillment từ chối.
+     * Lịch sử và audit chỉ ghi số đã che, vì người không có `customers.pii` cũng đọc được.
+     */
+    public function changePhone(int $orderId, string $phone, string $reason, int $expectedLockVersion): void
+    {
+        DB::transaction(function () use ($orderId, $phone, $reason, $expectedLockVersion): void {
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            if ($order->lock_version !== $expectedLockVersion) {
+                throw OrderActionRejected::stale();
+            }
+            if (! OrderPolicy::canChangeAddress($order->order_status, (string) $order->fulfillment_status)) {
+                throw OrderActionRejected::cannotChangePhone();
+            }
+            $new = Phones::parse($phone, $this->addresses->country($order->shipping_address))->e164
+                ?? throw ValidationException::withMessages(['phone' => __('ordering::messages.phone_invalid')]);
+            $old = (string) $order->customer_phone;
+            if ($new === $old) {
+                throw ValidationException::withMessages(['phone' => __('ordering::messages.phone_unchanged')]);
+            }
+
+            $order->update([
+                'customer_phone' => $new, 'customer_snapshot' => [...$order->customer_snapshot, 'phone' => $new],
+                'lock_version' => $order->lock_version + 1,
+            ]);
+            $masked = ['from' => ContactMask::phone($old), 'to' => ContactMask::phone($new)];
+            $this->event($order->id, 'phone_changed', $reason, $masked);
+            $this->audit->record('order.phone_changed', 'order', $order->id, ['reason' => $reason, ...$masked]);
+            event(new OrderPhoneChangeRecorded($order->id));
         }, attempts: 3);
     }
 

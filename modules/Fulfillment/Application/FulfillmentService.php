@@ -252,7 +252,7 @@ final class FulfillmentService implements ShipmentBooking
             if (! $shipment->status->awaitsBooking()) {
                 throw FulfillmentRejected::invalidTransition($shipment->status->value, ShipmentStatus::Created->value);
             }
-            if ($shipment->booking_started_at !== null && $shipment->booking_started_at->getTimestamp() > now()->getTimestamp() - self::BOOKING_LEASE_SECONDS) {
+            if ($this->bookingInProgress($shipment)) {
                 throw FulfillmentRejected::bookingInProgress();
             }
             $shipment->update(['booking_started_at' => now(), 'booking_lease' => $lease]);
@@ -380,6 +380,21 @@ final class FulfillmentService implements ShipmentBooking
             ->contains(fn (Shipment $shipment): bool => $shipment->status->canMoveTo(ShipmentStatus::Cancelled)
                 && $shipment->tracking_number !== null
                 && ($this->registry->carrier($shipment->carrier_code)?->capabilities()->cancel ?? false));
+    }
+
+    /**
+     * Đơn có vận đơn đã đặt hoặc đang đặt ở hãng. Khoá các vận đơn: lần đặt bắt đầu sau đó đọc dữ liệu đơn đã commit.
+     */
+    public function hasBookedShipments(int $orderId): bool
+    {
+        return Shipment::query()->where('order_id', $orderId)->orderBy('id')->lockForUpdate()->get()
+            ->contains(fn (Shipment $shipment): bool => $shipment->status !== ShipmentStatus::Cancelled
+                && (! $shipment->status->awaitsBooking() || $this->bookingInProgress($shipment)));
+    }
+
+    private function bookingInProgress(Shipment $shipment): bool
+    {
+        return $shipment->booking_started_at !== null && $shipment->booking_started_at->getTimestamp() > now()->getTimestamp() - self::BOOKING_LEASE_SECONDS;
     }
 
     /** Đơn có vận đơn mà hàng vừa đổi, hoặc tổng thu hộ khác số còn phải thu khi giao. */

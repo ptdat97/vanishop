@@ -36,6 +36,10 @@ return [
     'lines_cancelled' => 'Order partially cancelled.',
     'address_invalid' => 'Invalid province or ward for the current administrative list.',
     'address_changed' => 'Shipping address changed.',
+    'cannot_change_phone' => 'The order is already shipping or closed; the phone number cannot be changed.',
+    'phone_invalid' => 'The phone number is not valid. Please check it.',
+    'phone_unchanged' => 'The new number is the same as the current one.',
+    'phone_changed' => 'Order phone number changed.',
     'cannot_change_variant' => 'Size/colour can only be changed while the order is open and nothing has left the warehouse.',
     'invalid_variant_change' => [
         'quantity' => 'Invalid quantity to change (more than remaining, or the line is not on this order).',

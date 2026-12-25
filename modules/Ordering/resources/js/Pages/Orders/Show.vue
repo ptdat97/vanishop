@@ -89,6 +89,7 @@ const props = defineProps<{
         cancel: boolean;
         cancel_lines: boolean;
         change_address: boolean;
+        change_phone: boolean;
         change_variant: boolean;
         change_shipping_fee: boolean;
         add_lines: boolean;
@@ -405,7 +406,7 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
                 :pending="actionPending" @run="runAction" />
 
             <!-- Customer -->
-            <CustomerCard :customer="order.customer" :note="order.note" :customer-history="customerHistory"
+            <CustomerCard :url="url" :lock-version="order.lockVersion" :can-edit-phone="can.change_phone" :customer="order.customer" :note="order.note" :customer-history="customerHistory"
                 :customer-flag="customerFlag" />
 
             <!-- Shipping address -->

@@ -48,6 +48,7 @@ use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Ordering\Domain\OrderStage;
 use Modules\Ordering\Domain\OrderStateMachine;
 use Modules\Ordering\Domain\PaymentStatus;
+use Modules\Ordering\Http\Requests\OrderPhoneRequest;
 use Modules\Ordering\Http\Requests\ShippingAddressRequest;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderLine;
@@ -279,6 +280,7 @@ final class OrderController
                 'cancel' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancel($order->order_status, (string) $order->fulfillment_status),
                 'cancel_lines' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancelLines($order->order_status, (string) $order->fulfillment_status, (string) $order->payment_status),
                 'change_address' => $canManage && OrderPolicy::canChangeAddress($order->order_status, (string) $order->fulfillment_status),
+                'change_phone' => $canManage && $contacts && OrderPolicy::canChangeAddress($order->order_status, (string) $order->fulfillment_status),
                 'change_variant' => $canManage && OrderPolicy::staffCanChangeVariant($order->order_status, (string) $order->fulfillment_status),
                 'change_shipping_fee' => $canManage && OrderCommands::canChangeAmounts($order),
                 'add_lines' => $canManage && OrderAdditions::allowed($order),
@@ -588,6 +590,13 @@ final class OrderController
         $commands->changeShippingAddress($order->id, $address, (string) $request->validated('reason'), (int) $request->validated('lock_version'));
 
         return back()->with('success', __('ordering::messages.address_changed'));
+    }
+
+    public function updatePhone(Order $order, OrderPhoneRequest $request, OrderCommands $commands): RedirectResponse
+    {
+        $commands->changePhone($order->id, (string) $request->validated('phone'), (string) $request->validated('reason'), (int) $request->validated('lock_version'));
+
+        return back()->with('success', __('ordering::messages.phone_changed'));
     }
 
     public function addNote(Order $order, Request $request, OrderCommands $commands): RedirectResponse

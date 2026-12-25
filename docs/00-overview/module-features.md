@@ -186,7 +186,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route Admin (`orders/…`) |
 |---|---|---|
 | Danh sách đơn | Lọc theo trạng thái/thanh toán, tìm số đơn hoặc SĐT, hàng đợi công việc ("Cần xác nhận"…), nhãn rủi ro | `orders` |
-| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi size/màu dòng trước khi giao (L41), sửa phí giao, thêm hàng và đổi sang mẫu khác trước khi giao (L117), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|change-variant|shipping-fee|lines|lines/{line}/replace|status|status-actions/{code}|confirmation/{channel}` |
+| Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ và số điện thoại trước khi giao, đổi size/màu dòng trước khi giao (L41), sửa phí giao, thêm hàng và đổi sang mẫu khác trước khi giao (L117), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|phone|change-variant|shipping-fee|lines|lines/{line}/replace|status|status-actions/{code}|confirmation/{channel}` |
 | Hàng loạt | Xác nhận, đổi trạng thái, gửi xác nhận, nhận việc | `orders/bulk-confirm|bulk-status|bulk-confirmation/{channel}|bulk-work` |
 | In & xuất | In phiếu giao (mẫu do plugin thay được), hoá đơn thương mại cho đơn quốc tế, xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/{order}/commercial-invoice`, `orders/export` |
 | Storefront | Xem đơn bằng token, tra cứu số đơn + SĐT (thông tin bị che), huỷ đơn, xác nhận đã nhận hàng, lịch sử đơn của tài khoản | `/orders/{order}`, `/orders/track`, `/orders/{order}/cancel|received`, `/me/orders*`; Blade `don-hang/{order}`, `tra-cuu-don`, `tai-khoan/don-hang*` |
@@ -215,7 +215,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Đối soát COD | Đọc bảng kê COD của hãng (chọn cột, nhớ theo mẫu file), xem trước, áp vào sổ đối soát của Payment; ghi/điều chỉnh phí hãng theo kiện (cả kiện hoàn), sửa tay trên trang đơn | `cod-statements/preview`, `cod-statements/{token}/columns`, `cod-statements/{token}/apply`, `shipments/{id}/carrier-fee` |
 | Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |
 | Lịch | Hoàn tất đơn đã giao hết và hết hạn đổi trả (mỗi giờ) | `vani:orders:complete-delivered` |
-| Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancellationRecorded` (huỷ cả đơn hoặc một phần) → huỷ, dựng lại vận đơn; `OrderAmountChangeRecorded`, `OrderLineVariantChanged` → dựng lại vận đơn; `OrderStatusOverridden` → tất toán | — |
+| Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancellationRecorded` (huỷ cả đơn hoặc một phần) → huỷ, dựng lại vận đơn; `OrderAmountChangeRecorded`, `OrderLineVariantChanged` → dựng lại vận đơn; `OrderPhoneChangeRecorded` → từ chối khi vận đơn đã đặt ở hãng; `OrderStatusOverridden` → tất toán | — |
 
 ### Returns
 
@@ -278,6 +278,7 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `OrderLinesCancelled` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderLineVariantChanged` (Ordering) | Fulfillment → dựng lại vận đơn · Notification → tin đơn được sửa |
 | `OrderAmountChangeRecorded` (Ordering, trong transaction sửa đơn) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi |
+| `OrderPhoneChangeRecorded` (Ordering, trong transaction sửa đơn) | Fulfillment → từ chối khi vận đơn đã đặt ở hãng với số cũ |
 | `OrderAmountChanged` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
 | `ShipmentStatusChanged` (Fulfillment) | Payment → thu khoản uỷ quyền · Notification → tin giao hàng |
@@ -289,4 +290,4 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 
 ## Giới hạn hiện tại
 
-Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, sửa SĐT của đơn (L144), Admin API v1.
+Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, Admin API v1.
