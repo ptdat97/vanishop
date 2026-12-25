@@ -8,7 +8,7 @@ Một cửa hàng dùng một theme hoạt động. Phát triển trong `custom/
 
 | Khu vực | Tài sản đã có | Việc cần làm trước phát hành |
 | --- | --- | --- |
-| Trang chủ và điều hướng | Layout, theme tokens, menu desktop/mobile, footer, page builder và bốn block Core. StorefrontExtras có slideshow dùng Swiper khi bật plugin | Dựng nội dung thương hiệu bằng cấu hình Admin. Kiểm tra cả trang chủ có block và fallback khi chưa cấu hình. Kiểm tra banner, menu sâu, logo dài/ngang/dọc, link trống và nội dung song ngữ. |
+| Trang chủ và điều hướng | Layout, theme tokens, menu desktop/mobile, footer, page builder và bốn block Core. StorefrontExtras có slideshow cuộn bằng trình duyệt khi bật plugin | Dựng nội dung thương hiệu bằng cấu hình Admin. Kiểm tra cả trang chủ có block và fallback khi chưa cấu hình. Kiểm tra banner, menu sâu, logo dài/ngang/dọc, link trống và nội dung song ngữ. |
 | Khám phá sản phẩm | Trang danh mục, thương hiệu, tìm kiếm, partial listing và product-card. Bộ lọc dùng cùng drawer trên desktop và mobile | Chạy hành trình tìm → lọc → sắp xếp → phân trang → quay lại. Nghiệm thu truy vấn rỗng, không có kết quả, ảnh thiếu, giá thường/khuyến mãi và liên kết theo locale. |
 | Chi tiết sản phẩm | Trang PDP, ảnh theo biến thể, bộ chọn, giá, mua ngay, slot plugin | Kiểm tra ma trận size/màu thật trên mobile, SKU hết hàng và tồn thay đổi sau khi mở trang. Khớp biến thể, giá và số lượng từ PDP đến dòng giỏ. Bật SizeChart nếu cửa hàng có dữ liệu. |
 | Giỏ và checkout | Mini-cart, giỏ trang riêng, chọn dòng, voucher, báo giá, địa chỉ, đặt hàng | Nghiệm thu với khách vãng lai và thành viên, địa chỉ đã lưu và nhập mới. Thử voucher hết hiệu lực, tổng thay đổi, hết tồn, gửi lại sau mất mạng. Đúng tổng đã xác nhận và mỗi lần mua thành công sinh đúng một đơn. |

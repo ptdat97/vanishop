@@ -86,11 +86,10 @@ window.vani = { request, cart, auth, search, urls, toast };
 
 /**
  * Thư viện giao diện cài qua npm, tách chunk riêng bằng import() động để chỉ tải khi cần. Theme con và plugin dùng chung:
- * `window.vaniLoadVendor('swiper' | 'photoswipe' | 'motion')` → Promise thư viện tương ứng.
+ * `window.vaniLoadVendor('photoswipe' | 'motion')` → Promise thư viện tương ứng.
  * Motion cung cấp `animate`, `inView`, `scroll` cho animation DOM; ví dụ: `const { animate } = await vaniLoadVendor('motion')`.
  */
 const VENDORS = {
-    swiper: () => import('./swiper.js').then((module) => module.default),
     photoswipe: () => Promise.all([import('photoswipe/lightbox'), import('photoswipe/style.css')]).then(([module]) => module.default),
     motion: () => import('motion'),
 };
