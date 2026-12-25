@@ -1346,6 +1346,11 @@ class Modules\Shared\Events\PageCacheTagsInvalidated [experimental]
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Shared\Http\BulkResult
+  const FLASH = 'bulk_result'
+  skip(string $label, string $reason, ?string $url = NULL): void
+  skipped(): array
+  flash(Illuminate\Http\RedirectResponse $redirect, string $message): Illuminate\Http\RedirectResponse
 class Modules\Shared\Http\ListPage
   const PER_PAGE_OPTIONS = array (
   0 => 30,

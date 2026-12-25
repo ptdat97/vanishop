@@ -10,6 +10,8 @@ if (! defined('PLUGIN_PUBLIC_SUPPORT')) {
     /** Class hỗ trợ ngoài Contracts/Events mà plugin được dùng: giờ/ngôn ngữ/tiền/URL của cửa hàng và facade hook. */
     define('PLUGIN_PUBLIC_SUPPORT', [
         'Modules\\Extension\\Facades\\Hook',
+        // Kết quả thao tác hàng loạt: mục bị bỏ qua kèm lý do (L104).
+        'Modules\\Shared\\Http\\BulkResult',
         // Phân trang chung của danh sách Admin (số dòng/trang, props cho Pagination.vue).
         'Modules\\Shared\\Http\\ListPage',
         // Sắp xếp theo cột của danh sách Admin (DataTable `sortable`, L100).

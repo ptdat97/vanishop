@@ -9,6 +9,8 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Kết quả thao tác hàng loạt của Admin: câu tóm tắt và từng mục bị bỏ qua kèm lý do. Có mục bị bỏ qua thì Admin mở hộp kết
  * quả (`BulkResultDialog`) thay cho thông báo thành công; không có thì chỉ hiện thông báo.
+ *
+ * Plugin được dùng (PLUGIN_PUBLIC_SUPPORT trong tests/Architecture/plugin-api.php).
  */
 final class BulkResult
 {

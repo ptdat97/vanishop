@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — kết quả thao tác hàng loạt cho plugin (L104):** `Modules\Shared\Http\BulkResult` thêm vào class hỗ trợ plugin được dùng (`PLUGIN_PUBLIC_SUPPORT`): `skip($nhãn, $lý_do, $url)` cho từng mục bị bỏ qua rồi `flash($redirect, $câu_tóm_tắt)`; Admin tự mở hộp kết quả gom theo lý do. Plugin không cần sửa.
+
 - **Mới — trường checkout hiện theo ô tích:** `FieldDefinition::onlyWhen('<khoá bool>')` (thuộc tính `showWhen`); báo giá trả `extra_fields[].show_when` (string hoặc null). Trường chỉ hiện, chỉ bắt buộc và chỉ được kiểm khi khách tích ô đó. Client tự dựng ô nhập phải đọc `show_when` trước khi áp `required`. Chỉ có hiệu lực ở checkout, form Admin bỏ qua. Plugin không cần sửa.
 
 - **Đổi hành vi — cửa hàng không bật danh mục địa giới hay luật số điện thoại riêng:** `ShippingAddresses::missing()` ở nước của cửa hàng không có danh mục chỉ đòi `province_name`, `ward_name`, `street_line` (trước: đòi cả mã); đơn nhập tay để trống `province_code`, `ward_code` (trước: slug của tên). `PhoneNumberPolicy` đã chọn không bật thì Core nhận số trong nước bằng `vanishop.locale.calling_code` (trước: từ chối `0912…`). Plugin chia theo mã tỉnh (vd. `vani.carrier-routing`) cần `vani.provinces-vn`; plugin không cần sửa.
