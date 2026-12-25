@@ -4,24 +4,25 @@
 
 ## Trách nhiệm
 
-Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện ích giờ/ngôn ngữ/tiền của cửa hàng; cấu hình theo namespace (core + plugin), pháp nhân và múi giờ của cửa hàng (gộp từ module Tenancy, [ADR-055](../../docs/19-adr/ADR-055-laravel-first-simplification.md)); thị trường và tỷ giá ([ADR-061](../../docs/19-adr/ADR-061-cross-border-markets.md)); điểm mở rộng trung lập thị trường (số điện thoại, địa giới, kênh cảnh báo).
+Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện ích giờ/ngôn ngữ/tiền của cửa hàng; cấu hình theo namespace (core + plugin) và múi giờ của cửa hàng (gộp từ module Tenancy, [ADR-055](../../docs/19-adr/ADR-055-laravel-first-simplification.md)); thị trường và tỷ giá ([ADR-061](../../docs/19-adr/ADR-061-cross-border-markets.md)); điểm mở rộng trung lập thị trường (số điện thoại, địa giới, kênh cảnh báo).
 
 ## Bất biến
 
 - Tiền là số nguyên minor unit + tiền tệ (`Money`), không float (R16).
 - Mỗi lệnh có idempotency key chỉ chạy một lần (`IdempotencyStore`).
 - Không biết khái niệm thương mại nào (R29).
-- Một cửa hàng, một người bán ([ADR-028](../../docs/19-adr/ADR-028-single-store-brand-as-catalog.md)). Cấu hình đọc qua `Settings`; giá trị mặc định ở `config/vanishop.php`. Module khác không dùng Model `SettingRecord`, `LegalEntity` (`ModuleBoundaryTest` C1).
+- Một cửa hàng, một người bán ([ADR-028](../../docs/19-adr/ADR-028-single-store-brand-as-catalog.md)). Cấu hình đọc qua `Settings`; giá trị mặc định ở `config/vanishop.php`. Module khác không dùng Model `SettingRecord` (`ModuleBoundaryTest` C1).
 
 ## Bảng sở hữu
 
 - `exchange_rates`
 - `idempotency_keys`
-- `legal_entities`
 - `market_countries`
 - `markets`
 - `number_sequences`
 - `settings`
+
+Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `legal_entities` — L146, không chức năng nào dùng.
 
 ## Contract công bố
 
@@ -31,7 +32,6 @@ Kiểu tiền, ngữ cảnh request/actor, idempotency, số thứ tự, tiện 
 | `AlertChannel` | interface | tag `vani.alert-channels`, plugin |
 | `ExchangeRates` | interface | giữa module |
 | `InTransactionEvent` | interface | plugin |
-| `LegalEntityDirectory` | interface | giữa module |
 | `Markets` | interface | giữa module |
 | `MarketSetup` | interface | giữa module (Extension: màn hình cài đặt) |
 | `Metrics` | interface | giữa module |

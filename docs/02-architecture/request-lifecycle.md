@@ -97,7 +97,7 @@ Core đăng ký lịch trong provider của module (`withoutOverlapping()->onOne
 | `vani:integration:dispatch`, `vani:integration:process-inbox` | mỗi phút | Integration |
 | `vani:integration:reconcile-orders` | mỗi giờ | Integration |
 | `vani:orders:complete-delivered` | mỗi giờ | Fulfillment |
-| `model:prune` | 03:30 hằng ngày | Shared (dọn mọi model đã khai `prunableModels()`: giỏ, nhật ký gửi tin, lịch sử tác vụ vận hành, Idempotency-Key, plugin) |
+| `model:prune` | 03:30 hằng ngày | Shared (dọn mọi model đã khai `prunableModels()`: giỏ, nhật ký gửi tin, lịch sử tác vụ vận hành, Idempotency-Key, mã OTP, plugin) |
 | `vani:cart:detect-abandoned` | 5 phút | Cart |
 
 Bảng chỉ nêu lệnh chính (giờ Việt Nam; code đăng ký theo UTC). Đầy đủ: `php artisan schedule:list`, [operations §4](../18-operations/operations.md#4-scheduler).

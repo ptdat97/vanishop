@@ -54,7 +54,6 @@
 | [`inventory_reconciliations`](#inventory_reconciliations) | 10 |
 | [`job_batches`](#job_batches) | 10 |
 | [`jobs`](#jobs) | 7 |
-| [`legal_entities`](#legal_entities) | 8 |
 | [`link_type_translations`](#link_type_translations) | 4 |
 | [`link_types`](#link_types) | 6 |
 | [`locations`](#locations) | 15 |
@@ -974,21 +973,6 @@ Index: PK (id)
 | `created_at` | int unsigned |  |  |
 
 Index: index (queue); PK (id)
-
-## legal_entities
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `code` | varchar(32) |  |  |
-| `name` | varchar(255) |  |  |
-| `tax_code` | varchar(20) |  |  |
-| `registered_address` | varchar(255) | có |  |
-| `status` | varchar(16) |  | `active` |
-| `created_at` | timestamp | có |  |
-| `updated_at` | timestamp | có |  |
-
-Index: unique (code); unique (tax_code); PK (id)
 
 ## link_type_translations
 

@@ -209,7 +209,7 @@ it('C1: module thương mại chỉ dùng API khai báo của Identity/Extension
                 if (in_array($target, ['Identity', 'Extension'], true) && ! in_array($layer, ['Contracts', 'Events', 'Facades', 'Domain', 'Testing', 'PluginServiceProvider'], true)) {
                     $offenders[] = boundaryRelative($path).":{$line} Modules\\{$target}\\{$rest}";
                 }
-                // Tenancy gộp vào Shared (ADR-055): bảng settings, legal_entities vẫn chỉ đọc/ghi qua Settings, LegalEntityDirectory.
+                // Tenancy gộp vào Shared (ADR-055): bảng settings vẫn chỉ đọc/ghi qua Settings.
                 if ($target === 'Shared' && str_starts_with($rest, 'Persistence\\Models\\')) {
                     $offenders[] = boundaryRelative($path).":{$line} Modules\\{$target}\\{$rest}";
                 }

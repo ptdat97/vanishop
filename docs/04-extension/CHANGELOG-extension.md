@@ -23,6 +23,8 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
 - **Đổi hành vi — đổi địa chỉ khi vận đơn đã đặt ở hãng (L148):** bị từ chối (`FulfillmentRejected::recipientAlreadyBooked()`), trước đây lưu được mà hãng vẫn giữ địa chỉ cũ. Plugin hãng không cần tự cập nhật địa chỉ.
 - **Sửa — che địa chỉ trong lịch sử đơn (L147):** `OrderDetail::$events` của người không có `customers.pii` che số nhà trong sự kiện `address_changed`. Plugin không cần sửa.
 
+- **Phá vỡ — gỡ `Shared\Contracts\LegalEntityDirectory` và bảng `legal_entities` (L146):** không nơi nào dùng. Contract giữa module, không thuộc API plugin; plugin trong repo không cần sửa.
+
 - **Mới — kết quả thao tác hàng loạt cho plugin (L104):** `Modules\Shared\Http\BulkResult` thêm vào class hỗ trợ plugin được dùng (`PLUGIN_PUBLIC_SUPPORT`): `skip($nhãn, $lý_do, $url)` cho từng mục bị bỏ qua rồi `flash($redirect, $câu_tóm_tắt)`; Admin tự mở hộp kết quả gom theo lý do. Plugin không cần sửa.
 
 - **Mới — trường checkout hiện theo ô tích:** `FieldDefinition::onlyWhen('<khoá bool>')` (thuộc tính `showWhen`); báo giá trả `extra_fields[].show_when` (string hoặc null). Trường chỉ hiện, chỉ bắt buộc và chỉ được kiểm khi khách tích ô đó. Client tự dựng ô nhập phải đọc `show_when` trước khi áp `required`. Chỉ có hiệu lực ở checkout, form Admin bỏ qua. Plugin không cần sửa.

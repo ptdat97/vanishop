@@ -22,7 +22,7 @@
 
 Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), [roadmap §2](../20-roadmap/roadmap.md) và git history.
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L145 (dọn mã OTP hết hạn), L146 (pháp nhân). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
+**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L4 (purge CDN), L11 (khối lượng gửi hãng), L24, L25, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook). Kết nối ngoài (GHTK, OAuth, OTP, Zalo ZNS thật — L48, dịch máy, Admin API) đóng băng theo Owner.
 
 ## Thang trạng thái
 
@@ -63,7 +63,7 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 
 | Context | Trạng thái | Còn thiếu |
 |---|---|---|
-| **Shared** | Partial | Pháp nhân: có bảng `legal_entities` và contract `LegalEntityDirectory`, chưa có màn sửa và chưa chức năng nào đọc (L146) |
+| **Shared** | Completed | — |
 | **Identity** | Partial | SSO; gửi thông báo khi đăng nhập từ IP mới (đã ghi audit + log). Theo quyết định: không dùng 2FA (ADR-020), quyền không giới hạn theo kho |
 | **Extension** | Partial | Xuất metric `hook_duration_ms` (hiện chỉ đo trong request và cảnh báo hook chậm vào log); API còn giai đoạn `dev`, không sandbox plugin |
 | **Catalog** | Partial | Loại điều kiện bộ sưu tập tự động do plugin góp (L108), chuyển mã video (L24) |
@@ -76,7 +76,7 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Fulfillment** | Partial | Nhận tại cửa hàng (`FulfillmentMethod`, Designed), chuyển giữ hàng giữa kho, chế độ external, hãng thật (plugin, chưa chốt hãng) |
 | **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
 | **Payment** | Partial | Phê duyệt hoàn tiền 2 bước, xác nhận sandbox/production cho cổng online, hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
-| **Customer** | Partial | `/me/returns`, dọn mã OTP hết hạn (L145), chưa có plugin `AuthProvider` ([customer](../03-domains/customer.md)) |
+| **Customer** | Partial | `/me/returns`, chưa có plugin `AuthProvider` ([customer](../03-domains/customer.md)) |
 | **Notification** | Partial | Email HTML theo theme, chiến dịch marketing, kênh dự phòng cho tin giao dịch, gửi lại từ Admin ([notification §7](../03-domains/notification.md)) |
 | **Integration** | Partial (đóng băng) | Một số endpoint ghi; connector thật ([integration-platform](../11-integration/integration-platform.md)) |
 | **Storefront** | Partial | Purge CDN theo event (L4) ([storefront](../14-storefront/storefront.md)) |

@@ -21,7 +21,7 @@
 
 | Vòng | Module | Tính năng chính | Admin | Storefront / API | Tài liệu |
 |---|---|---|---|---|---|
-| 0 | Shared | Tiền, idempotency, số thứ tự, page cache; cửa hàng, pháp nhân, thị trường và tỷ giá, cấu hình namespace (gộp Tenancy, [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) | (qua Extension → Cài đặt) | `GET /store` | [money](../02-architecture/money.md) |
+| 0 | Shared | Tiền, idempotency, số thứ tự, page cache; cửa hàng, thị trường và tỷ giá, cấu hình namespace (gộp Tenancy, [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) | (qua Extension → Cài đặt) | `GET /store` | [money](../02-architecture/money.md) |
 | 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, bộ lọc lưu sẵn, audit | 31 route | — | [security](../15-security/security.md) |
 | 0 | Extension | Plugin, hook, cài đặt, thị trường, báo cáo, widget | 31 route | — | [extension-model](../04-extension/extension-model.md) |
 | 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 84 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
@@ -53,7 +53,7 @@
 
 Cửa hàng và cấu hình (gộp từ Tenancy):
 
-- Một cửa hàng, một người bán; bảng pháp nhân `legal_entities` có sẵn nhưng chưa chức năng nào dùng (L146).
+- Một cửa hàng, một người bán.
 - `Settings` đọc cấu hình theo namespace (core + plugin), mặc định ở `config/vanishop.php`; giao diện sửa nằm ở Extension → Cài đặt.
 - Thị trường (nước giao tới, tiền tệ, ngôn ngữ) và tỷ giá ([ADR-061](../19-adr/ADR-061-cross-border-markets.md)); giao diện sửa ở Extension → Cài đặt → Thị trường.
 - Storefront đọc hồ sơ cửa hàng và thị trường đang xem qua `GET /api/storefront/v1/store`.

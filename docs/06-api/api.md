@@ -133,7 +133,7 @@ Admin UI (Inertia) dùng route web + controller cùng Application layer. Admin A
 | Inventory | `locations`, `stock-levels` (đọc + `adjustments` có lý do), `transfers`, `reconciliations` |
 | Order | `orders` (+ `transitions`, `notes`, `shipments`, `refunds`), `returns` |
 | Customer | `customers` (+ `merge`, `consents`), `customer-groups` |
-| Cửa hàng | `store` (thông tin cửa hàng + pháp nhân vận hành), `settings`; brand nằm ở Catalog: `brands` |
+| Cửa hàng | `store` (thông tin cửa hàng), `settings`; brand nằm ở Catalog: `brands` |
 | Promotion | `promotions`, `vouchers` (+ `generate`) |
 | Plugin | `plugins` (+ `enable`, `disable`, `settings`) |
 | Integration | `integration/clients`, `integration/keys`, `integration/subscriptions`, `integration/messages` (xem/replay), `integration/mappings` |

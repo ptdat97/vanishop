@@ -4,7 +4,7 @@
 |---|---|---|
 | Owner | Chủ sở hữu | Chủ duy nhất của bản cài đặt và dữ liệu khách hàng |
 | Store | Cửa hàng | Toàn bộ bản cài đặt: một website, một giao diện, một bộ cấu hình ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
-| Legal Entity | Pháp nhân vận hành | Công ty có MST đứng tên bán hàng trên website; xuất hoá đơn, nhận tiền. Một bản ghi, chưa chức năng nào dùng (L146) |
+| Legal Entity | Pháp nhân vận hành | Công ty có MST đứng tên bán hàng trên website; xuất hoá đơn, nhận tiền. Không có bảng riêng: mã số thuế nằm ở cài đặt của plugin hoá đơn |
 | Brand | Thương hiệu | Nhóm sản phẩm trong Catalog (trang brand, bộ lọc, điều kiện khuyến mãi, báo cáo). **Không** phải phạm vi dữ liệu |
 | Order source | Nguồn đơn | `web`, `app`, `zalo` (header `X-Vani-Source`), `admin` (nhân viên tạo), `exchange` (đơn đổi hàng) — thuộc tính của đơn để báo cáo; `pos` mới có nhãn, chưa nơi nào ghi |
 | Channel | Kênh bán (khái niệm cũ) | Khái niệm của mô hình đa brand (ADR-008), đã gỡ khỏi code ở slice 12 theo ADR-028. Không nhầm với **kênh gửi tin** (email/SMS/ZNS) của Notification |

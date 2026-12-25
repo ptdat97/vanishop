@@ -25,7 +25,6 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\Factory as ValidationFactory;
 use Modules\Shared\Application\ContextStoreCurrencies;
 use Modules\Shared\Application\DatabaseSettings;
-use Modules\Shared\Application\EloquentLegalEntityDirectory;
 use Modules\Shared\Application\MarketConfiguration;
 use Modules\Shared\Application\MarketDirectory;
 use Modules\Shared\Application\MarketStoreCountries;
@@ -41,7 +40,6 @@ use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\ExchangeRates;
-use Modules\Shared\Contracts\LegalEntityDirectory;
 use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\MarketSetup;
 use Modules\Shared\Contracts\OperationTasks;
@@ -87,7 +85,6 @@ final class SharedServiceProvider extends ModuleServiceProvider
         $this->app->singleton(BatchedPageCacheInvalidator::class);
         $this->app->alias(BatchedPageCacheInvalidator::class, PageCacheInvalidator::class);
         $this->app->singleton(MoneyFormatter::class, fn (): MoneyFormatter => MoneyFormatter::fromConfig());
-        $this->app->bind(LegalEntityDirectory::class, EloquentLegalEntityDirectory::class);
         // Thị trường và tỷ giá (ADR-061): nạp một lần mỗi request/job.
         $this->app->scoped(MarketDirectory::class);
         $this->app->alias(MarketDirectory::class, Markets::class);

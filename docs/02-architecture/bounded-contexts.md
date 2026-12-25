@@ -9,7 +9,7 @@
 | Context | Sở hữu (dữ liệu, quy tắc) | Không sở hữu | Contract công bố chính |
 |---|---|---|---|
 | **Shared** | `Money`, `Currency`, `PhoneNumber`, `CurrentContext`, correlation id (middleware `AssignCorrelationId`), khung `PhoneNumberPolicy`/`AddressDirectory` | Nghiệp vụ; dữ liệu đặc thù thị trường (địa giới VN: plugin `vani.provinces-vn`, SĐT VN: `vani.phone-vn`) | — (kernel dùng chung) |
-| **Shared — cửa hàng** (gộp từ Tenancy, ADR-055) | Thông tin cửa hàng + pháp nhân vận hành, theme tokens cấp cửa hàng, settings một cấp | Catalog | `Settings`, `LegalEntityDirectory` |
+| **Shared — cửa hàng** (gộp từ Tenancy, ADR-055) | Thông tin cửa hàng, theme tokens cấp cửa hàng, settings một cấp | Catalog | `Settings` |
 | **Identity & Access** | Nhân viên, vai trò, permission (`owner`/`location`), audit log | Khách hàng | `Authorizer`, `AuditLogger` |
 | **Extension** | Hook registry, plugin loader, manifest, trạng thái plugin, settings schema | Nghiệp vụ plugin | `Hook`, `PluginDirectory`, `Extensions` |
 | **Catalog** | **Brand**, sản phẩm (product), loại tuỳ chọn, variant/SKU, thuộc tính, danh mục, bộ sưu tập, media, nội dung | Giá, tồn | `CatalogReader`, `VariantDirectory` |

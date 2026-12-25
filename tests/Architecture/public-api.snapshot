@@ -2030,8 +2030,6 @@ enum Modules\Shared\Contracts\Data\SettingGroup
 interface Modules\Shared\Contracts\ExchangeRates
   current(string $currencyCode): ?Modules\Shared\Domain\Money\ExchangeRate
 interface Modules\Shared\Contracts\InTransactionEvent
-interface Modules\Shared\Contracts\LegalEntityDirectory
-  all(): array
 interface Modules\Shared\Contracts\MarketSetup
   create(string $currencyCode, string $locale): string
   save(string $code, array $countries, bool $active, ?string $currencyCode = NULL, ?string $locale = NULL): void

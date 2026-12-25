@@ -46,6 +46,7 @@ use Modules\Customer\Http\Middleware\AuthenticateCustomer;
 use Modules\Customer\Http\Middleware\CustomerSession;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAccessToken;
+use Modules\Customer\Persistence\Models\CustomerOtp;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\AdminSearchProvider;
 use Modules\Extension\Contracts\Extensions;
@@ -120,6 +121,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation, Router $router): void
     {
         $this->app->make(Extensions::class)->tag([CustomerAdminSearch::class], AdminSearchProvider::TAG);
+        $this->prunableModels([CustomerOtp::class]);
         // Xác minh khi khách tự đăng ký (0.5.114): Admin → Cài đặt → Bán hàng & thuế.
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', AuthService::VERIFICATION_SETTING, 'customer::texts.registration_verification.label', 'select', AuthService::VERIFY_EMAIL,

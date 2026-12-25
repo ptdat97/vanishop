@@ -1,13 +1,19 @@
 <?php
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Application\OtpService;
+use Modules\Customer\Contracts\Data\OtpPurpose;
+use Modules\Customer\Contracts\OtpSender;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAccessToken;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Customer\Tests\Feature\Fixtures\FakeOtpSender;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Persistence\Models\Order;
 
 require_once __DIR__.'/CustomerTestHelpers.php';
@@ -237,4 +243,18 @@ it('link đặt lại từ email cũ không đặt mật khẩu hay xác minh em
         ->assertUnprocessable()->assertJsonPath('error.code', 'customer.password_reset_invalid');
     expect($customer->fresh()->email_verified_at)->toBeNull();
     $this->getJson(H::API.'/me', H::auth($token))->assertOk();
+});
+
+it('model:prune xoá mã OTP hết hạn, mã còn hạn vẫn dùng được (L145)', function () {
+    FakeOtpSender::$available = true;
+    app(Extensions::class)->tag([FakeOtpSender::class], OtpSender::TAG);
+    $otp = app(OtpService::class);
+    $otp->request('+84912345678', OtpPurpose::Register, '10.0.0.1');
+    $this->travel(10)->minutes();
+    $otp->request('+84987654321', OtpPurpose::Register, '10.0.0.1');
+
+    $this->artisan('model:prune')->assertSuccessful();
+
+    expect(DB::table('customer_otps')->pluck('phone')->all())->toBe(['+84987654321']);
+    $otp->verify('+84987654321', OtpPurpose::Register, FakeOtpSender::$codes['+84987654321|register']);
 });
