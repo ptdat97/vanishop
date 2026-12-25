@@ -515,9 +515,6 @@ html:has(.vani-modal[open]) {
     background: rgb(255 255 255 / 0.92);
     color: var(--color-primary);
 
-    font-size: 1.25rem;
-    line-height: 1;
-
     box-shadow: none;
 
     transition:
@@ -587,8 +584,6 @@ html:has(.vani-modal[open]) {
     height: 2.75rem;
     border: 1px solid currentColor;
     border-radius: var(--radius-full);
-    font-size: 1.25rem;
-    line-height: 1;
 }
 
 .vani-rail-button:disabled {
@@ -602,7 +597,8 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-rail-button {
-        display: block;
+        display: grid;
+        place-items: center;
     }
 }
 
@@ -861,16 +857,8 @@ html:has(.vani-modal[open]) {
    Hidden until app.js marks <html class="js"> (no dead buttons before JS loads).
 ========================================================= */
 
-[data-js-only] {
+html:not(.js) [data-js-only] {
     display: none;
-}
-
-.js [data-js-only] {
-    display: revert;
-}
-
-.js [data-vani-search-open] {
-    display: inline-flex;
 }
 
 /* =========================================================
