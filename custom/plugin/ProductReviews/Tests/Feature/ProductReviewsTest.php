@@ -272,8 +272,16 @@ it('Admin: hàng đợi chờ duyệt, lọc, duyệt hàng loạt, xoá một �
     }
 
     ($this->staff)();
-    $this->post("{$admin}/approve", ['ids' => [$low->id, $high->id]])->assertSessionHas('success');
+    $this->post("{$admin}/approve", ['ids' => [$low->id, $high->id]])->assertSessionHas('success')->assertSessionMissing('bulk_result');
     expect(Summary::query()->sole())->count->toBe(2)->rating_sum->toBe(6)->average()->toBe(3.0);
+
+    // Người khác vừa duyệt, hoặc đánh giá không còn: báo từng mục kèm lý do.
+    $new = ($this->review)(['status' => 'pending']);
+    $this->post("{$admin}/approve", ['ids' => [$low->id, $new->id, 999_999]])->assertSessionHas('success', 'Đã duyệt 1 đánh giá.')->assertSessionHas('bulk_result.skipped', [
+        ['label' => "#{$low->id} · {$low->purchase->product_name}", 'reason' => 'Đánh giá đang đăng rồi, có thể người khác vừa duyệt.', 'url' => route('admin.plugins.vani-product-reviews.show', $low)],
+        ['label' => '#999999', 'reason' => 'Không còn đánh giá này.', 'url' => null],
+    ]);
+    expect($new->refresh()->status)->toBe('published');
 });
 
 it('mời đánh giá: đúng hạn, mỗi đơn một tin, đơn đã đánh giá hoặc giao quá lâu thì không mời', function () {

@@ -238,6 +238,20 @@ it('4. bước lỗi thử lại tối đa 3 lần; "Chạy lại" tiếp từ b
     expect($run->refresh()->status)->toBe(WorkflowRun::DONE)
         ->and(($this->notes)($order->id))->toBe(['Đã giao'])
         ->and(($this->logs)($type))->toHaveCount(1); // bước gửi tin không chạy lại
+
+    // Lượt đã xong không chạy lại, không huỷ được; id không còn: báo từng lượt kèm lý do, dữ liệu giữ nguyên.
+    $label = "#{$run->id} · {$rule->name}";
+    foreach (['retry' => ['Đã chạy lại 0 lượt.', 'Chỉ chạy lại được lượt lỗi; lượt này: Xong.'], 'cancel' => ['Đã huỷ 0 lượt.', 'Chỉ huỷ được lượt đang chờ; lượt này: Xong.']] as $action => [$message, $reason]) {
+        $this->post("/admin/plugins/vani-workflow/runs/{$action}", ['ids' => [$run->id, 999_999]])->assertSessionHas('success', $message)->assertSessionHas('bulk_result.skipped', [
+            ['label' => $label, 'reason' => $reason, 'url' => null],
+            ['label' => '#999999', 'reason' => 'Không còn lượt chạy này.', 'url' => null],
+        ]);
+    }
+    expect($run->refresh()->status)->toBe(WorkflowRun::DONE);
+
+    $waiting = WorkflowRun::query()->create([...$run->only(['rule_id', 'rule_version', 'trigger', 'order_id', 'customer_id', 'subject']), 'dedupe_key' => 'test-cancel', 'status' => WorkflowRun::WAITING, 'step' => $run->step, 'due_at' => now()->addHour()]);
+    $this->post('/admin/plugins/vani-workflow/runs/cancel', ['ids' => [$waiting->id]])->assertSessionHas('success', 'Đã huỷ 1 lượt.')->assertSessionMissing('bulk_result');
+    expect($waiting->refresh())->status->toBe(WorkflowRun::CANCELLED)->due_at->toBeNull();
 });
 
 it('5. luật lỗi không làm lỗi việc đặt hàng: hành động ném exception, đơn vẫn được tạo', function () {

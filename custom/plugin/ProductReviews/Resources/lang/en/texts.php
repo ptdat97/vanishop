@@ -2,6 +2,8 @@
 
 return [
     'already_handled' => 'Nothing changed: this review was already handled.',
+    'approve_skip_missing' => 'This review no longer exists.',
+    'approve_skip_published' => 'Already published, possibly just approved by someone else.',
     'approved' => 'Approved :count reviews.',
     'history' => [
         'edited' => 'Edited the review',

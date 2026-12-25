@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Plugin\ProductReviews\Infrastructure\ReviewModeration;
@@ -92,14 +93,21 @@ final class ReviewController
         ]);
     }
 
-    /** Duyệt hàng loạt các đánh giá đã chọn. */
+    /** Duyệt hàng loạt các đánh giá đã chọn; đánh giá không duyệt được báo từng mục kèm lý do. */
     public function approve(Request $request): RedirectResponse
     {
         Gate::authorize('reviews.moderate');
         $ids = $request->validate(['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['integer']])['ids'];
-        $count = $this->moderation->publishMany(array_values(array_map('intval', $ids)), self::staff($request));
+        $done = $this->moderation->publishMany(array_values(array_unique(array_map('intval', $ids))), self::staff($request));
+        $result = new BulkResult;
+        foreach ($done['already'] as $review) {
+            $result->skip("#{$review->id} · {$review->purchase->product_name}", __('vani-product-reviews::texts.approve_skip_published'), route('admin.plugins.vani-product-reviews.show', $review));
+        }
+        foreach ($done['missing'] as $id) {
+            $result->skip("#{$id}", __('vani-product-reviews::texts.approve_skip_missing'));
+        }
 
-        return back()->with('success', __('vani-product-reviews::texts.approved', ['count' => $count]));
+        return $result->flash(back(), __('vani-product-reviews::texts.approved', ['count' => $done['published']]));
     }
 
     public function publish(Request $request, Review $review): RedirectResponse

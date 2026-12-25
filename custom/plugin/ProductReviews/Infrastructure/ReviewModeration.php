@@ -32,16 +32,19 @@ final class ReviewModeration
     /**
      * @param  list<int>  $ids
      * @param  StaffRef  $staff
-     * @return int số đánh giá vừa được duyệt
+     * @return array{published: int, already: list<Review>, missing: list<int>} số vừa duyệt, đánh giá đang đăng sẵn, id không còn
      */
-    public function publishMany(array $ids, array $staff): int
+    public function publishMany(array $ids, array $staff): array
     {
-        $count = 0;
-        foreach (Review::query()->whereKey($ids)->get() as $review) {
-            $count += (int) $this->publish($review, $staff);
+        $reviews = Review::query()->with('purchase')->whereKey($ids)->get();
+        $already = [];
+        foreach ($reviews as $review) {
+            if (! $this->publish($review, $staff)) {
+                $already[] = $review;
+            }
         }
 
-        return $count;
+        return ['published' => $reviews->count() - count($already), 'already' => $already, 'missing' => array_values(array_diff($ids, $reviews->modelKeys()))];
     }
 
     /**

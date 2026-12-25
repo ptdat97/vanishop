@@ -4,6 +4,8 @@
 
 return [
     'already_handled' => 'Không đổi gì: đánh giá đã được xử lý trước đó.',
+    'approve_skip_missing' => 'Không còn đánh giá này.',
+    'approve_skip_published' => 'Đánh giá đang đăng rồi, có thể người khác vừa duyệt.',
     'approved' => 'Đã duyệt :count đánh giá.',
     'history' => [
         'edited' => 'Sửa đánh giá',

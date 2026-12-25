@@ -15,6 +15,7 @@ use Inertia\Response;
 use Modules\Customer\Contracts\Customers;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
+use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Workflow\Application\AdminQueries;
@@ -81,14 +82,32 @@ final class RunController
     {
         Gate::authorize('workflow.manage');
 
-        return back()->with('success', __('vani-workflow::texts.runs_retried', ['count' => $administration->retry($this->ids($request))]));
+        return $this->report($administration->retry($this->ids($request)), 'runs_retried', 'retry_skip');
     }
 
     public function cancel(Request $request, RunAdministration $administration): RedirectResponse
     {
         Gate::authorize('workflow.manage');
 
-        return back()->with('success', __('vani-workflow::texts.runs_cancelled', ['count' => $administration->cancel($this->ids($request))]));
+        return $this->report($administration->cancel($this->ids($request)), 'runs_cancelled', 'cancel_skip');
+    }
+
+    /**
+     * Câu tóm tắt và từng lượt bị bỏ qua kèm trạng thái hiện tại.
+     *
+     * @param  array{done: int, skipped: list<WorkflowRun>, missing: list<int>}  $outcome
+     */
+    private function report(array $outcome, string $message, string $reason): RedirectResponse
+    {
+        $result = new BulkResult;
+        foreach ($outcome['skipped'] as $run) {
+            $result->skip("#{$run->id}".($run->rule === null ? '' : " · {$run->rule->name}"), __("vani-workflow::texts.{$reason}", ['status' => __("vani-workflow::texts.statuses.{$run->status}")]));
+        }
+        foreach ($outcome['missing'] as $id) {
+            $result->skip("#{$id}", __('vani-workflow::texts.run_missing'));
+        }
+
+        return $result->flash(back(), __("vani-workflow::texts.{$message}", ['count' => $outcome['done']]));
     }
 
     /**
@@ -96,7 +115,7 @@ final class RunController
      */
     private function ids(Request $request): array
     {
-        return array_map('intval', $request->validate(['ids' => ['required', 'array', 'max:500'], 'ids.*' => ['integer']])['ids']);
+        return array_values(array_unique(array_map('intval', $request->validate(['ids' => ['required', 'array', 'max:500'], 'ids.*' => ['integer']])['ids'])));
     }
 
     /**
