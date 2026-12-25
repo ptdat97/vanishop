@@ -128,7 +128,7 @@ Admin → đơn → "Đổi mẫu khác" trên dòng (`orders.manage`), `OrderRe
 - **Khuyến mãi của hàng còn lại** xét trên **cả đơn sau khi đổi**: mẫu mới (`meta.replaced_change_id`) tính vào điều kiện, ví dụ ngưỡng tiền hàng. Mỗi khuyến mãi chỉ bị thu hồi phần đang giữ vượt quá mức mà cả đơn mới được hưởng, và tổng thu hồi không quá tiền của phần đổi đi. Nhờ vậy mã giảm số tiền cố định không bị chia bớt sang mẫu mới. Các lần huỷ một phần sau đó xét theo cùng quy tắc. Đổi một dòng khách thêm sau khi đặt thì mẫu mới vẫn không tính vào khuyến mãi, như dòng cũ.
 - **Trước khi lưu** nhân viên thấy tiền hàng đổi đi, giá mẫu mới, phần ưu đãi mất và tổng mới. Bản xem trước chạy đúng phép tính lúc lưu rồi bỏ mọi thay đổi. Lý do, đồng ý của khách và kiểm tổng: như §2.5.
 - **Cùng transaction**: trả suất giá của mẫu cũ rồi mới tính giá và trừ suất mẫu mới; hàng giữ chuyển trong một lượt; `order_adjustments` `line_replaced` và `promotion_clawback`, `order_events` `line_replaced`, audit, ngân sách khuyến mãi, `lock_version`.
-- **Tiền và vận đơn**: như §2.5; tổng giảm thì trừ tiền thu hộ, phần đã thu thì hoàn. `OrderAmountChanged` mang `kind = line_replaced`, kể cả khi tổng không đổi.
+- **Tiền và vận đơn**: như §2.5; tổng giảm thì trừ tiền thu hộ, phần đã thu thì hoàn. `OrderAmountChanged` mang `kind = line_replaced`, kể cả khi tổng không đổi. Plugin đọc phần đổi đi qua `OrderReader::replacements()`.
 - Dòng cũ hiện số lượng đã đổi ở "đã huỷ"; lịch sử đơn ghi từ SKU nào sang SKU nào.
 
 ## 3. Trạng thái: 4 chiều độc lập

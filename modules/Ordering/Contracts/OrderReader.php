@@ -82,6 +82,16 @@ interface OrderReader
     public function cancellations(int $orderId): array;
 
     /**
+     * Các lần đổi hàng đã đặt sang mẫu khác trước khi giao (L117), theo thứ tự thời gian.
+     *
+     * `amount` = tiền của phần đổi đi, đã trừ giảm giá của nó; `added_amount` = tiền của mẫu mới; `promotion_clawback` = ưu đãi
+     * của hàng còn lại bị thu hồi. Tổng đơn đổi `added_amount − amount + promotion_clawback`.
+     *
+     * @return list<array{change_id: string, reason: string, order_line_id: int, variant_id: int, new_order_line_id: int, new_variant_id: int, quantity: int, amount: int, added_amount: int, promotion_clawback: int}>
+     */
+    public function replacements(int $orderId): array;
+
+    /**
      * Tầng giá của đơn (0.3.37): niêm yết, giảm giá bán, khuyến mãi, mã giảm giá, phí giao, thuế — từ snapshot.
      */
     public function priceBreakdown(int $orderId): ?PriceBreakdown;

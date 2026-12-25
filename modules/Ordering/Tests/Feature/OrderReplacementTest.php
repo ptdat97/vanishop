@@ -7,6 +7,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Domain\ShipmentStatus;
+use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Tests\Feature\OrderEditHelpers as H;
@@ -84,7 +85,12 @@ it('mẫu mới làm cả đơn dưới ngưỡng: xem trước báo phần ưu 
     ($this->replace)($order, $line->id, $scarf->id, 430_000, ['customer_agreed' => false])->assertSessionHasNoErrors();
     expect(($this->amounts)($order))->toBe([[$this->s->id, 1, 0, 300_000], [$scarf->id, 1, 0, 100_000]])
         ->and(($this->payments)($order))->toBe([[430_000, 0, 'pending']])
-        ->and((int) DB::table('order_adjustments')->whereIn('type', ['line_replaced', 'promotion_clawback'])->sum('amount'))->toBe(430_000 - 570_000);
+        ->and((int) DB::table('order_adjustments')->whereIn('type', ['line_replaced', 'promotion_clawback'])->sum('amount'))->toBe(430_000 - 570_000)
+        ->and(app(OrderReader::class)->replacements($order->id))->toHaveCount(1)
+        ->and(app(OrderReader::class)->replacements($order->id)[0])->toMatchArray([
+            'reason' => 'khách đổi ý', 'order_line_id' => $line->id, 'variant_id' => $this->s->id, 'new_order_line_id' => $order->lines()->where('variant_id', $scarf->id)->value('id'),
+            'new_variant_id' => $scarf->id, 'quantity' => 1, 'amount' => 270_000, 'added_amount' => 100_000, 'promotion_clawback' => 30_000,
+        ]);
     ($this->clean)($order);
 });
 

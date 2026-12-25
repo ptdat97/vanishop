@@ -797,6 +797,7 @@ interface Modules\Ordering\Contracts\OrderReader
   customerStats(int $customerId): array
   deliveryHistory(string $phone, ?int $exceptOrderId = NULL): array
   cancellations(int $orderId): array
+  replacements(int $orderId): array
   priceBreakdown(int $orderId): ?Modules\Ordering\Contracts\Data\PriceBreakdown
   priceBreakdowns(array $orderIds): array
   changedSince(?DateTimeInterface $since, ?int $afterId, int $limit): array

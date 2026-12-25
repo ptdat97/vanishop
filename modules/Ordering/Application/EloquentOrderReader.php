@@ -162,6 +162,22 @@ final class EloquentOrderReader implements OrderReader
             })->all();
     }
 
+    public function replacements(int $orderId): array
+    {
+        return DB::table('order_events')->where('order_id', $orderId)->where('type', 'line_replaced')->orderBy('id')->get(['reason', 'data'])
+            ->map(function (object $event): array {
+                $data = (array) json_decode((string) $event->data, true);
+
+                return [
+                    'change_id' => (string) $data['change_id'], 'reason' => (string) $event->reason,
+                    'order_line_id' => (int) $data['line_id'], 'variant_id' => (int) $data['from']['variant_id'],
+                    'new_order_line_id' => (int) $data['new_line_id'], 'new_variant_id' => (int) $data['to']['variant_id'],
+                    'quantity' => (int) $data['quantity'], 'amount' => (int) $data['removed']['total'],
+                    'added_amount' => (int) $data['added'], 'promotion_clawback' => (int) $data['promotion_clawback'],
+                ];
+            })->all();
+    }
+
     public function changedSince(?DateTimeInterface $since, ?int $afterId, int $limit): array
     {
         return Order::query()
