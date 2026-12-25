@@ -109,7 +109,7 @@ it('đơn thay thế khi đổi hàng không đếm là đơn mới; tiền khá
     expect([$summary->ordersCount, $summary->revenue, $summary->discount, $summary->customersCount])->toBe([0, 60_000, 0, 0]);
 });
 
-it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền chỉ thấy widget đơn cần xử lý', function () {
+it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền không thấy widget nào', function () {
     installReports();
     $manager = StaffUser::factory()->withPermissions(['admin.access', 'orders.view', 'reports.view'])->create();
 
@@ -119,7 +119,7 @@ it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền ch�
             ->missing('widgets')
             ->loadDeferredProps(fn (Assert $reload) => $reload
                 ->where('widgets', fn (mixed $widgets) => collect($widgets)->pluck('key')->all() === [
-                    'reports_revenue', 'reports_orders', 'reports_average_order', 'reports_orders_to_process',
+                    'reports_revenue', 'reports_orders', 'reports_average_order',
                     'reports_sales_trend', 'reports_payment_methods', 'reports_top_products', 'reports_weekday_heatmap',
                 ])
             // Mặc định 7 ngày (26/09–02/10), kỳ trước 19/09–25/09 không có đơn.
@@ -128,13 +128,12 @@ it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền ch�
                 ->where('widgets.0.plugin', 'vani.reports')
                 ->where('widgets.1.data.value', 3)
                 ->where('widgets.2.data.value', 200_000)
-                ->where('widgets.3.data.value', 3)
-                ->where('widgets.4.data', fn (mixed $data) => $data['style'] === 'area' && count($data['labels']) === 7 && $data['labels'][6] === '02/10'
+                ->where('widgets.3.data', fn (mixed $data) => $data['style'] === 'area' && count($data['labels']) === 7 && $data['labels'][6] === '02/10'
                     && $data['overlays'][0]['values'] === [0, 0, 0, 0, 0, 0, 0])
-                ->where('widgets.5.data', fn (mixed $data) => $data['kind'] === 'breakdown' && $data['values'] === [300_000, 300_000])
-                ->where('widgets.6.data.rows.0', ['product' => 'Quần jean', 'quantity' => 2, 'revenue' => 450_000])
+                ->where('widgets.4.data', fn (mixed $data) => $data['kind'] === 'breakdown' && $data['values'] === [300_000, 300_000])
+                ->where('widgets.5.data.rows.0', ['product' => 'Quần jean', 'quantity' => 2, 'revenue' => 450_000])
             // 26/09/2026 là thứ 7: hai tuần (21/09, 28/09); thứ 5 01/10 = 100k, thứ 6 02/10 = 500k, thứ 2 21/09 ngoài kỳ.
-                ->where('widgets.7.data', fn (mixed $data) => $data['columns'] === ['21/09', '28/09'] && $data['rows'][0] === 'Thứ 2'
+                ->where('widgets.6.data', fn (mixed $data) => $data['columns'] === ['21/09', '28/09'] && $data['rows'][0] === 'Thứ 2'
                     && $data['values'][0] === [null, 0] && $data['values'][3] === [null, 100_000] && $data['values'][4] === [null, 500_000] && $data['values'][5] === [0, null])));
 
     $this->actingAs($manager, 'staff')->get('/admin/reports')
@@ -157,7 +156,7 @@ it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền ch�
 
     $this->actingAs($manager, 'staff')->get('/admin?preset=today')
         ->assertInertia(fn (Assert $page) => $page->loadDeferredProps(fn (Assert $reload) => $reload
-            ->where('widgets.0.data.value', 500_000)->where('widgets.0.data.previous', 100_000)->where('widgets.4.data.style', 'bar')));
+            ->where('widgets.0.data.value', 500_000)->where('widgets.0.data.previous', 100_000)->where('widgets.3.data.style', 'bar')));
 
     $this->actingAs($manager, 'staff')->get('/admin/reports/sales-by-channel?preset=7d')
         ->assertInertia(fn (Assert $page) => $page
@@ -174,6 +173,6 @@ it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền ch�
     $this->actingAs($clerk, 'staff')->get('/admin')
         ->assertInertia(fn (Assert $page) => $page
             ->where('navigation', fn (mixed $items) => ! collect($items)->pluck('key')->contains('reports'))
-            ->loadDeferredProps(fn (Assert $reload) => $reload->where('widgets', fn (mixed $widgets) => collect($widgets)->pluck('key')->all() === ['reports_orders_to_process'])));
+            ->loadDeferredProps(fn (Assert $reload) => $reload->where('widgets', fn (mixed $widgets) => collect($widgets)->pluck('key')->all() === [])));
     $this->actingAs($clerk, 'staff')->get('/admin/reports/sales-by-day')->assertNotFound();
 });

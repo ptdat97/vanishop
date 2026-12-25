@@ -34,6 +34,7 @@ return [
         'no_content_yet_enable_reports' => 'Chưa có nội dung. Bật plugin Báo cáo (vani.reports) hoặc plugin khác để thêm widget vào trang này.',
         'nothing_pending' => 'Không có việc tồn đọng',
         'overview' => 'Tổng quan',
+        'idle_queues' => ':count hàng đợi không có việc',
         'pending_queues_have_work' => ':pending hàng đợi đang có việc',
         'loading_widgets' => 'Đang tải số liệu…',
     ],

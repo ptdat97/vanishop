@@ -31,6 +31,9 @@ return [
         'orphan_holds' => 'Hàng giữ cho đơn đã đóng (vani:orders:verify-holds)',
     ],
     'stock_dashboard_tasks' => [
+        'mismatch' => 'Lệch tồn kho',
+        'mismatch_holds' => 'Hàng còn giữ cho đơn đã đóng',
+        'mismatch_ledger' => 'Số tồn không khớp sổ kho',
         'low_stock' => 'Sắp hết hàng',
         'most' => 'Còn ≤ ',
         'out_stock' => 'Hết hàng',

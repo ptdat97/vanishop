@@ -27,7 +27,6 @@ use Plugin\Reports\Infrastructure\Reports\SlowMoversReport;
 use Plugin\Reports\Infrastructure\Reports\StockUnitSalesReport;
 use Plugin\Reports\Infrastructure\Widgets\AverageOrderWidget;
 use Plugin\Reports\Infrastructure\Widgets\OrdersCountWidget;
-use Plugin\Reports\Infrastructure\Widgets\OrdersToProcessWidget;
 use Plugin\Reports\Infrastructure\Widgets\PaymentMethodsWidget;
 use Plugin\Reports\Infrastructure\Widgets\RevenueWidget;
 use Plugin\Reports\Infrastructure\Widgets\SalesTrendWidget;
@@ -53,7 +52,7 @@ final class ReportsServiceProvider extends PluginServiceProvider
 
     /** Widget trang Tổng quan (contract test dùng chung danh sách). */
     public const array WIDGETS = [
-        RevenueWidget::class, OrdersCountWidget::class, AverageOrderWidget::class, OrdersToProcessWidget::class,
+        RevenueWidget::class, OrdersCountWidget::class, AverageOrderWidget::class,
         SalesTrendWidget::class, PaymentMethodsWidget::class, TopProductsWidget::class, WeekdayHeatmapWidget::class,
     ];
 

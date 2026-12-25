@@ -26,10 +26,10 @@ final class PaymentDashboardTasks
 
         return [...($mismatches > 0 ? [[
             'key' => 'payments.reconciliation_mismatch', 'label' => __('payment::texts.payment_dashboard_tasks.reconciliation_mismatches'), 'count' => $mismatches, 'hint' => __('payment::texts.payment_dashboard_tasks.statement_does_not_match_order'),
-            'url' => route('admin.payment.payments.index'), 'tone' => 'warning', 'order' => 61,
+            'url' => route('admin.payment.payments.index').'#reconciliation', 'tone' => 'warning', 'order' => 61,
         ]] : []), [
             'key' => 'payments.refunds_requested', 'label' => __('payment::texts.payment_dashboard_tasks.refund_awaiting_payout'), 'count' => Refund::query()->whereIn('status', ['requested', 'paying_out'])->count(),
-            'url' => route('admin.payment.payments.index'), 'tone' => 'warning', 'order' => 60,
+            'url' => route('admin.payment.payments.index').'#refunds', 'tone' => 'warning', 'order' => 60,
         ]];
     }
 }

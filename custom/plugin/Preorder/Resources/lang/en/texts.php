@@ -18,6 +18,8 @@ return [
         'incoming' => 'Incoming',
         'not_found' => ' Not found:',
         'open_pre_orders_what_incoming' => 'Open pre-orders for what % of incoming stock (0–100)',
+        'past_expected_date' => 'Past expected date, orders waiting',
+        'pre_order' => 'Pre-order',
         'pre_order_awaiting_stock' => 'Pre-order — awaiting stock',
         'pre_orders_past_their_expected' => 'Pre-orders past their expected date (SKUs with waiting orders)',
         'receive_stock_when_arrives_then' => ' — receive the stock when it arrives, then hand it to the carrier, or use "Ship available items first" on the order page',

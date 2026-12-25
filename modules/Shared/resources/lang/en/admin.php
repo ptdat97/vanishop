@@ -34,6 +34,7 @@ return [
         'no_content_yet_enable_reports' => 'No content yet. Enable the Reports plugin (vani.reports) or another plugin to add widgets to this page.',
         'nothing_pending' => 'Nothing pending',
         'overview' => 'Overview',
+        'idle_queues' => ':count queues with nothing to do',
         'pending_queues_have_work' => ':pending queues have work',
         'loading_widgets' => 'Loading figures…',
     ],

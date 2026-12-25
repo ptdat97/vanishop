@@ -7,6 +7,7 @@ namespace Plugin\Preorder;
 use DateTimeImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
@@ -39,6 +40,10 @@ use Plugin\Preorder\Infrastructure\PreorderProductEnricher;
 final class PreorderServiceProvider extends PluginServiceProvider
 {
     public const string ID = 'vani.preorder';
+
+    private const string STOCK_FILTER = 'preorder';
+
+    private const string OVERDUE = 'overdue';
 
     protected function pluginId(): string
     {
@@ -82,7 +87,7 @@ final class PreorderServiceProvider extends PluginServiceProvider
     }
 
     /**
-     * Trang Tồn kho (EP v3 X1): cột "Đang về" + công cụ nhập hàng đang về từ file.
+     * Trang Tồn kho (EP v3 X1): cột "Đang về", bộ lọc "Đặt trước" + công cụ nhập hàng đang về từ file.
      */
     private function extendStockScreen(): void
     {
@@ -96,6 +101,9 @@ final class PreorderServiceProvider extends PluginServiceProvider
 
             return $rows;
         });
+        $this->adminFilter('stock', self::STOCK_FILTER, 'vani-preorder::texts.preorder_service_provider.pre_order',
+            [self::OVERDUE => 'vani-preorder::texts.preorder_service_provider.past_expected_date'],
+            fn (string $value): array => $value === self::OVERDUE ? $this->overdueVariants() : []);
         $this->adminTool('stock', 'import_incoming', 'vani-preorder::texts.preorder_service_provider.import_incoming_stock', 'inventory.adjust',
             handle: function (UploadedFile $file, array $fields): string {
                 $rows = array_values(array_filter(SpreadsheetRows::fromUpload($file), fn (array $row): bool => trim((string) ($row[0] ?? '')) !== ''));
@@ -137,6 +145,18 @@ final class PreorderServiceProvider extends PluginServiceProvider
     }
 
     /**
+     * SKU còn đơn chờ hàng mà ngày dự kiến đã qua.
+     *
+     * @return list<int>
+     */
+    private function overdueVariants(): array
+    {
+        $due = $this->app->make(IncomingStock::class)->dueBy(now(StoreClock::timezone())->subDay()->toDateString());
+
+        return $due === [] ? [] : array_keys(array_filter($this->app->make(Backorders::class)->status(array_keys($due)), fn (array $row): bool => $row['waiting'] > 0));
+    }
+
+    /**
      * Chốt đẩy hãng (hook vani.fulfillment.before_push) và thẻ "Đặt trước" trên trang đơn.
      */
     private function guardFulfillment(): void
@@ -173,12 +193,10 @@ final class PreorderServiceProvider extends PluginServiceProvider
             return $short === [] ? [] : [__('vani-preorder::texts.preorder_service_provider.shipment_has_items_awaiting_stock').implode(', ', $short).__('vani-preorder::texts.preorder_service_provider.receive_stock_when_arrives_then')];
         });
         // Nhắc CSKH (L37): SKU đặt trước còn đơn chờ mà đã quá ngày dự kiến có hàng → cập nhật ngày hàng về hoặc báo khách.
-        $this->onSlot('vani.admin.dashboard.tasks', function (): array {
-            $due = $this->app->make(IncomingStock::class)->dueBy(now(StoreClock::timezone())->subDay()->toDateString());
-            $overdue = $due === [] ? 0 : count(array_filter($this->app->make(Backorders::class)->status(array_keys($due)), fn (array $row): bool => $row['waiting'] > 0));
-
-            return [['key' => 'preorder.overdue', 'label' => __('vani-preorder::texts.preorder_service_provider.pre_orders_past_their_expected'), 'count' => $overdue, 'url' => route('admin.inventory.stock.index'), 'tone' => 'warning', 'order' => 35]];
-        });
+        $this->onSlot('vani.admin.dashboard.tasks', fn (): array => Gate::allows('inventory.view') ? [[
+            'key' => 'preorder.overdue', 'label' => __('vani-preorder::texts.preorder_service_provider.pre_orders_past_their_expected'), 'count' => count($this->overdueVariants()),
+            'url' => route('admin.inventory.stock.index', ['ext' => [self::ID.':'.self::STOCK_FILTER => self::OVERDUE]]), 'tone' => 'warning', 'order' => 35,
+        ]] : []);
         $this->onSlot('vani.admin.order.sidebar', function (OrderDetail $order) use ($waiting): ?array {
             $rows = $waiting($this->app->make(OrderReader::class)->find($order->id)?->reservationKey);
 

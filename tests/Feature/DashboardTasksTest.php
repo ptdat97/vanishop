@@ -94,6 +94,28 @@ it('hiện đơn cũ đã giao nhưng COD còn chờ ghi nhận trong danh sách
         ->where('filters.payment_status', 'cod_pending'));
 });
 
+it('lệch tồn kho: mỗi nguồn một ô theo phiên mới nhất, mở thẳng phiên; lần chạy sau đã khớp thì hết ô; cần quyền kho', function () {
+    $run = fn (string $source, int $discrepancies, int $repaired = 0): int => (int) DB::table('inventory_reconciliations')->insertGetId([
+        'source' => $source, 'checked' => 5, 'discrepancies' => $discrepancies, 'repaired' => $repaired, 'started_at' => now(), 'finished_at' => now(),
+    ]);
+    $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
+    $mismatches = fn (): array => array_filter(($this->tasks)(), fn (string $key): bool => str_starts_with($key, 'stock.mismatch.'), ARRAY_FILTER_USE_KEY);
+    expect($mismatches())->toBe([]);
+
+    $run('internal_verify', 9);
+    $latest = $run('internal_verify', 3, 1);
+    $holds = $run('orphan_holds', 1);
+    expect(array_column($mismatches(), 'count', 'key'))->toBe(['stock.mismatch.internal_verify' => 2, 'stock.mismatch.orphan_holds' => 1])
+        ->and(array_column($mismatches(), 'url'))->toBe([route('admin.inventory.reconciliations.show', $latest), route('admin.inventory.reconciliations.show', $holds)]);
+    $this->get($mismatches()['stock.mismatch.internal_verify']['url'])->assertOk();
+
+    $run('internal_verify', 0);
+    expect(array_keys($mismatches()))->toBe(['stock.mismatch.orphan_holds']);
+
+    $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
+    expect($mismatches())->toBe([]);
+});
+
 it('chỉ ô thuộc quyền; không có ô nào thì trang vẫn mở', function () {
     ($this->place)();
     $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');

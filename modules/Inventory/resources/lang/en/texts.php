@@ -31,6 +31,9 @@ return [
         'orphan_holds' => 'Stock held for closed orders (vani:orders:verify-holds)',
     ],
     'stock_dashboard_tasks' => [
+        'mismatch' => 'Stock mismatches',
+        'mismatch_holds' => 'Stock still held for closed orders',
+        'mismatch_ledger' => 'Stock does not match the ledger',
         'low_stock' => 'Low stock',
         'most' => 'At most',
         'out_stock' => 'Out of stock',

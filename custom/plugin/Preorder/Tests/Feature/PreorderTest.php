@@ -153,6 +153,12 @@ it('L37: đơn COD có món có hàng + món đặt trước → "Giao trước 
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'fulfillment.view', 'fulfillment.manage', 'inventory.view']), 'staff');
     $tasks = collect($this->get('/admin')->viewData('page')['props']['tasks'] ?? [])->keyBy('key');
     expect($tasks['preorder.overdue']['count'] ?? null)->toBe(1);
+    // Ô mở Tồn kho đã lọc đúng SKU trễ; nhân viên không có quyền kho không thấy ô.
+    $products = $this->get($tasks['preorder.overdue']['url'])->assertOk()->viewData('page')['props']['products'];
+    expect(collect($products)->flatMap(fn (array $product): array => $product['variants'])->pluck('id')->all())->toBe([$this->s->id]);
+    $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
+    expect(collect($this->get('/admin')->viewData('page')['props']['tasks'])->pluck('key'))->not->toContain('preorder.overdue');
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'fulfillment.view', 'fulfillment.manage', 'inventory.view']), 'staff');
     $panels = $this->get("/admin/orders/orders/{$order->id}")->viewData('page')['props']['panels'];
     expect(collect($panels)->flatMap(fn (array $panel): array => $panel['rows'] ?? [])->pluck('value')->implode(' '))->toContain('Quá ngày dự kiến');
 

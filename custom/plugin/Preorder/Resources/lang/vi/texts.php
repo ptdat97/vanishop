@@ -18,6 +18,8 @@ return [
         'incoming' => 'Đang về',
         'not_found' => ' Không tìm thấy: ',
         'open_pre_orders_what_incoming' => 'Mở bán đặt trước bao nhiêu % hàng đang về (0–100)',
+        'past_expected_date' => 'Quá ngày dự kiến, còn đơn chờ',
+        'pre_order' => 'Đặt trước',
         'pre_order_awaiting_stock' => 'Đặt trước — chờ hàng',
         'pre_orders_past_their_expected' => 'Đặt trước quá ngày dự kiến (SKU còn đơn chờ)',
         'receive_stock_when_arrives_then' => ' — nhập kho khi hàng về rồi đẩy lên hãng, hoặc "Giao trước phần có hàng" trên trang đơn',

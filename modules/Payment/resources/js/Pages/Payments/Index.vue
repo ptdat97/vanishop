@@ -210,7 +210,7 @@ async function completeRefund(id: number): Promise<void> {
         <button type="submit" :class="secondaryButton">{{ t('payment::admin.payments_index.search') }}</button>
     </form>
 
-    <section v-if="reconciliation.length" class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4" data-reconciliation>
+    <section v-if="reconciliation.length" id="reconciliation" class="mb-6 scroll-mt-20 rounded-lg border border-amber-200 bg-amber-50 p-4" data-reconciliation>
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
             <h2 class="font-semibold">{{ t('payment::admin.payments_index.reconciliation_mismatches') }}</h2>
             <button v-if="can.confirm && checkedMismatches.length" type="button" :class="secondaryButton" :disabled="reconciliationForm.processing" data-resolve-mismatches @click="resolveSelected">{{ t('payment::admin.payments_index.resolve_count', { count: checkedMismatches.length }) }}</button>
@@ -229,7 +229,7 @@ async function completeRefund(id: number): Promise<void> {
         </div>
     </section>
 
-    <section v-if="refunds.length" class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4" data-refund-queue>
+    <section v-if="refunds.length" id="refunds" class="mb-6 scroll-mt-20 rounded-lg border border-amber-200 bg-amber-50 p-4" data-refund-queue>
         <h2 class="mb-2 font-semibold">{{ t('payment::admin.payments_index.awaiting_manual_refund') }}</h2>
         <div v-for="refund in refunds" :key="refund.id" class="flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 py-2 text-sm">
             <span class="min-w-0 wrap-anywhere"><Link v-if="refund.order_url && refund.order_number" :href="refund.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ refund.order_number }}</Link><MoneyText :amount="refund.amount" :currency="refund.currency" /> · {{ refund.reason }} · {{ refund.created_at }}<template v-if="refund.paying_out"> · <strong data-paying-out>{{ t('payment::admin.payments_index.paying_out_check_bank_before') }}</strong></template></span>

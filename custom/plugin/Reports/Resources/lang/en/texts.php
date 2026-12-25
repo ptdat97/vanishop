@@ -122,10 +122,6 @@ return [
         'revenue' => 'Revenue with cost',
         'uncosted_refunds' => 'Refunds of lines without cost',
     ],
-    'orders_to_process_widget' => [
-        'awaiting_confirmation_pending_confirmed_confirmed' => 'Awaiting confirmation :pending · Confirmed :confirmed · Processing :processing',
-        'orders_needing_action' => 'Orders needing action',
-    ],
     'payment_method_sales_report' => [
         'method' => 'Method',
         'orders_revenue_payment_method_customers' => 'Orders and revenue by the payment method customers chose.',

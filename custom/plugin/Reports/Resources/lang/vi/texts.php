@@ -122,10 +122,6 @@ return [
         'revenue' => 'Doanh thu có giá vốn',
         'uncosted_refunds' => 'Tiền hoàn của dòng thiếu giá vốn',
     ],
-    'orders_to_process_widget' => [
-        'awaiting_confirmation_pending_confirmed_confirmed' => 'Chờ xác nhận :pending · Đã xác nhận :confirmed · Đang xử lý :processing',
-        'orders_needing_action' => 'Đơn cần xử lý',
-    ],
     'payment_method_sales_report' => [
         'method' => 'Phương thức',
         'orders_revenue_payment_method_customers' => 'Số đơn và doanh thu theo phương thức thanh toán khách chọn.',

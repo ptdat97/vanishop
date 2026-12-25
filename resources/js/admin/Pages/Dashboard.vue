@@ -24,7 +24,8 @@ const props = defineProps<{
     presets: Record<string, string>;
 }>();
 
-const pending = computed(() => props.tasks.filter((task) => task.count > 0).length);
+const waiting = computed(() => props.tasks.filter((task) => task.count > 0));
+const idle = computed(() => props.tasks.filter((task) => task.count <= 0));
 const toneClass: Record<string, string> = {
     warning: 'border-amber-300 bg-amber-50 text-amber-900',
     danger: 'border-red-300 bg-red-50 text-red-800',
@@ -45,22 +46,30 @@ const span: Record<number, string> = {
         <section v-if="tasks.length" class="mb-8" aria-labelledby="tasks-heading">
             <h2 id="tasks-heading" class="mb-3 flex items-baseline gap-2 font-semibold">
                 {{ t('shared::admin.dashboard.do') }}
-                <span class="text-sm font-normal text-slate-500">{{ pending ? t('shared::admin.dashboard.pending_queues_have_work', { pending }) : t('shared::admin.dashboard.nothing_pending') }}</span>
+                <span class="text-sm font-normal text-slate-500">{{ waiting.length ? t('shared::admin.dashboard.pending_queues_have_work', { pending: waiting.length }) : t('shared::admin.dashboard.nothing_pending') }}</span>
             </h2>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div v-if="waiting.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                 <Link
-                    v-for="task in tasks"
+                    v-for="task in waiting"
                     :key="task.key"
                     :href="task.url"
                     class="flex flex-col rounded-lg border p-4 transition hover:shadow-sm"
-                    :class="task.count > 0 ? toneClass[task.tone] ?? toneClass.warning : 'border-slate-200 bg-white text-slate-400'"
+                    :class="toneClass[task.tone] ?? toneClass.warning"
                     :data-task="task.key"
                 >
                     <span class="text-2xl font-semibold tabular-nums">{{ task.count }}</span>
-                    <span class="text-sm font-medium" :class="task.count > 0 ? '' : 'text-slate-500'">{{ task.label }}</span>
+                    <span class="text-sm font-medium">{{ task.label }}</span>
                     <span v-if="task.hint" class="mt-1 text-xs opacity-75">{{ task.hint }}</span>
                 </Link>
             </div>
+            <details v-if="idle.length" class="mt-2 text-sm text-slate-600" data-idle-tasks>
+                <summary class="w-fit cursor-pointer py-3 hover:text-slate-900">{{ t('shared::admin.dashboard.idle_queues', { count: idle.length }) }}</summary>
+                <ul class="flex flex-wrap gap-2">
+                    <li v-for="task in idle" :key="task.key">
+                        <Link :href="task.url" class="inline-flex min-h-11 items-center rounded-md border border-slate-200 bg-white px-3 hover:border-slate-300 hover:text-slate-900" :data-task="task.key">{{ task.label }}</Link>
+                    </li>
+                </ul>
+            </details>
         </section>
         <Deferred data="widgets">
             <template #fallback>

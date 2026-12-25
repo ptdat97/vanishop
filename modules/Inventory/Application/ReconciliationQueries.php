@@ -38,6 +38,19 @@ final class ReconciliationQueries
     }
 
     /**
+     * Chênh lệch còn mở lúc này: chỉ phiên mới nhất của mỗi nguồn. Phiên cũ không tự đóng khi lần chạy sau đã khớp.
+     *
+     * @return list<array{id: int, source: string, open: int}>
+     */
+    public function currentMismatches(): array
+    {
+        return InventoryReconciliation::query()
+            ->whereIn('id', InventoryReconciliation::query()->selectRaw('max(id)')->whereNotNull('finished_at')->groupBy('source'))
+            ->whereColumn('repaired', '<', 'discrepancies')->orderBy('id')->get()
+            ->map(fn (InventoryReconciliation $run): array => ['id' => $run->id, 'source' => $run->source, 'open' => $run->discrepancies - $run->repaired])->all();
+    }
+
+    /**
      * Nguồn đã có phiên đối soát (bộ lọc Nguồn): mã → nhãn.
      *
      * @return array<string, string>
