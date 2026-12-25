@@ -15,6 +15,7 @@ use Modules\Customer\Contracts\Requests\AddressRequest;
 use Modules\Customer\Contracts\Requests\ConsentRequest;
 use Modules\Customer\Contracts\Requests\DeleteAccountRequest;
 use Modules\Customer\Contracts\Requests\PasswordRequest;
+use Modules\Customer\Contracts\Requests\PhoneVerificationRequest;
 use Modules\Customer\Contracts\Requests\ProfileRequest;
 use Modules\Customer\Http\Middleware\AuthenticateCustomer;
 
@@ -51,6 +52,17 @@ final class AccountController
         }
 
         return response()->json(['data' => ['email' => $customer->email]], 202);
+    }
+
+    /** Gửi mã xác minh SĐT trên hồ sơ (202). */
+    public function phoneCode(Request $request, CustomerAccounts $accounts): JsonResponse
+    {
+        return response()->json(['data' => $accounts->requestPhoneCode(AuthenticateCustomer::customer($request)->id, (string) $request->ip())->toArray()], 202);
+    }
+
+    public function verifyPhone(PhoneVerificationRequest $request, CustomerAccounts $accounts): JsonResponse
+    {
+        return response()->json(['data' => $accounts->verifyPhone(AuthenticateCustomer::customer($request)->id, $request->validated()['code'])->toArray()]);
     }
 
     public function password(PasswordRequest $request, CustomerAccounts $accounts): JsonResponse

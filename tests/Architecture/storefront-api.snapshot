@@ -70,6 +70,7 @@ POST /auth/login security[]
     $.data.has_password: boolean
     $.data.id: string
     $.data.phone: string|null
+    $.data.phone_verified: boolean optional
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
@@ -149,6 +150,76 @@ POST /auth/password/reset security[]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+POST /auth/phone/code security[]
+  202
+    $: object
+    $.data: object
+    $.data.challenge_id: string
+    $.data.channel: string
+    $.data.expires_in: integer
+    $.data.resend_in: integer
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+POST /auth/phone/login security[]
+  200
+    $: object
+    $.data: object
+    $.data.birth_date: string|null
+    $.data.email: string|null
+    $.data.email_verified: boolean optional
+    $.data.full_name: string|null
+    $.data.gender: string|null
+    $.data.has_password: boolean
+    $.data.id: string
+    $.data.phone: string|null
+    $.data.phone_verified: boolean optional
+    $.data.preferred_locale: string|null
+    $.data.registered: boolean
+    $.meta: object
+    $.meta.cart_id: string optional
+    $.meta.status: string optional
+    $.meta.token: string
+    $.meta.token_type: string
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  409
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
 POST /auth/register security[]
   201
     $: object
@@ -161,6 +232,7 @@ POST /auth/register security[]
     $.data.has_password: boolean
     $.data.id: string
     $.data.phone: string|null
+    $.data.phone_verified: boolean optional
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
@@ -217,6 +289,7 @@ POST /auth/register/verify security[]
     $.data.has_password: boolean
     $.data.id: string
     $.data.phone: string|null
+    $.data.phone_verified: boolean optional
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
@@ -264,6 +337,7 @@ POST /auth/register/verify-otp security[]
     $.data.has_password: boolean
     $.data.id: string
     $.data.phone: string|null
+    $.data.phone_verified: boolean optional
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
@@ -325,6 +399,7 @@ POST /auth/social/{provider}/complete security[]
     $.data.has_password: boolean
     $.data.id: string
     $.data.phone: string|null
+    $.data.phone_verified: boolean optional
     $.data.preferred_locale: string|null
     $.data.registered: boolean
     $.meta: object
@@ -1926,6 +2001,7 @@ GET /me security[customerBearer,firstPartySession]
     $.data.has_password: boolean
     $.data.id: string
     $.data.phone: string|null
+    $.data.phone_verified: boolean optional
     $.data.preferred_locale: string|null
     $.data.registered: boolean
   401
@@ -1954,6 +2030,7 @@ PATCH /me security[customerBearer,firstPartySession]
     $.data.has_password: boolean
     $.data.id: string
     $.data.phone: string|null
+    $.data.phone_verified: boolean optional
     $.data.preferred_locale: string|null
     $.data.registered: boolean
   401
@@ -2505,6 +2582,7 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.profile.has_password: boolean
     $.data.profile.id: string
     $.data.profile.phone: string|null
+    $.data.profile.phone_verified: boolean
     $.data.profile.preferred_locale: string|null
     $.data.profile.registered: boolean
     $.data.profile.registered_at: string|null (date-time)
@@ -3285,6 +3363,85 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
 PUT /me/password security[customerBearer,firstPartySession]
   204 (không nội dung)
   401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+POST /me/phone/code security[customerBearer,firstPartySession]
+  202
+    $: object
+    $.data: object
+    $.data.challenge_id: string
+    $.data.channel: string
+    $.data.expires_in: integer
+    $.data.resend_in: integer
+  401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  409
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+POST /me/phone/verify security[customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: object
+    $.data.birth_date: string|null
+    $.data.email: string|null
+    $.data.email_verified: boolean optional
+    $.data.full_name: string|null
+    $.data.gender: string|null
+    $.data.has_password: boolean
+    $.data.id: string
+    $.data.phone: string|null
+    $.data.phone_verified: boolean optional
+    $.data.preferred_locale: string|null
+    $.data.registered: boolean
+  401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  409
     $: object closed
     $.error: object closed
     $.error.code: string
@@ -6139,6 +6296,7 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.menu_locations[].depth: integer
     $.data.menu_locations[].label: string
     $.data.name: string
+    $.data.phone_login: boolean
     $.data.plugins: object
     $.data.plugins{}: object
     $.data.popular_searches: array

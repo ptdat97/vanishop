@@ -64,6 +64,8 @@ return [
         'idle_minutes' => (int) env('VANI_ADMIN_IDLE_MINUTES', 30),
         // Đăng nhập sai quá N lần (theo email + IP) → khoá tạm (thời gian khoá do RateLimiter, 60 giây).
         'login_max_attempts' => (int) env('VANI_ADMIN_LOGIN_MAX_ATTEMPTS', 5),
+        // Mã một lần của nhân viên (OneTimeCodes): chặt hơn khách. Hiệu lực mã giữ 5 phút như khách vì mẫu tin ghi sẵn thời hạn.
+        'otp' => ['per_phone' => 3, 'per_ip' => 5, 'window' => 3600, 'ttl' => 300, 'max_attempts' => 3, 'cooldown' => 60],
         // Kiểm tra mật khẩu có trong danh sách bị lộ (gọi dịch vụ ngoài, chỉ gửi 5 ký tự đầu của hash SHA-1).
         'check_breached_passwords' => (bool) env('VANI_ADMIN_CHECK_BREACHED_PASSWORDS', env('APP_ENV') === 'production'),
     ],
@@ -265,6 +267,8 @@ return [
                 'track' => 'tra-cuu-don',
                 'account' => 'tai-khoan',
                 'account.login' => 'tai-khoan/dang-nhap',
+                'account.login.phone' => 'tai-khoan/dang-nhap/so-dien-thoai',
+                'account.login.phone.verify' => 'tai-khoan/dang-nhap/so-dien-thoai/xac-nhan',
                 'account.register' => 'tai-khoan/dang-ky',
                 'account.register.verify' => 'tai-khoan/dang-ky/xac-minh/{token}',
                 'account.register.otp' => 'tai-khoan/dang-ky/nhap-ma',
@@ -283,6 +287,8 @@ return [
                 'account.unsubscribe' => 'tai-khoan/huy-nhan-tin/{customer}/{channel}',
                 'account.email.verify' => 'tai-khoan/xac-minh-email/{token}',
                 'account.email.resend' => 'tai-khoan/xac-minh-email',
+                'account.phone.code' => 'tai-khoan/xac-minh-so-dien-thoai/gui-ma',
+                'account.phone.verify' => 'tai-khoan/xac-minh-so-dien-thoai',
                 'account.password' => 'tai-khoan/mat-khau',
                 'account.delete' => 'tai-khoan/xoa',
                 'account.delete.code' => 'tai-khoan/xoa/gui-ma',
@@ -314,6 +320,8 @@ return [
                 'track' => 'track-order',
                 'account' => 'account',
                 'account.login' => 'account/login',
+                'account.login.phone' => 'account/login/phone',
+                'account.login.phone.verify' => 'account/login/phone/verify',
                 'account.register' => 'account/register',
                 'account.register.verify' => 'account/register/verify/{token}',
                 'account.register.otp' => 'account/register/code',
@@ -332,6 +340,8 @@ return [
                 'account.unsubscribe' => 'account/unsubscribe/{customer}/{channel}',
                 'account.email.verify' => 'account/verify-email/{token}',
                 'account.email.resend' => 'account/verify-email',
+                'account.phone.code' => 'account/verify-phone/code',
+                'account.phone.verify' => 'account/verify-phone',
                 'account.password' => 'account/password',
                 'account.delete' => 'account/delete',
                 'account.delete.code' => 'account/delete/code',
@@ -438,7 +448,7 @@ return [
             // Có storefront ngoài → mặc định `<storefront>/huy-nhan-tin/{token}`.
             'unsubscribe_url' => env('VANI_CUSTOMER_UNSUBSCRIBE_URL'),
         ],
-        // OTP: khung gửi mã (OtpSender) cho mã xoá tài khoản và xác minh đăng ký.
+        // Mã một lần của khách (OneTimeCodes): đăng nhập, xác minh SĐT, đăng ký, xoá tài khoản.
         'otp' => [
             // Giới hạn yêu cầu OTP trong cửa sổ `window` giây (chống SMS pumping).
             'per_phone' => (int) env('VANI_OTP_PER_PHONE', 3),
@@ -447,6 +457,8 @@ return [
             // Hiệu lực mã (giây) và số lần nhập sai tối đa.
             'ttl' => (int) env('VANI_OTP_TTL', 300),
             'max_attempts' => (int) env('VANI_OTP_MAX_ATTEMPTS', 5),
+            // Giây phải đợi giữa hai lần xin mã.
+            'cooldown' => 60,
             // CHỈ dev: ghi mã OTP vào log khi chưa có kênh gửi tới SĐT.
             'log_sender' => (bool) env('VANI_OTP_LOG_SENDER', env('APP_ENV') === 'local'),
         ],

@@ -5,8 +5,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\OtpService;
-use Modules\Customer\Contracts\Data\OtpPurpose;
-use Modules\Customer\Contracts\OtpSender;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Persistence\Models\Customer;
@@ -15,6 +13,8 @@ use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Customer\Tests\Feature\Fixtures\FakeOtpSender;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Shared\Contracts\Data\OtpPurpose;
+use Modules\Shared\Contracts\OtpSender;
 
 require_once __DIR__.'/CustomerTestHelpers.php';
 
@@ -255,6 +255,6 @@ it('model:prune xoá mã OTP hết hạn, mã còn hạn vẫn dùng được (L
 
     $this->artisan('model:prune')->assertSuccessful();
 
-    expect(DB::table('customer_otps')->pluck('phone')->all())->toBe(['+84987654321']);
+    expect(DB::table('otp_challenges')->pluck('subject')->all())->toBe(['+84987654321']);
     $otp->verify('+84987654321', OtpPurpose::Register, FakeOtpSender::$codes['+84987654321|register']);
 });

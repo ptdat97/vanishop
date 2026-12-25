@@ -391,6 +391,17 @@ it('đăng ký tự chấp nhận (201) và qua mã OTP tới SĐT (0.5.114)', f
     assertStorefrontContract($this->postJson("{$this->api}/auth/register/verify-otp", ['phone' => '0987200002', 'code' => FakeOtpSender::$codes['+84987200002|register']])->assertOk(), '/auth/register/verify-otp', 'POST');
 });
 
+it('xác minh số điện thoại trong hồ sơ rồi đăng nhập bằng mã khớp schema', function () {
+    Cu::fakeOtp();
+    app(Settings::class)->set('core', AuthService::PHONE_LOGIN_SETTING, true);
+    $auth = Cu::auth(Cu::login($this, '0987200003'));
+    assertStorefrontContract($this->postJson("{$this->api}/me/phone/code", [], $auth)->assertStatus(202), '/me/phone/code', 'POST');
+    assertStorefrontContract($this->postJson("{$this->api}/me/phone/verify", ['code' => FakeOtpSender::$codes['+84987200003|verify_phone']], $auth)->assertOk(), '/me/phone/verify', 'POST');
+
+    $sent = assertStorefrontContract($this->postJson("{$this->api}/auth/phone/code", ['phone' => '0987200003'])->assertStatus(202), '/auth/phone/code', 'POST');
+    assertStorefrontContract($this->postJson("{$this->api}/auth/phone/login", ['challenge_id' => $sent->json('data.challenge_id'), 'code' => FakeOtpSender::$codes['+84987200003|login']])->assertOk(), '/auth/phone/login', 'POST');
+});
+
 it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, đồng ý nhận tin, đơn, giỏ, giá, xuất dữ liệu, quên mật khẩu, xoá tài khoản', function () {
     $register = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100001', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123'];
     assertStorefrontContract($this->postJson("{$this->api}/auth/register", $register)->assertStatus(202), '/auth/register', 'POST');

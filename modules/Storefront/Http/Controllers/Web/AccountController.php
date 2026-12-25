@@ -55,7 +55,7 @@ final class AccountController
             return redirect()->to(LocalizedUrls::route('storefront.account'));
         }
 
-        return view('theme::pages.account.login');
+        return view('theme::pages.account.login', ['phoneLogin' => $this->sessions->phoneLoginEnabled()]);
     }
 
     /**

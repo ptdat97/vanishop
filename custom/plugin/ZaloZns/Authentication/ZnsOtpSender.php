@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Plugin\ZaloZns\Authentication;
 
 use Illuminate\Support\Str;
-use Modules\Customer\Contracts\Data\CustomerContact;
-use Modules\Customer\Contracts\Data\OtpPurpose;
-use Modules\Customer\Contracts\OtpDeliveryFailed;
-use Modules\Customer\Contracts\OtpSender;
+use Modules\Shared\Contracts\Data\OtpPurpose;
+use Modules\Shared\Contracts\Data\OtpRecipient;
+use Modules\Shared\Contracts\OtpDeliveryFailed;
+use Modules\Shared\Contracts\OtpSender;
 use Plugin\ZaloZns\Connection\ZaloAccount;
 use Plugin\ZaloZns\Connection\ZaloSettings;
 use Plugin\ZaloZns\Messaging\MessageSender;
@@ -38,18 +38,20 @@ final class ZnsOtpSender implements OtpSender
         return 60;
     }
 
-    public function isAvailable(CustomerContact $contact): bool
+    public function isAvailable(OtpRecipient $recipient): bool
     {
-        return $contact->phone !== '' && $this->settings->otpEnabled() && $this->settings->otpTemplateId() !== '' && $this->account->connected();
+        return $recipient->phone !== '' && $this->settings->otpEnabled() && $this->settings->otpTemplateId() !== '' && $this->account->connected();
     }
 
-    public function send(CustomerContact $contact, string $code, OtpPurpose $purpose): void
+    public function send(OtpRecipient $recipient, string $code, OtpPurpose $purpose): ?string
     {
         $reply = $this->sender->send(
-            Message::OTP, $contact->phone, $this->settings->otpTemplateId(), [self::PARAM => $code], 'otp'.Str::lower((string) Str::ulid()),
+            Message::OTP, $recipient->phone, $this->settings->otpTemplateId(), [self::PARAM => $code], 'otp'.Str::lower((string) Str::ulid()),
         )['reply'];
         if ($reply?->ok !== true) {
             throw new OtpDeliveryFailed((string) $reply?->error);
         }
+
+        return $reply->text('msg_id');
     }
 }

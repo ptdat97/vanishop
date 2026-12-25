@@ -15,6 +15,8 @@ use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Contracts\Requests\ForgotPasswordRequest;
 use Modules\Customer\Contracts\Requests\LoginRequest;
+use Modules\Customer\Contracts\Requests\PhoneCodeRequest;
+use Modules\Customer\Contracts\Requests\PhoneLoginRequest;
 use Modules\Customer\Contracts\Requests\RegisterOtpRequest;
 use Modules\Customer\Contracts\Requests\RegisterRequest;
 use Modules\Customer\Contracts\Requests\ResetPasswordRequest;
@@ -95,6 +97,22 @@ final class AuthController
         $session = $this->auth->loginWithPassword($data['email'], $data['password'], (string) $request->ip(), $data['device'] ?? null);
 
         return $this->respond($session, $request, $data['cart_id'] ?? null);
+    }
+
+    /**
+     * Gửi mã đăng nhập tới SĐT → 202 `{challenge_id, channel, expires_in, resend_in}`, như nhau dù số có tài khoản hay chưa.
+     */
+    public function phoneCode(PhoneCodeRequest $request): JsonResponse
+    {
+        return response()->json(['data' => $this->auth->requestLoginCode($request->validated()['phone'], (string) $request->ip())->toArray()], 202);
+    }
+
+    public function phoneLogin(PhoneLoginRequest $request): JsonResponse
+    {
+        $data = $request->validated();
+        $this->signIn->assertCart($request, $data['cart_id'] ?? null);
+
+        return $this->respond($this->auth->loginWithCode((string) ($data['challenge_id'] ?? ''), $data['code'], $data['device'] ?? null), $request, $data['cart_id'] ?? null);
     }
 
     /**

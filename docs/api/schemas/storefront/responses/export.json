@@ -36,6 +36,7 @@
                         "has_password",
                         "preferred_locale",
                         "email_verified",
+                        "phone_verified",
                         "registered_at",
                         "created_at"
                     ],
@@ -87,6 +88,9 @@
                             ]
                         },
                         "email_verified": {
+                            "type": "boolean"
+                        },
+                        "phone_verified": {
                             "type": "boolean"
                         },
                         "registered_at": {

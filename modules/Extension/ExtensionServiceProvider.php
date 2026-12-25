@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Modules\Extension\Application\ActiveOtpSenders;
 use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Extension\Application\Admin\AdminMenuRegistry;
 use Modules\Extension\Application\Admin\Reports;
@@ -93,6 +94,7 @@ use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\OperationTasks;
+use Modules\Shared\Contracts\OtpSenders;
 use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\RouteCache;
@@ -194,6 +196,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
             config('vanishop.plugins.assets.url') === null ? null : (string) config('vanishop.plugins.assets.url'),
         ));
         $this->app->bind(PluginDirectory::class, PluginDirectoryService::class);
+        $this->app->bind(OtpSenders::class, ActiveOtpSenders::class);
 
         // Tác vụ vận hành (Admin → Hệ thống → Tác vụ vận hành): danh mục do module/plugin khai, lịch đọc từ scheduler.
         $this->app->singleton(OperationTaskRegistry::class);

@@ -10,6 +10,7 @@ use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Extension\Facades\Hook;
+use Modules\Shared\Contracts\Data\OtpIssued;
 use Modules\Shared\Support\StorefrontOrigin;
 
 final class CustomerAccountService implements CustomerAccounts
@@ -20,6 +21,7 @@ final class CustomerAccountService implements CustomerAccounts
         private readonly AddressBook $addresses,
         private readonly AccountLifecycle $lifecycle,
         private readonly ConsentService $consents,
+        private readonly OtpService $otp,
     ) {}
 
     public function updateProfile(int $customerId, array $attributes): CustomerData
@@ -32,6 +34,21 @@ final class CustomerAccountService implements CustomerAccounts
     public function setPassword(int $customerId, ?string $current, string $new, ?string $keepToken = null): void
     {
         $this->auth->setPassword($customerId, $current, $new, $keepToken);
+    }
+
+    public function canVerifyPhone(CustomerData $customer): bool
+    {
+        return $customer->phone !== null && ! $customer->phoneVerified && $this->otp->canReachPhone($customer->phone);
+    }
+
+    public function requestPhoneCode(int $customerId, string $ip): OtpIssued
+    {
+        return $this->auth->requestPhoneCode($customerId, $ip);
+    }
+
+    public function verifyPhone(int $customerId, string $code): CustomerData
+    {
+        return $this->auth->verifyPhone($customerId, $code);
     }
 
     public function address(int $customerId, int $addressId): ?array

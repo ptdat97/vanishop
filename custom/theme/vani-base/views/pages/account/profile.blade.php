@@ -11,6 +11,12 @@
             @method('PUT')
             <x-theme::field :label="__('theme::common.phone_number')">
                 <p class="mt-1 tabular-nums text-muted">{{ vani_phone($customer->phone) ?: '—' }}</p>
+                @if ($canVerifyPhone && ! $phoneCodeSent)
+                    <p class="mt-1 text-xs text-gold" data-phone-unverified>
+                        {{ __('theme::account.phone_not_verified_yet') }}
+                        <button type="submit" form="send-phone-code" class="underline underline-offset-4">{{ __('theme::account.send_phone_code') }}</button>
+                    </p>
+                @endif
             </x-theme::field>
             <x-theme::field for="full_name" :label="__('theme::common.full_name')">
                 <x-theme::input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{ old('full_name', $customer->fullName) }}" />
@@ -42,6 +48,23 @@
         </form>
         @if ($customer->email && ! $customer->emailVerified)
             <form id="resend-email-verification" action="{{ vani_route('storefront.account.email.resend') }}" method="post" hidden>@csrf</form>
+        @endif
+
+        @if ($canVerifyPhone)
+            <form id="send-phone-code" action="{{ vani_route('storefront.account.phone.code') }}" method="post" hidden>@csrf</form>
+            @if ($phoneCodeSent)
+                <form action="{{ vani_route('storefront.account.phone.verify') }}" method="post" class="mt-6 space-y-3 border-t border-border pt-6" data-phone-code-form>
+                    @csrf
+                    <p class="text-sm">{{ __('theme::account.register_otp_sent', ['phone' => vani_phone($customer->phone)]) }}</p>
+                    <x-theme::field for="code" :label="__('theme::account.register_otp_code')">
+                        <x-theme::input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required class="tabular-nums" />
+                    </x-theme::field>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <x-theme::button type="submit" variant="outline">{{ __('theme::account.verify_phone') }}</x-theme::button>
+                        <button type="submit" form="send-phone-code" class="inline-flex min-h-11 items-center text-sm underline">{{ __('theme::account.resend_deletion_code') }}</button>
+                    </div>
+                </form>
+            @endif
         @endif
 
         <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ $customer->hasPassword ? __('theme::account.change_password') : __('theme::account.set_password') }}</h2>

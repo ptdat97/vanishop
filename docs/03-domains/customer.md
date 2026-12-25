@@ -12,7 +12,7 @@
 |---|---|
 | Tài khoản hợp nhất của cửa hàng, hồ sơ, sổ địa chỉ, nhóm khách, tag | Loyalty, wishlist, size advisor, phân khúc RFM |
 | Consent theo kênh gửi × mục đích | Kênh gửi mã tới SĐT (`OtpSender`): [`vani.zalo-zns`](../../custom/plugin/ZaloZns/README.md) |
-| Xác thực: email + mật khẩu (mặc định), khung mã một lần (`OtpSender`) cho xoá tài khoản và xác minh đăng ký | Phương thức đăng nhập khác (`AuthProvider`): hiện không có |
+| Xác thực: email + mật khẩu (mặc định), mã gửi tới SĐT (tuỳ chọn), xác minh đăng ký, xác minh SĐT | Phương thức đăng nhập khác (`AuthProvider`): hiện không có |
 | Hợp nhất trùng lặp (merge) có audit | |
 | Quyền của chủ thể dữ liệu (xuất, rút consent, xoá/ẩn danh) | |
 
@@ -44,17 +44,13 @@ BB25–BB27 trong [danh mục bất biến](../07-database/database.md#2-danh-m�
 
 ## 4. Xác thực khách
 
-```php
-interface OtpSender
-{
-    public function channel(): string;                          // 'email', 'sms'
-    public function isAvailable(CustomerContactData $contact): bool;
-    public function send(CustomerContactData $contact, string $code, OtpPurpose $purpose): void;
-}
-```
-
+Mã một lần dùng khung chung `Shared\Contracts\OneTimeCodes` (cùng khung với nhân viên): Core sinh, băm và kiểm mã, plugin chỉ gửi qua `OtpSender`.
 - Email + mật khẩu: sai 5 lần/phút theo email + IP → `customer.too_many_attempts`; link xác minh hiệu lực 24 giờ (`vanishop.customer.email_auth.verify_ttl_hours`), tối đa 3 email mỗi địa chỉ trong 10 phút. Quên mật khẩu dùng Password broker `customers` của Laravel (`config/auth.php`, bảng `customer_password_reset_tokens`, link 60 phút, gửi lại cách nhau ≥ 60 giây, `auth:clear-resets customers` 04:25 hằng ngày); link mang `token` + `email`, đặt mật khẩu cần cả hai. Xác minh email sau khi đổi/thêm email trong hồ sơ cũng vậy: broker `customer_email_verifications` (bảng `customer_email_verification_tokens`, link 24 giờ, dùng một lần, link mới thay link cũ). Đăng ký chờ xác minh giữ cách riêng (thông tin đăng ký chờ trong `DurableCache`, tài khoản chỉ tạo khi bấm link) — Laravel không có bước này. Quên mật khẩu không báo email có phải tài khoản. Đặt lại mật khẩu bằng link thu hồi mọi phiên; khách tự đổi/đặt mật khẩu (`PUT /me/password`, `/tai-khoan/mat-khau`) thì thu hồi mọi phiên khác, giữ phiên đang thao tác. Frontend headless đặt `VANI_CUSTOMER_VERIFY_URL` (có `{token}`) / `VANI_CUSTOMER_RESET_URL`, `VANI_CUSTOMER_VERIFY_EMAIL_URL` (có `{token}` và `{email}`) để link trong email trỏ về app riêng. Link huỷ nhận tin marketing cũng vậy: `VANI_CUSTOMER_UNSUBSCRIBE_URL` (có `{token}`, client gọi `POST /auth/unsubscribe`; 0.5.163). Trống → trang Blade có chữ ký.
-- Mã một lần (OTP): 6 số, TTL 5 phút, tối đa 5 lần thử (cấu hình `vanishop.customer.otp.ttl|max_attempts`); mã hết hạn được xoá mỗi đêm (`model:prune`); giới hạn tần suất theo SĐT + IP (chống SMS pumping, [security](../15-security/security.md)).
+- Mã một lần (OTP): 6 số, hiệu lực 5 phút, tối đa 5 lần nhập sai, đợi 60 giây giữa hai lần xin, giới hạn theo SĐT và IP (`vanishop.customer.otp`); mã mới làm mã cũ hết dùng. Mỗi mã gắn với nhóm tài khoản, việc, số và lần xác thực nên không dùng chéo được. Bảng `otp_challenges` chỉ giữ băm của mã, xoá mỗi đêm khi hết hạn (`model:prune`).
+- **Đăng nhập bằng mã gửi tới SĐT:** cài đặt `core.customer.phone_login` (Bán hàng & thuế), mặc định tắt; chỉ hiện khi có kênh tới SĐT. Trang `/tai-khoan/dang-nhap/so-dien-thoai`, API `POST /auth/phone/code` rồi `POST /auth/phone/login`; `GET /store` báo `phone_login`.
+  - Xin mã không tra tài khoản: số có hay chưa có tài khoản nhận cùng câu trả lời.
+  - Đúng mã: chưa có hồ sơ → tạo tài khoản; hồ sơ khách vãng lai cùng số → thành tài khoản, giữ lịch sử đơn, bỏ email chưa xác minh trên hồ sơ (người đặt hàng gõ, giữ lại thì họ lấy được tài khoản qua "quên mật khẩu").
+  - Số thuộc tài khoản đã đăng ký mà **chưa xác minh số** → `customer.phone_not_verified`: người khác có thể đã đăng ký trước bằng số này. Khách đăng nhập email rồi xác minh số ở Hồ sơ (`POST /me/phone/code`, `POST /me/phone/verify`); không vào được email thì cửa hàng kiểm tra và xử lý ở Admin.
 - Web storefront dùng session cookie; Storefront API dùng Bearer token là personal access token của Sanctum (`personal_access_tokens`, `<id>|…`, hạn 90 ngày, [ADR-057](../19-adr/ADR-057-customer-sessions-sanctum.md)).
 
 ## 5. Giao tiếp khách hàng

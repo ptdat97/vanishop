@@ -2,9 +2,8 @@
 
 declare(strict_types=1);
 
-namespace Modules\Customer\Contracts;
+namespace Modules\Shared\Contracts;
 
-use Modules\Shared\Contracts\PluginApi;
 use RuntimeException;
 
 /**

@@ -100,7 +100,7 @@ NotificationChannelContract::define('shop.sample-sms', fn () => app(SampleSmsCha
 | `Inventory\Testing\InventoryStrategyContract` | chỉ **giảm** ATS, không âm |
 | `Pricing\Testing\PricingStrategyContract` | giá dương; giá gốc > giá bán; % giảm 1–99 |
 | `Notification\Testing\NotificationChannelContract` | canReach đúng; lỗi tạm thời → retryable; tin rỗng → permanent; không ném exception |
-| `Customer\Testing\OtpSenderContract` | lỗi nhà cung cấp chỉ ném `OtpDeliveryFailed` (để Core chuyển kênh) |
+| `Shared\Testing\OtpSenderContract` | lỗi nhà cung cấp chỉ ném `OtpDeliveryFailed` (để Core chuyển kênh) |
 | `Integration\Testing\ConnectorContract` | phân loại ok/retryable/permanent; `Idempotency-Key = messageId` |
 | `Integration\Testing\InboundHandlerContract` | xử lý lại cùng message không làm lại việc |
 

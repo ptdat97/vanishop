@@ -17,12 +17,13 @@ use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Contracts\Data\ExternalIdentity;
-use Modules\Customer\Contracts\Data\OtpPurpose;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerRegistered;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAccessToken;
 use Modules\Customer\Persistence\Models\CustomerIdentity;
+use Modules\Shared\Contracts\Data\OtpIssued;
+use Modules\Shared\Contracts\Data\OtpPurpose;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\DurableCache;
 use Modules\Shared\Support\Phones;
@@ -41,6 +42,9 @@ final class AuthService
 
     /** Cài đặt cửa hàng: xác minh khi đăng ký — `none` (tạo ngay) | `email` (link, mặc định) | `otp` (mã qua SĐT, cần plugin). */
     public const string VERIFICATION_SETTING = 'customer.registration_verification';
+
+    /** Cài đặt cửa hàng: khách đăng nhập bằng mã gửi tới SĐT (mặc định tắt). */
+    public const string PHONE_LOGIN_SETTING = 'customer.phone_login';
 
     public const string VERIFY_NONE = 'none';
 
@@ -110,10 +114,10 @@ final class AuthService
 
         $useOtp = $byEmail === null && ($mode === self::VERIFY_OTP || $mode === self::VERIFY_NONE) && $this->otp->canReachPhone($e164);
         if ($useOtp) {
-            DurableCache::store()->put(self::REGISTRATION_OTP_KEY.hash('sha256', $e164), $pending, now()->addSeconds($this->otp->ttlSeconds() * 2));
             $sent = $this->otp->requestToPhone($e164, OtpPurpose::Register, $ip);
+            DurableCache::store()->put(self::REGISTRATION_OTP_KEY.hash('sha256', $e164), $pending, now()->addSeconds($sent->expiresIn * 2));
 
-            return ['status' => 'verify_otp', ...$result, 'expires_in' => $sent['expires_in'], 'channel' => $sent['channel']];
+            return ['status' => 'verify_otp', ...$result, 'expires_in' => $sent->expiresIn, 'channel' => $sent->channel];
         }
 
         $this->throttleEmails("customer-register:{$email}");
@@ -310,6 +314,57 @@ final class AuthService
         return $this->startSession($customer, $device);
     }
 
+    /** Khách đăng nhập được bằng mã không: cửa hàng bật và đang có kênh tới SĐT. */
+    public function phoneLoginEnabled(): bool
+    {
+        return (bool) $this->settings->get('core', self::PHONE_LOGIN_SETTING, false) && $this->otp->reachesPhones();
+    }
+
+    /**
+     * Gửi mã đăng nhập. Không tra tài khoản: số có hay chưa có tài khoản nhận cùng câu trả lời (chống dò số).
+     */
+    public function requestLoginCode(string $phone, string $ip): OtpIssued
+    {
+        $this->assertPhoneLogin();
+
+        return $this->otp->requestToPhone(Phones::parse($phone)->e164 ?? throw CustomerRejected::phoneInvalid(), OtpPurpose::Login, $ip);
+    }
+
+    /**
+     * Đúng mã → đăng nhập; số chưa có hồ sơ thì tạo tài khoản, hồ sơ khách vãng lai cùng số thì thành tài khoản.
+     *
+     * @return array{customer: CustomerData, token: string, customer_id: int}
+     */
+    public function loginWithCode(string $challengeId, string $code, ?string $device = null): array
+    {
+        $this->assertPhoneLogin();
+        $phone = $this->otp->verifyChallenge(OtpPurpose::Login, $challengeId, $code);
+        try {
+            return $this->sessionForProvenPhone($phone, $device);
+        } catch (UniqueConstraintViolationException) {
+            // Hồ sơ cùng số vừa được tạo ở nơi khác (đặt hàng, đăng ký): đọc lại, mã đã dùng nên không bắt khách nhập lại.
+            return $this->sessionForProvenPhone($phone, $device);
+        }
+    }
+
+    /**
+     * Mã xác minh SĐT trên hồ sơ của khách đã đăng nhập.
+     */
+    public function requestPhoneCode(int $customerId, string $ip): OtpIssued
+    {
+        return $this->otp->requestToPhone($this->unverifiedPhone(Customer::query()->findOrFail($customerId)), OtpPurpose::VerifyPhone, $ip);
+    }
+
+    public function verifyPhone(int $customerId, string $code): CustomerData
+    {
+        $phone = $this->unverifiedPhone(Customer::query()->findOrFail($customerId));
+        $this->otp->verify($phone, OtpPurpose::VerifyPhone, $code);
+        // Điều kiện `phone`: số trên hồ sơ vừa đổi thì không đánh dấu nhầm số mới.
+        Customer::query()->whereKey($customerId)->where('phone', $phone)->update(['phone_verified_at' => now()]);
+
+        return CustomerService::toData(Customer::query()->findOrFail($customerId));
+    }
+
     /**
      * Quên mật khẩu: gửi link đặt lại (Password broker `customers`) nếu email là tài khoản đã đăng ký. Không báo email có
      * tồn tại hay không (chống dò tài khoản) — kể cả khi bị giới hạn tần suất.
@@ -445,6 +500,48 @@ final class AuthService
             }
 
             return CustomerService::toData($customer->refresh());
+        });
+    }
+
+    private function assertPhoneLogin(): void
+    {
+        if (! $this->phoneLoginEnabled()) {
+            throw CustomerRejected::phoneLoginDisabled();
+        }
+    }
+
+    private function unverifiedPhone(Customer $customer): string
+    {
+        return $customer->phone === null || $customer->phone_verified_at !== null ? throw CustomerRejected::phoneAlreadyVerified() : $customer->phone;
+    }
+
+    /**
+     * Tài khoản đã đăng ký mà số chưa xác minh thì từ chối: người khác có thể đã đăng ký trước bằng số này, cho vào là đưa khách
+     * vào tài khoản người đó vẫn giữ mật khẩu.
+     *
+     * @return array{customer: CustomerData, token: string, customer_id: int}
+     */
+    private function sessionForProvenPhone(string $phone, ?string $device): array
+    {
+        return DB::transaction(function () use ($phone, $device): array {
+            $customer = Customer::query()->where('phone_active', $phone)->lockForUpdate()->first();
+            if ($customer?->isRegistered() === true) {
+                return $customer->phone_verified_at === null ? throw CustomerRejected::phoneNotVerified() : $this->startSession($customer, $device);
+            }
+
+            $proven = ['registered_at' => now(), 'phone_verified_at' => now()];
+            $claimed = $customer !== null;
+            if ($customer !== null) {
+                // Email do người đặt đơn vãng lai gõ, chưa ai chứng minh: giữ lại thì "quên mật khẩu" gửi link tới người đó.
+                $customer->update($proven + ($customer->email_verified_at === null ? ['email' => null] : []));
+            } else {
+                $customer = Customer::query()->create($proven + [
+                    'public_id' => (string) Str::ulid(), 'phone' => $phone, 'status' => CustomerStatus::Active, 'preferred_locale' => App::getLocale(),
+                ]);
+            }
+            event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $claimed));
+
+            return $this->startSession($customer, $device);
         });
     }
 

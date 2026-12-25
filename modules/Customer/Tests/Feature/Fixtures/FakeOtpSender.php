@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Tests\Feature\Fixtures;
 
-use Modules\Customer\Contracts\Data\CustomerContact;
-use Modules\Customer\Contracts\Data\OtpPurpose;
-use Modules\Customer\Contracts\OtpSender;
+use Modules\Shared\Contracts\Data\OtpPurpose;
+use Modules\Shared\Contracts\Data\OtpRecipient;
+use Modules\Shared\Contracts\OtpSender;
 
 final class FakeOtpSender implements OtpSender
 {
@@ -25,13 +25,15 @@ final class FakeOtpSender implements OtpSender
         return 100;
     }
 
-    public function isAvailable(CustomerContact $contact): bool
+    public function isAvailable(OtpRecipient $recipient): bool
     {
         return self::$available;
     }
 
-    public function send(CustomerContact $contact, string $code, OtpPurpose $purpose): void
+    public function send(OtpRecipient $recipient, string $code, OtpPurpose $purpose): ?string
     {
-        self::$codes[$contact->phone.'|'.$purpose->value] = $code;
+        self::$codes[$recipient->phone.'|'.$purpose->value] = $code;
+
+        return 'sms-'.count(self::$codes);
     }
 }

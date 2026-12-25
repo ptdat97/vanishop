@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
+use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Context\CurrentContext;
@@ -32,6 +33,7 @@ final class StoreProfile
         private readonly Enrichment $enrichment,
         private readonly CurrentContext $context,
         private readonly Markets $markets,
+        private readonly CustomerSessions $customers,
     ) {}
 
     /**
@@ -42,6 +44,7 @@ final class StoreProfile
      *     market: array{current: string, options: list<array{country: string, label: string, market: string, currency: string}>},
      *     prices: array{visibility: string, hidden: bool},
      *     guest_checkout: bool,
+     *     phone_login: bool,
      *     popular_searches: list<string>,
      *     menu_locations: list<array{code: string, label: string, depth: int}>,
      *     theme: array{settings: array<string, array<string, mixed>>},
@@ -67,6 +70,8 @@ final class StoreProfile
                 'hidden' => $this->prices->hidden(),
             ],
             'guest_checkout' => (bool) $this->settings->get('core', 'storefront.guest_checkout', true),
+            // Hiện lựa chọn đăng nhập bằng mã gửi tới SĐT không.
+            'phone_login' => $this->customers->phoneLoginEnabled(),
             'popular_searches' => $this->popularSearches(),
             'menu_locations' => array_map(fn (string $code, array $location): array => ['code' => $code, 'label' => (string) $location['label'], 'depth' => (int) $location['depth']], array_keys($this->themes->menuLocations()), $this->themes->menuLocations()),
             // Cài đặt đầu/chân trang của theme (Admin → Giao diện → Đầu & chân trang), đã chọn theo ngôn ngữ.

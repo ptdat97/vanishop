@@ -9,6 +9,7 @@
         "market",
         "prices",
         "guest_checkout",
+        "phone_login",
         "popular_searches",
         "menu_locations",
         "theme",
@@ -163,6 +164,10 @@
                     "type": "boolean"
                 }
             }
+        },
+        "phone_login": {
+            "type": "boolean",
+            "description": "Khách đăng nhập được bằng mã gửi tới số điện thoại (POST /auth/phone/code)."
         },
         "guest_checkout": {
             "type": "boolean"

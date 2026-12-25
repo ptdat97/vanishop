@@ -28,6 +28,7 @@ use Modules\Shared\Application\DatabaseSettings;
 use Modules\Shared\Application\MarketConfiguration;
 use Modules\Shared\Application\MarketDirectory;
 use Modules\Shared\Application\MarketStoreCountries;
+use Modules\Shared\Application\Otp\OtpChallenges;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Application\PageCache\RequestPageTags;
 use Modules\Shared\Application\SettingDefinitions;
@@ -39,20 +40,25 @@ use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Contracts\Data\OperationTask;
+use Modules\Shared\Contracts\Data\OtpAudience;
 use Modules\Shared\Contracts\ExchangeRates;
 use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\MarketSetup;
+use Modules\Shared\Contracts\OneTimeCodes;
 use Modules\Shared\Contracts\OperationTasks;
+use Modules\Shared\Contracts\OtpSenders;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Contracts\StoreCountries;
 use Modules\Shared\Contracts\StoreCurrencies;
+use Modules\Shared\Domain\Otp\OtpLimits;
 use Modules\Shared\Http\LocalizedValidator;
 use Modules\Shared\Http\Middleware\FirstPartySession;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Persistence\Models\IdempotencyKey;
+use Modules\Shared\Persistence\Models\OtpChallenge;
 use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\DatabaseSessionHandler;
 use Modules\Shared\Support\ExternalCalls;
@@ -76,7 +82,12 @@ final class SharedServiceProvider extends ModuleServiceProvider
     {
         // `model:prune` dọn model module/plugin đã khai, không chỉ `app/Models`.
         $this->app->extend(PruneCommand::class, fn (PruneCommand $command, Application $app): PruneModelsCommand => $app->make(PruneModelsCommand::class));
-        $this->prunableModels([IdempotencyKey::class]);
+        $this->prunableModels([IdempotencyKey::class, OtpChallenge::class]);
+        // Mã một lần của khách và nhân viên; kênh gửi do module Extension cấp (`OtpSenders`).
+        $this->app->bind(OneTimeCodes::class, fn (Application $app): OtpChallenges => new OtpChallenges($app->make(OtpSenders::class), (string) config('app.key'), [
+            OtpAudience::Customer->value => OtpLimits::fromArray((array) config('vanishop.customer.otp')),
+            OtpAudience::Staff->value => OtpLimits::fromArray((array) config('vanishop.admin.otp')),
+        ]));
         $this->app->scoped(CurrentContext::class);
         $this->app->scoped(ReadOnlyRequest::class);
         // Cache trang (ADR-051): bộ gom tag theo request, hàng đợi xoá dùng chung.

@@ -256,10 +256,8 @@ interface Modules\Customer\Contracts\Customers
   idByPhone(string $e164): ?int
   resolveForCheckout(string $phone, string $fullName, ?string $email): int
   hasConsent(int $customerId, string $channel, string $purpose): bool
-class Modules\Customer\Contracts\Data\CustomerContact
-  __construct(string $phone, ?string $email = NULL, ?string $fullName = NULL, ?int $customerId = NULL)
 class Modules\Customer\Contracts\Data\CustomerData
-  __construct(int $id, string $publicId, ?string $phone, ?string $email, ?string $fullName, string $status, bool $registered, ?string $birthDate = NULL, ?string $gender = NULL, bool $hasPassword = false, ?string $preferredLocale = NULL, bool $emailVerified = false)
+  __construct(int $id, string $publicId, ?string $phone, ?string $email, ?string $fullName, string $status, bool $registered, ?string $birthDate = NULL, ?string $gender = NULL, bool $hasPassword = false, ?string $preferredLocale = NULL, bool $emailVerified = false, bool $phoneVerified = false)
   toArray(): array
 class Modules\Customer\Contracts\Data\CustomerSegment
   __construct(?int $groupId, ?string $groupCode, ?string $groupName, array $tags)
@@ -267,19 +265,6 @@ class Modules\Customer\Contracts\Data\CustomerSummary
   __construct(int $id, ?string $fullName, ?string $phone, ?string $email)
 class Modules\Customer\Contracts\Data\ExternalIdentity
   __construct(string $provider, string $subject, ?string $phone = NULL, bool $phoneVerified = false, ?string $email = NULL, bool $emailVerified = false, ?string $fullName = NULL)
-enum Modules\Customer\Contracts\Data\OtpPurpose
-  const DeleteAccount = \Modules\Customer\Contracts\Data\OtpPurpose::DeleteAccount
-  const Register = \Modules\Customer\Contracts\Data\OtpPurpose::Register
-  static cases(): array
-  static from(string|int $value): static
-  static tryFrom(string|int $value): ?static
-class Modules\Customer\Contracts\OtpDeliveryFailed extends RuntimeException
-interface Modules\Customer\Contracts\OtpSender
-  const TAG = 'vani.customer.otp_senders'
-  channel(): string
-  priority(): int
-  isAvailable(Modules\Customer\Contracts\Data\CustomerContact $contact): bool
-  send(Modules\Customer\Contracts\Data\CustomerContact $contact, string $code, Modules\Customer\Contracts\Data\OtpPurpose $purpose): void
 class Modules\Customer\Events\CustomerAnonymized
   __construct(int $customerId)
   static dispatch(...$arguments)
@@ -1289,6 +1274,16 @@ class Modules\Shared\Contracts\Data\OperationTask
   runsInBackground(): bool
   commandName(): string
   options(): array
+enum Modules\Shared\Contracts\Data\OtpPurpose
+  const Login = \Modules\Shared\Contracts\Data\OtpPurpose::Login
+  const VerifyPhone = \Modules\Shared\Contracts\Data\OtpPurpose::VerifyPhone
+  const Register = \Modules\Shared\Contracts\Data\OtpPurpose::Register
+  const DeleteAccount = \Modules\Shared\Contracts\Data\OtpPurpose::DeleteAccount
+  static cases(): array
+  static from(string|int $value): static
+  static tryFrom(string|int $value): ?static
+class Modules\Shared\Contracts\Data\OtpRecipient
+  __construct(string $phone, ?string $email = NULL, ?string $fullName = NULL)
 class Modules\Shared\Contracts\Data\SettingDefinition
   const TYPES = array (
   0 => 'string',
@@ -1317,6 +1312,13 @@ enum Modules\Shared\Contracts\Data\SettingGroup
   static from(string|int $value): static
   static tryFrom(string|int $value): ?static
 interface Modules\Shared\Contracts\InTransactionEvent
+class Modules\Shared\Contracts\OtpDeliveryFailed extends RuntimeException
+interface Modules\Shared\Contracts\OtpSender
+  const TAG = 'vani.otp.senders'
+  channel(): string
+  priority(): int
+  isAvailable(Modules\Shared\Contracts\Data\OtpRecipient $recipient): bool
+  send(Modules\Shared\Contracts\Data\OtpRecipient $recipient, string $code, Modules\Shared\Contracts\Data\OtpPurpose $purpose): ?string
 interface Modules\Shared\Contracts\PageCacheInvalidator [experimental]
   invalidate(string ...$tags): void
   invalidateNow(string ...$tags): void

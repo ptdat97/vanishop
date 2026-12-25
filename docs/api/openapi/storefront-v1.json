@@ -2955,6 +2955,149 @@
                 }
             }
         },
+        "/auth/phone/code": {
+            "post": {
+                "tags": [
+                    "Tài khoản"
+                ],
+                "summary": "Gửi mã đăng nhập tới số điện thoại",
+                "description": "Chỉ dùng khi `phone_login` của `GET /store` là true, không thì 422 `customer.phone_login_disabled`. Số có hay chưa có tài khoản nhận cùng câu trả lời. Xin mã mới trước `resend_in` giây hoặc quá nhiều lần → 429 `customer.otp_rate_limited`; mã mới làm mã cũ hết dùng được.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "phone"
+                                ],
+                                "properties": {
+                                    "phone": {
+                                        "type": "string",
+                                        "maxLength": 20
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "202": {
+                        "description": "Đã gửi mã.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/code-sent.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                }
+            }
+        },
+        "/auth/phone/login": {
+            "post": {
+                "tags": [
+                    "Tài khoản"
+                ],
+                "summary": "Đăng nhập bằng mã gửi tới số điện thoại",
+                "description": "Số chưa có tài khoản thì được tạo sau khi nhập đúng mã. Số thuộc tài khoản chưa xác minh số → 409 `customer.phone_not_verified` (đăng nhập bằng email rồi xác minh ở `/me/phone/code`).",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "challenge_id",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "challenge_id": {
+                                        "type": "string",
+                                        "minLength": 26,
+                                        "maxLength": 26,
+                                        "description": "Từ `POST /auth/phone/code`."
+                                    },
+                                    "code": {
+                                        "type": "string",
+                                        "maxLength": 10
+                                    },
+                                    "device": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 64
+                                    },
+                                    "cart_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "minLength": 26,
+                                        "maxLength": 26,
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`)."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Khách + token Bearer.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/customer-session.json"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                }
+            }
+        },
         "/auth/unsubscribe": {
             "post": {
                 "tags": [
@@ -3644,6 +3787,129 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/me/phone/code": {
+            "post": {
+                "tags": [
+                    "Tài khoản"
+                ],
+                "summary": "Gửi mã xác minh số điện thoại trên hồ sơ",
+                "description": "Đã xác minh hoặc chưa có số → 409 `customer.phone_already_verified`; cửa hàng chưa có kênh gửi mã → 422 `customer.otp_unavailable`.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "Đã gửi mã.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/code-sent.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/me/phone/verify": {
+            "post": {
+                "tags": [
+                    "Tài khoản"
+                ],
+                "summary": "Xác minh số điện thoại trên hồ sơ",
+                "description": "Sai hoặc hết hạn mã → 422 `customer.otp_invalid`.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "code"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "type": "string",
+                                        "maxLength": 10
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Khách với `phone_verified` là true.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/customer.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"

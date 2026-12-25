@@ -25,6 +25,7 @@ mountMainMenu();
 mountFooterSections();
 // Chỉ cửa hàng có hơn một thị trường mới có ô "Giao đến".
 if (document.querySelector('[data-vani-ship-to]')) import('./ship-to.js').then(({ mountShipTo }) => mountShipTo());
+if (document.querySelector('[data-vani-resend]')) import('./resend-code.js').then(({ mountResendCode }) => mountResendCode());
 if (document.querySelector('[data-address-country]')) import('./address-form.js').then(({ mountAddressForm }) => mountAddressForm());
 
 /*

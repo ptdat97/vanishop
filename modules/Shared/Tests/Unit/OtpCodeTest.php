@@ -1,6 +1,6 @@
 <?php
 
-use Modules\Customer\Domain\OtpCode;
+use Modules\Shared\Domain\Otp\OtpCode;
 
 it('sinh mã 6 chữ số, giữ số 0 đầu', function () {
     foreach (range(1, 50) as $ignored) {

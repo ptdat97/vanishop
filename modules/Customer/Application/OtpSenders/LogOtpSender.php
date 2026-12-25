@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Modules\Customer\Application\OtpSenders;
 
 use Illuminate\Support\Facades\Log;
-use Modules\Customer\Contracts\Data\CustomerContact;
-use Modules\Customer\Contracts\Data\OtpPurpose;
-use Modules\Customer\Contracts\OtpSender;
+use Modules\Shared\Contracts\Data\OtpPurpose;
+use Modules\Shared\Contracts\Data\OtpRecipient;
+use Modules\Shared\Contracts\OtpSender;
 
 /**
  * CHỈ cho môi trường dev: ghi mã vào log. Bật bằng `vanishop.customer.otp.log_sender` (mặc định chỉ khi APP_ENV=local).
@@ -26,13 +26,15 @@ final class LogOtpSender implements OtpSender
         return 0;
     }
 
-    public function isAvailable(CustomerContact $contact): bool
+    public function isAvailable(OtpRecipient $recipient): bool
     {
         return $this->enabled;
     }
 
-    public function send(CustomerContact $contact, string $code, OtpPurpose $purpose): void
+    public function send(OtpRecipient $recipient, string $code, OtpPurpose $purpose): ?string
     {
-        Log::info("[dev] OTP {$purpose->value} cho {$contact->phone}: {$code}");
+        Log::info("[dev] OTP {$purpose->value} cho {$recipient->phone}: {$code}");
+
+        return null;
     }
 }

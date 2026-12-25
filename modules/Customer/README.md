@@ -4,7 +4,7 @@
 
 ## Trách nhiệm
 
-Tài khoản khách hợp nhất (email là cách đăng nhập mặc định: đăng ký qua link xác minh, email + mật khẩu, quên mật khẩu; hồ sơ khách vãng lai theo SĐT), khung OTP cho plugin đăng nhập bằng SĐT, sổ địa chỉ, consent, nhóm/nhãn, ghi chú CSKH.
+Tài khoản khách hợp nhất (email là cách đăng nhập mặc định: đăng ký qua link xác minh, email + mật khẩu, quên mật khẩu; hồ sơ khách vãng lai theo SĐT), đăng nhập bằng mã gửi tới SĐT khi cửa hàng bật (mã do `OneTimeCodes` của Shared phát), sổ địa chỉ, consent, nhóm/nhãn, ghi chú CSKH.
 
 ## Bất biến
 
@@ -20,7 +20,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `customer_addresses`
 - `customer_consents`
 - `customer_consent_events`
-- `customer_otps`
 - `personal_access_tokens` (token phiên Sanctum, ADR-057; thay `customer_tokens` — migration cũ còn tạo, migration `move_customer_tokens_to_sanctum` gỡ)
 - `customer_password_reset_tokens`
 - `customer_email_verification_tokens`
@@ -28,6 +27,8 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `customer_groups`
 - `customer_tags`
 - `customer_notes`
+
+Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `customer_otps`, thay bằng `otp_challenges` của Shared.
 
 ## Contract công bố
 
@@ -43,8 +44,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `CustomerSegments` | interface | plugin |
 | `CustomerSessions` | interface | giữa module |
 | `Customers` | interface | plugin |
-| `OtpDeliveryFailed` | class | plugin |
-| `OtpSender` | interface | tag `vani.customer.otp_senders`, plugin |
 
 ## Event
 

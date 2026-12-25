@@ -3,13 +3,13 @@
 use Illuminate\Support\Facades\Http;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
-use Modules\Customer\Testing\OtpSenderContract;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Testing\PluginHealthCheckContract;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Testing\NotificationChannelContract;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Testing\OtpSenderContract;
 use Plugin\ZaloZns\Authentication\ZnsOtpSender;
 use Plugin\ZaloZns\Connection\ZaloHealthCheck;
 use Plugin\ZaloZns\Messaging\ZnsChannel;

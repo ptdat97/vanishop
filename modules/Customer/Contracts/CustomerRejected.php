@@ -28,12 +28,30 @@ final class CustomerRejected extends BusinessRuleViolation
 
     public static function otpRateLimited(int $retryAfter): self
     {
-        return new self(__('customer::messages.otp_rate_limited'), 'customer.otp_rate_limited', 429, ['retry_after' => $retryAfter]);
+        return new self(__('customer::messages.otp_rate_limited', ['seconds' => $retryAfter]), 'customer.otp_rate_limited', 429, ['retry_after' => $retryAfter]);
     }
 
     public static function otpUnavailable(): self
     {
         return new self(__('customer::messages.otp_unavailable'), 'customer.otp_unavailable', 422);
+    }
+
+    /** Cửa hàng không bật đăng nhập bằng mã gửi tới số điện thoại. */
+    public static function phoneLoginDisabled(): self
+    {
+        return new self(__('customer::messages.phone_login_disabled'), 'customer.phone_login_disabled', 422);
+    }
+
+    /** SĐT thuộc tài khoản đã đăng ký nhưng chưa ai chứng minh giữ số đó: đăng nhập cách khác rồi xác minh ở hồ sơ. */
+    public static function phoneNotVerified(): self
+    {
+        return new self(__('customer::messages.phone_not_verified'), 'customer.phone_not_verified', 409);
+    }
+
+    /** Xin mã xác minh khi SĐT đã xác minh hoặc tài khoản chưa có SĐT. */
+    public static function phoneAlreadyVerified(): self
+    {
+        return new self(__('customer::messages.phone_already_verified'), 'customer.phone_already_verified', 409);
     }
 
     public static function invalidCredentials(): self

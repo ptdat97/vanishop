@@ -11,6 +11,8 @@ Route::middleware('throttle:vani-customer-auth')->group(function () {
     Route::post('auth/register/verify-otp', [AuthController::class, 'verifyRegistrationOtp'])->name('auth.register.verify-otp');
     Route::post('auth/email/verify', [AuthController::class, 'verifyEmail'])->name('auth.email.verify');
     Route::post('auth/login', [AuthController::class, 'login'])->name('auth.login');
+    Route::post('auth/phone/code', [AuthController::class, 'phoneCode'])->name('auth.phone.code');
+    Route::post('auth/phone/login', [AuthController::class, 'phoneLogin'])->name('auth.phone.login');
     Route::post('auth/password/forgot', [AuthController::class, 'forgotPassword'])->name('auth.password.forgot');
     Route::post('auth/password/reset', [AuthController::class, 'resetPassword'])->name('auth.password.reset');
     Route::post('auth/unsubscribe', [AuthController::class, 'unsubscribe'])->name('auth.unsubscribe');
@@ -28,6 +30,8 @@ Route::middleware('vani.customer')->group(function () {
     Route::post('me/delete/code', [AccountController::class, 'deletionCode'])->middleware('throttle:vani-customer-auth')->name('me.deletion.code');
     Route::put('me/password', [AccountController::class, 'password'])->middleware('throttle:vani-customer-auth')->name('me.password');
     Route::post('me/email/verification', [AccountController::class, 'sendEmailVerification'])->middleware('throttle:vani-customer-auth')->name('me.email.verification');
+    Route::post('me/phone/code', [AccountController::class, 'phoneCode'])->middleware('throttle:vani-customer-auth')->name('me.phone.code');
+    Route::post('me/phone/verify', [AccountController::class, 'verifyPhone'])->middleware('throttle:vani-customer-auth')->name('me.phone.verify');
     Route::get('me/export', [AccountController::class, 'export'])->name('me.export');
     Route::get('me/addresses', [AccountController::class, 'addresses'])->name('me.addresses.index');
     Route::post('me/addresses', [AccountController::class, 'storeAddress'])->name('me.addresses.store');

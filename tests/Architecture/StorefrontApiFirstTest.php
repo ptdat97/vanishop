@@ -36,6 +36,10 @@ const STOREFRONT_API_PAIRS = [
     'storefront.order.returns.photos' => ['api.storefront.v1.orders.returns.photos'],
     'storefront.order.returns.cancel' => ['api.storefront.v1.orders.returns.cancel'],
     'storefront.account.authenticate' => ['api.storefront.v1.auth.login'],
+    'storefront.account.login.phone.code' => ['api.storefront.v1.auth.phone.code'],
+    'storefront.account.login.phone.verify' => ['api.storefront.v1.auth.phone.login'],
+    'storefront.account.phone.code' => ['api.storefront.v1.me.phone.code'],
+    'storefront.account.phone.verify' => ['api.storefront.v1.me.phone.verify'],
     'storefront.account.register.store' => ['api.storefront.v1.auth.register'],
     'storefront.account.register.otp.verify' => ['api.storefront.v1.auth.register.verify-otp'],
     'storefront.account.password.email' => ['api.storefront.v1.auth.password.forgot'],
@@ -76,6 +80,7 @@ const STOREFRONT_SHARED_INPUT = [
     'storefront.account.register.store', 'storefront.account.register.otp.verify', 'storefront.account.password.update-forgotten',
     'storefront.account.addresses.store', 'storefront.account.addresses.update',
     'storefront.order.received', 'storefront.order.returns.shipped', 'storefront.order.returns.photos',
+    'storefront.account.login.phone.code', 'storefront.account.login.phone.verify', 'storefront.account.phone.verify',
     'storefront.account.authenticate', 'storefront.account.password.email', 'storefront.account.order.cancel',
     'storefront.account.delete.confirm', 'storefront.track.search', 'storefront.order.pay',
 ];
@@ -90,6 +95,7 @@ const STOREFRONT_NO_INPUT = [
     'storefront.order.returns.cancel' => 'yêu cầu đổi trả nằm trên URL',
     'storefront.account.logout' => 'chỉ cần phiên/token',
     'storefront.account.email.resend' => 'chỉ cần phiên/token',
+    'storefront.account.phone.code' => 'chỉ cần phiên/token',
     'storefront.account.delete.code' => 'chỉ cần phiên/token (gửi mã tới liên hệ trên hồ sơ)',
     'storefront.account.unsubscribe.confirm' => 'khách và kênh nằm trên URL có chữ ký (link trong email); API dùng `PUT /me/consents` (ConsentRequest)',
     'storefront.account.addresses.default' => 'Blade chỉ đặt mặc định (id trên URL); API đặt mặc định qua `PUT /me/addresses/{id}` (AddressRequest)',
@@ -263,6 +269,7 @@ const STOREFRONT_SERVICE_DIFFERENCES = [
     'storefront.account.register.store' => 'tự chấp nhận đăng ký (0.5.114) đăng nhập ngay: gộp giỏ như đăng nhập — Blade CustomerSignIn, API Carts::attachToCustomer; đăng ký cùng CustomerSessions',
     'storefront.cart.update' => 'giỏ mini Blade cần dòng và số lượng trước khi đổi để báo thay đổi (CartLineUpdater, không dựng giỏ trước khi sửa) — API chỉ trả giỏ (Carts::updateLine); cùng CartService',
     'storefront.cart.remove' => 'giỏ mini Blade cần dòng vừa xoá để báo thay đổi (CartLineRemover) — API chỉ trả giỏ (Carts::removeLine); cùng CartService',
+    'storefront.account.login.phone.verify' => 'như đăng nhập: gộp giỏ — Blade CustomerSignIn, API Carts::attachToCustomer; xác thực cùng CustomerSessions',
     'storefront.account.register.otp.verify' => 'như đăng nhập: gộp giỏ — Blade CustomerSignIn, API Carts::attachToCustomer; xác minh cùng CustomerSessions',
 ];
 
@@ -405,6 +412,7 @@ const STOREFRONT_WEB_ONLY_PAGES = [
     'storefront.sitemap' => 'trình bày web (SEO)',
     'storefront.sitemap.page' => 'trình bày web (SEO)',
     'storefront.account.login' => 'form thuần; app gọi POST /auth/login (và GET /auth/social cho nút đăng nhập mạng xã hội)',
+    'storefront.account.login.phone' => 'form thuần (nhập số, nhập mã); app gọi POST /auth/phone/code và POST /auth/phone/login, biết đang bật qua `phone_login` của GET /store',
     'storefront.account.register' => 'form thuần; app gọi POST /auth/register',
     'storefront.account.register.otp' => 'form nhập mã thuần (SĐT trong phiên); app gọi POST /auth/register/verify-otp',
     'storefront.account.password.forgot' => 'form thuần; app gọi POST /auth/password/forgot',
@@ -546,6 +554,8 @@ const STOREFRONT_VIEW_DATA = [
     'storefront.account.profile' => [
         'customer' => 'CustomerSessions',
         'marketingEmail' => 'CustomerAccounts',
+        'canVerifyPhone' => 'CustomerAccounts',
+        'phoneCodeSent' => 'view-only: trạng thái form (flash) sau khi gửi mã',
     ],
     'storefront.account.addresses' => ['addresses' => 'CustomerSessions'],
     'storefront.account.addresses.create' => [

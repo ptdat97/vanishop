@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Plugin\ZaloZns;
 
 use Illuminate\Console\Scheduling\Schedule;
-use Modules\Customer\Contracts\OtpSender;
 use Modules\Extension\Contracts\PluginHealthCheck;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Notification\Contracts\NotificationChannel;
 use Modules\Shared\Contracts\Data\OperationTask;
+use Modules\Shared\Contracts\OtpSender;
 use Plugin\ZaloZns\Authentication\ZnsOtpSender;
 use Plugin\ZaloZns\Connection\ZaloHealthCheck;
 use Plugin\ZaloZns\Console\SyncCommand;

@@ -86,4 +86,13 @@ return [
     'verification_sent_existing' => 'Email hoặc số điện thoại bạn nhập đã từng đặt hàng tại cửa hàng, nên cần xác minh để bảo vệ lịch sử đơn. Chúng tôi đã gửi link xác minh tới :email — bấm vào link để hoàn tất đăng ký.',
     'verification_sent' => 'Chúng tôi đã gửi link xác minh tới :email. Bấm vào link trong email để hoàn tất đăng ký.',
     'view_orders' => 'xem đơn hàng',
+    'phone_login_title' => 'Đăng nhập bằng số điện thoại',
+    'phone_login_intro' => 'Nhập số điện thoại, chúng tôi gửi mã để bạn đăng nhập không cần mật khẩu. Số chưa có tài khoản sẽ được tạo tài khoản mới.',
+    'phone_login_send' => 'Gửi mã',
+    'phone_login_change' => 'Đổi số điện thoại',
+    'phone_login_use_password' => 'Đăng nhập bằng email và mật khẩu',
+    'resend_code_wait' => 'Gửi lại mã sau :seconds giây',
+    'phone_not_verified_yet' => 'Số điện thoại chưa xác minh.',
+    'send_phone_code' => 'Gửi mã xác minh',
+    'verify_phone' => 'Xác minh số điện thoại',
 ];

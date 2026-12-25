@@ -6,7 +6,7 @@ Gửi tin đơn hàng và mã xác thực qua Zalo theo mẫu đã được Zalo
 |---|---|---|
 | `Connection/` | Kết nối Official Account (OAuth v4 + PKCE), giữ token, gọi API | Kết nối ở Admin → Hệ thống → Zalo |
 | `Messaging/` | Kênh `zns` của Notification, sổ tin, mẫu tin, webhook | Bật từng mẫu tin kênh `zns` ở Admin → Thông báo |
-| `Authentication/` | `OtpSender` kênh `zns`: xác minh đăng ký, xoá tài khoản | Cấu hình `otp_enabled` |
+| `Authentication/` | `OtpSender` kênh `zns`: đăng nhập, xác minh số điện thoại, đăng ký, xoá tài khoản | Cấu hình `otp_enabled` |
 
 Hai phần sau độc lập: tắt mã xác thực không ảnh hưởng tin đơn hàng và ngược lại.
 
@@ -16,7 +16,7 @@ Hai phần sau độc lập: tắt mã xác thực không ảnh hưởng tin đ�
 2. Admin → Plugin → Zalo: nhập App ID, khoá bí mật ứng dụng, khoá bí mật webhook của OA.
 3. Admin → Hệ thống → Zalo: chép địa chỉ callback và webhook sang ứng dụng Zalo, bấm **Kết nối Zalo**.
 4. Tin đơn hàng: tạo mẫu kênh `zns` ở Admin → Thông báo với tham số thay cho nội dung, ví dụ `{"template_id": "231234", "params": {"order_code": "{{ order_number }}"}}`.
-5. Mã xác thực: nhập ID mẫu loại OTP rồi bật. Muốn khách xác minh số điện thoại khi đăng ký thì chọn cách xác minh OTP trong cài đặt khách hàng.
+5. Mã xác thực: nhập ID mẫu loại OTP rồi bật. Muốn khách xác minh số điện thoại khi đăng ký thì chọn cách xác minh OTP trong cài đặt khách hàng; muốn khách đăng nhập bằng mã thì bật "Đăng nhập bằng mã gửi tới số điện thoại" cùng chỗ.
 
 ## Quy ước
 

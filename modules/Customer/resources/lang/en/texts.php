@@ -36,6 +36,10 @@ return [
         'no_notes_yet' => 'No notes yet',
         'note_customer_pick_up_after' => 'Note (e.g. customer will pick up after 6pm)',
     ],
+    'phone_login' => [
+        'label' => 'Sign in with a code sent to the phone number',
+        'help' => 'Customers enter their phone number, receive a code and sign in without a password; a number without an account gets one after the correct code is entered. Needs a plugin that can send codes to phone numbers; without one the option stays hidden from customers.',
+    ],
     'registration_verification' => [
         'label' => 'Verification when customers sign up',
         'none' => 'None — create the account once all details are filled in',

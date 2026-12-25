@@ -86,4 +86,13 @@ return [
     'verification_sent_existing' => 'The email or phone number you entered has placed orders with this store before, so we need to verify it to protect that order history. We sent a verification link to :email — click it to finish signing up.',
     'verification_sent' => 'We have sent a verification link to :email. Open the link in the email to finish signing up.',
     'view_orders' => 'view your orders',
+    'phone_login_title' => 'Sign in with your phone number',
+    'phone_login_intro' => 'Enter your phone number and we will send a code so you can sign in without a password. A number without an account gets a new one.',
+    'phone_login_send' => 'Send code',
+    'phone_login_change' => 'Use another number',
+    'phone_login_use_password' => 'Sign in with email and password',
+    'resend_code_wait' => 'Resend code in :seconds seconds',
+    'phone_not_verified_yet' => 'Phone number not verified yet.',
+    'send_phone_code' => 'Send verification code',
+    'verify_phone' => 'Verify phone number',
 ];

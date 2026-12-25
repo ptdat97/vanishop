@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Modules\Customer\Domain;
+namespace Modules\Shared\Domain\Otp;
 
 /**
- * OTP 6 số (docs/03-domains/customer.md §4). Hiệu lực và số lần thử: cấu hình `vanishop.customer.otp.ttl|max_attempts`.
+ * Mã một lần 6 số. Hiệu lực và số lần thử: {@see OtpLimits}.
  */
 final class OtpCode
 {
@@ -17,11 +17,11 @@ final class OtpCode
     }
 
     /**
-     * HMAC với khoá bí mật của ứng dụng: lộ bảng OTP không đủ để dò mã 6 số.
+     * HMAC với khoá bí mật của ứng dụng: lộ bảng mã không đủ để dò mã 6 số. `$binding` gắn mã với đúng một lần xác thực.
      */
-    public static function hash(string $secret, string $phone, string $code): string
+    public static function hash(string $secret, string $binding, string $code): string
     {
-        return hash_hmac('sha256', $phone.'|'.$code, $secret);
+        return hash_hmac('sha256', $binding.'|'.$code, $secret);
     }
 
     public static function isWellFormed(string $code): bool

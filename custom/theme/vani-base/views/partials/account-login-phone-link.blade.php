@@ -1,0 +1,1 @@
+<a href="{{ vani_route('storefront.account.login.phone') }}" class="mt-3 flex min-h-11 items-center justify-center border border-border text-sm font-medium hover:border-ink" data-vani-phone-login>{{ __('theme::account.phone_login_title') }}</a>

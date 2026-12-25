@@ -36,6 +36,10 @@ return [
         'no_notes_yet' => 'Chưa có ghi chú',
         'note_customer_pick_up_after' => 'Ghi chú (vd. khách hẹn nhận sau 18h)',
     ],
+    'phone_login' => [
+        'label' => 'Đăng nhập bằng mã gửi tới số điện thoại',
+        'help' => 'Khách nhập số điện thoại, nhận mã và đăng nhập không cần mật khẩu; số chưa có tài khoản thì được tạo tài khoản sau khi nhập đúng mã. Cần plugin gửi được mã tới số điện thoại; chưa có thì lựa chọn này không hiện với khách.',
+    ],
     'registration_verification' => [
         'label' => 'Xác minh khi khách đăng ký',
         'none' => 'Không — tạo tài khoản ngay khi điền đủ thông tin',

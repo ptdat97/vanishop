@@ -3,13 +3,13 @@
 use Illuminate\Support\Facades\DB;
 use Modules\Customer\Application\OtpService;
 use Modules\Customer\Contracts\CustomerRejected;
-use Modules\Customer\Contracts\Data\CustomerContact;
-use Modules\Customer\Contracts\Data\OtpPurpose;
-use Modules\Customer\Contracts\OtpDeliveryFailed;
-use Modules\Customer\Contracts\OtpSender;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Customer\Tests\Feature\Fixtures\FakeOtpSender;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Shared\Contracts\Data\OtpPurpose;
+use Modules\Shared\Contracts\Data\OtpRecipient;
+use Modules\Shared\Contracts\OtpDeliveryFailed;
+use Modules\Shared\Contracts\OtpSender;
 
 require_once __DIR__.'/CustomerTestHelpers.php';
 
@@ -41,16 +41,21 @@ it('nhập sai 5 lần thì mã bị huỷ (chống dò mã); mã đúng chỉ d
     }
     expect(($this->errorOf)(fn () => ($this->verify)($code)))->toBe('customer.otp_invalid');
 
+    $this->travel(61)->seconds();
     ($this->request)();
     $code = FakeOtpSender::$codes[$this->phone.'|register'];
     expect(($this->errorOf)(fn () => ($this->verify)($code)))->toBeNull()
         ->and(($this->errorOf)(fn () => ($this->verify)($code)))->toBe('customer.otp_invalid');
 });
 
-it('quá 3 lần yêu cầu mã cho một SĐT → otp_rate_limited; không có kênh gửi → otp_unavailable', function () {
-    foreach (range(1, 3) as $ignored) {
+it('xin mã mới quá sớm hoặc quá 3 lần cho một SĐT → otp_rate_limited; không có kênh gửi → otp_unavailable', function () {
+    ($this->request)();
+    expect(($this->errorOf)($this->request))->toBe('customer.otp_rate_limited');
+    foreach (range(1, 2) as $ignored) {
+        $this->travel(61)->seconds();
         ($this->request)();
     }
+    $this->travel(61)->seconds();
     expect(($this->errorOf)($this->request))->toBe('customer.otp_rate_limited');
 
     FakeOtpSender::$available = false;
@@ -71,12 +76,12 @@ it('kênh ưu tiên gửi lỗi → chuyển sang kênh kế tiếp', function (
             return 200;
         }
 
-        public function isAvailable(CustomerContact $contact): bool
+        public function isAvailable(OtpRecipient $recipient): bool
         {
             return true;
         }
 
-        public function send(CustomerContact $contact, string $code, OtpPurpose $purpose): void
+        public function send(OtpRecipient $recipient, string $code, OtpPurpose $purpose): ?string
         {
             throw new OtpDeliveryFailed('nhà cung cấp lỗi');
         }
@@ -84,6 +89,6 @@ it('kênh ưu tiên gửi lỗi → chuyển sang kênh kế tiếp', function (
     app()->instance($failing::class, $failing);
     app(Extensions::class)->tag([$failing::class], OtpSender::TAG);
 
-    expect(($this->request)()['channel'])->toBe('sms')
-        ->and(DB::table('customer_otps')->value('channel'))->toBe('sms');
+    expect(($this->request)()->channel)->toBe('sms')
+        ->and(DB::table('otp_challenges')->value('channel'))->toBe('sms');
 });

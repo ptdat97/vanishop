@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Customer\Contracts;
 
 use Modules\Customer\Contracts\Data\CustomerData;
+use Modules\Shared\Contracts\Data\OtpIssued;
 
 /**
  * Service contract: đăng nhập khách cho bề mặt khác ngoài Storefront API (native storefront lưu token trong phiên).
@@ -58,6 +59,23 @@ interface CustomerSessions
      * @return array{customer: CustomerData, token: string}
      */
     public function loginWithPassword(string $email, string $password, string $ip, ?string $device = null): array;
+
+    /** Khách đăng nhập được bằng mã gửi tới SĐT không (cài đặt `customer.phone_login` và có kênh gửi). */
+    public function phoneLoginEnabled(): bool;
+
+    /**
+     * Gửi mã đăng nhập tới SĐT. Số có hay chưa có tài khoản nhận cùng kết quả. Lỗi: `customer.phone_login_disabled`,
+     * `customer.phone_invalid`, `customer.otp_rate_limited`, `customer.otp_unavailable`.
+     */
+    public function requestLoginCode(string $phone, string $ip): OtpIssued;
+
+    /**
+     * Đúng mã → đăng nhập; số chưa có tài khoản thì tạo (nhận hồ sơ khách vãng lai cùng số nếu có). Số thuộc tài khoản đã đăng ký
+     * mà chưa xác minh → `customer.phone_not_verified`; sai/hết hạn mã → `customer.otp_invalid`.
+     *
+     * @return array{customer: CustomerData, token: string}
+     */
+    public function loginWithCode(string $challengeId, string $code, ?string $device = null): array;
 
     /** Gửi link đặt lại mật khẩu nếu email là tài khoản; không báo email có tồn tại hay không. */
     public function requestPasswordReset(string $email): void;

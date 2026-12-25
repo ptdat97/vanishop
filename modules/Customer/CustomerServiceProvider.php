@@ -39,12 +39,10 @@ use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Customer\Contracts\CustomerSessions;
-use Modules\Customer\Contracts\OtpSender;
 use Modules\Customer\Http\Middleware\AuthenticateCustomer;
 use Modules\Customer\Http\Middleware\CustomerSession;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAccessToken;
-use Modules\Customer\Persistence\Models\CustomerOtp;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\AdminSearchProvider;
 use Modules\Extension\Contracts\Extensions;
@@ -64,6 +62,7 @@ use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\OperationTasks;
+use Modules\Shared\Contracts\OtpSender;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\RateLimits;
 use Modules\Shared\Support\ModuleServiceProvider;
@@ -94,15 +93,6 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $this->app->bind(CustomerGroupDirectory::class, fn (Application $app): CustomerGroupDirectory => $app->make(CustomerSegmentService::class));
         $this->app->bind(CustomerSessions::class, CustomerSessionService::class);
         $this->app->bind(CustomerAccounts::class, CustomerAccountService::class);
-        $this->app->bind(OtpService::class, fn (Application $app): OtpService => new OtpService(
-            $app->make(Extensions::class),
-            (string) config('app.key'),
-            (int) config('vanishop.customer.otp.per_phone', 3),
-            (int) config('vanishop.customer.otp.per_ip', 10),
-            (int) config('vanishop.customer.otp.window', 600),
-            (int) config('vanishop.customer.otp.ttl', 300),
-            (int) config('vanishop.customer.otp.max_attempts', 5),
-        ));
         $this->app->bind(AuthService::class, fn (Application $app): AuthService => new AuthService(
             $app->make(OtpService::class), $app->make(CustomerService::class), $app->make(AccountEmails::class), $app->make(ConsentService::class),
             $app->make(Settings::class), $app->make(PasswordBrokerFactory::class),
@@ -120,7 +110,6 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         // Nhật ký thao tác: mã và link của đối tượng.
         $this->app->make(AuditSubjects::class)->define(new AuditSubject('customer', 'admin.customers.show', 'customers.view', fn () => Customer::query(), routeKey: 'public_id'));
         $this->app->make(Extensions::class)->tag([CustomerAdminSearch::class], AdminSearchProvider::TAG);
-        $this->prunableModels([CustomerOtp::class]);
         // Xác minh khi khách tự đăng ký (0.5.114): Admin → Cài đặt → Bán hàng & thuế.
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', AuthService::VERIFICATION_SETTING, 'customer::texts.registration_verification.label', 'select', AuthService::VERIFY_EMAIL,
@@ -131,6 +120,10 @@ final class CustomerServiceProvider extends ModuleServiceProvider
             ],
             help: 'customer::texts.registration_verification.help',
             group: SettingGroup::Sales,
+        ));
+        $this->app->make(Settings::class)->define(new SettingDefinition(
+            'core', AuthService::PHONE_LOGIN_SETTING, 'customer::texts.phone_login.label', 'bool', false,
+            help: 'customer::texts.phone_login.help', group: SettingGroup::Sales,
         ));
         $permissions->register('customers.view', 'customer::texts.customer_service_provider.view_customers_owner_level', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING, PermissionRegistry::PRESET_ANALYST]);
         $permissions->register('customers.merge', 'customer::texts.customer_service_provider.merge_duplicate_customers', [PermissionRegistry::PRESET_ORDER_OPS]);

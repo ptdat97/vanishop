@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Customer\Contracts;
 
 use Modules\Customer\Contracts\Data\CustomerData;
+use Modules\Shared\Contracts\Data\OtpIssued;
 
 /**
  * Service contract: khách tự quản lý tài khoản (hồ sơ, mật khẩu, sổ địa chỉ, xoá tài khoản) — cho bề mặt ngoài Storefront API
@@ -22,6 +23,17 @@ interface CustomerAccounts
      * hồi; chỉ giữ phiên của token `$keepToken` (phiên đang thao tác), null → thu hồi tất cả.
      */
     public function setPassword(int $customerId, ?string $current, string $new, ?string $keepToken = null): void;
+
+    /** Khách xác minh được SĐT trên hồ sơ lúc này không: có SĐT chưa xác minh và có kênh gửi mã tới SĐT. */
+    public function canVerifyPhone(CustomerData $customer): bool;
+
+    /**
+     * Gửi mã xác minh SĐT trên hồ sơ. Chưa có SĐT hoặc đã xác minh → `customer.phone_already_verified`; lỗi gửi mã như đăng nhập.
+     */
+    public function requestPhoneCode(int $customerId, string $ip): OtpIssued;
+
+    /** Đúng mã → SĐT đã xác minh; sai/hết hạn → `customer.otp_invalid`. */
+    public function verifyPhone(int $customerId, string $code): CustomerData;
 
     /**
      * @return array<string, mixed>|null địa chỉ thuộc khách, null nếu không có

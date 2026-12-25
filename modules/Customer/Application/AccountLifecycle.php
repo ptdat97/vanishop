@@ -6,7 +6,6 @@ namespace Modules\Customer\Application;
 
 use Illuminate\Support\Facades\DB;
 use Modules\Customer\Contracts\CustomerRejected;
-use Modules\Customer\Contracts\Data\OtpPurpose;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
@@ -19,6 +18,7 @@ use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\OrderWriter;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Data\OtpPurpose;
 use Modules\Shared\Support\StoreClock;
 
 /**
@@ -70,7 +70,9 @@ final class AccountLifecycle
             throw CustomerRejected::deletionBlocked($blockers);
         }
 
-        return $this->otp->requestForCustomer($customer->id, $customer->phone, $customer->email, $customer->full_name, OtpPurpose::DeleteAccount, $ip);
+        $sent = $this->otp->requestForCustomer($customer->id, $customer->phone, $customer->email, $customer->full_name, OtpPurpose::DeleteAccount, $ip);
+
+        return ['channel' => $sent->channel, 'expires_in' => $sent->expiresIn];
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Modules\Customer\Application;
 
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
+use Modules\Shared\Contracts\Data\OtpIssued;
 
 final class CustomerSessionService implements CustomerSessions
 {
@@ -36,6 +37,23 @@ final class CustomerSessionService implements CustomerSessions
     public function loginWithPassword(string $email, string $password, string $ip, ?string $device = null): array
     {
         $session = $this->auth->loginWithPassword($email, $password, $ip, $device);
+
+        return ['customer' => $session['customer'], 'token' => $session['token']];
+    }
+
+    public function phoneLoginEnabled(): bool
+    {
+        return $this->auth->phoneLoginEnabled();
+    }
+
+    public function requestLoginCode(string $phone, string $ip): OtpIssued
+    {
+        return $this->auth->requestLoginCode($phone, $ip);
+    }
+
+    public function loginWithCode(string $challengeId, string $code, ?string $device = null): array
+    {
+        $session = $this->auth->loginWithCode($challengeId, $code, $device);
 
         return ['customer' => $session['customer'], 'token' => $session['token']];
     }

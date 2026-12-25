@@ -155,6 +155,7 @@ final class CustomerService implements Customers
             $customer->id, $customer->public_id, $customer->phone, $customer->email, $customer->full_name, $customer->status->value,
             $customer->isRegistered(), $customer->birth_date?->format('Y-m-d'), $customer->gender, $customer->password !== null,
             $customer->preferred_locale, $customer->email !== null && $customer->email_verified_at !== null,
+            $customer->phone !== null && $customer->phone_verified_at !== null,
         );
     }
 }

@@ -8,13 +8,13 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
-use Modules\Customer\Contracts\Data\CustomerContact;
-use Modules\Customer\Contracts\Data\OtpPurpose;
-use Modules\Customer\Contracts\OtpDeliveryFailed;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Contracts\Data\HealthStatus;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
+use Modules\Shared\Contracts\Data\OtpPurpose;
+use Modules\Shared\Contracts\Data\OtpRecipient;
+use Modules\Shared\Contracts\OtpDeliveryFailed;
 use Modules\Shared\Contracts\Settings;
 use Plugin\ZaloZns\Authentication\ZnsOtpSender;
 use Plugin\ZaloZns\Connection\ZaloHealthCheck;
@@ -131,12 +131,12 @@ it('chưa kết nối hoặc mẫu tin thiếu id → vĩnh viễn, không gọi
 });
 
 it('mã xác thực: chỉ gửi khi đã bật, không để mã hay số điện thoại lọt vào DB, log hay lỗi', function () {
-    $contact = new CustomerContact('+84912345678', null, null);
+    $contact = new OtpRecipient('+84912345678', null, null);
     ($this->set)('otp_template_id', 'OTP-TPL');
     expect(app(ZnsOtpSender::class)->isAvailable($contact))->toBeFalse();
     ($this->set)('otp_enabled', true);
     expect(app(ZnsOtpSender::class)->isAvailable($contact))->toBeTrue()
-        ->and(app(ZnsOtpSender::class)->isAvailable(new CustomerContact('', 'lan@example.com', null)))->toBeFalse();
+        ->and(app(ZnsOtpSender::class)->isAvailable(new OtpRecipient('', 'lan@example.com', null)))->toBeFalse();
 
     $logged = [];
     Log::listen(function (object $event) use (&$logged): void {

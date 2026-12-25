@@ -123,7 +123,7 @@ flowchart TD
 | `AddressDirectory` (Shared) | không | — (không có danh mục: bắt buộc tên tỉnh, tên phường nhập tay, mã để trống; storefront, API, sổ địa chỉ và Admin cùng quy tắc) | **Plugin hệ thống** `vani.provinces-vn` (tỉnh/thành, phường/xã) | ✅ `custom/plugin/ProvincesVn` |
 | `ShippingCarrier` | ≥ 1 | `manual` (nhập mã vận đơn) | Core (trung lập) | `modules/Fulfillment/Application/Carriers` |
 | `NotificationChannel` | ≥ 1 | `mail` | Core (trung lập) | `modules/Notification/Application/Channels` |
-| `OtpSender` | ≥ 1 | `email` (`log` chỉ dev) | Core (trung lập) | `modules/Customer/Application/OtpSenders` |
+| `OtpSender` | ≥ 1 | `email` (`log` chỉ dev) | Core (trung lập) | `modules/Customer/Application/OtpSenders` (contract ở Shared, dùng chung cho nhân viên) |
 | `PricingStrategy`, `InventoryStrategy`, `SourcingStrategy` | đúng 1 | `price_list_priority`, `standard`, `reserved_locations` | Core (định nghĩa bất biến; plugin chỉ được thu hẹp) | `modules/*/Application` |
 | `ReturnPolicy` | đúng 1 | `days_window` | Core (trung lập) | `modules/Returns/Application` |
 | `PromotionAction` | — | `percent_off_product`, `percent_off_order`, `amount_off_product`, `amount_off_order`, `amount_off` | Core (primitive) | `modules/Promotion/Application/Actions` |

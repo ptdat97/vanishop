@@ -16,6 +16,7 @@ use Modules\Customer\Contracts\Requests\AddressRequest;
 use Modules\Customer\Contracts\Requests\ConsentRequest;
 use Modules\Customer\Contracts\Requests\DeleteAccountRequest;
 use Modules\Customer\Contracts\Requests\PasswordRequest;
+use Modules\Customer\Contracts\Requests\PhoneVerificationRequest;
 use Modules\Customer\Contracts\Requests\ProfileRequest;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\AddressOptions;
@@ -30,6 +31,9 @@ use Modules\Storefront\Application\SignedInCustomer;
  */
 final class AccountSettingsController
 {
+    /** Phiên (flash): vừa gửi mã xác minh SĐT, trang hồ sơ hiện ô nhập mã. */
+    private const string PHONE_CODE_SENT = 'phone_code_sent';
+
     public function __construct(
         private readonly CustomerSessions $sessions,
         private readonly CustomerAccounts $accounts,
@@ -42,7 +46,12 @@ final class AccountSettingsController
     {
         $customer = $this->required($request);
 
-        return view('theme::pages.account.profile', ['customer' => $customer, 'marketingEmail' => $this->accounts->marketingConsent($customer->id, 'email')]);
+        return view('theme::pages.account.profile', [
+            'customer' => $customer,
+            'marketingEmail' => $this->accounts->marketingConsent($customer->id, 'email'),
+            'canVerifyPhone' => $this->accounts->canVerifyPhone($customer),
+            'phoneCodeSent' => (bool) $request->session()->get(self::PHONE_CODE_SENT, false),
+        ]);
     }
 
     /** Bật/tắt nhận ưu đãi qua email trong trang hồ sơ. */
@@ -96,6 +105,27 @@ final class AccountSettingsController
         }
 
         return redirect()->to(LocalizedUrls::route('storefront.account.profile'))->with('status', __('customer::messages.email_verification_sent', ['email' => $customer->email]));
+    }
+
+    /** Gửi mã xác minh SĐT trên hồ sơ. */
+    public function sendPhoneCode(Request $request): RedirectResponse
+    {
+        $customer = $this->required($request);
+        $this->accounts->requestPhoneCode($customer->id, (string) $request->ip());
+
+        return redirect()->to(LocalizedUrls::route('storefront.account.profile'))->with(self::PHONE_CODE_SENT, true);
+    }
+
+    public function verifyPhone(PhoneVerificationRequest $request): RedirectResponse
+    {
+        $page = redirect()->to(LocalizedUrls::route('storefront.account.profile'));
+        try {
+            $this->accounts->verifyPhone($this->required($request)->id, $request->validated()['code']);
+        } catch (CustomerRejected $exception) {
+            return $page->with(self::PHONE_CODE_SENT, true)->withErrors(['code' => $exception->getMessage()]);
+        }
+
+        return $page->with('status', __('customer::messages.phone_verified'));
     }
 
     /** Link trong email xác minh (không cần đăng nhập — email + token trong link đủ). */

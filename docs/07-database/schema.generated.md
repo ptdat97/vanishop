@@ -33,7 +33,6 @@
 | [`customer_groups`](#customer_groups) | 7 |
 | [`customer_identities`](#customer_identities) | 7 |
 | [`customer_notes`](#customer_notes) | 7 |
-| [`customer_otps`](#customer_otps) | 10 |
 | [`customer_password_reset_tokens`](#customer_password_reset_tokens) | 3 |
 | [`customer_tags`](#customer_tags) | 4 |
 | [`customers`](#customers) | 25 |
@@ -79,6 +78,7 @@
 | [`order_line_components`](#order_line_components) | 11 |
 | [`order_lines`](#order_lines) | 23 |
 | [`orders`](#orders) | 37 |
+| [`otp_challenges`](#otp_challenges) | 16 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
 | [`payment_authorization_commands`](#payment_authorization_commands) | 10 |
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
@@ -610,23 +610,6 @@ Khoá ngoại: customer_id → customers(id) on delete cascade
 Index: index (customer_id, id); PK (id)
 
 Khoá ngoại: customer_id → customers(id) on delete cascade
-
-## customer_otps
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `phone` | varchar(16) |  |  |
-| `purpose` | varchar(32) |  |  |
-| `code_hash` | varchar(64) |  |  |
-| `channel` | varchar(16) |  |  |
-| `attempts` | tinyint unsigned |  | `0` |
-| `expires_at` | timestamp |  |  |
-| `consumed_at` | timestamp | có |  |
-| `ip` | varchar(45) | có |  |
-| `created_at` | timestamp |  |  |
-
-Index: index (phone, purpose, created_at); PK (id)
 
 ## customer_password_reset_tokens
 
@@ -1439,6 +1422,29 @@ Khoá ngoại: order_id → orders(id) on delete cascade
 Index: index (assignee_id); index (customer_id, placed_at); index (customer_phone); unique (number); index (order_status, payment_status); index (parent_order_id); index (placed_at); unique (public_id); index (source_cart_id); index (source, placed_at); index (stage, placed_at, id); index (updated_at, id); PK (id)
 
 Khoá ngoại: assignee_id → staff_users(id) on delete set null; parent_order_id → orders(id)
+
+## otp_challenges
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `public_id` | char(26) |  |  |
+| `audience` | varchar(16) |  |  |
+| `purpose` | varchar(32) |  |  |
+| `subject` | varchar(64) |  |  |
+| `code_hash` | char(64) |  |  |
+| `status` | varchar(16) |  |  |
+| `channel` | varchar(32) | có |  |
+| `provider_reference` | varchar(100) | có |  |
+| `attempts` | tinyint unsigned |  | `0` |
+| `resend_count` | smallint unsigned |  | `0` |
+| `ip` | varchar(45) | có |  |
+| `created_at` | timestamp | có |  |
+| `sent_at` | timestamp | có |  |
+| `expires_at` | timestamp | có |  |
+| `verified_at` | timestamp | có |  |
+
+Index: index (expires_at); index (subject, audience, purpose, status); unique (public_id); PK (id)
 
 ## password_reset_tokens
 

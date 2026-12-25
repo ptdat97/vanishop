@@ -17,7 +17,6 @@ use Modules\Checkout\Testing\TaxCalculatorContract;
 use Modules\Checkout\Testing\TotalsCalculatorContract;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\OtpSenders\EmailOtpSender;
-use Modules\Customer\Testing\OtpSenderContract;
 use Modules\Fulfillment\Application\ReservedLocationSourcing;
 use Modules\Fulfillment\Testing\SourcingStrategyContract;
 use Modules\Inventory\Application\StandardInventoryStrategy;
@@ -43,6 +42,7 @@ use Modules\Returns\Application\ReturnedVariants;
 use Modules\Returns\Testing\ReturnPolicyContract;
 use Modules\Shared\Application\Phone\InternationalPhonePolicy;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Testing\OtpSenderContract;
 use Modules\Shared\Testing\PhoneNumberPolicyContract;
 use Symfony\Component\Mailer\Exception\TransportException;
 

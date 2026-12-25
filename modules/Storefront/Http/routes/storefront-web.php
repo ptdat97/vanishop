@@ -11,6 +11,7 @@ use Modules\Storefront\Http\Controllers\Web\CheckoutController;
 use Modules\Storefront\Http\Controllers\Web\HomeController;
 use Modules\Storefront\Http\Controllers\Web\OrderController;
 use Modules\Storefront\Http\Controllers\Web\PaymentReturnController;
+use Modules\Storefront\Http\Controllers\Web\PhoneLoginController;
 use Modules\Storefront\Http\Controllers\Web\ProductController;
 use Modules\Storefront\Http\Controllers\Web\ReturnController;
 use Modules\Storefront\Http\Controllers\Web\SeoController;
@@ -84,6 +85,9 @@ foreach (InstalledLocales::codes() as $locale) {
             Route::get($p('account.password.reset'), [AccountController::class, 'resetPasswordForm'])->name('account.password.reset');
             Route::middleware('throttle:vani-customer-auth')->group(function () use ($p): void {
                 Route::post($p('account.login'), [AccountController::class, 'authenticate'])->name('account.authenticate');
+                Route::get($p('account.login.phone'), [PhoneLoginController::class, 'show'])->name('account.login.phone');
+                Route::post($p('account.login.phone'), [PhoneLoginController::class, 'sendCode'])->name('account.login.phone.code');
+                Route::post($p('account.login.phone.verify'), [PhoneLoginController::class, 'verify'])->name('account.login.phone.verify');
                 Route::post($p('account.register'), [AccountController::class, 'storeRegistration'])->name('account.register.store');
                 Route::get($p('account.register.verify'), [AccountController::class, 'verifyRegistration'])->name('account.register.verify');
                 Route::get($p('account.register.otp'), [AccountController::class, 'registerOtp'])->name('account.register.otp');
@@ -110,6 +114,8 @@ foreach (InstalledLocales::codes() as $locale) {
                 Route::put($p('account.profile'), [AccountSettingsController::class, 'updateProfile'])->name('account.profile.update');
                 Route::put($p('account.marketing'), [AccountSettingsController::class, 'updateMarketing'])->name('account.marketing.update');
                 Route::post($p('account.email.resend'), [AccountSettingsController::class, 'resendEmailVerification'])->middleware('throttle:vani-customer-auth')->name('account.email.resend');
+                Route::post($p('account.phone.code'), [AccountSettingsController::class, 'sendPhoneCode'])->middleware('throttle:vani-customer-auth')->name('account.phone.code');
+                Route::post($p('account.phone.verify'), [AccountSettingsController::class, 'verifyPhone'])->middleware('throttle:vani-customer-auth')->name('account.phone.verify');
                 Route::put($p('account.password'), [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:vani-customer-auth')->name('account.password.update');
                 Route::get($p('account.delete'), [AccountSettingsController::class, 'deletion'])->name('account.delete');
                 Route::post($p('account.delete'), [AccountSettingsController::class, 'destroyAccount'])->middleware('throttle:vani-customer-auth')->name('account.delete.confirm');

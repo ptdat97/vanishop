@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Session\SessionManager;
 use Illuminate\Support\Facades\App;
 use Illuminate\View\View;
+use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CustomerSessionState;
@@ -43,6 +44,7 @@ final class LayoutComposer
         private readonly StoreShare $share,
         private readonly StorefrontToasts $toasts,
         private readonly ShipTo $shipTo,
+        private readonly CustomerSessions $customers,
     ) {}
 
     public function compose(View $view): void
@@ -108,6 +110,7 @@ final class LayoutComposer
             'account' => [
                 'url' => LocalizedUrls::route($signedIn ? 'storefront.account' : 'storefront.account.login'),
                 'label' => $signedIn ? __('storefront::labels.account') : __('storefront::labels.sign_in'),
+                'phone_login' => $this->customers->phoneLoginEnabled(),
             ],
             'contact' => $phone || $email || $address || $socials !== [] ? [
                 'phone' => $phone, 'phone_href' => $phone === null ? null : 'tel:'.preg_replace('/[^\d+]/', '', (string) $phone),
