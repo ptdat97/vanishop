@@ -11,7 +11,7 @@
         <p class="tabular-nums">{{ __('vani-pricing-campaign::texts.storefront.expected_price', ['price' => $offer['expected_price']]) }}</p>
     @endif
     @if ($offer['running'] && $offer['show_stock'] && $offer['limit'] !== null)
-        <div class="h-1.5 overflow-hidden rounded-[var(--radius-theme)] bg-border" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $offer['sold_percent'] ?? 0 }}">
+        <div class="h-1.5 overflow-hidden rounded-[var(--radius-theme)] bg-border" aria-hidden="true">
             <div class="h-full bg-danger" style="width: {{ $offer['sold_percent'] ?? 0 }}%" data-vani-campaign-progress></div>
         </div>
         <p class="text-xs tabular-nums" data-vani-campaign-remaining>{{ $offer['remaining'] === 0 ? __('vani-pricing-campaign::texts.storefront.sold_out') : __('vani-pricing-campaign::texts.storefront.remaining', ['count' => $offer['remaining']]) }}</p>

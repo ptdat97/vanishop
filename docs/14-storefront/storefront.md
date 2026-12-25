@@ -76,7 +76,7 @@ custom/theme/vani-base/
 | JS = đảo tương tác | Các module JavaScript tăng cường gallery, chọn màu/size, mini-cart và checkout trên HTML đã render. |
 | JSON bridge | Presenter dựng dữ liệu trong thuộc tính `data-*` và các khối JSON. Khi bật CDN, theme lấy trạng thái phiên qua `/_vani/phien` rồi tải giá riêng qua Storefront API. |
 | Không ẩn nội dung SSR chờ JS | Chống nhảy layout bằng kích thước cố định/skeleton CSS, không `display:none` rồi chờ JS bật lại |
-| Slot UI | `<x-vani::hook-slot name="vani.storefront.pdp.after_price" :args="[$product]" />` render các phần tử plugin trả về (`Storefront\Contracts\Data\SlotView` hoặc `Htmlable`; chuỗi thô bị bỏ) theo priority; chỉ nối thêm; lỗi một listener bị bỏ qua. Danh mục: [extension-point-catalog §4.1](../04-extension/extension-point-catalog.md) |
+| Slot UI | `<x-vani::hook-slot name="vani.storefront.pdp.after_price" :args="[$product]" />` render các phần tử plugin trả về (`Storefront\Contracts\Data\SlotView` hoặc `Htmlable`; chuỗi thô bị bỏ) theo priority; chỉ nối thêm; listener hoặc view plugin lỗi thì chỉ phần tử đó mất, phần còn lại của trang vẫn đủ (`Storefront\View\IsolatedRender`). `$errors` luôn có, kể cả ở trang lỗi. Danh mục: [extension-point-catalog §4.1](../04-extension/extension-point-catalog.md) |
 | Thay khối | Override view trong theme con của cửa hàng (fallback `vani-base` → module). Không có cơ chế viết lại HTML lúc render |
 | Không logic trong view | Blade chỉ render DTO; không query, không tính giá/tồn/khuyến mãi (R10) |
 
@@ -378,4 +378,5 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
 - Test theme fallback: theme con thiếu view thì dùng view của `vani-base`.
 - Test trang brand: chỉ hiện sản phẩm của brand; brand ẩn → 404.
 - Test slot: listener plugin ném lỗi → trang vẫn render, phần tử khác vẫn có; plugin tắt → không hiện.
+- Nghiệm thu theme: `tests/Browser/StorefrontAcceptanceTest` mở mọi trang trên dữ liệu `DemoSeeder` ở 390/768/1024/1440px (mã HTTP, lỗi JS, tràn ngang, ảnh hỏng, khoá dịch lộ, trùng id, header một hàng, axe mức nghiêm trọng) và một lượt mua. Trang mới của theme thêm vào danh sách trong test.
 - `StorefrontMobileBudgetTest`, `StorefrontHeaderTest`, `StorefrontCartTest` và `CheckoutMobileTest` kiểm trải nghiệm browser. `PublicPageCacheTest`, `ProductViewsTest`, `StoreContentsTest` và `BladeApiParityTest` kiểm riêng tư HTML, beacon, lịch thông báo và đối chiếu số tiền. [Kế hoạch nghiệm thu production](ke-hoach-production.md)

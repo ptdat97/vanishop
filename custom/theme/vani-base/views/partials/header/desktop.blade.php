@@ -1,7 +1,8 @@
-{{-- Header máy tính (≥ md): logo trái, menu chính giữa, cụm thao tác phải (tìm kiếm, slot plugin, ngôn ngữ, tài khoản, giỏ). --}}
-<div class="container hidden min-h-[4.5rem] grid-cols-[minmax(0,1fr)_minmax(0,2fr)_auto] items-center gap-x-4 py-2.5 md:grid lg:grid-cols-[minmax(8rem,1fr)_auto_minmax(max-content,1fr)]" data-vani-header="desktop">
+{{-- Header máy tính (≥ md): logo trái, menu chính giữa, cụm thao tác phải (tìm kiếm, slot plugin, ngôn ngữ, tài khoản, giỏ).
+    Máy tính bảng (md–lg): menu nhận hết bề rộng còn lại, chữ và khoảng cách nhỏ hơn, bỏ nhãn Mới/Sale ở cấp 1, để vừa một hàng. --}}
+<div class="container hidden min-h-[4.5rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 md:grid lg:grid-cols-[minmax(8rem,1fr)_auto_minmax(max-content,1fr)]" data-vani-header="desktop">
     <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere justify-self-start font-serif text-2xl font-semibold text-primary">{{ config('app.name') }}</a>
-    <nav class="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-1 text-sm font-semibold uppercase [--tracking-heading:0.04em] wrap-anywhere" aria-label="{{ __('theme::layout.main_menu') }}">
+    <nav class="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-1 text-sm font-semibold uppercase max-lg:text-xs [--tracking-heading:0.04em] wrap-anywhere" aria-label="{{ __('theme::layout.main_menu') }}">
         @if ($shell['menus']['header'] !== null)
             @include('theme::partials.menu', ['items' => $shell['menus']['header']])
         @else
@@ -11,7 +12,7 @@
         @endif
         <x-vani::hook-slot name="vani.storefront.header.nav" class="flex flex-wrap items-center gap-x-6 gap-y-1" />
     </nav>
-    <div class="flex items-center justify-self-end gap-1">
+    <div class="flex items-center justify-self-end gap-1 max-lg:gap-0">
         <button type="button" class="vani-header-action"
             data-js-only data-vani-search-open data-vani-drawer-open="vani-search-drawer" aria-label="{{ __('theme::common.search') }}" aria-haspopup="dialog" aria-controls="vani-search-drawer">
             <i data-lucide="search" class="size-5 stroke-[1.5]" aria-hidden="true"></i>

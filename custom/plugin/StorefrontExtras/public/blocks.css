@@ -85,6 +85,11 @@ h1 + link + .extras-bleed { margin-top: -2rem; }
     .extras-cover-slide figcaption { padding-bottom: 4rem; }
 }
 
+/* Slide thấp: chữ ngang tầm nút trước/sau nên lùi vào khỏi nút. */
+@media (48rem <= width < 80rem) {
+    .vani-carousel .extras-cover-slide figcaption { padding-inline: max(var(--vani-page-gutter), 4.25rem); }
+}
+
 @media (width >= 64rem) {
     .extras-mosaic { grid-template-columns: repeat(var(--extras-columns, 2), minmax(0, 1fr)); gap: 1.25rem; }
     .extras-mosaic > *, .extras-mosaic > :last-child:nth-child(even) { grid-column: auto; aspect-ratio: 1; }

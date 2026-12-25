@@ -11,7 +11,7 @@
   <div class="navigation-menu">
 @endif
 <ul @class([
-    'flex flex-wrap items-center justify-center gap-x-6 gap-y-1' =>
+    'flex flex-wrap items-center justify-center gap-x-6 gap-y-1 max-lg:gap-x-2.5' =>
         $level === 1,
     'absolute left-0 top-full z-20 hidden min-w-58 rounded-[var(--radius-theme)] bg-surface p-4 text-sm font-normal normal-case tracking-normal shadow-sm group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block' =>
         $level === 2,
@@ -50,7 +50,7 @@
       ])>{{ $item['label'] }}</span>
       @if ($item['badge'])
         <span
-          class="rounded-[var(--radius-theme)] bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted">{{ $item['badge'] === 'new' ? __('theme::catalog.new') : __('theme::catalog.sale') }}</span>
+          @class(['rounded-[var(--radius-theme)] bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted', 'max-lg:hidden' => $level === 1])>{{ $item['badge'] === 'new' ? __('theme::catalog.new') : __('theme::catalog.sale') }}</span>
       @endif
       @if ($opensPanel)
         </button>

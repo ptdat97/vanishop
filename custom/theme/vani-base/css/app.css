@@ -1182,6 +1182,9 @@ html:not(.js) [data-js-only] {
 
     [data-tone='warm'] {
         --panel: #f1e6d8;
+        /* Chữ phụ đậm hơn trên nền ấm để đủ tương phản 4,5:1. */
+        --color-muted: color-mix(in srgb, var(--vani-color-muted, #6e6e66) 85%, #000000);
+        --color-gold: color-mix(in srgb, var(--vani-color-gold, #8a681f) 85%, #000000);
     }
 
     .vani-site-footer {
