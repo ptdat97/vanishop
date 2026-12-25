@@ -618,7 +618,9 @@ it('trang chủ bố cục bán lẻ: không cuộn ngang, trong ngân sách CSS
         $image = app(MediaLibrary::class)->store(UploadedFile::fake()->image('khoi.jpg', 2400, 1200))->id;
         $story = fn (int $number): array => ['media' => $image, 'title' => "Chất liệu {$number}", 'text' => 'Mềm và thoáng'];
         app(BuilderEngine::class)->save([
-            ['type' => 'extras_slideshow', 'config' => ['layout' => 'cover', 'slides' => [['media' => $image, 'title' => 'Mùa hè', 'link' => '/tim-kiem', 'label' => 'Mua ngay']]]],
+            ['type' => 'extras_slideshow', 'config' => ['layout' => 'cover', 'interval' => 0, 'slides' => [
+                ['media' => $image, 'title' => 'Mùa hè', 'link' => '/tim-kiem', 'label' => 'Mua ngay'], ['media' => $image, 'title' => 'Mùa thu'],
+            ]]],
             ['type' => 'extras_product_rail', 'config' => ['title' => 'Hàng mới', 'source' => 'newest', 'tone' => 'dark']],
             ['type' => 'extras_story_grid', 'config' => ['title' => 'Chất liệu', 'tone' => 'warm', 'stories' => array_map($story, range(1, 6))]],
             ['type' => 'extras_story_grid', 'config' => ['title' => 'Cộng đồng', 'layout' => 'rail', 'stories' => array_map($story, range(1, 7))]],
@@ -637,6 +639,29 @@ it('trang chủ bố cục bán lẻ: không cuộn ngang, trong ngân sách CSS
         ->assertScript('document.querySelector(".extras-bleed").getBoundingClientRect().width === document.documentElement.clientWidth')
         ->click('.extras-wide-rail [data-rail-next]')->wait(0.8)
         ->assertScript('document.querySelector(".extras-wide-rail [data-rail-track]").scrollLeft > 0')
+        ->assertNoJavaScriptErrors();
+});
+
+it('trình chiếu tự chuyển rồi quay về đầu, dừng khi rê chuột, nút chuyển slide', function () {
+    T::seed(function (): void {
+        app()->register(StorefrontExtrasServiceProvider::class);
+        $image = app(MediaLibrary::class)->store(UploadedFile::fake()->image('slide.jpg', 1600, 900))->id;
+        app(BuilderEngine::class)->save([['type' => 'extras_slideshow', 'config' => ['interval' => 1, 'slides' => [
+            ['media' => $image, 'title' => 'Slide một'], ['media' => $image, 'title' => 'Slide hai'],
+        ]]]]);
+    });
+    $slide = "Math.round(document.querySelector('[data-carousel-track]').scrollLeft / document.querySelector('[data-carousel-track]').clientWidth)";
+    // Số slide đã đi qua khi không đụng vào: 0 → 1 → 0.
+    $watch = "new Promise((done) => { const seen = [{$slide}]; const timer = setInterval(() => { const now = {$slide}; if (now !== seen.at(-1)) seen.push(now); if (seen.length > 2) { clearInterval(timer); done(seen.join()); } }, 50); setTimeout(() => done(seen.join()), 6000); })";
+
+    $page = visit('/')->resize(1280, 900);
+    expect($page->script($watch))->toMatch('/^(0,1,0|1,0,1)$/');
+
+    $page->hover('[data-extras-slideshow]')->wait(0.8);
+    $before = $page->script($slide);
+    $page->wait(1.6)->assertScript($slide, $before)
+        ->click('[data-carousel-next]')->wait(0.8)->assertScript($slide, 1 - $before)
+        ->click('[data-carousel-prev]')->wait(0.8)->assertScript($slide, $before)
         ->assertNoJavaScriptErrors();
 });
 

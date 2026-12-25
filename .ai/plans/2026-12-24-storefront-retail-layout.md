@@ -86,6 +86,6 @@ Bộ Pest đầy đủ, `--testsuite=Architecture`, `--group=browser`, PHPStan, 
 ## Kết quả
 
 - Trang chủ dùng đủ khối mới: không cuộn ngang ở 320–1920 px, CSS 96 KB (chạm trần ngân sách), JS trong 64 KB. Thêm CSS thì phải gọt chỗ khác.
-- Trình chiếu từ hai ảnh trở lên vẫn tải Swiper nên vượt ngân sách: backlog L140.
+- Trình chiếu nhiều ảnh không còn tải Swiper (L140, xong 2026-12-25).
 - Trang chủ đang cấu hình của cửa hàng giữ nguyên. Nội dung mẫu nằm trong `StorefrontExtrasDemoContent`, chỉ ghi khi chạy `HomeBlocksSeeder`.
 - Còn lại, duyệt riêng: đánh giá sao trên thẻ (dòng 18), trang Nam/Nữ dựng bằng khối (dòng 19, Core C3).

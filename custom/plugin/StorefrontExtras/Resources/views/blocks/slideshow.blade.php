@@ -1,12 +1,11 @@
 @if ($slides !== [])
     @includeWhen($layout === 'cover', 'vani-storefront-extras::styles')
-    <section @class(['relative mb-16 overflow-hidden md:mb-24', 'extras-bleed' => $layout === 'cover', 'rounded-[var(--radius-theme)]' => $layout !== 'cover', 'vani-carousel swiper' => $multiple])
+    <section @class(['relative mb-16 overflow-hidden md:mb-24', 'extras-bleed' => $layout === 'cover', 'rounded-[var(--radius-theme)]' => $layout !== 'cover', 'vani-carousel' => $multiple])
              data-block="extras_slideshow" data-layout="{{ $layout }}" data-extras-slideshow data-interval="{{ $interval }}"
-             @if ($multiple) data-carousel="{{ json_encode(['rewind' => true, 'autoplay' => $interval > 0 ? ['delay' => $interval * 1000] : false]) }}" @endif
              aria-roledescription="carousel" aria-label="{{ __('vani-storefront-extras::texts.slideshow_block.image_slideshow') }}">
-        <div @class(['swiper-wrapper' => $multiple]) @if ($layout !== 'cover') data-extras-slides @endif>
+        <div @class(['vani-carousel-track' => $multiple]) data-carousel-track @if ($layout !== 'cover') data-extras-slides @endif>
             @foreach ($slides as $slide)
-                <figure @class(['relative w-full', 'swiper-slide' => $multiple, 'extras-cover-slide' => $layout === 'cover']) aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ count($slides) }}">
+                <figure @class(['relative w-full', 'extras-cover-slide' => $layout === 'cover']) aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ count($slides) }}">
                     {{-- Slide đầu là ảnh lớn nhất trên trang (LCP): tải ngay, ưu tiên cao; slide sau tải lười. --}}
                     @include('theme::partials.image', [
                         'src' => $slide['image'], 'srcset' => $slide['srcset'], 'alt' => $slide['title'],

@@ -473,7 +473,7 @@ html:has(.vani-modal[open]) {
 }
 
 /* =========================================================
-   10. CAROUSEL / SWIPER
+   10. CAROUSEL
 ========================================================= */
 
 .vani-carousel {
@@ -481,21 +481,18 @@ html:has(.vani-modal[open]) {
     overflow: hidden;
 }
 
-.vani-carousel:not(.swiper-initialized) > .swiper-wrapper {
+.vani-carousel-track {
     display: flex;
-    height: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
 }
 
-.vani-carousel:not(.swiper-initialized) > .swiper-wrapper::-webkit-scrollbar {
-    display: none;
-}
-
-.vani-carousel:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide {
-    flex-shrink: 0;
+.vani-carousel-track > * {
+    flex: 0 0 100%;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
 }
 
 .vani-carousel-nav {
@@ -535,14 +532,9 @@ html:has(.vani-modal[open]) {
     border-color: var(--color-primary);
 }
 
-.vani-carousel-nav:disabled,
-.vani-carousel-nav.swiper-button-disabled {
+.vani-carousel-nav:disabled {
     opacity: 0.35;
     cursor: default;
-}
-
-.vani-carousel:not(.swiper-initialized) > .vani-carousel-nav {
-    display: none;
 }
 
 /* Dải trượt ngang: cuộn của trình duyệt, rail.js thêm thanh tiến độ và nút. --rail-items: số ô thấy được. */

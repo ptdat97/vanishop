@@ -119,13 +119,12 @@ it('trình chiếu chỉ bật điều hướng khi có nhiều ảnh và dùng 
     $html = view($block->view(), $block->resolve($config, 'vi'))->render();
 
     if ($count === 1) {
-        expect($html)->toContain(e($first->url(ExtrasImageSizes::HERO[2]).'?resized=1'))->not->toContain('data-carousel-next', 'data-carousel=');
+        expect($html)->toContain(e($first->url(ExtrasImageSizes::HERO[2]).'?resized=1'))->not->toContain('data-carousel-next', 'vani-carousel');
 
         return;
     }
 
-    $options = ['rewind' => true, 'autoplay' => $interval ? ['delay' => $interval * 1000] : false];
-    expect($html)->toContain('data-carousel-prev', 'data-carousel-next', 'data-carousel="'.e(json_encode($options)).'"');
+    expect($html)->toContain('class="vani-carousel-track"', 'data-carousel-prev', 'data-carousel-next', 'data-interval="'.$interval.'"');
 })->with([[1, 6], [2, 0], [2, 5]]);
 
 it('Bán chạy: theo số lượng đã bán, bỏ sản phẩm không còn bán, thiếu thì bù sản phẩm mới nhất', function () {

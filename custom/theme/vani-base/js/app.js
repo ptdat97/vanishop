@@ -6,6 +6,7 @@ import { createSession } from './session.js';
 import { mountProduct } from './product.js';
 import { mountProductCards } from './product-card.js';
 import { mountRails } from './rail.js';
+import { mountCarousels } from './carousel.js';
 import { mountVariantPickers } from './product-variants.js';
 import { mountQuantitySteppers } from './quantity.js';
 import { createToast, mountDeclaredToasts, mountPageToasts, pageToast, removeWithAnimation } from './toast.js';
@@ -28,7 +29,7 @@ if (document.querySelector('[data-address-country]')) import('./address-form.js'
 
 /*
  * Đảo tương tác của vani-base (ADR-025): HTML render sẵn ở server (SEO, hiển thị nhanh), JS gắn tương tác.
- * Thư viện giao diện (Motion, Swiper, PhotoSwipe) chỉ tải khi trang cần (loadVendor bên dưới).
+ * Thư viện giao diện (PhotoSwipe) chỉ tải khi trang cần (loadVendor bên dưới).
  * Dữ liệu đọc từ data-* đã render sẵn ở server.
  */
 createIcons({ icons: { ChevronLeft, Heart, House, LayoutGrid, Menu, Search, ShoppingBag, Sparkles, UserRound } });
@@ -185,49 +186,6 @@ if (
 }
 
 /**
- * Carousel chung: phần tử `.vani-carousel.swiper > .swiper-wrapper > .swiper-slide`, tuỳ chọn Swiper ở `data-carousel`
- * (JSON), nút `[data-carousel-prev]`/`[data-carousel-next]`, chấm `[data-carousel-pagination]`. Trả Swiper instance.
- */
-function mountCarousel(Swiper, element, extra = {}) {
-    let options = {};
-    try {
-        options = JSON.parse(element.dataset.carousel || '{}');
-    } catch {
-        options = {};
-    }
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) options.autoplay = false;
-    const swiper = new Swiper(element, {
-        speed: reduceMotion ? 0 : 300,
-        watchOverflow: true,
-        a11y: { prevSlideMessage: t('carousel_prev'), nextSlideMessage: t('carousel_next') },
-        navigation: { prevEl: element.querySelector('[data-carousel-prev]'), nextEl: element.querySelector('[data-carousel-next]') },
-        pagination: element.querySelector('[data-carousel-pagination]') ? { el: element.querySelector('[data-carousel-pagination]'), clickable: true } : false,
-        ...options,
-        ...extra,
-    });
-    if (swiper.autoplay?.running) {
-        const stop = () => swiper.autoplay.stop();
-        const restart = () => {
-            if (!element.matches(':hover, :focus-within') && !swiper.autoplay.running) swiper.autoplay.start();
-        };
-        element.addEventListener('mouseenter', stop);
-        element.addEventListener('mouseleave', restart);
-        element.addEventListener('focusin', stop);
-        element.addEventListener('focusout', () => queueMicrotask(restart));
-        if (element.matches(':hover, :focus-within')) stop();
-    }
-    return swiper;
-}
-
-const carousels = [...document.querySelectorAll('.vani-carousel:not([data-gallery-slider])')];
-if (carousels.length) {
-    loadVendor('swiper')
-        .then((Swiper) => carousels.forEach((element) => mountCarousel(Swiper, element)))
-        .catch(() => {}); // không tải được: vẫn là dải cuộn ngang
-}
-
-/**
  * Ảnh phóng to chung: vùng `[data-vani-lightbox]` chứa các `<a href=ảnh-lớn data-pswp-width data-pswp-height>`.
  * Trước khi thư viện tải xong: liên kết mở ảnh lớn. `children`: chọn liên kết thuộc lightbox (gallery sản phẩm bỏ slide đang ẩn).
  */
@@ -260,6 +218,7 @@ mountProduct({ loadVendor, mountLightbox });
 mountVariantPickers();
 mountQuantitySteppers();
 mountRails();
+mountCarousels();
 mountProductCards({ request, mountVariantPickers, mountProductCart });
 
 mountCartPage();
