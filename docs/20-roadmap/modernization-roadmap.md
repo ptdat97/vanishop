@@ -238,7 +238,7 @@ Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-
 
 | Việc | Vấn đề → giải pháp | Phạm vi | Độ phức tạp | Giá trị / rủi ro | Xong khi, test | Loại |
 |---|---|---|---|---|---|---|
-| P2-1. Thêm hàng vào đơn (L117) | Nhân viên phải huỷ và tạo lại → ghi lý do huỷ riêng để đếm trong mở bán mềm, rồi Owner quyết. ✅ Đã có lý do `recreated` (2026-12-23), xem ở báo cáo huỷ đơn; chỉ đếm huỷ cả đơn, không đếm huỷ một phần | Ordering, Payment, Pricing, Inventory | High | Bớt thao tác / dễ sai tiền, tồn, quota | Tiền, tồn và suất giá khớp; test hai người cùng sửa | Should |
+| P2-1. Thêm hàng vào đơn (L117) ✅ 2026-12-25 | Nhân viên phải huỷ và tạo lại → sửa thẳng trên đơn ([order §2.4–2.6](../09-order/order.md)); tranh chấp trên MySQL: `tests/Concurrency/OrderEditConcurrencyTest.php`. Lý do huỷ `recreated` (2026-12-23) vẫn giữ, xem ở báo cáo huỷ đơn; chỉ đếm huỷ cả đơn, không đếm huỷ một phần | Ordering, Payment, Pricing, Inventory | High | Bớt thao tác / dễ sai tiền, tồn, quota | Tiền, tồn và suất giá khớp; test hai người cùng sửa | Should |
 | P2-2. Tách file lớn | `ProductFile`, `CartService`, `Orders/Index.vue`, `VariantMatrixEditor.vue` khó sửa → tách khi có việc chạm tới | Catalog, Cart, Ordering | Medium | Dễ bảo trì / hồi quy | Hành vi không đổi, test cũ đạt | Could |
 | P2-3. Danh sách toàn catalog | Chậm khi catalog rất lớn → cache hoặc giới hạn số đếm bộ lọc | Catalog | Medium | Trang nhanh hơn / số đếm cũ | Chỉ làm khi p95 thật vượt 300 ms; đo lại trước và sau | Could |
 
