@@ -7,7 +7,7 @@ php artisan vani:plugin:install vani.product-reviews && php artisan vani:plugin:
 php artisan vani:product-reviews:backfill --days=90   # chạy một lần: nạp đơn đã giao trước khi cài
 ```
 
-- **Storefront**: sao trên thẻ (`vani.storefront.plp.card.actions`), dưới tên và khối đánh giá ở trang sản phẩm (`vani.storefront.pdp.after_title`, `after_details`), trang viết từ tin mời `/danh-gia-don-hang?token=…`, `/tai-khoan/danh-gia`, nút ở chi tiết đơn đã giao.
+- **Storefront**: sao trên thẻ (`vani.storefront.plp.card.actions`), dưới tên và khối đánh giá ở trang sản phẩm (`vani.storefront.pdp.after_title`, `after_videos`), trang viết từ tin mời `/danh-gia-don-hang?token=…`, `/tai-khoan/danh-gia`, nút ở chi tiết đơn đã giao.
 - **Storefront API** ([openapi.json](openapi.json)): `GET …/x/vani-product-reviews/products/{id}/reviews`, `invitations/{token}`, `pending`, `mine`; `POST …/reviews`, `PATCH …/reviews/{id}`; `extensions["vani.product-reviews"]` trên `product` và `product_card`.
 - **Admin**: Catalog → Đánh giá (quyền `reviews.view`; duyệt, từ chối, ẩn, trả lời, xoá ảnh: `reviews.moderate`), cột "Đánh giá" ở Sản phẩm, ô "Việc cần làm".
 - **Tin** `review_request` (`Notifier`): một tin mỗi đơn, sau `invite_after_days` ngày kể từ khi giao.

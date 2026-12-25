@@ -121,7 +121,7 @@ final class ProductReviewsServiceProvider extends PluginServiceProvider
         $this->onSlot('vani.storefront.pdp.after_title', fn (array $product): ?SlotView => ($rating = $product['extensions'][self::ID] ?? null) === null
             ? null
             : new SlotView('vani-product-reviews::rating', ['rating' => $rating, 'average' => Rating::label((float) $rating['average']), 'href' => '#vani-reviews']));
-        $this->onSlot('vani.storefront.pdp.after_details', function (array $product): ?SlotView {
+        $this->onSlot('vani.storefront.pdp.after_videos', function (array $product): ?SlotView {
             $summary = $product['extensions'][self::ID] ?? null;
             if ($summary === null) {
                 return null;
