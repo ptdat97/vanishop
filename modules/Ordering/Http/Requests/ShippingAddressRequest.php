@@ -25,14 +25,16 @@ final class ShippingAddressRequest extends FormRequest
         $order = $this->route('order');
         // Đổi địa chỉ giữ nguyên nước của đơn, nên trường bắt buộc theo nước đó.
         $international = $order instanceof Order && $addresses->country($order->shipping_address) !== Countries::store();
-        $division = $international ? 'nullable' : 'required';
+        // Có danh mục địa giới: bắt buộc mã, tên lấy theo mã. Không có: bắt buộc tên nhập tay.
+        $directory = $addresses->directory() !== null;
+        $code = ! $international && $directory ? 'required' : 'nullable';
+        $name = ! $international && ! $directory ? 'required' : 'nullable';
 
         return [
-            'province_code' => [$division, 'string', 'max:16'],
-            // Có danh mục địa giới: tên lấy theo mã; không có: OrderCommands bắt buộc tên.
-            'province_name' => ['nullable', 'string', 'max:120'],
-            'ward_code' => [$division, 'string', 'max:16'],
-            'ward_name' => ['nullable', 'string', 'max:120'],
+            'province_code' => [$code, 'string', 'max:16'],
+            'province_name' => [$name, 'string', 'max:120'],
+            'ward_code' => [$code, 'string', 'max:16'],
+            'ward_name' => [$name, 'string', 'max:120'],
             'city' => [$international ? 'required' : 'nullable', 'string', 'max:120'],
             'region' => ['nullable', 'string', 'max:120'],
             'postal_code' => ['nullable', 'string', 'max:16'],

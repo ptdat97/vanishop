@@ -339,10 +339,13 @@ return [
             ],
         ],
         // Luật số điện thoại (PhoneNumberPolicy): `vn` — plugin hệ thống vani.phone-vn (0912…, 84…, +84…); Core chỉ có
-        // `international` (chỉ nhận số dạng +…). Implementation không có hiệu lực → `international`.
+        // `international` (chỉ nhận số dạng +…). Plugin của luật đã chọn không bật → `international` nhận thêm số trong nước
+        // theo `calling_code`, không kiểm đầu số.
         'phone_policy' => env('VANI_PHONE_POLICY', 'vn'),
         // Nước của thị trường mặc định khi cài mới (ISO 3166-1); sau đó dữ liệu nằm ở bảng `markets`.
         'country' => 'VN',
+        // Mã gọi nước của `country`; null = không ghép mã cho số trong nước.
+        'calling_code' => '84',
         // Múi giờ hiển thị và nhập liệu khi Admin → Cài đặt → Cửa hàng chưa đặt. DB lưu UTC.
         'timezone' => 'Asia/Ho_Chi_Minh',
         // Định dạng ngày giờ hiển thị (PHP date()).

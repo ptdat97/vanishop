@@ -23,3 +23,17 @@ it('policy trung lập của Core chỉ nhận số dạng quốc tế, không �
     ['+0912345678', null],
     ['abc', null],
 ]);
+
+it('policy trung lập có mã gọi nước: ghép mã cho số bắt đầu bằng 0, hiển thị lại dạng trong nước', function (string $input, ?string $e164, ?string $national) {
+    $policy = new InternationalPhonePolicy('84');
+
+    expect($policy->normalize($input))->toBe($e164)
+        ->and($e164 === null ? null : $policy->national($e164))->toBe($national);
+})->with([
+    ['0912 345 678', '+84912345678', '0912345678'],
+    ['0084 912 345 678', '+84912345678', '0912345678'],
+    ['+1 (202) 555-0100', '+12025550100', '+12025550100'],
+    ['912345678', null, null],
+    ['0912', null, null],
+    ['0012', null, null],
+]);

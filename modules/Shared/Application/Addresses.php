@@ -48,7 +48,7 @@ final class Addresses implements ShippingAddresses
         $country = $this->country($address);
         $required = match (true) {
             $this->directory($country) !== null => ['province_code', 'ward_code', 'street_line'],
-            $country === Countries::store() => ['province_code', 'province_name', 'ward_code', 'ward_name', 'street_line'],
+            $country === Countries::store() => ['province_name', 'ward_name', 'street_line'],
             default => ['street_line', 'city', ...(Countries::requiresRegion($country) ? ['region'] : []), ...(Countries::requiresPostalCode($country) ? ['postal_code'] : [])],
         };
 

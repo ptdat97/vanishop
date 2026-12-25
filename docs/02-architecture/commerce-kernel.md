@@ -119,8 +119,8 @@ flowchart TD
 | `PaymentGateway` | ≥ 1 | `cod`, `manual_bank_transfer` | **Plugin hệ thống** `vani.cod`, `vani.bank-transfer` | ✅ `custom/plugin/Cod`, `custom/plugin/BankTransfer` (2026-10-02) |
 | `ShippingRateProvider` | ≥ 1 | `standard` (phí cố định) | **Plugin hệ thống** `vani.shipping-flat-rate` | ✅ `custom/plugin/ShippingFlatRate` |
 | `TaxCalculator` | đúng 1 | `vn_vat_inclusive` (cấu hình cửa hàng `vanishop.tax.calculator`) | **Plugin hệ thống** `vani.tax-vn-vat`; Core giữ `none` (không thuế) làm dự phòng và không nhắc mã của plugin | ✅ `custom/plugin/TaxVnVat`; `NoTax` ở `modules/Checkout/Application/Tax` |
-| `PhoneNumberPolicy` (Shared) | đúng 1 | `vn` (cấu hình cửa hàng `vanishop.locale.phone_policy`) | **Plugin hệ thống** `vani.phone-vn`; Core giữ `international` (chỉ nhận `+…`) | ✅ `custom/plugin/PhoneVn` (0.3.42); `modules/Shared/Application/Phone` |
-| `AddressDirectory` (Checkout) | không | — (không có danh mục: nhận địa chỉ nhập tay, không chuẩn hoá) | **Plugin hệ thống** `vani.provinces-vn` (tỉnh/thành, phường/xã) | ✅ `custom/plugin/ProvincesVn` |
+| `PhoneNumberPolicy` (Shared) | đúng 1 | `vn` (cấu hình cửa hàng `vanishop.locale.phone_policy`) | **Plugin hệ thống** `vani.phone-vn`; Core giữ `international` (nhận `+…`; luật đã chọn không bật thì ghép `vanishop.locale.calling_code` cho số bắt đầu bằng `0`) | ✅ `custom/plugin/PhoneVn` (0.3.42); `modules/Shared/Application/Phone` |
+| `AddressDirectory` (Shared) | không | — (không có danh mục: bắt buộc tên tỉnh, tên phường nhập tay, mã để trống; storefront, API, sổ địa chỉ và Admin cùng quy tắc) | **Plugin hệ thống** `vani.provinces-vn` (tỉnh/thành, phường/xã) | ✅ `custom/plugin/ProvincesVn` |
 | `ShippingCarrier` | ≥ 1 | `manual` (nhập mã vận đơn) | Core (trung lập) | `modules/Fulfillment/Application/Carriers` |
 | `NotificationChannel` | ≥ 1 | `mail` | Core (trung lập) | `modules/Notification/Application/Channels` |
 | `OtpSender` | ≥ 1 | `email` (`log` chỉ dev) | Core (trung lập) | `modules/Customer/Application/OtpSenders` |
@@ -166,7 +166,7 @@ Không đặt hằng trên interface: một class có thể implement nhiều co
 | 5 | Reporting làm plugin `vani.reports`; Admin dashboard chỉ còn slot | ✅ 0.3.12: Core có `DashboardWidget`/`ReportProvider` + `OrderStatistics` (đọc); báo cáo nằm trong plugin `vani.reports` |
 | 6 ✅ | Arch test: `modules/` không chứa class implement `PaymentGateway`/`ShippingRateProvider`/`TaxCalculator` ngoài danh sách trung lập | R28 |
 
-Done khi: cài mới → plugin hệ thống tự bật (hiện có 8: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras` — danh sách khoá bằng `MicrokernelTest`), E2E COD chạy; tắt `vani.cod` khi còn `vani.bank-transfer` được, tắt cả hai bị từ chối; contract test của plugin hệ thống pass; arch test R28 pass. Mọi plugin trong repo phải khai `requires.vanishop` tương thích phiên bản Core hiện tại (`PluginDependencyTest`) — nâng số giữa của Core mà quên manifest thì `vani:install` từ chối cài.
+Done khi: cài mới → plugin hệ thống tự bật (hiện có 8: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras` — danh sách khoá bằng `MicrokernelTest`), E2E COD chạy; tắt `vani.cod` khi còn `vani.bank-transfer` được, tắt cả hai bị từ chối; chỉ còn `vani.shipping-flat-rate` và `vani.cod` thì khách và nhân viên vẫn đặt, xử lý được đơn (`MinimalPluginsTest`, `MinimalPluginsStoreTest`); contract test của plugin hệ thống pass; arch test R28 pass. Mọi plugin trong repo phải khai `requires.vanishop` tương thích phiên bản Core hiện tại (`PluginDependencyTest`) — nâng số giữa của Core mà quên manifest thì `vani:install` từ chối cài.
 
 ## 7. Plugin công bố extension point
 

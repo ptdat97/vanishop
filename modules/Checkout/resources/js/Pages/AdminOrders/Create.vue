@@ -27,7 +27,7 @@ type Quote = {
  */
 const props = defineProps<{
     idempotencyKey: string;
-    urls: { variants: string; quote: string; store: string; orders: string; provinces: string };
+    urls: { variants: string; quote: string; store: string; orders: string; provinces: string | null };
 }>();
 
 const { form, save } = useAdminForm({
@@ -48,9 +48,12 @@ const pasteError = ref('');
 const provinces = ref<Option[]>([]);
 const wards = ref<Option[]>([]);
 
-getJson<{ data: Array<{ code: string; name: string }> }>(props.urls.provinces)
-    .then((response) => (provinces.value = response.data.map((province) => ({ value: province.code, label: province.name }))))
-    .catch(() => (provinces.value = []));
+// Cửa hàng không có danh mục địa giới: nhập tên tỉnh/phường.
+if (props.urls.provinces) {
+    getJson<{ data: Array<{ code: string; name: string }> }>(props.urls.provinces)
+        .then((response) => (provinces.value = response.data.map((province) => ({ value: province.code, label: province.name }))))
+        .catch(() => (provinces.value = []));
+}
 
 watch(
     () => form.province_code,
@@ -174,7 +177,7 @@ async function runQuote(): Promise<void> {
     }
 }
 
-watch(() => [form.province_code, form.ward_code, form.shipping_method, form.payment_method, form.street_line], recalc, { flush: 'sync' });
+watch(() => [form.province_code, form.ward_code, form.province_name, form.ward_name, form.shipping_method, form.payment_method, form.street_line], recalc, { flush: 'sync' });
 const canSubmit = computed(() => quote.value?.ready && !pasting.value && !quoting.value && !needsQuote.value && !quoteError.value && form.lines.length > 0 && form.cart_id !== '');
 
 function submit(): void {
@@ -218,8 +221,14 @@ function submit(): void {
                 <FormField :label="t('checkout::admin.admin_orders_create.phone_number')" :error="form.errors.phone" required><input v-model="form.phone" :class="inputClass" type="tel" maxlength="20" required /></FormField>
                 <FormField :label="t('checkout::admin.admin_orders_create.email_optional')" :error="form.errors.email"><input v-model="form.email" :class="inputClass" type="email" maxlength="190" /></FormField>
                 <div class="hidden sm:block" />
-                <FormField :label="t('checkout::admin.admin_orders_create.province_city')" :error="form.errors.province_code" required><Combobox v-model="form.province_code" :options="provinces" :placeholder="t('checkout::admin.admin_orders_create.choose_province_city')" :aria-label="t('checkout::admin.admin_orders_create.province_city')" /></FormField>
-                <FormField :label="t('checkout::admin.admin_orders_create.ward')" :error="form.errors.ward_code" required><Combobox v-model="form.ward_code" :options="wards" :disabled="!wards.length" :placeholder="t('checkout::admin.admin_orders_create.choose_ward')" :aria-label="t('checkout::admin.admin_orders_create.ward')" /></FormField>
+                <template v-if="urls.provinces">
+                    <FormField :label="t('checkout::admin.admin_orders_create.province_city')" :error="form.errors.province_code" required><Combobox v-model="form.province_code" :options="provinces" :placeholder="t('checkout::admin.admin_orders_create.choose_province_city')" :aria-label="t('checkout::admin.admin_orders_create.province_city')" /></FormField>
+                    <FormField :label="t('checkout::admin.admin_orders_create.ward')" :error="form.errors.ward_code" required><Combobox v-model="form.ward_code" :options="wards" :disabled="!wards.length" :placeholder="t('checkout::admin.admin_orders_create.choose_ward')" :aria-label="t('checkout::admin.admin_orders_create.ward')" /></FormField>
+                </template>
+                <template v-else>
+                    <FormField :label="t('checkout::admin.admin_orders_create.province_city')" :error="form.errors.province_name" required><input v-model="form.province_name" :class="inputClass" maxlength="120" required data-province-name /></FormField>
+                    <FormField :label="t('checkout::admin.admin_orders_create.ward')" :error="form.errors.ward_name" required><input v-model="form.ward_name" :class="inputClass" maxlength="120" required data-ward-name /></FormField>
+                </template>
                 <FormField :label="t('checkout::admin.admin_orders_create.house_number_street')" :error="form.errors.street_line" class="sm:col-span-2" required><input v-model="form.street_line" :class="inputClass" maxlength="255" required @change="recalc" /></FormField>
                 <FormField :label="t('checkout::admin.admin_orders_create.order_note')" :error="form.errors.note" class="sm:col-span-2"><textarea v-model="form.note" :class="inputClass" rows="2" maxlength="1000"></textarea></FormField>
             </div>

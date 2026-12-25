@@ -36,7 +36,7 @@ it('hiển thị dạng trong nước và dạng che', function () {
         ->and($phone->equals(Phones::fromString('0912 345 678')))->toBeTrue();
 });
 
-it('tắt plugin hoặc cấu hình mã khác → Core dùng `international`: chỉ nhận số dạng quốc tế', function () {
+it('cấu hình `international` → chỉ nhận số dạng quốc tế; tắt plugin → Core vẫn nhận số trong nước nhưng không kiểm đầu số', function () {
     config(['vanishop.locale.phone_policy' => 'international']);
     expect(Phones::parse('0912345678'))->toBeNull()
         ->and(Phones::parse('+84 912 345 678')?->e164)->toBe('+84912345678');
@@ -46,5 +46,8 @@ it('tắt plugin hoặc cấu hình mã khác → Core dùng `international`: ch
     PluginActivation::forgetCache();
     app(PluginActivation::class)->flush();
     expect(app(PhoneNumberPolicy::class))->toBeInstanceOf(InternationalPhonePolicy::class)
-        ->and(Phones::parse('0912345678'))->toBeNull();
+        ->and(Phones::parse('0912 345 678')?->e164)->toBe('+84912345678')
+        ->and(Phones::parse('+84912345678')?->national())->toBe('0912345678')
+        ->and(Phones::parse('0112345678')?->e164)->toBe('+84112345678')
+        ->and(Phones::parse('0912345678', 'US'))->toBeNull();
 });

@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi hành vi — cửa hàng không bật danh mục địa giới hay luật số điện thoại riêng:** `ShippingAddresses::missing()` ở nước của cửa hàng không có danh mục chỉ đòi `province_name`, `ward_name`, `street_line` (trước: đòi cả mã); đơn nhập tay để trống `province_code`, `ward_code` (trước: slug của tên). `PhoneNumberPolicy` đã chọn không bật thì Core nhận số trong nước bằng `vanishop.locale.calling_code` (trước: từ chối `0912…`). Plugin chia theo mã tỉnh (vd. `vani.carrier-routing`) cần `vani.provinces-vn`; plugin không cần sửa.
+
 - **Sửa — slot storefront:** view plugin ném lỗi không còn làm hỏng cả trang; `$errors` có sẵn cho view của slot ở trang lỗi (trước: `@error` trong slot làm trang 404 rơi về trang lỗi mặc định).
 
 - **Mới — hook `vani.storefront.structured_data.product` và contract `MediaUploads`:** plugin thêm khoá vào JSON-LD `Product` (khoá Core dựng giữ nguyên); plugin lưu ảnh khách gửi qua `Catalog\Contracts\MediaUploads` (`store`, `discard`), ảnh nằm ở `_uploads/<plugin id>` và không hiện trong Thư viện ảnh. Implementation mới chạy `MediaUploadsContract`. Plugin không cần sửa.

@@ -98,7 +98,8 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 | Nhóm | Khoá | Mặc định |
 |---|---|---|
 | Thị trường | `locale.default` (`VANI_LOCALE`), `locale.supported` (`VANI_LOCALES`, phân tách dấu phẩy; Admin → Cài đặt → Cửa hàng bật/tắt thì thay), `locale.labels` | `vi`; chỉ `vi` (bật `en` khi bán tiếng Anh; test chạy `vi,en`) |
-| | `locale.phone_policy` (`VANI_PHONE_POLICY`) | `vn` (plugin `vani.phone-vn`; tắt → chỉ nhận `+…`) |
+| | `locale.phone_policy` (`VANI_PHONE_POLICY`) | `vn` (plugin `vani.phone-vn`; tắt → vẫn nhận `0912…`, không kiểm đầu số) |
+| | `locale.country`, `locale.calling_code` | `VN`; `84` (đổi cùng nhau) |
 | | `locale.timezone` (Admin → Cài đặt → Cửa hàng đặt thì thay), `locale.formats.*` | `Asia/Ho_Chi_Minh`; `d/m/Y`, `d/m/Y H:i`… |
 | | `locale.money.*` (dấu phân cách, ký hiệu), `currency` (`VANI_CURRENCY`) | `1.250.000 ₫`; `VND` |
 | | `tax.calculator` | `vn_vat_inclusive` |
@@ -485,7 +486,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 ### Lưu ý khi deploy
 
-> **Bản 0.3.42 thêm plugin hệ thống `vani.phone-vn`** (luật SĐT Việt Nam). Deploy phải chạy `vani:install` (đã có ở bước trên): thiếu plugin này Core chỉ nhận số dạng `+84…` → khách nhập `0912…` bị từ chối ở checkout/OTP. `vani:plugin:doctor` báo `bundled_not_installed` khi còn thiếu.
+> **Bản 0.3.42 thêm plugin hệ thống `vani.phone-vn`** (luật SĐT Việt Nam). Deploy phải chạy `vani:install` (đã có ở bước trên): thiếu plugin này Core vẫn nhận `0912…` nhưng không kiểm đầu số, số sai như `0112…` cũng qua. `vani:plugin:doctor` báo `bundled_not_installed` khi còn thiếu.
 
 0. **Cổng CI.** `scripts/ci/deploy-gate.sh [SHA]` hỏi GitHub lượt CI do push lên `main` của đúng commit đó; mã thoát 1 khi CI đỏ, đang chạy, chưa có, không hỏi được GitHub, hoặc mã nguồn có sửa đổi chưa commit. Thư mục release không có `.git` thì truyền SHA đủ 40 ký tự. Repo riêng tư hoặc hết hạn mức API: đặt `GITHUB_TOKEN` chỉ có quyền đọc Actions. Rollback về release cũ (§8) không qua cổng này.
 1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy. Từ 0.5.137 `optimize` dựng file này **trước** khi cache config/route: bản cũ hơn dựng route cache thiếu route plugin ở release mới (trang chủ lỗi 500 vì thiếu route `vani.cms`, config plugin không gộp) cho tới lần `optimize` thứ hai.

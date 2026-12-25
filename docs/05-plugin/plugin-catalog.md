@@ -14,7 +14,7 @@ Theo [ADR-029](../19-adr/ADR-029-commerce-microkernel.md), Core chỉ giữ mặ
 | Vận chuyển | Vận đơn nhập tay (`manual`) | `vani.shipping-flat-rate` (phí cố định; miễn phí theo ngưỡng là khuyến mãi tự động của `vani.promotion-rules`) |
 | Thuế | `none` (dự phòng) | `vani.tax-vn-vat` (VAT giá đã gồm thuế) |
 | Địa chỉ | Nhập tự do | `vani.provinces-vn` (34 tỉnh/thành, 3.321 phường/xã — 07/2025) |
-| Số điện thoại | `international` (chỉ nhận số dạng `+…`) | `vani.phone-vn` (0912…, 84…, +84…, số bàn 02…) |
+| Số điện thoại | `international` (số dạng `+…`, và số trong nước ghép mã gọi nước của cửa hàng, không kiểm đầu số) | `vani.phone-vn` (0912…, 84…, +84…, số bàn 02…) |
 | Khối trang chủ | `product_grid`, `brand_grid` | `vani.storefront-extras` (banner `hero`, văn bản `rich_text` và các khối nội dung — 0.5.184) |
 | Trình soạn thảo | `textarea` | `vani.tiptap-editor` (soạn thảo định dạng của Admin) |
 | Phân bổ kho | `reserved_locations` | |

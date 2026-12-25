@@ -41,15 +41,22 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Metrics::class, PulseMetrics::class);
-        // Luật số điện thoại của thị trường (0.3.42): implementation đang bật theo cấu hình; không có hiệu lực → `international`.
         // Danh mục địa giới (vòng 0, cùng mẫu PhoneNumberPolicy): AddressDirectory đầu tiên đang bật; không có → địa chỉ tự do.
         $this->app->bind(ShippingAddresses::class, fn (Application $app): ShippingAddresses => new Addresses(fn (): iterable => $app->make(Extensions::class)->tagged(AddressDirectory::TAG)));
-        $this->app->bind(PhoneNumberPolicy::class, fn (Application $app, array $parameters): PhoneNumberPolicy => (
+        $this->app->bind(PhoneNumberPolicy::class, function (Application $app, array $parameters): PhoneNumberPolicy {
+            $extensions = $app->make(Extensions::class);
             // Giao tới nước khác (ADR-061 §6): policy mang mã nước đó, không có thì chỉ nhận số dạng quốc tế.
-            in_array($parameters['country'] ?? null, [null, Countries::store()], true)
-                ? $app->make(Extensions::class)->select(PhoneNumberPolicy::TAG, (string) config('vanishop.locale.phone_policy', InternationalPhonePolicy::CODE), InternationalPhonePolicy::CODE)
-                : $app->make(Extensions::class)->select(PhoneNumberPolicy::TAG, strtolower((string) $parameters['country']))
-        ) ?? new InternationalPhonePolicy);
+            if (! in_array($parameters['country'] ?? null, [null, Countries::store()], true)) {
+                return $extensions->select(PhoneNumberPolicy::TAG, strtolower((string) $parameters['country'])) ?? new InternationalPhonePolicy;
+            }
+            // Luật số điện thoại của cửa hàng theo cấu hình; plugin của luật đó không bật → số trong nước ghép mã gọi nước.
+            $configured = (string) config('vanishop.locale.phone_policy', InternationalPhonePolicy::CODE);
+            $policy = $extensions->select(PhoneNumberPolicy::TAG, $configured, InternationalPhonePolicy::CODE) ?? new InternationalPhonePolicy;
+
+            return $policy instanceof InternationalPhonePolicy && $configured !== InternationalPhonePolicy::CODE
+                ? new InternationalPhonePolicy((string) config('vanishop.locale.calling_code') ?: null)
+                : $policy;
+        });
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Modules\Storefront\Http\Requests;
 
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Str;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Checkout\Contracts\CheckoutFieldPolicy;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
@@ -87,9 +86,8 @@ final class CheckoutRequestForm extends FormRequest
     }
 
     /**
-     * Dữ liệu checkout (đã validate, hoặc dữ liệu cũ của form Blade) → `CheckoutRequest`. Địa chỉ: thiếu mã tỉnh/phường
-     * nhưng có tên (cửa hàng không có danh mục địa giới, nhập tự do) → mã lấy từ tên đã chuẩn hoá; có danh mục thì Checkout
-     * lấy tên chuẩn theo mã. Mã giảm giá lấy từ giỏ (ADR-044).
+     * Dữ liệu checkout (đã validate, hoặc dữ liệu cũ của form Blade) → `CheckoutRequest`. Mã giảm giá lấy từ giỏ
+     * (ADR-044).
      *
      * @param  array<string, mixed>  $data
      */
@@ -98,7 +96,6 @@ final class CheckoutRequestForm extends FormRequest
         $contact = is_array($data['contact'] ?? null) ? $data['contact'] : null;
         $address = is_array($data['shipping_address'] ?? null) ? $data['shipping_address'] : null;
         $text = fn (array $values, string $key): string => trim((string) ($values[$key] ?? ''));
-        $code = fn (array $values, string $level): string => $text($values, "{$level}_code") !== '' ? $text($values, "{$level}_code") : Str::slug($text($values, "{$level}_name"));
 
         return new CheckoutRequest(
             cart: $cart,
@@ -108,9 +105,9 @@ final class CheckoutRequestForm extends FormRequest
                 'email' => $text($contact, 'email') === '' ? null : $text($contact, 'email'),
             ],
             shippingAddress: $address === null ? null : [
-                'province_code' => $code($address, 'province'),
+                'province_code' => $text($address, 'province_code'),
                 'province_name' => $text($address, 'province_name'),
-                'ward_code' => $code($address, 'ward'),
+                'ward_code' => $text($address, 'ward_code'),
                 'ward_name' => $text($address, 'ward_name'),
                 'street_line' => $text($address, 'street_line'),
                 // Nước khác nước cửa hàng (ADR-061); bỏ trống = nước của cửa hàng.

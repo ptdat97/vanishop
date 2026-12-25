@@ -134,7 +134,7 @@ final class OrderCommands implements OrderActions
         // Đổi địa chỉ không đổi nước giao: phí, tiền tệ và thuế của đơn đã tính theo nước đó.
         $address['country_code'] = (string) (Order::query()->findOrFail($orderId)->shipping_address['country_code'] ?? '');
         $address = $this->addresses->normalize($address) ?? throw OrderActionRejected::invalidAddress();
-        if (array_diff($this->addresses->missing($address), ['province_code', 'ward_code']) !== []) {
+        if ($this->addresses->missing($address) !== []) {
             throw OrderActionRejected::invalidAddress();
         }
 

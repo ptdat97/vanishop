@@ -113,8 +113,7 @@ final class AddressBook
                 throw CustomerRejected::countryUnavailable();
             }
             $location = $this->addresses->normalize($location) ?? throw CustomerRejected::addressInvalid();
-            // Mã tỉnh/phường được để trống khi nhập tự do (không có danh mục địa giới).
-            if (array_diff($this->addresses->missing([...$location, 'street_line' => $data['street_line'] ?? '']), ['province_code', 'ward_code']) !== []) {
+            if ($this->addresses->missing([...$location, 'street_line' => $data['street_line'] ?? '']) !== []) {
                 throw CustomerRejected::addressInvalid();
             }
         }

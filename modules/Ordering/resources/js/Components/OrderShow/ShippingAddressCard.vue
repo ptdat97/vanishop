@@ -289,41 +289,13 @@ onBeforeUnmount(() => {
                 </p>
             </template>
 
+            <!-- Không có danh mục địa giới: nhập tên; mã cũ không còn đúng với tên mới. -->
             <template v-else>
-                <FormField :label="t(
-                    'ordering::admin.orders_show.ward',
-                )
-                    " :error="addressForm.errors.ward_name
-                        ">
-                    <input v-model="addressForm.ward_name
-                        " :class="inputClass" />
+                <FormField :label="t('ordering::admin.orders_show.ward')" :error="addressForm.errors.ward_name" required>
+                    <input v-model="addressForm.ward_name" :class="inputClass" maxlength="120" data-ward-name @input="addressForm.ward_code = ''" />
                 </FormField>
-
-                <FormField :label="t(
-                    'ordering::admin.orders_show.ward_code',
-                )
-                    " :error="addressForm.errors.ward_code
-                        " required>
-                    <input v-model="addressForm.ward_code
-                        " :class="inputClass" />
-                </FormField>
-
-                <FormField :label="t(
-                    'ordering::admin.orders_show.province_city',
-                )
-                    " :error="addressForm.errors.province_name
-                        ">
-                    <input v-model="addressForm.province_name
-                        " :class="inputClass" />
-                </FormField>
-
-                <FormField :label="t(
-                    'ordering::admin.orders_show.province_city_code',
-                )
-                    " :error="addressForm.errors.province_code
-                        " required>
-                    <input v-model="addressForm.province_code
-                        " :class="inputClass" />
+                <FormField :label="t('ordering::admin.orders_show.province_city')" :error="addressForm.errors.province_name" required>
+                    <input v-model="addressForm.province_name" :class="inputClass" maxlength="120" data-province-name @input="addressForm.province_code = ''" />
                 </FormField>
             </template>
 

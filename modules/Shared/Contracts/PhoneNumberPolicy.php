@@ -6,8 +6,9 @@ namespace Modules\Shared\Contracts;
 
 /**
  * Extension point (0.3.42): luật số điện thoại của thị trường — chuẩn hoá chuỗi người dùng nhập về E.164 và dạng hiển
- * thị trong nước. Bắt buộc đúng 1, chọn qua `vanishop.locale.phone_policy`; Core chỉ có `international` (nhận số đã
- * ở dạng quốc tế `+…`/`00…`), luật Việt Nam là plugin hệ thống `vani.phone-vn`.
+ * thị trong nước. Bắt buộc đúng 1, chọn qua `vanishop.locale.phone_policy`; Core chỉ có `international` (nhận số
+ * dạng quốc tế `+…`/`00…`; luật đã chọn không bật thì ghép mã gọi nước của cửa hàng cho số trong nước), luật Việt Nam là
+ * plugin hệ thống `vani.phone-vn`.
  *
  * Gọi qua `Modules\Shared\Support\Phones` (khách đăng nhập OTP, checkout, tra cứu đơn, sổ địa chỉ). Không gọi mạng.
  */

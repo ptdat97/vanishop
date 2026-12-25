@@ -22,8 +22,9 @@ interface ShippingAddresses
     public function directory(?string $countryCode = null): ?AddressDirectory;
 
     /**
-     * Trường bắt buộc còn thiếu theo nước của địa chỉ. Nước có danh mục hoặc nước của cửa hàng: tỉnh, phường, số nhà. Nước
-     * khác: `street_line`, `city`, thêm `region`, `postal_code` ở nước cần.
+     * Trường bắt buộc còn thiếu theo nước của địa chỉ. Nước có danh mục: mã tỉnh, mã phường, số nhà. Nước của cửa hàng không có
+     * danh mục: tên tỉnh, tên phường, số nhà (nhập tay, mã để trống). Nước khác: `street_line`, `city`, thêm `region`,
+     * `postal_code` ở nước cần.
      *
      * @param  array<string, mixed>  $address
      * @return list<string>

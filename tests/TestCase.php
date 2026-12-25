@@ -123,7 +123,7 @@ abstract class TestCase extends BaseTestCase
     protected function enableBundledPlugins(): void
     {
         foreach ($this->app->make(ManifestRepository::class)->all() as $manifest) {
-            if (! $manifest->bundled) {
+            if (! $manifest->bundled || ! in_array($manifest->id, $this->bundledPlugins() ?? [$manifest->id], true)) {
                 continue;
             }
 
@@ -142,6 +142,16 @@ abstract class TestCase extends BaseTestCase
 
         PluginActivation::forgetCache();
         $this->app->make(PluginActivation::class)->flush();
+    }
+
+    /**
+     * Plugin hệ thống được cài trong test; null = tất cả. Trait `OnlyShippingAndCodPlugins` thu hẹp danh sách.
+     *
+     * @return list<string>|null
+     */
+    protected function bundledPlugins(): ?array
+    {
+        return null;
     }
 
     private static function setTestEnv(string $name, string $value): void

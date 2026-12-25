@@ -60,6 +60,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | ADR-028 | Một cửa hàng; `brand_id` chỉ ở Catalog/Ordering | `SingleStoreTest` |
 | ADR-033 | Không đưa hạng mục ngoài phạm vi vào code/docs | `ScopeTest` |
 | ADR-046 | Ba chốt có người (vd. đẩy vận đơn chỉ qua `pushToCarrier`) | `StaffedCheckpointsTest` |
+| commerce-kernel §3.2 | Chỉ bật `vani.shipping-flat-rate` + `vani.cod` vẫn đặt và xử lý được đơn | `MinimalPluginsTest`, `MinimalPluginsStoreTest` (trình duyệt) |
 | Admin UI | Component chung, `useAdminForm`, toast, không ghi cứng ngôn ngữ/tiền | `AdminUiTest` |
 | Theme UI | View / JS public của plugin không dùng lớp móc Basecoat (`navigation-menu`, `dropdown-menu`, `accordion`…, `data-popover`); lớp `vani-*` plugin dùng phải do theme vani-base định nghĩa (gỡ / đổi tên lớp → ghi CHANGELOG-extension) | `ThemeUiConventionsTest` |
 | ADR-037 | Hàm toàn cục chỉ ở `modules/helpers.php`, danh sách đóng (`vani_route`, `vani_phone`), chỉ view Blade gọi; class PHP dùng class/contract | `ArchitectureTest` |

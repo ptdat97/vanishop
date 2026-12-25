@@ -19,6 +19,7 @@ use Modules\Checkout\Application\AdminOrders;
 use Modules\Checkout\Contracts\Data\Fee;
 use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\TotalsLine;
+use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Support\MoneyFormatter;
 
 /**
@@ -27,6 +28,8 @@ use Modules\Shared\Support\MoneyFormatter;
  */
 final class AdminOrderController
 {
+    public function __construct(private readonly ShippingAddresses $addresses) {}
+
     public function create(): Response
     {
         Gate::authorize('orders.manage');
@@ -38,7 +41,8 @@ final class AdminOrderController
                 'quote' => route('admin.orders.new.quote'),
                 'store' => route('admin.orders.new.store'),
                 'orders' => route('admin.orders.orders.index'),
-                'provinces' => url('/api/storefront/v1/address/provinces'),
+                // Không có danh mục địa giới: null, nhân viên nhập tên tỉnh/phường.
+                'provinces' => $this->addresses->directory() === null ? null : url('/api/storefront/v1/address/provinces'),
             ],
         ]);
     }
@@ -120,14 +124,16 @@ final class AdminOrderController
     private function rules(bool $required): array
     {
         $need = $required ? 'required' : 'nullable';
+        // Có danh mục địa giới: bắt buộc mã, tên lấy theo mã. Không có: bắt buộc tên nhập tay.
+        [$code, $name] = $this->addresses->directory() === null ? ['nullable', $need] : [$need, 'nullable'];
 
         return [
             'lines' => ['required', 'array', 'min:1', 'max:100'],
             'lines.*.variant_id' => ['required', 'integer', 'min:1'],
             'lines.*.quantity' => ['required', 'integer', 'min:1', 'max:1000'],
             'full_name' => [$need, 'string', 'max:120'], 'phone' => [$need, 'string', 'max:20'], 'email' => ['nullable', 'email', 'max:190'],
-            'province_code' => [$need, 'string', 'max:16'], 'province_name' => ['nullable', 'string', 'max:120'],
-            'ward_code' => [$need, 'string', 'max:16'], 'ward_name' => ['nullable', 'string', 'max:120'],
+            'province_code' => [$code, 'string', 'max:16'], 'province_name' => [$name, 'string', 'max:120'],
+            'ward_code' => [$code, 'string', 'max:16'], 'ward_name' => [$name, 'string', 'max:120'],
             'street_line' => [$need, 'string', 'max:255'],
             'shipping_method' => [$need, 'string', 'max:64'], 'payment_method' => [$need, 'string', 'max:64'],
             'note' => ['nullable', 'string', 'max:1000'],
@@ -164,9 +170,11 @@ final class AdminOrderController
      */
     private function address(array $data): ?array
     {
-        return ($data['province_code'] ?? '') === '' || ($data['ward_code'] ?? '') === '' || ($data['street_line'] ?? '') === '' ? null : [
-            'province_code' => (string) $data['province_code'], 'province_name' => (string) ($data['province_name'] ?? ''),
-            'ward_code' => (string) $data['ward_code'], 'ward_name' => (string) ($data['ward_name'] ?? ''), 'street_line' => (string) $data['street_line'],
+        $address = [
+            'province_code' => (string) ($data['province_code'] ?? ''), 'province_name' => (string) ($data['province_name'] ?? ''),
+            'ward_code' => (string) ($data['ward_code'] ?? ''), 'ward_name' => (string) ($data['ward_name'] ?? ''), 'street_line' => (string) ($data['street_line'] ?? ''),
         ];
+
+        return $this->addresses->missing($address) === [] ? $address : null;
     }
 }
