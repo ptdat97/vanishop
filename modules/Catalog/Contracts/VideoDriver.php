@@ -8,8 +8,8 @@ use Modules\Catalog\Contracts\Data\VideoThumbnail;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point (0.3.46): nền tảng video cho video sản phẩm (YouTube, Vimeo, Bunny Stream…). Core không đăng ký
- * implementation nào; plugin đóng góp qua `contribute(VideoDriver::TAG, …)`, vd. vani.video-youtube. Video của driver
+ * Extension point (0.3.46): nền tảng video cho video sản phẩm ở máy chủ ngoài. Core không đăng ký
+ * implementation nào; plugin đóng góp qua `contribute(VideoDriver::TAG, …)`. Video của driver
  * đang tắt/gỡ vẫn nằm trong DB nhưng không hiện trên storefront và không thêm mới được.
  *
  * Phỏng theo VideoDriver của Vanilo (MIT, xem modules/Catalog/NOTICE); trả URL nhúng thay cho HTML nhúng để theme tự
@@ -21,14 +21,14 @@ interface VideoDriver
     public const string TAG = 'catalog.video-driver';
 
     /**
-     * Mã lưu ở cột videos.driver, chữ thường (vd. "youtube"). Không đổi sau khi đã có video.
+     * Mã lưu ở cột videos.driver, chữ thường. Không đổi sau khi đã có video.
      */
     public function code(): string;
 
     public function label(): string;
 
     /**
-     * Hướng dẫn nhập cho Admin (vd. "Link YouTube hoặc ID video").
+     * Hướng dẫn nhập cho Admin (vd. "Link hoặc ID video").
      */
     public function inputHint(): string;
 

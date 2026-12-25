@@ -11,7 +11,7 @@ namespace Modules\Extension\Contracts;
 interface ContentSources
 {
     /**
-     * @param  list<string>  $script  origin được nạp script, vd. `https://*.googletagmanager.com`
+     * @param  list<string>  $script  origin được nạp script, vd. `https://*.example.com`
      * @param  list<string>  $connect  origin mà script gửi dữ liệu tới (fetch, XHR, sendBeacon)
      */
     public function add(string $plugin, array $script, array $connect = []): void;

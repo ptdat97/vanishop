@@ -31,7 +31,7 @@ final class PageMeta
     }
 
     /**
-     * URL tuyệt đối cho thẻ chia sẻ và JSON-LD (Facebook, Zalo, Google không nhận đường dẫn tương đối như `/storage/…`).
+     * URL tuyệt đối cho thẻ chia sẻ và JSON-LD (mạng xã hội và công cụ tìm kiếm không nhận đường dẫn tương đối như `/storage/…`).
      */
     public static function absoluteUrl(mixed $url): ?string
     {

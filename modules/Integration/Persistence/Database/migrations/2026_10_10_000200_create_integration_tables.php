@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('integration_clients', function (Blueprint $table) {
             $table->id();
-            $table->string('code', 64)->unique();          // erp-main, odo, pos-kiotviet — cũng là giá trị `stock_authority`
+            $table->string('code', 64)->unique();          // erp-main, pos-main — cũng là giá trị `stock_authority`
             $table->string('name');
             $table->string('status', 16)->default('active'); // active | suspended
             $table->json('scopes');                          // ["orders:read", "inventory:write", …]

@@ -23,7 +23,7 @@ final readonly class HookDefinition
         /** Thông điệp khi hook đã ngừng khuyến nghị (`deprecated` trong hooks.php, K3/P5): plugin nghe hook → log `vani.deprecation`. */
         public ?string $deprecated = null,
         /**
-         * Hook có thể chạy TRONG transaction DB (khoá `transaction: true`, rút từ "modifier" của Lunar 2.x): listener chỉ ghi DB
+         * Hook có thể chạy TRONG transaction DB (khoá `transaction: true`): listener chỉ ghi DB
          * của mình, không I/O mạng (gọi HTTP bị ExternalCalls chặn), lỗi → rollback. HookManager (strict) báo lỗi khi hook
          * không khai báo mà lại chạy trong transaction — khai báo luôn khớp thực tế.
          */

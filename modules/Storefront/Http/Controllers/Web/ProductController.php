@@ -29,7 +29,7 @@ final class ProductController
         }
         $product = $found->data;
         if ($product === null) {
-            // Ngừng bán (lưu trữ) → 410 (Google gỡ nhanh khỏi kết quả) + gợi ý cùng danh mục để khách mua tiếp (L44).
+            // Ngừng bán (lưu trữ) → 410 (công cụ tìm kiếm gỡ nhanh khỏi kết quả) + gợi ý cùng danh mục để khách mua tiếp (L44).
             $gone = $found->discontinued;
             abort_if($gone === null, 404);
             $seo->noindex();

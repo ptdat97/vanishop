@@ -6,7 +6,7 @@ namespace Modules\Shared\Contracts;
 
 /**
  * Extension point: kênh nhận cảnh báo vận hành, là **kênh Laravel Notification** (custom channel). Core gửi email qua kênh
- * `mail` của Laravel (VANI_ALERT_EMAILS); plugin đóng góp kênh khác (Telegram, Slack, Zalo…) qua
+ * `mail` của Laravel (VANI_ALERT_EMAILS); plugin đóng góp kênh khác (nhóm chat…) qua
  * `contribute(AlertChannel::TAG, …)`. Core gửi `Notification::route(TênClass::class, code())->notifyNow(AlertNotification)`;
  * cảnh báo nằm ở `$notification->alert`.
  *

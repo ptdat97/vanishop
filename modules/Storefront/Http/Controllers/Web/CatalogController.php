@@ -99,7 +99,7 @@ final class CatalogController
 
     public function search(ProductListRequest $request, PageSeo $seo): View
     {
-        // Kết quả tìm kiếm nội bộ không cho Google index (vô số URL theo từ khoá); link trong trang vẫn được đi theo.
+        // Kết quả tìm kiếm nội bộ không cho công cụ tìm kiếm index (vô số URL theo từ khoá); link trong trang vẫn được đi theo.
         $seo->noindex();
 
         return view('theme::pages.search', ['query' => (string) $request->input('q', ''), ...$this->listing($request)]);

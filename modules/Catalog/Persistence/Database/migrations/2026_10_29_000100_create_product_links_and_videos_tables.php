@@ -47,7 +47,7 @@ return new class extends Migration
             $table->index('product_id');
         });
 
-        // Video ở nền tảng ngoài (YouTube…), driver do plugin cung cấp (VideoDriver). Dùng lại được cho nhiều sản phẩm.
+        // Video ở nền tảng ngoài, driver do plugin cung cấp (VideoDriver). Dùng lại được cho nhiều sản phẩm.
         Schema::create('videos', function (Blueprint $table) {
             $table->id();
             $table->string('driver', 32);

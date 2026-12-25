@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Danh tính một hệ thống ngoài gọi Integration API / nhận webhook (ERP, ODO, POS).
+ * Danh tính một hệ thống ngoài gọi Integration API / nhận webhook (ERP, POS).
  *
  * @property int $id
  * @property string $code

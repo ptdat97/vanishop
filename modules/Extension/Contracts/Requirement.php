@@ -10,7 +10,7 @@ use Modules\Shared\Contracts\PluginApi;
  * Số implementation đang bật mà một extension point bắt buộc phải có để cửa hàng vận hành (ADR-029).
  *
  * Module sở hữu contract đăng ký ở ServiceProvider: `Extensions::requires(PaymentGateway::TAG, Requirement::AtLeastOne, '…')`.
- * Không đặt hằng trên interface: một class có thể implement nhiều contract (vd. GHN là carrier + nguồn phí giao).
+ * Không đặt hằng trên interface: một class có thể implement nhiều contract (vd. một hãng vừa là carrier vừa là nguồn phí giao).
  */
 #[PluginApi]
 enum Requirement: string

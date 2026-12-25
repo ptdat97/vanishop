@@ -7,7 +7,7 @@ namespace Modules\Inventory\Contracts;
 use Modules\Inventory\Contracts\Data\SyncOutcome;
 
 /**
- * Service contract: nhận tồn vật lý (số tuyệt đối + version) từ authority ngoài (ERP/POS/ODO) của một location.
+ * Service contract: nhận tồn vật lý (số tuyệt đối + version) từ authority ngoài (ERP/POS) của một location.
  * Chỉ authority của location (`locations.stock_authority`) được ghi; bản cũ hơn `sync_version` bị bỏ qua.
  *
  * @see docs/08-inventory/inventory.md §7

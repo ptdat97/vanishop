@@ -12,7 +12,7 @@ use Modules\Fulfillment\Contracts\Data\ShipmentData;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point (tag `vani.shipping.carriers`). Core: `manual`. Plugin: GHN, GHTK, Viettel Post…
+ * Extension point (tag `vani.shipping.carriers`). Core: `manual`. Plugin: hãng có API.
  * Phí giao ở checkout là `ShippingRateProvider` của Checkout (plugin hãng thường cài cả hai).
  * Bộ contract test: Modules\Fulfillment\Testing\ShippingCarrierContract.
  *

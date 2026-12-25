@@ -9,7 +9,7 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Extension point (tag `vani.ordering.confirmation_channels`, EP v3 X2): kênh gửi yêu cầu xác nhận đơn cho khách (tin
- * Zalo OA, tổng đài gọi tự động…). Nhân viên bấm "Gửi xác nhận qua …" trên đơn "Cần xác nhận" (từng đơn hoặc hàng loạt);
+ * nhắn, tổng đài gọi tự động…). Nhân viên bấm "Gửi xác nhận qua …" trên đơn "Cần xác nhận" (từng đơn hoặc hàng loạt);
  * Core gọi `request()` **ngoài** transaction, ghi lịch sử đơn. Khách trả lời qua webhook của plugin → plugin gọi
  * `OrderActions::confirm()` / `cancel()` với nguồn `system:<id plugin>`.
  */

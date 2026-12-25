@@ -166,7 +166,7 @@ final class ProductionCheckCommand extends Command
     }
 
     /**
-     * Thiếu mô tả hoặc ảnh chung thì link trang chủ, danh mục dán vào Zalo/Facebook chỉ hiện tên cửa hàng.
+     * Thiếu mô tả hoặc ảnh chung thì link trang chủ, danh mục dán vào mạng xã hội chỉ hiện tên cửa hàng.
      *
      * @return array{status: string, detail: string}
      */

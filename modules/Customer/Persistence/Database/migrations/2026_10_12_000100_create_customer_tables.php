@@ -57,7 +57,7 @@ return new class extends Migration
         Schema::create('customer_consents', function (Blueprint $table) {
             $table->id();
             $table->foreignId('customer_id')->constrained()->cascadeOnDelete();
-            $table->string('channel', 16);                    // email | sms | zns
+            $table->string('channel', 16);                    // email | mã kênh của plugin
             $table->string('purpose', 32);                    // marketing
             $table->timestamp('granted_at')->nullable();
             $table->timestamp('revoked_at')->nullable();

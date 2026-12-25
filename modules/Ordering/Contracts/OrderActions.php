@@ -29,7 +29,7 @@ interface OrderActions
     public function cancel(int $orderId, string $reason, string $source, ?string $reasonCode = null): void;
 
     /**
-     * Ghi chú nội bộ vào lịch sử đơn (vd. "Khách bấm Đồng ý qua Zalo OA lúc 10:02").
+     * Ghi chú nội bộ vào lịch sử đơn (vd. "Khách bấm Đồng ý qua tin nhắn lúc 10:02").
      */
     public function addNote(int $orderId, string $note, string $source): void;
 }

@@ -19,7 +19,7 @@ return new class extends Migration
             $table->boolean('ships_online_orders')->default(true);
             $table->boolean('allows_pickup')->default(false);
             $table->boolean('accepts_returns')->default(false);
-            // "vanishop" = VaniShop quản lý tồn vật lý; ngược lại là mã Integration Client (ERP/POS/ODO).
+            // "vanishop" = VaniShop quản lý tồn vật lý; ngược lại là mã Integration Client (ERP/POS).
             $table->string('stock_authority', 64)->default('vanishop');
             $table->integer('priority')->default(0);
             $table->string('status', 16)->default('active');

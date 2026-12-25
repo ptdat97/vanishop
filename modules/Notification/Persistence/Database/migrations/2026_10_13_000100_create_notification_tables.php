@@ -15,11 +15,11 @@ return new class extends Migration
         Schema::create('notification_templates', function (Blueprint $table) {
             $table->id();
             $table->string('type', 64);                         // order_placed, shipment_delivered…
-            $table->string('channel', 32);                      // mail | sms | zns | …
+            $table->string('channel', 32);                      // mail | mã kênh của plugin
             $table->string('locale', 8)->default('vi');
             $table->string('subject')->nullable();
             $table->text('body')->nullable();
-            $table->json('meta')->nullable();                   // tham số riêng của kênh (vd. ZNS template_id + params)
+            $table->json('meta')->nullable();                   // tham số riêng của kênh (vd. mã mẫu tin ở nhà cung cấp)
             $table->boolean('active')->default(true);
             $table->unsignedInteger('lock_version')->default(0);
             $table->timestamps();
@@ -51,7 +51,7 @@ return new class extends Migration
             $table->index(['type', 'created_at']);
         });
 
-        // Mẫu email mặc định (tiếng Việt). SMS/ZNS do Admin tạo khi bật plugin (ZNS cần template đã được Zalo duyệt).
+        // Mẫu email mặc định (tiếng Việt). Mẫu cho kênh khác do Admin tạo khi bật plugin.
         $now = now();
         DB::table('notification_templates')->insert(array_map(fn (array $row): array => [
             ...$row, 'channel' => 'mail', 'locale' => 'vi', 'meta' => null, 'active' => true,

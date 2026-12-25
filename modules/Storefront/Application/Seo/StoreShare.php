@@ -8,9 +8,9 @@ use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Shared\Contracts\Settings;
 
 /**
- * Giá trị mặc định khi chia sẻ link và cho Google (Admin → Cài đặt): mô tả cửa hàng (`core`/`storefront.meta_description`
+ * Giá trị mặc định khi chia sẻ link và cho công cụ tìm kiếm (Admin → Cài đặt): mô tả cửa hàng (`core`/`storefront.meta_description`
  * — mô tả trang chủ, và mô tả dự phòng cho trang không có mô tả riêng) và ảnh chia sẻ (`core`/`storefront.share_image` —
- * ảnh Facebook/Zalo hiện khi trang không có ảnh riêng; logo trong dữ liệu cấu trúc của cửa hàng).
+ * ảnh mạng xã hội hiện khi trang không có ảnh riêng; logo trong dữ liệu cấu trúc của cửa hàng).
  */
 final class StoreShare
 {
@@ -18,7 +18,7 @@ final class StoreShare
 
     public const string IMAGE_SETTING = 'storefront.share_image';
 
-    /** Bản lớn cho thẻ chia sẻ (Facebook khuyên ≥ 1200 px bề ngang) — một trong `vanishop.media.cache.widths`. */
+    /** Bản lớn cho thẻ chia sẻ (mạng xã hội cần ≥ 1200 px bề ngang) — một trong `vanishop.media.cache.widths`. */
     private const int IMAGE_WIDTH = 1600;
 
     public function __construct(

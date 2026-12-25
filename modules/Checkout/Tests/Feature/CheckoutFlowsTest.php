@@ -36,7 +36,7 @@ final class FlowTestCalculator implements TotalsCalculator
 }
 
 /*
-| `vani:flows` (học từ step list của Lunar 2.x): mô tả luồng phải khớp lần chạy thật — thứ tự hook đúng như khi xem trước
+| `vani:flows`: mô tả luồng phải khớp lần chạy thật — thứ tự hook đúng như khi xem trước
 | và đặt hàng, mọi hook trong mô tả đều thật sự được gọi.
 */
 

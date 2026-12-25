@@ -8,7 +8,7 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Extension point (tag `vani.ordering.packing_slips`, EP v3 X3): mẫu phiếu giao của shop ngoài mẫu Core (A5) — khổ A6
- * cho máy in nhiệt, logo, QR Zalo OA, lời cảm ơn, ghi chú "cho xem hàng"… Nhân viên chọn mẫu ở thanh công cụ trang in
+ * cho máy in nhiệt, logo, mã QR của shop, lời cảm ơn, ghi chú "cho xem hàng"… Nhân viên chọn mẫu ở thanh công cụ trang in
  * (`?template=<code>`).
  *
  * View (Blade, namespace của plugin) nhận cùng dữ liệu với mẫu Core: `$shopName`, `$orders` (mỗi phần tử: `number`,

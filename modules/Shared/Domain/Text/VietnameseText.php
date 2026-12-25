@@ -26,7 +26,7 @@ final class VietnameseText
     }
 
     /**
-     * Bỏ dấu nhưng giữ hoa/thường và dấu câu (SMS brandname thường yêu cầu nội dung không dấu).
+     * Bỏ dấu nhưng giữ hoa/thường và dấu câu (tin SMS thường yêu cầu nội dung không dấu).
      * "Đơn hàng LU-01 đã giao!" → "Don hang LU-01 da giao!"
      */
     public static function stripDiacritics(string $text): string

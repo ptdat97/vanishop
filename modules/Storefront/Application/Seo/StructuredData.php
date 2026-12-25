@@ -41,7 +41,7 @@ final class StructuredData
     }
 
     /**
-     * Mọi SKU cùng giá → `Offer` một giá (Google chỉ nhận dạng này cho kết quả mua sắm); khác giá → `AggregateOffer`.
+     * Mọi SKU cùng giá → `Offer` một giá (kết quả mua sắm của công cụ tìm kiếm chỉ nhận dạng này); khác giá → `AggregateOffer`.
      *
      * @param  array<string, mixed>  $product
      * @return array<string, mixed>
@@ -93,7 +93,7 @@ final class StructuredData
 
     /**
      * Trang chủ (0.5.25): `Organization` (tên, logo = ảnh chia sẻ, SĐT, mạng xã hội) + `WebSite` có `SearchAction` (ô tìm
-     * kiếm trên Google), chung một `@graph`.
+     * kiếm trên trang kết quả), chung một `@graph`.
      *
      * @param  list<string>  $sameAs  link mạng xã hội của cửa hàng
      */

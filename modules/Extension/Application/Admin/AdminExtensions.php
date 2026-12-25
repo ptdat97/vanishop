@@ -421,7 +421,7 @@ final class AdminExtensions implements AdminScreen
 
     /**
      * Phần của plugin đang bật mà nhân viên hiện tại được xem: phần có `permission` chỉ hiện (và form section chỉ được
-     * validate/lưu) khi có quyền đó — học từ slot có permission của Lunar 2.x; plugin không tự kiểm Gate trong closure.
+     * validate/lưu) khi có quyền đó; plugin không tự kiểm Gate trong closure.
      *
      * @return list<array<string, mixed>>
      */

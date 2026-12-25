@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /*
-| Slug cũ của sản phẩm/danh mục/thương hiệu (stabilization S3): đổi slug ở Admin → link cũ (Google đã index, khách đã chia
+| Slug cũ của sản phẩm/danh mục/thương hiệu (stabilization S3): đổi slug ở Admin → link cũ (công cụ tìm kiếm đã index, khách đã chia
 | sẻ) chuyển hướng 301 sang slug mới thay vì 404. Một slug cũ trỏ tới một bản ghi; bản ghi khác lấy lại slug đó thì dòng bị
 | xoá (slug thuộc bản ghi đang dùng). Chỉ slug gốc (ngôn ngữ mặc định).
 */

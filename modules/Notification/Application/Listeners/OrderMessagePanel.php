@@ -19,7 +19,7 @@ use Modules\Returns\Contracts\Returns;
 
 /**
  * Thẻ "Nhắn khách" trên trang đơn Admin (slot vani.admin.order.sidebar, L151): nhân viên chép tin đã điền sẵn rồi dán vào
- * Zalo, Messenger hoặc SMS. Nội dung là mẫu email đang bật của loại tin, chỉ hiện tin hợp với tình trạng đơn lúc này. Chép
+ * ứng dụng nhắn tin. Nội dung là mẫu email đang bật của loại tin, chỉ hiện tin hợp với tình trạng đơn lúc này. Chép
  * không phải là gửi nên không ghi nhật ký gửi tin.
  */
 final class OrderMessagePanel

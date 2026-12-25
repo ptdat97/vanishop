@@ -544,7 +544,7 @@ abstract class PluginServiceProvider extends ServiceProvider
 
     /**
      * Khai nguồn ngoài mà JS của plugin dùng ở storefront để CSP cho phép (security §5.1): `$script` = origin nạp script,
-     * `$connect` = origin nhận dữ liệu (fetch, sendBeacon). Origin HTTPS, vd. `https://*.googletagmanager.com`. Chỉ có hiệu
+     * `$connect` = origin nhận dữ liệu (fetch, sendBeacon). Origin HTTPS, vd. `https://*.example.com`. Chỉ có hiệu
      * lực khi plugin đang bật và không áp cho Admin. Ảnh, video và iframe HTTPS đã được phép sẵn. Script inline và `eval`
      * không khai được.
      *

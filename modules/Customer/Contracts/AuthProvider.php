@@ -8,8 +8,8 @@ use Modules\Customer\Contracts\Data\ExternalIdentity;
 use Modules\Shared\Contracts\PluginApi;
 
 /**
- * Extension point (tag `vani.customer.auth_providers`, ADR-030 §4.E): đăng nhập bằng tài khoản bên ngoài (Zalo,
- * Google, Facebook…). Plugin lo OAuth với nhà cung cấp; Core lo `state` một lần, danh sách `redirect_uri` cho phép,
+ * Extension point (tag `vani.customer.auth_providers`, ADR-030 §4.E): đăng nhập bằng tài khoản bên ngoài.
+ * Plugin lo OAuth với nhà cung cấp; Core lo `state` một lần, danh sách `redirect_uri` cho phép,
  * ghép danh tính với khách, cấp token Bearer.
  *
  * Quy tắc ghép (Core, 0.5.12): danh tính đã liên kết → đăng nhập; chưa liên kết → theo email **đã xác minh** (khách đang
