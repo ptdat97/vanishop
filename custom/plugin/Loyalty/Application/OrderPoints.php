@@ -66,8 +66,14 @@ final class OrderPoints
 
     public function amountChanged(OrderAmountChanged $event): void
     {
-        if ($event->changesLines()) {
-            $this->earnMore($event->orderId);
+        if (! $event->changesLines()) {
+            return;
+        }
+        $this->earnMore($event->orderId);
+        foreach ($this->orders->replacements($event->orderId) as $replacement) {
+            if ($replacement['change_id'] === $event->changeId) {
+                $this->takeBackReplacement($event->orderId, $replacement);
+            }
         }
     }
 
@@ -97,8 +103,8 @@ final class OrderPoints
     }
 
     /**
-     * Hàng thêm vào đơn sau khi đặt. Tiền hàng đã mua = dòng hiện tại + phần đã huỷ − khuyến mãi thu hồi, nên không phụ thuộc
-     * thứ tự chạy với listener huỷ một phần.
+     * Hàng thêm vào đơn sau khi đặt, gồm cả mẫu mới khi đổi mẫu. Tiền hàng đã mua = dòng hiện tại + phần đã huỷ hoặc đổi đi −
+     * khuyến mãi thu hồi, nên không phụ thuộc thứ tự chạy với listener huỷ một phần.
      */
     public function earnMore(int $orderId): bool
     {
@@ -106,8 +112,22 @@ final class OrderPoints
         foreach ($this->orders->cancellations($orderId) as $cancellation) {
             $purchased += array_sum(array_column($cancellation['lines'], 'amount')) - $cancellation['promotion_clawback'];
         }
+        foreach ($this->orders->replacements($orderId) as $replacement) {
+            $purchased += $replacement['amount'] - $replacement['promotion_clawback'];
+        }
 
         return $this->ledger->earnMore($orderId, $purchased);
+    }
+
+    /**
+     * Phần hàng đổi sang mẫu khác: thu hồi điểm tích của phần đó (trừ ưu đãi bị thu hồi, vì khách trả thêm khoản ấy cho hàng còn
+     * lại) và trả lại điểm đã dùng cho nó. Mẫu mới tích điểm ở {@see earnMore()}, gọi trước.
+     *
+     * @param  array{change_id: string, order_line_id: int, quantity: int, amount: int, promotion_clawback: int, ...}  $replacement
+     */
+    public function takeBackReplacement(int $orderId, array $replacement): bool
+    {
+        return $this->takeBack($orderId, "replacement:{$replacement['change_id']}", $replacement['amount'] - $replacement['promotion_clawback'], $this->discounted($orderId, [$replacement], 'amount'));
     }
 
     /**

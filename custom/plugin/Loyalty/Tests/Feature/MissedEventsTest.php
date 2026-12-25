@@ -14,6 +14,7 @@ use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Application\OrderAdditions;
 use Modules\Ordering\Application\OrderCommands;
+use Modules\Ordering\Application\OrderReplacements;
 use Modules\Ordering\Contracts\Data\LineCancellationCause;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\Data\OrderStatus;
@@ -21,6 +22,7 @@ use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Tests\Feature\OrderEditHelpers;
 use Modules\Returns\Contracts\Returns;
 use Modules\Returns\Contracts\ReturnStatistics;
 use Modules\Returns\Persistence\Models\ReturnRequest;
@@ -34,6 +36,7 @@ use Plugin\Loyalty\Persistence\LoyaltyAccount;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
 
 require_once dirname(__DIR__, 5).'/modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once dirname(__DIR__, 5).'/modules/Ordering/Tests/Feature/OrderEditHelpers.php';
 require_once dirname(__DIR__, 5).'/modules/Customer/Tests/Feature/CustomerTestHelpers.php';
 
 /*
@@ -55,7 +58,7 @@ beforeEach(function () {
         app(Kernel::class)->registerCommand(app($command));
     }
     Checkout::autoConfirmCod();
-    ['s' => $this->s, 'm' => $this->m] = Checkout::store(); // S 300.000đ, M 200.000đ
+    ['s' => $this->s, 'm' => $this->m, 'brand' => $this->brand, 'location' => $this->location] = Checkout::store(); // S 300.000đ, M 200.000đ
     $this->customer = Customers::account();
     $this->token = Customers::login($this);
     app(Ledger::class)->adjust($this->customer->id, 1_000, 'Tặng', 'staff:1');
@@ -168,6 +171,32 @@ it('thêm hàng vào đơn rồi bớt chính hàng đó: tích thêm đúng ph�
     // 450.000 lúc đặt + 400.000 mua thêm − 200.000 bớt = 650.000 → 65 điểm; 500 điểm đã dùng nằm ở hàng cũ nên giữ nguyên.
     expect(($this->balance)())->toBe(['available' => 565, 'pending' => 0, 'spend_12m' => 650_000]);
 })->with(['mất sự kiện' => true, 'listener chạy đủ' => false]);
+
+it('đổi sang mẫu khác: điểm tích theo tiền hàng mới, trả lại điểm đã dùng cho món đổi đi', function (int $price, int $earned, bool $lost) {
+    $other = OrderEditHelpers::product($this, 'Mẫu khác', $price);
+    $order = ($this->place)();
+    $steps = function () use ($order, $other, $price): void {
+        $line = collect(app(OrderReader::class)->lines($order->id))->firstWhere('variantId', $this->m->id); // 200.000 − 20.000 bằng điểm
+        app(OrderReplacements::class)->replace($order->id, $line->id, $other->id, 1, 'Khách đổi ý',
+            (int) Order::query()->whereKey($order->id)->value('lock_version'), $order->totalAmount - 180_000 + $price, true);
+        ($this->deliver)($order);
+        app(OrderTransitions::class)->transition($order->id, OrderStatus::Completed, 'test', 'system');
+    };
+    if ($lost) {
+        ($this->lost)($steps);
+        ($this->replayTwice)(1);
+    } else {
+        ($this->system)($steps);
+        $this->travel(11)->minutes();
+        ($this->replayTwice)(0);
+    }
+
+    // Còn S 270.000 + mẫu mới; 500 điểm đã dùng trả lại 200 (180/450). Số dư trước khi hoàn tất là 500.
+    expect(($this->balance)())->toBe(['available' => 700 + $earned, 'pending' => 0, 'spend_12m' => 270_000 + $price]);
+})->with([
+    'mẫu rẻ hơn' => [100_000, 37],
+    'mẫu đắt hơn' => [400_000, 67],
+])->with(['mất sự kiện' => true, 'listener chạy đủ' => false]);
 
 it('mất sự kiện trả hàng: thu điểm tích và trả điểm đã dùng của phần trả, kể cả khi đơn không đổi gần đây', function () {
     $order = ($this->place)();
