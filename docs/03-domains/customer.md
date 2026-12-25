@@ -11,7 +11,7 @@
 | Core (`modules/Customer`) | Plugin |
 |---|---|
 | Tài khoản hợp nhất của cửa hàng, hồ sơ, sổ địa chỉ, nhóm khách, tag | Loyalty, wishlist, size advisor, phân khúc RFM |
-| Consent theo kênh gửi × mục đích | Kênh gửi mã tới SĐT (`OtpSender`): hiện không có ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8) |
+| Consent theo kênh gửi × mục đích | Kênh gửi mã tới SĐT (`OtpSender`): chưa có, dự kiến Zalo ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8) |
 | Xác thực: email + mật khẩu (mặc định), khung mã một lần (`OtpSender`) cho xoá tài khoản và xác minh đăng ký | Phương thức đăng nhập khác (`AuthProvider`): hiện không có |
 | Hợp nhất trùng lặp (merge) có audit | |
 | Quyền của chủ thể dữ liệu (xuất, rút consent, xoá/ẩn danh) | |
@@ -28,7 +28,7 @@ BB25–BB27 trong [danh mục bất biến](../07-database/database.md#2-danh-m�
 - **Xác minh khi đăng ký (0.5.114)** — Admin → Cài đặt → Bán hàng & thuế → "Xác minh khi khách đăng ký" (`core.customer.registration_verification`): form đăng ký gồm họ tên, email, **SĐT** (bắt buộc), mật khẩu.
   - **Không** — tạo tài khoản và đăng nhập ngay khi điền đủ thông tin (email, SĐT chưa xác minh; khách xác minh email sau ở Hồ sơ).
   - **Email** (mặc định) — link xác minh như trên.
-  - **OTP** — mã gửi tới SĐT qua kênh của plugin tới được SĐT (mã qua email không tính vì không chứng minh SĐT), nhập ở `/tai-khoan/dang-ky/nhap-ma` hoặc `POST /auth/register/verify-otp`. Không có kênh tới SĐT → dùng link email; hiện không plugin nào thêm kênh này nên chọn OTP cũng ra link email.
+  - **OTP** — mã gửi tới SĐT qua kênh của plugin tới được SĐT (mã qua email không tính vì không chứng minh SĐT), nhập ở `/tai-khoan/dang-ky/nhap-ma` hoặc `POST /auth/register/verify-otp`. Không có kênh tới SĐT → dùng link email; hiện chưa plugin nào thêm kênh này nên chọn OTP cũng ra link email; dự kiến gửi qua Zalo (L158).
   - **An toàn lịch sử đơn:** email hoặc SĐT trùng hồ sơ khách vãng lai (đã đặt hàng) thì luôn phải chứng minh trước khi nhận hồ sơ — email trùng → link email; chỉ SĐT trùng → OTP (không có kênh → link email). Chỉ hồ sơ khớp thứ đã chứng minh được nhận; hồ sơ nhận lại giữ SĐT đặt hàng của nó, email thành email người đăng ký nhập (email người đặt hàng gõ trên hồ sơ bị thay, chưa xác minh nếu chỉ chứng minh SĐT); SĐT đang thuộc hồ sơ khác chưa chứng minh thì tài khoản chưa có SĐT. Email/SĐT đã là tài khoản → `customer.email_taken` / `customer.phone_taken`. Lý do xác minh trả về cho khách (0.5.197): `reason` = `existing_customer` (trùng hồ sơ đã có — kể cả khi cài đặt là Không) hoặc `setting`; Blade hiện câu giải thích riêng, Storefront API `data.reason` của `POST /auth/register` (202).
 - SĐT (chuẩn hoá E.164 `+84…`) vẫn duy nhất trên khách đang hoạt động và là khoá của hồ sơ khách vãng lai: khách vãng lai đặt hàng → tạo **profile ẩn** theo SĐT. SĐT chưa có hồ sơ mà email liên hệ là email **đã xác minh** của một tài khoản → đơn vào lịch sử tài khoản đó (không ghi SĐT vào tài khoản). Đơn vãng lai chỉ bổ sung tên/email cho **hồ sơ ẩn**, không ghi vào tài khoản đã đăng ký (kể cả tài khoản chưa có email): email lạ trên tài khoản cho phép "quên mật khẩu" chiếm tài khoản.
 - Dữ liệu khách từ POS (nếu có SĐT) đổ về qua [Integration](../11-integration/integration-platform.md), vào cùng hồ sơ.
