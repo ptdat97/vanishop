@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\View as ViewInstance;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
@@ -158,6 +159,8 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $router->aliasMiddleware('vani.prices-visible', RequireVisiblePrices::class);
         $router->aliasMiddleware('vani.checkout-sign-in', RequireCheckoutSignIn::class);
         // Dữ liệu dựng sẵn cho theme — template chỉ in ra (layout, danh sách, ảnh, khung ảnh sản phẩm, thông báo, menu tài khoản).
+        // Trang lỗi của địa chỉ lạ dựng ngoài nhóm `web`, không qua ShareErrorsFromSession: `@error` trong theme và plugin vẫn cần `$errors`.
+        View::share('errors', new ViewErrorBag);
         View::composer('theme::layouts.app', LayoutComposer::class);
         View::composer('theme::partials.listing', ListingComposer::class);
         View::composer('theme::partials.image', ImageComposer::class);

@@ -11,6 +11,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\View\Component;
 use Modules\Extension\Facades\Hook;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Modules\Storefront\View\IsolatedRender;
 use Throwable;
 
 /**
@@ -50,12 +51,12 @@ final class HookSlot extends Component
         $html = '';
         foreach (Hook::slot($this->name, ...$this->args) as $item) {
             try {
-                $html .= match (true) {
+                $html .= app(IsolatedRender::class)->run(fn (): string => match (true) {
                     $item === null => '',
                     $item instanceof SlotView => view($item->view, $item->data)->render(),
                     $item instanceof Htmlable => $item->toHtml(),
                     default => throw new \UnexpectedValueException('Phần tử slot phải là SlotView hoặc Htmlable, nhận '.get_debug_type($item).'.'),
-                };
+                });
             } catch (Throwable $exception) {
                 Log::error('Render phần tử slot storefront lỗi, bỏ qua.', ['hook' => $this->name, 'exception' => $exception]);
             }
