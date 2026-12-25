@@ -17,6 +17,11 @@ public/hot
 public/storage
 public/cache
 public/plugins
+public/plugins-testing*
+public/.nvmrc
+public/fonts/avenir-next
+public/fonts/gilroy
+public/fonts/lexend
 storage/app/*
 storage/framework/cache/*
 storage/framework/sessions/*
