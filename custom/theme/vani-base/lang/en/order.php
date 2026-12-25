@@ -49,4 +49,8 @@ return [
     'track_not_found' => 'No order matches this number and phone.',
     'track_phone_hint' => 'Phone number used for the order',
     'try_payment_again' => 'Try payment again',
+    'copy' => 'Copy',
+    'copied' => 'Copied',
+    'copy_value' => 'Copy: :label',
+    'keep_number' => 'Keep this number to look up the order with your phone number.',
 ];

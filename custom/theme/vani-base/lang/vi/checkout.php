@@ -35,4 +35,5 @@ return [
     'return_to_cart' => 'Quay lại giỏ hàng',
     'store_policies' => 'Chính sách cửa hàng',
     'quantity_badge' => 'Số lượng :quantity',
+    'free' => 'Miễn phí',
 ];

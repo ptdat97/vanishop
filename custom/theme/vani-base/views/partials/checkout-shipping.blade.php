@@ -4,7 +4,7 @@
     @forelse ($quote['shipping_options'] as $option)
         <label class="vani-checkout-choice">
             <input type="radio" name="shipping_method" value="{{ $option['code'] }}" @checked(($values['shipping_method'] ?? $quote['shipping']['code'] ?? null) === $option['code'])>
-            <span class="min-w-0 flex-1 break-words">{{ $option['label'] }}</span><span class="shrink-0 font-medium tabular-nums">{{ $option['fee']['formatted'] }}</span>
+            <span class="min-w-0 flex-1 break-words">{{ $option['label'] }}</span><span class="shrink-0 font-medium tabular-nums">{{ $option['fee']['amount'] === 0 ? __('theme::checkout.free') : $option['fee']['formatted'] }}</span>
         </label>
     @empty
         <p class="p-4 text-sm text-danger">{{ __('theme::checkout.no_delivery_method') }}</p>

@@ -56,12 +56,50 @@ it('khách vãng lai đặt COD trên điện thoại: tìm phường không d�
         ->and(Order::query()->value('shipping_address'))->toMatchArray(['ward_code' => '70101065']);
 });
 
-it('đặt hàng thiếu thông tin: tóm tắt lỗi đầu trang nhận focus, link nhảy tới ô lỗi', function () {
+it('còn ô bắt buộc trống: báo đúng từng ô, đưa tới ô đầu tiên, không tải lại trang; điền xong thì lỗi tắt', function () {
     $page = ($this->buyNow)();
+    $page->script('() => { window.checkoutNotReloaded = true; }');
     $page->click('[data-checkout-bar] button[type="submit"]')
+        ->assertSee('Vui lòng nhập họ tên người nhận.')
+        ->assertSee('Vui lòng nhập số điện thoại.')
+        ->assertSee('Vui lòng chọn tỉnh/thành phố.')
+        ->assertSee('Vui lòng chọn phường/xã.')
+        ->assertSee('Vui lòng nhập số nhà, tên đường.')
+        ->assertScript("document.activeElement?.id === 'contact.full_name'", true)
+        // Ô đầu tiên nằm trọn trong màn hình, không bị thanh đặt hàng che.
+        ->assertScript("(() => { const box = document.activeElement.getBoundingClientRect(); return box.top >= 0 && box.bottom <= document.querySelector('[data-checkout-bar]').getBoundingClientRect().top; })()", true)
+        ->assertScript('window.checkoutNotReloaded', true);
+
+    $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')
+        ->fill('#contact\\.phone', '0912345678')
+        ->select('#province_code', '29')
+        ->type('[data-ward-filter]', 'phuong ben thanh')
+        ->assertValue('#ward_code', '70101065')
+        ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
+        ->wait(0.5)
+        ->assertNotPresent('[data-checkout-form] [aria-invalid="true"], [data-checkout-form] .vani-field-error')
+        ->click('[data-checkout-bar] button[type="submit"]')
+        ->assertPathBeginsWith('/don-hang/')
+        ->assertNoJavaScriptErrors();
+    expect(Order::query()->count())->toBe(1);
+});
+
+it('server từ chối: tóm tắt lỗi đầu trang nhận focus, sửa ô nào thì dòng lỗi của ô đó tắt', function () {
+    $page = ($this->buyNow)();
+    $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')
+        ->fill('#contact\\.phone', '12345')
+        ->select('#province_code', '29')
+        ->type('[data-ward-filter]', 'phuong ben thanh')
+        ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
+        ->wait(0.5)
+        ->click('[data-checkout-bar] button[type="submit"]')
         ->assertPathIs('/thanh-toan')
         ->assertVisible('[data-checkout-errors]')
         ->assertScript("document.activeElement?.id === 'checkout-errors'", true)
+        ->assertPresent('[data-checkout-errors] a[href="#contact.phone"]')
+        ->fill('#contact\\.phone', '0912345678')
+        ->assertNotPresent('[data-checkout-errors]')
+        ->assertNotPresent('[data-checkout-form] [aria-invalid="true"]')
         ->assertNoJavaScriptErrors();
 
     expect(Order::query()->count())->toBe(0);

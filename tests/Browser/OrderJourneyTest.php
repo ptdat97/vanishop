@@ -234,3 +234,36 @@ it('"Mua ngay" khi giỏ đã có món khác: chỉ thanh toán món vừa chọ
         ->assertSeeIn('[data-vani-value="cart.selected_subtotal"]', '200.000')
         ->assertNoJavaScriptErrors();
 });
+
+it('trang đơn chuyển khoản: số tiền theo định dạng, chép được số thô; có người nhận, địa chỉ; trang tra cứu không in địa chỉ', function () {
+    config(['vani.bank-transfer.account' => ['bank' => 'Vietcombank', 'account_number' => '0123456789', 'account_name' => 'CONG TY VANI']]);
+    $page = visit("/san-pham/{$this->s->product->slug}?sku={$this->s->sku}")->on()->mobile()
+        ->click('Mua ngay')
+        ->assertPathIs('/thanh-toan')
+        ->fill('#contact\\.full_name', 'Trần Minh Anh')
+        ->fill('#contact\\.phone', '0987654321')
+        ->select('#province_code', '29')
+        ->type('[data-ward-filter]', 'ben thanh')
+        ->fill('#shipping_address\\.street_line', '45 Nguyễn Huệ')
+        ->click('label:has(input[name="payment_method"][value="manual_bank_transfer"])')
+        ->wait(0.8)
+        ->click('[data-checkout-submit]:visible')
+        ->assertPathBeginsWith('/don-hang/')
+        ->assertSeeIn('[data-payment-instructions]', '330.000')
+        ->assertSeeIn('[data-order-delivery]', 'Trần Minh Anh')
+        ->assertSeeIn('[data-order-delivery]', '45 Nguyễn Huệ')
+        ->assertPresent('[data-order-next]');
+    $page->script("() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { window.copiedText = text; } } })");
+    $page->click('[data-payment-instructions] [data-copy="330000"]')
+        ->assertSeeIn('[data-payment-instructions] [data-copy="330000"]', 'Đã chép')
+        ->assertScript('window.copiedText', '330000')
+        ->wait(2.2)
+        ->assertScript("document.querySelector('[data-copy=\"330000\"]').textContent", 'Chép')
+        ->navigate('/tra-cuu-don')
+        ->fill('#number', Order::query()->sole()->number)
+        ->fill('#track-phone', '0987654321')
+        ->press('Tra cứu')
+        ->assertSee('330.000')
+        ->assertDontSee('45 Nguyễn Huệ')
+        ->assertNoJavaScriptErrors();
+});

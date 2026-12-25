@@ -35,4 +35,5 @@ return [
     'return_to_cart' => 'Return to cart',
     'store_policies' => 'Store policies',
     'quantity_badge' => 'Quantity :quantity',
+    'free' => 'Free',
 ];

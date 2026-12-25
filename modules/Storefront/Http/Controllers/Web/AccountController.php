@@ -17,6 +17,7 @@ use Modules\Customer\Contracts\Requests\RegisterOtpRequest;
 use Modules\Customer\Contracts\Requests\RegisterRequest;
 use Modules\Customer\Contracts\Requests\ResetPasswordRequest;
 use Modules\Ordering\Contracts\CustomerOrders;
+use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\NativeCustomerSignIn;
@@ -228,6 +229,7 @@ final class AccountController
         $presented = $this->presenter->present($detail);
 
         return view('theme::pages.account.order', [
+            'deliveryLines' => AddressLines::of($detail->shippingAddress),
             'order' => [...$presented, 'placed_at_label' => StoreClock::format($presented['placed_at'])],
             'returnForm' => $returnForm->present($presented),
             'cancellationReasons' => array_column($presented['cancellation_reasons'], 'label', 'code'),

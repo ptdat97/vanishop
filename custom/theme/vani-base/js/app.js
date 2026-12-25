@@ -333,6 +333,20 @@ dispatchInlineCartChange();
 mountSearchSuggestions(t);
 
 mountDeclaredToasts(toast);
+// Nút chép (trang đơn: mã đơn, thông tin chuyển khoản): `data-copy` là giá trị, `data-copied` là chữ báo đã chép.
+document.addEventListener('click', async ({ target }) => {
+    const button = target.closest('[data-copy]');
+    if (!button || !button.ariaLabel) return;
+    try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+    } catch {
+        return; // trình duyệt không cho ghi bộ nhớ tạm: khách vẫn bôi đen chữ cạnh nút
+    }
+    const { ariaLabel, textContent } = button;
+    button.ariaLabel = null; // tên nút thành "Đã chép" cho trình đọc màn hình
+    button.textContent = button.dataset.copied;
+    setTimeout(() => Object.assign(button, { ariaLabel, textContent }), 2000);
+});
 mountPageToasts(toast);
 
 session.mount({ updateCartCount, dispatchCartChange, notify: (text, type) => pageToast(toast, text, type) });

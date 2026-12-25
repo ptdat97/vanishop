@@ -13,6 +13,6 @@
     ['postal_code', __('theme::common.postal_code'), 'postal-code', $format['postal_code_required']],
 ] as [$field, $label, $autocomplete, $required])
     <x-theme::field :for="$key($field)" :label="$label" :hint="$required && ($field === 'city' || ! ($switchable ?? false)) ? null : __('theme::common.optional')" :variant="$variant ?? 'default'" class="min-w-0">
-        <x-theme::input :id="$key($field)" :name="$name($field)" :autocomplete="$autocomplete" :value="$values[$key($field)] ?? ''" />
+        <x-theme::input :id="$key($field)" :name="$name($field)" :autocomplete="$autocomplete" :value="$values[$key($field)] ?? ''" :data-required="$required ? __('checkout::messages.address_missing.'.$field) : null" />
     </x-theme::field>
 @endforeach

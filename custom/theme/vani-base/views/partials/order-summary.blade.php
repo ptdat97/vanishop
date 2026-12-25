@@ -1,8 +1,11 @@
 {{-- $order: OrderPresenter::present --}}
 <ul class="divide-y divide-border border-b border-border text-sm">
     @foreach ($order['lines'] as $line)
-        <li class="flex justify-between gap-4 py-3.5">
-            <div>{{ $line['name'] }}@if (($line['variant_label'] ?? '') !== '') <span class="text-muted">({{ $line['variant_label'] }})</span>@endif <span class="tabular-nums text-muted">× {{ $line['quantity'] }}</span>
+        <li class="flex items-start gap-4 py-3.5">
+            @if ($line['image_url'] ?? null)
+                <img src="{{ $line['image_url'] }}" alt="" width="64" height="64" loading="lazy" class="size-16 shrink-0 rounded-[var(--radius-theme)] bg-subtle object-cover">
+            @endif
+            <div class="min-w-0 flex-1">{{ $line['name'] }}@if (($line['variant_label'] ?? '') !== '') <span class="text-muted">({{ $line['variant_label'] }})</span>@endif <span class="tabular-nums text-muted">× {{ $line['quantity'] }}</span>
                 @include('theme::partials.line-options', ['options' => $line['options']])
                 @include('theme::partials.line-components', ['components' => $line['components']])
             </div>
@@ -10,7 +13,9 @@
         </li>
     @endforeach
 </ul>
-<dl class="ml-auto mt-5 max-w-xs space-y-1.5 text-sm">
+{{-- $deliveryLines: có ở trang đơn và trang đơn trong tài khoản; trang tra cứu không in người nhận, địa chỉ. --}}
+<div class="flex flex-col gap-8 pt-5 text-sm md:flex-row-reverse md:justify-between">
+<dl class="w-full space-y-1.5 md:max-w-xs">
     @php($pricing = $order['pricing'] ?? null)
     @if ($pricing !== null && $pricing['markdown']['amount'] > 0)
         <div class="flex justify-between text-muted"><dt>{{ __('theme::checkout.list_price') }}</dt><dd class="tabular-nums" data-vani-value="order.pricing.list_amount" data-vani-amount="{{ $pricing['list_amount']['amount'] }}">{{ $pricing['list_amount']['formatted'] }}</dd></div>
@@ -30,12 +35,16 @@
     @elseif ($order['discount']['amount'] > 0)
         <div class="flex justify-between text-olive"><dt>{{ __('theme::common.discount') }}</dt><dd class="tabular-nums" data-vani-value="order.discount" data-vani-amount="{{ $order['discount']['amount'] }}">-{{ $order['discount']['formatted'] }}</dd></div>
     @endif
-    <div class="flex justify-between"><dt class="text-muted">{{ __('theme::checkout.shipping') }}</dt><dd class="tabular-nums" data-vani-value="order.shipping_fee" data-vani-amount="{{ $order['shipping_fee']['amount'] }}">{{ $order['shipping_fee']['formatted'] }}</dd></div>
+    <div class="flex justify-between"><dt class="text-muted">{{ __('theme::checkout.shipping') }}</dt><dd class="tabular-nums" data-vani-value="order.shipping_fee" data-vani-amount="{{ $order['shipping_fee']['amount'] }}">{{ $order['shipping_fee']['amount'] === 0 ? __('theme::checkout.free') : $order['shipping_fee']['formatted'] }}</dd></div>
     @foreach ($order['fees'] ?? [] as $fee)
         <div class="flex justify-between"><dt class="text-muted">{{ $fee['label'] }}</dt><dd class="tabular-nums" data-vani-value="order.fee" data-vani-amount="{{ $fee['amount']['amount'] }}">{{ $fee['amount']['formatted'] }}</dd></div>
     @endforeach
     <div class="flex justify-between border-t border-border pt-2.5 text-base font-medium text-primary"><dt>{{ __('theme::checkout.total') }}</dt><dd class="tabular-nums" data-vani-value="order.total" data-vani-amount="{{ $order['total']['amount'] }}">{{ $order['total']['formatted'] }}</dd></div>
 </dl>
+@isset($deliveryLines)
+    @include('theme::partials.order-delivery')
+@endisset
+</div>
 @if ($order['import_duties_excluded'])
     <p class="ml-auto mt-3 max-w-xs text-xs text-muted" data-import-duties>{{ __('theme::checkout.import_duties_excluded') }}</p>
 @endif

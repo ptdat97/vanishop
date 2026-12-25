@@ -49,4 +49,8 @@ return [
     'track_not_found' => 'Không tìm thấy đơn với mã và số điện thoại này.',
     'track_phone_hint' => 'Số điện thoại đặt hàng',
     'try_payment_again' => 'Thanh toán lại',
+    'copy' => 'Chép',
+    'copied' => 'Đã chép',
+    'copy_value' => 'Chép: :label',
+    'keep_number' => 'Lưu mã đơn để tra cứu bằng số điện thoại đặt hàng.',
 ];

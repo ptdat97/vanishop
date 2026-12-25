@@ -52,7 +52,7 @@
         @foreach ($quote['skipped_promotions'] ?? [] as $skipped)
             <p class="text-xs text-muted" data-pricing-note>{{ $skipped['message'] }}</p>
         @endforeach
-        <div class="flex justify-between"><dt class="text-muted">{{ __('theme::checkout.shipping') }}</dt><dd class="tabular-nums text-foreground" data-vani-value="quote.shipping_fee" data-vani-amount="{{ $quote['shipping_fee']['amount'] }}">{{ $quote['shipping_fee']['formatted'] }}</dd></div>
+        <div class="flex justify-between"><dt class="text-muted">{{ __('theme::checkout.shipping') }}</dt><dd class="tabular-nums text-foreground" data-vani-value="quote.shipping_fee" data-vani-amount="{{ $quote['shipping_fee']['amount'] }}">{{ $quote['shipping_fee']['amount'] === 0 ? __('theme::checkout.free') : $quote['shipping_fee']['formatted'] }}</dd></div>
         @foreach ($quote['fees'] ?? [] as $fee)
             <div class="flex justify-between"><dt class="text-muted">{{ $fee['label'] }}</dt><dd class="tabular-nums text-foreground" data-vani-value="quote.fee" data-vani-amount="{{ $fee['amount']['amount'] }}">{{ $fee['amount']['formatted'] }}</dd></div>
         @endforeach

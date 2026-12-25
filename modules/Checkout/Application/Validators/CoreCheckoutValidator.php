@@ -42,8 +42,9 @@ final class CoreCheckoutValidator implements CheckoutValidator
         if (trim((string) ($contact['full_name'] ?? '')) === '') {
             $issues[] = new CheckoutIssue('required', __('checkout::messages.name_required'), 'contact.full_name');
         }
-        if (Phones::parse((string) ($contact['phone'] ?? ''), $country) === null) {
-            $issues[] = new CheckoutIssue('phone_invalid', __('checkout::messages.phone_invalid'), 'contact.phone');
+        $phone = trim((string) ($contact['phone'] ?? ''));
+        if (Phones::parse($phone, $country) === null) {
+            $issues[] = new CheckoutIssue('phone_invalid', __('checkout::messages.'.($phone === '' ? 'phone_required' : 'phone_invalid')), 'contact.phone');
         }
 
         $address = array_map('strval', (array) $request->shippingAddress);
@@ -56,7 +57,7 @@ final class CoreCheckoutValidator implements CheckoutValidator
         }
         $missing = $this->addresses->missing($address);
         foreach ($missing as $field) {
-            $issues[] = new CheckoutIssue('required', __('checkout::messages.address_required'), "shipping_address.{$field}");
+            $issues[] = new CheckoutIssue('required', __("checkout::messages.address_missing.{$field}"), "shipping_address.{$field}");
         }
         // Danh mục địa giới: mã tỉnh/phường phải hợp lệ, khớp nhau (tên lấy theo danh mục).
         if ($market !== null && $missing === [] && $this->addresses->normalize($address) === null) {

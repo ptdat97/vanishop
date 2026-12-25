@@ -74,12 +74,12 @@
                         </div>
                     @endif
                     @foreach ([
-                        ['contact.full_name', 'contact[full_name]', __('theme::common.full_name'), 'text', 'name', 'text', ''],
-                        ['contact.phone', 'contact[phone]', __('theme::common.phone_number'), 'tel', 'tel', 'tel', ''],
-                        ['contact.email', 'contact[email]', __('theme::checkout.email_optional'), 'email', 'email', 'email', 'sm:col-span-2'],
-                    ] as [$key, $name, $label, $type, $autocomplete, $inputmode, $span])
+                        ['contact.full_name', 'contact[full_name]', __('theme::common.full_name'), 'text', 'name', 'text', '', __('checkout::messages.name_required')],
+                        ['contact.phone', 'contact[phone]', __('theme::common.phone_number'), 'tel', 'tel', 'tel', '', __('checkout::messages.phone_required')],
+                        ['contact.email', 'contact[email]', __('theme::checkout.email_optional'), 'email', 'email', 'email', 'sm:col-span-2', null],
+                    ] as [$key, $name, $label, $type, $autocomplete, $inputmode, $span, $missing])
                         <x-theme::field :for="$key" :label="$label" :hint="$key === 'contact.phone' && $address['international'] ? __('theme::common.international_phone_hint') : null" variant="checkout" @class(['min-w-0', $span])>
-                            <x-theme::input :id="$key" :name="$name" :type="$type" :autocomplete="$autocomplete" :inputmode="$inputmode" :value="$values[$key] ?? ''" />
+                            <x-theme::input :id="$key" :name="$name" :type="$type" :autocomplete="$autocomplete" :inputmode="$inputmode" :value="$values[$key] ?? ''" :data-required="$missing" />
                         </x-theme::field>
                     @endforeach
                     <label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted sm:col-span-2" data-checkout-marketing>
@@ -106,12 +106,12 @@
                     @endif
                     @if ($address['international'])
                         <x-theme::field for="shipping_address.street_line" :label="__('theme::common.street_address')" variant="checkout" class="min-w-0 sm:col-span-2">
-                            <x-theme::input id="shipping_address.street_line" name="shipping_address[street_line]" autocomplete="address-line1" :value="$values['shipping_address.street_line'] ?? ''" />
+                            <x-theme::input id="shipping_address.street_line" name="shipping_address[street_line]" autocomplete="address-line1" :value="$values['shipping_address.street_line'] ?? ''" :data-required="__('checkout::messages.address_missing.street_line')" />
                         </x-theme::field>
                         @include('theme::partials.international-address', ['prefix' => 'shipping_address', 'format' => $address, 'variant' => 'checkout'])
                     @elseif ($address['provinces'] !== null)
                         <x-theme::field for="province_code" error="shipping_address.province_code" :label="__('theme::common.province_city')" variant="checkout" class="min-w-0">
-                            <x-theme::select id="province_code" name="shipping_address[province_code]" autocomplete="address-level1" data-province-select data-wards-url="{{ url('/api/storefront/v1/address/provinces') }}">
+                            <x-theme::select id="province_code" name="shipping_address[province_code]" autocomplete="address-level1" :data-required="__('checkout::messages.address_missing.province_code')" data-province-select data-wards-url="{{ url('/api/storefront/v1/address/provinces') }}">
                                 <option value="">{{ __('theme::common.select_province') }}</option>
                                 @foreach ($address['provinces'] as $province)
                                     <option value="{{ $province['code'] }}" @selected(($values['shipping_address.province_code'] ?? '') === $province['code'])>{{ $province['name'] }}</option>
@@ -121,7 +121,7 @@
                         <x-theme::field for="ward_code" error="shipping_address.ward_code" :label="__('theme::common.ward')" variant="checkout" class="min-w-0">
                             {{-- Lọc danh sách phường/xã gõ không dấu (app.js hiện ô khi danh sách dài). --}}
                             <input type="search" hidden placeholder="{{ __('theme::common.search_ward_hint') }}" aria-label="{{ __('theme::common.search_ward') }}" aria-controls="ward_code" autocomplete="off" class="vani-checkout-input mt-2" data-ward-filter>
-                            <x-theme::select id="ward_code" name="shipping_address[ward_code]" autocomplete="address-level2" data-ward-select>
+                            <x-theme::select id="ward_code" name="shipping_address[ward_code]" autocomplete="address-level2" :data-required="__('checkout::messages.address_missing.ward_code')" data-ward-select>
                                 <option value="">{{ $address['wards'] === [] ? __('theme::common.select_province_first') : __('theme::common.select_ward') }}</option>
                                 @foreach ($address['wards'] as $ward)
                                     <option value="{{ $ward['code'] }}" @selected(($values['shipping_address.ward_code'] ?? '') === $ward['code'])>{{ $ward['name'] }}</option>
@@ -130,16 +130,16 @@
                             <button type="button" hidden data-ward-retry class="vani-text-link mt-2 text-xs">{{ __('theme::checkout.retry_wards') }}</button>
                         </x-theme::field>
                         <x-theme::field for="shipping_address.street_line" :label="__('theme::common.street_address')" variant="checkout" class="min-w-0 sm:col-span-2">
-                            <x-theme::input id="shipping_address.street_line" name="shipping_address[street_line]" autocomplete="address-line1" :value="$values['shipping_address.street_line'] ?? ''" />
+                            <x-theme::input id="shipping_address.street_line" name="shipping_address[street_line]" autocomplete="address-line1" :value="$values['shipping_address.street_line'] ?? ''" :data-required="__('checkout::messages.address_missing.street_line')" />
                         </x-theme::field>
                     @else
                         @foreach ([
-                            ['shipping_address.province_name', 'shipping_address[province_name]', __('theme::common.province_city'), 'address-level1', ''],
-                            ['shipping_address.ward_name', 'shipping_address[ward_name]', __('theme::common.ward'), 'address-level2', ''],
-                            ['shipping_address.street_line', 'shipping_address[street_line]', __('theme::common.street_address'), 'address-line1', 'sm:col-span-2'],
-                        ] as [$key, $name, $label, $autocomplete, $span])
+                            ['shipping_address.province_name', 'shipping_address[province_name]', __('theme::common.province_city'), 'address-level1', '', 'province_name'],
+                            ['shipping_address.ward_name', 'shipping_address[ward_name]', __('theme::common.ward'), 'address-level2', '', 'ward_name'],
+                            ['shipping_address.street_line', 'shipping_address[street_line]', __('theme::common.street_address'), 'address-line1', 'sm:col-span-2', 'street_line'],
+                        ] as [$key, $name, $label, $autocomplete, $span, $field])
                             <x-theme::field :for="$key" :label="$label" variant="checkout" @class(['min-w-0', $span])>
-                                <x-theme::input :id="$key" :name="$name" :autocomplete="$autocomplete" :value="$values[$key] ?? ''" />
+                                <x-theme::input :id="$key" :name="$name" :autocomplete="$autocomplete" :value="$values[$key] ?? ''" :data-required="__('checkout::messages.address_missing.'.$field)" />
                             </x-theme::field>
                         @endforeach
                     @endif

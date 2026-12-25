@@ -12,6 +12,7 @@ use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Payment\Contracts\Data\PaymentInitiation;
 use Modules\Payment\Contracts\Payments;
+use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\OrderPresenter;
 use Modules\Storefront\Application\ReturnFormPresenter;
@@ -37,6 +38,7 @@ final class OrderController
 
         return view('theme::pages.order', [
             'order' => $presented,
+            'deliveryLines' => AddressLines::of($detail->shippingAddress),
             'returnForm' => $returnForm->present($presented),
             'payment' => $payment ?? ($stored['payment'] ?? null),
         ]);

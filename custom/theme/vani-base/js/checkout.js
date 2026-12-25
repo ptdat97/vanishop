@@ -24,6 +24,7 @@ function mountCheckout({ toast }) {
         wide.addEventListener('change', () => wide.matches && openSummary());
     }
     const ward = form.querySelector('[data-ward-select]');
+    mountFieldErrors(form);
     let pending = null;
     let placing = false;
 
@@ -130,7 +131,7 @@ function mountCheckout({ toast }) {
     });
     form.addEventListener('submit', (event) => {
         if (event.defaultPrevented || !event.submitter?.matches('[data-checkout-submit]')) return;
-        if (event.submitter.getAttribute('aria-disabled') === 'true') {
+        if (event.submitter.getAttribute('aria-disabled') === 'true' || showMissingFields(form)) {
             event.preventDefault();
             return;
         }
@@ -181,6 +182,47 @@ function mountCheckout({ toast }) {
                 province.value = fields['shipping_address.province_code'];
                 await province.vaniLoadWards?.(fields['shipping_address.ward_code'] ?? '');
             }
+            form.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
         });
     });
+}
+
+/** Ô bắt buộc mang câu báo ở `data-required` (cùng câu server trả). Khách sửa ô nào thì lỗi của ô đó tắt, kể cả lỗi server in sẵn. */
+function mountFieldErrors(form) {
+    for (const type of ['input', 'change']) {
+        form.addEventListener(type, ({ target }) => target.matches('[aria-invalid="true"]') && clearFieldError(target));
+    }
+}
+
+/** Còn ô bắt buộc trống: báo tại từng ô, đưa khách tới ô đầu tiên, không gửi form. Trả true khi đã chặn. */
+function showMissingFields(form) {
+    const missing = [...form.querySelectorAll('[data-required]')].filter((input) => input.value.trim() === '');
+    for (const input of missing) {
+        let error = document.getElementById(`${input.id}-error`);
+        if (!error) {
+            error = Object.assign(document.createElement('p'), { id: `${input.id}-error`, className: 'vani-field-error' });
+            input.parentElement.append(error);
+        }
+        error.textContent = input.dataset.required;
+        input.setAttribute('aria-invalid', 'true');
+        const described = new Set((input.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean)).add(error.id);
+        input.setAttribute('aria-describedby', [...described].join(' '));
+    }
+    missing[0]?.focus({ preventScroll: true });
+    missing[0]?.scrollIntoView({ block: 'center' });
+    return missing.length > 0;
+}
+
+function clearFieldError(input) {
+    if (input.value.trim() === '') return;
+    const id = `${input.id}-error`;
+    input.removeAttribute('aria-invalid');
+    const described = (input.getAttribute('aria-describedby') ?? '').split(' ').filter((item) => item && item !== id);
+    if (described.length) input.setAttribute('aria-describedby', described.join(' '));
+    else input.removeAttribute('aria-describedby');
+    document.getElementById(id)?.remove();
+    // Tóm tắt lỗi đầu trang: bỏ dòng đã sửa, hết dòng thì bỏ cả khung.
+    const summary = document.querySelector('[data-checkout-errors]');
+    summary?.querySelector(`a[href="#${input.id}"]`)?.closest('li').remove();
+    if (summary && !summary.querySelector('li')) summary.remove();
 }

@@ -528,6 +528,7 @@ const STOREFRONT_VIEW_DATA = [
         'address' => 'AddressOptions',
     ],
     'storefront.order' => [
+        'deliveryLines' => 'view-only: `shipping_address` của đơn (API trả từng trường) ghép thành dòng in',
         'order' => 'OrderPresenter',
         'returnForm' => 'ReturnFormPresenter',
         'payment' => 'OrderPresenter',
@@ -543,6 +544,7 @@ const STOREFRONT_VIEW_DATA = [
         'pages' => 'view-only: phân trang (API: `meta` của GET /me/orders)',
     ],
     'storefront.account.order' => [
+        'deliveryLines' => 'view-only: `shipping_address` của đơn (API trả từng trường) ghép thành dòng in',
         'order' => 'OrderPresenter',
         'returnForm' => 'ReturnFormPresenter',
         'cancellationReasons' => 'OrderPresenter',
