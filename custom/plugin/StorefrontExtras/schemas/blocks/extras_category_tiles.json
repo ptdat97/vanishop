@@ -1,0 +1,126 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_category_tiles",
+    "description": "Ô danh mục lớn kèm danh mục con.",
+    "type": "object",
+    "required": [
+        "title",
+        "tiles"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "tiles": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "image",
+                    "image_mobile",
+                    "children"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "url",
+                            "srcset",
+                            "width",
+                            "height"
+                        ],
+                        "properties": {
+                            "url": {
+                                "type": "string"
+                            },
+                            "srcset": {
+                                "type": "string"
+                            },
+                            "width": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "height": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "image_mobile": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "url",
+                            "srcset",
+                            "width",
+                            "height"
+                        ],
+                        "properties": {
+                            "url": {
+                                "type": "string"
+                            },
+                            "srcset": {
+                                "type": "string"
+                            },
+                            "width": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "height": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "children": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "required": [
+                                "id",
+                                "name",
+                                "slug"
+                            ],
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "slug": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

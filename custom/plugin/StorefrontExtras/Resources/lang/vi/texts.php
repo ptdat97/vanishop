@@ -3,7 +3,37 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'category_tiles_block' => [
+        'category_tiles' => 'Ô danh mục lớn',
+        'image' => 'Ảnh của ô',
+        'image_help' => 'Để trống: dùng ảnh của danh mục.',
+    ],
+    'collection_rail_block' => [
+        'collection_rail' => 'Dải bộ sưu tập',
+    ],
+    'product_rail_block' => [
+        'default_12' => 'Mặc định 12.',
+        'product_rail' => 'Dải sản phẩm',
+    ],
+    'settings' => [
+        'bestseller_badge_count' => 'Số sản phẩm gắn nhãn "Bán chạy"',
+        'bestseller_badge_count_help' => 'Các sản phẩm bán nhiều nhất 30 ngày qua có nhãn trên thẻ, cập nhật mỗi giờ. 0 = không gắn nhãn.',
+    ],
+    'story_grid_block' => [
+        'layout_mosaic' => 'Một ô lớn và các ô nhỏ',
+        'layout_rail' => 'Dải trượt ngang',
+        'story_grid' => 'Lưới câu chuyện',
+    ],
+    'tone' => [
+        'accent' => 'Màu nhấn',
+        'dark' => 'Tối',
+        'label' => 'Tông nền',
+        'light' => 'Sáng',
+        'plain' => 'Không nền',
+        'warm' => 'Ấm',
+    ],
     'image_sizes' => [
+        'cover' => 'Trình chiếu hết chiều ngang (:width px)',
         'hero' => 'Trình chiếu và poster video (:width px)',
         'banner' => 'Lưới banner (:width px)',
         'category' => 'Ô danh mục (:width px)',
@@ -12,6 +42,10 @@ return [
         'content' => 'Ảnh trong nội dung (:width px)',
     ],
     'repeater' => [
+        'links' => 'Nút cạnh tiêu đề',
+        'overline' => 'Nhãn nhỏ phía trên tiêu đề',
+        'stories' => 'Ô nội dung',
+        'tiles' => 'Ô danh mục',
         'mobile_image' => 'Ảnh mobile (tuỳ chọn)',
         'main_image_required' => 'Chọn ảnh chính trước ảnh mobile.',
         'slides' => 'Slide',
@@ -73,6 +107,9 @@ return [
         'newest' => 'Mới nhất',
     ],
     'slideshow_block' => [
+        'layout' => 'Bố cục',
+        'layout_cover' => 'Chữ trên ảnh, hết chiều ngang',
+        'layout_split' => 'Chữ cạnh ảnh',
         'auto_advance_after_seconds' => 'Tự chuyển sau (giây)',
         'image_slideshow' => 'Trình chiếu ảnh',
         'text_0_no_auto_advance_default' => '0 = không tự chuyển. Mặc định 6.',

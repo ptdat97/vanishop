@@ -1,0 +1,122 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_collection_rail",
+    "description": "Dải bộ sưu tập, ảnh là ảnh bìa của bộ sưu tập.",
+    "type": "object",
+    "required": [
+        "title",
+        "links",
+        "collections"
+    ],
+    "properties": {
+        "title": {
+            "type": "string"
+        },
+        "links": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "label",
+                    "url"
+                ],
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "collections": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "slug",
+                    "image",
+                    "image_mobile"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "slug": {
+                        "type": "string"
+                    },
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "url",
+                            "srcset",
+                            "width",
+                            "height"
+                        ],
+                        "properties": {
+                            "url": {
+                                "type": "string"
+                            },
+                            "srcset": {
+                                "type": "string"
+                            },
+                            "width": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "height": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "image_mobile": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "url",
+                            "srcset",
+                            "width",
+                            "height"
+                        ],
+                        "properties": {
+                            "url": {
+                                "type": "string"
+                            },
+                            "srcset": {
+                                "type": "string"
+                            },
+                            "width": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "height": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

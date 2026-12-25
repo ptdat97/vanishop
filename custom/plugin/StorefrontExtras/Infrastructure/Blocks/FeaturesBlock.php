@@ -6,6 +6,7 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
  * Biểu tượng + chữ (reference-parity §3.16-4): tối đa ITEMS cam kết (giao hàng, đổi trả…). Biểu tượng chọn từ bộ SVG
@@ -44,6 +45,7 @@ final class FeaturesBlock implements StorefrontBlock
             FieldDefinition::select('icon', 'vani-storefront-extras::texts.repeater.icon', self::ICONS),
             FieldDefinition::string('title', 'vani-storefront-extras::texts.repeater.title', max: 60),
             FieldDefinition::string('text', 'vani-storefront-extras::texts.repeater.text', max: 160),
+            FieldDefinition::string('link', 'vani-storefront-extras::texts.repeater.link', max: 300),
         ], max: self::ITEMS);
 
         return $fields;
@@ -57,7 +59,7 @@ final class FeaturesBlock implements StorefrontBlock
             if ($title !== '') {
                 $icon = (string) ($row['icon'] ?? '');
                 $icon = isset(self::ICONS[$icon]) ? $icon : 'shield';
-                $items[] = ['icon' => $icon, 'icon_path' => self::ICON_PATHS[$icon], 'title' => $title, 'text' => (string) ($row['text'] ?? '')];
+                $items[] = ['icon' => $icon, 'icon_path' => self::ICON_PATHS[$icon], 'title' => $title, 'text' => (string) ($row['text'] ?? ''), 'link' => Products::safeUrl($row['link'] ?? '')];
             }
         }
 

@@ -25,6 +25,9 @@ final class SlideshowBlock implements StorefrontBlock, StorefrontBlockConfig
 
     public const int SLIDES = 5;
 
+    /** `split`: chữ cạnh ảnh; `cover`: ảnh hết chiều ngang màn hình, chữ và nút trên ảnh. */
+    private const array LAYOUTS = ['split' => 'vani-storefront-extras::texts.slideshow_block.layout_split', 'cover' => 'vani-storefront-extras::texts.slideshow_block.layout_cover'];
+
     public function __construct(private readonly ContentImages $contentImages) {}
 
     public function type(): string
@@ -40,6 +43,7 @@ final class SlideshowBlock implements StorefrontBlock, StorefrontBlockConfig
     public function fields(): array
     {
         $fields = [FieldDefinition::int('interval', __('vani-storefront-extras::texts.slideshow_block.auto_advance_after_seconds'), help: __('vani-storefront-extras::texts.slideshow_block.text_0_no_auto_advance_default'))];
+        $fields[] = FieldDefinition::select('layout', 'vani-storefront-extras::texts.slideshow_block.layout', self::LAYOUTS);
         $fields[] = FieldDefinition::repeater('slides', 'vani-storefront-extras::texts.repeater.slides', [
             FieldDefinition::media('media', 'vani-storefront-extras::texts.repeater.image'),
             FieldDefinition::media('media_mobile', 'vani-storefront-extras::texts.repeater.mobile_image'),
@@ -54,10 +58,11 @@ final class SlideshowBlock implements StorefrontBlock, StorefrontBlockConfig
 
     public function resolve(array $config, string $locale): array
     {
+        $layout = ($config['layout'] ?? null) === 'cover' ? 'cover' : 'split';
         $rows = (array) ($config['slides'] ?? []);
         $images = $this->contentImages->resolve(array_map(fn (array $row): array => [
             'desktop' => (int) ($row['media'] ?? 0), 'mobile' => (int) ($row['media_mobile'] ?? 0),
-        ], $rows), ExtrasImageSizes::HERO);
+        ], $rows), $layout === 'cover' ? ExtrasImageSizes::COVER : ExtrasImageSizes::HERO);
         $slides = [];
         foreach ($rows as $index => $row) {
             $responsive = $images[$index] ?? null;
@@ -70,7 +75,7 @@ final class SlideshowBlock implements StorefrontBlock, StorefrontBlockConfig
             }
         }
 
-        return ['slides' => $slides, 'multiple' => count($slides) > 1, 'interval' => max(0, min(30, (int) ($config['interval'] ?? 6)))];
+        return ['layout' => $layout, 'slides' => $slides, 'multiple' => count($slides) > 1, 'interval' => max(0, min(30, (int) ($config['interval'] ?? 6)))];
     }
 
     public function view(): string

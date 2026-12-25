@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'bestseller' => 'Bestseller',
     'featured_collection' => 'Featured collection',
     'collection' => 'Collection',
     'collection_description' => 'Introduction',

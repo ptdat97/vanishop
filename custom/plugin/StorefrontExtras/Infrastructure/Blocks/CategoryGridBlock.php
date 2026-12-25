@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
-use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Plugin\StorefrontExtras\Infrastructure\Categories;
 use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 
 final class CategoryGridBlock implements StorefrontBlock
 {
     private const int SLOTS = 6;
 
-    public function __construct(private readonly CatalogReader $catalog, private readonly MediaUrls $media) {}
+    public function __construct(private readonly Categories $categories, private readonly MediaUrls $media) {}
 
     public function type(): string
     {
@@ -28,7 +28,7 @@ final class CategoryGridBlock implements StorefrontBlock
 
     public function fields(): array
     {
-        $choices = array_column($this->categories(app()->getLocale()), 'name', 'id');
+        $choices = array_column($this->categories->all(app()->getLocale()), 'name', 'id');
         $fields = [FieldDefinition::string('title', __('vani-storefront-extras::texts.product_tabs_block.title'), max: 120)];
         foreach (range(1, self::SLOTS) as $position) {
             $fields[] = FieldDefinition::select("category_{$position}", __('vani-storefront-extras::storefront.category_position', ['position' => $position]), $choices);
@@ -39,12 +39,12 @@ final class CategoryGridBlock implements StorefrontBlock
 
     public function resolve(array $config, string $locale): array
     {
-        $available = $this->categories($locale);
+        $available = $this->categories->all($locale);
         $selected = [];
         foreach (range(1, self::SLOTS) as $position) {
             $id = (int) ($config["category_{$position}"] ?? 0);
             if (isset($available[$id])) {
-                $selected[$id] = $available[$id];
+                $selected[$id] = array_diff_key($available[$id], ['children' => true]);
             }
         }
 
@@ -55,21 +55,6 @@ final class CategoryGridBlock implements StorefrontBlock
         }
 
         return ['title' => (string) ($config['title'] ?? ''), 'categories' => array_values($selected)];
-    }
-
-    /** @return array<int, array{id: int, name: string, slug: string, image_url: ?string}> */
-    private function categories(string $locale): array
-    {
-        $categories = [];
-        $visit = function (array $nodes) use (&$visit, &$categories): void {
-            foreach ($nodes as $node) {
-                $categories[$node['id']] = array_intersect_key($node, array_flip(['id', 'name', 'slug', 'image_url']));
-                $visit($node['children']);
-            }
-        };
-        $visit($this->catalog->categoryTree($locale));
-
-        return $categories;
     }
 
     public function view(): string

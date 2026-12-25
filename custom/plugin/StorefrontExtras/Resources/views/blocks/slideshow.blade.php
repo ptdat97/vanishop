@@ -1,21 +1,28 @@
 @if ($slides !== [])
-    <section @class(['relative mb-16 overflow-hidden md:mb-24 rounded-[var(--radius-theme)]', 'vani-carousel swiper' => $multiple])
-             data-block="extras_slideshow" data-extras-slideshow data-interval="{{ $interval }}"
+    @includeWhen($layout === 'cover', 'vani-storefront-extras::styles')
+    <section @class(['relative mb-16 overflow-hidden md:mb-24', 'extras-bleed' => $layout === 'cover', 'rounded-[var(--radius-theme)]' => $layout !== 'cover', 'vani-carousel swiper' => $multiple])
+             data-block="extras_slideshow" data-layout="{{ $layout }}" data-extras-slideshow data-interval="{{ $interval }}"
              @if ($multiple) data-carousel="{{ json_encode(['rewind' => true, 'autoplay' => $interval > 0 ? ['delay' => $interval * 1000] : false]) }}" @endif
              aria-roledescription="carousel" aria-label="{{ __('vani-storefront-extras::texts.slideshow_block.image_slideshow') }}">
-        <div @class(['swiper-wrapper' => $multiple]) data-extras-slides>
+        <div @class(['swiper-wrapper' => $multiple]) @if ($layout !== 'cover') data-extras-slides @endif>
             @foreach ($slides as $slide)
-                <figure @class(['relative w-full', 'swiper-slide' => $multiple]) aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ count($slides) }}">
+                <figure @class(['relative w-full', 'swiper-slide' => $multiple, 'extras-cover-slide' => $layout === 'cover']) aria-roledescription="slide" aria-label="{{ $loop->iteration }} / {{ count($slides) }}">
                     {{-- Slide đầu là ảnh lớn nhất trên trang (LCP): tải ngay, ưu tiên cao; slide sau tải lười. --}}
                     @include('theme::partials.image', [
                         'src' => $slide['image'], 'srcset' => $slide['srcset'], 'alt' => $slide['title'],
                         'mobileSource' => $slide['responsive_image']['mobile'] ?? null,
                         'width' => $slide['responsive_image']['desktop']['width'] ?? null,
                         'height' => $slide['responsive_image']['desktop']['height'] ?? null,
-                        'layout' => [1152, 1, 1], 'loading' => $loop->first ? 'eager' : 'lazy',
-                        'class' => 'aspect-4/5 h-auto w-full object-cover md:aspect-video',
+                        'layout' => [$layout === 'cover' ? null : 1152, 1, 1], 'loading' => $loop->first ? 'eager' : 'lazy',
+                        'class' => $layout === 'cover' ? '' : 'aspect-4/5 h-auto w-full object-cover md:aspect-video',
                     ])
-                    @if ($slide['title'] !== '' || $slide['text'] !== '')
+                    @if ($layout === 'cover' && ($slide['title'] !== '' || $slide['text'] !== ''))
+                        <figcaption>
+                            @if ($slide['title'] !== '')<h2 class="vani-slide-title">{{ $slide['title'] }}</h2>@endif
+                            @if ($slide['text'] !== '')<p>{{ $slide['text'] }}</p>@endif
+                            @if ($slide['link'] !== '' && $slide['label'] !== '')<a href="{{ $slide['link'] }}" class="extras-chip">{{ $slide['label'] }}</a>@endif
+                        </figcaption>
+                    @elseif ($slide['title'] !== '' || $slide['text'] !== '')
                         <figcaption>
                             @if ($slide['title'] !== '')<h2 class="vani-slide-title">{{ $slide['title'] }}</h2>@endif
                             @if ($slide['text'] !== '')<p class="mt-3 max-w-prose text-sm text-muted">{{ $slide['text'] }}</p>@endif

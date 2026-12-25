@@ -12,14 +12,14 @@
 >
     <div class="mx-auto w-full max-w-6xl shrink-0 px-5 pt-4 sm:px-6 md:pt-10">
         <label for="vani-search-q" class="sr-only">{{ __('theme::common.search') }}</label>
-        <div class="flex items-center border-b border-border transition focus-within:border-primary focus-within:shadow-[0_1px_0_var(--color-primary)]">
+        <div class="flex items-center border-b border-border transition-colors focus-within:border-primary focus-within:shadow-[0_1px_0_var(--color-primary)]">
             <input
                 id="vani-search-q"
                 name="q"
                 type="search"
                 value="{{ $shell['search_query'] ?? '' }}"
                 placeholder="{{ __('theme::catalog.search_prompt') }}"
-                class="min-w-0 flex-1 border-0 bg-transparent py-3 text-lg text-foreground focus-visible:outline-none md:py-4 [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:grayscale md:text-2xl"
+                class="min-w-0 flex-1 border-0 bg-transparent py-3 text-lg text-foreground focus-visible:outline-none md:py-4 [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:[filter:grayscale(1)] md:text-2xl"
                 autocomplete="off"
                 enterkeyhint="search"
                 autofocus

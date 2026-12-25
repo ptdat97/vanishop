@@ -6,7 +6,8 @@
     "required": [
         "slides",
         "multiple",
-        "interval"
+        "interval",
+        "layout"
     ],
     "properties": {
         "slides": {
@@ -52,6 +53,14 @@
         "interval": {
             "type": "integer",
             "description": "Giây giữa hai slide (0–30)."
+        },
+        "layout": {
+            "type": "string",
+            "enum": [
+                "split",
+                "cover"
+            ],
+            "description": "`split`: chữ cạnh ảnh; `cover`: chữ trên ảnh hết chiều ngang."
         }
     }
 }

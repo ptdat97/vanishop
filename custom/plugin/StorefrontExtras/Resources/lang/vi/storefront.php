@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'bestseller' => 'Bán chạy',
     'featured_collection' => 'Bộ sưu tập nổi bật',
     'collection' => 'Bộ sưu tập',
     'collection_description' => 'Lời giới thiệu',

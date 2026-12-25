@@ -1,0 +1,56 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_product_rail",
+    "description": "Dải sản phẩm trượt ngang.",
+    "type": "object",
+    "required": [
+        "overline",
+        "title",
+        "tone",
+        "links",
+        "products"
+    ],
+    "properties": {
+        "overline": {
+            "type": "string"
+        },
+        "title": {
+            "type": "string"
+        },
+        "tone": {
+            "type": "string",
+            "enum": [
+                "plain",
+                "light",
+                "warm",
+                "accent",
+                "dark"
+            ],
+            "description": "Tông nền của khối."
+        },
+        "links": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "label",
+                    "url"
+                ],
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "products": {
+            "type": "array",
+            "items": {
+                "$ref": "../../../../../docs/api/schemas/storefront/product-card.v1.json"
+            }
+        }
+    }
+}

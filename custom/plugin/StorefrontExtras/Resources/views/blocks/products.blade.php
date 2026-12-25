@@ -1,4 +1,4 @@
-<section class="mb-10" data-block="extras_products">
-    @if ($title !== '')<h2 class="mb-4 text-lg font-semibold">{{ $title }}</h2>@endif
+<section class="mb-16 md:mb-24" data-block="extras_products">
+    @include('theme::partials.section-heading', ['title' => $title])
     @include('theme::partials.product-grid', ['products' => $products])
 </section>

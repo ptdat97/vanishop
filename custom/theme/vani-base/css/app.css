@@ -12,6 +12,8 @@
 @source '../../../plugin/*/Resources/views/**/*.blade.php';
 @source '../../../plugin/*/public/**/*.js';
 @source '../../../plugin/*/Infrastructure/**/*.php';
+/* Từ thường trong JS/PHP trùng tên class, không trang nào dùng làm class. */
+@source not inline('{filter,transform,table,visible,static,inline}');
 
 /* =========================================================
    02. DESIGN TOKENS
@@ -1148,13 +1150,22 @@ html:has(.vani-modal[open]) {
 
         &:hover {
             background: var(--color-primary);
-            color: #ffffff;
+            color: var(--color-background);
         }
     }
 
     .vani-pill {
         padding-inline: 1.25rem;
         border: 1px solid;
+    }
+
+    /* Nhãn và nút nằm trên ảnh giữ màu nền sáng, kể cả trong khối nền tối. */
+    .vani-product-card-media {
+        --color-primary: var(--vani-color-primary, #181816);
+        --color-foreground: var(--color-primary);
+        --color-background: #ffffff;
+        --color-surface: #ffffff;
+        color: var(--color-primary);
     }
 
     .vani-quick-add {
@@ -1178,9 +1189,27 @@ html:has(.vani-modal[open]) {
         @apply size-5 rounded-[var(--radius-full)] border border-border;
     }
 
+    /* Khối có tông nền: data-tone = light | warm | accent | dark. */
+    .vani-panel {
+        padding: clamp(1.25rem, 3vw, 3rem);
+        border-radius: calc(var(--radius-theme) * 2);
+        background: var(--panel, var(--color-subtle));
+        color: var(--color-foreground);
+    }
+
+    [data-tone='warm'] {
+        --panel: #f1e6d8;
+    }
+
     .vani-site-footer {
         --footer-row-height: 2.75rem;
-        /* Nền tối: lớp màu bên trong (kể cả cột của plugin) đổi theo token, không cần lớp riêng. */
+    }
+
+    /* Nền tối: lớp màu bên trong (kể cả phần của plugin) đổi theo token, không cần lớp riêng. */
+    .vani-site-footer,
+    [data-tone='dark'],
+    [data-tone='accent'] {
+        --panel: var(--color-background);
         --color-background: var(--vani-color-primary, #181816);
         --color-surface: var(--color-background);
         --color-primary: #ffffff;
@@ -1188,6 +1217,10 @@ html:has(.vani-modal[open]) {
         --color-muted: rgb(255 255 255 / 0.72);
         --color-border: rgb(255 255 255 / 0.2);
         --color-gold: #ffffff;
+    }
+
+    [data-tone='accent'] {
+        --color-background: var(--vani-color-accent, #6e6e66);
     }
 
     @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
@@ -1410,7 +1443,9 @@ html:has(.vani-modal[open]) {
     .vani-button-secondary,
     .vani-button-danger,
     .vani-button-primary {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-xs leading-snug font-medium tracking-heading uppercase shadow-none transition-colors duration-300 ease-luxury;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-xs leading-snug font-medium tracking-heading uppercase shadow-none;
+        transition: 300ms var(--ease-luxury);
+        transition-property: color, background-color, border-color;
     }
 
     .vani-button,
@@ -1479,7 +1514,7 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-quantity-button {
-        @apply size-11 shrink-0 text-slate-700 transition-colors hover:bg-subtle;
+        @apply size-11 shrink-0 text-slate-700 hover:bg-subtle;
     }
 
     .vani-quantity-button:is(:disabled, [aria-disabled="true"]) {
@@ -1656,6 +1691,6 @@ html:has(.vani-modal[open]) {
     }
 
     .vani-site-footer a {
-        @apply transition-colors duration-150 hover:text-primary;
+        @apply hover:text-primary;
     }
 }

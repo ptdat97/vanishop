@@ -1,0 +1,146 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ extras_story_grid",
+    "description": "Lưới hoặc dải ô ảnh kèm chữ.",
+    "type": "object",
+    "required": [
+        "overline",
+        "title",
+        "layout",
+        "tone",
+        "links",
+        "stories"
+    ],
+    "properties": {
+        "overline": {
+            "type": "string"
+        },
+        "title": {
+            "type": "string"
+        },
+        "layout": {
+            "type": "string",
+            "enum": [
+                "mosaic",
+                "rail"
+            ]
+        },
+        "tone": {
+            "type": "string",
+            "enum": [
+                "plain",
+                "light",
+                "warm",
+                "accent",
+                "dark"
+            ],
+            "description": "Tông nền của khối."
+        },
+        "links": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "label",
+                    "url"
+                ],
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "stories": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "image",
+                    "image_mobile",
+                    "title",
+                    "text",
+                    "link"
+                ],
+                "properties": {
+                    "image": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "url",
+                            "srcset",
+                            "width",
+                            "height"
+                        ],
+                        "properties": {
+                            "url": {
+                                "type": "string"
+                            },
+                            "srcset": {
+                                "type": "string"
+                            },
+                            "width": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "height": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "image_mobile": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "required": [
+                            "url",
+                            "srcset",
+                            "width",
+                            "height"
+                        ],
+                        "properties": {
+                            "url": {
+                                "type": "string"
+                            },
+                            "srcset": {
+                                "type": "string"
+                            },
+                            "width": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "height": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        }
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    },
+                    "link": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}

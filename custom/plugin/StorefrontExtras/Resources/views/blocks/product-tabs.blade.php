@@ -1,7 +1,7 @@
 {{-- HTML render sẵn các tab xếp dọc (mỗi tab có tiêu đề); JS (extras.js) chuyển thành tab. --}}
 @if ($tabs !== [])
-    <section class="mb-10" data-block="extras_product_tabs" data-extras-tabs>
-        @if ($title !== '')<h2 class="vani-section-title mb-6">{{ $title }}</h2>@endif
+    <section class="mb-16 md:mb-24" data-block="extras_product_tabs" data-extras-tabs>
+        @include('theme::partials.section-heading', ['title' => $title])
         <div role="tablist" class="mb-6 hidden flex-wrap gap-2" data-extras-tablist>
             @foreach ($tabs as $tab)
                 <button type="button" role="tab" class="min-h-11 rounded-[var(--radius-theme)] border border-border px-4 py-2 text-xs tracking-[0.14em] uppercase text-muted transition-colors hover:border-primary hover:text-primary aria-selected:border-primary aria-selected:bg-primary aria-selected:font-medium aria-selected:text-surface" aria-selected="{{ $loop->first ? 'true' : 'false' }}" data-extras-tab="{{ $loop->index }}">{{ $tab['label'] }}</button>

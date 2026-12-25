@@ -22,7 +22,7 @@ it('sửa repeater, xem trước trên viewport desktop và nhập bố cục v�
     $page = visit(route('admin.storefront.builder.edit', absolute: false));
     $page->click('[data-block-toggle="0"]')
         ->click('Thêm mục')
-        ->type('[data-builder-repeater] input[type="text"] >> nth=2', 'Cam kết trong bản nháp')
+        ->type('[data-builder-repeater] input[type="text"] >> nth=3', 'Cam kết trong bản nháp')
         ->click('Nhân bản')
         ->assertPresent('[data-block-toggle="1"]')
         ->click('Xem trước responsive')

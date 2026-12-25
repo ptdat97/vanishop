@@ -3,7 +3,37 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'category_tiles_block' => [
+        'category_tiles' => 'Large category tiles',
+        'image' => 'Tile image',
+        'image_help' => 'Leave empty to use the category image.',
+    ],
+    'collection_rail_block' => [
+        'collection_rail' => 'Collection carousel',
+    ],
+    'product_rail_block' => [
+        'default_12' => 'Default 12.',
+        'product_rail' => 'Product carousel',
+    ],
+    'settings' => [
+        'bestseller_badge_count' => 'Number of products with a "Bestseller" badge',
+        'bestseller_badge_count_help' => 'The best-selling products of the last 30 days get a badge on their card, updated hourly. 0 = no badge.',
+    ],
+    'story_grid_block' => [
+        'layout_mosaic' => 'One large tile and small tiles',
+        'layout_rail' => 'Horizontal carousel',
+        'story_grid' => 'Story grid',
+    ],
+    'tone' => [
+        'accent' => 'Accent',
+        'dark' => 'Dark',
+        'label' => 'Background',
+        'light' => 'Light',
+        'plain' => 'No background',
+        'warm' => 'Warm',
+    ],
     'image_sizes' => [
+        'cover' => 'Full-width slideshow (:width px)',
         'hero' => 'Slideshow and video poster (:width px)',
         'banner' => 'Banner grid (:width px)',
         'category' => 'Category tile (:width px)',
@@ -12,6 +42,10 @@ return [
         'content' => 'Rich text image (:width px)',
     ],
     'repeater' => [
+        'links' => 'Heading buttons',
+        'overline' => 'Small label above the title',
+        'stories' => 'Stories',
+        'tiles' => 'Category tiles',
         'mobile_image' => 'Mobile image (optional)',
         'main_image_required' => 'Choose the main image before the mobile image.',
         'slides' => 'Slides',
@@ -73,6 +107,9 @@ return [
         'newest' => 'Newest',
     ],
     'slideshow_block' => [
+        'layout' => 'Layout',
+        'layout_cover' => 'Text over a full-width image',
+        'layout_split' => 'Text beside the image',
         'auto_advance_after_seconds' => 'Auto-advance after (seconds)',
         'image_slideshow' => 'Image slideshow',
         'text_0_no_auto_advance_default' => '0 = no auto-advance. Default 6.',

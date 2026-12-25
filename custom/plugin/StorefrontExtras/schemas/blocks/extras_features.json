@@ -15,7 +15,8 @@
                     "icon",
                     "icon_path",
                     "title",
-                    "text"
+                    "text",
+                    "link"
                 ],
                 "properties": {
                     "icon": {
@@ -30,6 +31,10 @@
                     },
                     "text": {
                         "type": "string"
+                    },
+                    "link": {
+                        "type": "string",
+                        "description": "Link của mục; rỗng = không có."
                     }
                 }
             }

@@ -45,13 +45,30 @@ Hero, Featured Collection, từng slide và từng ô Banner Grid có thể ch�
 | Nhóm preset `storefront-extras.*` | Cỡ mặc định |
 | --- | --- |
 | `hero` · trình chiếu và poster video | Rộng 480, 768 hoặc 1536 px, giữ tỉ lệ |
-| `banner` · lưới banner | Rộng 640 hoặc 1280 px, giữ tỉ lệ |
+| `cover` · trình chiếu hết chiều ngang | Các cỡ `hero`, thêm rộng 2400 px |
+| `banner` · lưới banner, ô danh mục lớn, lưới câu chuyện | Rộng 640 hoặc 1280 px, giữ tỉ lệ |
 | `category` · ô danh mục | 320 × 240 hoặc 640 × 480 px, cắt 4:3 |
-| `collection` · bìa bộ sưu tập nổi bật | 480 × 600 hoặc 960 × 1200 px, cắt 4:5 |
+| `collection` · bìa bộ sưu tập | 480 × 600 hoặc 960 × 1200 px, cắt 4:5 |
 | `card` · ảnh sản phẩm trong khối | Rộng 240, 480 hoặc 768 px, giữ tỉ lệ |
 | `content` · ảnh rich text | Rộng 480 hoặc 960 px, giữ tỉ lệ |
 
 Các preset xuất hiện ở Admin → Thư viện ảnh → Kích thước ảnh và được ghi đè riêng. Blade và Storefront API chọn từ cùng danh sách preset, dùng bản lớn nhất có thể tạo làm `src` và các bản hợp lệ cho `srcset`. Ảnh không đủ kích thước cho preset nào sẽ được bỏ qua.
+
+### 3.5 Khối bố cục bán lẻ
+
+Owner duyệt 2026-12-24. Không có dữ liệu để hiện thì khối tự ẩn.
+
+| Khối | Cấu hình | Hành vi |
+| --- | --- | --- |
+| `extras_product_rail` · Dải sản phẩm | Nhãn nhỏ, tiêu đề, nguồn (bán chạy, mới nhất, danh mục, bộ sưu tập, thương hiệu, chọn tay), số sản phẩm (mặc định 12), tông nền, tối đa 2 nút | Trượt ngang. Nguồn bán chạy tính như §3.1 trong 30 ngày |
+| `extras_category_tiles` · Ô danh mục lớn | Tối đa 4 danh mục, ảnh riêng cho từng ô (tuỳ chọn) | Tối đa 6 danh mục con đang hiện, lấy từ cây danh mục. Không chọn ảnh thì dùng ảnh danh mục |
+| `extras_collection_rail` · Dải bộ sưu tập | Tối đa 10 bộ sưu tập, tối đa 2 nút | Ảnh bìa của chính bộ sưu tập (`CatalogLookup::collectionCovers()`), bỏ bộ sưu tập ẩn |
+| `extras_story_grid` · Lưới câu chuyện | Tối đa 7 ô (ảnh, tiêu đề, mô tả, link), bố cục lưới hoặc dải trượt, tông nền, tối đa 2 nút | Ô đầu lớn, các ô sau nhỏ. Ô thiếu ảnh bị bỏ |
+
+- `extras_slideshow` có bố cục `split` (chữ cạnh ảnh, mặc định) và `cover` (chữ trên ảnh, hết chiều ngang màn hình). Kiểu `cover` cần ảnh ngang rộng từ 2400 px và nên có ảnh dọc cho điện thoại.
+- `extras_features`: mỗi mục có thêm link.
+- **Nhãn "Bán chạy" trên thẻ sản phẩm:** N sản phẩm bán nhiều nhất 30 ngày, N đặt ở Admin (`bestseller_badge_count`, 0–50, mặc định 10, 0 là tắt). API trả `extensions["vani.storefront-extras"].bestseller` trên thẻ.
+- CSS của các khối nằm ở `public/blocks.css`, chỉ tải khi trang có khối cần. Cộng với CSS của theme, trang vẫn trong ngân sách 96 KB; thêm CSS thì phải gọt chỗ khác.
 
 ## 4. Dữ liệu
 
