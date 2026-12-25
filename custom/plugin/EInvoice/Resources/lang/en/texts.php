@@ -14,7 +14,6 @@ return [
         'invoice_email' => 'Invoice email',
         'invoice_email_help' => 'Leave empty to use the order email.',
         'invoice_email_invalid' => 'Invoice email is invalid.',
-        'required' => 'Company invoice: please enter :field.',
     ],
     'drafts' => [
         'adjusts' => 'Decrease adjustment for invoice :invoice (return).',

@@ -44,7 +44,7 @@ interface EInvoiceProvider            // tag `vani.einvoice.providers`, chọn t
 
 ### 3.1 Thu thông tin ở checkout
 
-`checkoutFields()`: `company_invoice` (bool), `company_name`, `tax_code`, `company_address`, `invoice_email`. Khi bật `company_invoice`: bắt buộc tên, MST (10 số hoặc 10 số-3 số), địa chỉ. Lưu vào `orders.meta['vani.einvoice']` qua hook `vani.order.before_create`. Nhân viên sửa được trên trang đơn khi hoá đơn chưa phát hành.
+`checkoutFields()`: `company_invoice` (bool), `company_name`, `tax_code`, `company_address`, `invoice_email`. Bốn trường sau chỉ hiện khi khách tích `company_invoice` (`onlyWhen`); khi đó bắt buộc tên, MST (10 số hoặc 10 số-3 số), địa chỉ. Lưu vào `orders.meta['vani.einvoice']` qua hook `vani.order.before_create`. Nhân viên sửa được trên trang đơn khi hoá đơn chưa phát hành.
 
 ### 3.2 Thời điểm lập
 

@@ -99,17 +99,17 @@ final class EInvoiceServiceProvider extends PluginServiceProvider
     }
 
     /**
-     * Ô "Xuất hoá đơn công ty" ở checkout: kiểm tra khi bật, lưu vào orders.meta["vani.einvoice"].
+     * Ô "Xuất hoá đơn công ty" ở checkout: bốn ô công ty chỉ hiện khi khách tích, Core kiểm ô bắt buộc, ở đây kiểm định dạng; lưu vào orders.meta["vani.einvoice"].
      */
     private function collectAtCheckout(): void
     {
         $key = fn (string $name): string => "vani-einvoice::texts.checkout.{$name}";
         $this->checkoutFields([
             FieldDefinition::bool('company_invoice', $key('company_invoice')),
-            FieldDefinition::string('company_name', $key('company_name')),
-            FieldDefinition::string('tax_code', $key('tax_code'), max: 14),
-            FieldDefinition::string('company_address', $key('company_address'), max: 500),
-            FieldDefinition::string('invoice_email', $key('invoice_email'), help: $key('invoice_email_help')),
+            FieldDefinition::string('company_name', $key('company_name'), required: true)->onlyWhen('company_invoice'),
+            FieldDefinition::string('tax_code', $key('tax_code'), required: true, max: 14)->onlyWhen('company_invoice'),
+            FieldDefinition::string('company_address', $key('company_address'), required: true, max: 500)->onlyWhen('company_invoice'),
+            FieldDefinition::string('invoice_email', $key('invoice_email'), help: $key('invoice_email_help'))->onlyWhen('company_invoice'),
         ]);
         $this->onValidate('vani.checkout.before_validate', function (CheckoutRequest $request): array {
             $buyer = self::checkoutBuyer($request);
@@ -117,11 +117,6 @@ final class EInvoiceServiceProvider extends PluginServiceProvider
                 return [];
             }
             $errors = [];
-            foreach (['company_name', 'tax_code', 'company_address'] as $field) {
-                if ($buyer[$field] === '') {
-                    $errors[] = __('vani-einvoice::texts.checkout.required', ['field' => __("vani-einvoice::texts.checkout.{$field}")]);
-                }
-            }
             if ($buyer['tax_code'] !== '' && preg_match(BuyerDetails::TAX_CODE_PATTERN, $buyer['tax_code']) !== 1) {
                 $errors[] = __('vani-einvoice::texts.buyer.tax_code_invalid');
             }

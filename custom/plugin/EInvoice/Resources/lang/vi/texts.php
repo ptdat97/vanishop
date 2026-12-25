@@ -14,7 +14,6 @@ return [
         'invoice_email' => 'Email nhận hoá đơn',
         'invoice_email_help' => 'Để trống thì gửi về email đặt hàng.',
         'invoice_email_invalid' => 'Email nhận hoá đơn không hợp lệ.',
-        'required' => 'Xuất hoá đơn công ty: vui lòng nhập :field.',
     ],
     'drafts' => [
         'adjusts' => 'Điều chỉnh giảm cho hoá đơn :invoice (trả hàng).',

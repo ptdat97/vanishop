@@ -123,7 +123,11 @@ it('khách xuất hoá đơn công ty: lưu vào đơn, giao thành công thì p
 
 it('MST sai hoặc thiếu thông tin công ty bị từ chối ở checkout', function () {
     ($this->place)([...$this->company, 'tax_code' => '12345'])->assertStatus(422);
-    ($this->place)([...$this->company, 'company_name' => ''])->assertStatus(422);
+    $issues = ($this->place)([...$this->company, 'company_name' => '', 'company_address' => ' '])->assertStatus(422)->json('error.details.issues');
+    expect(array_column($issues, 'field'))->toBe(['extra.vani.einvoice.company_name', 'extra.vani.einvoice.company_address']);
+    // Bỏ tích: chữ đã gõ dở không bị kiểm, đơn không có thông tin công ty.
+    ($this->place)([...$this->company, 'company_invoice' => false, 'tax_code' => ''])->assertCreated();
+    expect(isset(Order::query()->withoutGlobalScopes()->latest('id')->firstOrFail()->meta[EInvoiceServiceProvider::ID]))->toBeFalse();
     ($this->place)([...$this->company, 'tax_code' => '0312345678-001'])->assertCreated();
 });
 
