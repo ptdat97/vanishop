@@ -36,6 +36,7 @@ return [
     'lines_cancelled' => 'Đã huỷ một phần đơn.',
     'address_invalid' => 'Tỉnh/thành hoặc phường/xã không hợp lệ theo danh mục hành chính hiện hành.',
     'address_changed' => 'Đã đổi địa chỉ giao hàng.',
+    'street_line_hidden' => 'Hãy nhập lại số nhà, đường.',
     'cannot_change_phone' => 'Đơn đã bắt đầu giao hoặc đã đóng, không thể sửa số điện thoại.',
     'phone_invalid' => 'Số điện thoại không đúng, vui lòng kiểm tra lại.',
     'phone_unchanged' => 'Số mới trùng số đang lưu.',

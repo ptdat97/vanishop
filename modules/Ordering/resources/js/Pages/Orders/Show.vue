@@ -113,6 +113,7 @@ const props = defineProps<{
         status_reasons: Record<string, Record<string, string>>;
     };
 
+    streetHidden: boolean;
     addressLines: string[];
     addressInternational: boolean;
     addressDirectory: AddressDirectory | null;
@@ -411,7 +412,7 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
 
             <!-- Shipping address -->
             <ShippingAddressCard :url="url" :address="order.shippingAddress" :lock-version="order.lockVersion"
-                :can-edit="can.change_address" :international="addressInternational" :address-lines="addressLines" :address-directory="addressDirectory" />
+                :can-edit="can.change_address" :street-hidden="streetHidden" :international="addressInternational" :address-lines="addressLines" :address-directory="addressDirectory" />
 
             <!-- Extension panels -->
             <section v-for="(panel, index) in panels" :key="index"

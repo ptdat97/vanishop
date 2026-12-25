@@ -46,7 +46,7 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 | Brand của sản phẩm | `order_lines.brand_id` + `brand_name` (snapshot; brand là thuộc tính Catalog, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`admin`/`pos`; `exchange` cho đơn thay thế), `currency_code`. Đơn không có scope brand/channel/legal entity |
 
-**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao trước khi hàng rời kho và chưa có vận đơn đặt ở hãng (như §2.7; `OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); phí giao (§2.4), thêm hàng (§2.5) và đổi sang mẫu khác (§2.6), số điện thoại liên hệ (§2.7) trước khi hàng rời kho; ghi chú; `meta` của plugin.
+**Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao trước khi hàng rời kho và chưa có vận đơn đặt ở hãng (như §2.7; người không có `customers.pii` phải nhập lại số nhà; `OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); phí giao (§2.4), thêm hàng (§2.5) và đổi sang mẫu khác (§2.6), số điện thoại liên hệ (§2.7) trước khi hàng rời kho; ghi chú; `meta` của plugin.
 
 **Chưa thay đổi được**: giá, giảm giá, thuế của dòng hàng đã đặt ([ADR-012](../19-adr/ADR-012-order-snapshot.md)). Muốn thay đổi thì dùng huỷ một phần (`OrderCommands::cancelLines`), đổi size/màu cùng mẫu trước khi giao (§2.3), sửa phí giao (§2.4), thêm hàng (§2.5), đổi sang mẫu khác (§2.6), đổi hàng sau giao (đơn mới liên kết `parent_order_id`), hoặc hoàn tiền.
 

@@ -71,6 +71,18 @@ it('cảnh báo khi rời đơn đang sửa địa chỉ và gửi được lý 
     expect($order->fresh()->order_status)->toBe(OrderStatus::Cancelled);
 });
 
+it('đổi địa chỉ khi không được xem liên hệ: ô số nhà để trống và phải nhập lại', function () {
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+
+    visit("/admin/orders/orders/{$order->id}")->click('#order-edit-address')
+        ->assertValue('#order-street-line', '')->assertSee('Số nhà hiện tại đang ẩn')
+        ->fill('#order-street-line', '99 Lê Lai')->fill('form:has(#order-street-line) input[maxlength="255"]', 'Khách gọi đổi')
+        ->click('form:has(#order-street-line) button[type="submit"]')
+        ->assertSee('Đã đổi địa chỉ giao hàng.')->assertNoJavaScriptErrors();
+    expect($order->fresh()->shipping_address['street_line'])->toBe('99 Lê Lai');
+});
+
 it('sửa số điện thoại của đơn: số sai báo ngay dưới ô nhập, số đúng hiện trên thẻ Khách và lịch sử', function () {
     $order = ($this->place)();
     $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'customers.pii']), 'staff');

@@ -111,6 +111,7 @@ return [
         'history' => 'History',
         'history_kinds' => ['note' => 'Notes', 'other' => 'Other', 'payment' => 'Payment', 'shipping' => 'Shipping', 'status' => 'Status'],
         'house_number_street' => 'House number, street',
+        'street_hidden_help' => 'The current house number is hidden because you cannot view customer contacts. Enter the full new address.',
         'edit_phone' => 'Edit number',
         'new_phone' => 'New phone number',
         'edit_phone_help' => 'Only this order changes. The customer profile keeps the old number. Notifications, shipments and order lookup use the new one.',

@@ -36,6 +36,7 @@ return [
     'lines_cancelled' => 'Order partially cancelled.',
     'address_invalid' => 'Invalid province or ward for the current administrative list.',
     'address_changed' => 'Shipping address changed.',
+    'street_line_hidden' => 'Enter the house number and street again.',
     'cannot_change_phone' => 'The order is already shipping or closed; the phone number cannot be changed.',
     'phone_invalid' => 'The phone number is not valid. Please check it.',
     'phone_unchanged' => 'The new number is the same as the current one.',

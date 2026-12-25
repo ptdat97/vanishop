@@ -15,6 +15,8 @@ const props = defineProps<{
     addressLines: string[];
     lockVersion: number;
     canEdit: boolean;
+    /** Người xem không có `customers.pii`: số nhà là bản che, ô nhập phải để trống. */
+    streetHidden: boolean;
     /** Nước không dùng tỉnh/phường: nhập thành phố, bang, mã bưu chính. */
     international: boolean;
     addressDirectory: AddressDirectory | null;
@@ -25,7 +27,7 @@ const editingAddress = ref(false);
 function addressData() {
     return {
         street_line:
-            props.address.street_line ?? '',
+            props.streetHidden ? '' : (props.address.street_line ?? ''),
         ward_name:
             props.address.ward_name ?? '',
         ward_code:
@@ -234,7 +236,7 @@ onBeforeUnmount(() => {
                 'ordering::admin.orders_show.house_number_street',
             )
                 " :error="addressForm.errors.street_line
-                    " required>
+                    " :hint="streetHidden ? t('ordering::admin.orders_show.street_hidden_help') : undefined" required>
                 <input id="order-street-line" v-model="addressForm.street_line
                     " :class="inputClass" />
             </FormField>

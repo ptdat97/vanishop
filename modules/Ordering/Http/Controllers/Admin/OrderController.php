@@ -291,6 +291,7 @@ final class OrderController
             // Đổi size/màu (L41): tải khi mở hộp đổi (`only: ['variantChoices']`).
             'variantChoices' => Inertia::optional(fn (): array => app(LineVariantChoices::class)->forOrder($order->id)),
             // Có danh mục địa giới: form đổi địa chỉ chọn tỉnh/phường (phường tải qua Storefront API).
+            'streetHidden' => ! $contacts,
             'addressLines' => AddressLines::of($detail->shippingAddress),
             // Nước không dùng tỉnh/phường (ADR-061): form đổi địa chỉ nhập thành phố, bang, mã bưu chính.
             'addressInternational' => $addresses->country($detail->shippingAddress) !== Countries::store(),

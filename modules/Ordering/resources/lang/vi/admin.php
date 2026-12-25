@@ -111,6 +111,7 @@ return [
         'history' => 'Lịch sử',
         'history_kinds' => ['note' => 'Ghi chú', 'other' => 'Khác', 'payment' => 'Thanh toán', 'shipping' => 'Giao hàng', 'status' => 'Trạng thái'],
         'house_number_street' => 'Số nhà, đường',
+        'street_hidden_help' => 'Số nhà hiện tại đang ẩn vì bạn không có quyền xem liên hệ của khách. Hãy nhập đủ địa chỉ mới.',
         'edit_phone' => 'Sửa số',
         'new_phone' => 'Số điện thoại mới',
         'edit_phone_help' => 'Chỉ đổi số của đơn này. Hồ sơ khách giữ số cũ. Tin báo, vận đơn và tra cứu đơn dùng số mới.',

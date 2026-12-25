@@ -63,6 +63,19 @@ it('lịch sử đổi địa chỉ: không có customers.pii thì số nhà cũ
     $this->get("/admin/orders/orders/{$this->order->id}")->assertDontSee('99 Lê Lai')->assertDontSee('12 Lê Lợi');
 });
 
+it('đổi địa chỉ khi không có customers.pii: bản che của số nhà không lưu được, nhập lại thì được (L149)', function () {
+    ($this->as)(['orders.view', 'orders.manage']);
+    $change = fn (string $street) => $this->put("/admin/orders/orders/{$this->order->id}/shipping-address", [
+        ...$this->order->shipping_address, 'street_line' => $street, 'reason' => 'khách đổi', 'lock_version' => $this->order->lock_version,
+    ]);
+    $this->get("/admin/orders/orders/{$this->order->id}")->assertInertia(fn (Assert $page) => $page->where('streetHidden', true)->where('can.change_address', true));
+
+    $change('***')->assertSessionHasErrors('street_line');
+    expect($this->order->fresh()->shipping_address['street_line'])->toBe('12 Lê Lợi');
+    $change('99 Lê Lai')->assertSessionHasNoErrors();
+    expect($this->order->fresh()->shipping_address['street_line'])->toBe('99 Lê Lai');
+});
+
 it('có customers.pii: thấy đủ liên hệ; SĐT dạng trong nước (0912345678), dữ liệu vẫn lưu E.164', function () {
     ($this->as)(['orders.view', 'customers.view', 'customers.pii']);
     CustomerAddress::query()->create([
