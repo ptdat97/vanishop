@@ -61,6 +61,18 @@ final class NotificationService implements Notifier
     }
 
     /**
+     * Nội dung tin theo mẫu đang bật của một kênh, không gửi và không ghi nhật ký: cho nhân viên chép tay (L151). Cùng bộ lọc
+     * `vani.service.notification.request` với tin gửi thật. null khi loại tin không có mẫu đang bật ở kênh đó.
+     */
+    public function text(NotificationRequest $request, string $channel = 'mail'): ?string
+    {
+        $request = Hook::filter('vani.service.notification.request', $request);
+        $template = $this->templates($request)[$channel] ?? null;
+
+        return $template === null ? null : trim((string) TemplateRenderer::render($template->body, $request->variables));
+    }
+
+    /**
      * Template đang bật theo kênh. Thiếu locale → ngôn ngữ mặc định của cửa hàng.
      *
      * @return array<string, NotificationTemplate> channel => template

@@ -73,6 +73,8 @@ interface Notifier
 
 `/{admin}/notifications/templates` (quyền `notifications.view` / `notifications.manage`, cấp Owner): danh sách, thêm/sửa/xoá mẫu tin (khoá lạc quan, không trùng loại × kênh × locale, audit). `/{admin}/notifications/logs`: nhật ký gửi, người nhận đã che.
 
+**Chép tin cho khách (L151):** trang đơn có thẻ "Nhắn khách" (quyền `customers.pii`): nút chép tin đã điền sẵn để dán vào Zalo, Messenger, SMS, cho khách không để email. Nội dung là mẫu `mail` đang bật, dựng bằng đúng biến và filter của tin tự gửi (`OrderMessages`). Chỉ hiện tin hợp tình trạng đơn: chưa giao → đã nhận đơn, và lần sửa gần nhất nếu có; đã giao cho hãng → đang giao/đã giao theo từng kiện; đã huỷ → tin huỷ; hàng hoàn → không có. Tắt mẫu thì mất nút. Chép không ghi vào nhật ký gửi.
+
 ## 7. Chưa có
 
 Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), gửi lại tin lỗi từ Admin, chiến dịch marketing, kênh dự phòng cho tin giao dịch (ZNS lỗi → SMS; hiện chỉ OTP có dự phòng).

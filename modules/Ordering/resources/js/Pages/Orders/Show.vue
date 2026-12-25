@@ -5,6 +5,7 @@ import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue'
 import ExtensionTabs from '@admin/Components/Extensions/ExtensionTabs.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import StatusBadge from '@admin/Components/StatusBadge.vue';
+import { copyText } from '@admin/clipboard';
 import { toast } from '@admin/toast';
 import { provideCurrency } from '@admin/money';
 import { useShortcut } from '@admin/useShortcut';
@@ -207,6 +208,15 @@ const statusCardActions = computed(() => props.statusCard.actions.filter((action
 async function runAction(action: PanelAction): Promise<void> {
     if (actionPending.value) return;
 
+    if (action.copy !== undefined) {
+        const copied = await copyText(action.copy);
+        toast(t(copied ? 'ordering::admin.orders_show.copied' : 'ordering::admin.orders_show.copy_failed'), copied ? 'success' : 'error');
+        return;
+    }
+
+    const target = action.url;
+    if (target === undefined) return;
+
     actionPending.value = true;
 
     try {
@@ -240,7 +250,7 @@ async function runAction(action: PanelAction): Promise<void> {
         }
 
         router.post(
-            action.url,
+            target,
             {
                 ...(action.data ?? {}),
                 ...values,

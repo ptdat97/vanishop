@@ -3,6 +3,7 @@ import MoneyInput from '@admin/Components/MoneyInput.vue';
 import AdminButton from '@admin/Components/AdminButton.vue';
 import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
+import { copyText } from '@admin/clipboard';
 import { t } from '@admin/i18n';
 import { confirmAction } from '@admin/confirm';
 import { useDateTime } from '@admin/datetime';
@@ -77,14 +78,9 @@ function generateStorefrontKey(field: string): void {
 }
 
 async function copyStorefrontKey(field: string): Promise<void> {
-    if (navigator.clipboard) {
-        try {
-            await navigator.clipboard.writeText(form.values[field]);
-            toast(t('extension::admin.settings_form.storefront_key_copied'));
-            return;
-        } catch {
-            // Fall back to selecting the value if clipboard access is denied.
-        }
+    if (await copyText(form.values[field])) {
+        toast(t('extension::admin.settings_form.storefront_key_copied'));
+        return;
     }
 
     const input = document.getElementById(`${formId}-${field}`);

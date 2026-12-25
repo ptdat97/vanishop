@@ -53,4 +53,17 @@ return [
         'notifications_templates' => 'Message templates',
         'notifications_logs' => 'Send log',
     ],
+    'order_message_panel' => [
+        'copy' => [
+            'order_placed' => 'Copy order received message',
+            'exchange_placed' => 'Copy exchange order message',
+            'order_updated' => 'Copy order updated message',
+            'order_cancelled' => 'Copy order cancelled message',
+            'shipment_shipped' => 'Copy out for delivery message',
+            'shipment_delivered' => 'Copy delivered message',
+        ],
+        'hint' => 'Copy a message, then paste it into Zalo, Messenger or SMS.',
+        'no_email' => 'The customer left no email, so they get no automatic messages. Copy a message, then paste it into Zalo, Messenger or SMS.',
+        'title' => 'Message the customer',
+    ],
 ];

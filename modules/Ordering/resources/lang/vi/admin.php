@@ -81,6 +81,8 @@ return [
         'change_variant_out_of_stock' => 'hết hàng',
         'change_variant_in_stock' => 'luôn có hàng',
         'action_failed' => 'Không thể thực hiện thao tác.',
+        'copied' => 'Đã chép tin. Dán vào khung chat với khách.',
+        'copy_failed' => 'Trình duyệt không cho chép. Hãy thử lại hoặc dùng trình duyệt khác.',
         'cancel_quantity_invalid' => 'Số lượng hủy không hợp lệ hoặc vượt số lượng còn lại.',
         'loading_wards' => 'Đang tải danh sách phường/xã...',
         'add' => 'Thêm',

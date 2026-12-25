@@ -16,7 +16,9 @@ export type Division = {
 export type PanelAction = {
     key: string;
     label: string;
-    url: string;
+    url?: string;
+    /** Có thì nút chép chuỗi này, không gọi máy chủ. */
+    copy?: string;
     data?: Record<string, string | number | boolean>;
     fields?: ConfirmField[];
     confirm?: string;

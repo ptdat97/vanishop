@@ -81,6 +81,8 @@ return [
         'change_variant_out_of_stock' => 'out of stock',
         'change_variant_in_stock' => 'always in stock',
         'action_failed' => 'Unable to perform the action.',
+        'copied' => 'Copied. Paste it into your chat with the customer.',
+        'copy_failed' => 'The browser blocked copying. Try again or use another browser.',
         'cancel_quantity_invalid' => 'The cancellation quantity is invalid or exceeds the remaining quantity.',
         'loading_wards' => 'Loading wards...',
         'add' => 'Add',

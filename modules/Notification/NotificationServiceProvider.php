@@ -9,12 +9,14 @@ use Illuminate\Support\Facades\Event;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Contracts\SettingActions;
+use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Application\Channels\MailChannel;
 use Modules\Notification\Application\InMemoryNotificationCatalog;
 use Modules\Notification\Application\Listeners\AlertStaffOfNewOrder;
+use Modules\Notification\Application\Listeners\OrderMessagePanel;
 use Modules\Notification\Application\Listeners\SendOrderNotifications;
 use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Notification\Application\Mail\SettingsMailTransport;
@@ -25,6 +27,7 @@ use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\NotificationChannel;
 use Modules\Notification\Contracts\Notifier;
 use Modules\Notification\Persistence\Models\NotificationLog;
+use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
@@ -93,6 +96,8 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         Event::listen(OrderLinesCancelled::class, [SendOrderNotifications::class, 'orderLinesCancelled']);
         Event::listen(OrderLineVariantChanged::class, [SendOrderNotifications::class, 'orderLineVariantChanged']);
         Event::listen(ShipmentStatusChanged::class, [SendOrderNotifications::class, 'shipmentStatusChanged']);
+
+        Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderMessagePanel::class)($order), priority: 115);
 
         StaffAlertSettings::define($this->app->make(Settings::class));
         MailSettings::define($this->app->make(Settings::class));

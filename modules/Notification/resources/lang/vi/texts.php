@@ -53,4 +53,17 @@ return [
         'notifications_templates' => 'Mẫu thông báo',
         'notifications_logs' => 'Nhật ký gửi',
     ],
+    'order_message_panel' => [
+        'copy' => [
+            'order_placed' => 'Chép tin đã nhận đơn',
+            'exchange_placed' => 'Chép tin đơn đổi hàng',
+            'order_updated' => 'Chép tin đơn đã sửa',
+            'order_cancelled' => 'Chép tin huỷ đơn',
+            'shipment_shipped' => 'Chép tin đang giao',
+            'shipment_delivered' => 'Chép tin đã giao',
+        ],
+        'hint' => 'Chép tin rồi dán vào Zalo, Messenger hoặc SMS.',
+        'no_email' => 'Khách không để email nên không nhận tin tự động. Chép tin rồi dán vào Zalo, Messenger hoặc SMS.',
+        'title' => 'Nhắn khách',
+    ],
 ];
