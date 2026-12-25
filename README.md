@@ -412,6 +412,14 @@ php artisan vani:install
 npm run build
 ```
 
+Dữ liệu demo (chỉ máy dev, tự từ chối ở production):
+
+```bash
+php artisan db:seed --class=DemoSeeder
+```
+
+Seeder dựng 45 ngày bán hàng đủ trạng thái đơn, vận đơn, đổi trả, rồi in danh sách "tính năng → trang" và tài khoản đăng nhập. Chạy lại chỉ bổ sung phần thiếu.
+
 ### 6. Chạy môi trường phát triển
 
 ```bash

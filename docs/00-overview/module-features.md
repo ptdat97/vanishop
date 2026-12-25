@@ -53,7 +53,7 @@
 
 Cửa hàng và cấu hình (gộp từ Tenancy):
 
-- Một cửa hàng, một người bán; pháp nhân (`legal_entities`) cho thông tin xuất hoá đơn/chứng từ.
+- Một cửa hàng, một người bán; bảng pháp nhân `legal_entities` có sẵn nhưng chưa chức năng nào dùng (L146).
 - `Settings` đọc cấu hình theo namespace (core + plugin), mặc định ở `config/vanishop.php`; giao diện sửa nằm ở Extension → Cài đặt.
 - Thị trường (nước giao tới, tiền tệ, ngôn ngữ) và tỷ giá ([ADR-061](../19-adr/ADR-061-cross-border-markets.md)); giao diện sửa ở Extension → Cài đặt → Thị trường.
 - Storefront đọc hồ sơ cửa hàng và thị trường đang xem qua `GET /api/storefront/v1/store`.
@@ -117,7 +117,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Hạn mức giá | Giới hạn số lượng mua theo giá (`PriceQuotas`), trả lượt khi huỷ đơn/huỷ dòng | — |
 | Storefront | Giá thành viên cho khách đăng nhập | `GET /me/prices` |
 | Lịch | Tính lại giá set, đồng bộ giá niêm yết và giá bán vào chỉ mục (03:10); tính lại giá bán khi qua mốc lịch bảng giá (mỗi phút) | `vani:pricing:sync-list-prices`, `vani:pricing:sync-sale-prices` |
-| Phản ứng event | `PriceChanged` → đồng bộ giá niêm yết và giá bán; `ProductDuplicated` → chép giá; `ProductListingProjected` → chỉ mục giá, giá bán; `OrderCancelled`/`OrderLinesCancelled` → trả hạn mức | — |
+| Phản ứng event | `PriceChanged` → đồng bộ giá niêm yết và giá bán; `ProductDuplicated` → chép giá; `PriceChanged`/`ProductUpdated` → tính lại giá set; `ProductListingProjected` → chỉ mục giá, giá bán. Hạn mức do Ordering trả trong transaction huỷ đơn | — |
 
 ### Inventory
 
@@ -188,7 +188,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Danh sách đơn | Lọc theo trạng thái/thanh toán, tìm số đơn hoặc SĐT, hàng đợi công việc ("Cần xác nhận"…), nhãn rủi ro | `orders` |
 | Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ trước khi giao, đổi size/màu dòng trước khi giao (L41), sửa phí giao, thêm hàng và đổi sang mẫu khác trước khi giao (L117), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|change-variant|shipping-fee|lines|lines/{line}/replace|status|status-actions/{code}|confirmation/{channel}` |
 | Hàng loạt | Xác nhận, đổi trạng thái, gửi xác nhận, nhận việc | `orders/bulk-confirm|bulk-status|bulk-confirmation/{channel}|bulk-work` |
-| In & xuất | In phiếu giao (mẫu do plugin thay được), xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/export` |
+| In & xuất | In phiếu giao (mẫu do plugin thay được), hoá đơn thương mại cho đơn quốc tế, xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/{order}/commercial-invoice`, `orders/export` |
 | Storefront | Xem đơn bằng token, tra cứu số đơn + SĐT (thông tin bị che), huỷ đơn, xác nhận đã nhận hàng, lịch sử đơn của tài khoản | `/orders/{order}`, `/orders/track`, `/orders/{order}/cancel|received`, `/me/orders*`; Blade `don-hang/{order}`, `tra-cuu-don`, `tai-khoan/don-hang*` |
 | Máy trạng thái | 4 chiều trạng thái (đơn, thanh toán, giao hàng, đổi trả), `order_events` chỉ thêm, snapshot dòng/giá/địa chỉ | — |
 
@@ -201,8 +201,8 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Đối soát lệch | Số tiền lệch không ghi nhận mà vào sổ đối soát; xử lý từng dòng/hàng loạt | `reconciliation/{entry}/resolve`, `reconciliation/bulk-resolve` |
 | Cổng thanh toán | Callback/IPN chung, Return URL chung; cổng là plugin (COD, chuyển khoản, VNPay, VietQR) | `api/payments/{gateway}/callback`, `_vani/payments/{gateway}/return` |
 | Storefront | Xem trạng thái, thanh toán lại đơn chưa trả | `GET /payments/{payment}`, `POST /orders/{order}/payment/retry`; Blade `don-hang/{order}/thanh-toan` |
-| Lịch | Huỷ khoản quá hạn (mỗi phút), tra cứu trạng thái cổng (mỗi phút), xử lý hoàn tiền đang chờ (5 phút), kiểm tra sổ (21:00) | `vani:payment:expire|reconcile|refunds|verify` |
-| Phản ứng event | `OrderCancelled`/`OrderLinesCancelled` → tất toán khoản tiền; `ShipmentStatusChanged` → thu COD khi giao, thu khoản đã uỷ quyền khi gửi hàng | — |
+| Lịch | Huỷ khoản quá hạn (mỗi phút), tra cứu trạng thái cổng (mỗi phút), xử lý hoàn tiền đang chờ (5 phút), gửi lại lệnh thu/huỷ khoản giữ tiền (5 phút), so khoản đã thu với cổng (21:00) | `vani:payment:expire|reconcile|refunds|authorizations|verify` |
+| Phản ứng event | `OrderCancellationRecorded`, `OrderAmountChangeRecorded` (trong transaction của đơn) → tất toán, đổi số phải thu; `ShipmentStatusChanged` → thu khoản đã uỷ quyền khi hàng rời kho. COD: Fulfillment gọi `Payments::collectCod` khi giao xong | — |
 
 ### Fulfillment
 
@@ -215,7 +215,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Đối soát COD | Đọc bảng kê COD của hãng (chọn cột, nhớ theo mẫu file), xem trước, áp vào sổ đối soát của Payment; ghi/điều chỉnh phí hãng theo kiện (cả kiện hoàn), sửa tay trên trang đơn | `cod-statements/preview`, `cod-statements/{token}/columns`, `cod-statements/{token}/apply`, `shipments/{id}/carrier-fee` |
 | Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |
 | Lịch | Hoàn tất đơn đã giao hết và hết hạn đổi trả (mỗi giờ) | `vani:orders:complete-delivered` |
-| Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancelled` → huỷ vận đơn; `OrderLinesCancelled` → dựng lại vận đơn; `OrderStatusOverridden` → tất toán | — |
+| Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancellationRecorded` (huỷ cả đơn hoặc một phần) → huỷ, dựng lại vận đơn; `OrderAmountChangeRecorded`, `OrderLineVariantChanged` → dựng lại vận đơn; `OrderStatusOverridden` → tất toán | — |
 
 ### Returns
 
@@ -238,7 +238,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
 | Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh là plugin (ví dụ `vani.zalo-zns`) | — |
 | Lịch | Dọn nhật ký cũ (03:30) | `model:prune` (`NotificationLog` là `MassPrunable`) |
-| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged` → gửi tin cho khách | — |
+| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged` và các event sửa đơn → gửi tin cho khách | — |
 
 ### Integration (đóng băng tăng trưởng)
 
@@ -273,18 +273,20 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 |---|---|
 | `OrderPlaced` (Ordering) | Customer → số liệu khách, ngôn ngữ ưa dùng · Notification → tin đặt hàng |
 | `OrderConfirmed` (Ordering) | Fulfillment → tạo vận đơn nháp |
-| `OrderCancelled` (Ordering) | Checkout → nhả hàng + hoàn lượt mã · Fulfillment → huỷ vận đơn · Payment → tất toán · Pricing → trả hạn mức · Customer → số liệu · Notification → tin huỷ |
-| `OrderLinesCancelled` (Ordering) | Fulfillment → dựng lại vận đơn · Payment → tất toán một phần · Pricing → trả hạn mức · Customer → số liệu · Notification → tin đơn được sửa |
+| `OrderCancellationRecorded` (Ordering, trong transaction huỷ đơn hoặc huỷ một phần) | Fulfillment → huỷ hoặc dựng lại vận đơn · Payment → tất toán. Nhả hàng, trả lượt mã và hạn mức giá: Ordering tự làm cùng transaction |
+| `OrderCancelled` (Ordering) | Customer → số liệu · Notification → tin huỷ |
+| `OrderLinesCancelled` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderLineVariantChanged` (Ordering) | Fulfillment → dựng lại vận đơn · Notification → tin đơn được sửa |
-| `OrderAmountChanged` (Ordering) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi (cùng transaction, `OrderAmountChangeRecorded`) · Customer → số liệu · Notification → tin đơn được sửa |
+| `OrderAmountChangeRecorded` (Ordering, trong transaction sửa đơn) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi |
+| `OrderAmountChanged` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
-| `ShipmentStatusChanged` (Fulfillment) | Payment → thu COD / thu khoản uỷ quyền · Notification → tin giao hàng |
-| `PriceChanged` (Pricing) | Pricing → đồng bộ giá niêm yết · Catalog → xoá page cache |
+| `ShipmentStatusChanged` (Fulfillment) | Payment → thu khoản uỷ quyền · Notification → tin giao hàng |
+| `PriceChanged` (Pricing) | Pricing → đồng bộ giá niêm yết, tính lại giá set · Catalog → xoá page cache |
 | `ProductListingProjected` (Catalog) | Pricing → chỉ mục giá · Inventory → tồn trên listing, lưới tồn |
-| `AvailabilityChanged` (Inventory) | Inventory → listing, lưới tồn · Catalog → xoá page cache |
+| `AvailabilityChanged` (Inventory) | Inventory → listing, lưới tồn, tồn của set · Catalog → xoá page cache |
 | `CustomerMerged` / `CustomerAnonymized` (Customer) | Promotion → gộp lượt mã · Returns → xoá ảnh đính kèm |
 | `SettingChanged` (Shared) | Catalog → khai báo media trong cài đặt · Storefront → xoá page cache |
 
 ## Giới hạn hiện tại
 
-Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, Admin API v1.
+Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, sửa SĐT của đơn (L144), Admin API v1.

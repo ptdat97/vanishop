@@ -14,7 +14,7 @@ Hệ quả: khách hàng bị tách, tồn kho không nhìn được toàn cục
 
 ### 1.1 Vì sao có VaniShop thay cho VaniCommerce
 
-Owner đang bán và viết plugin trên **VaniCommerce**, một nền tảng dẫn xuất từ BeikeShop. Lõi đó mang ràng buộc bản quyền (OSL-3.0 và điều khoản thương mại của bên giữ bản quyền — [clean-room-license §1](../01-principles/clean-room-license.md)): không tự do bán, đóng mã hay gỡ thông tin bản quyền. Vì mục đích **phát triển độc lập**, VaniShop ra đời làm **bản thay thế**, viết mới hoàn toàn theo quy trình clean-room, và giữ cách làm plugin **gần gũi** với người đã viết các plugin hiện có trong `VaniCommerce/plugins/`: plugin vẫn là thư mục tự chứa có manifest, cấu hình, màn hình Admin, khối storefront, bật/tắt độc lập, hook ngắn `vani_*`. Các plugin đó (của Owner) được chuyển sang bằng cách viết đặc tả rồi viết lại trên extension point của VaniShop ([ADR-034](../19-adr/ADR-034-vanicommerce-plugin-migration.md), [kế hoạch](../05-plugin/vanicommerce-plugin-migration.md)).
+Owner đang bán và viết plugin trên **VaniCommerce**, một nền tảng dẫn xuất từ BeikeShop. Lõi đó mang ràng buộc bản quyền (OSL-3.0 và điều khoản thương mại của bên giữ bản quyền — [clean-room-license §1](../01-principles/clean-room-license.md)): không tự do bán, đóng mã hay gỡ thông tin bản quyền. Vì mục đích **phát triển độc lập**, VaniShop ra đời làm **bản thay thế**, viết mới hoàn toàn theo quy trình clean-room, và giữ cách làm plugin **gần gũi** với người đã viết các plugin hiện có trong `VaniCommerce/plugins/`: plugin vẫn là thư mục tự chứa có manifest, cấu hình, màn hình Admin, khối storefront, bật/tắt độc lập, đăng ký hook qua `PluginServiceProvider`. Các plugin đó (của Owner) được chuyển sang bằng cách viết đặc tả rồi viết lại trên extension point của VaniShop ([ADR-034](../19-adr/ADR-034-vanicommerce-plugin-migration.md), [kế hoạch](../05-plugin/vanicommerce-plugin-migration.md)).
 
 ## 2. Tầm nhìn
 
@@ -35,13 +35,13 @@ VaniShop là **Commerce Kernel** của Owner, chạy **một cửa hàng** ([ADR
 **Core nhỏ, extension point có chủ đích, plugin độc lập và hiệu năng được đo bằng test** ([G10](#3-mục-tiêu-goals)):
 
 - **Core nhỏ** — Core chỉ giữ commerce primitives và bất biến nghiệp vụ; tính năng tuỳ chọn là plugin, Core không biết plugin nào.
-- **Extension point có chủ đích** — chỉ thêm khi có plugin thật cần, theo đề xuất được Owner duyệt ([plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)); mỗi điểm mở rộng là hợp đồng có snapshot, đổi phải tăng `extension_api` và ghi [CHANGELOG](../04-extension/CHANGELOG-extension.md).
+- **Extension point có chủ đích** — chỉ thêm khi có plugin thật cần, theo đề xuất được Owner duyệt ([plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)); mỗi điểm mở rộng là hợp đồng có snapshot, đổi phải cập nhật snapshot có chủ ý và ghi [CHANGELOG](../04-extension/CHANGELOG-extension.md).
 - **Plugin độc lập** — plugin chỉ dùng API `#[PluginApi]`, có version riêng, bật/tắt và nâng cấp không cần sửa Core hay plugin khác.
 - **Hiệu năng được đo bằng test** — số truy vấn của trang/API nóng được khoá bằng test, không tăng theo số sản phẩm/SKU/dòng; mỗi lần tối ưu có số đo trước/sau và test đỏ trên code cũ.
 
 Với Owner, điều đó có nghĩa là:
 
-- **Một website** trên một domain, **một giao diện** (theme `vani-base` hoặc theme con), một bộ cấu hình, một pháp nhân đứng tên bán hàng.
+- **Một website** trên một domain, **một giao diện** (theme `vani-base`), một bộ cấu hình, một pháp nhân đứng tên bán hàng.
 - Thương hiệu có **trang riêng trong website** (`/thuong-hieu/{slug}`), logo, mô tả, bộ lọc; giá, khuyến mãi, tồn dùng chung cơ chế của cửa hàng.
 - **Một tài khoản khách hàng**, loyalty chung, báo cáo hợp nhất (lọc được theo brand).
 - Tồn kho **đa điểm** (kho tổng, cửa hàng) đồng bộ gần thời gian thực với ERP/ODO.
@@ -93,7 +93,7 @@ flowchart LR
 
 1. **Tự động hoá phần ghi chép; quyết định mặc định là người.** Giữ hàng, trừ tồn, tính tiền hoàn, ghi COD, cập nhật trạng thái từ hãng — luôn tự động và có bất biến. Xác nhận đơn COD, đặt vận đơn, duyệt đổi trả — mặc định người bấm, bật tự động được (quy tắc 4).
 2. **Mỗi chốt là một hàng đợi, làm được hàng loạt.** Nhân viên mở Tổng quan → bấm ô có số đếm → danh sách đã lọc → chọn nhiều → một thao tác. Không phải mở từng đơn cho việc lặp lại.
-3. **Sửa được tại chốt.** Ở chốt ① sửa được địa chỉ, SĐT, huỷ dòng, đổi size trước khi xác nhận; ở chốt ② huỷ hoặc tạo lại vận đơn; ở chốt ③ hoàn ít hơn (trừ phí), đổi hàng thay hoàn tiền. Không bắt nhân viên huỷ đơn rồi tạo lại.
+3. **Sửa được tại chốt.** Ở chốt ① sửa được địa chỉ, huỷ dòng, thêm hàng, đổi size hoặc đổi mẫu trước khi xác nhận (sửa SĐT: chưa có, L144); ở chốt ② huỷ hoặc tạo lại vận đơn; ở chốt ③ hoàn ít hơn (trừ phí), đổi hàng thay hoàn tiền. Không bắt nhân viên huỷ đơn rồi tạo lại.
 4. **Mặc định có người, tự động là điểm mở rộng.** Luồng tự động đã chuẩn (tự xác nhận COD, tự đặt vận đơn, tự duyệt đổi trả) **không gỡ**: giữ trong Core, tắt mặc định, bật bằng cấu hình hoặc plugin khi shop lớn lên. Mọi tự động hoá — của Core hay plugin — chỉ gọi **đúng lệnh của nhân viên** (cùng kiểm tra, khoá, bất biến, lịch sử với nguồn `system`), không có đường tắt ghi thẳng trạng thái. Điểm mở rộng của từng chốt: [ADR-046 §4](../19-adr/ADR-046-staffed-operations-vietnam.md#decision).
 5. **Một đơn — một vận đơn — một kho** là mặc định; tách kiện, nhiều kho là `vani.warehouse` ([ADR-042](../19-adr/ADR-042-inventory-warehouse-plugins.md), [ADR-043](../19-adr/ADR-043-fulfillment-stays-in-core.md)).
 6. **Nhãn và lý do bằng tiếng Việt của nghề:** "Cần xác nhận", "Chờ đóng gói", "Đã đẩy lên hãng", "Bom hàng", "Hoàn về"; mọi thao tác đổi trạng thái ngoài trình tự bắt buộc lý do.
@@ -108,7 +108,7 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 | G2 | Single customer view | 100% đơn web gắn với 1 hồ sơ khách hàng hợp nhất |
 | G3 | Tồn kho chính xác | Chênh lệch tồn web vs ERP < 0,5%; oversell < 0,1% đơn |
 | G4 | Tích hợp tự động qua module Integration | ≥ 99% message tới hệ thống ngoài (ERP, ODO khi có) không cần can thiệp tay; độ trễ P95 < 60 giây |
-| G5 | Phù hợp thị trường VN | Hỗ trợ COD, VietQR, ví điện tử, hoá đơn điện tử, địa chỉ 2 cấp mới |
+| G5 | Phù hợp thị trường VN | Hỗ trợ COD, VietQR, hoá đơn điện tử, địa chỉ 2 cấp mới; ví điện tử (MoMo, ZaloPay) chưa có, nằm trong [danh mục plugin](../05-plugin/plugin-catalog.md) |
 | G6 | Hiệu năng | TTFB storefront P95 < 300 ms (cache nóng), LCP mobile < 2,5 s |
 | G7 | Pháp lý | Tuân thủ quy định TMĐT, bảo vệ dữ liệu cá nhân, hoá đơn điện tử |
 | G8 | Vận hành dễ thao tác cho SME ([§2.1](#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)) | Một đơn COD thường đi từ "Cần xác nhận" tới "Đang giao" chỉ trên danh sách đơn + trang đơn, không mở trang khác; việc lặp lại hằng ngày (xác nhận, đẩy lên hãng, bàn giao) có thao tác hàng loạt; nhân viên mới tự xử lý đơn trong ngày đầu |
@@ -123,7 +123,7 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 - **Không** thay thế ERP (kế toán, giá vốn, mua hàng, sản xuất) hay ODO (vận hành kho, pick–pack, điều phối vận chuyển).
 - **Không** tự xây POS (POS hiện hữu tích hợp qua API; POS riêng là tuỳ chọn về sau).
 - **Bán ra nước ngoài** từ chính cửa hàng này đã được đưa vào phạm vi, làm theo đợt: [ADR-061](../19-adr/ADR-061-cross-border-markets.md). Vẫn một cửa hàng, một pháp nhân, chung tồn kho.
-- Tới khi thị trường nước ngoài được bật (ADR-061), cửa hàng **chỉ tiếng Việt, chỉ VND** (Owner 2026-11-05). Cơ chế đa ngôn ngữ (bật ở Admin, bản dịch, URL theo ngôn ngữ — [ADR-038](../19-adr/ADR-038-localized-storefront-urls.md)) và tiền tệ trong dữ liệu (`currency`, [ADR-011](../19-adr/ADR-011-money-representation.md)) được giữ và có test, để mở sau mà không đổi schema.
+- **Mặc định vẫn là tiếng Việt và VND** (Owner 2026-11-05). Thị trường nước ngoài, tiền tệ (USD) và tiếng Anh đã làm xong đợt 1–4 của ADR-061, bật ở Admin. Cơ chế đa ngôn ngữ (bật ở Admin, bản dịch, URL theo ngôn ngữ — [ADR-038](../19-adr/ADR-038-localized-storefront-urls.md)) và tiền tệ trong dữ liệu (`currency`, [ADR-011](../19-adr/ADR-011-money-representation.md)) có test; bật thêm không phải đổi schema.
 
 ## 5. Các bên liên quan (Stakeholders)
 

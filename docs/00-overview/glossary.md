@@ -4,10 +4,13 @@
 |---|---|---|
 | Owner | Chủ sở hữu | Chủ duy nhất của bản cài đặt và dữ liệu khách hàng |
 | Store | Cửa hàng | Toàn bộ bản cài đặt: một website, một giao diện, một bộ cấu hình ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
-| Legal Entity | Pháp nhân vận hành | Công ty có MST đứng tên bán hàng trên website; xuất hoá đơn, nhận tiền. Một bản ghi |
+| Legal Entity | Pháp nhân vận hành | Công ty có MST đứng tên bán hàng trên website; xuất hoá đơn, nhận tiền. Một bản ghi, chưa chức năng nào dùng (L146) |
 | Brand | Thương hiệu | Nhóm sản phẩm trong Catalog (trang brand, bộ lọc, điều kiện khuyến mãi, báo cáo). **Không** phải phạm vi dữ liệu |
-| Order source | Nguồn đơn | `web`, `app`, `zalo`, `admin`, `pos` — thuộc tính của đơn để báo cáo |
+| Order source | Nguồn đơn | `web`, `app`, `zalo` (header `X-Vani-Source`), `admin` (nhân viên tạo), `exchange` (đơn đổi hàng) — thuộc tính của đơn để báo cáo; `pos` mới có nhãn, chưa nơi nào ghi |
 | Channel | Kênh bán (khái niệm cũ) | Khái niệm của mô hình đa brand (ADR-008), đã gỡ khỏi code ở slice 12 theo ADR-028. Không nhầm với **kênh gửi tin** (email/SMS/ZNS) của Notification |
+| Market | Thị trường | Nhóm nước giao tới dùng chung tiền tệ và ngôn ngữ mặc định; thêm ở Admin ([ADR-061](../19-adr/ADR-061-cross-border-markets.md)) |
+| Exchange rate | Tỷ giá | Số VND của một đơn vị ngoại tệ, nhập ở Admin theo thời điểm |
+| Ship to | Giao đến | Nước khách chọn trên storefront, quyết định thị trường đang xem; lưu ở cookie `vani_ship_to` |
 | Location | Địa điểm tồn kho | Kho hoặc cửa hàng giữ hàng |
 | Product | Sản phẩm (mẫu) | Sản phẩm hiển thị trên 1 trang chi tiết; mã `product_code`. Trước [ADR-050](../19-adr/ADR-050-product-replaces-style.md) gọi là Style |
 | Option type / axis | Loại tuỳ chọn / trục | Màu, Size, Chất liệu…; mỗi sản phẩm 1–3 trục ([ADR-045](../19-adr/ADR-045-flexible-variant-options.md)) |
@@ -23,14 +26,13 @@
 | Shipment | Kiện giao | Một lần giao hàng của đơn, có mã vận đơn |
 | RMA / Return | Đổi trả | Yêu cầu đổi/trả hàng |
 | COD | Thu hộ | Thanh toán khi nhận hàng |
-| Xác nhận đơn | Chốt ① | Nhân viên gọi/nhắn khách xác nhận đơn COD trước khi đóng gói ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)); đơn `pending` → `confirmed` |
+| Xác nhận đơn | Chốt ① (hàng đợi "Cần xác nhận") | Nhân viên gọi/nhắn khách xác nhận đơn COD trước khi đóng gói ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)); đơn `pending` → `confirmed` |
 | Chờ đóng gói | Hàng đợi chốt ② | Đơn đã xác nhận, vận đơn nháp `pending_booking`, chưa có ở hãng |
-| Đẩy lên hãng | Chốt ② | Nhân viên đặt vận đơn ở hãng (bấm cho hãng API, hoặc nhập mã/nhập file cho hãng nhập tay) sau khi đóng gói; vận đơn `created` |
+| Đẩy lên hãng | Chốt ② | Nhân viên đặt vận đơn ở hãng (bấm cho hãng API, hoặc nhập mã/nhập file cho hãng nhập tay) sau khi đóng gói; vận đơn `created`. Plugin chặn được qua hook `vani.fulfillment.before_push` |
 | Bàn giao | — | Shipper lấy hàng; vận đơn `picked_up`, tồn được trừ |
 | Bom hàng | — | Khách COD không nhận hàng; vận đơn hoàn về (`returned`), hàng nhập lại kho |
 | ODO | Hệ thống vận hành đơn/giao nhận | Hệ thống ngoài có thể xử lý pick–pack–ship; vai trò tạm hoãn, sẽ kết nối qua module Integration |
 | Integration Client | Đối tác tích hợp | Hệ thống ngoài được cấp API key/scope để gọi Integration API và nhận webhook |
-| fulfillment.mode | Chế độ xử lý giao hàng | `internal` (VaniShop tự phân bổ kho, đặt vận đơn) hoặc `external` (hệ thống ngoài xử lý) |
 | ERP | Hoạch định nguồn lực | Hệ thống kế toán, hàng hoá, tồn kho gốc |
 | Outbox / Inbox | Hộp thư đi / đến | Bảng lưu message tích hợp đảm bảo không mất và không trùng |
 | Canonical model | Mô hình chuẩn | Định dạng payload nội bộ có version, độc lập hệ thống ngoài |
@@ -47,13 +49,10 @@
 | Correlation ID | Mã truy vết | Mã đi xuyên request → command → event → outbox → hệ thống ngoài |
 | Plugin chính thức | Official plugin | Plugin nghiệp vụ do đội VaniShop phát triển trong `custom/plugin/` ([plugin-catalog](../05-plugin/plugin-catalog.md)) |
 | Điểm mở rộng | Extension point | Contract, domain event, hook, registry mà Core cam kết cho plugin; có loại public và internal ([extension-point-catalog](../04-extension/extension-point-catalog.md)) |
-| Hook | Điểm mở rộng | Filter/action công khai cho plugin |
+| Hook | Điểm mở rộng | Filter, kiểm tra (`validate`) và slot giao diện công khai cho plugin, khai báo ở `hooks.php` của module; hook loại action đã gỡ ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)), thay bằng domain event |
 | HĐĐT | Hoá đơn điện tử | Hoá đơn theo NĐ 123/2020 (sửa đổi NĐ 70/2025) |
 | ZNS | Zalo Notification Service | Tin nhắn giao dịch qua Zalo |
 | Clean-room | Phát triển độc lập | Quy trình đảm bảo không sao chép mã của bên thứ ba |
-| Chờ xác nhận | Cần xác nhận | Đơn COD vừa đặt, chờ nhân viên gọi/nhắn khách rồi bấm Xác nhận ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)) |
-| Chờ đóng gói | Vận đơn chưa đặt (`pending_booking`) | Đơn đã xác nhận, đã có vận đơn nháp (COD, phiếu in) nhưng chưa đặt với hãng |
-| Đẩy lên hãng | Đặt vận đơn với hãng | Nhân viên kho đóng gói xong mới bấm; vận đơn có mã (`created`). Plugin chặn được qua hook `vani.fulfillment.before_push` |
 | Tín hiệu rủi ro | Risk signal | Cảnh báo trên đơn chờ xác nhận (SĐT danh sách đen, từng hoàn về…) do plugin `OrderRiskSignal` chấm; mức thấp/trung bình/cao |
 | Đặt trước | Backorder có giới hạn | Bán SKU vượt tồn thật tối đa hạn mức của `BackorderPolicy`, chỉ ở kho bù tồn ([ADR-047](../19-adr/ADR-047-backorder-incoming-stock.md)) |
 | Chờ hàng | Số đang chờ hàng | `max(0, reserved + safety_stock − on_hand)` ở kho bù tồn; hàng về lấp đơn giữ trước |

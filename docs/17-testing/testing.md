@@ -23,7 +23,7 @@
 | **Invariant / MySQL** | Bất biến thương mại trên DB thật (lock, CHECK, unique — chạy cả bộ test với `DB_CONNECTION=mysql` trên CI), Payment/Shipping qua fixture giả | SQLite + MySQL | `tests/Feature/Invariants`, `modules/<M>/Tests/Feature/Fixtures` |
 | **Contract** | Plugin ↔ Core (contract test suite), Connector ↔ External (JSON Schema, fake server), API (OpenAPI) | Tuỳ | `modules/<M>/Testing/*Contract.php` (bộ dùng chung), test của plugin gọi `…Contract::define()` |
 | **Architecture** | Ranh giới module, hướng phụ thuộc | Không | `tests/Architecture` |
-| **Concurrency** | Reservation, voucher, IPN, outbox worker | MySQL | `tests/Concurrency` |
+| **Concurrency** | Giữ hàng, hàng đang về, giỏ, đặt đơn và voucher, sửa đơn, vòng đời đơn (huỷ, vận đơn, webhook hãng, COD, kiểm kê), IPN và huỷ đơn cùng lúc, đổi trả, danh mục, trừ điểm, outbox, lượt tự động hoá | MySQL | `tests/Concurrency` |
 | **Trình duyệt** | Admin Form Standard (lưu liên tiếp, xung đột, lỗi tại ô, cảnh báo rời trang), Toaster, Dialog (focus trap, trả focus, khoá cuộn); màn hình vận hành; storefront (chọn biến thể, giỏ, header, ngân sách JS/CSS) | SQLite in-memory | `tests/Browser` (Pest Browser, group `browser`) |
 | **End-to-End** | Trình duyệt: tìm → sản phẩm → giỏ → thanh toán COD → trang đơn → tra cứu. API: giỏ → COD → giao → hoàn tất. Chưa có: đi hết tới giao hàng trên trình duyệt | SQLite in-memory | `tests/Browser/OrderJourneyTest.php`, `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php` |
 
