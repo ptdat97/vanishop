@@ -1,4 +1,6 @@
-@import 'tailwindcss' source(none);
+/* theme(inline): giá trị mặc định của Tailwind (khoảng cách, cỡ chữ…) ghi thẳng vào từng lớp thay vì qua biến, CSS nhỏ hơn khoảng 10%.
+   Token đổi được (màu, bo góc…) khai ở @theme bên dưới, vẫn là biến. */
+@import 'tailwindcss' source(none) theme(inline);
 
 /* =========================================================
    01. SOURCES
@@ -13,7 +15,7 @@
 @source '../../../plugin/*/public/**/*.js';
 @source '../../../plugin/*/Infrastructure/**/*.php';
 /* Từ thường trong JS/PHP trùng tên class, không trang nào dùng làm class. */
-@source not inline('{filter,transform,table,visible,static,inline}');
+@source not inline('{filter,transform,table,visible,static,inline,transition,overline}');
 
 /* =========================================================
    02. DESIGN TOKENS
