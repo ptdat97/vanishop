@@ -1,5 +1,4 @@
 {{-- Đầu trang cửa hàng, kèm khung tìm kiếm toàn màn hình và menu di động mà nút ở đầu trang mở. --}}
-@include('theme::partials.header.topbar')
 <header class="vani-site-header sticky top-0 z-50 bg-background">
     {{-- Hai bản theo màn hình: desktop giữ bố cục đầy đủ, mobile gọn (menu · logo · giỏ). Slot header chỉ render ở bản desktop. --}}
     @include('theme::partials.header.desktop')

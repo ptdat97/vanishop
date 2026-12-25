@@ -63,7 +63,7 @@ Màu nền khối dùng danh sách tông có sẵn (sáng, ấm, tối, nhấn),
 | 1 | Core C1, C2 | `modules/Catalog`, `docs/api/schemas/storefront` | Feature Catalog, Architecture | ✅ |
 | 2 | Nền chung: token, tiêu đề khối kèm nút, dải trượt có thanh tiến độ | `custom/theme/vani-base` | ThemeComponents, trình duyệt | ✅ |
 | 3 | Thẻ sản phẩm: ô màu, thêm nhanh | theme | Trình duyệt: đổi màu, thêm giỏ, hết hàng, bàn phím | ✅ |
-| 4 | Thanh phụ, menu, chân trang | theme | StorefrontHeader, MainMenu | ✅ |
+| 4 | Thanh phụ (gỡ 2026-12-25 theo yêu cầu Owner; ngôn ngữ về lại header), menu, chân trang | theme | StorefrontHeader, MainMenu | ✅ |
 | 5 | Khối: Dải sản phẩm, Ô danh mục lớn, Dải bộ sưu tập, Lưới câu chuyện; bố cục ảnh lớn; link cam kết; nhãn bán chạy | StorefrontExtras | Feature từng khối, số truy vấn | ✅ |
 | 6 | Khối ưu đãi có đếm ngược; Lookbook ảnh tròn | PricingCampaign, Lookbook | Feature, trình duyệt | ✅ |
 | 7 | Nội dung mẫu cho bố cục mới; đo 320–1920 px và ngân sách | plugin trên, `tests/Browser` | StorefrontMobileBudget | ✅ |

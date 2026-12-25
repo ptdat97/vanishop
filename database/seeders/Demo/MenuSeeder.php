@@ -26,7 +26,6 @@ use RuntimeException;
  * - đầu trang: link thẳng có huy hiệu ("Hàng mới về"), mega-menu có cột và hai banner ("Nữ"), mega-menu ba banner
  *   ("Bộ sưu tập"), danh sách thả xuống ba cấp ("Thương hiệu"), tiêu đề nhóm không link ("Khám phá"), mục hẹn giờ
  *   ("Ưu đãi sắp mở") và mục đang tắt ("Mục đang tắt") chỉ thấy trong Admin, một bản xuất bản trước để khôi phục;
- * - thanh phụ trên cùng: giới thiệu, tin tức, tra cứu đơn, hotline;
  * - di động: ảnh mọi cấp, ảnh riêng cho điện thoại;
  * - chân trang: bốn cột có tiêu đề; cột 4 có thay đổi chưa xuất bản;
  * - thanh toán: link chính sách.
@@ -144,9 +143,6 @@ final class MenuSeeder extends Seeder
 
         return [
             'header' => ['items' => $this->headerMenu($content), 'previous' => $this->simpleHeaderMenu()],
-            'topbar' => ['items' => $this->present([
-                $page('about', 'Giới thiệu'), $page('news', 'Tin tức'), $this->item($route('storefront.track'), 'Tra cứu đơn hàng'), $this->item($url('tel:19006868'), 'Hotline 1900 6868'),
-            ])],
             'mobile' => ['items' => $this->mobileMenu()],
             'footer_1' => ['title' => 'Hỗ trợ khách hàng', 'items' => $this->present([
                 $this->item($route('storefront.track'), 'Tra cứu đơn hàng'),

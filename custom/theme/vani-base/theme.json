@@ -17,10 +17,6 @@
             "depth": 3,
             "mega": true
         },
-        "topbar": {
-            "label": "Thanh phụ trên đầu trang (máy tính)",
-            "depth": 1
-        },
         "mobile": {
             "label": "Menu di động",
             "depth": 3,

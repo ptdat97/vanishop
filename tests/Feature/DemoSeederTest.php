@@ -190,7 +190,6 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
     $header = app(MenuRepository::class)->published('header');
     $this->seed(HomeBlocksSeeder::class);
     expect(app(BuilderEngine::class)->blocks())->toBe($layout)
-        ->and(app(MenuRepository::class)->published('topbar'))->toHaveCount(4)
         ->and(app(MenuRepository::class)->published('header'))->toBe($header);
 
     // Menu minh hoạ đủ tính năng; DemoSeeder chạy lại giữ nguyên (ở trên), MenuSeeder dựng lại và đẩy bản cũ vào lịch sử.
@@ -273,7 +272,7 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
 
     // Khách VIP đăng nhập được bằng mật khẩu demo; trang storefront hiển thị được.
     $this->postJson('/api/storefront/v1/auth/login', ['email' => 'lan.nguyen@example.com', 'password' => DemoPassword::LOCAL])->assertOk();
-    $this->get('/')->assertOk()->assertSee('Hàng mới về')->assertSee('Set phối sẵn')->assertSee('Giao nhanh 2h')->assertSee('Ưu đãi 3 ngày')->assertSee('data-lookbook-circle', false)->assertSee('data-vani-topbar', false);
+    $this->get('/')->assertOk()->assertSee('Hàng mới về')->assertSee('Set phối sẵn')->assertSee('Giao nhanh 2h')->assertSee('Ưu đãi 3 ngày')->assertSee('data-lookbook-circle', false);
     $this->get('/danh-muc/dam')->assertOk()->assertSee('data-vani-store-contents-banner', false);
     $this->get(demoUrl('VS-A05'))->assertOk()->assertSee('VANIDEMO30K')->assertSee('Thành phần vải')->assertDontSee('Xưởng may')->assertDontSee('data-vani-free-shipping', false);
     $this->get('/bo-suu-tap/mac-dep-mot-mon')->assertOk()->assertSee('Mặc đẹp một món')->assertSee('Set dạo biển 3 món');

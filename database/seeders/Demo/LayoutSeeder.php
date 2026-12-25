@@ -11,7 +11,7 @@ use RuntimeException;
 
 /**
  * Bố cục bán lẻ trên cửa hàng đã có dữ liệu demo, không phải dựng lại từ đầu: bổ sung nội dung mẫu còn thiếu của plugin (lookbook,
- * ưu đãi đang chạy, đánh giá), thêm menu thanh phụ nếu chưa có và **thay trang chủ đang lưu** bằng bố cục demo.
+ * ưu đãi đang chạy, đánh giá), thêm menu cho vị trí chưa có và **thay trang chủ đang lưu** bằng bố cục demo.
  *
  *     php artisan db:seed --class="Database\Seeders\Demo\LayoutSeeder"
  */

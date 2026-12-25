@@ -37,6 +37,14 @@ it('đổi "Giao đến" thì giá đổi tiền tệ, giữ ngôn ngữ và nư
         ->assertNoJavaScriptErrors();
 });
 
+it('máy tính: đổi ngôn ngữ ở đầu trang, header không tràn ngang', function () {
+    visit('/tim-kiem')->resize(768, 900)
+        ->assertScript('document.documentElement.scrollWidth <= innerWidth')
+        ->click('[data-vani-header-languages] a[hreflang="en"]')
+        ->assertPathIs('/en/search')
+        ->assertNoJavaScriptErrors();
+});
+
 it('điện thoại: đổi ngôn ngữ và "Giao đến" ở chân trang; lọc giá gõ bằng đô la', function () {
     $page = visit('/tim-kiem')->resize(390, 844)
         ->click('[data-vani-footer-languages] a[hreflang="en"]')

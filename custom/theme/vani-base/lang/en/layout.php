@@ -2,7 +2,6 @@
 
 return [
     'back_to_top' => 'Back to top',
-    'quick_links' => 'Quick links',
     'social' => 'Social media',
     'contact' => 'Contact',
     'help' => 'Help',

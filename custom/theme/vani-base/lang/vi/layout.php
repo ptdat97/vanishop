@@ -2,7 +2,6 @@
 
 return [
     'back_to_top' => 'Lên đầu trang',
-    'quick_links' => 'Liên kết nhanh',
     'social' => 'Mạng xã hội',
     'contact' => 'Liên hệ',
     'help' => 'Hỗ trợ',

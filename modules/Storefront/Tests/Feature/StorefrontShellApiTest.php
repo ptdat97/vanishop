@@ -35,7 +35,7 @@ it('GET /store: tên, ngôn ngữ, quy tắc định dạng tiền, ẩn giá, m
         ->and($store['prices'])->toBe(['visibility' => 'public', 'hidden' => false])
         ->and($store['guest_checkout'])->toBeTrue()
         ->and($store['popular_searches'])->toBe(['đầm lụa', 'áo linen'])
-        ->and(array_column($store['menu_locations'], 'code'))->toBe(['header', 'topbar', 'mobile', 'footer_1', 'footer_2', 'footer_3', 'footer_4', 'checkout'])
+        ->and(array_column($store['menu_locations'], 'code'))->toBe(['header', 'mobile', 'footer_1', 'footer_2', 'footer_3', 'footer_4', 'checkout'])
         ->and($store['theme']['settings'])->not->toHaveKey('header')
         ->and($store)->not->toHaveKey('extensions')
         ->and($store['theme']['settings']['footer']['copyright'])->toBe('© Cửa hàng Lan');
