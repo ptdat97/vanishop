@@ -2,6 +2,7 @@
 
 use App\Observability\AlertManager;
 use App\Observability\AlertRules;
+use App\Observability\MetricsSnapshot;
 use App\Observability\OpenAlertsWidget;
 use App\Observability\RecentCounters;
 use Illuminate\Support\Facades\DB;
@@ -210,6 +211,23 @@ it('cảnh báo job database bị giữ quá hạn và bỏ qua job dài còn tr
     expect($result)->toMatchArray(['severity' => Alert::HIGH, 'title' => 'Job đã nhận chạy quá hạn']);
     expect($result['detail'])->toContain('notifications ~127s')
         ->not->toContain('bulk')->not->toContain('default')->not->toContain('~124s');
+});
+
+it('lệch đối soát tồn: chỉ tính phiên mới nhất của mỗi nguồn; lần chạy sau đã khớp thì hết cảnh báo', function () {
+    $run = fn (string $source, int $discrepancies): int => (int) DB::table('inventory_reconciliations')->insertGetId([
+        'source' => $source, 'checked' => 5, 'discrepancies' => $discrepancies, 'started_at' => now(), 'finished_at' => now(),
+    ]);
+    $rule = fn () => app(AlertRules::class)->evaluate()['reconciliation.open'];
+    $gauge = fn (): int => app(MetricsSnapshot::class)->capture()['inventory.reconciliation_open'];
+
+    $run('internal_verify', 4);
+    $run('internal_verify', 4);
+    $run('orphan_holds', 1);
+    expect($rule()['detail'])->toContain('Tồn kho 5 dòng')->and($gauge())->toBe(5);
+
+    $run('internal_verify', 0);
+    $run('orphan_holds', 0);
+    expect($rule())->toBeNull()->and($gauge())->toBe(0);
 });
 
 it('ô "Cảnh báo vận hành" liệt kê cảnh báo đang mở, mức nặng trước', function () {

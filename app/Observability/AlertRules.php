@@ -13,6 +13,7 @@ use Modules\Extension\Application\Plugins\PluginHealth;
 use Modules\Extension\Application\Plugins\RequiredExtensions;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
+use Modules\Inventory\Application\ReconciliationQueries;
 use Modules\Payment\Contracts\Payments;
 use Modules\Shared\Contracts\Data\Alert;
 use Throwable;
@@ -34,6 +35,7 @@ final class AlertRules
         private readonly Payments $payments,
         private readonly RecentCounters $recent,
         private readonly QueueWait $queueWait,
+        private readonly ReconciliationQueries $reconciliations,
     ) {}
 
     /**
@@ -170,7 +172,7 @@ final class AlertRules
                 return $this->incident(Alert::NORMAL, 'Quá hạn diễn tập khôi phục backup', ($last === null ? 'Chưa có lần diễn tập khôi phục nào thành công' : "Lần diễn tập thành công gần nhất: {$last} (UTC)")." — yêu cầu ít nhất mỗi {$days} ngày. Chạy php artisan vani:backup:drill.");
             },
             'reconciliation.open' => function (): ?array {
-                $inventory = DB::table('inventory_reconciliation_lines')->whereNull('resolved_at')->count();
+                $inventory = array_sum(array_column($this->reconciliations->currentMismatches(), 'open'));
                 $payments = Schema::hasTable('payment_reconciliation_lines') ? DB::table('payment_reconciliation_lines')->whereNull('resolved_at')->count() : 0;
 
                 return $inventory + $payments === 0 ? null : $this->incident(Alert::NORMAL, 'Có chênh lệch đối soát chưa xử lý', "Tồn kho {$inventory} dòng, thanh toán {$payments} dòng. Admin → Tồn kho → Đối soát / Thanh toán.");

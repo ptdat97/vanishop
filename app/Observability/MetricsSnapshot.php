@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
+use Modules\Inventory\Application\ReconciliationQueries;
 use Modules\Shared\Contracts\Metrics;
 
 /**
@@ -19,6 +20,7 @@ final class MetricsSnapshot
     public function __construct(
         private readonly Metrics $metrics,
         private readonly PluginManager $plugins,
+        private readonly ReconciliationQueries $reconciliations,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ final class MetricsSnapshot
         $gauge('integration.outbox_failed', DB::table('integration_outbox')->whereIn('status', ['failed', 'dead'])->count());
         $gauge('integration.inbox_failed', DB::table('integration_inbox')->whereIn('status', ['failed', 'dead'])->count());
 
-        $gauge('inventory.reconciliation_open', DB::table('inventory_reconciliation_lines')->whereNull('resolved_at')->count());
+        $gauge('inventory.reconciliation_open', array_sum(array_column($this->reconciliations->currentMismatches(), 'open')));
         if (Schema::hasTable('payment_reconciliation_lines')) {
             $gauge('payments.reconciliation_open', DB::table('payment_reconciliation_lines')->whereNull('resolved_at')->count());
         }
