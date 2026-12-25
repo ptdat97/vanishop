@@ -33,15 +33,22 @@ final class SendNotificationJob implements ShouldQueue
         $this->onQueue('notifications');
     }
 
-    public function handle(ChannelRegistry $channels): void
+    public function handle(ChannelRegistry $channels, CustomerMessages $messages): void
     {
         $log = NotificationLog::query()->find($this->logId);
         if ($log === null || $log->status !== NotificationLog::QUEUED) {
             return;
         }
+        // Khách bị ẩn danh giữa hai lần thử: nội dung đã xoá.
+        if ($log->recipient === '') {
+            $log->update(['status' => NotificationLog::SKIPPED, 'error' => CustomerMessages::ANONYMIZED]);
+
+            return;
+        }
         $reason = app(NotificationService::class)->skipReason($log->category, $log->channel, $log->customer_id, $log->recipient);
         if ($reason !== null) {
             $log->update(['status' => NotificationLog::SKIPPED, 'error' => $reason]);
+            $messages->forgetIfAnonymized($log);
 
             return;
         }
@@ -60,6 +67,7 @@ final class SendNotificationJob implements ShouldQueue
 
         if ($result->isSent()) {
             $log->update(['status' => NotificationLog::SENT, 'attempts' => $attempt, 'sent_at' => now(), 'provider_message_id' => $result->providerMessageId, 'error' => null]);
+            $messages->forgetIfAnonymized($log);
 
             return;
         }
@@ -78,6 +86,7 @@ final class SendNotificationJob implements ShouldQueue
         }
 
         Log::warning('Gửi thông báo thất bại.', ['log_id' => $log->id, 'channel' => $log->channel, 'type' => $log->type, 'error' => $result->error]);
+        $messages->forgetIfAnonymized($log);
     }
 
     private function message(NotificationLog $log, int $attempt): OutgoingMessage

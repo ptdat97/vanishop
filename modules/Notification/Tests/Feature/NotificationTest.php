@@ -13,6 +13,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Application\ChannelRegistry;
+use Modules\Notification\Application\CustomerMessages;
 use Modules\Notification\Application\SendNotificationJob;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\NotificationType;
@@ -106,7 +107,7 @@ it('lỗi tạm thời → chờ thử lại; lỗi vĩnh viễn → failed', fu
     $log = NotificationLog::query()->where('channel', 'sms')->sole();
     expect($log->status)->toBe('queued')->and($log->attempts)->toBe(1)->and($log->error)->toBe('http 503');
 
-    (new SendNotificationJob($log->id))->handle(app(ChannelRegistry::class));
+    (new SendNotificationJob($log->id))->handle(app(ChannelRegistry::class), app(CustomerMessages::class));
     expect($log->fresh()->status)->toBe('failed')->and($log->fresh()->attempts)->toBe(2)->and($log->fresh()->error)->toBe('invalid phone');
 });
 
@@ -150,7 +151,7 @@ it('tin marketing chỉ gửi khi có consent theo kênh; không consent → ghi
     Queue::assertPushed(SendNotificationJob::class);
     $customer->update(['email' => 'mai@example.com']);
     $queued = NotificationLog::query()->where('idempotency_key', 'promo:3:mail')->sole();
-    (new SendNotificationJob($queued->id))->handle(app(ChannelRegistry::class));
+    (new SendNotificationJob($queued->id))->handle(app(ChannelRegistry::class), app(CustomerMessages::class));
     expect($queued->refresh())->status->toBe('skipped')->error->toBe('email.unverified');
 });
 

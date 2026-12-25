@@ -76,6 +76,8 @@ interface Notifier
 
 `notification_templates(type, channel, locale, subject, body, meta json, active, lock_version)`, `notification_logs(idempotency_key unique, type, category, channel, template_id, customer_id, recipient, subject, body, meta, status[queued|sent|failed|skipped], attempts, provider_message_id, error, correlation_id, created_at, sent_at)`.
 
+**Dữ liệu cá nhân (L157):** khách bị ẩn danh (`CustomerAnonymized`) thì người nhận, tiêu đề, nội dung và `meta` của mọi tin gửi khách đó bị xoá, kể cả tin báo nhân viên có đơn mới của họ. Giữ loại tin, kênh, trạng thái, thời gian và khoá idempotency. Tin đang chờ hoặc lỗi chuyển sang `skipped` với `customer.anonymized`, không gửi và không gửi lại được. Tin gửi sau khi ẩn danh (vd. hoàn tiền đơn cũ) được xoá nội dung ngay khi gửi xong. Gộp hồ sơ thì nhật ký chuyển sang hồ sơ được giữ. `vani:customers:replay` chạy bù khi mất event.
+
 ## 6. Admin
 
 `/{admin}/notifications/templates` (quyền `notifications.view` / `notifications.manage`, cấp Owner): danh sách, thêm/sửa/xoá mẫu tin (khoá lạc quan, không trùng loại × kênh × locale, audit). `/{admin}/notifications/logs`: nhật ký gửi, người nhận đã che.

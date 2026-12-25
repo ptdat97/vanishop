@@ -286,7 +286,7 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `PriceChanged` (Pricing) | Pricing → đồng bộ giá niêm yết, tính lại giá set · Catalog → xoá page cache |
 | `ProductListingProjected` (Catalog) | Pricing → chỉ mục giá · Inventory → tồn trên listing, lưới tồn |
 | `AvailabilityChanged` (Inventory) | Inventory → listing, lưới tồn, tồn của set · Catalog → xoá page cache |
-| `CustomerMerged` / `CustomerAnonymized` (Customer) | Promotion → gộp lượt mã · Returns → xoá ảnh đính kèm |
+| `CustomerMerged` / `CustomerAnonymized` (Customer) | Promotion → gộp lượt mã · Returns → xoá ảnh đính kèm · Payment → xoá tài khoản nhận tiền hoàn · Notification → chuyển nhật ký gửi tin, xoá người nhận và nội dung |
 | `SettingChanged` (Shared) | Catalog → khai báo media trong cài đặt · Storefront → xoá page cache |
 
 ## Giới hạn hiện tại

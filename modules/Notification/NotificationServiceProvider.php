@@ -6,6 +6,8 @@ namespace Modules\Notification;
 
 use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Event;
+use Modules\Customer\Events\CustomerAnonymized;
+use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Contracts\SettingActions;
@@ -16,6 +18,8 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Application\Channels\MailChannel;
 use Modules\Notification\Application\InMemoryNotificationCatalog;
 use Modules\Notification\Application\Listeners\AlertStaffOfNewOrder;
+use Modules\Notification\Application\Listeners\ForgetAnonymizedMessages;
+use Modules\Notification\Application\Listeners\MoveMergedMessages;
 use Modules\Notification\Application\Listeners\NotificationDashboardTasks;
 use Modules\Notification\Application\Listeners\OrderMessagePanel;
 use Modules\Notification\Application\Listeners\SendOrderNotifications;
@@ -112,6 +116,10 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         Event::listen(RefundCompleted::class, [SendOrderNotifications::class, 'refundCompleted']);
         Event::listen(ReturnRequested::class, [SendOrderNotifications::class, 'returnRequested']);
         Event::listen(ReturnStatusChanged::class, [SendOrderNotifications::class, 'returnStatusChanged']);
+
+        // Dữ liệu cá nhân trong nhật ký gửi tin (L157).
+        Event::listen(CustomerAnonymized::class, ForgetAnonymizedMessages::class);
+        Event::listen(CustomerMerged::class, MoveMergedMessages::class);
 
         Hook::onSlot('vani.admin.dashboard.tasks', fn (): array => $this->app->make(NotificationDashboardTasks::class)());
         Hook::onSlot('vani.admin.order.sidebar', fn (OrderDetail $order) => $this->app->make(OrderMessagePanel::class)($order), priority: 115);
