@@ -5,7 +5,7 @@
 <section id="vani-reviews" class="mt-14 scroll-mt-24" data-vani-reviews="{{ $listUrl }}"
          data-stars="{{ __('vani-product-reviews::storefront.stars', ['count' => '__N__']) }}" data-bought="{{ __('vani-product-reviews::storefront.bought', ['variant' => '__V__']) }}"
          data-photo-alt="{{ __('vani-product-reviews::storefront.photo_alt') }}" aria-labelledby="vani-reviews-title">
-    <h2 id="vani-reviews-title" class="vani-section-title mb-5 border-b border-border pb-3">{{ __('vani-product-reviews::storefront.title') }} ({{ vani_number($summary['count']) }})</h2>
+    <h2 id="vani-reviews-title" class="vani-section-title mb-5 border-b border-border pb-4">{{ __('vani-product-reviews::storefront.title') }} ({{ vani_number($summary['count']) }})</h2>
     <div class="grid items-start gap-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
         <div>
             <div class="flex items-center gap-4">

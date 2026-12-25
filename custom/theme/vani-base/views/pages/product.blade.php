@@ -171,7 +171,7 @@
     {{-- Video: embed_url do plugin VideoDriver trả về (https), theme tự dựng iframe. --}}
     @if (($product['videos'] ?? []) !== [])
         <section class="mt-14">
-            <h2 class="vani-section-title mb-5 border-b border-border pb-3">{{ __('theme::product.videos') }}</h2>
+            <h2 class="vani-section-title mb-5 border-b border-border pb-4">{{ __('theme::product.videos') }}</h2>
             <div class="grid gap-6 md:grid-cols-2" data-vani-motion-stagger>
                 @foreach ($product['videos'] as $video)
                     @if ($video['embed_url'] !== null)
