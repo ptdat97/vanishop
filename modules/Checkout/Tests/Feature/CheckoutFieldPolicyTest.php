@@ -31,6 +31,18 @@ it('CheckoutFieldPolicy::supported() chỉ giữ kiểu được nhập ở chec
     expect(CheckoutFieldPolicy::supported($fields))->toHaveCount(2);
 });
 
+it('onlyWhen() giữ nguyên khai báo và chỉ nhận ô bool luôn hiện của cùng plugin', function () {
+    $field = FieldDefinition::int('floor', 'Tầng', required: true, help: 'Gợi ý', min: 1, max: 9);
+    expect((array) $field->onlyWhen('lift'))->toBe([...(array) $field, 'showWhen' => 'lift']);
+
+    $register = fn (FieldDefinition ...$fields) => fn () => (new CheckoutFieldRegistry)->register('acme.lift', array_values($fields));
+    $lift = FieldDefinition::bool('lift', 'Có thang máy');
+    expect($register($lift, $field->onlyWhen('lift')))->not->toThrow(InvalidArgumentException::class)
+        ->and($register($field->onlyWhen('lift')))->toThrow(InvalidArgumentException::class)
+        ->and($register(FieldDefinition::string('lift', 'Thang máy'), $field->onlyWhen('lift')))->toThrow(InvalidArgumentException::class)
+        ->and($register($lift, FieldDefinition::bool('big', 'Hàng lớn')->onlyWhen('lift'), $field->onlyWhen('big')))->toThrow(InvalidArgumentException::class);
+});
+
 it('request form checkout dùng cùng nguồn giới hạn với CheckoutFieldPolicy', function () {
     $rules = (new CheckoutRequestForm)->rules();
 

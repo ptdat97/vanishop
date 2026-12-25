@@ -25,6 +25,7 @@ function mountCheckout({ toast }) {
     }
     const ward = form.querySelector('[data-ward-select]');
     mountFieldErrors(form);
+    mountConditionalFields(form);
     let pending = null;
     let placing = false;
 
@@ -194,9 +195,25 @@ function mountFieldErrors(form) {
     }
 }
 
+/** Trường của plugin chỉ hiện khi khách tích ô có id ở `data-show-when`; bỏ tích thì ẩn và tắt lỗi, chữ đã gõ vẫn giữ. */
+function mountConditionalFields(form) {
+    const fields = [...form.querySelectorAll('[data-show-when]')];
+    if (!fields.length) return;
+    const sync = () => {
+        for (const field of fields) {
+            field.hidden = !document.getElementById(field.dataset.showWhen)?.checked;
+            if (field.hidden) field.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
+        }
+    };
+    form.addEventListener('change', (event) => event.target.matches('[type="checkbox"]') && sync());
+    // Trình duyệt có thể khôi phục ô tích khi khách bấm Quay lại.
+    window.addEventListener('pageshow', sync);
+    sync();
+}
+
 /** Còn ô bắt buộc trống: báo tại từng ô, đưa khách tới ô đầu tiên, không gửi form. Trả true khi đã chặn. */
 function showMissingFields(form) {
-    const missing = [...form.querySelectorAll('[data-required]')].filter((input) => input.value.trim() === '');
+    const missing = [...form.querySelectorAll('[data-required]')].filter((input) => input.value.trim() === '' && !input.closest('[hidden]'));
     for (const input of missing) {
         let error = document.getElementById(`${input.id}-error`);
         if (!error) {
@@ -214,7 +231,7 @@ function showMissingFields(form) {
 }
 
 function clearFieldError(input) {
-    if (input.value.trim() === '') return;
+    if (input.value.trim() === '' && !input.closest('[hidden]')) return;
     const id = `${input.id}-error`;
     input.removeAttribute('aria-invalid');
     const described = (input.getAttribute('aria-describedby') ?? '').split(' ').filter((item) => item && item !== id);

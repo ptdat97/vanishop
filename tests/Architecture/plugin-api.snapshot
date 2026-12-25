@@ -339,7 +339,7 @@ class Modules\Extension\Contracts\Data\FieldDefinition
 )
   __construct(string $key, string $label, string $type = 'string', bool $required = false, array $options = array (
 ), ?string $help = NULL, int $max = 255, array $fields = array (
-), bool $editable = true, bool $legacyMarkdown = false, ?int $minValue = NULL, ?int $maxValue = NULL)
+), bool $editable = true, bool $legacyMarkdown = false, ?int $minValue = NULL, ?int $maxValue = NULL, ?string $showWhen = NULL)
   static string(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 255): self
   static text(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000): self
   static richText(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000, bool $legacyMarkdown = false): self
@@ -351,6 +351,7 @@ class Modules\Extension\Contracts\Data\FieldDefinition
   static media(string $key, string $label, bool $required = false, ?string $help = NULL): self
   static video(string $key, string $label, bool $required = false, ?string $help = NULL): self
   static repeater(string $key, string $label, array $fields, int $max = 12, bool $required = false, ?string $help = NULL): self
+  onlyWhen(string $boolKey): self
   rules(): array
   toArray(): array
 class Modules\Extension\Contracts\Data\HealthStatus

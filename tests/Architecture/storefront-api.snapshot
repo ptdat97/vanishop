@@ -1703,6 +1703,7 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.extra_fields[].options[].value: string
     $.data.extra_fields[].plugin: string
     $.data.extra_fields[].required: boolean
+    $.data.extra_fields[].show_when: string|null optional
     $.data.extra_fields[].type: string enum[string,text,int,bool,select,date]
     $.data.fees: array
     $.data.fees[]: object

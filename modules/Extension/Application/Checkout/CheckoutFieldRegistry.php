@@ -80,5 +80,11 @@ final class CheckoutFieldRegistry
         if (count(array_unique($keys)) !== count($keys)) {
             throw new InvalidArgumentException("Trường checkout của [{$pluginId}]: khoá không trùng.");
         }
+        $switches = array_map(fn (FieldDefinition $field): string => $field->key, array_filter($fields, fn (FieldDefinition $field): bool => $field->type === 'bool' && $field->showWhen === null));
+        foreach ($fields as $field) {
+            if ($field->showWhen !== null && ! in_array($field->showWhen, $switches, true)) {
+                throw new InvalidArgumentException("Trường checkout [{$field->key}] của [{$pluginId}] chỉ hiện theo ô bool luôn hiện của cùng plugin, không có [{$field->showWhen}].");
+            }
+        }
     }
 }

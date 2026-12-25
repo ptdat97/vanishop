@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Persistence\Models\CustomerAddress;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
+use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Ordering\Persistence\Models\Order;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -78,6 +80,39 @@ it('còn ô bắt buộc trống: báo đúng từng ô, đưa tới ô đầu t
         ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
         ->wait(0.5)
         ->assertNotPresent('[data-checkout-form] [aria-invalid="true"], [data-checkout-form] .vani-field-error')
+        ->click('[data-checkout-bar] button[type="submit"]')
+        ->assertPathBeginsWith('/don-hang/')
+        ->assertNoJavaScriptErrors();
+    expect(Order::query()->count())->toBe(1);
+});
+
+it('trường của plugin theo ô tích: ẩn khi chưa tích, tích thì hiện và bắt buộc, bỏ tích thì đặt được và giữ chữ đã gõ', function () {
+    app(CheckoutFieldRegistry::class)->register('vani.shipping-flat-rate', [
+        FieldDefinition::bool('gift', 'Gói quà tặng'),
+        FieldDefinition::string('gift_from', 'Tên người tặng', required: true)->onlyWhen('gift'),
+        FieldDefinition::string('gift_message', 'Lời nhắn', required: true)->onlyWhen('gift'),
+    ]);
+    $id = '#extra\\.vani\\.shipping-flat-rate\\.';
+    $page = ($this->buyNow)();
+    $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')
+        ->fill('#contact\\.phone', '0912345678')
+        ->select('#province_code', '29')
+        ->type('[data-ward-filter]', 'phuong ben thanh')
+        ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
+        ->wait(0.5)
+        ->assertMissing("{$id}gift_from")
+        ->click("{$id}gift")
+        ->assertVisible("{$id}gift_from")
+        ->fill("{$id}gift_message", 'Chúc mừng')
+        ->click('[data-checkout-bar] button[type="submit"]')
+        ->assertSee('Tên người tặng không được để trống.')
+        ->assertScript("document.activeElement?.id === 'extra.vani.shipping-flat-rate.gift_from'", true)
+        ->click("{$id}gift")
+        ->assertMissing("{$id}gift_from")
+        ->assertNotPresent('[data-checkout-form] [aria-invalid="true"]')
+        ->click("{$id}gift")
+        ->assertValue("{$id}gift_message", 'Chúc mừng')
+        ->click("{$id}gift")
         ->click('[data-checkout-bar] button[type="submit"]')
         ->assertPathBeginsWith('/don-hang/')
         ->assertNoJavaScriptErrors();

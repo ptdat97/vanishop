@@ -134,6 +134,8 @@ final class CheckoutPresenter
                     'min' => $field->type === 'int' ? $field->minValue : null,
                     'options' => $field->type === 'select' ? $this->options($field) : null,
                     'help' => $field->help === null ? null : (string) __($field->help),
+                    // Khoá ô bool cùng plugin: chỉ hiện (và chỉ bắt buộc) khi ô đó được tích.
+                    'show_when' => $field->showWhen,
                 ];
             }
         }

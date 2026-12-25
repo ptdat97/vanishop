@@ -14,7 +14,8 @@ use Modules\Checkout\Contracts\Data\Totals;
 /**
  * Trường checkout plugin đã khai báo (G25, 0.5.159): kiểm `extra[<plugin id>][<khoá>]` theo `FieldDefinition::rules()`.
  * Khoá chưa khai báo vẫn chuyển tiếp cho plugin như trước (plugin tự kiểm bằng `vani.checkout.before_validate`). Trường tính
- * theo ngữ cảnh (0.5.203) dùng cùng `CheckoutFields::for($totals)` với quote — trường bị ẩn ở lần này không được kiểm.
+ * theo ngữ cảnh (0.5.203) dùng cùng `CheckoutFields::for($totals)` với quote — trường bị ẩn ở lần này không được kiểm;
+ * trường theo ô tích (`FieldDefinition::onlyWhen()`) chỉ được kiểm khi ô đó được tích.
  */
 final class ExtraFieldsValidator implements CheckoutValidator
 {
@@ -31,6 +32,9 @@ final class ExtraFieldsValidator implements CheckoutValidator
         foreach ($this->fields->for($totals) as $pluginId => $fields) {
             $values = (array) ($request->extra[$pluginId] ?? []);
             foreach ($fields as $field) {
+                if ($field->showWhen !== null && ! filter_var($values[$field->showWhen] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+                    continue;
+                }
                 $validator = Validator::make([$field->key => $values[$field->key] ?? null], [$field->key => $field->rules()], [], [$field->key => (string) __($field->label)]);
                 foreach ($validator->errors()->get($field->key) as $message) {
                     $issues[] = new CheckoutIssue('extra_invalid', (string) $message, "extra.{$pluginId}.{$field->key}");

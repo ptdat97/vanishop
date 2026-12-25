@@ -275,8 +275,8 @@ it('G25: plugin khai báo trường checkout → quote trả extra_fields, đặ
 
     $quote = ($this->quote)(['shipping_address' => C::orderPayload()['shipping_address'], 'shipping_method' => C::orderPayload()['shipping_method']])->assertOk();
     expect($quote->json('data.extra_fields'))->toBe([
-        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'gift_message', 'label' => 'Lời nhắn quà tặng', 'type' => 'string', 'required' => true, 'max' => 20, 'min' => null, 'options' => null, 'help' => null],
-        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'wrap', 'label' => 'Gói quà', 'type' => 'select', 'required' => false, 'max' => null, 'min' => null, 'options' => [['value' => 'box', 'label' => 'Hộp'], ['value' => 'bag', 'label' => 'Túi']], 'help' => null],
+        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'gift_message', 'label' => 'Lời nhắn quà tặng', 'type' => 'string', 'required' => true, 'max' => 20, 'min' => null, 'options' => null, 'help' => null, 'show_when' => null],
+        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'wrap', 'label' => 'Gói quà', 'type' => 'select', 'required' => false, 'max' => null, 'min' => null, 'options' => [['value' => 'box', 'label' => 'Hộp'], ['value' => 'bag', 'label' => 'Túi']], 'help' => null, 'show_when' => null],
     ]);
     $total = $quote->json('data.total.amount');
 
@@ -321,4 +321,26 @@ it('G25: trang checkout Blade dựng ô nhập từ cùng khai báo, lỗi gắn
 
     $this->post('/thanh-toan', [...C::orderPayload(), 'expected_total' => 1, 'idempotency_key' => 'blade-extra-0001', 'extra' => ['vani.shipping-flat-rate' => ['gift_message' => '']]])
         ->assertSessionHasErrors('extra.vani.shipping-flat-rate.gift_message');
+});
+
+it('trường checkout theo ô tích: API báo show_when, chưa tích thì ẩn và không bắt buộc, tích rồi thì kiểm đúng ô', function () {
+    app(CheckoutFieldRegistry::class)->register('vani.shipping-flat-rate', [
+        FieldDefinition::bool('gift', 'Gói quà'),
+        FieldDefinition::string('gift_message', 'Lời nhắn', required: true, max: 20)->onlyWhen('gift'),
+    ]);
+    $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
+    $wrapper = '/<div[^>]*data-show-when="extra\.vani\.shipping-flat-rate\.gift"[^>]*hidden/';
+    expect($this->get('/thanh-toan')->assertOk()->getContent())->toMatch($wrapper);
+    $extra = fn (array $values): array => ['extra' => ['vani.shipping-flat-rate' => $values]];
+    $this->from('/thanh-toan')->post('/thanh-toan', [...C::orderPayload(), 'expected_total' => 1, 'idempotency_key' => 'blade-when-0001', ...$extra(['gift' => '1', 'gift_message' => ''])])
+        ->assertSessionHasErrors('extra.vani.shipping-flat-rate.gift_message');
+    expect($this->get('/thanh-toan')->assertOk()->assertSee('data-show-when', false)->getContent())->not->toMatch($wrapper);
+
+    ($this->add)($this->s, 1);
+    $quote = ($this->quote)(['shipping_address' => C::orderPayload()['shipping_address'], 'shipping_method' => C::orderPayload()['shipping_method']])->assertOk();
+    expect($quote->json('data.extra_fields.*.show_when'))->toBe([null, 'gift']);
+    $total = $quote->json('data.total.amount');
+    $issues = ($this->place)(C::orderPayload(['expected_total' => $total, ...$extra(['gift' => true])]))->assertStatus(422)->json('error.details.issues');
+    expect(array_column($issues, 'field'))->toBe(['extra.vani.shipping-flat-rate.gift_message']);
+    ($this->place)(C::orderPayload(['expected_total' => $total, ...$extra(['gift' => false, 'gift_message' => str_repeat('x', 50)])]), 'order-key-0002')->assertCreated();
 });

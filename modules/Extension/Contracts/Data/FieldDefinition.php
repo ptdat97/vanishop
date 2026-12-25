@@ -38,6 +38,8 @@ final readonly class FieldDefinition
         /** Giới hạn giá trị của trường `int`/`money` (0.5.203), null = không giới hạn (`money` mặc định tối thiểu 0). */
         public ?int $minValue = null,
         public ?int $maxValue = null,
+        /** Chỉ trường checkout: khoá của ô `bool` cùng plugin phải được tích thì trường này mới hiện và được kiểm ({@see onlyWhen()}). */
+        public ?string $showWhen = null,
     ) {
         if (! in_array($type, self::TYPES, true)) {
             throw new \InvalidArgumentException("Kiểu trường [{$type}] không hỗ trợ.");
@@ -114,6 +116,13 @@ final readonly class FieldDefinition
     public static function repeater(string $key, string $label, array $fields, int $max = 12, bool $required = false, ?string $help = null): self
     {
         return new self($key, $label, 'repeater', $required, help: $help, max: $max, fields: $fields);
+    }
+
+    /** Bản sao chỉ hiện khi khách tích ô `bool` có khoá này (trường checkout); `required` chỉ áp khi trường đang hiện. */
+    public function onlyWhen(string $boolKey): self
+    {
+        return new self($this->key, $this->label, $this->type, $this->required, $this->options, $this->help, $this->max, $this->fields,
+            $this->editable, $this->legacyMarkdown, $this->minValue, $this->maxValue, $boolKey);
     }
 
     /**

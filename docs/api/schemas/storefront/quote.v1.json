@@ -752,6 +752,13 @@
                             "null"
                         ],
                         "description": "Giá trị nhỏ nhất (int, 0.5.203)."
+                    },
+                    "show_when": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "`key` của ô `bool` cùng `plugin`: chỉ hiện ô nhập này khi khách tích ô đó; `required` cũng chỉ áp khi đó. null = luôn hiện."
                     }
                 }
             }

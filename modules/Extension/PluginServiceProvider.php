@@ -229,6 +229,8 @@ abstract class PluginServiceProvider extends ServiceProvider
      * Kiểu: string, text, int, bool, select, date; tối đa 20 trường. Lưu giá trị vào đơn bằng hook `vani.order.before_create`.
      * Chỉ có hiệu lực khi plugin đang bật.
      *
+     * Trường phụ thuộc ô tích: `FieldDefinition::string(…)->onlyWhen('<khoá bool>')` — ẩn và không kiểm tới khi khách tích ô đó.
+     *
      * Trường theo từng lần (0.5.203): truyền closure nhận `Modules\Checkout\Contracts\Data\CheckoutFieldContext` (khách đang
      * đăng nhập, tổng tiền) và trả danh sách trường — trả `[]` để ẩn, đặt `help` hay giới hạn `int` (min/max) theo khách.
      * Quote, trang checkout Blade, Storefront API và phép kiểm khi đặt hàng dùng cùng kết quả; giá trị của trường bị ẩn bị
