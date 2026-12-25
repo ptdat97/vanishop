@@ -19,6 +19,8 @@ beforeEach(function () {
     Storage::fake('public');
     Cache::flush();
     $this->seed(DemoSeeder::class);
+    // Dòng đơn chụp lại địa chỉ ảnh theo APP_URL lúc nạp; server của test ở cổng khác nên bỏ tên miền để ảnh tải từ chính nó.
+    DB::table('order_lines')->whereNotNull('image_url')->update(['image_url' => DB::raw('replace(image_url, '.DB::getPdo()->quote(url('/')).", '')")]);
 });
 
 /** Trả danh sách lỗi của trang đang mở. Cuộn hết trang trước để ảnh tải chậm và phần hiện dần đều đã hiện. */
@@ -31,8 +33,15 @@ async () => {
     }
     scrollTo(0, 0);
     // Hiệu ứng hiện dần xong thì màu chữ mới là màu thật để đo tương phản.
-    const running = document.getAnimations().filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity);
-    await Promise.race([Promise.allSettled(running.map((animation) => animation.finished)), new Promise((resolve) => setTimeout(resolve, 2000))]);
+    // Thanh thông báo tự đổi dòng: rê chuột vào để dừng, không thì nó mờ đi đúng lúc đang đo. Mờ đi xong mới tới hiện ra nên chờ nhiều lượt.
+    document.querySelector('[data-vani-store-contents-announcement]')?.dispatchEvent(new MouseEvent('mouseenter'));
+    const deadline = performance.now() + 2000;
+    while (performance.now() < deadline) {
+        const running = document.getAnimations().filter((animation) => animation.playState === 'running' && animation.effect?.getComputedTiming().endTime !== Infinity);
+        if (!running.length) break;
+        await Promise.race([Promise.allSettled(running.map((animation) => animation.finished)), new Promise((resolve) => setTimeout(resolve, deadline - performance.now()))]);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+    }
     await Promise.race([Promise.all([...document.images].filter((image) => image.currentSrc).map((image) => image.decode().catch(() => {}))), new Promise((resolve) => setTimeout(resolve, 3000))]);
 
     const issues = [];

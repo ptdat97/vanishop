@@ -13,6 +13,7 @@ use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
 use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Ordering\Tests\Feature\OrderEditHelpers as H;
 use Modules\Pricing\Contracts\Data\ManagedPriceList;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
@@ -46,7 +47,7 @@ it('COD chờ thu: thêm mẫu khác và tăng số lượng, dòng cũ giữ ng
     ($this->add)($order, [$this->s->id => 1, $this->m->id => 2], 1_080_000)->assertSessionHasNoErrors();
 
     $lines = $order->lines()->orderBy('id')->get();
-    expect($lines->map(fn ($line): array => [$line->variant_id, $line->quantity, $line->unit_amount, $line->discount_amount, $line->total_amount])->all())
+    expect($lines->map(fn (OrderLine $line): array => [$line->variant_id, $line->quantity, $line->unit_amount, $line->discount_amount, $line->total_amount])->all())
         ->toBe([[$this->s->id, 1, 300_000, 0, 300_000], [$this->s->id, 1, 350_000, 0, 350_000], [$this->m->id, 2, 200_000, 0, 400_000]])
         ->and($lines[0]->attributesToArray())->toEqual($original->attributesToArray())
         ->and($order->fresh()->only(['subtotal_amount', 'shipping_amount', 'total_amount']))->toBe(['subtotal_amount' => 1_050_000, 'shipping_amount' => 30_000, 'total_amount' => 1_080_000])

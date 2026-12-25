@@ -18,6 +18,7 @@ regexes = [
 ]
 paths = [
     '''/Tests/Feature/[A-Za-z]+Test\.php$''',
+    '''^tests/Feature/MinimalPluginsTest\.php$''',
     '''^custom/plugin/TrackingPixels/TrackingPixelsServiceProvider\.php$''',
 ]
 

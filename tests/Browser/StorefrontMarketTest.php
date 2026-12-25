@@ -78,6 +78,22 @@ it('checkout: đổi nước thì tổng và ô địa chỉ đổi theo, giữ 
         ->assertNoJavaScriptErrors();
 });
 
+it('mạng chậm: khách đổi nước trước khi JS tải xong thì trang vẫn đổi theo', function (string $path, string $script, string $select) {
+    $page = visit("/san-pham/{$this->s->product->slug}?sku={$this->s->sku}")->on()->mobile()
+        ->click('Mua ngay')
+        ->assertPathIs('/thanh-toan')
+        ->navigate($path)
+        ->assertScript('document.readyState', 'complete');
+    // Đổi giá trị mà không có sự kiện rồi nạp lại script: đúng tình huống `change` xảy ra khi chưa có gì lắng nghe.
+    $page->script("() => { document.querySelector('{$select}').value = 'US'; const src = [...document.scripts].find((script) => script.src.includes('{$script}')).src; void import(src + '?late'); }");
+    $page->assertSee('19,99 $')
+        ->assertScript("document.querySelector('{$select}').value", 'US')
+        ->assertNoJavaScriptErrors();
+})->with([
+    'ô "Giao đến"' => ['/tim-kiem', '/app-', '[data-vani-ship-to]'],
+    'nước ở trang thanh toán' => ['/thanh-toan', '/checkout-', '[data-checkout-country]'],
+]);
+
 it('sổ địa chỉ: đổi nước thì đổi bộ ô, lưu được địa chỉ nước ngoài', function () {
     $customer = H::account('0912345678');
     visit('/tai-khoan/dang-nhap')->on()->mobile()

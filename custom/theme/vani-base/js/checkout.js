@@ -1,3 +1,5 @@
+import { changedBeforeMount, rememberCountry } from './ship-to.js';
+
 // Entry riêng của trang thanh toán (nạp sau app.js): trang khác không tải.
 mountCheckout(window.vani);
 
@@ -145,14 +147,16 @@ function mountCheckout({ toast }) {
     });
     ward?.addEventListener('vani:wards-state', syncBusyState);
     // Đổi nước giao: gửi form như nút "Áp dụng" để trang dựng lại theo thị trường của nước đó, giữ thông tin liên hệ đã gõ.
-    form.querySelector('[data-checkout-country]')?.addEventListener('change', async (event) => {
-        const { rememberCountry } = await import('./ship-to.js');
-        rememberCountry(event.target.dataset.checkoutCountry, event.target.value);
+    const country = form.querySelector('[data-checkout-country]');
+    const changeCountry = () => {
+        rememberCountry(country.dataset.checkoutCountry, country.value);
         const action = Object.assign(document.createElement('input'), { type: 'hidden', name: 'action', value: 'quote' });
         form.append(action);
         form.submit();
         action.remove(); // khách bấm Quay lại thì form không còn ở chế độ tính lại
-    });
+    };
+    country?.addEventListener('change', changeCountry);
+    if (country && changedBeforeMount(country)) changeCountry();
     form.addEventListener('change', (event) => {
         if (event.target.matches('[data-ward-select], input[name="shipping_address[postal_code]"], input[name="contact[phone]"], input[name="shipping_method"], input[name="payment_method"]')) {
             void requote();

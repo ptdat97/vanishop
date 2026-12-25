@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Ordering\Application;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -186,7 +187,7 @@ final class OrderReplacements
      */
     private function linesOf(Order $order, bool $lock = false): Collection
     {
-        return OrderLine::query()->with('components')->where('order_id', $order->id)->when($lock, fn ($query) => $query->lockForUpdate())->orderBy('id')->get()->toBase()->keyBy('id');
+        return OrderLine::query()->with('components')->where('order_id', $order->id)->when($lock, fn (Builder $query): Builder => $query->lockForUpdate())->orderBy('id')->get()->toBase()->keyBy('id');
     }
 
     /**

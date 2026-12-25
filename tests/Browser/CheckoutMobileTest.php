@@ -60,7 +60,9 @@ it('khách vãng lai đặt COD trên điện thoại: tìm phường không d�
 
 it('còn ô bắt buộc trống: báo đúng từng ô, đưa tới ô đầu tiên, không tải lại trang; điền xong thì lỗi tắt', function () {
     $page = ($this->buyNow)();
-    $page->script('() => { window.checkoutNotReloaded = true; }');
+    // Kiểm phần báo lỗi tại chỗ của JS: bấm trước khi JS tải xong thì server báo lỗi thay.
+    $page->assertScript('document.readyState', 'complete')
+        ->script('() => { window.checkoutNotReloaded = true; }');
     $page->click('[data-checkout-bar] button[type="submit"]')
         ->assertSee('Vui lòng nhập họ tên người nhận.')
         ->assertSee('Vui lòng nhập số điện thoại.')
@@ -250,7 +252,9 @@ it('áp, nhập sai và bỏ mã giảm giá trong popup không tải lại tran
     C::promotion(['name' => 'Giảm 10%'], ['GIAM10' => null]);
     $dialog = '#voucher-dialog-checkout';
     $page = ($this->buyNow)();
-    $page->script('() => { window.checkoutNotReloaded = true; }');
+    // Kiểm phần báo lỗi tại chỗ của JS: bấm trước khi JS tải xong thì server báo lỗi thay.
+    $page->assertScript('document.readyState', 'complete')
+        ->script('() => { window.checkoutNotReloaded = true; }');
 
     $page->click('[data-checkout-summary-toggle]')
         ->click('[data-checkout-vouchers] [data-voucher-trigger]')

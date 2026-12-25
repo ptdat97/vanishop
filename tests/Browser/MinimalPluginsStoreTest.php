@@ -69,10 +69,11 @@ it('Admin: các màn vận hành mở được, nhập đơn và đổi địa c
     $owner->roleAssignments()->create(['role_id' => $role->id]);
     $this->actingAs($owner, 'staff');
 
+    // Bỏ Horizon: màn của thư viện, API của nó đọc thẳng Redis nên trả 500 ở máy không có Redis; quyền vào có OperationsDashboardsTest.
     // Mọi màn Admin của Core không cần tham số (lịch sử tồn cần chọn SKU), và trang của từng đơn demo (đơn trả bằng cổng đã tắt, đơn có phí/khuyến mãi của plugin).
     $urls = collect(Route::getRoutes()->getRoutesByMethod()['GET'])
         ->map(fn ($route): string => '/'.$route->uri())
-        ->filter(fn (string $uri): bool => (str_starts_with($uri, '/admin/') || $uri === '/admin') && ! str_contains($uri, '{') && ! str_starts_with($uri, '/admin/plugins/') && $uri !== '/admin/inventory/movements')
+        ->filter(fn (string $uri): bool => (str_starts_with($uri, '/admin/') || $uri === '/admin') && ! str_contains($uri, '{') && ! str_starts_with($uri, '/admin/plugins/') && ! str_starts_with($uri, '/admin/system/horizon') && $uri !== '/admin/inventory/movements')
         ->merge(Order::query()->pluck('id')->map(fn (int $id): string => "/admin/orders/orders/{$id}"));
     expect($urls->count())->toBeGreaterThan(60)
         ->and($urls->mapWithKeys(fn (string $url): array => [$url => $this->get($url)->baseResponse->getStatusCode()])->filter(fn (int $status): bool => $status >= 400)->all())->toBe([]);

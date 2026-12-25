@@ -10,6 +10,7 @@ use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Events\OrderAmountChanged;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Ordering\Tests\Feature\OrderEditHelpers as H;
 use Modules\Pricing\Contracts\Data\ManagedPriceList;
 use Modules\Pricing\Contracts\Data\PriceQuotaRule;
@@ -38,7 +39,7 @@ beforeEach(function () {
     $this->replace = fn (Order $order, int $lineId, int $variantId, int $expectedTotal, array $with = []) => $this->post("/admin/orders/orders/{$order->id}/lines/{$lineId}/replace", [
         'variant_id' => $variantId, 'quantity' => 1, 'reason' => 'khách đổi ý', 'expected_total' => $expectedTotal, 'customer_agreed' => true, 'lock_version' => $order->fresh()->lock_version, ...$with,
     ]);
-    $this->amounts = fn (Order $order): array => $order->lines()->orderBy('id')->get()->map(fn ($line): array => [$line->variant_id, $line->quantity, $line->discount_amount, $line->total_amount])->all();
+    $this->amounts = fn (Order $order): array => $order->lines()->orderBy('id')->get()->map(fn (OrderLine $line): array => [$line->variant_id, $line->quantity, $line->discount_amount, $line->total_amount])->all();
     $this->usage = fn (Promotion $promotion): int => (int) DB::table('promotion_usages')->where('promotion_id', $promotion->id)->value('discount_amount');
 });
 

@@ -4,6 +4,12 @@ function chosenCountry(cookie) {
     return document.cookie.split('; ').find((pair) => pair.startsWith(`${cookie}=`))?.slice(cookie.length + 1);
 }
 
+/** Khách đổi ô chọn trước khi JS tải xong (mạng chậm) thì sự kiện `change` đã trôi qua: so với lựa chọn server in sẵn. */
+export function changedBeforeMount(select) {
+    const rendered = [...select.options].find((option) => option.defaultSelected);
+    return rendered !== undefined && rendered.value !== select.value;
+}
+
 /** Ghi nước giao khách chọn; server đọc ở lần tải trang kế tiếp. */
 export function rememberCountry(cookie, country) {
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
@@ -22,14 +28,21 @@ export function mountShipTo() {
         const country = chosenCountry(cookie);
         if (country && [...select.options].some((option) => option.value === country)) select.value = country;
     };
+    const early = changedBeforeMount(select);
+    const chosen = select.value;
     sync();
     window.addEventListener('pageshow', sync);
-    const currency = select.selectedOptions[0]?.dataset.currency;
-    select.addEventListener('change', () => {
+    const currency = [...select.options].find((option) => option.defaultSelected)?.dataset.currency;
+    const apply = () => {
         rememberCountry(cookie, select.value);
         const url = new URL(window.location.href);
         if (select.selectedOptions[0]?.dataset.currency !== currency) ['price_min', 'price_max', 'page'].forEach((name) => url.searchParams.delete(name));
         if (url.href === window.location.href) window.location.reload();
         else window.location.assign(url);
-    });
+    };
+    select.addEventListener('change', apply);
+    if (early) {
+        select.value = chosen;
+        apply();
+    }
 }

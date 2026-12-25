@@ -286,9 +286,10 @@ it('ma trận nhiều SKU: bảng chi tiết vẽ 60 dòng đầu rồi vẽ th�
     $page = visit("/admin/catalog/products/{$product->id}/edit")->click('[data-open-variants]')
         ->assertSeeIn('[role="dialog"] [data-more-rows]', '30');
     expect($page->script($rows))->toBe(60);
-    $page->fill('[role="dialog"] input[aria-label="Barcode"] >> nth=0', '8930000000017')
-        ->click('[role="dialog"] [data-more-rows] button')
-        ->assertNotPresent('[role="dialog"] [data-more-rows]');
+    $page->fill('[role="dialog"] input[aria-label="Barcode"] >> nth=0', '8930000000017');
+    // Cuộn tới cuối bảng thì tự vẽ thêm; bấm nút thì nút có thể biến mất trước cú bấm vì chính việc cuộn tới nó đã vẽ thêm.
+    $page->script('() => document.querySelector("[role=dialog] [data-more-rows]")?.scrollIntoView()');
+    $page->assertNotPresent('[role="dialog"] [data-more-rows]');
     expect($page->script($rows))->toBe(90);
     $page->keys('[role="dialog"]', ['Escape'])->press('Lưu')->assertSee('Đã lưu')->assertNoJavaScriptErrors();
 
