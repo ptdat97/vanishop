@@ -7,7 +7,7 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 176 route của 41 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 713 | `php artisan route:list --except-vendor --json` |
+| Route (không tính vendor, gồm 176 route của 41 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 710 | `php artisan route:list --except-vendor --json` |
 | Route thuộc module Core | 532 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 54 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 41 | `php artisan vani:plugin:list` |
@@ -29,7 +29,7 @@
 | 1 | Inventory | Tồn kho, giữ hàng, phiếu nhập, kiểm kê | 30 route | tồn bán được trên PDP | [inventory](../08-inventory/inventory.md) |
 | 1 | Promotion | Khuyến mãi, mã giảm giá, chiến dịch | 17 route | áp mã vào giỏ | [promotion](../03-domains/promotion.md) |
 | 1 | Cart | Giỏ theo token, gộp giỏ, giỏ bỏ quên | — | giỏ hàng | [cart-checkout](../03-domains/cart-checkout.md) |
-| 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế, tạo đơn hộ | 5 route | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
+| 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế | — | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 26 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
 | 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, sửa đơn trước khi giao, huỷ, in phiếu | 26 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
 | 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 10 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
@@ -163,7 +163,6 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 |---|---|---|
 | Báo giá | Pipeline tổng tiền: tạm tính → khuyến mãi → phí giao → thuế → chặn; phương thức giao/thanh toán khả dụng | `POST /checkout/{cart}/quote` |
 | Đặt hàng | Idempotent theo `Idempotency-Key`; giữ hàng + tạo đơn + ghi lượt mã trong một transaction; khách xác nhận lại khi tổng đổi; trả `payment.action` | `POST /checkout/{cart}/orders`; Blade `thanh-toan` |
-| Tạo đơn hộ (Admin) | Nhân viên chọn SKU, báo giá và tạo đơn cho khách gọi điện/nhắn tin | `orders/new`, `orders/new/quote`, `orders/new/variants` |
 | Đơn thay thế | Tạo đơn đổi hàng từ yêu cầu đổi/trả (`ReplacementOrders`) | gọi từ Returns |
 | Điểm mở rộng | `CheckoutValidator`, `ShippingRateProvider`, `TaxCalculator`, `TotalsCalculator` (plugin phí giao, VAT…) | — |
 | Phản ứng event | Không có: nhả hàng, trả lượt mã và suất giá do Ordering làm ngay trong transaction huỷ đơn | — |

@@ -7,7 +7,6 @@ namespace Database\Seeders\Demo;
 use Closure;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Modules\Checkout\Application\AdminOrders;
 use Modules\Fulfillment\Application\CodStatement;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Persistence\Models\Shipment;
@@ -25,7 +24,7 @@ use Modules\Returns\Persistence\Models\ReturnRequest;
 /**
  * Việc hằng ngày của nhân viên sau khi có đơn: đổi trả đủ trạng thái (chờ duyệt, đang gửi về, đã hoàn tiền, chờ chuyển trả tiền,
  * từ chối, đổi size ra đơn thay thế, set trả hỏng một món), đơn dùng mã giảm giá, huỷ bớt món, đổi size trước khi gửi, tách hai kiện,
- * giao không được, hãng hoàn hàng, đơn tạo hộ qua điện thoại; phân công, nhãn, ghi chú nội bộ; sao kê COD có dòng khớp và dòng lệch.
+ * giao không được, hãng hoàn hàng; phân công, nhãn, ghi chú nội bộ; sao kê COD có dòng khớp và dòng lệch.
  * Mọi bước đi qua service thật; chỉ chạy khi chưa có đơn ghi chú "[demo] Đơn sau bán".
  */
 final class AfterSalesSeeder extends Seeder
@@ -39,7 +38,6 @@ final class AfterSalesSeeder extends Seeder
         private readonly OrderReader $orders,
         private readonly OrderCommands $commands,
         private readonly OrderWork $work,
-        private readonly AdminOrders $adminOrders,
         private readonly FulfillmentService $fulfillment,
         private readonly ReturnService $returns,
         private readonly RefundService $refunds,
@@ -96,7 +94,6 @@ final class AfterSalesSeeder extends Seeder
         }, labels: ['Giao lại']);
         $this->scenario(7, ['VS-V01-CRM-L' => 1], 'returned', 9, null, labels: ['Hoàn hàng']);
 
-        $this->phoneOrder();
         $this->importCodStatement();
     }
 
@@ -173,21 +170,6 @@ final class AfterSalesSeeder extends Seeder
         foreach ($ids as $refundId) {
             $this->refunds->completeManualRefund((int) $refundId, 'Đã chuyển khoản trả khách (demo)');
         }
-    }
-
-    /** Khách gọi điện đặt hàng, nhân viên tạo đơn trong Admin (nguồn đơn `admin`). */
-    private function phoneOrder(): void
-    {
-        DemoClock::at(DemoClock::daysAgo(1, 15, 20), function (): void {
-            $customer = 9;
-            $contact = DemoOrders::contact($customer);
-            $address = [...(array) $this->demo->address(), 'street_line' => DemoOrders::CUSTOMERS[$customer][3]];
-            $cart = $this->adminOrders->syncCart(null, [DemoCatalog::variantIds(['VS-S04-M'])['VS-S04-M'] => 1]);
-            $quote = $this->adminOrders->quote($cart, $contact, $address, 'standard', 'cod', self::NOTE);
-            $orderId = $this->adminOrders->place($cart, $contact, $address, 'standard', 'cod', self::NOTE, $quote->totals->grandTotal->amount, 'demo-phone-order');
-            $this->commands->addNote($orderId, 'Khách gọi hotline, nhờ tư vấn size trước khi đặt.');
-            $this->assign($orderId, ['Đơn điện thoại']);
-        });
     }
 
     /** Sao kê hãng: ba vận đơn khớp tiền kèm phí, một vận đơn thiếu 20.000 ₫, một mã cửa hàng không có. */

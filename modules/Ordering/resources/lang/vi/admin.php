@@ -33,7 +33,6 @@ return [
         'all_payment_statuses' => 'Mọi trạng thái thanh toán',
         'clear_filter' => 'Bỏ lọc',
         'count_orders_current_page_selected' => 'Đã chọn :count đơn trên trang hiện tại',
-        'create_order' => 'Tạo đơn',
         'customer' => 'Khách',
         'export_excel' => 'Xuất Excel',
         'export_sku_line' => 'Xuất theo dòng SKU',

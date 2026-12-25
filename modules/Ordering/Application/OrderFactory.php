@@ -86,13 +86,13 @@ final class OrderFactory implements OrderWriter
     }
 
     /**
-     * Ai đặt đơn, theo nguồn đơn (order §3: nguồn của `order_events`): nhân viên tạo hộ (Admin, tại quầy), hệ thống (đơn
+     * Ai đặt đơn, theo nguồn đơn (order §3: nguồn của `order_events`): nhân viên (tại quầy), hệ thống (đơn
      * thay thế khi đổi hàng), còn lại là khách.
      */
     private static function eventSource(string $orderSource): string
     {
         return match ($orderSource) {
-            'admin', 'pos' => 'staff',
+            'pos' => 'staff',
             'exchange' => 'system',
             default => 'customer',
         };

@@ -109,17 +109,3 @@ it('huỷ đơn trả lại hàng giữ', function () {
     expect(Order::query()->sole()->order_status->value)->toBe('cancelled')
         ->and((int) DB::table('stock_levels')->where('variant_id', $this->s->id)->value('reserved'))->toBe(0);
 });
-
-it('nhân viên tạo đơn: màn không có danh mục thì nhập tên tỉnh/phường; thiếu tên thì báo', function () {
-    ($this->staff)();
-    expect($this->get('/admin/orders/new')->assertOk()->viewData('page')['props']['urls']['provinces'])->toBeNull();
-    $form = ['lines' => [['variant_id' => $this->s->id, 'quantity' => 1]], 'full_name' => 'Chị Hoa', 'phone' => '0987 654 321', ...$this->address];
-    $quote = $this->postJson('/admin/orders/new/quote', $form)->assertOk()->assertJsonPath('total_amount', 330_000)->json();
-    $submit = [...$form, 'cart_id' => $quote['cart']['id'], 'cart_token' => $quote['cart']['token'], 'shipping_method' => 'standard', 'payment_method' => 'cod',
-        'expected_total' => 330_000, 'idempotency_key' => '6f1c1d4e-1a2b-4c3d-9e8f-001122334455'];
-
-    $this->post('/admin/orders/new', [...$submit, 'ward_name' => ''])->assertSessionHasErrors('ward_name');
-    $this->post('/admin/orders/new', $submit)->assertSessionHasNoErrors();
-    expect(Order::query()->sole())->source->toBe('admin')->customer_phone->toBe('+84987654321')
-        ->and(Order::query()->sole()->shipping_address['province_name'])->toBe('Thành phố Hồ Chí Minh');
-});

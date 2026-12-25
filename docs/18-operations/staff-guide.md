@@ -54,6 +54,8 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 **Nhắn khách không để email:** mở trang đơn, thẻ **Nhắn khách**, bấm **Chép tin…** rồi dán vào Zalo, Messenger hoặc SMS. Tin đã điền sẵn tên, mã đơn, món, tiền, mã vận đơn; nút đổi theo tình trạng đơn. Sửa câu chữ ở **Thông báo** → mẫu email của loại tin đó. Hệ thống không biết bạn đã gửi hay chưa.
 
+**Khách nhắn tin hoặc gọi điện muốn mua:** gửi link sản phẩm để khách tự đặt trên web; Admin không có màn tạo đơn. Khách đặt nhầm thì sửa ngay trên trang đơn trước khi giao (thêm hàng, đổi mẫu, địa chỉ, số điện thoại).
+
 ## 4. Đơn chuyển khoản
 
 - Khách thấy số tài khoản, số tiền, mã đơn và mã QR điền sẵn (khi cửa hàng đã chọn ngân hàng ở cài đặt plugin chuyển khoản). Quét QR **không** tự xác nhận đơn: vẫn phải thấy tiền về rồi mới bấm xác nhận.

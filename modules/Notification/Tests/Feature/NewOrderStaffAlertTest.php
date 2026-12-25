@@ -46,7 +46,7 @@ it('đơn trả online chưa trả tiền: email nói rõ đang chờ khách tr�
     expect(($this->alerts)()[0]->getTextBody())->toContain('Chưa thanh toán, đang chờ khách trả tiền.')->not->toContain('Thu khi giao');
 });
 
-it('để trống địa chỉ, đơn nhân viên tạo hộ, đơn đổi hàng: không báo nhân viên', function (string $emails, string $source) {
+it('để trống địa chỉ, đơn đổi hàng: không báo nhân viên', function (string $emails, string $source) {
     $order = ($this->place)();
     ($this->notify)($emails);
     $order->update(['source' => $source]);
@@ -55,7 +55,6 @@ it('để trống địa chỉ, đơn nhân viên tạo hộ, đơn đổi hàng
     expect(NotificationLog::query()->where('type', 'staff_order_placed')->count())->toBe(0);
 })->with([
     'để trống' => ['', 'web'],
-    'nhân viên tạo hộ' => ['chu@example.com', 'admin'],
     'đơn đổi hàng' => ['chu@example.com', 'exchange'],
 ]);
 

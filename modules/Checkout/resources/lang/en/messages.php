@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'admin_order_created' => 'Order created. Review it, then confirm.',
     'invalid' => 'The order details are not valid.',
     'voucher_rejected' => 'Discount code :codes can no longer be used for this order. Remove it and place the order again.',
     'totals_changed' => 'The order total has changed (price, promotion or shipping). Please review and confirm.',

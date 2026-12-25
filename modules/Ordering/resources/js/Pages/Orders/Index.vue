@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
-import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
+import { Head, useForm, usePage } from '@inertiajs/vue3';
 
 import { t } from '@admin/i18n';
 import { useListQuery, type ListSortState } from '@admin/list';
@@ -117,7 +117,6 @@ type SelectOption = {
 const props = defineProps<{
     baseUrl: string;
     exportUrl: string | null;
-    createUrl: string | null;
 
     filters: Filters;
     sort: ListSortState | null;
@@ -688,10 +687,6 @@ function submitBulkStatus(): void {
         <a v-if="exportUrl" :href="exportHref('lines')" :class="secondaryButton" data-export="lines">
             {{ t('ordering::admin.orders_index.export_sku_line') }}
         </a>
-
-        <Link v-if="createUrl" :href="createUrl" :class="primaryButton" data-create-order>
-            {{ t('ordering::admin.orders_index.create_order') }}
-        </Link>
 
         <button v-for="tool in tools" :key="tool.key" type="button" :class="secondaryButton"
             :aria-expanded="openTool === tool.key" :disabled="toolForm.processing" @click="toggleTool(tool.key)">

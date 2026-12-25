@@ -19,14 +19,12 @@ use Modules\Shared\Support\StoreLocale;
 use Throwable;
 
 /**
- * Báo nhân viên có đơn khách vừa đặt (`staff_order_placed`, L153): mỗi địa chỉ một tin. Đơn nhân viên tạo hộ và đơn thay thế
- * khi đổi hàng không báo. Tin không chép SĐT, địa chỉ của khách: nhân viên mở đơn trong Admin để xem theo quyền.
+ * Báo nhân viên có đơn khách vừa đặt (`staff_order_placed`, L153): mỗi địa chỉ một tin. Đơn thay thế khi đổi hàng
+ * không báo. Tin không chép SĐT, địa chỉ của khách: nhân viên mở đơn trong Admin để xem theo quyền.
  */
 final class AlertStaffOfNewOrder
 {
     public const string TYPE = 'staff_order_placed';
-
-    private const array SILENT_SOURCES = ['admin', 'exchange'];
 
     public function __construct(
         private readonly Notifier $notifier,
@@ -56,7 +54,7 @@ final class AlertStaffOfNewOrder
     private function alert(int $orderId, array $emails): void
     {
         $order = $this->orders->find($orderId);
-        if ($order === null || in_array($order->source, self::SILENT_SOURCES, true)) {
+        if ($order === null || $order->source === 'exchange') {
             return;
         }
 

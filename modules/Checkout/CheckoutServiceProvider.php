@@ -95,8 +95,6 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
         $flows->describe(CheckoutFlows::QUOTE, 'checkout::texts.flows.quote', fn (): array => $this->app->make(CheckoutFlows::class)->quote());
         $flows->describe(CheckoutFlows::PLACE_ORDER, 'checkout::texts.flows.place_order', fn (): array => $this->app->make(CheckoutFlows::class)->placeOrder());
 
-        // Tạo đơn trong Admin (stabilization A8).
-        $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));
         $this->bootModuleResources();
     }
 }

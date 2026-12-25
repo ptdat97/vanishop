@@ -112,7 +112,7 @@ return [
         'delivered' => 'Delivered', 'returning' => 'Returning', 'returned' => 'Returned to sender', 'cancelled' => 'Cancelled',
     ],
     'payment_methods' => ['cod' => 'COD', 'bank_transfer' => 'Bank transfer', 'vietqr' => 'VietQR', 'vnpay' => 'VNPay'],
-    'sources' => ['web' => 'Website', 'admin' => 'Created by staff', 'app' => 'App', 'zalo' => 'Zalo'],
+    'sources' => ['web' => 'Website', 'app' => 'App', 'zalo' => 'Zalo'],
     'form' => [
         'lookup_order' => 'Order number, e.g. VN2412001',
         'lookup_customer' => 'Customer phone',

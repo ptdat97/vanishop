@@ -44,7 +44,7 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 | Ngôn ngữ khách dùng lúc đặt | `orders.locale` (0.3.62, ADR-038): trang web theo URL, Storefront API theo `X-Vani-Locale`, Admin theo ngôn ngữ Admin; đơn cũ `null` = ngôn ngữ mặc định |
 | Vận chuyển | `orders.shipping_method` (carrier, dịch vụ, phí) |
 | Brand của sản phẩm | `order_lines.brand_id` + `brand_name` (snapshot; brand là thuộc tính Catalog, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
-| Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`admin`/`pos`; `exchange` cho đơn thay thế), `currency_code`. Đơn không có scope brand/channel/legal entity |
+| Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`pos`; `exchange` cho đơn thay thế; `admin` chỉ còn ở đơn cũ, [ADR-033](../19-adr/ADR-033-out-of-scope.md)), `currency_code`. Đơn không có scope brand/channel/legal entity |
 
 **Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao trước khi hàng rời kho và chưa có vận đơn đặt ở hãng (như §2.7; người không có `customers.pii` phải nhập lại số nhà; `OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); phí giao (§2.4), thêm hàng (§2.5) và đổi sang mẫu khác (§2.6), số điện thoại liên hệ (§2.7) trước khi hàng rời kho; ghi chú; `meta` của plugin.
 
@@ -175,7 +175,7 @@ interface OrderTransitions   // public contract — cổng duy nhất để đ�
 
 - Bảng chuyển hợp lệ khai báo trong `Domain\OrderStateMachine` (enum + map), **không** mở rộng được (xem [extension-model §2](../04-extension/extension-model.md)).
 - **Đổi trạng thái ngoài trình tự** (0.3.99, `Application\OrderStatusChanger`): nhân viên có quyền `orders.override_status` chọn trạng thái trong ô chọn (thẻ "Trạng thái đơn" hoặc hàng loạt), **bắt buộc lý do**. Chỉ **nhảy tới trước** (`OrderStateMachine::canForce`: vd. chờ xác nhận → hoàn tất); không lùi, không mở lại đơn đã hoàn tất/huỷ; huỷ vẫn theo `OrderPolicy::staffCanCancel`. Ghi `order_events.type = status_overridden` + audit `order.status_overridden`, phát `OrderStatusOverridden` và event của trạng thái đích (tới đang xử lý → `OrderConfirmed` để tạo vận đơn như thường; tới hoàn tất → `OrderCompleted`). Tới hoàn tất: hàng coi như đã giao ngoài hệ thống — Fulfillment huỷ vận đơn chưa rời kho và chốt hàng đang giữ (trừ tồn).
-- Mỗi lần chuyển: khoá dòng `orders` (`FOR UPDATE`), kiểm tra hợp lệ, cập nhật, ghi `order_events` (append-only: from, to, reason, actor, source `customer|staff|system|integration:<client>|carrier|gateway`, correlation id; sự kiện `placed` lấy nguồn theo nguồn đơn: `admin`/`pos` → `staff`, `exchange` → `system`, còn lại `customer`), ghi outbox, phát event sau commit.
+- Mỗi lần chuyển: khoá dòng `orders` (`FOR UPDATE`), kiểm tra hợp lệ, cập nhật, ghi `order_events` (append-only: from, to, reason, actor, source `customer|staff|system|integration:<client>|carrier|gateway`, correlation id; sự kiện `placed` lấy nguồn theo nguồn đơn: `pos` → `staff`, `exchange` → `system`, còn lại `customer`), ghi outbox, phát event sau commit.
 - Side effect gắn vào **listener của event**, không đặt trong state machine.
 - Chuyển trạng thái trùng (đã ở trạng thái đích) → no-op idempotent.
 - Nhãn hiển thị cho khách ("Đang giao", "Chờ thanh toán") được **tính** từ 4 chiều.

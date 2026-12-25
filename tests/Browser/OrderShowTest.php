@@ -283,6 +283,21 @@ it('sửa phí giao trên điện thoại: hộp vừa màn hình, không tràn 
     $page->screenshot(filename: 'shipping-fee-mobile');
 });
 
+it('ô tìm SKU đổi từ kết quả trống sang lựa chọn được bằng bàn phím', function () {
+    C::autoConfirmCod();
+    $order = ($this->place)();
+    $this->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage']), 'staff');
+    $search = '[data-add-lines-form] [role=combobox]';
+
+    visit("/admin/orders/orders/{$order->id}")->click('[data-add-lines]')
+        ->type($search, 'KHONG-CO-SKU')->assertSee(__('ordering::admin.orders_show.add_lines_none_found'))
+        ->clear($search)->type($search, $this->m->sku)
+        ->assertSeeIn('[role="option"]', $this->m->sku)
+        ->keys($search, ['ArrowDown', 'Enter'])
+        ->assertPresent("[data-added-line=\"{$this->m->sku}\"]")
+        ->assertNoJavaScriptErrors();
+});
+
 it('thêm hàng: tìm SKU, thấy giá, tồn, tổng mới rồi lưu; tăng số lượng từ dòng đang có', function () {
     C::autoConfirmCod();
     $order = ($this->place)();

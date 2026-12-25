@@ -50,12 +50,12 @@ it('từ chối dòng không cân dù tổng đơn khớp tổng dòng', functio
     'số lượng 0' => [['quantity' => 0, 'subtotal' => 0, 'discount' => 0, 'total' => 0]],
 ]);
 
-it('ghi sự kiện đặt hàng theo nguồn đơn: khách, nhân viên tạo hộ, hệ thống (đơn đổi hàng)', function (string $source, string $eventSource) {
+it('ghi sự kiện đặt hàng theo nguồn đơn: khách, nhân viên tại quầy, hệ thống (đơn đổi hàng)', function (string $source, string $eventSource) {
     $placed = app(OrderWriter::class)->create(balanceDraft(source: $source));
 
     expect(DB::table('order_events')->where('order_id', $placed->id)->where('type', 'placed')->value('source'))->toBe($eventSource);
 })->with([
     'web' => ['web', 'customer'],
-    'admin' => ['admin', 'staff'],
+    'pos' => ['pos', 'staff'],
     'exchange' => ['exchange', 'system'],
 ]);

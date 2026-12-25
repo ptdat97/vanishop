@@ -61,7 +61,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 3. Huỷ cả đơn, huỷ một phần, huỷ đơn có mã giảm giá (trả lượt dùng mã).
 4. Đổi size, trả hàng hoàn tiền, phí ship trả hàng, hoàn tay ("Đã chuyển trả"); hàng hoàn về theo mã vận đơn (G1) nhập lại kho.
 5. Kiểm kê, `vani:inventory:verify`, màn đối soát tồn.
-6. Tạo đơn hộ khách gọi điện; SĐT danh sách đen bị chặn xác nhận.
+6. SĐT danh sách đen bị chặn xác nhận.
 7. Test concurrency trên MySQL (tranh SKU cuối, gửi lặp đơn, callback trùng).
 
 **Diễn tập trước trên local (2026-12-03)** — mỗi kịch bản đã có test tự động; trên staging chỉ còn phần nhân viên thật thao tác và đối chiếu sổ:
@@ -73,7 +73,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 | 3. Huỷ cả đơn, một phần, trả lượt mã | `modules/Ordering/Tests/Feature/PartialCancellation*Test.php`, `modules/Promotion/Tests/Feature/CustomerVouchersTest.php` |
 | 4. Đổi size, trả hoàn tiền, phí ship trả, hàng hoàn về | `modules/Returns/Tests/Feature/{ExchangeTest,ReturnFlowTest}.php`; hoàn về theo mã dán: `FulfillmentFlowTest` (G1) |
 | 5. Kiểm kê, đối soát tồn | `modules/Inventory/Tests/Feature/{StockVerifyTest,ReconciliationTest}.php` |
-| 6. Đơn hộ khách, chặn danh sách đen | `modules/Checkout/Tests/Feature/AdminOrderTest.php` (đơn nhân viên tạo chờ xác nhận) + `custom/plugin/CodRiskGuard/Tests/Feature/CodRiskGuardTest.php` (chặn ở lệnh xác nhận, mọi nguồn đơn) |
+| 6. Chặn danh sách đen | `custom/plugin/CodRiskGuard/Tests/Feature/CodRiskGuardTest.php` (chặn ở lệnh xác nhận, mọi nguồn đơn) |
 | 7. Concurrency | `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest --group=concurrency tests/Concurrency` — 18/18 đạt trên MySQL local; chạy lại trên DB kiểm thử staging theo release |
 
 **Chạy thử trên staging Docker (2026-12-23)** — trình duyệt tự động làm theo [hướng dẫn nhân viên](../18-operations/staff-guide.md) bằng tài khoản "Vận hành đơn", dữ liệu demo. Chưa thay được nhân viên thật thao tác. Staging đã khôi phục về dữ liệu trước buổi chạy, các đơn dưới đây không còn.
@@ -85,7 +85,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 | 3. Huỷ | Huỷ cả đơn, huỷ một phần, trả lượt dùng mã: đạt |
 | 4. Đổi/trả | VN2612-000057 trả một bộ 1.290.000 ₫, khách chịu ship 30.000 ₫, hoàn 1.260.000 ₫; VN2612-000058 đổi size ra đơn thay thế VN2612-000061 giá 0 ₫ |
 | 5. Kho | Kiểm kê KK2612-0003 ghi đúng sổ (24 → 21). Màn phiên đã áp dụng cộng phần chênh hai lần và chọn sẵn sai kho. Đã sửa cả hai |
-| 6. Đơn hộ khách | VN2612-000062 tạo được; SĐT trong danh sách đen bị chặn lúc xác nhận, có báo lý do |
+| 6. Chặn danh sách đen | SĐT trong danh sách đen bị chặn lúc xác nhận, có báo lý do |
 | 7. Concurrency | Chạy trên MySQL trong CI, không chạy lại trên staging |
 
 Sau cùng `vani:inventory:verify`, `vani:orders:verify-holds`, `vani:payment:verify` đều 0 chênh lệch. Nhiều chỗ hiện mã kỹ thuật cho nhân viên (lịch sử đơn, đổi/trả, sổ kho, đối soát, hoàn tiền); đã đổi thành chữ.

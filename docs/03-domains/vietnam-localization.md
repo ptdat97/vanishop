@@ -73,9 +73,9 @@
 | Nhãn hàng hoá | Nghị định 43/2017 & 111/2021 | PDP hiển thị xuất xứ, thành phần/chất liệu, hướng dẫn sử dụng/bảo quản |
 | Thuế | Luật Quản lý thuế, quy định với website TMĐT | Báo cáo doanh thu, xuất dữ liệu cho kế toán |
 
-## 7. Zalo Mini App và đơn do nhân viên tạo
+## 7. Zalo Mini App và khách nhắn tin, gọi điện
 
-- Khách liên hệ qua kênh bất kỳ: nhân viên tạo đơn trong Admin (`source = admin`), dùng chung tồn/khuyến mãi.
+- Khách nhắn tin hoặc gọi điện: nhân viên gửi link sản phẩm để khách tự đặt, không tạo đơn thay khách ([ADR-033](../19-adr/ADR-033-out-of-scope.md)).
 - Zalo Mini App của cửa hàng (tuỳ chọn) dùng Storefront API.
 
 ## 8. Hành vi người dùng & UX

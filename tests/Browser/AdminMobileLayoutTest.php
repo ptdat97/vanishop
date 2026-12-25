@@ -29,7 +29,7 @@ beforeEach(function () {
 it('trang không rộng hơn màn hình điện thoại', function () {
     $page = visit('/admin')->resize(390, 844);
     foreach ([
-        "/admin/orders/orders/{$this->order->id}", "/admin/customers/{$this->customer->public_id}", '/admin/orders/orders', '/admin/orders/new',
+        "/admin/orders/orders/{$this->order->id}", "/admin/customers/{$this->customer->public_id}", '/admin/orders/orders',
         '/admin/catalog/option-types', '/admin/catalog/link-types', '/admin/media/sizes', '/admin/returns/reasons', '/admin/settings', '/admin/storefront/menus',
     ] as $path) {
         $page->navigate($path);

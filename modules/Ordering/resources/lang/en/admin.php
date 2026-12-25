@@ -33,7 +33,6 @@ return [
         'all_payment_statuses' => 'All payment statuses',
         'clear_filter' => 'Clear filter',
         'count_orders_current_page_selected' => ':count orders on the current page are selected',
-        'create_order' => 'Create order',
         'customer' => 'Customer',
         'export_excel' => 'Export Excel',
         'export_sku_line' => 'Export by SKU line',

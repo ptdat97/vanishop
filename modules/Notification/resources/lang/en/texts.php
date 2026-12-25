@@ -47,7 +47,7 @@ return [
     ],
     'staff_alerts' => [
         'new_order_emails' => 'Emails to notify about new orders',
-        'new_order_emails_help' => 'Each time a customer places an order, these addresses get an email. Separate addresses with commas, 10 at most. Leave empty to turn off. Orders created by staff are not reported. Edit the text in Notifications → Templates.',
+        'new_order_emails_help' => 'Each time a customer places an order, these addresses get an email. Separate addresses with commas, 10 at most. Leave empty to turn off. Edit the text in Notifications → Templates.',
     ],
     'tabs' => [
         'notifications_templates' => 'Message templates',

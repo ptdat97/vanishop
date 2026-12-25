@@ -15,7 +15,7 @@ use Modules\Ordering\Persistence\Models\Order;
 
 /*
 | Cửa hàng đang chạy đủ plugin rồi tắt hết, chỉ giữ `vani.shipping-flat-rate` và `vani.cod`: dữ liệu plugin để lại (khối trang chủ, menu,
-| khuyến mãi, bảng giá, đơn cũ) không được chặn khách mua hàng và nhân viên nhập đơn.
+| khuyến mãi, bảng giá, đơn cũ) không được chặn khách mua hàng và nhân viên xử lý đơn.
 */
 
 beforeEach(function () {
@@ -62,7 +62,7 @@ it('mở các trang bán hàng rồi mua COD với số trong nước, địa ch
         ->assertNoJavaScriptErrors();
 })->with(['điện thoại' => [390, 844], 'máy tính' => [1440, 900]]);
 
-it('Admin: các màn vận hành mở được, nhập đơn và đổi địa chỉ bằng tên tỉnh/phường tự nhập', function () {
+it('Admin: các màn vận hành mở được, đổi địa chỉ đơn bằng tên tỉnh/phường tự nhập', function () {
     $owner = StaffUser::factory()->create();
     $role = Role::query()->firstOrCreate(['code' => 'owner_admin'], ['name' => 'Owner Admin', 'is_system' => true]);
     $role->syncPermissions([PermissionRegistry::WILDCARD]);
@@ -78,24 +78,9 @@ it('Admin: các màn vận hành mở được, nhập đơn và đổi địa c
     expect($urls->count())->toBeGreaterThan(60)
         ->and($urls->mapWithKeys(fn (string $url): array => [$url => $this->get($url)->baseResponse->getStatusCode()])->filter(fn (int $status): bool => $status >= 400)->all())->toBe([]);
 
-    $sku = DB::table('variants')->join('stock_levels', 'stock_levels.variant_id', '=', 'variants.id')->join('products', 'products.id', '=', 'variants.product_id')
-        ->where('product_code', 'VS-A02')->where('variants.status', 'active')->whereRaw('on_hand - reserved > 3')->value('sku');
-
-    $page = visit('/admin/orders/new')
-        ->type('[data-add-variant] input', $sku)
-        ->click('[role="option"]')
-        ->type('input[maxlength="120"] >> nth=0', 'Chị Hoa')
-        ->type('input[type="tel"]', '0987654321')
-        ->type('[data-province-name]', 'Thành phố Hồ Chí Minh')
-        ->type('[data-ward-name]', 'Phường Bến Thành')
-        ->type('input[maxlength="255"]', '12 Lê Lợi')
-        ->click('[data-quote]')
-        ->click('[data-place]')
-        ->assertSee('Đã tạo đơn');
-    $order = Order::query()->latest('id')->first();
-    expect($order)->source->toBe('admin')->customer_phone->toBe('+84987654321');
-
-    $page->click('#order-edit-address')
+    $order = Order::query()->where('order_status', 'pending')->where('fulfillment_status', 'unfulfilled')->latest('id')->firstOrFail();
+    visit("/admin/orders/orders/{$order->id}")
+        ->click('#order-edit-address')
         ->fill('[data-ward-name]', 'Phường Sài Gòn')
         ->fill('form:has([data-ward-name]) input[maxlength="255"]', 'Khách gọi đổi')
         ->click('form:has([data-ward-name]) button[type="submit"]')

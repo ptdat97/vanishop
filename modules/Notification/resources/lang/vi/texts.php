@@ -47,7 +47,7 @@ return [
     ],
     'staff_alerts' => [
         'new_order_emails' => 'Email nhận báo đơn mới',
-        'new_order_emails_help' => 'Mỗi khi khách đặt đơn, các địa chỉ này nhận một email. Nhiều địa chỉ cách nhau bằng dấu phẩy, tối đa 10. Để trống = không báo. Đơn nhân viên tạo hộ không báo. Sửa nội dung ở Thông báo → Mẫu thông báo.',
+        'new_order_emails_help' => 'Mỗi khi khách đặt đơn, các địa chỉ này nhận một email. Nhiều địa chỉ cách nhau bằng dấu phẩy, tối đa 10. Để trống = không báo. Sửa nội dung ở Thông báo → Mẫu thông báo.',
     ],
     'tabs' => [
         'notifications_templates' => 'Mẫu thông báo',

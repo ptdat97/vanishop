@@ -87,7 +87,7 @@ it('các trang Admin chính và phiếu giao không có vi phạm', function () 
 
     $page = visit('/admin');
     foreach ([
-        '/admin/orders/orders', "/admin/orders/orders/{$order->id}", '/admin/orders/new', '/admin/catalog/products', "/admin/catalog/products/{$this->s->product_id}/edit",
+        '/admin/orders/orders', "/admin/orders/orders/{$order->id}", '/admin/catalog/products', "/admin/catalog/products/{$this->s->product_id}/edit",
         '/admin/inventory/stock', '/admin/payment/payments', '/admin/customers', '/admin/settings', '/admin/storefront/menus',
     ] as $path) {
         $page->navigate($path)->assertPresent('[data-admin-topbar]')->assertNoJavaScriptErrors()->wait(0.5);

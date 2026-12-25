@@ -112,7 +112,7 @@ return [
         'delivered' => 'Đã giao', 'returning' => 'Đang hoàn', 'returned' => 'Đã hoàn về', 'cancelled' => 'Đã huỷ',
     ],
     'payment_methods' => ['cod' => 'COD', 'bank_transfer' => 'Chuyển khoản', 'vietqr' => 'VietQR', 'vnpay' => 'VNPay'],
-    'sources' => ['web' => 'Website', 'admin' => 'Nhân viên tạo', 'app' => 'Ứng dụng', 'zalo' => 'Zalo'],
+    'sources' => ['web' => 'Website', 'app' => 'Ứng dụng', 'zalo' => 'Zalo'],
     'form' => [
         'lookup_order' => 'Số đơn, vd. VN2412001',
         'lookup_customer' => 'SĐT của khách',

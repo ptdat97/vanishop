@@ -227,15 +227,14 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
         ->and(DB::table('order_lines')->whereIn('order_id', $history->pluck('id'))->whereNull('meta->unit_cost_at_sale')->count())->toBe(0);
     $this->artisan('vani:inventory:verify')->assertSuccessful();
 
-    // Sau bán: đổi trả đủ trạng thái, set hỏng một món, đổi size trước khi gửi, huỷ bớt, tách kiện, giao lỗi, đơn điện thoại, sao kê COD lệch.
+    // Sau bán: đổi trả đủ trạng thái, set hỏng một món, đổi size trước khi gửi, huỷ bớt, tách kiện, giao lỗi, sao kê COD lệch.
     $afterSales = DB::table('orders')->where('note', AfterSalesSeeder::NOTE)->get();
     $scarf = DB::table('variants')->where('sku', DemoProducts::SINGLE_SKU)->value('id');
-    expect($afterSales)->toHaveCount(14)
+    expect($afterSales)->toHaveCount(13)
         ->and(DB::table('return_requests')->where('resolution', 'refund')->pluck('status')->countBy()->all())->toEqual(['requested' => 1, 'in_transit' => 1, 'rejected' => 1, 'resolved' => 3])
         ->and(DB::table('return_requests')->where('resolution', 'exchange')->value('status'))->toBe('resolved')
         ->and((string) DB::table('return_lines')->where('condition', 'partial')->value('damaged_components'))->toContain((string) $scarf)
         ->and(DB::table('orders')->where('source', 'exchange')->count())->toBe(1)
-        ->and(DB::table('orders')->where('source', 'admin')->count())->toBe(1)
         ->and(DB::table('refunds')->pluck('status')->unique()->count())->toBe(2)
         ->and(DB::table('order_lines')->whereIn('order_id', $afterSales->pluck('id'))->where('cancelled_quantity', '>', 0)->count())->toBe(1)
         ->and(DB::table('shipments')->pluck('status')->all())->toContain('failed_attempt', 'returned')

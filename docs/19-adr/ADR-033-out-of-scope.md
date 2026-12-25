@@ -31,7 +31,15 @@ VaniShop là phần mềm cho **một Owner, một website, một người bán*
    - Khi thiết kế extension point: tối ưu cho người viết nội bộ (đọc được mã Core, chạy cùng test suite); không thêm lớp tương thích, ổn định API dài hạn hay kiểm soát quyền chỉ để phục vụ bên thứ ba.
    - Mở lại (cho phép plugin bên thứ ba / làm SDK) cần ADR mới do Owner quyết định, kèm đánh giá bảo mật (mã bên ngoài chạy cùng tiến trình, cùng quyền DB).
 
-Không bị ảnh hưởng: nhân viên tạo đơn trong Admin (`source = admin`) cho khách liên hệ qua bất kỳ kênh nào; Zalo Mini App và app dùng Storefront API (`source = zalo`, `app`); campaign và mã giảm giá của cửa hàng.
+### Bổ sung 2026-12-25 — Gỡ tính năng nhân viên tạo đơn hộ khách (Owner)
+
+6. **Đơn hàng chỉ do khách đặt** trên website, app hoặc Zalo Mini App. Đã gỡ màn Tạo đơn trong Admin (`admin.orders.new*`, `Checkout\Application\AdminOrders`). Khách gọi điện hoặc nhắn tin thì nhân viên gửi link sản phẩm để khách tự đặt.
+   - **Không làm**: màn, API hay plugin để nhân viên tạo đơn mới thay khách, kể cả nhập mã hoặc giảm tay cho đơn đó (đóng L156).
+   - **Vẫn giữ**: nhân viên sửa đơn đã đặt trước khi giao ([order §2.3–2.7](../09-order/order.md)), tạo yêu cầu đổi/trả hộ khách, đơn thay thế khi đổi hàng (`source = exchange`).
+   - Đơn cũ có `source = admin` giữ nguyên, vẫn xem, lọc và xuất được; không đơn mới nào ghi nguồn này.
+   - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
+
+Không bị ảnh hưởng: Zalo Mini App và app dùng Storefront API (`source = zalo`, `app`); campaign và mã giảm giá của cửa hàng.
 
 ## Alternatives
 - **Giữ ở trạng thái đóng băng** (hiện trạng từ 2026-10-08): vẫn phải đọc, vẫn gợi ý chừa chỗ trong thiết kế. Loại.
