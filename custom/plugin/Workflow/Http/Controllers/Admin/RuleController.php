@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Plugin\Workflow\Http\Controllers\Admin;
 
 use Illuminate\Contracts\Cache\LockTimeoutException;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +16,7 @@ use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Promotion\Contracts\Data\VoucherPromotion;
 use Modules\Promotion\Contracts\VoucherPromotions;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\Workflow\Application\AdminQueries;
 use Plugin\Workflow\Application\NotificationTypes;
 use Plugin\Workflow\Application\RuleInspector;
 use Plugin\Workflow\Application\RuleService;
@@ -31,19 +31,14 @@ use Plugin\Workflow\Persistence\WorkflowRun;
  */
 final class RuleController
 {
-    public function __construct(private readonly RuleService $rules, private readonly RuleInspector $inspector) {}
+    public function __construct(private readonly RuleService $rules, private readonly RuleInspector $inspector, private readonly AdminQueries $queries) {}
 
     public function index(): Response
     {
         Gate::authorize('workflow.view');
-        $rules = WorkflowRule::query()->orderByDesc('id')->get();
+        $rules = $this->queries->rules();
         $warnings = $this->inspector->warnings($rules);
-        $since = now()->subDays(30);
-        $counts = WorkflowRun::query()->selectRaw('rule_id, status, count(*) as total')
-            ->where(fn (Builder $query) => $query->whereIn('status', [WorkflowRun::FAILED, ...WorkflowRun::OPEN])->orWhere('created_at', '>=', $since))
-            ->groupBy('rule_id', 'status')->get();
-        $count = fn (int $ruleId, array $statuses): int => (int) $counts->where('rule_id', $ruleId)->whereIn('status', $statuses)->sum('total');
-        $recent = WorkflowRun::query()->selectRaw('rule_id, count(*) as total')->where('created_at', '>=', $since)->groupBy('rule_id')->pluck('total', 'rule_id');
+        $stats = $this->queries->runStats(now()->subDays(30));
 
         return Inertia::render('Workflow::Index', [
             'rules' => $rules->map(fn (WorkflowRule $rule): array => [
@@ -52,9 +47,9 @@ final class RuleController
                 'trigger' => $rule->trigger,
                 'trigger_label' => __("vani-workflow::texts.triggers.{$rule->trigger}"),
                 'active' => $rule->active,
-                'runs_30d' => (int) ($recent[$rule->id] ?? 0),
-                'failed' => $count($rule->id, [WorkflowRun::FAILED]),
-                'waiting' => $count($rule->id, WorkflowRun::OPEN),
+                'runs_30d' => $stats[$rule->id]['recent'] ?? 0,
+                'failed' => $stats[$rule->id]['failed'] ?? 0,
+                'waiting' => $stats[$rule->id]['open'] ?? 0,
                 'warnings' => $warnings[$rule->id] ?? [],
                 'edit_url' => route('admin.plugins.vani-workflow.edit', $rule->id),
                 'active_url' => route('admin.plugins.vani-workflow.active', $rule->id),
@@ -176,7 +171,7 @@ final class RuleController
                 'actions' => array_map(fn (array $action): array => [...$action, 'notification_type' => $action['type'] === Steps::NOTIFY ? Steps::notificationType($action['id']) : null], $rule->actions),
                 'run_limit' => $rule->run_limit, 'active' => $rule->active, 'lock_version' => $rule->lock_version,
                 'warnings' => $this->inspector->warnings([$rule])[$rule->id] ?? [],
-                'open_runs' => WorkflowRun::query()->where('rule_id', $rule->id)->whereIn('status', WorkflowRun::OPEN)->count(),
+                'open_runs' => $this->queries->openRuns($rule->id),
             ],
             'catalog' => [
                 'triggers' => array_map(fn (string $code): array => [

@@ -15,9 +15,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Shared\Contracts\RichText;
 use Plugin\Cms\Application\ContentEditor;
+use Plugin\Cms\Application\ContentQueries;
 use Plugin\Cms\Infrastructure\ContentTranslations;
 use Plugin\Cms\Persistence\Category;
-use Plugin\Cms\Persistence\Post;
 
 /**
  * Admin → Nội dung → Chuyên mục (1.4.0, reference-parity §3.17-1): một cấp; slug không trùng bài viết (cùng /tin-tuc/…).
@@ -25,14 +25,14 @@ use Plugin\Cms\Persistence\Post;
  */
 final class CategoryController
 {
-    public function __construct(private readonly ContentEditor $editor, private readonly ContentTranslations $translations) {}
+    public function __construct(private readonly ContentEditor $editor, private readonly ContentTranslations $translations, private readonly ContentQueries $contents) {}
 
     public function index(): Response
     {
         Gate::authorize('cms.view');
 
         return Inertia::render('Cms::Categories/Index', [
-            'categories' => Category::query()->with('translations')->withCount('posts')->orderBy('sort_order')->orderBy('name')->get()->map(fn (Category $category): array => [
+            'categories' => $this->contents->categoriesWithCounts()->map(fn (Category $category): array => [
                 'id' => $category->id, 'slug' => $category->slug, 'name' => $category->name, 'description' => $category->description,
                 'meta_title' => $category->meta_title, 'meta_description' => $category->meta_description,
                 'sort_order' => $category->sort_order, 'posts_count' => $category->posts_count,
@@ -49,7 +49,7 @@ final class CategoryController
     public function store(Request $request): RedirectResponse
     {
         Gate::authorize('cms.manage');
-        if (Category::query()->count() >= Category::MAX) {
+        if ($this->contents->categoryLimitReached()) {
             throw ValidationException::withMessages(['name' => __('vani-cms::texts.category_controller.most').Category::MAX.__('vani-cms::texts.category_controller.categories')]);
         }
         $data = $this->validated($request, null);
@@ -90,7 +90,7 @@ final class CategoryController
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535'],
             ...$this->translations->rules($category ?? new Category),
         ]);
-        if (Post::query()->where('slug', $data['slug'])->exists()) {
+        if ($this->contents->postUsesSlug($data['slug'])) {
             throw ValidationException::withMessages(['slug' => __('vani-cms::texts.category_controller.path_already_belongs_post')]);
         }
 

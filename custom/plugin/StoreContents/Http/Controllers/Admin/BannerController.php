@@ -33,7 +33,7 @@ final class BannerController
     public function index(): Response
     {
         Gate::authorize('store_contents.view');
-        $banners = Banner::query()->orderByDesc('id')->get();
+        $banners = $this->content->allBanners();
         $thumbs = $this->media->find(array_values(array_filter($banners->pluck('desktop_media_id')->all())));
         $labels = $this->subjectLabels($banners->all());
 

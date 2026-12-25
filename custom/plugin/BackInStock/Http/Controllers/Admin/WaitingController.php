@@ -75,9 +75,7 @@ final class WaitingController
     {
         Gate::authorize('back_in_stock.manage');
         $data = $variants->find([$variant])[$variant] ?? abort(404);
-        $page = Subscription::query()->where('variant_id', $variant)
-            ->orderByRaw('case when status = ? then 0 else 1 end', [Subscription::WAITING])->orderBy('id')
-            ->paginate(ListPage::perPage($request))->withQueryString();
+        $page = $this->demand->subscriptions($variant, ListPage::perPage($request));
 
         return Inertia::render('BackInStock::Show', [
             'variant' => [

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Http\Controllers\Admin;
 
-use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,10 +22,10 @@ use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
 use Plugin\Cms\Application\ContentEditor;
+use Plugin\Cms\Application\ContentQueries;
 use Plugin\Cms\Infrastructure\CmsMedia;
 use Plugin\Cms\Infrastructure\ContentTranslations;
 use Plugin\Cms\Infrastructure\Markdown;
-use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Content;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
@@ -45,6 +44,7 @@ final class ContentController
         private readonly CatalogReader $catalog,
         private readonly ContentTranslations $translations,
         private readonly ContentEditor $editor,
+        private readonly ContentQueries $contents,
     ) {}
 
     public function index(Request $request, string $kind): Response
@@ -52,10 +52,7 @@ final class ContentController
         Gate::authorize('cms.view');
         $perPage = ListPage::perPage($request);
         $search = trim((string) $request->query('q', ''));
-        $items = $this->model($kind)->newQuery()
-            ->when($search !== '', fn (Builder $query) => $query->where('title', 'like', '%'.$search.'%'))
-            ->orderByDesc($kind === 'posts' ? 'published_at' : 'updated_at')->orderByDesc('id')
-            ->paginate($perPage)->withQueryString();
+        $items = $this->contents->search($kind, $search, $perPage);
 
         return Inertia::render('Cms::Content/Index', [
             'kind' => $kind,
@@ -147,7 +144,7 @@ final class ContentController
             ],
             'can' => ['manage' => Gate::allows('cms.manage')],
             'urls' => [...$this->urls($kind), 'item' => $item === null ? null : route("admin.plugins.vani-cms.{$kind}.update", $item->id)],
-            'categories' => $kind === 'posts' ? Category::query()->orderBy('sort_order')->orderBy('name')->get(['id', 'name'])->map(fn (Category $category): array => ['value' => $category->id, 'label' => $category->name])->all() : [],
+            'categories' => $kind === 'posts' ? $this->contents->categoryOptions() : [],
         ]);
     }
 
@@ -216,7 +213,7 @@ final class ContentController
         ]);
 
         // /tin-tuc/{slug} dùng chung cho chuyên mục và bài viết (1.4.0).
-        if ($kind === 'posts' && Category::query()->where('slug', $data['slug'])->exists()) {
+        if ($kind === 'posts' && $this->contents->categoryUsesSlug($data['slug'])) {
             throw ValidationException::withMessages(['slug' => __('vani-cms::texts.content_controller.path_already_belongs_category')]);
         }
         $translations = $this->translations->validated($item, $data);
@@ -279,6 +276,6 @@ final class ContentController
 
     private function find(string $kind, int $id): Page|Post
     {
-        return $this->model($kind)->newQuery()->findOrFail($id);
+        return $this->contents->findOrFail($kind, $id);
     }
 }

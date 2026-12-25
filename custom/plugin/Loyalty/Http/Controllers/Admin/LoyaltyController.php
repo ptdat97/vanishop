@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Plugin\Loyalty\Http\Controllers\Admin;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,8 +19,8 @@ use Modules\Shared\Contracts\PhoneNumberPolicy;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Loyalty\Application\AdminPanels;
+use Plugin\Loyalty\Application\AdminQueries;
 use Plugin\Loyalty\Application\Tiers;
-use Plugin\Loyalty\Persistence\LoyaltyAccount;
 use Plugin\Loyalty\Persistence\LoyaltyLedgerEntry as Entry;
 use Plugin\Loyalty\Persistence\LoyaltyTier;
 
@@ -33,7 +32,7 @@ final class LoyaltyController
 {
     public const array TYPES = [Entry::EARN, Entry::RELEASE, Entry::REVERT, Entry::REDEEM, Entry::REFUND, Entry::EXPIRE, Entry::ADJUST, Entry::BONUS];
 
-    public function index(Request $request, CustomerDirectory $directory, Customers $customers, CustomerSegments $segments, OrderReader $orders, PhoneNumberPolicy $phones, AdminPanels $panels): Response
+    public function index(Request $request, CustomerDirectory $directory, Customers $customers, CustomerSegments $segments, OrderReader $orders, PhoneNumberPolicy $phones, AdminPanels $panels, AdminQueries $queries): Response
     {
         Gate::authorize('loyalty.view');
         $filters = $request->validate([
@@ -43,25 +42,22 @@ final class LoyaltyController
         $phone = filled($filters['phone'] ?? null) ? $phones->normalize((string) $filters['phone']) : null;
         $customerId = filled($filters['phone'] ?? null) ? ($phone === null ? 0 : ($customers->idByPhone($phone) ?? 0)) : null;
 
-        $entries = Entry::query()
-            ->when($customerId !== null, fn (Builder $query) => $query->where('customer_id', $customerId))
-            ->when($filters['type'] ?? null, fn (Builder $query, mixed $type) => $query->where('type', $type))
-            ->when($filters['from'] ?? null, fn (Builder $query, mixed $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
-            ->when($filters['to'] ?? null, fn (Builder $query, mixed $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
-            ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
+        $entries = $queries->entries($customerId, $filters['type'] ?? null, $filters['from'] ?? null, $filters['to'] ?? null, ListPage::perPage($request));
         $people = $directory->summaries(array_values(array_unique($entries->getCollection()->pluck('customer_id')->all())));
         // Tối đa một trang khách; CustomerSummary không có public id nên tra một lần mỗi khách.
         $links = array_map(fn (int $id): ?string => ($publicId = $customers->find($id)?->publicId) === null ? null : route('admin.customers.show', $publicId), array_combine(array_keys($people), array_keys($people)));
         $numbers = $orders->numbers(array_values(array_unique(array_filter($entries->getCollection()->pluck('order_id')->all()))));
-        $tierCounts = LoyaltyAccount::query()->whereNotNull('tier_id')->groupBy('tier_id')->selectRaw('tier_id, count(*) as total')->pluck('total', 'tier_id');
+        $tierCounts = $queries->customersByTier();
+
+        $tiers = $queries->tiers();
 
         return Inertia::render('Loyalty::Index', [
-            'tiers' => LoyaltyTier::query()->orderBy('threshold_amount')->get()->map(fn (LoyaltyTier $tier): array => [
+            'tiers' => $tiers->map(fn (LoyaltyTier $tier): array => [
                 'id' => $tier->id, 'code' => $tier->code, 'name' => $tier->name, 'threshold_amount' => $tier->threshold_amount,
                 'earn_multiplier' => $tier->earn_multiplier_bp / 10_000, 'customer_group_id' => $tier->customer_group_id,
-                'birthday_points' => $tier->birthday_points, 'customers' => (int) ($tierCounts[$tier->id] ?? 0),
+                'birthday_points' => $tier->birthday_points, 'customers' => $tierCounts[$tier->id] ?? 0,
             ])->all(),
-            'lock_version' => (int) LoyaltyTier::query()->sum('lock_version'),
+            'lock_version' => (int) $tiers->sum('lock_version'),
             'groups' => array_map(fn (array $group): array => ['value' => $group['id'], 'label' => $group['name']], $segments->groups()),
             'entries' => $entries->through(fn (Entry $entry): array => [
                 'id' => $entry->id,

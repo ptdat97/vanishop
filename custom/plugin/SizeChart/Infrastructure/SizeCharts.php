@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\SizeChart\Infrastructure;
 
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\MediaDirectory;
@@ -27,6 +28,34 @@ final class SizeCharts
     public const string MEDIA_OWNER = 'plg.size_chart';
 
     public function __construct(private readonly MediaDirectory $media) {}
+
+    public function find(int $id): SizeChart
+    {
+        return SizeChart::query()->findOrFail($id);
+    }
+
+    /**
+     * Bảng mặc định trước.
+     *
+     * @return Collection<int, SizeChart>
+     */
+    public function all(): Collection
+    {
+        return SizeChart::query()->orderByDesc('is_default')->orderBy('id')->get();
+    }
+
+    /**
+     * @return array<int, array<string, int>> id bảng → loại đối tượng → số lần gán
+     */
+    public function assignmentCounts(): array
+    {
+        $counts = [];
+        foreach (DB::table('plg_size_chart_assignments')->selectRaw('chart_id, target_type, count(*) as n')->groupBy('chart_id', 'target_type')->get() as $row) {
+            $counts[(int) $row->chart_id][(string) $row->target_type] = (int) $row->n;
+        }
+
+        return $counts;
+    }
 
     /**
      * @return array<int, string> id => tên (ngôn ngữ mặc định), cho ô chọn trong form

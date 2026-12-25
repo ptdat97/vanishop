@@ -30,6 +30,21 @@ final class ReviewModeration
     }
 
     /**
+     * @param  list<int>  $ids
+     * @param  StaffRef  $staff
+     * @return int số đánh giá vừa được duyệt
+     */
+    public function publishMany(array $ids, array $staff): int
+    {
+        $count = 0;
+        foreach (Review::query()->whereKey($ids)->get() as $review) {
+            $count += (int) $this->publish($review, $staff);
+        }
+
+        return $count;
+    }
+
+    /**
      * Từ chối: ảnh khách gửi bị xoá.
      *
      * @param  StaffRef  $staff

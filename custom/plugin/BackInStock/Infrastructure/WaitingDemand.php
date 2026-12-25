@@ -46,6 +46,18 @@ final class WaitingDemand
     }
 
     /**
+     * Khách của một SKU: đang chờ trước.
+     *
+     * @return LengthAwarePaginator<int, Subscription>
+     */
+    public function subscriptions(int $variantId, int $perPage): LengthAwarePaginator
+    {
+        return Subscription::query()->where('variant_id', $variantId)
+            ->orderByRaw('case when status = ? then 0 else 1 end', [Subscription::WAITING])->orderBy('id')
+            ->paginate($perPage)->withQueryString();
+    }
+
+    /**
      * Mọi dòng khớp bộ lọc, nhiều khách chờ trước — cho file CSV.
      *
      * @param  array{q: string, brand: int|null, category: int|null}  $filters

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Plugin\Bundles\Http\Controllers\Admin;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +23,7 @@ use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\Bundles\Application\AdminQueries;
 use Plugin\Bundles\Application\Bundles;
 use Plugin\Bundles\BundlesServiceProvider;
 use Plugin\Bundles\Domain\BundleConfig;
@@ -45,20 +45,16 @@ final class BundleController
         private readonly VariantDirectory $variants,
     ) {}
 
-    public function index(Request $request, ManagedPromotions $promotions): Response
+    public function index(Request $request, ManagedPromotions $promotions, AdminQueries $queries): Response
     {
         Gate::authorize('bundles.view');
         $now = now()->getTimestamp();
         $promotionIds = Gate::allows('promotion.view') ? $promotions->ids(BundlesServiceProvider::ID) : [];
         $locale = StoreLocale::default();
         $search = trim((string) $request->query('q', ''));
-        $like = '%'.addcslashes($search, '%_\\').'%';
         $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
         $sort = ListSort::fromRequest($request, ['name' => 'search_name', 'discount_percent' => 'discount_basis_points']);
-        $query = Bundle::query()->withCount('items')
-            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('slug', 'like', $like)->orWhere('search_name', 'like', $like)))
-            ->when($state !== '', fn (Builder $query) => $this->whereState($query, $state, now()));
-        $page = ($sort === null ? $query->orderBy('position')->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
+        $page = $queries->bundles($search, $state, $sort, ListPage::perPage($request));
 
         return Inertia::render('Bundles::Index', [
             'filters' => ['q' => $search, 'state' => $state],
@@ -82,23 +78,6 @@ final class BundleController
             ],
             'can' => ['manage' => Gate::allows('bundles.manage')],
         ]);
-    }
-
-    /**
-     * Cùng điều kiện với `Bundle::isRunningAt()`.
-     *
-     * @param  Builder<Bundle>  $query
-     */
-    private function whereState(Builder $query, string $state, Carbon $now): void
-    {
-        $running = fn (Builder $inner) => $inner->where('active', true)
-            ->where(fn (Builder $starts) => $starts->whereNull('starts_at')->orWhere('starts_at', '<=', $now))
-            ->where(fn (Builder $ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', $now));
-        match ($state) {
-            'off' => $query->where('active', false),
-            'outside_period' => $query->where('active', true)->whereNot($running),
-            default => $query->where($running),
-        };
     }
 
     public function create(): Response

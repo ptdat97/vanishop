@@ -6,7 +6,6 @@ namespace Plugin\SizeChart\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -28,17 +27,16 @@ final class SizeChartController
     public function index(): Response
     {
         Gate::authorize('size_chart.view');
-        $counts = DB::table('plg_size_chart_assignments')->selectRaw('chart_id, target_type, count(*) as n')->groupBy('chart_id', 'target_type')->get()
-            ->groupBy('chart_id');
+        $counts = $this->charts->assignmentCounts();
 
         return Inertia::render('SizeChart::Index', [
-            'charts' => SizeChart::query()->orderByDesc('is_default')->orderBy('id')->get()->map(fn (SizeChart $chart): array => [
+            'charts' => $this->charts->all()->map(fn (SizeChart $chart): array => [
                 'id' => $chart->id,
                 'name' => $chart->name(StoreLocale::default(), StoreLocale::default()),
                 'unit' => $chart->base_unit.($chart->display_unit ? ' → '.$chart->display_unit : ''),
                 'is_default' => $chart->is_default,
                 'active' => $chart->active,
-                'assignments' => collect($counts->get($chart->id, []))->mapWithKeys(fn (object $row): array => [$row->target_type => (int) $row->n])->all(),
+                'assignments' => $counts[$chart->id] ?? [],
             ])->all(),
             'can' => ['manage' => Gate::allows('size_chart.manage')],
             'urls' => ['create' => route('admin.plugins.vani-size-chart.create'), 'base' => route('admin.plugins.vani-size-chart.index')],
@@ -64,13 +62,13 @@ final class SizeChartController
     {
         Gate::authorize('size_chart.view');
 
-        return $this->form(SizeChart::query()->findOrFail($id));
+        return $this->form($this->charts->find($id));
     }
 
     public function update(Request $request, int $id): RedirectResponse
     {
         Gate::authorize('size_chart.manage');
-        $chart = SizeChart::query()->findOrFail($id);
+        $chart = $this->charts->find($id);
         $this->charts->save($this->validated($request), $chart, (int) $request->input('lock_version'));
 
         return back()->with('success', __('vani-size-chart::texts.size_chart_controller.size_chart_saved'));
@@ -79,7 +77,7 @@ final class SizeChartController
     public function destroy(int $id): RedirectResponse
     {
         Gate::authorize('size_chart.manage');
-        $this->charts->delete(SizeChart::query()->findOrFail($id));
+        $this->charts->delete($this->charts->find($id));
 
         return redirect()->route('admin.plugins.vani-size-chart.index')->with('success', __('vani-size-chart::texts.size_chart_controller.size_chart_deleted_every_assignment'));
     }

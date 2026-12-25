@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Plugin\Lookbook\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -13,6 +12,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\PageSeo;
+use Plugin\Lookbook\Application\LookbookQueries;
 use Plugin\Lookbook\Infrastructure\LookbookPresenter;
 use Plugin\Lookbook\LookbookServiceProvider;
 use Plugin\Lookbook\Persistence\Lookbook;
@@ -26,11 +26,12 @@ final class StorefrontController
         private readonly LookbookPresenter $presenter,
         private readonly PageSeo $seo,
         private readonly Settings $settings,
+        private readonly LookbookQueries $lookbooks,
     ) {}
 
     public function index(): View
     {
-        $paginator = $this->query()->paginate($this->perPage())->withQueryString();
+        $paginator = $this->lookbooks->publishedPage($this->perPage())->withQueryString();
 
         return view('vani-lookbook::pages.index', [
             'lookbooks' => $this->presenter->summaries($paginator->getCollection()->all(), App::getLocale()),
@@ -40,7 +41,7 @@ final class StorefrontController
 
     public function show(string $slug): View
     {
-        $lookbook = Lookbook::query()->visible()->with('images')->where('slug', $slug)->first() ?? abort(404);
+        $lookbook = $this->lookbooks->published($slug) ?? abort(404);
         // Bản ngôn ngữ chưa dịch: hiện bản mặc định, noindex (ADR-038 §5).
         $urls = [];
         foreach (StoreLocale::supported() as $locale) {
@@ -57,7 +58,7 @@ final class StorefrontController
 
     public function apiIndex(Request $request): JsonResponse
     {
-        $paginator = $this->query()->paginate(min(48, max(1, (int) $request->query('per_page', $this->perPage()))));
+        $paginator = $this->lookbooks->publishedPage(min(48, max(1, (int) $request->query('per_page', $this->perPage()))));
 
         return response()->json([
             'data' => $this->presenter->summaries($paginator->getCollection()->all(), App::getLocale()),
@@ -67,17 +68,9 @@ final class StorefrontController
 
     public function apiShow(string $slug): JsonResponse
     {
-        $lookbook = Lookbook::query()->visible()->with('images')->where('slug', $slug)->first() ?? abort(404);
+        $lookbook = $this->lookbooks->published($slug) ?? abort(404);
 
         return response()->json(['data' => $this->presenter->detail($lookbook, App::getLocale())]);
-    }
-
-    /**
-     * @return Builder<Lookbook>
-     */
-    private function query(): Builder
-    {
-        return Lookbook::query()->visible()->with('images')->orderBy('position')->orderByDesc('id');
     }
 
     private function perPage(): int

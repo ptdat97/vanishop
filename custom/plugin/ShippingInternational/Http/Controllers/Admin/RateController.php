@@ -13,7 +13,6 @@ use Modules\Shared\Contracts\StoreCountries;
 use Modules\Shared\Contracts\StoreCurrencies;
 use Plugin\ShippingInternational\Application\CountryRates;
 use Plugin\ShippingInternational\Domain\WeightBands;
-use Plugin\ShippingInternational\Persistence\CountryRate;
 
 /**
  * Admin → Phí giao quốc tế: mỗi nước đang bán (tiền tệ khác tiền tệ cửa hàng) một bảng mức cân và phí.
@@ -24,14 +23,14 @@ final class RateController
 
     public function __construct(private readonly StoreCountries $countries, private readonly StoreCurrencies $currencies) {}
 
-    public function index(): Response
+    public function index(CountryRates $countryRates): Response
     {
         Gate::authorize('shipping_international.view');
-        $rates = CountryRate::query()->get()->keyBy('country_code');
+        $rates = $countryRates->byCountry();
 
         return Inertia::render('ShippingInternational::Index', [
             'countries' => array_map(function (array $country) use ($rates): array {
-                $rate = $rates->get($country['code']);
+                $rate = $rates[$country['code']] ?? null;
                 // Bảng phí nhập ở tiền tệ cũ không dùng được nữa: hiện như chưa có phí, không đổi nghĩa con số.
                 $usable = $rate !== null && $rate->currency_code === $country['currency'];
 

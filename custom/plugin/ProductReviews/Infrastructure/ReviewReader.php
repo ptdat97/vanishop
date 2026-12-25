@@ -36,6 +36,16 @@ final class ReviewReader
         private readonly ReviewSettings $settings,
     ) {}
 
+    public function purchase(int $id): ?Purchase
+    {
+        return Purchase::query()->find($id);
+    }
+
+    public function find(int $id): ?Review
+    {
+        return Review::query()->with('purchase')->find($id);
+    }
+
     /**
      * Đánh giá công khai của một sản phẩm.
      *

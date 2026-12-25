@@ -4,11 +4,9 @@ declare(strict_types=1);
 
 namespace Plugin\CouponCode\Http\Controllers\Admin;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -27,6 +25,7 @@ use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\CouponCode\Application\AdminQueries;
 use Plugin\CouponCode\Application\Coupons;
 use Plugin\CouponCode\Application\CouponTerms;
 use Plugin\CouponCode\CouponCodeServiceProvider;
@@ -53,22 +52,17 @@ final class CouponController
         private readonly StoreCurrencies $currencies,
     ) {}
 
-    public function index(Request $request, ManagedPromotions $promotions, Vouchers $vouchers): Response
+    public function index(Request $request, ManagedPromotions $promotions, Vouchers $vouchers, AdminQueries $queries): Response
     {
         Gate::authorize('coupon_code.view');
         $now = now()->getTimestamp();
         $usage = $promotions->usage(CouponCodeServiceProvider::ID);
         $search = trim((string) $request->query('q', ''));
-        $like = '%'.addcslashes($search, '%_\\').'%';
         // Mã riêng/mã sinh hàng loạt đã phát nằm ở bảng voucher của Core (L101).
         $issued = $search === '' ? [] : $vouchers->promotionIdsByCode($search);
         $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
         $sort = ListSort::fromRequest($request, ['name' => 'name', 'period' => 'starts_at']);
-        $query = Coupon::query()
-            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('code', 'like', $like)->orWhere('prefix', 'like', $like)->orWhere('name', 'like', $like)
-                ->when($issued !== [], fn (Builder $match) => $match->orWhereIn('promotion_id', $issued))))
-            ->when($state !== '', fn (Builder $query) => $this->whereState($query, $state, now()));
-        $page = ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
+        $page = $queries->coupons($search, $issued, $state, $sort, ListPage::perPage($request));
 
         return Inertia::render('CouponCode::Index', [
             'filters' => ['q' => $search, 'state' => $state],
@@ -294,23 +288,6 @@ final class CouponController
     }
 
     /** sắp chạy | đang chạy | đã kết thúc | tắt */
-    /**
-     * Lọc theo trạng thái hiển thị — cùng điều kiện với `state()` (L100).
-     *
-     * @param  Builder<Coupon>  $query
-     */
-    private function whereState(Builder $query, string $state, Carbon $now): void
-    {
-        $started = fn (Builder $inner) => $inner->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
-        $notEnded = fn (Builder $inner) => $inner->whereNull('ends_at')->orWhere('ends_at', '>', $now);
-        match ($state) {
-            'off' => $query->where('active', false),
-            'ended' => $query->where('active', true)->where('ends_at', '<=', $now),
-            'scheduled' => $query->where('active', true)->where('starts_at', '>', $now)->where($notEnded),
-            default => $query->where('active', true)->where($started)->where($notEnded),
-        };
-    }
-
     private function state(Coupon $coupon, int $now): string
     {
         return match (true) {

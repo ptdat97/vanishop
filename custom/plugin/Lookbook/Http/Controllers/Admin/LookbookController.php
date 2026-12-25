@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Plugin\Lookbook\Http\Controllers\Admin;
 
-use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,6 +16,7 @@ use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\Lookbook\Application\LookbookQueries;
 use Plugin\Lookbook\Infrastructure\LookbookPresenter;
 use Plugin\Lookbook\Infrastructure\Lookbooks;
 use Plugin\Lookbook\Persistence\Lookbook;
@@ -33,14 +33,12 @@ final class LookbookController
         private readonly CatalogLookup $catalog,
     ) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request, LookbookQueries $queries): Response
     {
         Gate::authorize('lookbook.view');
         $perPage = ListPage::perPage($request);
         $search = trim((string) $request->query('q', ''));
-        $paginator = Lookbook::query()->withCount('images')
-            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $inner) => $inner->where('slug', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('search_name', 'like', '%'.addcslashes($search, '%_\\').'%')))
-            ->orderBy('position')->orderByDesc('id')->paginate($perPage)->withQueryString();
+        $paginator = $queries->search($search, $perPage);
         $covers = $this->media->find(array_values(array_filter($paginator->getCollection()->pluck('cover_media_id')->all())));
 
         return Inertia::render('Lookbook::Index', [

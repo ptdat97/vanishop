@@ -60,7 +60,7 @@ final class ReviewApiController
 
     public function store(ReviewRequest $request): JsonResponse
     {
-        $purchase = Purchase::query()->find((int) $request->validated('purchase_id'));
+        $purchase = $this->reader->purchase((int) $request->validated('purchase_id'));
         if ($purchase === null || ! self::owns($request, $purchase)) {
             return self::notFound();
         }
@@ -70,7 +70,7 @@ final class ReviewApiController
 
     public function update(ReviewRequest $request, int $review): JsonResponse
     {
-        $current = Review::query()->with('purchase')->find($review);
+        $current = $this->reader->find($review);
         if ($current === null || ! self::owns($request, $current->purchase)) {
             return self::notFound();
         }

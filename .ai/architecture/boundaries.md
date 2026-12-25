@@ -40,7 +40,7 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | R5, R35 | Plugin chỉ dùng API `#[PluginApi]`; không thay binding/route/middleware Core | `ArchitectureTest`, `MicrokernelTest`, `PluginApiSnapshotTest` |
 | R7, M1, C1 | Liên module chỉ qua Contracts/Events, theo thứ tự nạp | `ModuleBoundaryTest` |
 | R8 | Domain không phụ thuộc framework/hạ tầng | `ArchitectureTest` |
-| R9/D4 | Controller Core không query; controller Core và plugin không ghi model, không mở transaction | `ModuleBoundaryTest` |
+| R9/D4 | Controller Core và plugin không query, không ghi model, không mở transaction | `ModuleBoundaryTest` |
 | [bounded-contexts §4](../../docs/02-architecture/bounded-contexts.md#4-cấu-trúc-một-module-pragmatic-ddd) | Trong một module/plugin: Http → Application → Domain, Persistence → Domain; Contracts/Events không dùng lớp trong (ngoại lệ: `INNER_LAYER_EXCEPTIONS`, chỉ được ngắn lại) | `ModuleBoundaryTest` |
 | R11, ADR-042 | Chỉ chủ bảng query bảng; plugin không chạm bảng tồn | `ModuleBoundaryTest`, `MicrokernelTest` |
 | R12 | Checkout không gọi HTTP; gọi ngoài sau `ExternalCalls::guard()` | `ArchitectureTest`, `TransactionBoundaryTest` |

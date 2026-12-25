@@ -97,10 +97,7 @@ final class ReviewController
     {
         Gate::authorize('reviews.moderate');
         $ids = $request->validate(['ids' => ['required', 'array', 'max:100'], 'ids.*' => ['integer']])['ids'];
-        $count = 0;
-        foreach (Review::query()->whereKey($ids)->get() as $review) {
-            $count += (int) $this->moderation->publish($review, self::staff($request));
-        }
+        $count = $this->moderation->publishMany(array_values(array_map('intval', $ids)), self::staff($request));
 
         return back()->with('success', __('vani-product-reviews::texts.approved', ['count' => $count]));
     }

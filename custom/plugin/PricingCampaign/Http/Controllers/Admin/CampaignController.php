@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace Plugin\PricingCampaign\Http\Controllers\Admin;
 
 use Closure;
-use Illuminate\Contracts\Database\Query\Builder;
-use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -34,6 +31,7 @@ use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\PricingCampaign\Application\AdminQueries;
 use Plugin\PricingCampaign\Application\PricingCampaigns;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
 use Plugin\PricingCampaign\Persistence\PricingCampaignItem;
@@ -52,6 +50,7 @@ final class CampaignController
         private readonly PricingCampaigns $campaigns,
         private readonly CatalogLookup $catalog,
         private readonly CustomerSegments $segments,
+        private readonly AdminQueries $queries,
     ) {}
 
     public function index(Request $request, PriceQuotas $quotas): Response
@@ -61,10 +60,7 @@ final class CampaignController
         $search = trim((string) $request->query('q', ''));
         $state = in_array($request->query('state'), self::STATES, true) ? (string) $request->query('state') : '';
         $sort = ListSort::fromRequest($request, ['name' => 'name', 'period' => 'starts_at']);
-        $query = PricingCampaign::query()->withCount('items')
-            ->when($search !== '', fn (EloquentBuilder $query) => $query->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
-            ->when($state !== '', fn (EloquentBuilder $query) => $this->whereState($query, $state, now()));
-        $page = ($sort === null ? $query->orderByDesc('id') : $sort->apply($query))->paginate(ListPage::perPage($request))->withQueryString();
+        $page = $this->queries->campaigns($search, $state, $sort, ListPage::perPage($request));
 
         $listQuotas = $quotas->statuses($page->getCollection()->pluck('price_list_id')->filter()->map(fn (mixed $id): int => (int) $id)->values()->all());
 
@@ -91,22 +87,6 @@ final class CampaignController
             'urls' => ['create' => route('admin.plugins.vani-pricing-campaign.create'), 'storefront' => LocalizedUrls::route('storefront.p.vani-pricing-campaign.index')],
             'can' => ['manage' => Gate::allows('pricing_campaign.manage')],
         ]);
-    }
-
-    /**
-     * Cùng điều kiện với `PricingCampaign::state()` (trừ khung giờ của lịch lặp).
-     *
-     * @param  EloquentBuilder<PricingCampaign>  $query
-     */
-    private function whereState(EloquentBuilder $query, string $state, Carbon $now): void
-    {
-        $live = fn () => $query->whereNotIn('status', ['draft', 'stopped']);
-        match ($state) {
-            'draft', 'stopped' => $query->where('status', $state),
-            'ended' => $live()->where('ends_at', '<=', $now),
-            'scheduled' => $live()->where('starts_at', '>', $now)->where('ends_at', '>', $now),
-            default => $live()->where('starts_at', '<=', $now)->where('ends_at', '>', $now),
-        };
     }
 
     public function create(): Response
@@ -253,9 +233,7 @@ final class CampaignController
                 $warnings[] = __('vani-pricing-campaign::texts.warning_quota_over_stock', ['name' => $names[$item->product_id]['name'] ?? '#'.$item->product_id, 'quota' => $item->quota, 'stock' => $stock]);
             }
         }
-        $overlap = PricingCampaign::query()->whereKeyNot($campaign->id)->where('status', 'active')
-            ->where('starts_at', '<', $campaign->ends_at)->where('ends_at', '>', $campaign->starts_at)
-            ->whereHas('items', fn (Builder $query) => $query->whereIn('product_id', $campaign->items->pluck('product_id')))->pluck('name')->all();
+        $overlap = $this->queries->overlapping($campaign);
         if ($overlap !== []) {
             $warnings[] = __('vani-pricing-campaign::texts.warning_overlap', ['names' => implode(', ', $overlap)]);
         }

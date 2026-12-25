@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Plugin\Workflow\Http\Controllers\Admin;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -18,8 +17,8 @@ use Modules\Ordering\Contracts\OrderReader;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreClock;
+use Plugin\Workflow\Application\AdminQueries;
 use Plugin\Workflow\Application\RunAdministration;
-use Plugin\Workflow\Persistence\WorkflowRule;
 use Plugin\Workflow\Persistence\WorkflowRun;
 
 /**
@@ -27,7 +26,7 @@ use Plugin\Workflow\Persistence\WorkflowRun;
  */
 final class RunController
 {
-    public function index(Request $request, OrderReader $orders, Customers $customers, PhoneNumberPolicy $phones): Response
+    public function index(Request $request, OrderReader $orders, Customers $customers, PhoneNumberPolicy $phones, AdminQueries $queries): Response
     {
         Gate::authorize('workflow.view');
         $filters = $request->validate([
@@ -42,14 +41,7 @@ final class RunController
         $phone = filled($filters['phone'] ?? null) ? $phones->normalize((string) $filters['phone']) : null;
         $customerId = filled($filters['phone'] ?? null) ? ($phone === null ? 0 : ($customers->idByPhone($phone) ?? 0)) : null;
 
-        $runs = WorkflowRun::query()->with('rule:id,name')
-            ->when($filters['rule'] ?? null, fn (Builder $query, mixed $rule) => $query->where('rule_id', (int) $rule))
-            ->when($filters['status'] ?? null, fn (Builder $query, mixed $status) => $query->where('status', $status))
-            ->when($filters['from'] ?? null, fn (Builder $query, mixed $from) => $query->where('created_at', '>=', StoreClock::fromInput($from.'T00:00')))
-            ->when($filters['to'] ?? null, fn (Builder $query, mixed $to) => $query->where('created_at', '<', StoreClock::fromInput($to.'T00:00')->addDay()))
-            ->when($orderId !== null, fn (Builder $query) => $query->where('order_id', $orderId))
-            ->when($customerId !== null, fn (Builder $query) => $query->where('customer_id', $customerId))
-            ->orderByDesc('id')->paginate(ListPage::perPage($request))->withQueryString();
+        $runs = $queries->runs($filters, $orderId, $customerId, ListPage::perPage($request));
         $numbers = $orders->numbers(array_values(array_unique(array_filter($runs->getCollection()->pluck('order_id')->all()))));
 
         return Inertia::render('Workflow::Runs', [
@@ -77,7 +69,7 @@ final class RunController
             'pagination' => ListPage::props($runs),
             'filters' => ['rule' => $filters['rule'] ?? null, 'status' => $filters['status'] ?? null, 'from' => $filters['from'] ?? null,
                 'to' => $filters['to'] ?? null, 'order' => $filters['order'] ?? '', 'phone' => $filters['phone'] ?? ''],
-            'rules' => WorkflowRule::query()->orderBy('name')->get(['id', 'name'])->map(fn (WorkflowRule $rule): array => ['value' => $rule->id, 'label' => $rule->name])->all(),
+            'rules' => $queries->ruleOptions(),
             'statuses' => array_map(fn (string $status): array => ['value' => $status, 'label' => __("vani-workflow::texts.statuses.{$status}")], WorkflowRun::STATUSES),
             'urls' => ['index' => route('admin.plugins.vani-workflow.runs.index'),
                 'retry' => route('admin.plugins.vani-workflow.runs.retry'), 'cancel' => route('admin.plugins.vani-workflow.runs.cancel')],

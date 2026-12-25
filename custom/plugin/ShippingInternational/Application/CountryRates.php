@@ -11,6 +11,14 @@ use Plugin\ShippingInternational\Persistence\CountryRate;
 
 final class CountryRates
 {
+    /**
+     * @return array<string, CountryRate> mã nước → bảng phí
+     */
+    public function byCountry(): array
+    {
+        return CountryRate::query()->get()->keyBy('country_code')->all();
+    }
+
     /** Lưu bảng phí của một nước; `$lockVersion` null = nước chưa có bảng phí. Người khác vừa lưu → lỗi, không ghi đè. */
     public function save(string $country, string $currency, WeightBands $bands, ?int $lockVersion): void
     {

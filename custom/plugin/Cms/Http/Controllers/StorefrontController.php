@@ -5,18 +5,17 @@ declare(strict_types=1);
 namespace Plugin\Cms\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\PageSeo;
+use Plugin\Cms\Application\ContentQueries;
 use Plugin\Cms\Infrastructure\ContentPresenter;
 use Plugin\Cms\Infrastructure\PublishSchedule;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Content;
-use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
 
 /**
@@ -27,11 +26,11 @@ final class StorefrontController
 {
     private const int PER_PAGE = 12;
 
-    public function __construct(private readonly ContentPresenter $presenter, private readonly PageSeo $seo, private readonly PublishSchedule $schedule) {}
+    public function __construct(private readonly ContentPresenter $presenter, private readonly PageSeo $seo, private readonly PublishSchedule $schedule, private readonly ContentQueries $contents) {}
 
     public function page(Request $request, string $slug): View|RedirectResponse
     {
-        $page = $this->visible(Page::query(), $request, $slug);
+        $page = $this->visible($this->contents->page($slug, App::getLocale()), $request);
         if (($moved = $this->localize('storefront.p.vani-cms.page', $page, $slug, $request)) !== null) {
             return $moved;
         }
@@ -49,12 +48,12 @@ final class StorefrontController
      */
     public function post(Request $request, string $slug): View|RedirectResponse
     {
-        $category = Category::findBySlug(Category::query(), $slug, App::getLocale());
+        $category = $this->contents->category($slug, App::getLocale());
         if ($category !== null) {
             return $this->localize('storefront.p.vani-cms.post', $category, $slug, $request) ?? $this->listing($category);
         }
 
-        $post = $this->visible(Post::query()->withTexts(App::getLocale()), $request, $slug);
+        $post = $this->visible($this->contents->post($slug, App::getLocale()), $request);
         if (($moved = $this->localize('storefront.p.vani-cms.post', $post, $slug, $request)) !== null) {
             return $moved;
         }
@@ -64,16 +63,15 @@ final class StorefrontController
 
     public function apiPage(string $slug): JsonResponse
     {
-        $page = Page::findBySlug(Page::query()->published(), $slug, App::getLocale()) ?? abort(404);
+        $page = $this->contents->publishedPage($slug, App::getLocale()) ?? abort(404);
 
         return response()->json(['data' => $this->presenter->page($page)]);
     }
 
     public function apiPosts(Request $request): JsonResponse
     {
-        $category = $request->filled('category') ? Category::findBySlug(Category::query(), (string) $request->query('category'), App::getLocale()) ?? abort(404) : null;
-        $posts = Post::query()->published()->withTexts(App::getLocale())->when($category !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('category_id', $category->id))
-            ->orderByDesc('published_at')->orderByDesc('id')->paginate(min(50, max(1, (int) $request->query('per_page', self::PER_PAGE))));
+        $category = $request->filled('category') ? $this->contents->category((string) $request->query('category'), App::getLocale()) ?? abort(404) : null;
+        $posts = $this->contents->publishedPosts($category, App::getLocale(), min(50, max(1, (int) $request->query('per_page', self::PER_PAGE))));
 
         return response()->json([
             'data' => $this->presenter->postSummaries($posts->getCollection()->all()),
@@ -83,12 +81,12 @@ final class StorefrontController
 
     public function apiCategories(): JsonResponse
     {
-        return response()->json(['data' => Category::query()->with('translations')->orderBy('sort_order')->orderBy('name')->get()->map(fn (Category $category): array => $this->presenter->apiCategory($category))->all()]);
+        return response()->json(['data' => $this->contents->categories()->map(fn (Category $category): array => $this->presenter->apiCategory($category))->all()]);
     }
 
     public function apiPost(string $slug): JsonResponse
     {
-        $post = Post::findBySlug(Post::query()->published()->withTexts(App::getLocale()), $slug, App::getLocale()) ?? abort(404);
+        $post = $this->contents->publishedPost($slug, App::getLocale()) ?? abort(404);
 
         return response()->json(['data' => $this->presenter->post($post)]);
     }
@@ -96,27 +94,24 @@ final class StorefrontController
     private function listing(?Category $category): View
     {
         $this->schedule->limitPageCache(Post::class);
-        $posts = Post::query()->published()->withTexts(App::getLocale())->when($category !== null, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->where('category_id', $category->id))
-            ->orderByDesc('published_at')->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString();
+        $posts = $this->contents->publishedPosts($category, App::getLocale(), self::PER_PAGE)->withQueryString();
 
         return view('vani-cms::pages.blog', [
             'posts' => $this->presenter->postSummaries($posts->getCollection()->all()),
             'paginator' => $posts,
             'category' => $category === null ? null : $this->presenter->category($category),
-            'categories' => Category::query()->whereHas('posts', fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->published())->withTexts(App::getLocale())->orderBy('sort_order')->orderBy('name')->get()
-                ->map(fn (Category $item): array => $this->presenter->category($item))->all(),
+            'categories' => $this->contents->categoriesWithPosts(App::getLocale())->map(fn (Category $item): array => $this->presenter->category($item))->all(),
         ]);
     }
 
     /**
      * @template T of Content
      *
-     * @param  Builder<T>  $query
+     * @param  T|null  $item
      * @return T
      */
-    private function visible(Builder $query, Request $request, string $slug): Content
+    private function visible(?Content $item, Request $request): Content
     {
-        $item = $query->getModel()::findBySlug($query, $slug, App::getLocale());
         abort_if($item === null || (! $item->isPublic() && ! $request->hasValidSignature()), 404);
 
         return $item;

@@ -6,6 +6,7 @@ namespace Plugin\StoreContents\Infrastructure;
 
 use DateTimeImmutable;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Catalog\Contracts\ContentImages;
@@ -46,6 +47,14 @@ final class ExtraContent
         private readonly Settings $settings,
         private readonly ContentImages $contentImages,
     ) {}
+
+    /**
+     * @return Collection<int, Banner>
+     */
+    public function allBanners(): Collection
+    {
+        return Banner::query()->orderByDesc('id')->get();
+    }
 
     /**
      * Thanh thông báo đang hiệu lực (bật, trong khung giờ, có ít nhất một dòng) hoặc null.
