@@ -39,7 +39,7 @@
     {{-- Sản phẩm gắn với bài (1.4.0): thẻ sản phẩm của theme. --}}
     @if (($post['products'] ?? []) !== [])
         <section class="mx-auto mt-14 max-w-5xl" data-cms-post-products>
-            <h2 class="vani-section-title mb-5 border-b border-border pb-4">{{ __('vani-cms::storefront.post_products') }}</h2>
+            <h2 class="vani-section-title mb-6 border-b border-border pb-4">{{ __('vani-cms::storefront.post_products') }}</h2>
             @include('theme::partials.product-grid', ['products' => $post['products']])
         </section>
     @endif
