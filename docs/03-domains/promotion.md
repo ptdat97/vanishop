@@ -122,7 +122,7 @@ Campaign gói **khuyến mãi + bảng giá sale/thành viên** chạy chung m�
 
 ## 5.2 Lượt mỗi khách, mã riêng, giảm tối đa, trần theo giá gốc (Implemented, 0.5.109)
 
-- **Lượt mỗi khách.** Báo giá checkout của khách vãng lai tra SĐT để kiểm lượt đã dùng. Vượt giới hạn trả `customer_limit`. Khi đặt đơn, `recordUsage` tăng bộ đếm có điều kiện trong transaction để xử lý hai đơn đồng thời. Huỷ đơn hoàn lượt. Gộp hồ sơ chuyển voucher riêng và cộng bộ đếm của hai hồ sơ.
+- **Lượt mỗi khách.** Báo giá checkout của khách vãng lai tra SĐT để kiểm lượt đã dùng. Vượt giới hạn trả `customer_limit`. Khi đặt đơn, `recordUsage` tăng bộ đếm có điều kiện trong transaction để xử lý hai đơn đồng thời. Huỷ đơn hoàn lượt. Điều kiện theo khách (đơn đầu tiên, nhóm khách, tag, mã riêng) chỉ xét khách **đã đăng nhập**, giống nhau ở báo giá và lúc đặt; khách vãng lai không đủ điều kiện dù SĐT đã có hồ sơ. Gộp hồ sơ chuyển voucher riêng và cộng bộ đếm của hai hồ sơ.
 - **Mã riêng:** `vouchers.customer_id` — chỉ khách đó dùng được; khách khác/chưa đăng nhập nhận `not_owner`. Contract `Vouchers` cho plugin phát mã (mã chào mừng, ví voucher). Admin hiện cột "Khách" (id; tên do plugin hiện).
 - **Giảm tối đa:** `percent_off_product.max_amount` kẹp tổng giảm của khuyến mãi, chia lại theo tỷ trọng dòng.
 - **Trần theo giá gốc:** `PromotionLine::$compareAt` (giá gạch khi dòng có giá từ bảng giá sale/thành viên hoặc giá gốc nhập tay). Trần của dòng = `max_bp × giá gốc × số lượng`, trừ phần đã giảm bằng giá (giá gốc − giá bán) — flash sale −50% thì không giảm thêm khi trần 50%. Dòng không có giá gạch: như cũ.

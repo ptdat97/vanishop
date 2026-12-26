@@ -202,7 +202,9 @@ final class CheckoutService implements Checkout, VoucherPreview
 
             $body = DB::transaction(function () use ($request, $customerId, $claim): array {
                 $cart = $this->carts->lockForCheckout($request->cart);
-                $context = $this->context($cart, $request, $customerId);
+                // Tính tổng như báo giá: chỉ khách đăng nhập là "khách" của điều kiện khuyến mãi (đơn đầu tiên, nhóm, tag, mã riêng).
+                // Hồ sơ theo SĐT chưa xác minh chỉ dùng cho đơn, lượt mỗi khách và suất giá — nếu không, tổng lệch báo giá mãi.
+                $context = $this->context($cart, $request, $this->signedInCustomer(), $customerId);
                 $totals = $this->pipeline->run($context);
                 // Mã của giỏ được xác thực lại với giỏ, địa chỉ, phương thức giao lúc đặt; mã hỏng → từ chối (0.5.194).
                 if ($totals->rejectedVouchers !== []) {
@@ -299,7 +301,10 @@ final class CheckoutService implements Checkout, VoucherPreview
         return $this->customers->resolveForCheckout($phone->e164, (string) $contact['full_name'], $email === '' ? null : $email);
     }
 
-    private function context(CartView $cart, CheckoutRequest $request, ?int $customerId): TotalsContext
+    /**
+     * @param  ?int  $usageCustomerId  hồ sơ theo SĐT đã biết của khách vãng lai (lúc đặt); null → tra theo SĐT (báo giá)
+     */
+    private function context(CartView $cart, CheckoutRequest $request, ?int $customerId, ?int $usageCustomerId = null): TotalsContext
     {
         $lines = [];
         // Chỉ dòng khách chọn để thanh toán (reference-parity §3.8): khuyến mãi, phí, thuế tính trên phần này.
@@ -320,7 +325,9 @@ final class CheckoutService implements Checkout, VoucherPreview
         // Thuộc tính ngữ cảnh cho khuyến mãi (mã giới thiệu, chiến dịch…) do plugin bổ sung từ request.
         $attributes = Hook::filter('vani.checkout.context', [], $request);
         $attributes = is_array($attributes) ? array_filter($attributes, 'is_string', ARRAY_FILTER_USE_KEY) : [];
-        if ($customerId === null && ($phone = Phones::parse((string) ($request->contact['phone'] ?? ''), $this->addresses->country($request->shippingAddress ?? []))) !== null) {
+        if ($customerId === null && $usageCustomerId !== null) {
+            $attributes['promotion_usage_customer_id'] = $usageCustomerId;
+        } elseif ($customerId === null && ($phone = Phones::parse((string) ($request->contact['phone'] ?? ''), $this->addresses->country($request->shippingAddress ?? []))) !== null) {
             $attributes['promotion_usage_customer_id'] = $this->customers->idByPhone($phone->e164);
         }
 

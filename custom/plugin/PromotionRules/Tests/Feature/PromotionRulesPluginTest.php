@@ -10,6 +10,7 @@ use Modules\Customer\Application\CustomerSegmentService;
 use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerGroup;
+use Modules\Customer\Tests\Feature\CustomerTestHelpers;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -39,6 +40,7 @@ use Plugin\PromotionRules\Domain\Rules\MinQuantityRule;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../../modules/Customer/Tests/Feature/CustomerTestHelpers.php';
 
 beforeEach(function () {
     $this->brand = Brand::factory()->create(['slug' => 'brand-promo']);
@@ -332,6 +334,35 @@ it('giảm theo sản phẩm hoặc collection qua rule plugin, còn giảm cấ
     'fixed amount on selected products' => ['amount_off_product', 'in_products', ['amount' => 20_000], [1 => 40_000]],
     'percentage on selected collections' => ['percent_off_product', 'in_collections', ['basis_points' => 2000], [1 => 40_000]],
     'order discount with product eligibility' => ['amount_off_order', 'in_products', ['amount' => 50_000], [1 => 20_000, 2 => 30_000]],
+]);
+
+it('khuyến mãi theo khách: khách vãng lai đặt được đúng tổng đã báo giá và không được giảm; khách đăng nhập được giảm ở cả hai bước', function (string $rule, array $config) {
+    installPromotionRules();
+    ['s' => $variant] = C::store();
+    $customer = CustomerTestHelpers::account();
+    $group = T::seed(fn () => CustomerGroup::query()->create(['code' => 'vip', 'name' => 'VIP']));
+    app(CustomerSegmentService::class)->assign($customer, $group->id, ['kol']);
+    $promotion = C::promotion();
+    T::seed(fn () => $promotion->rules()->create(['rule_type' => $rule, 'config' => $config]));
+
+    // Cùng SĐT 0912345678: khách vãng lai có hồ sơ đủ điều kiện nhưng chưa đăng nhập.
+    foreach (['guest' => [330_000, 0], 'member' => [300_000, 30_000]] as $who => [$total, $discount]) {
+        $auth = $who === 'member' ? CustomerTestHelpers::auth(CustomerTestHelpers::login($this)) : [];
+        $created = $this->postJson('/api/storefront/v1/carts', [], $auth)->assertCreated();
+        $headers = [...$auth, 'X-Vani-Cart-Token' => $created->json('meta.token')];
+        $cart = $created->json('data.id');
+        $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $variant->id, 'quantity' => 1], $headers)->assertOk();
+        $this->postJson("/api/storefront/v1/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()->assertJsonPath('data.total.amount', $total);
+        $this->postJson("/api/storefront/v1/checkout/{$cart}/orders", C::orderPayload(['expected_total' => $total]), [...$headers, 'Idempotency-Key' => "customer-rule-{$cart}"])->assertCreated();
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        expect([$order->customer_id, $order->total_amount, $order->discount_amount])->toBe([$customer->id, $total, $discount]);
+        $order->update(['order_status' => 'cancelled']); // đơn huỷ không tính là đơn đầu tiên
+    }
+})->with([
+    'đơn đầu tiên' => ['first_order_only', []],
+    'nhóm khách' => ['in_customer_groups', ['groups' => ['vip']]],
+    'tag khách' => ['customer_has_tags', ['tags' => ['kol'], 'match' => 'any']],
 ]);
 
 it('Buy X Get Y dùng đơn vị riêng cho X và Y, chọn Y rẻ nhất và tính lại khi khách bớt X', function () {
