@@ -33,7 +33,7 @@ final class SendNotificationJob implements ShouldQueue
         $this->onQueue('notifications');
     }
 
-    public function handle(ChannelRegistry $channels, CustomerMessages $messages): void
+    public function handle(ChannelRegistry $channels, CustomerMessages $messages, DeliveryFallback $fallback): void
     {
         $log = NotificationLog::query()->find($this->logId);
         if ($log === null || $log->status !== NotificationLog::QUEUED) {
@@ -48,6 +48,7 @@ final class SendNotificationJob implements ShouldQueue
         $reason = app(NotificationService::class)->skipReason($log->category, $log->channel, $log->customer_id, $log->recipient);
         if ($reason !== null) {
             $log->update(['status' => NotificationLog::SKIPPED, 'error' => $reason]);
+            $fallback->promote($log);
             $messages->forgetIfAnonymized($log);
 
             return;
@@ -67,16 +68,23 @@ final class SendNotificationJob implements ShouldQueue
 
         if ($result->isSent()) {
             $log->update(['status' => NotificationLog::SENT, 'attempts' => $attempt, 'sent_at' => now(), 'provider_message_id' => $result->providerMessageId, 'error' => null]);
+            $fallback->discard($log);
             $messages->forgetIfAnonymized($log);
 
             return;
         }
 
-        $retry = $result->isRetryable() && $attempt < $this->tries;
+        $retry = $result->isRetryable() && $attempt < ($fallback->available($log) ? DeliveryFallback::TRIES_BEFORE_FALLBACK : $this->tries);
+        // Kênh sau nhận thay thì tin này không còn là việc phải gửi lại.
+        $replaced = ! $retry && $fallback->promote($log);
         $log->update([
-            'status' => $retry ? NotificationLog::QUEUED : NotificationLog::FAILED,
+            'status' => match (true) {
+                $retry => NotificationLog::QUEUED,
+                $replaced => NotificationLog::SKIPPED,
+                default => NotificationLog::FAILED,
+            },
             'attempts' => $attempt,
-            'error' => mb_substr((string) $result->error, 0, 500),
+            'error' => mb_substr(($replaced ? DeliveryFallback::REPLACED : '').$result->error, 0, 500),
         ]);
 
         if ($retry) {

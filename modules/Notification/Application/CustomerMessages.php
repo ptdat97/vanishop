@@ -61,7 +61,7 @@ final class CustomerMessages
      */
     private function erase(Closure $scope): void
     {
-        NotificationLog::query()->where($scope)->whereIn('status', [NotificationLog::QUEUED, NotificationLog::FAILED])
+        NotificationLog::query()->where($scope)->whereIn('status', [NotificationLog::QUEUED, NotificationLog::STANDBY, NotificationLog::FAILED])
             ->update(['status' => NotificationLog::SKIPPED, 'error' => self::ANONYMIZED]);
         NotificationLog::query()->where($scope)->update(['recipient' => '', 'subject' => null, 'body' => null, 'meta' => null]);
     }

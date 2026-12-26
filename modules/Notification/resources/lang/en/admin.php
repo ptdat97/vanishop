@@ -3,6 +3,23 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'channels_index' => [
+        'create_template' => 'Create template',
+        'event' => 'Event',
+        'mode' => 'When a message can go through several channels',
+        'modes' => [
+            'all' => 'Send through every enabled channel',
+            'all_help' => 'Customers may receive the same message in several places.',
+            'first' => 'Try channels one by one, in priority order',
+            'first_help' => 'Each message goes through the first usable channel only. If that channel fails twice, or reports it cannot deliver, the next one takes over.',
+        ],
+        'no_template' => 'No template',
+        'one_channel' => 'Only one channel is available. Enable another channel plugin to set a priority order and fallbacks.',
+        'order' => 'Priority order',
+        'subtitle' => 'Choose which channels announce each event.',
+        'title' => 'Channels',
+        'toggle_label' => 'Send “:event” through :channel',
+    ],
     'logs_index' => [
         'all_statuses' => 'All statuses',
         'apply' => 'Apply',

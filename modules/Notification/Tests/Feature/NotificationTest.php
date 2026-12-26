@@ -14,6 +14,7 @@ use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Application\ChannelRegistry;
 use Modules\Notification\Application\CustomerMessages;
+use Modules\Notification\Application\DeliveryFallback;
 use Modules\Notification\Application\SendNotificationJob;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\NotificationType;
@@ -107,7 +108,7 @@ it('lỗi tạm thời → chờ thử lại; lỗi vĩnh viễn → failed', fu
     $log = NotificationLog::query()->where('channel', 'sms')->sole();
     expect($log->status)->toBe('queued')->and($log->attempts)->toBe(1)->and($log->error)->toBe('http 503');
 
-    (new SendNotificationJob($log->id))->handle(app(ChannelRegistry::class), app(CustomerMessages::class));
+    (new SendNotificationJob($log->id))->handle(app(ChannelRegistry::class), app(CustomerMessages::class), app(DeliveryFallback::class));
     expect($log->fresh()->status)->toBe('failed')->and($log->fresh()->attempts)->toBe(2)->and($log->fresh()->error)->toBe('invalid phone');
 });
 
@@ -151,7 +152,7 @@ it('tin marketing chỉ gửi khi có consent theo kênh; không consent → ghi
     Queue::assertPushed(SendNotificationJob::class);
     $customer->update(['email' => 'mai@example.com']);
     $queued = NotificationLog::query()->where('idempotency_key', 'promo:3:mail')->sole();
-    (new SendNotificationJob($queued->id))->handle(app(ChannelRegistry::class), app(CustomerMessages::class));
+    (new SendNotificationJob($queued->id))->handle(app(ChannelRegistry::class), app(CustomerMessages::class), app(DeliveryFallback::class));
     expect($queued->refresh())->status->toBe('skipped')->error->toBe('email.unverified');
 });
 
@@ -216,7 +217,7 @@ it('?type=: mở sẵn mẫu của loại tin — chưa có mẫu thì điền m
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'notifications.view', 'notifications.manage'])->create(), 'staff');
 
     $this->get('/admin/notifications/templates?type=plugin_welcome')->assertInertia(fn (Assert $page) => $page
-        ->where('focus', ['type' => 'plugin_welcome', 'channel' => 'mail', 'subject' => __('notification::admin.templates_index.save'), 'body' => 'Xin chào {{ customer_name }}']));
+        ->where('focus', ['type' => 'plugin_welcome', 'channel' => 'mail', 'exact' => false, 'subject' => __('notification::admin.templates_index.save'), 'body' => 'Xin chào {{ customer_name }}']));
     $this->get('/admin/notifications/templates?type=khong_co')->assertInertia(fn (Assert $page) => $page->where('focus', null));
     $this->get('/admin/notifications/templates')->assertInertia(fn (Assert $page) => $page->where('focus', null));
 });

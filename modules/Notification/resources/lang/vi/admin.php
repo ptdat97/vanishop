@@ -3,6 +3,23 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'channels_index' => [
+        'create_template' => 'Tạo mẫu',
+        'event' => 'Sự kiện',
+        'mode' => 'Khi một tin gửi được qua nhiều kênh',
+        'modes' => [
+            'all' => 'Gửi mọi kênh đang bật',
+            'all_help' => 'Khách có thể nhận cùng một tin ở nhiều nơi.',
+            'first' => 'Gửi lần lượt theo thứ tự ưu tiên',
+            'first_help' => 'Mỗi tin chỉ gửi qua kênh đầu tiên dùng được. Kênh đó lỗi hai lần, hoặc báo không gửi được, thì chuyển sang kênh kế tiếp.',
+        ],
+        'no_template' => 'Chưa có mẫu',
+        'one_channel' => 'Đang có một kênh gửi. Bật thêm plugin kênh để chọn thứ tự ưu tiên và kênh dự phòng.',
+        'order' => 'Thứ tự ưu tiên',
+        'subtitle' => 'Chọn sự kiện nào báo qua kênh nào.',
+        'title' => 'Kênh gửi',
+        'toggle_label' => 'Gửi “:event” qua :channel',
+    ],
     'logs_index' => [
         'all_statuses' => 'Mọi trạng thái',
         'apply' => 'Áp dụng',

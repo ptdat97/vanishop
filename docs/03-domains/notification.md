@@ -26,6 +26,7 @@ flowchart LR
 ```
 
 - **Chọn mẫu tin**: với mỗi kênh, mẫu đang bật của loại tin; locale của người nhận ghi đè `vi` (tin đơn hàng: `orders.locale` — 0.3.62). Kênh chỉ dùng khi plugin cung cấp kênh đang bật và `canReach()` người nhận (email cho `mail`, SĐT cho kênh nhắn tin).
+- **Cách gửi khi có nhiều kênh** (Admin → Thông báo → Kênh gửi, `DeliverySettings`): *gửi mọi kênh đang bật* (mặc định), hoặc *lần lượt theo thứ tự ưu tiên*. Kiểu lần lượt ghi một dòng nhật ký cho mỗi kênh dùng được, chung `group_key`: kênh đầu xếp hàng, các kênh sau chờ ở `standby`. Kênh đang gửi báo lỗi vĩnh viễn, hoặc lỗi tạm thời hai lần, thì tin sang kênh kế tiếp (`DeliveryFallback`); dòng cũ thành `skipped` với `fallback.used: <lỗi>`, không tính là tin lỗi cần gửi lại. Gửi được thì các kênh chờ thành `skipped` với `fallback.not_needed`. Kênh cuối cùng vẫn thử đủ 5 lần. Event chạy lại sau khi cửa hàng đổi thứ tự không gửi thêm kênh nào.
 - **Render lúc xếp hàng**: `subject`, `body` và mọi chuỗi trong `meta` (tham số riêng của kênh) được render rồi lưu vào nhật ký → mọi lần thử gửi cùng một nội dung.
 - **Idempotent (R18)**: `idempotency_key = <key của sự việc>:<kênh>` unique; listener chạy lại không gửi trùng. Key của Core: `order_placed:<order id>` (cả đơn đổi hàng), `order_updated:<mã lần sửa>`, `order_cancelled:<order id>`, `shipment_shipped:<shipment id>`, `shipment_delivered:<shipment id>`, `staff_order_placed:<order id>:<sha1 email>`, `payment_received:<payment id>`, `refund_completed:<refund id>`, `return_<trạng thái>:<return id>`.
 - **Retry**: `SendResult::retryable` → thử lại (backoff 1m, 5m, 15m, 1h; tối đa 5 lần), `permanent` → `failed`. Exception bất ngờ coi như retryable.
@@ -65,6 +66,11 @@ interface NotificationChannel            // tag vani.notification.channels
     public function send(OutgoingMessage $message): SendResult; // sent(id) | retryable(err) | permanent(err)
 }
 
+interface NamedChannel                   // tuỳ chọn: tên kênh hiện trong Admin
+{
+    public function label(): string;
+}
+
 interface Notifier
 {
     /** @return list<string> kênh đã xếp hàng */
@@ -74,11 +80,13 @@ interface Notifier
 
 ## 5. Dữ liệu
 
-`notification_templates(type, channel, locale, subject, body, meta json, active, lock_version)`, `notification_logs(idempotency_key unique, type, category, channel, template_id, customer_id, recipient, subject, body, meta, status[queued|sent|failed|skipped], attempts, provider_message_id, error, correlation_id, created_at, sent_at)`.
+`notification_templates(type, channel, locale, subject, body, meta json, active, lock_version)`, `notification_logs(idempotency_key unique, group_key, position, type, category, channel, template_id, customer_id, recipient, subject, body, meta, status[queued|standby|sent|failed|skipped], attempts, provider_message_id, error, correlation_id, created_at, sent_at)`.
 
 **Dữ liệu cá nhân (L157):** khách bị ẩn danh (`CustomerAnonymized`) thì người nhận, tiêu đề, nội dung và `meta` của mọi tin gửi khách đó bị xoá, kể cả tin báo nhân viên có đơn mới của họ. Giữ loại tin, kênh, trạng thái, thời gian và khoá idempotency. Tin đang chờ hoặc lỗi chuyển sang `skipped` với `customer.anonymized`, không gửi và không gửi lại được. Tin gửi sau khi ẩn danh (vd. hoàn tiền đơn cũ) được xoá nội dung ngay khi gửi xong. Gộp hồ sơ thì nhật ký chuyển sang hồ sơ được giữ. `vani:customers:replay` chạy bù khi mất event.
 
 ## 6. Admin
+
+`/{admin}/notifications/channels`: bảng sự kiện × kênh. Ô bật khi kênh có mẫu đang dùng (cùng dữ liệu với màn mẫu tin); kênh chưa có mẫu thì có link tạo mẫu. Tắt loại tin đang dùng mẫu mặc định thì mẫu đó được ghi vào DB ở trạng thái tắt, và loại tin không quay về mẫu mặc định nữa. Có từ hai kênh trở lên thì chọn được cách gửi và thứ tự ưu tiên.
 
 `/{admin}/notifications/templates` (quyền `notifications.view` / `notifications.manage`, cấp Owner): danh sách, thêm/sửa/xoá mẫu tin (khoá lạc quan, không trùng loại × kênh × locale, audit). `/{admin}/notifications/logs`: nhật ký gửi, người nhận đã che.
 
@@ -88,4 +96,4 @@ interface Notifier
 
 ## 7. Chưa có
 
-Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing, kênh dự phòng cho tin giao dịch (hiện chỉ mã một lần có dự phòng).
+Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.

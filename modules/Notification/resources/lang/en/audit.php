@@ -5,6 +5,8 @@ return [
     'actions' => [
         'notification.template.created' => 'Created message template',
         'notification.template.updated' => 'Updated message template',
+        'notification.delivery.updated' => 'Changed message delivery',
+        'notification.channel.toggled' => 'Toggled a message channel',
         'notification.template.deleted' => 'Deleted message template',
         'notification.resent' => 'Resent messages',
     ],

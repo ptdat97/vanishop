@@ -7,6 +7,7 @@ namespace Plugin\ZaloZns\Messaging;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Data\SendResult;
+use Modules\Notification\Contracts\NamedChannel;
 use Modules\Notification\Contracts\NotificationChannel;
 use Plugin\ZaloZns\Persistence\Message;
 
@@ -14,13 +15,18 @@ use Plugin\ZaloZns\Persistence\Message;
  * Kênh `zns`: Zalo không nhận nội dung tự do — mẫu tin kênh `zns` trong Admin → Thông báo khai
  * `meta = {"template_id": "<id Zalo duyệt>", "params": {"<tham số của mẫu>": "{{ bien }}"}}`.
  */
-final class ZnsChannel implements NotificationChannel
+final class ZnsChannel implements NamedChannel, NotificationChannel
 {
     public function __construct(private readonly MessageSender $sender) {}
 
     public function code(): string
     {
         return 'zns';
+    }
+
+    public function label(): string
+    {
+        return 'vani-zalo-zns::texts.menu';
     }
 
     public function canReach(Recipient $recipient): bool

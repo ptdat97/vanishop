@@ -31,24 +31,16 @@ final class NotificationService implements Notifier
         private readonly Customers $customers,
         private readonly NotificationCatalog $catalog,
         private readonly CustomerAccounts $accounts,
+        private readonly DeliverySettings $delivery,
     ) {}
 
     public function notify(NotificationRequest $request): array
     {
         $request = Hook::filter('vani.service.notification.request', $request);
-        $available = $this->channels->all();
+        $oneByOne = $this->delivery->mode() === DeliverySettings::FIRST;
         $queued = [];
 
-        foreach ($this->templates($request) as $channelCode => $template) {
-            $channel = $available[$channelCode] ?? null;
-            if ($channel === null || ! $channel->canReach($request->recipient)) {
-                continue;
-            }
-
-            $log = $this->record($request, $channel, $template);
-            if ($log === null) {
-                continue; // đã gửi/xếp hàng trước đó với cùng key
-            }
+        foreach ($oneByOne ? $this->recordInTurn($request) : $this->recordAll($request) as $channelCode => $log) {
 
             if ($log->status === NotificationLog::QUEUED && $log->dispatched_at === null) {
                 SendNotificationJob::dispatch($log->id)->afterCommit();
@@ -82,18 +74,22 @@ final class NotificationService implements Notifier
         $locale = $request->recipient->locale ?? StoreLocale::default();
         $rows = NotificationTemplate::query()
             ->where('type', $request->type)
-            ->where('active', true)
             ->whereIn('locale', array_unique([$locale, StoreLocale::default()]))
             ->get()
             ->sortBy(fn (NotificationTemplate $template): int => $template->locale === $locale ? 0 : 1);
+        // Cửa hàng đã tắt mẫu của kênh thì kênh đó im, không quay về mẫu mặc định.
+        $off = $rows->where('active', false)->pluck('channel')->diff($rows->where('active', true)->pluck('channel'))->all();
 
         $picked = [];
-        foreach ($rows as $template) {
+        foreach ($rows->where('active', true) as $template) {
             $picked[$template->channel] ??= $template;
         }
 
         // Kênh chưa có mẫu trong DB → mẫu mặc định do Core/plugin khai báo (NotificationCatalog).
         foreach ($this->catalog->types()[$request->type]->defaults ?? [] as $channel => $default) {
+            if (in_array($channel, $off, true)) {
+                continue;
+            }
             $language = $this->defaultLanguage($default, $locale);
             $picked[$channel] ??= new NotificationTemplate([
                 'type' => $request->type, 'channel' => $channel, 'locale' => $language,
@@ -124,7 +120,62 @@ final class NotificationService implements Notifier
         return $locale;
     }
 
-    private function record(NotificationRequest $request, NotificationChannel $channel, NotificationTemplate $template): ?NotificationLog
+    /**
+     * Kênh có mẫu đang bật và liên lạc được với người nhận, theo thứ tự ưu tiên của cửa hàng.
+     *
+     * @return array<string, array{NotificationChannel, NotificationTemplate}>
+     */
+    private function reachable(NotificationRequest $request): array
+    {
+        $available = $this->channels->all();
+        $templates = $this->templates($request);
+        $reachable = [];
+        foreach ($this->delivery->order() as $code) {
+            if (isset($available[$code], $templates[$code]) && $available[$code]->canReach($request->recipient)) {
+                $reachable[$code] = [$available[$code], $templates[$code]];
+            }
+        }
+
+        return $reachable;
+    }
+
+    /**
+     * @return array<string, NotificationLog> kênh => tin chờ gửi (bỏ tin đã gửi/xếp hàng trước đó với cùng key)
+     */
+    private function recordAll(NotificationRequest $request): array
+    {
+        return array_filter(array_map(fn (array $target): ?NotificationLog => $this->record($request, ...$target), $this->reachable($request)));
+    }
+
+    /**
+     * Gửi lần lượt: kênh đầu tiên được phép gửi thì xếp hàng, các kênh sau nằm chờ. Tin đã ghi từ lần trước thì giữ nguyên
+     * nhóm kênh lúc đó dù cửa hàng vừa đổi thứ tự, chỉ đẩy lại tin chưa từng vào hàng đợi.
+     *
+     * @return array<string, NotificationLog>
+     */
+    private function recordInTurn(NotificationRequest $request): array
+    {
+        return DB::transaction(function () use ($request): array {
+            $group = mb_substr($request->key, 0, 160);
+            $existing = NotificationLog::query()->where('group_key', $group)->get();
+            if ($existing->isNotEmpty()) {
+                return $existing->where('status', NotificationLog::QUEUED)->whereNull('dispatched_at')->keyBy('channel')->all();
+            }
+
+            $queued = [];
+            $position = 0;
+            foreach ($this->reachable($request) as $code => $target) {
+                $log = $this->record($request, ...$target, ...['group' => $group, 'position' => $position++, 'standby' => $queued !== []]);
+                if ($log?->status === NotificationLog::QUEUED) {
+                    $queued[$code] = $log;
+                }
+            }
+
+            return $queued;
+        });
+    }
+
+    private function record(NotificationRequest $request, NotificationChannel $channel, NotificationTemplate $template, ?string $group = null, int $position = 0, bool $standby = false): ?NotificationLog
     {
         $skipReason = $this->skipReason($request->category, $channel->code(), $request->recipient->customerId, $request->recipient->email);
         $key = mb_substr("{$request->key}:{$channel->code()}", 0, 160);
@@ -136,6 +187,8 @@ final class NotificationService implements Notifier
 
         $inserted = DB::table('notification_logs')->insertOrIgnore([
             'idempotency_key' => $key,
+            'group_key' => $group,
+            'position' => $position,
             'type' => $request->type,
             'category' => $request->category,
             'channel' => $channel->code(),
@@ -145,7 +198,11 @@ final class NotificationService implements Notifier
             'subject' => TemplateRenderer::render($template->subject, $variables),
             'body' => $body,
             'meta' => $template->meta === null ? null : json_encode(TemplateRenderer::renderArray($template->meta, $variables), JSON_UNESCAPED_UNICODE),
-            'status' => $skipReason === null ? NotificationLog::QUEUED : NotificationLog::SKIPPED,
+            'status' => match (true) {
+                $skipReason !== null => NotificationLog::SKIPPED,
+                $standby => NotificationLog::STANDBY,
+                default => NotificationLog::QUEUED,
+            },
             'error' => $skipReason,
             'correlation_id' => Context::get('correlation_id'),
             'created_at' => now(),

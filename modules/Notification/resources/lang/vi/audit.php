@@ -5,6 +5,8 @@ return [
     'actions' => [
         'notification.template.created' => 'Tạo mẫu tin',
         'notification.template.updated' => 'Sửa mẫu tin',
+        'notification.delivery.updated' => 'Đổi cách gửi tin',
+        'notification.channel.toggled' => 'Bật/tắt kênh gửi của loại tin',
         'notification.template.deleted' => 'Xoá mẫu tin',
         'notification.resent' => 'Gửi lại tin',
     ],

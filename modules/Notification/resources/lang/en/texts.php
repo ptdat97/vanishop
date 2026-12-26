@@ -58,6 +58,7 @@ return [
     ],
     'tabs' => [
         'notifications_templates' => 'Message templates',
+        'notifications_channels' => 'Channels',
         'notifications_logs' => 'Send log',
     ],
     'notification_dashboard_tasks' => [

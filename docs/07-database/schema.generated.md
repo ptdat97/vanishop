@@ -62,7 +62,7 @@
 | [`media_folders`](#media_folders) | 4 |
 | [`mediables`](#mediables) | 9 |
 | [`migrations`](#migrations) | 3 |
-| [`notification_logs`](#notification_logs) | 19 |
+| [`notification_logs`](#notification_logs) | 21 |
 | [`notification_templates`](#notification_templates) | 11 |
 | [`number_sequences`](#number_sequences) | 6 |
 | [`operation_task_runs`](#operation_task_runs) | 11 |
@@ -1102,9 +1102,11 @@ Index: PK (id)
 |---|---|---|---|
 | `id` | bigint unsigned |  |  |
 | `idempotency_key` | varchar(160) |  |  |
+| `group_key` | varchar(160) | có |  |
 | `type` | varchar(64) |  |  |
 | `category` | varchar(16) |  |  |
 | `channel` | varchar(32) |  |  |
+| `position` | smallint unsigned |  | `0` |
 | `template_id` | bigint unsigned | có |  |
 | `customer_id` | bigint unsigned | có |  |
 | `recipient` | varchar(190) |  |  |
@@ -1120,7 +1122,7 @@ Index: PK (id)
 | `dispatched_at` | timestamp | có |  |
 | `sent_at` | timestamp | có |  |
 
-Index: index (created_at); index (customer_id); unique (idempotency_key); index (status, created_at); index (type, created_at); PK (id)
+Index: index (created_at); index (customer_id); index (group_key, status); unique (idempotency_key); index (status, created_at); index (type, created_at); PK (id)
 
 ## notification_templates
 

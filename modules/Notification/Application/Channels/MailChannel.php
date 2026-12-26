@@ -9,17 +9,23 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Data\SendResult;
+use Modules\Notification\Contracts\NamedChannel;
 use Modules\Notification\Contracts\NotificationChannel;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
  * Kênh email của Core (văn bản thuần; gửi qua mailer mặc định của Laravel).
  */
-final class MailChannel implements NotificationChannel
+final class MailChannel implements NamedChannel, NotificationChannel
 {
     public function code(): string
     {
         return 'mail';
+    }
+
+    public function label(): string
+    {
+        return 'notification::labels.channel_mail';
     }
 
     public function canReach(Recipient $recipient): bool

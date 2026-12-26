@@ -58,6 +58,7 @@ return [
     ],
     'tabs' => [
         'notifications_templates' => 'Mẫu thông báo',
+        'notifications_channels' => 'Kênh gửi',
         'notifications_logs' => 'Nhật ký gửi',
     ],
     'notification_dashboard_tasks' => [

@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Notification\Application\AdminQueries;
 use Modules\Notification\Application\ChannelRegistry;
+use Modules\Notification\Application\DeliveryFallback;
 use Modules\Notification\Application\FailedNotifications;
 use Modules\Notification\Application\TemplateAdmin;
 use Modules\Notification\Contracts\Data\NotificationType;
@@ -46,23 +47,24 @@ final class NotificationController
             'channels' => array_keys($channels->all()),
             'templates' => $this->queries->templates()
                 ->map(fn (NotificationTemplate $template): array => $this->present($template))->all(),
-            'focus' => $focus === null ? null : $this->focus($focus),
+            'focus' => $focus === null ? null : $this->focus($focus, $request->query('channel')),
             'can' => ['manage' => Gate::allows('notifications.manage')],
         ]);
     }
 
     /**
-     * Mẫu mặc định (khoá dịch, theo ngôn ngữ mặc định) của kênh đầu tiên loại tin khai báo; không khai báo → mail, rỗng.
+     * Mẫu mặc định (khoá dịch, theo ngôn ngữ mặc định) của kênh được hỏi (`?channel=`), không hỏi thì kênh đầu tiên loại tin
+     * khai báo; không khai báo → mail, rỗng.
      *
-     * @return array{type: string, channel: string, subject: string, body: string}
+     * @return array{type: string, channel: string, exact: bool, subject: string, body: string}
      */
-    private function focus(NotificationType $type): array
+    private function focus(NotificationType $type, mixed $requested): array
     {
-        $channel = (string) (array_key_first($type->defaults) ?? 'mail');
+        $channel = is_string($requested) && $requested !== '' ? $requested : (string) (array_key_first($type->defaults) ?? 'mail');
         $default = $type->defaults[$channel] ?? [];
         $text = fn (?string $key): string => $key === null ? '' : (string) __($key, [], StoreLocale::default());
 
-        return ['type' => $type->code, 'channel' => $channel, 'subject' => $text($default['subject'] ?? null), 'body' => $text($default['body'] ?? null)];
+        return ['type' => $type->code, 'channel' => $channel, 'exact' => $channel === $requested, 'subject' => $text($default['subject'] ?? null), 'body' => $text($default['body'] ?? null)];
     }
 
     public function store(Request $request, TemplateAdmin $admin): RedirectResponse
@@ -105,10 +107,10 @@ final class NotificationController
             'typeLabels' => array_map(fn (NotificationType $type): string => __($type->label), $catalog->types()),
             'filters' => ['status' => $status, 'q' => $q],
             'sort' => $sort?->toArray(),
-            'statuses' => [NotificationLog::QUEUED, NotificationLog::SENT, NotificationLog::FAILED, NotificationLog::SKIPPED],
+            'statuses' => [NotificationLog::QUEUED, NotificationLog::SENT, NotificationLog::FAILED, NotificationLog::STANDBY, NotificationLog::SKIPPED],
             'logs' => collect($page->items())->map(fn (NotificationLog $log): array => [
                 'id' => $log->id, 'type' => $log->type, 'channel' => $log->channel, 'recipient' => $this->mask($log->recipient),
-                'status' => $log->status, 'attempts' => $log->attempts, 'error' => $log->error, 'subject' => $log->subject,
+                'status' => $log->status, 'attempts' => $log->attempts, 'error' => $this->error($log->error), 'subject' => $log->subject,
                 'created_at' => StoreClock::format($log->created_at),
                 'sent_at' => StoreClock::format($log->sent_at),
             ])->all(),
@@ -153,6 +155,19 @@ final class NotificationController
     private function present(NotificationTemplate $template): array
     {
         return $template->only(['id', 'type', 'channel', 'locale', 'subject', 'body', 'meta', 'active', 'lock_version']);
+    }
+
+    /** Lý do nhường kênh khác hiện bằng chữ; lỗi của nhà cung cấp giữ nguyên. */
+    private function error(?string $error): ?string
+    {
+        if ($error === DeliveryFallback::NOT_NEEDED) {
+            return __('notification::labels.log_error')[DeliveryFallback::NOT_NEEDED];
+        }
+        if ($error !== null && str_starts_with($error, DeliveryFallback::REPLACED)) {
+            return __('notification::labels.log_error')['fallback.used'].' ('.mb_substr($error, mb_strlen(DeliveryFallback::REPLACED)).')';
+        }
+
+        return $error;
     }
 
     private function mask(string $recipient): string

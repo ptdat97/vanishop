@@ -22,6 +22,7 @@ Mẫu tin theo loại × kênh × ngôn ngữ, gửi bất đồng bộ idempote
 |---|---|---|
 | `NotificationCatalog` | interface | plugin |
 | `NotificationChannel` | interface | tag `vani.notification.channels`, plugin |
+| `NamedChannel` | interface | tuỳ chọn cho kênh, plugin |
 | `Notifier` | interface | plugin |
 
 ---

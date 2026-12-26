@@ -13,9 +13,11 @@ use Modules\Shared\Contracts\Settings;
 /**
  * @property int $id
  * @property string $idempotency_key
+ * @property string|null $group_key
  * @property string $type
  * @property string $category
  * @property string $channel
+ * @property int $position
  * @property int|null $template_id
  * @property int|null $customer_id
  * @property string $recipient
@@ -45,11 +47,14 @@ final class NotificationLog extends Model
 
     public const string SKIPPED = 'skipped';
 
+    /** Kênh dự phòng, chỉ gửi khi kênh trước không gửi được. */
+    public const string STANDBY = 'standby';
+
     protected $guarded = [];
 
     protected function casts(): array
     {
-        return ['customer_id' => 'integer', 'meta' => 'array', 'attempts' => 'integer', 'dispatched_at' => 'datetime', 'sent_at' => 'datetime'];
+        return ['customer_id' => 'integer', 'meta' => 'array', 'attempts' => 'integer', 'position' => 'integer', 'dispatched_at' => 'datetime', 'sent_at' => 'datetime'];
     }
 
     /** Cài đặt số tháng giữ nhật ký gửi tin (mặc định 6, db-refactor G3). */

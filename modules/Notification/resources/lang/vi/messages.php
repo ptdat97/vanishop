@@ -2,6 +2,9 @@
 
 return [
     'unsubscribe_footer' => 'Không muốn nhận email ưu đãi nữa? Huỷ nhận tin tại: :url',
+    'delivery_saved' => 'Đã lưu cách gửi.',
+    'channel_toggled' => 'Đã cập nhật kênh gửi.',
+    'template_missing' => 'Kênh này chưa có mẫu cho sự kiện. Hãy tạo mẫu trước.',
     'saved' => 'Đã lưu mẫu tin.',
     'deleted' => 'Đã xoá mẫu tin.',
     'resent' => 'Đã xếp hàng gửi lại :count tin.',

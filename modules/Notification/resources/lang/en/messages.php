@@ -2,6 +2,9 @@
 
 return [
     'unsubscribe_footer' => 'No longer want promotional emails? Unsubscribe here: :url',
+    'delivery_saved' => 'Delivery settings saved.',
+    'channel_toggled' => 'Channel updated.',
+    'template_missing' => 'This channel has no template for the event yet. Create one first.',
     'saved' => 'Template saved.',
     'deleted' => 'Template deleted.',
     'resent' => ':count messages queued to send again.',

@@ -28,7 +28,7 @@ const props = defineProps<{
     channels: string[];
     templates: Template[];
     /** `?type=`: mở sẵn mẫu của loại tin này (đã có → sửa, chưa có → tạo từ mẫu mặc định). */
-    focus: { type: string; channel: string; subject: string; body: string } | null;
+    focus: { type: string; channel: string; exact: boolean; subject: string; body: string } | null;
     can: { manage: boolean };
 }>();
 
@@ -81,8 +81,8 @@ function open(template: Template | null): void {
 onMounted(() => {
     const focus = props.focus;
     if (!focus || !props.can.manage) return;
-    const existing = props.templates.find((template) => template.type === focus.type && template.locale === defaultLocale)
-        ?? props.templates.find((template) => template.type === focus.type);
+    const mine = props.templates.filter((template) => template.type === focus.type && (!focus.exact || template.channel === focus.channel));
+    const existing = mine.find((template) => template.locale === defaultLocale) ?? mine[0];
     if (existing) {
         open(existing);
         return;

@@ -104,6 +104,7 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $navigation->add('notifications', 'notification::texts.notification_service_provider.notifications', 'admin.notifications.templates.index', 'notifications.view', 815, group: 'system');
         $navigation->tab('notifications', 'templates', 'notification::texts.tabs.notifications_templates', 'admin.notifications.templates.index', 'notifications.view', 10);
         $navigation->tab('notifications', 'logs', 'notification::texts.tabs.notifications_logs', 'admin.notifications.logs', 'notifications.view', 20);
+        $navigation->tab('notifications', 'channels', 'notification::texts.tabs.notifications_channels', 'admin.notifications.channels.index', 'notifications.view', 5);
 
         Event::listen(OrderPlaced::class, [SendOrderNotifications::class, 'orderPlaced']);
         Event::listen(OrderPlaced::class, AlertStaffOfNewOrder::class);
