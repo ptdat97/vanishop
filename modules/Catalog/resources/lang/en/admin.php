@@ -199,8 +199,9 @@ return [
         'video_platform' => 'Video platform',
     ],
     'products_form' => [
-        'customs' => 'Customs data',
-        'customs_hint' => 'All three fields and a weight on the SKU are required to sell this product abroad.',
+        'customs' => 'Origin & customs',
+        'customs_hint' => 'HS code, customs description, country of origin and a weight on the SKU are all required to sell this product abroad.',
+        'origin_country_hint' => 'Shown on the product page. Enter it exactly as on the label.',
         'hs_code' => 'HS code',
         'hs_code_hint' => '6–10 digits. The US uses 10-digit codes; check with your customs broker.',
         'origin_country' => 'Country of origin',
@@ -332,7 +333,8 @@ return [
         'conflict' => 'Choose either add or remove for each category or collection in the same update.',
     ],
     'bulk_customs' => [
-        'title' => 'Fill in customs data',
+        'title' => 'Fill in origin and customs',
+        'title_origin' => 'Fill in origin',
         'hint' => 'Empty fields stay as they are. A filled field replaces the current data of every selected product, so select only products of the same type and material.',
         'keep_country' => 'Keep current country of origin',
     ],

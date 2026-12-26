@@ -117,7 +117,8 @@ final class ProductFile
     {
         $fields = $this->fieldColumns();
         $customs = count($this->markets->currencies()) > 1;
-        $columns = $customs ? self::COLUMNS : array_diff_key(self::COLUMNS, self::CUSTOMS);
+        // Nước xuất xứ luôn có (nhãn hàng hoá); mã HS và mô tả hải quan chỉ khi bán ra nước ngoài.
+        $columns = $customs ? self::COLUMNS : array_diff_key(self::COLUMNS, ['hs_code' => true, 'customs_description' => true]);
         $rows = [[...array_map(fn (array $column): string => $column[0], array_values($columns)), ...array_column($fields, 'header')]];
         $statusLabels = (array) __('catalog::labels.product_status');
 
@@ -136,7 +137,7 @@ final class ProductFile
                     $base = [
                         $product->product_code, $product->translate('name'), $statusLabels[$product->status->value] ?? $product->status->value, $product->brand?->name,
                         $product->categories->pluck('slug')->implode(' | '), $product->translate('description'),
-                        ...($customs ? [$product->hs_code, $product->origin_country, $product->customs_description] : []),
+                        ...($customs ? [$product->hs_code, $product->origin_country, $product->customs_description] : [$product->origin_country]),
                     ];
                     foreach ($variants->isEmpty() ? [null] : $variants as $variant) {
                         $options = [];

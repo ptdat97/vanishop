@@ -199,8 +199,9 @@ return [
         'video_platform' => 'Nền tảng video',
     ],
     'products_form' => [
-        'customs' => 'Dữ liệu hải quan',
-        'customs_hint' => 'Cần đủ ba ô này và khối lượng của SKU thì sản phẩm mới bán được ra nước ngoài.',
+        'customs' => 'Xuất xứ & hải quan',
+        'customs_hint' => 'Mã HS, mô tả hải quan, nước xuất xứ và khối lượng của SKU phải đủ thì sản phẩm mới bán được ra nước ngoài.',
+        'origin_country_hint' => 'Hiện ở trang sản phẩm. Ghi đúng như trên nhãn hàng.',
         'hs_code' => 'Mã HS',
         'hs_code_hint' => '6–10 chữ số. Mỹ dùng mã 10 chữ số; nên hỏi đơn vị khai hải quan.',
         'origin_country' => 'Nước xuất xứ',
@@ -332,7 +333,8 @@ return [
         'conflict' => 'Một danh mục hoặc bộ sưu tập chỉ có thể được thêm hoặc gỡ trong cùng một lần lưu.',
     ],
     'bulk_customs' => [
-        'title' => 'Điền dữ liệu hải quan',
+        'title' => 'Điền xuất xứ, hải quan',
+        'title_origin' => 'Điền xuất xứ',
         'hint' => 'Ô để trống giữ nguyên. Ô có nhập sẽ thay dữ liệu cũ của mọi sản phẩm đã chọn, nên chỉ chọn các sản phẩm cùng loại hàng và chất liệu.',
         'keep_country' => 'Giữ nước xuất xứ hiện tại',
     ],

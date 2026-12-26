@@ -1644,6 +1644,7 @@ interface Modules\Payment\Contracts\Payments
   const MAX_BATCH = 1000
   availableMethods(Modules\Payment\Contracts\Data\PaymentContext $context): array
   paymentTtl(string $gatewayCode): ?int
+  methodLabel(string $gatewayCode): ?string
   collectsOnDelivery(string $gatewayCode): bool
   collectOnDeliveryGateway(): ?string
   offlineGateways(): array

@@ -20,6 +20,8 @@ return [
     'order_number_label' => 'Order number:',
     'pay_now' => 'Pay now',
     'payment_deadline' => 'Please pay before :time. Unpaid orders are cancelled automatically.',
+    'payment_method' => 'Payment method',
+    'tax' => 'Tax',
     'payment_instructions' => 'Payment instructions',
     'payment_qr_alt' => 'Payment QR code for order :number',
     'payment_received' => 'Payment received.',

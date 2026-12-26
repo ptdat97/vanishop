@@ -21,6 +21,7 @@ return [
     'out_of_stock_parenthesized' => '(hết hàng)',
     'product_no_longer_available' => 'Sản phẩm đã ngừng bán',
     'set_contents' => 'Set gồm',
+    'origin_country' => 'Xuất xứ',
     'specifications' => 'Thông số sản phẩm',
     'sku' => 'Mã: :sku',
     'in_stock' => 'Còn hàng',

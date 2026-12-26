@@ -167,11 +167,11 @@ it('cờ theo dõi tồn kho: mặc định bật; tắt khi tạo, bật lại 
     expect($product->fresh()->track_inventory)->toBeTrue();
 });
 
-it('dữ liệu hải quan: ô chỉ hiện khi có tiền tệ thứ hai, mã HS bỏ dấu chấm, mô tả phải không dấu; lọc được sản phẩm còn thiếu (ADR-061)', function () {
-    $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('customsCountries', null));
+it('dữ liệu hải quan: mã HS, mô tả chỉ hiện khi có tiền tệ thứ hai, xuất xứ luôn có; mã HS bỏ dấu chấm, mô tả phải không dấu; lọc được sản phẩm còn thiếu (ADR-061)', function () {
+    $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('sellsAbroad', false)->where('originCountries.0.value', 'VN'));
 
     app(MarketSetup::class)->save('intl', ['US'], false);
-    $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('customsCountries.0.value', 'VN'));
+    $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('sellsAbroad', true));
     $customs = ['hs_code' => '6204.43.40.00', 'origin_country' => 'VN', 'description' => "Women's silk dress"];
     $this->post('/admin/catalog/products', productPayload(['customs' => [...$customs, 'description' => 'Đầm lụa']]))->assertSessionHasErrors('customs.description');
     $this->post('/admin/catalog/products', productPayload(['customs' => [...$customs, 'hs_code' => '62']]))->assertSessionHasErrors('customs.hs_code');

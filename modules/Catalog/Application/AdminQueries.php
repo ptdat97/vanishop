@@ -10,6 +10,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Application\Products\VariantOptions;
 use Modules\Catalog\Application\Search\SearchTextMatch;
+use Modules\Catalog\Domain\AttributeKind;
 use Modules\Catalog\Domain\OptionDisplayType;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Catalog\Persistence\Models\Attribute;
@@ -184,6 +185,8 @@ final class AdminQueries
         'category' => 'catalog::texts.admin_queries.no_category',
         'weight' => 'catalog::texts.admin_queries.sku_missing_weight',
         'description' => 'catalog::texts.admin_queries.no_description',
+        'origin' => 'catalog::texts.admin_queries.no_origin',
+        'attributes' => 'catalog::texts.admin_queries.no_attributes',
         'customs' => 'catalog::texts.admin_queries.no_customs',
     ];
 
@@ -214,6 +217,10 @@ final class AdminQueries
                 ->whereNotExists(DB::table('variant_components')->whereColumn('variant_components.variant_id', 'variants.id'))),
             'description' => $query->whereNotExists(DB::table('product_translations')->whereColumn('product_translations.product_id', 'products.id')
                 ->where('product_translations.locale', StoreLocale::default())->whereNotNull('description')->where('description', '!=', '')),
+            // Nhãn hàng hoá (NĐ 43/2017, 111/2021): xuất xứ; chất liệu, cách giặt là thuộc tính khách xem được.
+            'origin' => $query->whereNull('origin_country'),
+            'attributes' => $query->whereNotExists(DB::table('product_attribute_values')->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
+                ->whereColumn('product_attribute_values.product_id', 'products.id')->where('attributes.kind', '!=', AttributeKind::Internal->value)),
             'customs' => $query->where(fn (Builder $customs) => $customs->whereNull('hs_code')->orWhereNull('origin_country')->orWhereNull('customs_description')),
             default => $query,
         };

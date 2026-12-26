@@ -108,8 +108,8 @@ final class ProductController
             ])->all(),
             'canManage' => $canManage,
             'classificationUrl' => $canManage ? route('admin.catalog.products.bulk-classify') : null,
-            // Điền dữ liệu hải quan hàng loạt: chỉ khi cửa hàng bán bằng tiền tệ thứ hai (như ô ở form sản phẩm).
-            'customs' => $canManage && $this->sellsAbroad() ? ['url' => route('admin.catalog.products.bulk-customs'), 'countries' => $this->originCountries()] : null,
+            // Điền xuất xứ hàng loạt; mã HS và mô tả hải quan chỉ khi cửa hàng bán bằng tiền tệ thứ hai (như ô ở form sản phẩm).
+            'customs' => $canManage ? ['url' => route('admin.catalog.products.bulk-customs'), 'countries' => $this->originCountries(), 'abroad' => $this->sellsAbroad()] : null,
             'canManagePrices' => Gate::allows('pricing.manage'),
             'fileUrls' => ['export' => route('admin.catalog.products.export'), 'import' => route('admin.catalog.products.import')],
             'extensions' => [
@@ -525,7 +525,7 @@ final class ProductController
         ));
     }
 
-    /** Cửa hàng có tiền tệ thứ hai (kể cả thị trường chưa bật): khi đó mới cần nhập dữ liệu hải quan. */
+    /** Cửa hàng có tiền tệ thứ hai (kể cả thị trường chưa bật): khi đó mới cần mã HS và mô tả hải quan. */
     private function sellsAbroad(): bool
     {
         return count(app(Markets::class)->currencies()) > 1;
@@ -636,7 +636,8 @@ final class ProductController
                 ])->all(),
             ],
             // Khối dữ liệu hải quan (ADR-061 §8): chỉ hiện khi cửa hàng có tiền tệ thứ hai.
-            'customsCountries' => $this->sellsAbroad() ? $this->originCountries() : null,
+            'originCountries' => $this->originCountries(),
+            'sellsAbroad' => $this->sellsAbroad(),
             'canManagePrices' => Gate::allows('pricing.manage'),
             'linkTypes' => $linkTypes->map(fn (LinkType $type): array => ['id' => $type->id, 'label' => $type->translate('name') ?? $type->code, 'is_active' => $type->is_active])->all(),
             'videoDrivers' => array_values(array_map(fn (mixed $driver): array => ['code' => $driver->code(), 'label' => $driver->label(), 'hint' => $driver->inputHint()], $videoDrivers->all())),

@@ -9,6 +9,7 @@ use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Payment\Contracts\Payments;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
@@ -119,6 +120,10 @@ it('đặt hàng khi đã đăng nhập → đơn gắn khách, xem trong tài k
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);
     $this->post('/thanh-toan', $this->checkoutPayload);
     $order = Order::query()->withoutGlobalScopes()->sole();
+
+    // Nội dung đã xác nhận lúc đặt phải xem lại được trong tài khoản (Điều 12 Luật Thương mại điện tử 2025).
+    $order->update(['tax_amount' => 30_000]);
+    $this->get("/tai-khoan/don-hang/{$order->public_id}")->assertOk()->assertSeeInOrder(['data-vani-value="order.tax_included"', 'Đã gồm thuế 30.000', 'data-order-payment-method', app(Payments::class)->methodLabel('cod')], false);
 
     expect($order->customer_id)->toBe(Customer::query()->where('phone', '+84912345678')->value('id'));
     $this->get('/tai-khoan/don-hang')->assertOk()->assertSee($order->number);

@@ -36,6 +36,7 @@ use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Persistence\Models\Video;
 use Modules\Extension\Facades\Hook;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\Countries;
 
 /**
  * Dữ liệu sản phẩm cho storefront (native và Storefront API dùng chung — ADR-009).
@@ -209,6 +210,8 @@ final class StorefrontProductQuery
             'slugs' => $product->slugs(),
             'breadcrumb' => $this->breadcrumb($product->primaryCategory, $locale),
             'attributes' => $this->attributes($product->attributeValues, $locale),
+            // Nước xuất xứ (nhãn hàng hoá); null = cửa hàng chưa nhập.
+            'origin_country' => $product->origin_country === null ? null : ['code' => $product->origin_country, 'name' => Countries::name($product->origin_country, $locale)],
             ...$this->variantModel($product, $locale),
             'videos' => array_values(array_filter($product->videos->map(fn (Video $video): ?array => $this->videos->view($video))->all())),
             'links' => $this->links($product, $locale),

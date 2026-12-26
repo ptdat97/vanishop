@@ -10,6 +10,7 @@
         "payment_status",
         "fulfillment_status",
         "payment_method",
+        "payment_method_label",
         "placed_at",
         "can_cancel",
         "cancellation_reasons",
@@ -67,6 +68,13 @@
         },
         "payment_method": {
             "type": "string"
+        },
+        "payment_method_label": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Tên phương thức thanh toán như ở trang thanh toán; null khi cổng đã tắt hoặc đơn đổi hàng không qua cổng nào."
         },
         "placed_at": {
             "type": "string",

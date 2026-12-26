@@ -21,6 +21,7 @@ return [
     'out_of_stock_parenthesized' => '(out of stock)',
     'product_no_longer_available' => 'This product is no longer available',
     'set_contents' => 'In this set',
+    'origin_country' => 'Country of origin',
     'specifications' => 'Specifications',
     'sku' => 'SKU: :sku',
     'in_stock' => 'In stock',

@@ -5,6 +5,8 @@
 return [
     'admin_queries' => [
         'no_customs' => 'Chưa đủ dữ liệu hải quan (chưa bán ra nước ngoài)',
+        'no_attributes' => 'Chưa nhập thuộc tính (chất liệu, cách giặt…)',
+        'no_origin' => 'Chưa có nước xuất xứ',
         'no_category' => 'Chưa có danh mục',
         'no_description' => 'Chưa có mô tả',
         'no_image' => 'Chưa có ảnh',

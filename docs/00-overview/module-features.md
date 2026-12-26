@@ -99,7 +99,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/tự động theo điều kiện (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
 | Bộ lọc storefront | Chọn thuộc tính/tuỳ chọn làm facet | `filters` |
 | Từ đồng nghĩa | Nhóm từ cùng nghĩa cho tìm kiếm trên cửa hàng | `search`, `search/synonyms` |
-| Dữ liệu hải quan | Mã HS, nước xuất xứ, mô tả hàng cho đơn quốc tế; điền hàng loạt hoặc bằng file sản phẩm | `products/bulk-customs` |
+| Xuất xứ và dữ liệu hải quan | Nước xuất xứ hiện ở trang sản phẩm; mã HS, mô tả hàng cho đơn quốc tế; điền hàng loạt hoặc bằng file sản phẩm | `products/bulk-customs` |
 | Nhập/xuất | Xuất file sản phẩm (gồm các món của set); nhập file lớn chạy nền theo lô, xem tiến độ lần chạy | `products/export`, `products/import`, `products/import/runs/{run}` |
 | Thư viện media | Thư mục, tải lên, đổi tên, di chuyển, xoá, điểm lấy nét, ảnh poster video, kích thước ảnh + xoá cache | `media`, `media/folders*`, `media/items*`, `media/sizes*` |
 | Storefront | Danh sách có facet (màu, thuộc tính, thương hiệu), PDP, danh mục, thương hiệu, bộ sưu tập, gợi ý tìm kiếm (SQL), ghi lượt xem | `GET /products`, `/products/{slug}`, `/categories*`, `/brands*`, `/collections/{slug}`, `/search/suggestions`, `POST /products/views` |

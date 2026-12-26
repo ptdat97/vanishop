@@ -37,7 +37,7 @@ const props = defineProps<{
     canManage: boolean;
     classificationUrl: string | null;
     /** Điền dữ liệu hải quan hàng loạt; null khi cửa hàng chỉ bán bằng một tiền tệ. */
-    customs: { url: string; countries: Array<{ value: string; label: string }> } | null;
+    customs: { url: string; countries: Array<{ value: string; label: string }>; abroad: boolean } | null;
     canManagePrices: boolean;
     fileUrls: { export: string; import: string };
     extensions: ExtensionList;
@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
         <div v-show="actionIds.length" class="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-white p-2 text-sm" data-product-bulk-bar>
             <span v-if="!matching" class="px-2 font-medium text-slate-700">{{ t('catalog::admin.products_index.count_selected', { count: actionIds.length }) }}</span>
             <ProductBulkClassification v-if="classificationUrl" :ids="actionIds" :url="classificationUrl" :options="classificationOptions" @saved="keepVisibleSelection" />
-            <ProductBulkCustoms v-if="customs" :ids="actionIds" :url="customs.url" :countries="customs.countries" @saved="keepVisibleSelection" />
+            <ProductBulkCustoms v-if="customs" :ids="actionIds" :url="customs.url" :countries="customs.countries" :abroad="customs.abroad" @saved="keepVisibleSelection" />
             <ExtensionActions :actions="extensions.actions" :ids="actionIds" :selection-description="t('catalog::admin.products_index.products_2')" />
         </div>
         <div v-if="matching" class="mb-2 rounded-md border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-900" data-select-matching>

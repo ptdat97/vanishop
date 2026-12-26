@@ -34,7 +34,7 @@ beforeEach(function () {
     /** Một dòng cho SKU set: [món, giảm giá]. */
     $this->importSet = fn (string $items, string $discount = ''): array => ($this->import)([
         ['Mã sản phẩm', 'Tuỳ chọn 1', 'Giá trị 1', 'Tuỳ chọn 2', 'Giá trị 2', 'SKU', 'Món trong set', 'Giảm giá set (%)'],
-        [...array_map(fn (int $index) => ($this->exported)($this->set->sku)[$index], [0, 6, 7, 8, 9]), $this->set->sku, $items, $discount],
+        [...array_map(fn (int $index) => ($this->exported)($this->set->sku)[$index], [0, 7, 8, 9, 10]), $this->set->sku, $items, $discount],
     ]);
     $this->exported = function (string $sku): array {
         $rows = app(ProductFile::class)->export();

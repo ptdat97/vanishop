@@ -31,6 +31,9 @@ interface Payments
      */
     public function paymentTtl(string $gatewayCode): ?int;
 
+    /** Tên cổng như khách thấy ở trang thanh toán; null = cổng không còn bật. */
+    public function methodLabel(string $gatewayCode): ?string;
+
     /**
      * Cổng thu tiền khi giao hàng (`GatewayCapabilities::collectsOnDelivery`) — Core không suy từ mã cổng.
      */

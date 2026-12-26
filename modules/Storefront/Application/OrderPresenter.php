@@ -74,6 +74,8 @@ final class OrderPresenter
             'payment_status' => $order->paymentStatus,
             'fulfillment_status' => $order->fulfillmentStatus,
             'payment_method' => $order->paymentMethod,
+            // null: cổng đã tắt, hoặc đơn đổi hàng không qua cổng nào.
+            'payment_method_label' => $this->payments->methodLabel($order->paymentMethod),
             'placed_at' => $order->placedAt,
             'can_cancel' => $order->cancellableByCustomer,
             // Lý do huỷ cho khách chọn khi `can_cancel` (0.5.166) — cùng danh sách ô chọn của trang đơn Blade.

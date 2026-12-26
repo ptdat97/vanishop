@@ -9,6 +9,7 @@ use Illuminate\Http\UploadedFile;
 use Modules\Catalog\Application\Categories\CategoryInput;
 use Modules\Catalog\Application\Categories\CategoryService;
 use Modules\Catalog\Application\Media\MediaLibrary;
+use Modules\Catalog\Application\Products\ProductCustoms;
 use Modules\Catalog\Application\Products\ProductInput;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Application\Products\ProductService;
@@ -33,6 +34,7 @@ use Modules\Pricing\Contracts\PriceImporter;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\StoreLocale;
 
 /**
@@ -256,6 +258,7 @@ final class CatalogSeeder extends Seeder
             brandId: $this->brandIds[$brand],
             trackInventory: true,
             commonMediaIds: $this->mediaIds($frames),
+            customs: new ProductCustoms(null, Countries::store(), null),
         ));
     }
 

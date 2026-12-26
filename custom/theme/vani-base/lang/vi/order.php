@@ -20,6 +20,8 @@ return [
     'order_number_label' => 'Mã đơn:',
     'pay_now' => 'Thanh toán ngay',
     'payment_deadline' => 'Vui lòng thanh toán trước :time, quá giờ đơn sẽ tự huỷ.',
+    'payment_method' => 'Phương thức thanh toán',
+    'tax' => 'Thuế',
     'payment_instructions' => 'Hướng dẫn thanh toán',
     'payment_qr_alt' => 'Mã QR thanh toán đơn :number',
     'payment_received' => 'Đã nhận thanh toán.',

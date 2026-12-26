@@ -184,8 +184,8 @@ it('file không có cột Mã sản phẩm → không có gì để áp dụng; 
     $this->post('/admin/catalog/products/import/'.str_repeat('a', 40))->assertForbidden();
 });
 
-it('cột hải quan: chỉ xuất khi bán bằng tiền tệ thứ hai; nhập nhận tên nước và mã HS có dấu chấm, ô trống giữ nguyên, sai thì báo lỗi (ADR-061)', function () {
-    expect(($this->exported)()[0])->not->toContain('Mã HS');
+it('cột hải quan: mã HS, mô tả chỉ xuất khi bán bằng tiền tệ thứ hai, xuất xứ luôn có; nhập nhận tên nước và mã HS có dấu chấm, ô trống giữ nguyên, sai thì báo lỗi (ADR-061)', function () {
+    expect(($this->exported)()[0])->not->toContain('Mã HS')->toContain('Nước xuất xứ (mã 2 chữ)');
     app(MarketSetup::class)->save('intl', ['US'], false);
     $bag = T::product($this->brand->id, ['product_code' => 'TUI01', 'name' => 'Túi da']);
     $header = ['Mã sản phẩm', 'Tên sản phẩm', 'Mã HS', 'Nước xuất xứ', 'Mô tả hải quan (tiếng Anh)'];

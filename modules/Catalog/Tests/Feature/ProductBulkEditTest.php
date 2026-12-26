@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Application\Products\ProductOptions;
 use Modules\Catalog\Events\ProductUpdated;
+use Modules\Catalog\Persistence\Models\Attribute;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Media;
@@ -196,8 +197,13 @@ it('chỉ xem catalog: không có thao tác hàng loạt, gọi trực tiếp b�
     expect($this->shirt->fresh()->brand_id)->toBe($this->urbanx->id);
 });
 
-it('báo và lọc sản phẩm thiếu dữ liệu: chưa có SKU, ảnh, danh mục, khối lượng SKU đang bán, mô tả', function () {
+it('báo và lọc sản phẩm thiếu dữ liệu: chưa có SKU, ảnh, danh mục, khối lượng SKU đang bán, mô tả, xuất xứ, thuộc tính khách xem được', function () {
     T::seed(function () {
+        $material = Attribute::factory()->create(['code' => 'material', 'input_type' => 'text']);
+        $supplier = Attribute::factory()->internal()->create(['code' => 'supplier', 'input_type' => 'text']);
+        $this->dress->update(['origin_country' => 'VN']);
+        $this->dress->attributeValues()->create(['attribute_id' => $material->id, 'value_text' => 'Lụa']);
+        $this->shirt->attributeValues()->create(['attribute_id' => $supplier->id, 'value_text' => 'Xưởng A']);
         $this->dress->syncTranslations(['vi' => ['name' => 'Đầm', 'description' => 'Đầm lụa mềm']]);
         app(ProductOptions::class)->createVariant($this->dress, [], ['weight_gram' => 300]);
         app(ProductOptions::class)->createVariant($this->shirt, [], ['weight_gram' => null]);
@@ -210,24 +216,26 @@ it('báo và lọc sản phẩm thiếu dữ liệu: chưa có SKU, ảnh, danh 
         ->and(($this->codes)(['missing' => 'variants']))->toBe(['TUI01'])
         ->and(($this->codes)(['missing' => 'weight']))->toBe(['AO01'])
         ->and(($this->codes)(['missing' => 'category']))->toBe(['AO01', 'TUI01'])
-        ->and(($this->codes)(['missing' => 'description']))->toBe(['AO01', 'TUI01']);
+        ->and(($this->codes)(['missing' => 'description']))->toBe(['AO01', 'TUI01'])
+        ->and(($this->codes)(['missing' => 'origin']))->toBe(['AO01', 'TUI01'])
+        ->and(($this->codes)(['missing' => 'attributes']))->toBe(['AO01', 'TUI01']);
 
     $rows = collect($this->get('/admin/catalog/products')->viewData('page')['props']['products'])->keyBy('product_code');
     expect($rows['DAM01']['missing'])->toBe([])
-        ->and($rows['AO01']['missing'])->toBe(['Chưa có ảnh', 'Chưa có danh mục', 'SKU chưa nhập khối lượng (đang dùng mặc định)', 'Chưa có mô tả']);
+        ->and($rows['AO01']['missing'])->toBe(['Chưa có ảnh', 'Chưa có danh mục', 'SKU chưa nhập khối lượng (đang dùng mặc định)', 'Chưa có mô tả', 'Chưa có nước xuất xứ', 'Chưa nhập thuộc tính (chất liệu, cách giặt…)']);
     $this->get('/admin/catalog/products?missing=gia')->assertSessionHasErrors('missing');
 
     // Danh sách chỉ hiện icon; chi tiết ở trang sửa sản phẩm.
-    $this->get("/admin/catalog/products/{$this->shirt->id}/edit")->assertInertia(fn (Assert $page) => $page->where('missing', ['Chưa có ảnh', 'Chưa có danh mục', 'SKU chưa nhập khối lượng (đang dùng mặc định)', 'Chưa có mô tả']));
+    $this->get("/admin/catalog/products/{$this->shirt->id}/edit")->assertInertia(fn (Assert $page) => $page->where('missing', ['Chưa có ảnh', 'Chưa có danh mục', 'SKU chưa nhập khối lượng (đang dùng mặc định)', 'Chưa có mô tả', 'Chưa có nước xuất xứ', 'Chưa nhập thuộc tính (chất liệu, cách giặt…)']));
     $this->get("/admin/catalog/products/{$this->dress->id}/edit")->assertInertia(fn (Assert $page) => $page->where('missing', []));
     $this->get('/admin/catalog/products/create')->assertInertia(fn (Assert $page) => $page->where('missing', []));
 });
 
-it('điền dữ liệu hải quan hàng loạt: ô trống giữ nguyên, bỏ dấu chấm mã HS, cùng luật với form; chỉ có khi bán bằng tiền tệ thứ hai (ADR-061)', function () {
-    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('customs', null));
+it('điền dữ liệu hải quan hàng loạt: ô trống giữ nguyên, bỏ dấu chấm mã HS, cùng luật với form; mã HS và mô tả chỉ có khi bán bằng tiền tệ thứ hai (ADR-061)', function () {
+    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('customs.abroad', false)->where('customs.countries.0.value', 'VN'));
     app(MarketSetup::class)->save('intl', ['US'], false);
     $url = route('admin.catalog.products.bulk-customs');
-    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('customs.url', $url)->where('customs.countries.0.value', 'VN'));
+    $this->get('/admin/catalog/products')->assertInertia(fn (Assert $page) => $page->where('customs.url', $url)->where('customs.abroad', true));
     T::seed(fn () => $this->shirt->update(['hs_code' => '6109100000', 'origin_country' => 'CN']));
     Event::fake([ProductUpdated::class]);
     $ids = [$this->dress->id, $this->shirt->id];

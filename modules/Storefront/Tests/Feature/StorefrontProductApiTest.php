@@ -119,6 +119,15 @@ it('lọc theo bộ sưu tập và phân trang', function () {
     $this->getJson('/api/storefront/v1/products?per_page=1&page=2', $this->headers)->assertJsonCount(1, 'data')->assertJsonPath('meta.page', 2);
 });
 
+it('PDP có nước xuất xứ theo ngôn ngữ của trang; chưa nhập thì không hiện', function () {
+    $this->getJson('/api/storefront/v1/products/dam-lua-den')->assertOk()->assertJsonPath('data.origin_country', null);
+    $this->get('/san-pham/dam-lua-den')->assertOk()->assertDontSee('data-vani-product-origin', false);
+
+    T::seed(fn () => $this->silkDress->update(['origin_country' => 'VN']));
+    $this->getJson('/api/storefront/v1/products/dam-lua-den')->assertJsonPath('data.origin_country', ['code' => 'VN', 'name' => 'Việt Nam']);
+    $this->get('/san-pham/dam-lua-den')->assertSeeInOrder(['Xuất xứ', 'Việt Nam', 'Chất liệu', 'Lụa']);
+});
+
 it('PDP có thuộc tính spec, breadcrumb, màu; ẩn thuộc tính internal', function () {
     $response = $this->getJson('/api/storefront/v1/products/dam-lua-den', $this->headers)->assertOk();
 

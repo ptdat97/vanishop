@@ -148,10 +148,14 @@
                         <div class="vani-prose pb-4 text-sm">{!! $page['description_html'] !!}</div>
                     </details>
                 @endif
-                @if ($product['attributes'] !== [])
+                @if ($product['attributes'] !== [] || $product['origin_country'] !== null)
                     <details class="border-b border-border py-2 first:border-t">
                         <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.specifications') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                         <dl class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 pb-4 text-sm">
+                            @if ($product['origin_country'] !== null)
+                                <dt class="text-muted">{{ __('theme::product.origin_country') }}</dt>
+                                <dd class="text-foreground" data-vani-product-origin>{{ $product['origin_country']['name'] }}</dd>
+                            @endif
                             @foreach ($product['attributes'] as $attribute)
                                 @continue($attribute['value_label'] === null)
                                 <dt class="text-muted">{{ $attribute['name'] }}</dt>

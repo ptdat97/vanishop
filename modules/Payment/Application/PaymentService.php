@@ -64,6 +64,11 @@ final class PaymentService implements Payments
         return ($this->gateways->get($gatewayCode) ?? throw PaymentRejected::gatewayUnavailable($gatewayCode))->capabilities()->paymentTtlSeconds;
     }
 
+    public function methodLabel(string $gatewayCode): ?string
+    {
+        return $this->gateways->get($gatewayCode)?->label();
+    }
+
     public function collectsOnDelivery(string $gatewayCode): bool
     {
         return $this->gateways->get($gatewayCode)?->capabilities()->collectsOnDelivery ?? false;
