@@ -10,6 +10,8 @@ Nền móng đúng hướng và nên giữ: modular monolith, bất biến tiề
 
 ## 2. Hiện trạng bằng số
 
+Số lúc lập đánh giá, trước đợt C và E. Số hiện tại: [status](../00-overview/status.md).
+
 | Hạng mục | Số | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 18 | `ls -d modules/*/ \| wc -l` |

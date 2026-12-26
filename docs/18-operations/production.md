@@ -1,6 +1,6 @@
 # Vận hành production
 
-> Trạng thái: **Implemented** cho những gì có trong mã nguồn hiện tại (Core 0.3.28). Kiến trúc mục tiêu (nhiều web node, CDN…) và chính sách RPO/RTO: [operations](operations.md). Giám sát: [observability](../16-observability/observability.md).
+> Trạng thái: **Implemented** cho những gì có trong mã nguồn hiện tại. Kiến trúc mục tiêu (nhiều web node, CDN…) và chính sách RPO/RTO: [operations](operations.md). Giám sát: [observability](../16-observability/observability.md).
 >
 > Dự án chạy trên **máy chủ thường / VPS** (Nginx + PHP-FPM, supervisor, cron — [ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)), không dùng container hay Laravel Octane cho production. Staging và dev có thể chạy bằng Docker với cùng cấu hình một node (§13).
 >

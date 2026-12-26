@@ -1,6 +1,6 @@
 # Hướng dẫn thao tác cho nhân viên cửa hàng
 
-> Trạng thái: **Implemented** — mô tả màn hình Admin hiện có (Core `0.5.134`), cho cửa hàng vận hành **không kết nối ngoài**: COD, chuyển khoản, hãng vận chuyển nhập tay, thông báo qua email ([go-live-sme](../20-roadmap/go-live-sme.md)). Tên menu, hàng đợi và nút ghi đúng như trên giao diện tiếng Việt. Khi bật cổng thanh toán online hoặc hãng có API, một số bước tay ở đây sẽ tự động.
+> Trạng thái: **Implemented** — mô tả màn hình Admin hiện có, cho cửa hàng vận hành **không kết nối ngoài**: COD, chuyển khoản, hãng vận chuyển nhập tay, thông báo qua email ([go-live-sme](../20-roadmap/go-live-sme.md)). Tên menu, hàng đợi và nút ghi đúng như trên giao diện tiếng Việt. Khi bật cổng thanh toán online hoặc hãng có API, một số bước tay ở đây sẽ tự động.
 
 ## 1. Vai trò và quyền
 

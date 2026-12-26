@@ -1,6 +1,6 @@
 # Roadmap go-live cho SME (không kết nối bên ngoài)
 
-> Trạng thái: **Planned** — lập 2026-12-03, đối chiếu Core `0.5.134`. Mục tiêu: **một cửa hàng SME mở bán và vận hành được bằng nhân viên**, chưa dùng kết nối bên ngoài nào (cổng thanh toán online, API hãng vận chuyển, SMS, pixel quảng cáo, ERP); phần không làm: [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Tài liệu này cụ thể hoá [go-live gate](roadmap.md#5-go-live-gate) cho giai đoạn đầu; nguồn tính năng: [module-features](../00-overview/module-features.md), [plugin-catalog](../05-plugin/plugin-catalog.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), [runbook production](../18-operations/production.md).
+> Trạng thái: **Partially Implemented** — lập 2026-12-03; giai đoạn 1 xong phần code, giai đoạn 3 đã chạy thử tự động trên Docker. Còn nội dung và dữ liệu thật (O1, O2, G2), nhân viên thật thao tác, hạ tầng và pháp lý. Mục tiêu: **một cửa hàng SME mở bán và vận hành được bằng nhân viên**, chưa dùng kết nối bên ngoài nào (cổng thanh toán online, API hãng vận chuyển, SMS, pixel quảng cáo, ERP); phần không làm: [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Tài liệu này cụ thể hoá [go-live gate](roadmap.md#5-go-live-gate) cho giai đoạn đầu; nguồn tính năng: [module-features](../00-overview/module-features.md), [plugin-catalog](../05-plugin/plugin-catalog.md), [kế hoạch production storefront](../14-storefront/ke-hoach-production.md), [runbook production](../18-operations/production.md).
 
 ## 1. Mô hình vận hành khi không có kết nối ngoài
 
@@ -89,6 +89,8 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 | 7. Concurrency | Chạy trên MySQL trong CI, không chạy lại trên staging |
 
 Sau cùng `vani:inventory:verify`, `vani:orders:verify-holds`, `vani:payment:verify` đều 0 chênh lệch. Nhiều chỗ hiện mã kỹ thuật cho nhân viên (lịch sử đơn, đổi/trả, sổ kho, đối soát, hoàn tiền); đã đổi thành chữ.
+
+**Chạy lại trên Docker (2026-12-26):** phát hiện đơn chuyển khoản được xác nhận khi chưa nhận tiền. Đã sửa: đơn trả trước chỉ xác nhận được sau khi nhận đủ tiền ([order](../09-order/order.md)).
 
 ### Giai đoạn 4 — Hạ tầng và pháp lý (song song giai đoạn 3)
 

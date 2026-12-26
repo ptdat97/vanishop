@@ -1,6 +1,6 @@
 # Order & Returns
 
-> Trạng thái: **Partially Implemented (slice 6)** — tạo đơn: `orders` (snapshot khách/địa chỉ/giao hàng, 4 cột trạng thái, số tiền), `order_lines` (snapshot tên/SKU/màu/size/ảnh, giá, giảm phân bổ, thuế), `order_adjustments`, `order_events` (append-only), số đơn `<mã brand><yymm>-<6 số>` từ `number_sequences`, contract `OrderWriter`, event `OrderPlaced`, kiểm tra cân số liệu khi lưu (từng dòng: tạm tính = đơn giá × số lượng, 0 ≤ giảm giá ≤ tạm tính, thành tiền = tạm tính − giảm giá; cả đơn: tổng dòng + phí giao + phí = tổng). **Slice 7:** `OrderStateMachine` (bảng chuyển cố định), `OrderTransitions` (khoá dòng, no-op khi trùng, `order_events`, `OrderConfirmed`/`OrderCancelled` sau commit, `setPaymentStatus`), `OrderReader`; hết hạn thanh toán → huỷ đơn, nhả hàng và hoàn lượt khuyến mãi cùng transaction. **Slice 8:** Admin đơn (`/{admin}/orders/orders`: lọc theo trạng thái/thanh toán, tìm theo số đơn hoặc SĐT, chi tiết từ snapshot, lịch sử `order_events`, xác nhận, huỷ có lý do, đổi địa chỉ trước khi giao — địa chỉ cũ lưu trong event, khoá lạc quan —, ghi chú nội bộ, panel mở rộng qua slot `vani.admin.order.sidebar` — Payment thêm panel thanh toán), `OrderPolicy` (khách huỷ khi `pending`/`confirmed` + chưa xử lý kho; nhân viên huỷ khi hàng chưa rời kho), nhãn trạng thái cho khách tính từ 4 chiều (`CustomerStatus`), contract `CustomerOrders` (tra cứu số đơn + SĐT với thông tin bị che; xem/huỷ bằng access token trả lúc đặt, server lưu `sha256`), cột `customer_phone` có index. **Slice 9:** `processing` khi tạo vận đơn, `completed` khi giao hết + hết hạn đổi trả, `fulfillment_status` do Fulfillment cập nhật (`setFulfillmentStatus`), khách/nhân viên huỷ được tới khi hàng rời kho (`allocated`), nhân viên huỷ được đơn hoàn về (`returned_to_sender`). **Slice 9b:** Returns (§7). **Huỷ một phần** (0.3.18, §2.1). **Chưa có:** order group. Quyết định: [ADR-012](../19-adr/ADR-012-order-snapshot.md).
+> Trạng thái: **Partially Implemented**. Đã có: tạo đơn với snapshot (§2), sửa đơn trước khi giao (§2.1–§2.7), máy trạng thái (§3), đổi/trả (§7), màn Admin, tra cứu đơn cho khách. Còn thiếu: phần còn lại của L117 (sửa đơn quốc tế, webhook sửa đơn), store credit và nhãn trả hàng. Quyết định: [ADR-012](../19-adr/ADR-012-order-snapshot.md).
 
 ## 1. Vòng đời tổng thể
 
@@ -45,6 +45,10 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 | Vận chuyển | `orders.shipping_method` (carrier, dịch vụ, phí) |
 | Brand của sản phẩm | `order_lines.brand_id` + `brand_name` (snapshot; brand là thuộc tính Catalog, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Nguồn đơn, tiền tệ | `orders.source` (`web`/`app`/`zalo`/`pos`; `exchange` cho đơn thay thế; `admin` chỉ còn ở đơn cũ, [ADR-033](../19-adr/ADR-033-out-of-scope.md)), `currency_code`. Đơn không có scope brand/channel/legal entity |
+
+**Kiểm cân số liệu khi lưu:** từng dòng có tạm tính = đơn giá × số lượng, 0 ≤ giảm giá ≤ tạm tính, thành tiền = tạm tính − giảm giá; cả đơn có tổng dòng + phí giao + phí = tổng.
+
+**Khách xem đơn** (`CustomerOrders`): tra cứu bằng số đơn + SĐT chỉ thấy thông tin đã che; xem đủ và huỷ bằng access token trả lúc đặt, máy chủ chỉ lưu `sha256`.
 
 **Được thay đổi sau khi tạo** (luôn có `order_events`): trạng thái (qua state machine); địa chỉ giao trước khi hàng rời kho và chưa có vận đơn đặt ở hãng (như §2.7; người không có `customers.pii` phải nhập lại số nhà; `OrderCommands::changeShippingAddress`, snapshot cũ lưu trong event); size/màu của dòng trước khi hàng rời kho (§2.3); phí giao (§2.4), thêm hàng (§2.5) và đổi sang mẫu khác (§2.6), số điện thoại liên hệ (§2.7) trước khi hàng rời kho; ghi chú; `meta` của plugin.
 
@@ -190,7 +194,7 @@ Một giỏ chứa sản phẩm của nhiều brand tạo **một đơn** (một
 
 ## 5. Số đơn
 
-`<PREFIX><yymm>-<seq 6 số>`, một dãy cho cả cửa hàng; tiền tố cấu hình (mặc định `VN`), ví dụ `VN2610-000123`. Code hiện dùng tiền tố theo brand — đổi ở slice 12. Sinh từ `number_sequences(scope, period, last_value)` với `FOR UPDATE` trong transaction `PlaceOrder`.
+`<PREFIX><yymm>-<seq 6 số>`, một dãy cho cả cửa hàng; tiền tố cấu hình (mặc định `VN`), ví dụ `VN2610-000123`. Sinh từ `number_sequences(scope, period, last_value)` với `FOR UPDATE` trong transaction `PlaceOrder`.
 
 ## 6. Domain events
 

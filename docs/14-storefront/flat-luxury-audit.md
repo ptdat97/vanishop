@@ -1,5 +1,7 @@
 # Rà soát storefront Flat Ecommerce Luxury
 
+> Trạng thái: **Implemented** — nhật ký đợt tháng 11/2026, giữ để tra số đo. Giao diện đã đổi ngày 2026-12-24; mô tả hiện hành: [storefront](storefront.md).
+
 ## Hiện trạng đã xác minh
 
 | Phạm vi | Quan sát từ mã nguồn | Ưu tiên triển khai |

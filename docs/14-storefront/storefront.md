@@ -1,6 +1,6 @@
 # Storefront
 
-> Đối chiếu mã nguồn ngày 22/11/2026. Native storefront, tầng ghép và Storefront API đã có các luồng mở bán bên dưới. Trạng thái nghiệm thu theo môi trường nằm trong [kế hoạch production](ke-hoach-production.md).
+> Trạng thái: **Partially Implemented** — các luồng mở bán đã có; còn L24, L68. Nghiệm thu theo môi trường: [kế hoạch production](ke-hoach-production.md).
 >
 > | Phần | Trạng thái |
 > |---|---|
@@ -12,7 +12,7 @@
 > | Đổi/trả trên native (2026-10-08): partial `order-returns` trên `/tai-khoan/don-hang/{id}` và `/don-hang/{id}` (token đơn trong phiên) — danh sách yêu cầu + huỷ khi chờ duyệt, form chọn số lượng, trả hoàn tiền hoặc đổi size/màu cùng mẫu (size hết hàng bị khoá), lý do, ghi chú; `POST /don-hang/{id}/doi-tra`, `POST /don-hang/{id}/doi-tra/{return}/huy`. Đổi mẫu khác: qua CSKH | Implemented |
 > | Cache CDN trang công khai — **tuỳ chọn nâng cao**, mặc định tắt (0.3.34, 0.3.68, §5): không CDN thì trang có phiên, render sẵn theo khách; bật thì không phiên, `Cache-Control: public, s-maxage`, phần riêng của khách qua `/_vani/phien` — hiển thị như nhau | Implemented |
 > | Chọn dòng giỏ (ô chọn + "Chọn tất cả", `POST /gio-hang/chon`), nút "Mua ngay" ở PDP (`buy_now` → `/thanh-toan`), giỏ mini ở header (0.3.64) | Implemented |
-> | Purge CDN theo event | Designed |
+> | Purge CDN theo event | Không làm ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8) |
 > | Địa chỉ checkout | Có `vani.provinces-vn`: chọn tỉnh/phường (JS tải phường theo tỉnh). Nếu chưa cấu hình danh mục địa giới, form cho nhập địa chỉ tự do. |
 
 Quyết định: [ADR-009](../19-adr/ADR-009-storefront-architecture.md), [ADR-021](../19-adr/ADR-021-storefront-composition-module.md), [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md), [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) (một website, một giao diện).

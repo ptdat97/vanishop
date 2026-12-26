@@ -1,13 +1,13 @@
 # Kế hoạch tách capability khỏi Core và plugin bổ sung (2026-12)
 
-> Trạng thái: **Planned** — lập 2026-12-09, đối chiếu Core `0.5.181`, extension API `1.77.0`. Nguồn: đợt rà soát tuân thủ [02-architecture](../02-architecture/overview.md) cùng ngày (arch test 123/123 pass). Tiêu chí vào Core hay làm plugin: [commerce-kernel §2](../02-architecture/commerce-kernel.md#2-tiêu-chí-vào-core-hay-làm-plugin). **Owner duyệt 2026-12-09**: làm T0 → T1 → T2; T3 làm sau; T4 để sau go-live SME; N1 không làm.
+> Trạng thái: **Partially Implemented** — T0–T3, N2, N3, khung N5 và điểm mở rộng của N7 đã xong; còn T4 (sau khi mở bán), nhà cung cấp hoá đơn (N5) và plugin khắc tên/gói quà (N7). Lập 2026-12-09, đối chiếu Core `0.5.181`, extension API `1.77.0`. Nguồn: đợt rà soát tuân thủ [02-architecture](../02-architecture/overview.md) cùng ngày (arch test 123/123 pass). Tiêu chí vào Core hay làm plugin: [commerce-kernel §2](../02-architecture/commerce-kernel.md#2-tiêu-chí-vào-core-hay-làm-plugin). **Owner duyệt 2026-12-09**: làm T0 → T1 → T2; T3 làm sau; T4 để sau go-live SME; N1 không làm.
 
 ## 0. Nguyên tắc chung
 
 - Giữ nguyên bất biến và extension point hiện có ([commerce-kernel §3.2, §8](../02-architecture/commerce-kernel.md)). Không tách các hạng mục đã xác nhận giữ trong Core (§5).
 - Thiếu extension point thì **thêm vào Core trước**, theo [commerce-kernel §9](../02-architecture/commerce-kernel.md#9-khi-core-thiếu-extension-point): contract/event/hook, catalog, implementation tham chiếu, contract test (R26).
 - Không phá Storefront API đang dùng (vanishop-nextjs là client hợp đồng — [ADR-054](../19-adr/ADR-054-headless-contract-client.md)): field/endpoint giữ nguyên hoặc qua một bản deprecated trước.
-- Mỗi hạng mục = một commit trên `main`: tăng `config/vanishop.php` `version` (và `extension_api` nếu `plugin-api.snapshot` đổi), mục [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), sinh lại snapshot (`VANI_UPDATE_API_SNAPSHOT=1`), cập nhật [status](../00-overview/status.md), checklist clean-room trong commit message.
+- (Quy trình lúc lập kế hoạch; từ [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md) giai đoạn dev không tăng version.) Mỗi hạng mục = một commit trên `main`: tăng `config/vanishop.php` `version` (và `extension_api` nếu `plugin-api.snapshot` đổi), mục [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), sinh lại snapshot (`VANI_UPDATE_API_SNAPSHOT=1`), cập nhật [status](../00-overview/status.md), checklist clean-room trong commit message.
 - Kiểm tra mỗi bước: `php artisan test --compact --testsuite=Architecture`, test feature của module/plugin bị chạm, contract test của tag liên quan, `vendor/bin/pint --dirty`.
 
 ## 1. Tổng quan

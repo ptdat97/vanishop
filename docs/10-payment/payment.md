@@ -1,14 +1,10 @@
 # Payment
 
-> Trạng thái: **Partially Implemented (slice 7)**.
+> Trạng thái: **Partially Implemented**.
 >
-> **Đã có:** module `modules/Payment`: `payments` (theo đơn + pháp nhân, `expires_at`, `refunded_amount`, CHECK số tiền), `payment_transactions` (append-only, unique `(gateway_code, gateway_transaction_id, type, status)` khử callback cùng trạng thái, vẫn nhận chuyển trạng thái), `refunds` (unique `idempotency_key`); contract `PaymentGateway` (tag `vani.payment.gateways`; khả năng tuỳ chọn `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments`/`TracksRefunds`, `CapturesLater` — 0.5.60) + `GatewayCapabilities` (partial refund, xác nhận thủ công, TTL, `collectsOnDelivery` — thu tiền khi giao, Core không suy từ mã cổng); cổng là plugin hệ thống: `cod` (`vani.cod`; giới hạn và chế độ tự xác nhận trong Admin → Plugin) và `manual_bank_transfer` (`vani.bank-transfer`; tài khoản trong Admin, nội dung = số đơn, nhân viên xác nhận); IPN chung `/api/payments/{gateway}/callback` (xác minh ở cổng, kiểm tra số tiền trước khi dedupe; sai số tiền vào hàng đợi đối soát; callback trùng trạng thái → trả OK, không xử lý lại); `vani:payment:expire` (mỗi phút: hết hạn → huỷ đơn → nhả hàng + hoàn lượt khuyến mãi), `vani:payment:reconcile` (mỗi phút: chỉ hỏi các cổng triển khai `QueriesStatus` về giao dịch treo > 5 phút); IPN đến sau khi huỷ → ghi nhận rồi tự hoàn tiền; hoàn tiền một phần/toàn bộ (tự động qua cổng nếu hỗ trợ, không thì chờ nhân viên chuyển trả; cổng hoàn bất đồng bộ → "đang hoàn", `vani:payment:refunds` 5 phút/lần chốt — 0.5.61); Admin → Thanh toán (xác nhận chuyển khoản, hoàn tiền, danh sách chờ hoàn); **bộ contract test** `Modules\Payment\Testing\PaymentGatewayContract` (§8); concurrency test IPN trùng.
+> **Đã có:** khoản thu, giao dịch và hoàn tiền (§3); khung cổng thanh toán (§2); COD và chuyển khoản là plugin hệ thống (§5); callback chung, hết hạn và đối soát (§4); hoàn theo đơn cho đổi/trả (`Payments::refundOrder`, không vượt số còn hoàn được); màn Admin → Thanh toán.
 >
-> **Slice 9b:** `Payments::refundOrder` — hoàn theo đơn cho đổi/trả (chọn payment đã thu, ≤ số còn hoàn được).
->
-> **Slice 9:** giao thành công vận đơn có COD → payment `paid`, đơn `cod_collected` (idempotent theo vận đơn).
->
-> **Chưa có / chưa xác nhận:** ngưỡng phê duyệt hoàn tiền 2 bước, cấu hình credential riêng theo pháp nhân. Chưa có plugin cổng online ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); khung cổng (callback, tra cứu, hoàn tiền) có contract test chạy trên cổng giả.
+> **Chưa có:** phê duyệt hoàn tiền 2 bước; plugin cổng online ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Khung cổng có contract test chạy trên cổng giả (§8).
 
 ## 1. Trách nhiệm
 
@@ -32,14 +28,14 @@ interface PaymentGateway
 }
 ```
 
-Callback, query và refund không phải phương thức bắt buộc của `PaymentGateway`: plugin khai báo riêng qua `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments` khi hỗ trợ. Settings hiện lưu cấu hình một cấp theo cửa hàng; secret được mã hoá, còn profile credential tách theo pháp nhân chưa có.
+Callback, query và refund không phải phương thức bắt buộc của `PaymentGateway`: plugin khai báo riêng qua `ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments` khi hỗ trợ. Các khả năng tuỳ chọn khác: `TracksRefunds` (cổng hoàn bất đồng bộ), `CapturesLater`. `GatewayCapabilities` khai hoàn một phần, xác nhận thủ công, TTL và `collectsOnDelivery` (thu tiền khi giao; Core không suy từ mã cổng). Cấu hình lưu một cấp theo cửa hàng, secret được mã hoá.
 
 ## 3. Dữ liệu và invariant
 
 | Bảng | Ràng buộc |
 |---|---|
 | `payments(order_id, gateway_code, amount, currency_code, status, expires_at, lock_version)` | DB: `amount > 0`; [BB19](../07-database/database.md#2-danh-mục-bất-biến) |
-| `payment_transactions(payment_id, type[initiate|callback|query|capture|refund], gateway_transaction_id, amount, status, raw_payload_masked, correlation_id)` | [BB18, BB23](../07-database/database.md#2-danh-mục-bất-biến); sai tiền được đưa vào đối soát trước khi ghi giao dịch |
+| `payment_transactions(payment_id, type[initiate|callback|query|capture|refund], gateway_transaction_id, amount, status, raw_payload_masked, correlation_id)` | Chỉ thêm, không sửa; [BB18, BB23](../07-database/database.md#2-danh-mục-bất-biến); callback trùng trạng thái bị khử, chuyển trạng thái vẫn được nhận; sai tiền được đưa vào đối soát trước khi ghi giao dịch |
 | `refunds(payment_id, amount, status, reason, idempotency_key, requested_by)` | DB: unique `idempotency_key`; tổng hoàn: [BB17](../07-database/database.md#2-danh-mục-bất-biến) |
 
 ## 4. Flow thanh toán online
@@ -99,7 +95,7 @@ Reservation online được giữ đến khi hết hạn thanh toán cộng 10 p
 
 ## 7. Bảo mật
 
-Không lưu/không truyền dữ liệu thẻ qua server (hosted page/redirect) → PCI-DSS SAQ-A. Payload lưu log đã che thông tin nhạy cảm. Hoàn tiền cần quyền riêng + ngưỡng phê duyệt 2 bước.
+Không lưu/không truyền dữ liệu thẻ qua server (hosted page/redirect) → PCI-DSS SAQ-A. Payload lưu log đã che thông tin nhạy cảm. Hoàn tiền cần quyền riêng; phê duyệt 2 bước chưa có.
 
 ## 8. Kiểm thử
 

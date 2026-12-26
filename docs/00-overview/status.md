@@ -1,8 +1,8 @@
 # Trạng thái triển khai
 
-> **Mục tiêu hiện tại (2026-12-01): một cửa hàng, một người bán; ưu tiên trải nghiệm vận hành SME.** ERP connector vẫn đóng băng ([roadmap](../20-roadmap/roadmap.md)); hạng mục ngoài phạm vi: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
+> **Mục tiêu hiện tại: một cửa hàng, một người bán; ưu tiên vận hành SME và website đặt hàng tối giản ([vision](vision.md)).** ERP connector vẫn đóng băng ([roadmap](../20-roadmap/roadmap.md)); hạng mục ngoài phạm vi: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
 >
-> **Đối chiếu source ngày 2026-12-25, Core `0.5.248`, Extension API `1.110.0`**: 17 module, 37 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
+> **Đối chiếu source ngày 2026-12-26, Core `0.5.248`, Extension API `1.110.0`**: 17 module, 37 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
 >
 > Đếm lại: phiên bản `config/vanishop.php`; module `config/modules.php`; plugin `ls -d custom/plugin/*/ | wc -l`; trạng thái plugin `php artisan vani:plugin:list`.
 
@@ -77,7 +77,7 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
 | **Payment** | Partial | Phê duyệt hoàn tiền 2 bước, hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
 | **Customer** | Partial | `/me/returns` ([customer](../03-domains/customer.md)) |
-| **Notification** | Partial | Email HTML theo theme, chiến dịch marketing, kênh dự phòng cho tin giao dịch, gửi lại từ Admin ([notification §7](../03-domains/notification.md)) |
+| **Notification** | Partial | Email HTML theo theme, chiến dịch marketing, kênh dự phòng cho tin giao dịch ([notification §7](../03-domains/notification.md)) |
 | **Integration** | Partial (đóng băng) | Một số endpoint ghi; connector thật ([integration-platform](../11-integration/integration-platform.md)) |
 | **Storefront** | Partial | L24, L68 ([storefront](../14-storefront/storefront.md)) |
 | **Reporting** (plugin `vani.reports`) | Partial | Báo cáo khách hàng, `vani.advanced-reports` |
@@ -114,10 +114,10 @@ Mọi plugin có manifest, provider, README và test; tám plugin hệ thống (
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Unit + feature test | Implemented: 316 file test trong module, 67 trong plugin, 152 trong `tests/` (2026-12-25; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
+| Unit + feature test | Implemented: 319 file test trong module, 67 trong plugin, 156 trong `tests/` (2026-12-26; đếm: `find modules -name '*Test.php' \| wc -l`); không phải tỷ lệ coverage. Chạy theo hướng dẫn tại [testing](../17-testing/testing.md). |
 | Architecture test | Implemented: `tests/Architecture`; luật → test: [boundaries §3](../../.ai/architecture/boundaries.md#3-luật--test-thi-hành) |
-| Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (64 file); cần cài Playwright để chạy (`npx playwright install`) |
-| Concurrency test | Implemented: `tests/Concurrency` (13 file); phạm vi ở [testing §1](../17-testing/testing.md) |
+| Test trình duyệt (Pest Browser + Playwright) cho Admin và storefront | Implemented: `tests/Browser` (70 file); cần cài Playwright để chạy (`npx playwright install`) |
+| Concurrency test | Implemented: `tests/Concurrency` (14 file); phạm vi ở [testing §1](../17-testing/testing.md) |
 | Observability | Partially: correlation id, metric, `/health`, 13 điều kiện cảnh báo; chưa có tracing ([observability](../16-observability/observability.md)) |
 
 ## Production readiness

@@ -1,15 +1,15 @@
 # Tính năng theo module
 
-> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-25, Core `0.5.248`. Liệt kê **tính năng người dùng thấy được** của 17 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
+> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-26, Core `0.5.248`. Liệt kê **tính năng người dùng thấy được** của 17 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
 
 ## Cách đọc và đếm lại
 
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 172 route của 36 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 728 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 531 | nhóm theo namespace `Modules\<Tên>\` của `action` |
-| Job theo lịch | 54 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
+| Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 734 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 551 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Job theo lịch | 55 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 37 | `php artisan vani:plugin:list` |
 
 - "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
@@ -31,13 +31,13 @@
 | 1 | Cart | Giỏ theo token, gộp giỏ, giỏ bỏ quên | — | giỏ hàng | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế | — | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 30 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
-| 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, sửa đơn trước khi giao, huỷ, in phiếu | 26 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
-| 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 10 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
+| 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, sửa đơn trước khi giao, huỷ, in phiếu | 27 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
+| 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 11 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
 | 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 19 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
 | 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, gửi lại tin lỗi, email thử | 7 route | — | [notification](../03-domains/notification.md) |
 | 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
-| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 184 route (SSR `vi` + `en`, 49 endpoint API) | [storefront](../14-storefront/storefront.md) |
+| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 15 route | 180 route (SSR `vi` + `en`, 45 endpoint API) | [storefront](../14-storefront/storefront.md) |
 
 ## Vòng 0 — Microkernel
 

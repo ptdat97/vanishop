@@ -1,8 +1,8 @@
 # Roadmap
 
-> Trạng thái: **Đang thực hiện** (source snapshot 2026-11-30: Core 0.5.119, Extension API 1.58.0). Các phase hardening 1–8, chuyển sang một cửa hàng, Storefront API-first, biến thể linh hoạt và điểm mở rộng v3 (X1–X7) đã hoàn tất; trọng tâm hiện tại là vận hành SME và các go-live gate chưa được xác minh. Backlog chi tiết ở [reference-parity-refactor §6](reference-parity-refactor.md).
+> Trạng thái: **Partially Implemented** (phiên bản và số liệu hiện tại: [status](../00-overview/status.md)). Các phase hardening 1–8, chuyển sang một cửa hàng, Storefront API-first, biến thể linh hoạt và điểm mở rộng v3 (X1–X7) đã hoàn tất; trọng tâm hiện tại là vận hành SME và các go-live gate chưa được xác minh. Backlog chi tiết ở [reference-parity-refactor §6](reference-parity-refactor.md).
 >
-> **Mục tiêu hiện tại (2026-12-01): một cửa hàng, một người bán.** Phase 9 (ERP connector) **đóng băng**: không làm, không thiết kế thêm, không thêm extension point hay cột dữ liệu chuẩn bị cho nó. Chỉ mở lại khi Owner quyết định. Hạng mục **ngoài phạm vi** dự án (không phải đóng băng): [ADR-033](../19-adr/ADR-033-out-of-scope.md). Plugin được bật/tắt toàn cửa hàng theo ADR-028, không theo brand/location. Mỗi slice/phase xong phải cập nhật [status](../00-overview/status.md).
+> **Mục tiêu hiện tại: một cửa hàng, một người bán.** Phase 9 (ERP connector) **đóng băng**: không làm, không thiết kế thêm, không thêm extension point hay cột dữ liệu chuẩn bị cho nó. Chỉ mở lại khi Owner quyết định. Hạng mục **ngoài phạm vi** dự án (không phải đóng băng): [ADR-033](../19-adr/ADR-033-out-of-scope.md). Plugin được bật/tắt toàn cửa hàng theo ADR-028, không theo brand/location. Mỗi slice/phase xong phải cập nhật [status](../00-overview/status.md).
 
 ## 1. Nguyên tắc
 
@@ -168,7 +168,7 @@ Các hạng mục hardening Phase 1–8 ở trên đã hoàn tất; không còn 
 
 **Củng cố kiến trúc — xong 2026-11-17 (Core 0.5.0–0.5.8):** củng cố kiến trúc theo bốn trụ Core nhỏ, Domain rõ ràng, Module độc lập, Plugin ổn định; không thêm tính năng. Đợt K1 (ranh giới module có arch test) → K2 (ADR-048 version API mở rộng tách khỏi Core, mức ổn định) → K3 (contract test cho 21 tag còn thiếu, deprecation log, circuit breaker) → K4 (API vòng 0, tách Domain Payment/Returns/Fulfillment, controller mỏng) → K5 (tài liệu, quyết định giữ/chuyển plugin).
 
-**Tách capability khỏi Core — Planned 2026-12-09:** ngưỡng "sắp hết hàng" thống nhất, lượt xem và block nội dung ra plugin, quyết định về bảng kê COD, plugin tính năng mới: [core-plugin-extraction](core-plugin-extraction.md).
+**Tách capability khỏi Core:** ngưỡng "sắp hết hàng" thống nhất, lượt xem và khối nội dung ra plugin đã xong; bảng kê COD (T4) tách sau khi mở bán: [core-plugin-extraction](core-plugin-extraction.md).
 
 Phase 9 đóng băng, không nằm trong backlog.
 

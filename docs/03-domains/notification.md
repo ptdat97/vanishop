@@ -1,6 +1,6 @@
 # Notification
 
-> Trạng thái: **Partially Implemented** (2026-10-13). Module `modules/Notification` (context "CRUD domain", [ADR-002](../19-adr/ADR-002-ddd-boundaries.md)). Kênh ngoài email là plugin; hiện không có plugin nào ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8), nhân viên chép tin ở trang đơn (§6).
+> Trạng thái: **Partially Implemented**. Module `modules/Notification` (context "CRUD domain", [ADR-002](../19-adr/ADR-002-ddd-boundaries.md)). Kênh ngoài email là plugin: `vani.zalo-zns` gửi tin và mã xác thực qua Zalo, chưa chạy với tài khoản thật (L160). Khi chưa bật kênh nào, nhân viên chép tin ở trang đơn (§6).
 >
 > Theo [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md), mẫu tin và consent không có phạm vi brand: mẫu được chọn theo **loại × kênh gửi × locale**. ("Kênh" trong tài liệu này luôn là **kênh gửi tin**: mail, sms…)
 

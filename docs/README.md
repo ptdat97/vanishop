@@ -58,12 +58,12 @@
 | So với hệ tham chiếu VaniCommerce: học gì, giữ gì | [reference-comparison](02-architecture/reference-comparison.md) (đọc lưu ý clean-room trước) |
 | Chuyển một plugin từ `VaniCommerce/plugins/` sang | [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) (đặc tả → viết lại) |
 | Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
-| Đổi Style → Product, read model listing/facet, chuẩn bị DB cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (kế hoạch G0–G3) |
-| Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) · [architecture-simplification](20-roadmap/architecture-simplification.md) |
+| Vì sao đổi Style → Product, read model listing/facet, chỉ mục cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (đã xong) |
+| Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
 | Đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài: plugin bật/tắt, giai đoạn, điều kiện mở bán | [go-live-sme](20-roadmap/go-live-sme.md) |
 | Đánh giá mức sẵn sàng thương mại, thứ tự việc và điều kiện từng cổng mở bán | [architecture-assessment](20-roadmap/architecture-assessment.md) · [modernization-roadmap](20-roadmap/modernization-roadmap.md) |
-| Đánh giá kiến trúc, đề xuất tinh gọn (chờ duyệt) | [architecture-simplification](20-roadmap/architecture-simplification.md) |
-| Việc đang làm, thứ tự ưu tiên, backlog giới hạn | [status — Đợt 0.5.x](00-overview/status.md), [reference-parity-refactor §6b](20-roadmap/reference-parity-refactor.md) |
+| Đánh giá kiến trúc, đề xuất tinh gọn (đợt A, C, E đã xong; B, D chờ quyết) | [architecture-simplification](20-roadmap/architecture-simplification.md) |
+| Việc đang làm, thứ tự ưu tiên, backlog giới hạn | [status — Việc còn mở](00-overview/status.md#việc-còn-mở), [reference-parity-refactor §6b](20-roadmap/reference-parity-refactor.md) |
 
 ## Cấu trúc
 
@@ -81,13 +81,13 @@
 | **09-order** | [order](09-order/order.md) · [fulfillment](09-order/fulfillment.md) |
 | **10-payment** | [payment](10-payment/payment.md) |
 | **11-integration** | [integration-platform](11-integration/integration-platform.md) · [erp-integration](11-integration/erp-integration.md) |
-| **14-storefront** | [storefront](14-storefront/storefront.md) · [kế hoạch nghiệm thu production](14-storefront/ke-hoach-production.md) · [flat-luxury-audit](14-storefront/flat-luxury-audit.md) |
+| **14-storefront** | [storefront](14-storefront/storefront.md) · [kế hoạch nghiệm thu production](14-storefront/ke-hoach-production.md) · [flat-luxury-audit](14-storefront/flat-luxury-audit.md) (nhật ký) |
 | **15-security** | [security](15-security/security.md) |
 | **16-observability** | [observability](16-observability/observability.md) |
 | **17-testing** | [testing](17-testing/testing.md) |
 | **18-operations** | [operations](18-operations/operations.md) · [production](18-operations/production.md) · [staff-guide](18-operations/staff-guide.md) |
 | **19-adr** | [Danh sách ADR](19-adr/README.md) |
-| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [modernization-roadmap](20-roadmap/modernization-roadmap.md) · [architecture-assessment](20-roadmap/architecture-assessment.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) · [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
+| **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [modernization-roadmap](20-roadmap/modernization-roadmap.md) · [architecture-assessment](20-roadmap/architecture-assessment.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) · [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) · [architecture-simplification](20-roadmap/architecture-simplification.md) |
 
 ## Quy ước tài liệu
 
@@ -96,4 +96,4 @@
 - Tài liệu mô tả code (system-map, request-lifecycle, contracts) ghi **theo code**: số liệu kèm lệnh đếm lại, chữ ký chép từ `Contracts/`. Chỗ code còn thiếu ghi ở mục *Giới hạn hiện tại*, không giấu.
 - Quyết định kiến trúc được ghi bằng ADR ([19-adr](19-adr/README.md)). Thay đổi quyết định thì tạo ADR mới, ADR cũ đánh dấu *Superseded*.
 - Tài liệu được cập nhật **trong cùng PR** với code làm thay đổi hành vi.
-- Tài liệu kiến trúc đã đủ để bắt đầu code. Từ đây ưu tiên **implementation theo vertical slice** ([roadmap](20-roadmap/roadmap.md)); chỉ mở rộng tài liệu khi code cần.
+- Chỉ mở rộng tài liệu khi code cần.
