@@ -58,6 +58,12 @@ VaniShop là phần mềm cho **một Owner, một website, một người bán*
 
 Không bị ảnh hưởng: Zalo Mini App và app dùng Storefront API (`source = zalo`, `app`); campaign và mã giảm giá của cửa hàng.
 
+### Bổ sung 2026-12-26 — Không làm công cụ thu hồi hàng lỗi (Owner)
+
+9. **Khi có hàng lỗi phải thu hồi**, cửa hàng thông báo bằng văn bản và đăng trang hoặc bài viết trong CMS (`vani.cms`).
+   - **Không làm**: plugin quản lý đợt thu hồi, tra đơn theo SKU để báo từng khách, gửi tin thu hồi tự động.
+   - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
+
 ## Alternatives
 - **Giữ ở trạng thái đóng băng** (hiện trạng từ 2026-10-08): vẫn phải đọc, vẫn gợi ý chừa chỗ trong thiết kế. Loại.
 - **Gắn nhãn "ngoài phạm vi" trên từng tài liệu cũ**: tài liệu vẫn được tìm thấy và trích dẫn. Loại.
