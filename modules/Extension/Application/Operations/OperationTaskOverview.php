@@ -22,7 +22,7 @@ final class OperationTaskOverview
     /** Lượt đang chạy quá ngưỡng này (phút) coi như bị ngắt giữa chừng (tiến trình bị kill, máy khởi động lại). */
     private const int STALE_RUNNING_MINUTES = 120;
 
-    /** Tác vụ chạy nền (không giới hạn thời gian, vd. tạo trước ảnh của thư viện lớn) được chạy lâu hơn trước khi coi là bị ngắt. */
+    /** Tác vụ không giới hạn thời gian (vd. tạo trước ảnh của thư viện lớn) được chạy lâu hơn trước khi coi là bị ngắt. */
     private const int STALE_BACKGROUND_MINUTES = 1440;
 
     /** Job đã mở tiến trình nền mà quá ngưỡng này (phút) tiến trình chưa tự ghi nhận: tiến trình không khởi động được. */
@@ -134,7 +134,8 @@ final class OperationTaskOverview
             'manual_command' => $task->manualCommand,
             'runnable' => $task->runnable,
             'run' => $task->run,
-            'log' => $task->runsInBackground() ? str_replace(base_path().DIRECTORY_SEPARATOR, '', ArtisanProcess::logPath($task)) : null,
+            'unlimited' => $task->unlimited,
+            'log' => $task->unlimited ? str_replace(base_path().DIRECTORY_SEPARATOR, '', ArtisanProcess::logPath($task)) : null,
             'plugin' => $this->tasks->pluginOf($task->key),
             'schedule' => $this->scheduleLabel($task),
             'status' => $this->status($task, $state),
@@ -190,11 +191,11 @@ final class OperationTaskOverview
         if ($state->pid !== null && ! OperationProcess::alive($state->pid, $state->host)) {
             return true;
         }
-        if ($state->pid === null && $task->runsInBackground() && $started->lt($now->subMinutes(self::BACKGROUND_START_MINUTES))) {
+        if ($state->pid === null && $task->unlimited && $started->lt($now->subMinutes(self::BACKGROUND_START_MINUTES))) {
             return true;
         }
 
-        return $started->lt($now->subMinutes($task->runsInBackground() ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES));
+        return $started->lt($now->subMinutes($task->unlimited ? self::STALE_BACKGROUND_MINUTES : self::STALE_RUNNING_MINUTES));
     }
 
     /**

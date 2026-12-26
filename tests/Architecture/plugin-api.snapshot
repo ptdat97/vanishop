@@ -1268,10 +1268,12 @@ class Modules\Shared\Contracts\Data\OperationTask
   6 => 'monitoring',
 )
   const RUN_NOW = 'now'
-  const RUN_QUEUE = 'queue'
   const RUN_BACKGROUND = 'background'
-  __construct(string $key, string $command, string $label, string $description, string $group, ?string $manualCommand = NULL, bool $runnable = true, string $run = 'queue')
-  runsInBackground(): bool
+  const RUN_TYPES = array (
+  0 => 'now',
+  1 => 'background',
+)
+  __construct(string $key, string $command, string $label, string $description, string $group, ?string $manualCommand = NULL, bool $runnable = true, string $run = 'background', bool $unlimited = false)
   commandName(): string
   options(): array
 enum Modules\Shared\Contracts\Data\OtpPurpose

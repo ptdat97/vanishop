@@ -194,9 +194,9 @@ return [
     'operations_show' => [
         'run_mode' => 'Khi bấm Chạy ngay',
         'run_modes' => [
-            'now' => 'Chạy xong ngay, không cần hàng đợi',
-            'queue' => 'Xếp vào hàng đợi bulk (tối đa 10 phút)',
-            'background' => 'Mở tiến trình nền, không giới hạn thời gian',
+            'now' => 'Chạy luôn: có kết quả ngay, tối đa 30 giây',
+            'background' => 'Chạy ngầm: tối đa 10 phút, kết quả hiện ở lịch sử',
+            'unlimited' => 'Chạy ngầm: không giới hạn thời gian',
         ],
         'background' => 'Đầu ra của tiến trình nền ghi vào :log; lịch sử lấy phần cuối file này khi chạy xong.',
         'command' => 'Lệnh',

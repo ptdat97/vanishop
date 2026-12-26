@@ -16,12 +16,14 @@ use Modules\Shared\Contracts\PluginApi;
  * nhận lượt chạy theo dòng này. `manualCommand` là dòng lệnh khi nhân viên bấm "Chạy ngay" (mặc định bằng `command`), vd.
  * tính lại mọi bộ sưu tập bằng `--all`. Tham số cố định — nhân viên không nhập tham số. `label`, `description` là khoá dịch.
  *
- * `run` — cách chạy khi bấm "Chạy ngay":
- * - `RUN_NOW`: chạy luôn trong request của Admin, kết quả có ngay, không cần worker. Chỉ dùng cho việc ngắn, có giới hạn
- *   (hết hạn giữ hàng, dọn log theo ngày, xoá cache): request bị giới hạn thời gian của PHP.
- * - `RUN_QUEUE` (mặc định): job trên queue `bulk`, tối đa 600 giây — việc dài hoặc gọi dịch vụ ngoài.
- * - `RUN_BACKGROUND`: job mở tiến trình riêng trên máy chủ của worker, không giới hạn thời gian — việc có thể chạy hàng giờ
- *   (tạo trước ảnh). Tiến trình nền không giữ khoá `withoutOverlapping` của lịch; tác vụ đang chạy vẫn không nhận thêm lượt.
+ * `run` — loại chạy khi bấm "Chạy ngay":
+ * - `RUN_BACKGROUND` (Chạy ngầm, mặc định): job trên queue `bulk`, tối đa 600 giây.
+ * - `RUN_NOW` (Chạy luôn): chạy trong request của Admin, tối đa 30 giây, kết quả có ngay, không cần worker. Chỉ khai cho việc
+ *   xong trong vài giây kể cả khi dữ liệu lớn và không gọi dịch vụ ngoài. Bấm nhiều tác vụ mà hết thời gian của request thì
+ *   phần còn lại tự chuyển sang chạy ngầm.
+ *
+ * `unlimited` — tác vụ chạy ngầm có thể mất hàng giờ (tạo trước ảnh): job mở tiến trình tách rời, không giới hạn thời gian.
+ * Tiến trình này không giữ khoá `withoutOverlapping`, nên chỉ khai cho tác vụ không có lịch.
  */
 #[PluginApi]
 final readonly class OperationTask
@@ -50,14 +52,14 @@ final readonly class OperationTask
     /** Thứ tự hiển thị các nhóm. */
     public const array GROUPS = [self::ORDERS, self::INVENTORY, self::CATALOG, self::CUSTOMERS, self::INTEGRATION, self::CLEANUP, self::MONITORING];
 
-    /** "Chạy ngay" chạy luôn trong request Admin. */
+    /** Chạy luôn: trong request Admin. */
     public const string RUN_NOW = 'now';
 
-    /** "Chạy ngay" xếp job vào queue `bulk`. */
-    public const string RUN_QUEUE = 'queue';
-
-    /** "Chạy ngay" mở tiến trình nền không giới hạn thời gian. */
+    /** Chạy ngầm: job trên queue `bulk`. */
     public const string RUN_BACKGROUND = 'background';
+
+    /** Thứ tự hiển thị các loại chạy. */
+    public const array RUN_TYPES = [self::RUN_NOW, self::RUN_BACKGROUND];
 
     public string $manualCommand;
 
@@ -69,7 +71,8 @@ final readonly class OperationTask
         public string $group,
         ?string $manualCommand = null,
         public bool $runnable = true,
-        public string $run = self::RUN_QUEUE,
+        public string $run = self::RUN_BACKGROUND,
+        public bool $unlimited = false,
     ) {
         if (preg_match('/^[a-z0-9][a-z0-9._-]{0,127}$/', $key) !== 1) {
             throw new InvalidArgumentException("Mã tác vụ vận hành không hợp lệ: {$key}");
@@ -77,8 +80,11 @@ final readonly class OperationTask
         if (! in_array($group, self::GROUPS, true)) {
             throw new InvalidArgumentException("Nhóm tác vụ vận hành không hợp lệ: {$group}");
         }
-        if (! in_array($run, [self::RUN_NOW, self::RUN_QUEUE, self::RUN_BACKGROUND], true)) {
-            throw new InvalidArgumentException("Cách chạy tác vụ vận hành không hợp lệ: {$run}");
+        if (! in_array($run, self::RUN_TYPES, true)) {
+            throw new InvalidArgumentException("Loại chạy tác vụ vận hành không hợp lệ: {$run}");
+        }
+        if ($unlimited && $run !== self::RUN_BACKGROUND) {
+            throw new InvalidArgumentException("Tác vụ vận hành {$key} không giới hạn thời gian phải là loại chạy ngầm.");
         }
         foreach ([$command, $manualCommand ?? $command] as $line) {
             if (preg_match('/^[a-z0-9][a-z0-9:_-]*( --[a-z0-9-]+(=[A-Za-z0-9_.,-]+)?)*$/', $line) !== 1) {
@@ -86,11 +92,6 @@ final readonly class OperationTask
             }
         }
         $this->manualCommand = $manualCommand ?? $command;
-    }
-
-    public function runsInBackground(): bool
-    {
-        return $this->run === self::RUN_BACKGROUND;
     }
 
     /** Tên lệnh Artisan, không kèm tuỳ chọn. */

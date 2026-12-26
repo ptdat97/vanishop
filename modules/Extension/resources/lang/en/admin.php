@@ -194,9 +194,9 @@ return [
     'operations_show' => [
         'run_mode' => 'When run now',
         'run_modes' => [
-            'now' => 'Finishes right away, no queue needed',
-            'queue' => 'Queued on the bulk queue (up to 10 minutes)',
-            'background' => 'Starts a background process with no time limit',
+            'now' => 'Runs right away: result shown immediately, up to 30 seconds',
+            'background' => 'Runs in the background: up to 10 minutes, result shown in the history',
+            'unlimited' => 'Runs in the background: no time limit',
         ],
         'background' => 'Background process output goes to :log; the history keeps the end of this file when it finishes.',
         'command' => 'Command',

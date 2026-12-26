@@ -11,8 +11,8 @@ use Illuminate\Queue\InteractsWithQueue;
 use Throwable;
 
 /**
- * Nhân viên bấm "Chạy ngay" ở Admin → Tác vụ vận hành với tác vụ `RUN_QUEUE`/`RUN_BACKGROUND`: chạy trên queue `bulk` (việc
- * dài như dựng lại danh sách sản phẩm, sao lưu không treo request) qua OperationTaskExecutor. Không thử lại — kết quả (kể cả
+ * Lượt "Chạy ngay" chạy ngầm ở Admin → Tác vụ vận hành: chạy trên queue `bulk` (việc dài như dựng lại danh sách sản phẩm, sao
+ * lưu không treo request) qua OperationTaskExecutor. Không thử lại — kết quả (kể cả
  * lỗi) ghi vào lịch sử để nhân viên xem và bấm lại.
  */
 final class RunOperationTaskJob implements ShouldQueue
@@ -59,7 +59,7 @@ final class RunOperationTaskJob implements ShouldQueue
 
             return;
         }
-        $executor->execute($task, $this->staffId);
+        $executor->runInJob($task, $this->staffId);
     }
 
     public function failed(?Throwable $exception): void

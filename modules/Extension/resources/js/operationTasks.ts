@@ -6,9 +6,11 @@ export type OperationTaskRow = {
     command: string;
     manual_command: string;
     runnable: boolean;
-    /** Cách "Chạy ngay": trong request, queue `bulk` hoặc tiến trình nền. */
-    run: 'now' | 'queue' | 'background';
-    /** Tác vụ chạy nền: đường dẫn file log (tương đối thư mục ứng dụng). */
+    /** Loại chạy khi bấm "Chạy ngay": chạy luôn trong request hoặc chạy ngầm ở queue `bulk`. */
+    run: 'now' | 'background';
+    /** Chạy ngầm không giới hạn thời gian (tiến trình tách rời). */
+    unlimited: boolean;
+    /** Tác vụ không giới hạn thời gian: đường dẫn file log (tương đối thư mục ứng dụng). */
     log: string | null;
     plugin: string | null;
     schedule: string;

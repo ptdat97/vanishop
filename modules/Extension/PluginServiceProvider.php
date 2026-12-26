@@ -146,7 +146,8 @@ abstract class PluginServiceProvider extends ServiceProvider
     /**
      * Tác vụ vận hành của plugin (Admin → Hệ thống → Tác vụ vận hành): lệnh chạy theo lịch hoặc chạy tay để giữ dữ liệu
      * đúng. Chỉ hiện khi plugin đang bật. Lịch vẫn khai bằng `schedule()`; trang đọc lịch theo dòng lệnh `command`.
-     * Không khai lệnh quản trị hay lệnh cần tham số nhập tay.
+     * Không khai lệnh quản trị hay lệnh cần tham số nhập tay. Loại chạy khi bấm "Chạy ngay": mặc định chạy ngầm; việc xong
+     * trong vài giây thì khai `run: OperationTask::RUN_NOW` để chạy luôn (OperationTask).
      *
      *   $this->operationTasks([new OperationTask('loyalty.expire', 'vani:loyalty:expire',
      *       'vani-loyalty::texts.operations.expire.label', 'vani-loyalty::texts.operations.expire.description', OperationTask::CUSTOMERS)]);

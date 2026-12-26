@@ -14,9 +14,9 @@ use Illuminate\Support\ProcessUtils;
 use Modules\Shared\Contracts\Data\OperationTask;
 
 /**
- * Chạy lệnh Artisan của tác vụ vận hành trong tiến trình `php artisan …` riêng: chạy chờ xong (`run`, tác vụ `RUN_NOW` bấm
- * trong Admin — request web không có lệnh console của module, chúng chỉ đăng ký khi chạy dòng lệnh) hoặc tách rời không giới
- * hạn thời gian (`start`, tác vụ `RUN_BACKGROUND`, như `runInBackground` của scheduler). Tiến trình con nhận "lượt chạy tay
+ * Chạy lệnh Artisan của tác vụ vận hành trong tiến trình `php artisan …` riêng: chạy chờ xong (`run`, tác vụ chạy luôn
+ * trong request Admin — request web không có lệnh console của module, chúng chỉ đăng ký khi chạy dòng lệnh) hoặc tách rời không giới
+ * hạn thời gian (`start`, tác vụ `unlimited`, như `runInBackground` của scheduler). Tiến trình con nhận "lượt chạy tay
  * của ai" qua Laravel Context (`__LARAVEL_CONTEXT`) và tự ghi nhận lượt chạy (OperationRunRecorder); đầu ra ghi vào file log
  * riêng của tác vụ. Binary PHP tìm như Artisan (biến môi trường `PHP_BINARY` để chỉ định khi PHP-FPM không thấy `php`).
  */

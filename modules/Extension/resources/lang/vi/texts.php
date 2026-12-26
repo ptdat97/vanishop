@@ -189,7 +189,7 @@ return [
         'skipped_overlapping' => 'Bỏ qua: tác vụ đang chạy.',
         'skipped_plugin_inactive' => 'Bỏ qua: plugin của tác vụ đã tắt.',
         'queue_timed_out' => 'Quá :seconds giây chưa xong nên hàng đợi đã dừng tác vụ.',
-        'timed_out' => 'Quá :seconds giây chưa xong nên đã dừng. Tác vụ này cần chạy qua hàng đợi.',
+        'timed_out' => 'Quá :seconds giây chưa xong nên đã dừng. Tác vụ này cần khai loại chạy ngầm.',
         'not_started' => 'Không mở được tiến trình php artisan (mã thoát :code). Kiểm tra binary PHP của máy chủ (biến PHP_BINARY).',
         'schedule' => [
             'manual' => 'Chạy tay',

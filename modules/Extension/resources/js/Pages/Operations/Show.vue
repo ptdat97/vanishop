@@ -107,7 +107,7 @@ const columns = [
                 </div>
                 <div v-if="task.runnable">
                     <dt class="text-xs text-slate-500">{{ t('extension::admin.operations_show.run_mode') }}</dt>
-                    <dd data-operation-run-mode>{{ t(`extension::admin.operations_show.run_modes.${task.run}`) }}</dd>
+                    <dd data-operation-run-mode>{{ t(`extension::admin.operations_show.run_modes.${task.unlimited ? 'unlimited' : task.run}`) }}</dd>
                 </div>
                 <div v-if="task.plugin">
                     <dt class="text-xs text-slate-500">{{ t('extension::admin.operations_show.plugin') }}</dt>
