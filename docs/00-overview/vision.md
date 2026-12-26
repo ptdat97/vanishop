@@ -7,8 +7,8 @@
 Owner kinh doanh thời trang với **nhiều thương hiệu** (ví dụ: công sở nữ, streetwear, trẻ em, phụ kiện). Hiện tại việc bán hàng có thể đang:
 
 - Rải trên nhiều website/nền tảng khác nhau (Haravan, Sapo, WooCommerce…), dữ liệu phân mảnh.
-- Bán thêm trên sàn (Shopee, Lazada, TikTok Shop) và cửa hàng vật lý với POS riêng.
-- Quản lý tồn kho, kế toán trên ERP; điều phối đơn/giao nhận trên **ODO**.
+- Bán thêm trên sàn (Shopee, Lazada, TikTok Shop) và cửa hàng vật lý với POS riêng. VaniShop không kết nối với sàn ([ADR-033](../19-adr/ADR-033-out-of-scope.md)).
+- Quản lý tồn kho, kế toán trên ERP; điều phối đơn/giao nhận trên **ODO** (kết nối ERP và ODO đang **đóng băng**, [roadmap](../20-roadmap/roadmap.md)).
 
 Hệ quả: khách hàng bị tách, tồn kho không nhìn được toàn cục, đối soát COD và hoá đơn thủ công.
 
@@ -27,7 +27,7 @@ VaniShop là **Commerce Kernel** của Owner, chạy **một cửa hàng** ([ADR
 | Một website, nhiều thương hiệu | Brand là thực thể Catalog: trang brand, bộ lọc, khuyến mãi theo brand ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Fashion commerce | Core: Product → 1–3 trục tuỳ chọn (Màu, Size…) → SKU ([catalog-pricing](../03-domains/catalog-pricing.md)) |
 | Native storefront và headless/API-first | Core: Storefront Application + API dùng chung catalog/giá/tồn ([storefront](../14-storefront/storefront.md)) |
-| ERP và tích hợp ngoài | Core: Integration platform; connector là plugin |
+| ERP và tích hợp ngoài | Core: Integration platform; connector là plugin. Kết nối ERP đang đóng băng, chỉ mở lại khi Owner quyết định |
 | Nghiệp vụ riêng | Plugin qua Extension Points |
 
 > **Core cung cấp commerce primitives và business invariants. Capability đặc thù nghiệp vụ được xây ngoài Core qua Extension Points.** Mục tiêu cuối cùng: một Commerce Kernel ổn định, extension point rõ ràng, plugin phát triển độc lập, nâng cấp an toàn, không fork Core.
@@ -44,14 +44,22 @@ Với Owner, điều đó có nghĩa là:
 - **Một website** trên một domain, **một giao diện** (theme `vani-base`), một bộ cấu hình, một pháp nhân đứng tên bán hàng.
 - Thương hiệu có **trang riêng trong website** (`/thuong-hieu/{slug}`), logo, mô tả, bộ lọc; giá, khuyến mãi, tồn dùng chung cơ chế của cửa hàng.
 - **Một tài khoản khách hàng**, loyalty chung, báo cáo hợp nhất (lọc được theo brand).
-- Tồn kho **đa điểm** (kho tổng, cửa hàng) đồng bộ gần thời gian thực với ERP/ODO.
-- Sẵn sàng **omnichannel** bằng plugin: BOPIS, ship-from-store, POS qua API/connector — đơn từ các nguồn này vào cùng luồng, ghi `source` để báo cáo.
+- Tồn kho **đa điểm** (kho tổng, cửa hàng) khi bật `vani.warehouse`; đồng bộ với ERP/ODO chỉ làm khi mở lại kết nối ERP.
+- **Omnichannel là hướng sau này, chưa có**: nhận tại cửa hàng, giao từ cửa hàng, nối POS. Chỉ làm khi có cửa hàng thật cần dùng; Core còn thiếu điểm mở rộng `FulfillmentMethod` ([extension-point-catalog §7](../04-extension/extension-point-catalog.md)).
+
+### D2C tối giản cho khách đặt, website trước
+
+> **Bán thẳng cho người tiêu dùng (D2C), khách đặt hàng theo cách tối giản nhất. Hiện tại ưu tiên website; chưa ưu tiên làm mobile app.** (Owner, 2026-12-26)
+
+- **Đặt hàng tối giản:** khách đặt được mà không phải tạo tài khoản, chỉ nhập thông tin cần để giao hàng và thu tiền. Thêm một bước, một ô nhập hay một lựa chọn vào luồng đặt hàng thì phải nêu được lý do; nếu không bắt buộc thì để tuỳ chọn hoặc mặc định tắt.
+- **Website trước:** đầu tư vào website chạy tốt trên trình duyệt điện thoại (tốc độ, giỏ hàng, thanh toán). Tính năng cho khách làm trên website trước.
+- **Chưa ưu tiên mobile app:** không lập kế hoạch app iOS/Android ở giai đoạn này. Storefront API vẫn giữ vì website đang dùng chung, nên làm app sau này không phải viết lại phần bán hàng.
 
 ## 2.1 Định hướng giai đoạn: bắt đầu từ SME, mở rộng khi doanh nghiệp lớn lên
 
 > **VaniShop bắt đầu từ mô hình SME. Ưu tiên số một là vận hành tối ưu, dễ thao tác. Các điểm mở rộng cần thiết được giữ sẵn để bật khi doanh nghiệp phát triển — không xây trước giao diện hay quy trình của doanh nghiệp lớn.** (Owner, 2026-11-06)
 
-Cửa hàng bán lẻ trực tiếp cho người tiêu dùng (D2C/B2C — bán cho doanh nghiệp nằm ngoài phạm vi, [ADR-033](../19-adr/ADR-033-out-of-scope.md)). Cửa hàng mục tiêu hiện tại là một shop thời trang SME: vài nhân viên kiêm nhiều việc (CSKH, đóng gói, đẩy đơn lên hãng vận chuyển), một kho, COD là chính, đơn từ kênh chat quản lý bằng Pancake, giao qua nhiều hãng nhập tay.
+Cửa hàng bán lẻ trực tiếp cho người tiêu dùng (D2C/B2C — bán cho doanh nghiệp nằm ngoài phạm vi, [ADR-033](../19-adr/ADR-033-out-of-scope.md)). Cửa hàng mục tiêu hiện tại là một shop thời trang SME: vài nhân viên kiêm nhiều việc (CSKH, đóng gói, đẩy đơn lên hãng vận chuyển), một kho, COD là chính, khách nhắn tin thì nhân viên gửi link sản phẩm để khách tự đặt, giao qua nhiều hãng nhập tay.
 
 **Ba nguyên tắc:**
 
@@ -62,7 +70,7 @@ Cửa hàng bán lẻ trực tiếp cho người tiêu dùng (D2C/B2C — bán c
 | Mảng | Giai đoạn SME (hiện tại) | Khi doanh nghiệp lớn lên — mở bằng |
 |---|---|---|
 | Kho | Một "Kho chính", sửa tồn trên lưới, nhập CSV | Plugin `vani.warehouse`: nhiều kho, chuyển kho, đối soát; ERP qua Integration API |
-| Đơn hàng | Nhân viên xử lý trên Admin theo hàng đợi việc; đơn kênh chat ở Pancake | Integration API v1 (đồng bộ đơn, ERP/ODO) |
+| Đơn hàng | Khách tự đặt trên website; khách nhắn tin hoặc gọi điện thì nhân viên gửi link sản phẩm, không tạo đơn hộ ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6). Nhân viên xử lý đơn trên Admin theo hàng đợi việc | Integration API v1 (đồng bộ đơn, ERP/ODO) |
 | Xác nhận đơn COD | Nhân viên gọi/nhắn xác nhận ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)); đơn đã trả online tự xác nhận | Bật `vani.cod` tự xác nhận (khách quen / mọi đơn), hoặc plugin nghe `OrderPlaced` gọi lệnh xác nhận |
 | Giao hàng | Nhân viên lọc đơn chờ đóng gói, in phiếu, đóng gói, đẩy lên nhiều hãng (bấm hàng loạt hoặc nhập mã/nhập file); web ghi mã vận đơn và trạng thái | Plugin hãng (`ShippingCarrier`), webhook trạng thái; đặt Admin → Cài đặt → Kho & giao hàng → "Đẩy vận đơn lên hãng" = `on_create` (`core.fulfillment.booking`) hoặc plugin đặt theo đợt |
 | Đổi trả | Khách gửi yêu cầu hoặc CSKH tạo hộ; CSKH duyệt, nhận hàng, hoàn tiền | `ReturnPolicy` của plugin tự duyệt ca đủ điều kiện (`autoApprove`) |
@@ -106,14 +114,14 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 |---|---|---|
 | G1 | Một cửa hàng nhiều thương hiệu | Thêm brand mới = tạo brand trong Catalog + gán sản phẩm, không cần deploy, trong ngày |
 | G2 | Single customer view | 100% đơn web gắn với 1 hồ sơ khách hàng hợp nhất |
-| G3 | Tồn kho chính xác | Chênh lệch tồn web vs ERP < 0,5%; oversell < 0,1% đơn |
-| G4 | Tích hợp tự động qua module Integration | ≥ 99% message tới hệ thống ngoài (ERP, ODO khi có) không cần can thiệp tay; độ trễ P95 < 60 giây |
+| G3 | Tồn kho chính xác | Chênh lệch tồn web so với kiểm kê thực tế < 0,5%; oversell < 0,1% đơn |
+| G4 | Tích hợp tự động qua module Integration (**đóng băng**) | Chỉ đo khi Owner mở lại kết nối ERP: ≥ 99% message tới hệ thống ngoài (ERP, ODO khi có) không cần can thiệp tay; độ trễ P95 < 60 giây |
 | G5 | Phù hợp thị trường VN | Hỗ trợ COD, chuyển khoản bằng mã QR, hoá đơn điện tử, địa chỉ 2 cấp mới; ví điện tử (MoMo, ZaloPay) chưa có, nằm trong [danh mục plugin](../05-plugin/plugin-catalog.md) |
 | G6 | Hiệu năng | TTFB storefront P95 < 300 ms (cache nóng), LCP mobile < 2,5 s |
 | G7 | Pháp lý | Tuân thủ quy định TMĐT, bảo vệ dữ liệu cá nhân, hoá đơn điện tử |
 | G8 | Vận hành dễ thao tác cho SME ([§2.1](#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)) | Một đơn COD thường đi từ "Cần xác nhận" tới "Đang giao" chỉ trên danh sách đơn + trang đơn, không mở trang khác; việc lặp lại hằng ngày (xác nhận, đẩy lên hãng, bàn giao) có thao tác hàng loạt; nhân viên mới tự xử lý đơn trong ngày đầu |
 | G9 | Có người ở ba chốt ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)) | Với cấu hình mặc định: 100% đơn COD có nhân viên xác nhận trước khi tạo được mã vận đơn; 0 vận đơn đặt ở hãng mà nhân viên chưa bấm; 100% yêu cầu đổi trả có CSKH duyệt. Khi bật tự động: mọi bước tự động có lịch sử nguồn `system` + lý do. Mỗi chốt xử lý 50 đơn trong ≤ 5 thao tác (lọc → chọn tất cả → một nút) |
-| G10 | Core nhỏ, extension point có chủ đích, plugin độc lập, hiệu năng đo bằng test ([§2](#2-tầm-nhìn)) | Core không biết plugin, plugin chỉ dùng `#[PluginApi]` (`ArchitectureTest`, `MicrokernelTest`); mọi extension point nằm trong snapshot, đổi mà chưa cập nhật snapshot thì test đỏ (`PluginApiSnapshotTest`, `PublicApiSnapshotTest`); tăng version Core, API và plugin chỉ bắt buộc từ giai đoạn `stable` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)); trang/API nóng có test đếm truy vấn không tăng theo dữ liệu — 32 file test (2026-12-25, `grep -rln QueryLog modules custom tests --include='*Test.php' \| wc -l`). Hiện có 17 module Core (`config/modules.php`) và 41 plugin (`ls -d custom/plugin/*/ \| wc -l`) |
+| G10 | Core nhỏ, extension point có chủ đích, plugin độc lập, hiệu năng đo bằng test ([§2](#2-tầm-nhìn)) | Core không biết plugin, plugin chỉ dùng `#[PluginApi]` (`ArchitectureTest`, `MicrokernelTest`); mọi extension point nằm trong snapshot, đổi mà chưa cập nhật snapshot thì test đỏ (`PluginApiSnapshotTest`, `PublicApiSnapshotTest`); tăng version Core, API và plugin chỉ bắt buộc từ giai đoạn `stable` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)); trang/API nóng có test đếm truy vấn không tăng theo dữ liệu — 32 file test (2026-12-25, `grep -rln QueryLog modules custom tests --include='*Test.php' \| wc -l`). Hiện có 17 module Core (`config/modules.php`) và 37 plugin (`ls -d custom/plugin/*/ \| wc -l`) |
 
 ## 4. Không nằm trong phạm vi (Non-goals)
 
@@ -137,8 +145,8 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 | CSKH (chốt ③) | Tra cứu đơn/khách, duyệt đổi trả, nhận và kiểm hàng trả, chuyển trả tiền |
 | Vận hành kho / ODO | Nhận đơn chuẩn hoá, trả trạng thái giao nhận (vai trò ODO tạm hoãn — [ADR-007](../19-adr/ADR-007-erp-integration.md)) |
 | Kế toán / ERP | Đối soát thanh toán, COD, hoá đơn điện tử, doanh thu (theo brand khi cần) |
-| Cửa hàng vật lý | Nhận đơn BOPIS, ship-from-store, đổi trả hàng mua online |
-| Khách hàng cuối | Mua nhanh trên mobile, thanh toán quen thuộc, theo dõi đơn, đổi trả dễ |
+| Cửa hàng vật lý (hướng sau này) | Nhận đơn BOPIS, ship-from-store, đổi trả hàng mua online |
+| Khách hàng cuối | Đặt nhanh, ít bước trên website bằng điện thoại, thanh toán quen thuộc, theo dõi đơn, đổi trả dễ |
 | Đội IT | Hệ thống dễ bảo trì, test được, mở rộng được |
 
 ## 6. Phạm vi chức năng tổng quát
@@ -194,6 +202,6 @@ mindmap
 6. **Tích hợp bất đồng bộ, idempotent**: không để lỗi ERP/ODO làm hỏng checkout.
 7. **Core tối giản, nghiệp vụ bằng plugin** ([commerce-kernel](../02-architecture/commerce-kernel.md)): Core chỉ gồm primitives, invariants và extension points.
 8. **Modular monolith**: ranh giới module rõ ràng trong một ứng dụng, không tách service chạy riêng ([ADR-033](../19-adr/ADR-033-out-of-scope.md)).
-9. **Mobile-first, Việt Nam-first**: VNĐ, tiếng Việt có dấu, COD, địa chỉ mới.
+9. **Website trước, thiết kế cho màn hình điện thoại, Việt Nam-first**: chưa ưu tiên mobile app ([§2](#d2c-tối-giản-cho-khách-đặt-website-trước)); VNĐ, tiếng Việt có dấu, COD, địa chỉ mới.
 10. **Test là một phần của tính năng**: không merge nếu thiếu test cho nghiệp vụ lõi.
 11. **Tài liệu phản ánh implementation**: trạng thái thật nằm ở [status](status.md). Các quy tắc bắt buộc nằm ở [architecture-rules](../01-principles/architecture-rules.md).
