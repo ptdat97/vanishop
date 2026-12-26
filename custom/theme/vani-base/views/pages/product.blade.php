@@ -61,9 +61,9 @@
                 </div>
                 @if ($gallery['thumbs'] !== [])
                     <div class="relative md:w-20 md:shrink-0" data-gallery-thumbs @if ($gallery['visible_count'] < 2) hidden @endif>
-                    <div class="mt-2 flex gap-2 overflow-x-auto pb-1 md:absolute md:inset-0 md:mt-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin]">
+                    <div class="mt-3 flex gap-3 overflow-x-auto pb-1 md:absolute md:inset-0 md:mt-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin]">
                         @foreach ($gallery['thumbs'] as $thumb)
-                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['min-h-11 w-12 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border transition-colors md:w-full', 'border-primary' => $thumb['active'], 'border-border hover:border-muted' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
+                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['min-h-11 w-18 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border transition-colors md:w-full', 'border-primary' => $thumb['active'], 'border-border hover:border-muted' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
                                 @if ($thumb['thumb_url'])
                                     <img src="{{ $thumb['thumb_url'] }}" alt="" loading="lazy" decoding="async" width="{{ $thumb['width'] }}" height="{{ $thumb['height'] }}" class="h-full w-full object-cover">
                                 @else
@@ -80,16 +80,18 @@
         </div>
 
         <div class="min-w-0 break-words md:sticky md:top-24 md:pt-3 xl:max-w-[34rem] xl:pt-8" data-vani-product-details>
+
             @if ($product['brand'])
                 <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link vani-overline text-muted">{{ $product['brand']['name'] }}</a>
             @endif
-            <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
-            <div class="mt-2 hidden flex-wrap items-start gap-1.5 has-[>*]:flex">
+                        <div class="mb-4 hidden flex-wrap items-start gap-1.5 has-[>*]:flex">
                 @unless ($product['in_stock'])
                     <x-vani::product-card-label :text="($product['inventory']['availability_status'] ?? null) === 'not_in_market' ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
                 @endunless
-                <x-vani::hook-slot name="vani.storefront.pdp.badges" :args="[$product]" class="contents" />
+                <x-vani::hook-slot name="vani.storefront.pdp.badges" :args="[$product]" class="contents flex-row" />
             </div>
+            <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
+
             <x-vani::hook-slot name="vani.storefront.pdp.after_title" :args="[$product]" />
 
             <p class="mt-3 text-lg tabular-nums md:mt-4" aria-live="polite" aria-atomic="true" data-product-price data-vani-value="in_stock" data-vani-code="{{ $product['in_stock'] ? '1' : '0' }}">@if ($selected['price_html'] ?? null){!! $selected['price_html'] !!}@else @include('theme::partials.price', ['price' => $product['price'], 'product' => $product]) @endif</p>
@@ -141,13 +143,13 @@
             <x-vani::hook-slot name="vani.storefront.pdp.after_add_to_cart" :args="[$product]" />
 
             @if ($page['description_html'] !== '')
-                <details open class="mt-8 border-y border-border py-2">
+                <details class="mt-8 border-y border-border py-2">
                     <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.description') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                     <div class="vani-prose pb-4 text-sm">{!! $page['description_html'] !!}</div>
                 </details>
             @endif
             @if ($product['attributes'] !== [])
-                <details open class="border-b border-border py-2">
+                <details class="border-b border-border py-2">
                     <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.specifications') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
                     <dl class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 pb-4 text-sm">
                         @foreach ($product['attributes'] as $attribute)
