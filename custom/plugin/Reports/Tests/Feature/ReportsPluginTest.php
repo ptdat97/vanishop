@@ -137,7 +137,7 @@ it('widget Tổng quan + báo cáo của plugin; nhân viên thiếu quyền kh�
                     && $data['values'][0] === [null, 0] && $data['values'][3] === [null, 100_000] && $data['values'][4] === [null, 500_000] && $data['values'][5] === [0, null])));
 
     $this->actingAs($manager, 'staff')->get('/admin/reports')
-        ->assertInertia(fn (Assert $page) => $page->has('reports', 15)
+        ->assertInertia(fn (Assert $page) => $page->has('reports', 16)
             ->where('reports', fn (mixed $reports) => collect($reports)->pluck('key')->contains('cod-aging')
                 && collect($reports)->pluck('key')->contains('order-cancellations')
                 && collect($reports)->pluck('key')->contains('net-profit-by-day') && collect($reports)->pluck('key')->contains('stock-unit-sales')));

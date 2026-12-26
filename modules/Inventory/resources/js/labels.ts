@@ -8,5 +8,6 @@ export interface InventoryLabels {
     resolution: Record<string, string>;
     import_status: Record<string, string>;
     bulk_action: Record<string, string>;
+    reduction_cause: Record<string, string>;
     default_location: string;
 }

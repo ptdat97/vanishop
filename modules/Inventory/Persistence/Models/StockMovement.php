@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use LogicException;
 use Modules\Inventory\Domain\MovementType;
+use Modules\Inventory\Domain\ReductionCause;
 
 /**
  * Sổ biến động tồn — append-only.
@@ -20,6 +21,7 @@ use Modules\Inventory\Domain\MovementType;
  * @property int $reserved_delta
  * @property int $on_hand_after
  * @property int $reserved_after
+ * @property ReductionCause|null $cause
  * @property string|null $reason
  * @property string|null $reference
  * @property string|null $actor_type
@@ -31,11 +33,11 @@ final class StockMovement extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $fillable = ['location_id', 'variant_id', 'type', 'on_hand_delta', 'reserved_delta', 'on_hand_after', 'reserved_after', 'reason', 'reference', 'actor_type', 'actor_id', 'correlation_id', 'created_at'];
+    protected $fillable = ['location_id', 'variant_id', 'type', 'on_hand_delta', 'reserved_delta', 'on_hand_after', 'reserved_after', 'cause', 'reason', 'reference', 'actor_type', 'actor_id', 'correlation_id', 'created_at'];
 
     protected function casts(): array
     {
-        return ['type' => MovementType::class, 'created_at' => 'immutable_datetime'];
+        return ['type' => MovementType::class, 'cause' => ReductionCause::class, 'created_at' => 'immutable_datetime'];
     }
 
     protected static function booted(): void

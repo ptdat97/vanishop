@@ -591,6 +591,7 @@ interface Modules\Inventory\Contracts\StockJournal
   const MAX_ENTRIES = 1000
   movements(int $variantId, int $limit = 100, ?int $locationId = NULL): array
   increases(int $afterMovementId, int $limit = 1000): array
+  reductions(DateTimeInterface $from, DateTimeInterface $to): array
 class Modules\Inventory\Contracts\StockMovementRejected extends RuntimeException
 interface Modules\Inventory\Contracts\StockMovements
   transferOut(int $locationId, array $quantities, string $reason, string $reference): void

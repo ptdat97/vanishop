@@ -140,7 +140,7 @@
 | [`stock_grid_options`](#stock_grid_options) | 3 |
 | [`stock_levels`](#stock_levels) | 9 |
 | [`stock_low_notices`](#stock_low_notices) | 3 |
-| [`stock_movements`](#stock_movements) | 14 |
+| [`stock_movements`](#stock_movements) | 15 |
 | [`stock_receipt_lines`](#stock_receipt_lines) | 4 |
 | [`stock_receipts`](#stock_receipts) | 12 |
 | [`stock_reservations`](#stock_reservations) | 11 |
@@ -2468,8 +2468,9 @@ Index: PK (variant_id)
 | `actor_id` | bigint unsigned | có |  |
 | `correlation_id` | varchar(64) | có |  |
 | `created_at` | datetime(6) |  |  |
+| `cause` | varchar(16) | có |  |
 
-Index: PK (id); index (location_id, created_at); index (reference); index (variant_id, created_at)
+Index: PK (id); index (cause, created_at); index (location_id, created_at); index (reference); index (variant_id, created_at)
 
 ## stock_receipt_lines
 

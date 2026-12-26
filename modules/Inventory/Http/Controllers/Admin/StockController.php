@@ -28,6 +28,7 @@ use Modules\Inventory\Application\StockCsv;
 use Modules\Inventory\Application\StockGrid;
 use Modules\Inventory\Application\StockQueries;
 use Modules\Inventory\Contracts\StockPageLink;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Http\Requests\StockChangeRequest;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Shared\Http\ListPage;
@@ -95,6 +96,7 @@ final class StockController
             ], $result['locations']),
             'products' => $result['products'],
             'canAdjust' => Gate::allows('inventory.adjust'),
+            'reductionCauses' => ReductionCause::selectable(),
             // Cột/lọc/thao tác hàng loạt/công cụ của plugin theo SKU (EP v3 X1) — vd. cột "Hàng đang về", nhập tồn của hãng.
             'extensions' => $screen->listProps('stock', array_merge([], ...array_map(fn (array $product): array => array_map(fn (array $variant): int => (int) $variant['id'], $product['variants']), $result['products'])), $criteria['ext']),
         ]);
@@ -110,7 +112,7 @@ final class StockController
             'location_id' => ['required', 'integer'],
             'action' => ['required', Rule::in(StockBulkEditor::ACTIONS)],
             'quantity' => ['required', 'integer', 'min:-100000', 'max:1000000'],
-            'reason' => ['nullable', 'string', 'max:255', Rule::requiredIf(fn (): bool => $request->input('action') === 'adjust')],
+            ...StockChangeRequest::reasonRules($request->input('action'), $request->input('quantity'), $request->input('cause'), ['adjust']),
             'all' => ['boolean'],
             'variant_ids' => ['exclude_if:all,true', 'required', 'array', 'min:1', 'max:'.StockBulkEditor::MAX_VARIANTS],
             'variant_ids.*' => ['integer'],
@@ -127,14 +129,15 @@ final class StockController
         if (count($ids) > StockBulkEditor::MAX_VARIANTS) {
             throw ValidationException::withMessages(['changes' => __('inventory::messages.bulk_too_many', ['count' => count($ids), 'max' => StockBulkEditor::MAX_VARIANTS])]);
         }
-        $reason = trim((string) ($data['reason'] ?? '')) ?: __('inventory::messages.bulk_reason');
+        $cause = StockChangeRequest::cause($data['cause'] ?? null);
+        $reason = trim((string) ($data['reason'] ?? '')) ?: ($cause === null ? __('inventory::messages.bulk_reason') : '');
         if (count($ids) > StockBulkRun::SYNC_LIMIT) {
             // Lô lớn chạy nền (L20): về lưới tồn, trang hiện tiến độ của lượt chạy.
-            $run = $editor->queue($location, $ids, $data['action'], (int) $data['quantity'], $reason);
+            $run = $editor->queue($location, $ids, $data['action'], (int) $data['quantity'], $reason, $cause);
 
             return redirect()->route('admin.inventory.stock.index', ['run' => $run])->with('success', __('inventory::messages.bulk_queued', ['count' => count($ids)]));
         }
-        $result = $editor->apply($location, $ids, $data['action'], (int) $data['quantity'], $reason);
+        $result = $editor->apply($location, $ids, $data['action'], (int) $data['quantity'], $reason, cause: $cause);
 
         $response = back()->with('success', __('inventory::messages.bulk_done', ['updated' => $result['updated'], 'unchanged' => $result['unchanged'], 'location' => $location->code]));
 
@@ -291,7 +294,7 @@ final class StockController
         $reason = (string) $request->validated('reason');
 
         match ((string) $request->validated('action')) {
-            'adjust' => $stock->adjust($location, $variantId, $quantity, $reason),
+            'adjust' => $stock->adjust($location, $variantId, $quantity, $reason, StockChangeRequest::cause($request->validated('cause'))),
             'count' => $stock->count($location, $variantId, $quantity, $reason),
             'safety' => $stock->setSafetyStock($location, $variantId, max(0, $quantity)),
             // Không tới được: StockChangeRequest chỉ nhận ba thao tác trên.

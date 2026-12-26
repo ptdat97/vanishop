@@ -11,6 +11,7 @@ use Modules\Inventory\Application\StockAdjustmentService;
 use Modules\Inventory\Application\StockCountService;
 use Modules\Inventory\Application\StockReceiptService;
 use Modules\Inventory\Contracts\IncomingStock;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockReceipt;
 
@@ -42,7 +43,7 @@ final class InventorySeeder extends Seeder
         $this->seedReceipts($warehouse);
         $this->seedCounts($warehouse, Location::query()->where('code', StoreSeeder::STORE_CODE)->firstOrFail());
         $faulty = DemoCatalog::variantIds(['VS-D04-ESP-L'])['VS-D04-ESP-L'];
-        $this->adjustments->adjust($warehouse, $faulty, -1, 'Hàng lỗi đường may, chuyển về xưởng (demo)');
+        $this->adjustments->adjust($warehouse, $faulty, -1, 'Hàng lỗi đường may, chuyển về xưởng (demo)', ReductionCause::Damaged);
         $this->adjustments->setSafetyStock($warehouse, $faulty, 2);
         Artisan::call('vani:inventory:verify');
     }

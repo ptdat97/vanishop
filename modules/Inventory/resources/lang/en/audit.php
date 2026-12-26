@@ -26,6 +26,7 @@ return [
         'inventory_reconciliation' => 'Stock reconciliation',
     ],
     'fields' => [
+        'cause' => 'Reason type',
         'location' => 'Location',
         'location_id' => 'Location',
         'delta' => 'Change',

@@ -204,6 +204,8 @@ return [
         'province_city_code' => 'Mã tỉnh/thành',
         'quantity' => 'Số lượng',
         'quantity_held_back_not_sold' => 'Số lượng chừa lại, không bán online',
+        'cause' => 'Loại lý do',
+        'cause_choose' => 'Chọn loại lý do',
         'reason' => 'Lý do',
         'reason_optional' => 'Lý do (tuỳ chọn)',
         'reason_optional_november_stock_count' => 'Lý do (tuỳ chọn), vd. Kiểm kê tháng 11',

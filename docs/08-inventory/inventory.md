@@ -103,9 +103,20 @@ stateDiagram-v2
 | Xuất kho | commit: `reserved −= q`; nếu location do VaniShop quản lý thì `on_hand −= q` | `commit` |
 | Location do hệ thống ngoài quản lý | commit chỉ giảm `reserved`; on_hand giảm khi authority gửi số mới (khử trùng bằng `version`) | `commit` |
 | Trả hàng nhập kho | `on_hand += q` (nếu sellable) | `return` |
-| Điều chỉnh tay | `on_hand ±= q`, bắt buộc lý do + quyền `stock.adjust` | `adjust` |
+| Điều chỉnh tay | `on_hand ±= q`, quyền `inventory.adjust`. Cộng thì bắt buộc ghi lý do; trừ thì bắt buộc chọn loại lý do (§3.1) | `adjust` |
 | Đồng bộ từ authority | set `on_hand = n` nếu `version` mới hơn | `sync` |
 | Chuyển kho | `transfer_out` (gửi) / `transfer_in` (nhận hoặc nhập lại kho đi khi huỷ sau gửi) | `transfer_out`, `transfer_in` |
+
+### 3.1 Loại lý do khi trừ tồn
+
+Cột `stock_movements.cause` (`Domain\ReductionCause`) ghi vì sao tồn giảm mà không phải do bán, chuyển kho hay nguồn ngoài đồng bộ:
+
+| Loại | Ai ghi |
+|---|---|
+| `damaged` hỏng, `lost` mất, `sample` hàng mẫu và quà tặng, `other` khác (phải ghi thêm chữ) | Nhân viên chọn khi trừ tồn từng ô hoặc hàng loạt |
+| `count` đếm lại ra ít hơn | Hệ thống ghi khi áp phiên kiểm kê, sửa ô tồn, đặt số tồn hoặc nhập file ra số nhỏ hơn |
+
+`StockJournal::reductions()` cộng số lượng theo SKU và loại; báo cáo **Hao hụt tồn kho** của `vani.reports` đọc từ đó. Hàng khách trả bị hỏng không nhập lại kho nên không nằm trong số này. Dòng ghi trước khi có cột này để trống.
 
 ## 4. Reserve atomic
 

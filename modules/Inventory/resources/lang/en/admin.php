@@ -204,6 +204,8 @@ return [
         'province_city_code' => 'Province/city code',
         'quantity' => 'Quantity',
         'quantity_held_back_not_sold' => 'Quantity held back, not sold online',
+        'cause' => 'Reason type',
+        'cause_choose' => 'Choose a reason type',
         'reason' => 'Reason',
         'reason_optional' => 'Reason (optional)',
         'reason_optional_november_stock_count' => 'Reason (optional), e.g. November stock count',

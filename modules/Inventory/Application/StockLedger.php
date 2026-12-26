@@ -7,6 +7,7 @@ namespace Modules\Inventory\Application;
 use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Domain\MovementType;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Domain\StockLevel;
 use Modules\Inventory\Persistence\Models\StockLevelRecord;
 use Modules\Inventory\Persistence\Models\StockMovement;
@@ -94,7 +95,7 @@ final class StockLedger
         ], $pairs));
     }
 
-    public function save(StockLevelRecord $record, StockLevel $after, MovementType $type, ?string $reason = null, ?string $reference = null): StockMovement
+    public function save(StockLevelRecord $record, StockLevel $after, MovementType $type, ?string $reason = null, ?string $reference = null, ?ReductionCause $cause = null): StockMovement
     {
         $before = $record->toDomain();
         $record->fillFromDomain($after)->save();
@@ -109,6 +110,7 @@ final class StockLedger
             'reserved_delta' => $after->reserved - $before->reserved,
             'on_hand_after' => $after->onHand,
             'reserved_after' => $after->reserved,
+            'cause' => $cause,
             'reason' => $reason,
             'reference' => $reference,
             'actor_type' => $actor?->type->value,

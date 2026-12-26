@@ -199,6 +199,7 @@ return [
         'ward_name' => 'phường/xã',
         'note' => 'ghi chú',
         'reason' => 'lý do',
+        'cause' => 'loại lý do',
         'body' => 'nội dung',
         'subject' => 'tiêu đề',
         'message' => 'nội dung',

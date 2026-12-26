@@ -9,6 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 
@@ -27,7 +28,7 @@ final class ApplyStockChunkJob implements ShouldQueue
     public int $timeout = 300;
 
     /**
-     * @param  array<string, mixed>  $payload  import: {file, changes}; bulk: {location_id, variant_ids, action, quantity, reason}
+     * @param  array<string, mixed>  $payload  import: {file, changes}; bulk: {location_id, variant_ids, action, quantity, reason, cause}
      */
     public function __construct(
         public readonly string $kind,
@@ -49,6 +50,7 @@ final class ApplyStockChunkJob implements ShouldQueue
 
             return $location === null ? ['skipped' => count((array) $this->payload['variant_ids'])] : $editor->apply(
                 $location, array_map('intval', (array) $this->payload['variant_ids']), (string) $this->payload['action'], (int) $this->payload['quantity'], (string) $this->payload['reason'], audit: false,
+                cause: ReductionCause::tryFrom((string) ($this->payload['cause'] ?? '')),
             );
         });
 

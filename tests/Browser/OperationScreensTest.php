@@ -183,6 +183,20 @@ it('thao tác nâng cao một ô tồn kho mở trong bảng trượt, lưu xong
     expect((int) DB::table('stock_levels')->whereIn('variant_id', [$this->s->id, $this->m->id])->sum('on_hand'))->toBe(12);
 });
 
+it('trừ tồn một ô: hiện ô loại lý do, chọn Hỏng thì không cần ghi chữ', function () {
+    visit('/admin/inventory/stock')
+        ->click('button[title="Cộng/trừ, tồn an toàn"] >> nth=0')
+        ->assertMissing('[data-stock-advanced] [aria-label="Loại lý do"]')
+        ->type('[data-stock-advanced] input[type="number"]', '-2')
+        ->click('[data-stock-advanced] [aria-label="Loại lý do"]')
+        ->click('[role="option"]:has-text("Hỏng")')
+        ->click('button[form="stock-advanced-form"]')
+        ->assertMissing('[data-stock-advanced]')
+        ->assertNoJavaScriptErrors();
+
+    expect(DB::table('stock_movements')->where('cause', 'damaged')->value('on_hand_delta'))->toEqual(-2);
+});
+
 it('nhận set trả về hỏng một phần: nhập số hỏng từng món, món còn tốt về kho', function () {
     C::autoConfirmCod();
     C::freeShipping();

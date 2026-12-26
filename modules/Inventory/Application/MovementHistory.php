@@ -6,6 +6,7 @@ namespace Modules\Inventory\Application;
 
 use Modules\Identity\Contracts\StaffNames;
 use Modules\Inventory\Contracts\ReservationOwner;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Shared\Support\ActorLabel;
 
 /**
@@ -32,7 +33,7 @@ final readonly class MovementHistory
         return array_map(function (array $movement) use ($owners, $names, $types): array {
             $reference = $movement['reference'];
             $owner = $owners[$reference ?? ''] ?? null;
-            $reason = $this->reason($movement['reason']);
+            $reason = $this->withCause($movement['cause'], $this->reason($movement['reason']));
 
             return [...$movement,
                 'type' => $types[$movement['type']] ?? $movement['type'],
@@ -59,6 +60,16 @@ final readonly class MovementHistory
             $detail !== '' && in_array($parts[0], ['order_cancelled', 'safety_stock'], true) => $labels[$parts[0]].': '.($labels[$detail] ?? $detail),
             default => $labels[$parts[0]],
         };
+    }
+
+    /** Loại lý do nhân viên chọn khi trừ tồn đứng trước chữ tự do: "Hỏng: rách vai áo". */
+    private function withCause(?string $cause, ?string $reason): ?string
+    {
+        if ($cause === null || ! in_array($cause, ReductionCause::selectable(), true)) {
+            return $reason;
+        }
+
+        return __("inventory::labels.reduction_cause.{$cause}").($reason === null ? '' : ': '.$reason);
     }
 
     /** Tham chiếu có mã nội bộ (ULID) hoặc đã nằm trong lý do ("Kiểm kê KK2612-0001") thì không hiện. */

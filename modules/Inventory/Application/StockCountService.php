@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Inventory\Domain\MovementType;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Inventory\Events\StockAdjusted;
 use Modules\Inventory\Persistence\Models\Location;
@@ -123,7 +124,7 @@ final class StockCountService
                 if ($delta === 0) {
                     continue;
                 }
-                $movement = $this->ledger->save($record, $record->toDomain()->adjust($delta), MovementType::Adjust, $reason, $count->number);
+                $movement = $this->ledger->save($record, $record->toDomain()->adjust($delta), MovementType::Adjust, $reason, $count->number, $delta < 0 ? ReductionCause::Count : null);
                 event(new StockAdjusted($count->location_id, $line->variant_id, $delta, $reason, $movement->id, $movement->type->value));
                 $changed[] = $line->variant_id;
             }

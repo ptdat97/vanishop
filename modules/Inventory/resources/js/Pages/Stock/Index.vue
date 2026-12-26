@@ -49,6 +49,8 @@ const props = defineProps<{
     locations: StockLocation[];
     products: Product[];
     canAdjust: boolean;
+    /** Loại lý do nhân viên chọn khi trừ tồn. */
+    reductionCauses: string[];
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin theo SKU (EP v3 X1). */
     extensions: ExtensionList;
 }>();
@@ -204,7 +206,14 @@ function toggle(ids: number[], on: boolean): void {
 const productIds = (product: Product) => product.variants.map((variant) => variant.id);
 const productSelected = (product: Product) => productIds(product).every((id) => selected.value.includes(id));
 
-const bulk = reactive({ location_id: null as number | null, action: 'set', quantity: 0, reason: '' });
+const causeOptions = props.reductionCauses.map((cause) => ({ value: cause, label: props.labels.reduction_cause[cause] ?? cause }));
+type Change = { action: string; quantity: number; cause: string; reason: string };
+/** Trừ tồn: chọn loại lý do, chữ tự do chỉ bắt buộc khi chọn "khác". */
+const reduces = (change: Change): boolean => change.action === 'adjust' && change.quantity < 0;
+const reasonRequired = (change: Change): boolean => (reduces(change) ? change.cause === 'other' : change.action === 'adjust');
+
+const bulk = reactive({ location_id: null as number | null, action: 'set', quantity: 0, cause: '', reason: '' });
+const bulkIncomplete = computed(() => (reduces(bulk) && !bulk.cause) || (reasonRequired(bulk) && !bulk.reason.trim()));
 const bulkActions = computed(() => labelOptions(props.labels.bulk_action));
 const bulkLocationOptions = computed(() =>
     props.locations
@@ -241,16 +250,16 @@ async function applyBulk(): Promise<void> {
     router.post(
         props.urls.bulk,
         {
-            location_id: location.id, action, quantity, reason: bulk.reason || null,
+            location_id: location.id, action, quantity, cause: reduces(bulk) ? bulk.cause : null, reason: bulk.reason || null,
             ...(allMatching.value ? { all: true, criteria: props.query } : { variant_ids: selected.value }),
         },
-        { preserveScroll: true, onSuccess: () => { clearSelection(); bulk.reason = ''; }, onFinish: () => (bulkProcessing.value = false) },
+        { preserveScroll: true, onSuccess: () => { clearSelection(); bulk.cause = ''; bulk.reason = ''; }, onFinish: () => (bulkProcessing.value = false) },
     );
 }
 
 /* ---------- Thao tác nâng cao một ô ---------- */
 const advanced = ref<null | { sku: string; location: string }>(null);
-const form = useForm({ location_id: 0, variant_id: 0, action: 'adjust', quantity: 0, reason: '' });
+const form = useForm({ location_id: 0, variant_id: 0, action: 'adjust', quantity: 0, cause: '', reason: '' });
 const advancedActions = computed(() => labelOptions(props.labels.stock_action).filter((option) => option.value !== 'count'));
 
 function openAdvanced(row: Variant, location: StockLocation): void {
@@ -262,7 +271,7 @@ function openAdvanced(row: Variant, location: StockLocation): void {
 }
 
 function submitAdvanced(): void {
-    form.post(props.urls.change, { preserveScroll: true, onSuccess: () => (advanced.value = null) });
+    form.transform((data) => ({ ...data, cause: reduces(data) ? data.cause : null })).post(props.urls.change, { preserveScroll: true, onSuccess: () => (advanced.value = null) });
 }
 
 /* ---------- Kho chính (cửa hàng một kho) ---------- */
@@ -466,8 +475,9 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
             <input v-if="bulk.action !== 'zero'" v-model.number="bulk.quantity" type="number" :class="[inputClass, 'max-w-24']" :placeholder="bulk.action === 'adjust' ? '+10 / -2' : t('inventory::admin.stock_index.quantity')" :aria-label="t('inventory::admin.stock_index.quantity')" />
             <span>{{ t('inventory::admin.stock_index.text') }}</span>
             <div class="flex-[1_1_9rem] sm:w-56 sm:flex-none"><Select v-model="bulk.location_id" :options="bulkLocationOptions" :aria-label="t('inventory::admin.stock_index.warehouse')" /></div>
-            <input v-model="bulk.reason" :class="[inputClass, 'sm:w-56']" :placeholder="bulk.action === 'adjust' ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" maxlength="255" :aria-label="t('inventory::admin.stock_index.reason')" />
-            <button type="button" :class="primaryButton" :disabled="bulkProcessing || !bulk.location_id || (bulk.action === 'adjust' && !bulk.reason.trim())" @click="applyBulk">{{ t('inventory::admin.stock_index.apply') }}</button>
+            <div v-if="reduces(bulk)" class="flex-[1_1_9rem] sm:w-48 sm:flex-none"><Select v-model="bulk.cause" :options="causeOptions" :placeholder="t('inventory::admin.stock_index.cause_choose')" :aria-label="t('inventory::admin.stock_index.cause')" /></div>
+            <input v-model="bulk.reason" :class="[inputClass, 'sm:w-56']" :placeholder="reasonRequired(bulk) ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" maxlength="255" :aria-label="t('inventory::admin.stock_index.reason')" />
+            <button type="button" :class="primaryButton" :disabled="bulkProcessing || !bulk.location_id || bulkIncomplete" @click="applyBulk">{{ t('inventory::admin.stock_index.apply') }}</button>
             <ExtensionActions v-if="!allMatching" :actions="extensions.actions" :ids="selected" selection-description="SKU" />
         </div>
 
@@ -489,7 +499,8 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
     <form id="stock-advanced-form" class="grid gap-3" data-stock-advanced @submit.prevent="submitAdvanced">
         <Select v-model="form.action" :options="advancedActions" :aria-label="t('inventory::admin.stock_index.actions')" />
         <input v-model.number="form.quantity" :class="inputClass" type="number" :placeholder="form.action === 'adjust' ? t('inventory::admin.stock_index.example_10_2') : t('inventory::admin.stock_index.quantity_held_back_not_sold')" />
-        <input v-if="form.action === 'adjust'" v-model="form.reason" :class="inputClass" :placeholder="t('inventory::admin.stock_index.reason_required')" />
+        <Select v-if="reduces(form)" v-model="form.cause" :options="causeOptions" :placeholder="t('inventory::admin.stock_index.cause_choose')" :aria-label="t('inventory::admin.stock_index.cause')" />
+        <input v-if="form.action === 'adjust'" v-model="form.reason" :class="inputClass" :placeholder="reasonRequired(form) ? t('inventory::admin.stock_index.reason_required') : t('inventory::admin.stock_index.reason_optional')" :aria-label="t('inventory::admin.stock_index.reason')" />
         <p v-for="(error, key) in form.errors" :key="key" class="text-sm text-red-600">{{ error }}</p>
     </form>
         <template #footer="{ close }">

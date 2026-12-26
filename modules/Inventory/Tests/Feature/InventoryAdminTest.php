@@ -18,6 +18,7 @@ use Modules\Inventory\Application\StockQueries;
 use Modules\Inventory\Contracts\Data\HeldAction;
 use Modules\Inventory\Contracts\Data\HeldOwnerView;
 use Modules\Inventory\Contracts\ReservationOwner;
+use Modules\Inventory\Contracts\StockJournal;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockMovement;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
@@ -70,7 +71,7 @@ it('điều chỉnh, kiểm kê, tồn an toàn — ghi sổ và xem lịch sử
     $change(['action' => 'adjust', 'quantity' => 12, 'reason' => 'Nhập hàng'])->assertSessionHasNoErrors();
     $change(['action' => 'count', 'quantity' => 9, 'reason' => 'Kiểm kê tháng 10'])->assertSessionHasNoErrors();
     $change(['action' => 'safety', 'quantity' => 1])->assertSessionHasNoErrors();
-    $change(['action' => 'adjust', 'quantity' => -50, 'reason' => 'Sai'])->assertSessionHasErrors('quantity');
+    $change(['action' => 'adjust', 'quantity' => -50, 'cause' => 'lost'])->assertSessionHasErrors('quantity');
     $change(['action' => 'adjust', 'quantity' => 1])->assertSessionHasErrors('reason');
 
     expect(StockMovement::query()->where('variant_id', $this->s->id)->orderBy('id')->pluck('on_hand_after')->all())->toBe([12, 9, 9]);
@@ -82,6 +83,29 @@ it('điều chỉnh, kiểm kê, tồn an toàn — ghi sổ và xem lịch sử
         ->where('movements.2.type', 'Điều chỉnh')
         ->where('movements.2.reason', 'Nhập hàng')
         ->where('movements.2.actor', StaffUser::query()->sole()->name));
+});
+
+it('trừ tồn phải chọn loại lý do; số giảm cộng theo loại, đếm lại ra ít hơn tự thành một loại, cộng tồn không tính', function () {
+    I::stock($this->hn, $this->s->id, 20);
+    $this->actingAs(T::staff(['admin.access', 'inventory.view', 'inventory.adjust']), 'staff');
+    $change = fn (array $data) => $this->post($this->stockUrl, ['location_id' => $this->hn->id, 'variant_id' => $this->s->id, 'action' => 'adjust', ...$data]);
+
+    $change(['quantity' => -2, 'reason' => 'Rách'])->assertSessionHasErrors('cause');
+    $change(['quantity' => -2, 'cause' => 'count'])->assertSessionHasErrors('cause'); // hệ thống tự ghi
+    $change(['quantity' => -2, 'cause' => 'other'])->assertSessionHasErrors('reason');
+
+    $change(['quantity' => -2, 'cause' => 'damaged', 'reason' => 'Rách vai'])->assertSessionHasNoErrors();
+    $change(['quantity' => -1, 'cause' => 'damaged'])->assertSessionHasNoErrors();
+    $change(['quantity' => -3, 'cause' => 'other', 'reason' => 'Chuyển xưởng'])->assertSessionHasNoErrors();
+    $change(['quantity' => 5, 'cause' => 'lost', 'reason' => 'Nhập hàng'])->assertSessionHasNoErrors();
+    $change(['action' => 'count', 'quantity' => 15, 'reason' => 'Đếm lại'])->assertSessionHasNoErrors();
+    $this->post("{$this->stockUrl}/bulk", ['location_id' => $this->hn->id, 'action' => 'adjust', 'quantity' => -4, 'cause' => 'sample', 'variant_ids' => [$this->s->id]])->assertSessionHasNoErrors();
+
+    expect(stockOnHand($this->hn, $this->s->id))->toBe(11)
+        ->and(app(StockJournal::class)->reductions(now()->subHour(), now()->addHour()))->toEqual([$this->s->id => ['damaged' => 3, 'other' => 3, 'count' => 4, 'sample' => 4]])
+        ->and(app(StockJournal::class)->reductions(now()->addHour(), now()->addDay()))->toBe([]);
+    $this->get("/admin/inventory/movements?variant={$this->s->id}")->assertInertia(fn (Assert $page) => $page->where('movements', fn (mixed $movements): bool => collect($movements)->take(6)->pluck('reason')->all()
+        === ['Hàng mẫu, quà tặng', 'Đếm lại', 'Nhập hàng', 'Khác: Chuyển xưởng', 'Hỏng', 'Hỏng: Rách vai']));
 });
 
 it('lịch sử tồn hiện số đơn và lý do bằng chữ, không hiện mã nội bộ', function () {
@@ -253,7 +277,7 @@ it('sửa hàng loạt tại một kho: SKU đã chọn, cả sản phẩm hoặ
         ->and(stockOnHand($this->hn, $this->s->id))->toBe(10);
 
     // Trừ 5 cho cả 4 SKU: SKU chỉ có 3 bị bỏ qua, phần còn lại vẫn áp.
-    $bulk(['action' => 'adjust', 'quantity' => -5, 'reason' => 'Hàng lỗi', 'variant_ids' => [$this->s->id, $this->m->id, $otherS->id, $otherM->id]])
+    $bulk(['action' => 'adjust', 'quantity' => -5, 'cause' => 'damaged', 'variant_ids' => [$this->s->id, $this->m->id, $otherS->id, $otherM->id]])
         ->assertSessionHasErrors('changes');
     expect(stockOnHand($this->hn, $this->s->id))->toBe(5)->and(stockOnHand($this->hn, $otherS->id))->toBe(3);
 

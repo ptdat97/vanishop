@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Inventory\Domain\MovementType;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Inventory\Events\StockAdjusted;
 use Modules\Inventory\Persistence\Models\Location;
@@ -23,11 +24,15 @@ final class StockAdjustmentService
         private readonly AuditLogger $audit,
     ) {}
 
-    public function adjust(Location $location, int $variantId, int $delta, string $reason): void
+    /**
+     * @param  ReductionCause|null  $cause  loại lý do khi trừ tồn (không truyền thì ghi là khác); cộng tồn thì bỏ qua
+     */
+    public function adjust(Location $location, int $variantId, int $delta, string $reason, ?ReductionCause $cause = null): void
     {
+        $cause = $delta < 0 ? ($cause ?? ReductionCause::Other) : null;
         $this->guardAuthority($location);
 
-        DB::transaction(function () use ($location, $variantId, $delta, $reason): void {
+        DB::transaction(function () use ($location, $variantId, $delta, $reason, $cause): void {
             $record = $this->ledger->lock([[$location->id, $variantId]], createMissing: true)["{$location->id}:{$variantId}"];
 
             try {
@@ -36,8 +41,8 @@ final class StockAdjustmentService
                 throw ValidationException::withMessages(['quantity' => $exception->getMessage()]);
             }
 
-            $movement = $this->ledger->save($record, $after, MovementType::Adjust, $reason);
-            $this->audit->record('inventory.stock.adjusted', 'stock_level', $record->id, ['location' => $location->code, 'variant_id' => $variantId, 'delta' => $delta, 'reason' => $reason]);
+            $movement = $this->ledger->save($record, $after, MovementType::Adjust, $reason === '' ? null : $reason, cause: $cause);
+            $this->audit->record('inventory.stock.adjusted', 'stock_level', $record->id, ['location' => $location->code, 'variant_id' => $variantId, 'delta' => $delta, 'reason' => $reason, ...($cause === null ? [] : ['cause' => $cause->value])]);
             event(new StockAdjusted($location->id, $variantId, $delta, $reason, $movement->id, $movement->type->value));
             event(new AvailabilityChanged([$variantId]));
         }, attempts: 3);
@@ -76,7 +81,7 @@ final class StockAdjustmentService
                 return self::UNCHANGED;
             }
 
-            $movement = $this->ledger->save($record, $after, MovementType::Sync, $reason);
+            $movement = $this->ledger->save($record, $after, MovementType::Sync, $reason, cause: $onHand < $before ? ReductionCause::Count : null);
             $this->audit->record('inventory.stock.counted', 'stock_level', $record->id, ['location' => $location->code, 'variant_id' => $variantId, 'from' => $before, 'to' => $onHand]);
             event(new StockAdjusted($location->id, $variantId, $onHand - $before, $reason, $movement->id, $movement->type->value));
             event(new AvailabilityChanged([$variantId]));

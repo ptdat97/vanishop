@@ -6,6 +6,7 @@ namespace Modules\Inventory\Application;
 
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Shared\Context\CurrentContext;
 
@@ -33,7 +34,7 @@ final class StockBulkEditor
      * @param  list<int>  $variantIds
      * @param  'set'|'adjust'|'safety'  $action
      */
-    public function queue(Location $location, array $variantIds, string $action, int $quantity, string $reason): string
+    public function queue(Location $location, array $variantIds, string $action, int $quantity, string $reason, ?ReductionCause $cause = null): string
     {
         if ($action !== 'safety' && ! $location->managesOnHand()) {
             throw ValidationException::withMessages(['location_id' => __('inventory::messages.external_authority', ['authority' => $location->stock_authority])]);
@@ -41,10 +42,10 @@ final class StockBulkEditor
         $ids = array_values(array_unique($variantIds));
         $scope = $this->context->scope();
         $jobs = array_map(fn (array $chunk): ApplyStockChunkJob => new ApplyStockChunkJob('bulk', [
-            'location_id' => $location->id, 'variant_ids' => $chunk, 'action' => $action, 'quantity' => $quantity, 'reason' => $reason,
+            'location_id' => $location->id, 'variant_ids' => $chunk, 'action' => $action, 'quantity' => $quantity, 'reason' => $reason, 'cause' => $cause?->value,
         ], $scope), array_chunk($ids, StockBulkRun::CHUNK));
         $run = $this->runs->dispatch(__('inventory::messages.bulk_run_label', ['count' => count($ids), 'location' => $location->code]), $jobs);
-        $this->audit->record('inventory.stock.bulk', 'location', $location->id, ['location' => $location->code, 'action' => $action, 'quantity' => $quantity, 'reason' => $reason, 'variants' => count($ids), 'run' => $run]);
+        $this->audit->record('inventory.stock.bulk', 'location', $location->id, ['location' => $location->code, 'action' => $action, 'quantity' => $quantity, 'reason' => $reason, ...($cause === null ? [] : ['cause' => $cause->value]), 'variants' => count($ids), 'run' => $run]);
 
         return $run;
     }
@@ -54,7 +55,7 @@ final class StockBulkEditor
      * @param  'set'|'adjust'|'safety'  $action
      * @return array{updated: int, unchanged: int, skipped: int}
      */
-    public function apply(Location $location, array $variantIds, string $action, int $quantity, string $reason, bool $audit = true): array
+    public function apply(Location $location, array $variantIds, string $action, int $quantity, string $reason, bool $audit = true, ?ReductionCause $cause = null): array
     {
         if ($action !== 'safety' && ! $location->managesOnHand()) {
             throw ValidationException::withMessages(['location_id' => __('inventory::messages.external_authority', ['authority' => $location->stock_authority])]);
@@ -65,7 +66,7 @@ final class StockBulkEditor
             try {
                 $changed = match ($action) {
                     'set' => $this->stock->count($location, $variantId, $quantity, $reason) === StockAdjustmentService::UPDATED,
-                    'adjust' => $this->adjust($location, $variantId, $quantity, $reason),
+                    'adjust' => $this->adjust($location, $variantId, $quantity, $reason, $cause),
                     'safety' => $this->stock->setSafetyStock($location, $variantId, $quantity),
                 };
                 $result[$changed ? 'updated' : 'unchanged']++;
@@ -75,18 +76,18 @@ final class StockBulkEditor
         }
 
         if ($audit) {
-            $this->audit->record('inventory.stock.bulk', 'location', $location->id, ['location' => $location->code, 'action' => $action, 'quantity' => $quantity, 'reason' => $reason, 'variants' => count($variantIds), ...$result]);
+            $this->audit->record('inventory.stock.bulk', 'location', $location->id, ['location' => $location->code, 'action' => $action, 'quantity' => $quantity, 'reason' => $reason, ...($cause === null ? [] : ['cause' => $cause->value]), 'variants' => count($variantIds), ...$result]);
         }
 
         return $result;
     }
 
-    private function adjust(Location $location, int $variantId, int $delta, string $reason): bool
+    private function adjust(Location $location, int $variantId, int $delta, string $reason, ?ReductionCause $cause): bool
     {
         if ($delta === 0) {
             return false;
         }
-        $this->stock->adjust($location, $variantId, $delta, $reason);
+        $this->stock->adjust($location, $variantId, $delta, $reason, $cause);
 
         return true;
     }

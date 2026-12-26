@@ -110,7 +110,7 @@ Hạng mục ngoài phạm vi dự án (không có plugin): [ADR-033](../19-adr/
 | Plugin | Đợt |
 |---|---|
 | `vani.product-views` ✅ (đếm lượt xem trang sản phẩm từ event `ProductViewed`, gom theo giờ, gộp theo ngày sau 30 ngày; cột "Lượt xem 30 ngày" ở danh sách sản phẩm Admin — 1.0.0, tách từ Core ở 0.5.183, [core-plugin-extraction T2](../20-roadmap/core-plugin-extraction.md)) | **Implemented** (Core 0.5.183) |
-| `vani.reports` ✅ (widget Tổng quan, báo cáo doanh thu theo ngày/sản phẩm/thương hiệu/thanh toán/kênh, bán theo món trong kho, lợi nhuận gộp theo ngày/sản phẩm, đổi trả theo sản phẩm/lý do, COD giao thất bại, CSV; tab "Kết quả" trên trang chiến dịch — 1.3.0, Core 0.5.19) | **Implemented** (Core 0.3.12) |
+| `vani.reports` ✅ (widget Tổng quan, báo cáo doanh thu theo ngày/sản phẩm/thương hiệu/thanh toán/kênh, bán theo món trong kho, hao hụt tồn kho, lợi nhuận gộp theo ngày/sản phẩm, đổi trả theo sản phẩm/lý do, COD giao thất bại, CSV; tab "Kết quả" trên trang chiến dịch — 1.3.0, Core 0.5.19) | **Implemented** (Core 0.3.12) |
 | `vani.advanced-reports` (hợp nhất Owner, cohort, RFM, phân bổ chi phí KM/loyalty) | P3 |
 | `vani.cms` ✅ (trang `/trang/*`, tin tức `/tin-tuc`, trình soạn thảo định dạng, hẹn giờ, xem trước, SEO, link header/footer, khối "Bài viết mới", sitemap, Storefront API) | **Implemented** (Core 0.3.14) — thay cho `vani.blog`; URL cố định. Thanh thông báo, hộp ưu đãi, điểm nổi bật, banner đã chuyển sang `vani.store-contents` |
 | `vani.store-contents` ✅ (thanh thông báo xoay vòng, hộp ưu đãi + điểm nổi bật trang sản phẩm, banner đầu trang danh mục/thương hiệu/bộ sưu tập, `extensions` cho Storefront API — [đặc tả](specs/store-content.md)) | **Implemented** 2026-12-09 (1.0.0, tách từ `vani.cms`) |

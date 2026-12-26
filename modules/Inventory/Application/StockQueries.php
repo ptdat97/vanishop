@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Carbon\CarbonImmutable;
+use DateTimeInterface;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Contracts\StockJournal;
 use Modules\Inventory\Domain\MovementType;
+use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Persistence\Models\StockMovement;
 use Modules\Shared\Support\StoreClock;
@@ -85,10 +88,24 @@ final class StockQueries implements StockJournal
                 'reserved_delta' => $movement->reserved_delta,
                 'on_hand_after' => $movement->on_hand_after,
                 'reserved_after' => $movement->reserved_after,
+                'cause' => $movement->cause?->value,
                 'reason' => $movement->reason,
                 'reference' => $movement->reference,
                 'actor' => $movement->actor_type === null ? null : $movement->actor_type.($movement->actor_id !== null ? '#'.$movement->actor_id : ''),
             ])->all();
+    }
+
+    public function reductions(DateTimeInterface $from, DateTimeInterface $to): array
+    {
+        $reductions = [];
+        $rows = DB::table('stock_movements')->whereIn('cause', array_column(ReductionCause::cases(), 'value'))
+            ->where('created_at', '>=', CarbonImmutable::instance($from)->utc())->where('created_at', '<', CarbonImmutable::instance($to)->utc())
+            ->groupBy('variant_id', 'cause')->orderBy('variant_id')->selectRaw('variant_id, cause, -sum(on_hand_delta) as units')->get();
+        foreach ($rows as $row) {
+            $reductions[(int) $row->variant_id][(string) $row->cause] = (int) $row->units;
+        }
+
+        return $reductions;
     }
 
     public function increases(int $afterMovementId, int $limit = self::MAX_ENTRIES): array

@@ -6,18 +6,23 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Contracts\Data\ReportPeriod;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Facades\Hook;
+use Modules\Inventory\Application\StockAdjustmentService;
 use Modules\Inventory\Contracts\BackorderPolicy;
 use Modules\Inventory\Contracts\Data\BackorderAllowance;
 use Modules\Inventory\Contracts\Data\ReservationLine;
 use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\IncomingStock;
 use Modules\Inventory\Contracts\InventoryReservation;
+use Modules\Inventory\Domain\ReductionCause;
+use Modules\Inventory\Persistence\Models\Location;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Plugin\Reports\Infrastructure\Reports\ReorderSuggestionsReport;
 use Plugin\Reports\Infrastructure\Reports\SlowMoversReport;
+use Plugin\Reports\Infrastructure\Reports\StockLossReport;
 use Plugin\Reports\Infrastructure\Reports\StockUnitSalesReport;
 use Plugin\Reports\ReportsServiceProvider;
 
@@ -109,4 +114,27 @@ it('hàng bán trong set tính cho món: báo cáo bán theo món, gợi ý nh�
         ->and(array_map(fn (mixed $metric) => $metric->value, $sales->summary))->toBe([60, 40, 3])
         ->and($reorder[0])->toMatchArray(['sku' => $this->c->sku, 'sold' => 40, 'sellable' => 7, 'suggested' => 33])
         ->and(array_column(app(SlowMoversReport::class)->run($this->period)->table->rows, 'sku'))->not->toContain($this->c->sku);
+});
+
+it('hao hụt: theo SKU và loại lý do trong kỳ, có giá trị khi có giá vốn; bán hàng và nhập kho không tính', function () {
+    $this->travelTo('2026-10-05 03:00:00');
+    $location = Location::query()->sole();
+    $stock = app(StockAdjustmentService::class);
+    T::seed(function () use ($stock, $location): void {
+        $stock->adjust($location, $this->b->id, -4, '', ReductionCause::Lost);
+        $stock->adjust($location, $this->b->id, -1, '', ReductionCause::Damaged);
+        $stock->adjust($location, $this->b->id, 9, 'Nhập thêm');
+        $stock->adjust($location, $this->d->id, -2, '', ReductionCause::Sample);
+        $stock->count($location, $this->c->id, 6, 'Đếm lại');
+    });
+
+    $result = app(StockLossReport::class)->run($this->period);
+    expect($result->table->rows)->toHaveCount(3)
+        ->and($result->table->rows[0])->toMatchArray(['sku' => $this->b->sku, 'damaged' => 1, 'lost' => 4, 'sample' => 0, 'count' => 0, 'total' => 5])->not->toHaveKey('value')
+        ->and($result->summary[0]->value)->toBe(8);
+
+    Hook::onFilter('vani.pricing.unit_costs', fn (array $costs): array => $costs + [$this->d->id => 90_000, $this->b->id => 10_000]);
+    $result = app(StockLossReport::class)->run($this->period);
+    expect(array_column($result->table->rows, 'value', 'sku'))->toBe([$this->d->sku => 180_000, $this->b->sku => 50_000, $this->c->sku => null])
+        ->and($result->summary[1]->value)->toBe(230_000)->and($result->summary[1]->hint)->toContain('1 SKU');
 });

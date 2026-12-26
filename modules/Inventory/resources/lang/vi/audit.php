@@ -26,6 +26,7 @@ return [
         'inventory_reconciliation' => 'Đối soát tồn',
     ],
     'fields' => [
+        'cause' => 'Loại lý do',
         'location' => 'Kho',
         'location_id' => 'Kho',
         'delta' => 'Cộng/trừ',

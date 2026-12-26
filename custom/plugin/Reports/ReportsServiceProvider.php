@@ -24,6 +24,7 @@ use Plugin\Reports\Infrastructure\Reports\ReorderSuggestionsReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnReasonsReport;
 use Plugin\Reports\Infrastructure\Reports\ReturnsByProductReport;
 use Plugin\Reports\Infrastructure\Reports\SlowMoversReport;
+use Plugin\Reports\Infrastructure\Reports\StockLossReport;
 use Plugin\Reports\Infrastructure\Reports\StockUnitSalesReport;
 use Plugin\Reports\Infrastructure\Widgets\AverageOrderWidget;
 use Plugin\Reports\Infrastructure\Widgets\OrdersCountWidget;
@@ -75,7 +76,7 @@ final class ReportsServiceProvider extends PluginServiceProvider
             rows: fn (int $campaignId): array => $this->app->make(CampaignResults::class)->rows($campaignId), permission: self::PERMISSION);
 
         foreach ([DailySalesReport::class, ProductSalesReport::class, StockUnitSalesReport::class, BrandSalesReport::class, PaymentMethodSalesReport::class, ChannelSalesReport::class,
-            GrossProfitDailyReport::class, NetProfitDailyReport::class, ReorderSuggestionsReport::class, SlowMoversReport::class, GrossProfitByProductReport::class, ReturnsByProductReport::class, ReturnReasonsReport::class, OrderCancellationReport::class, CodAgingReport::class] as $report) {
+            GrossProfitDailyReport::class, NetProfitDailyReport::class, ReorderSuggestionsReport::class, SlowMoversReport::class, StockLossReport::class, GrossProfitByProductReport::class, ReturnsByProductReport::class, ReturnReasonsReport::class, OrderCancellationReport::class, CodAgingReport::class] as $report) {
             $this->contribute(ReportProvider::TAG, $report);
         }
     }
