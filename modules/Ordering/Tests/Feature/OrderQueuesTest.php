@@ -70,7 +70,7 @@ it('thẻ hàng đợi: số đếm và lọc theo giai đoạn vận hành; c�
 
     // Xác nhận hàng loạt: đơn không còn chờ xác nhận (đang giao) bị bỏ qua. Xác nhận → Fulfillment tự tạo vận đơn → Chờ đóng gói.
     $this->post("{$this->url}/bulk-confirm", ['ids' => [$a->id, $b->id, $shipping->id]])->assertRedirect()
-        ->assertSessionHas('success', 'Đã xác nhận 2 đơn; bỏ qua 1 đơn không còn chờ xác nhận.')
+        ->assertSessionHas('success', 'Đã xác nhận 2 đơn; bỏ qua 1 đơn chưa hoặc không còn xác nhận được.')
         ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => count($skipped) === 1 && $skipped[0]['label'] === $shipping->number
             && str_contains($skipped[0]['reason'], 'không còn chờ xác nhận') && $skipped[0]['url'] === route('admin.orders.orders.show', $shipping));
     $this->get("{$this->url}?stage=to_ship")->assertInertia(fn (Assert $page) => $page->has('orders', 2)

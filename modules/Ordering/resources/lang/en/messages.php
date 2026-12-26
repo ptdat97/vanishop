@@ -23,7 +23,7 @@ return [
     'bulk_skip_not_pending' => 'The order is ":status" and no longer awaits confirmation.',
     'bulk_skip_forbidden' => 'You are not allowed to move this order to the chosen status.',
     'bulk_skip_send_failed' => 'Sending failed. Retry this order on its own or tell an administrator.',
-    'bulk_confirmed' => 'Confirmed :count orders; skipped :skipped no longer awaiting confirmation.',
+    'bulk_confirmed' => 'Confirmed :count orders; skipped :skipped that cannot be confirmed.',
     'transition_invalid' => 'The order cannot move from :from to :to.',
     'cannot_cancel' => 'The order is already being processed or shipped and cannot be cancelled.',
     'cannot_change_address' => 'The order is already shipping or closed; the address cannot be changed.',

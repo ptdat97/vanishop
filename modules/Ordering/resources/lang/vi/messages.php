@@ -23,7 +23,7 @@ return [
     'bulk_skip_not_pending' => 'Đơn đang ở trạng thái ":status", không còn chờ xác nhận.',
     'bulk_skip_forbidden' => 'Bạn không có quyền đổi đơn này sang trạng thái đã chọn.',
     'bulk_skip_send_failed' => 'Gửi không thành công. Thử lại từng đơn hoặc báo quản trị.',
-    'bulk_confirmed' => 'Đã xác nhận :count đơn; bỏ qua :skipped đơn không còn chờ xác nhận.',
+    'bulk_confirmed' => 'Đã xác nhận :count đơn; bỏ qua :skipped đơn chưa hoặc không còn xác nhận được.',
     'transition_invalid' => 'Không thể chuyển đơn từ trạng thái :from sang :to.',
     'cannot_cancel' => 'Đơn đã được xử lý hoặc giao, không thể huỷ.',
     'cannot_change_address' => 'Đơn đã bắt đầu giao hoặc đã đóng, không thể đổi địa chỉ.',
