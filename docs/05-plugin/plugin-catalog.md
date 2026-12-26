@@ -1,6 +1,6 @@
 # Danh mục plugin
 
-> Trạng thái: **Partially Implemented** — đối chiếu 2026-12-25 (Core 0.5.248, Extension API 1.110.0): 37 plugin có trong `custom/plugin/`. Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Phiên bản hiện tại của từng plugin: `php artisan vani:plugin:list` hoặc `vanishop.json`; số bản trong bảng là bản ghi nhận mốc tính năng. Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; cách dùng ở README của từng plugin.
+> Trạng thái: **Partially Implemented** — đối chiếu 2026-12-25 (Core 0.5.248, Extension API 1.110.0): 38 plugin có trong `custom/plugin/`. Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Phiên bản hiện tại của từng plugin: `php artisan vani:plugin:list` hoặc `vanishop.json`; số bản trong bảng là bản ghi nhận mốc tính năng. Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; cách dùng ở README của từng plugin.
 
 > Plugin chuyển từ `VaniCommerce/plugins/` (43 plugin của Owner): phân loại, đợt M1–M3 và quy trình đặc tả → viết lại ở [vanicommerce-plugin-migration](vanicommerce-plugin-migration.md). Plugin mới phát sinh từ đó được thêm vào bảng dưới khi bắt đầu đặc tả.
 
@@ -110,6 +110,7 @@ Hạng mục ngoài phạm vi dự án (không có plugin): [ADR-033](../19-adr/
 | Plugin | Đợt |
 |---|---|
 | `vani.product-views` ✅ (đếm lượt xem trang sản phẩm từ event `ProductViewed`, gom theo giờ, gộp theo ngày sau 30 ngày; cột "Lượt xem 30 ngày" ở danh sách sản phẩm Admin — 1.0.0, tách từ Core ở 0.5.183, [core-plugin-extraction T2](../20-roadmap/core-plugin-extraction.md)) | **Implemented** (Core 0.5.183) |
+| `vani.search-terms` ✅ (từ khoá khách tìm theo ngày từ event `ProductsSearched`, lọc từ khoá không ra sản phẩm; tab "Từ khoá khách tìm" ở Admin → Sản phẩm — 0.1.0, tách từ Core, [core-plugin-extraction T5](../20-roadmap/core-plugin-extraction.md)) | **Implemented** |
 | `vani.reports` ✅ (widget Tổng quan, báo cáo doanh thu theo ngày/sản phẩm/thương hiệu/thanh toán/kênh, bán theo món trong kho, hao hụt tồn kho, lợi nhuận gộp theo ngày/sản phẩm, đổi trả theo sản phẩm/lý do, COD giao thất bại, CSV; tab "Kết quả" trên trang chiến dịch — 1.3.0, Core 0.5.19) | **Implemented** (Core 0.3.12) |
 | `vani.advanced-reports` (hợp nhất Owner, cohort, RFM, phân bổ chi phí KM/loyalty) | P3 |
 | `vani.cms` ✅ (trang `/trang/*`, tin tức `/tin-tuc`, trình soạn thảo định dạng, hẹn giờ, xem trước, SEO, link header/footer, khối "Bài viết mới", sitemap, Storefront API) | **Implemented** (Core 0.3.14) — thay cho `vani.blog`; URL cố định. Thanh thông báo, hộp ưu đãi, điểm nổi bật, banner đã chuyển sang `vani.store-contents` |

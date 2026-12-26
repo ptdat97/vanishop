@@ -574,7 +574,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:payment:authorizations`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:inventory:notice-low-stock`, `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
-| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:25 `vani:catalog:search-index --repair` · 03:30 `vani:catalog:prune-search-terms`, `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:05 `vani:customers:replay` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
+| Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:25 `vani:catalog:search-index --repair` · 03:30 `vani:search-terms:prune` (plugin), `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:05 `vani:customers:replay` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
 
@@ -848,7 +848,6 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:catalog:rebuild-listing` | `--product=` | | Dựng lại read model danh sách sản phẩm và chỉ mục giá. Dùng khi listing/lọc sai lệch dữ liệu gốc. Chạy lại an toàn |
 | `vani:catalog:refresh-collections` | `--all` | 03:20 | Tính lại thành viên bộ sưu tập tự động theo thời gian. `--all` tính lại mọi bộ sưu tập |
 | `vani:catalog:search-index` | `--repair` | 03:25 | So kết quả tìm kiếm với dữ liệu sản phẩm. `--repair` dựng lại khi sai (vài giây, lưu sản phẩm phải chờ). *Mã thoát 1* khi còn sai. Bắt buộc chạy sau khi nạp bản sao lưu (§9) |
-| `vani:catalog:prune-search-terms` | | 03:30 | Xoá thống kê từ khoá tìm kiếm cũ hơn 400 ngày |
 | `vani:pricing:sync-list-prices` | | 03:10 | Tính lại giá set theo giá các món, rồi ghi giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá. Chạy lại an toàn |
 | `vani:pricing:sync-sale-prices` | | Mỗi phút | Tính lại giá bán thấp nhất khi đã qua mốc lịch bảng giá |
 | `vani:pricing:explain` | `{sku}`, `--customer=` | | Giải thích giá hiện tại của SKU: bảng giá đã xét, lý do thắng, bảng bị loại, plugin đổi giá. Dùng khi khách hoặc nhân viên hỏi "sao giá này" |
@@ -886,6 +885,7 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | Lệnh | Plugin | Tham số | Lịch | Việc làm / khi dùng |
 |---|---|---|---|---|
 | `vani:product-views:flush` | `vani.product-views` | `--compact` | Mỗi phút (`--compact` 04:40) | Ghi lượt xem từ cache xuống DB. `--compact` gộp dữ liệu theo giờ quá 30 ngày thành theo ngày |
+| `vani:search-terms:prune` | `vani.search-terms` | | 03:30 | Xoá thống kê từ khoá khách tìm cũ hơn 400 ngày |
 | `vani:loyalty:expire` | `vani.loyalty` | | 03:30 | Hết hạn điểm quá hạn, nhắc điểm sắp hết hạn |
 | `vani:loyalty:replay` | `vani.loyalty` | `--days=7` | 03:15 | Bù điểm cho đơn huỷ, trả hàng, hoàn tất mà sổ điểm chưa ghi. Chạy lại an toàn. Tăng `--days` khi plugin đã tắt lâu hơn 7 ngày |
 | `vani:loyalty:tiers` | `vani.loyalty` | | 03:40 | Xét lại hạng thành viên, thưởng điểm sinh nhật |

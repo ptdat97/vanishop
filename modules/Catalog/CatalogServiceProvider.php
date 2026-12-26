@@ -37,10 +37,9 @@ use Modules\Catalog\Application\Products\ProductListPrices;
 use Modules\Catalog\Application\Products\ProductViewBeacon;
 use Modules\Catalog\Application\Products\StorefrontProductQuery;
 use Modules\Catalog\Application\Search\ProductListingProjector;
-use Modules\Catalog\Application\Search\SearchTerms;
+use Modules\Catalog\Application\Search\SearchTermBeacon;
 use Modules\Catalog\Application\StorefrontCatalog;
 use Modules\Catalog\Console\MediaCacheCommand;
-use Modules\Catalog\Console\PruneSearchTermsCommand;
 use Modules\Catalog\Console\RebuildListingCommand;
 use Modules\Catalog\Console\RefreshCollectionsCommand;
 use Modules\Catalog\Console\SearchIndexCommand;
@@ -145,7 +144,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         // Scoped: ghi nhớ ảnh đã tra trong một request (một trang tra cùng ảnh nhiều lần).
         $this->app->scoped(MediaUrls::class, EloquentMediaUrls::class);
         $this->app->bind(ProductViewRecorder::class, ProductViewBeacon::class);
-        $this->app->bind(SearchTermRecorder::class, SearchTerms::class);
+        $this->app->bind(SearchTermRecorder::class, SearchTermBeacon::class);
         $this->app->bind(CatalogImporter::class, ProductImporter::class);
         $this->app->bind(VariantDirectory::class, EloquentVariantDirectory::class);
         $this->app->bind(CustomsDirectory::class, EloquentCustomsDirectory::class);
@@ -191,11 +190,10 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         Media::deleted($forgetMedia);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([MediaCacheCommand::class, PruneSearchTermsCommand::class, RebuildListingCommand::class, RefreshCollectionsCommand::class, SearchIndexCommand::class]);
+            $this->commands([MediaCacheCommand::class, RebuildListingCommand::class, RefreshCollectionsCommand::class, SearchIndexCommand::class]);
         }
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:catalog:refresh-collections')->dailyAt('03:20')->withoutOverlapping()->onOneServer();
-            $schedule->command('vani:catalog:prune-search-terms')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:catalog:search-index --repair')->dailyAt('03:25')->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {

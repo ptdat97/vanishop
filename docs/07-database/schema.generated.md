@@ -122,7 +122,6 @@
 | [`return_requests`](#return_requests) | 20 |
 | [`role_permissions`](#role_permissions) | 2 |
 | [`roles`](#roles) | 7 |
-| [`search_term_daily`](#search_term_daily) | 6 |
 | [`sessions`](#sessions) | 6 |
 | [`settings`](#settings) | 7 |
 | [`shipment_events`](#shipment_events) | 9 |
@@ -2173,19 +2172,6 @@ Khoá ngoại: role_id → roles(id) on delete cascade
 | `updated_at` | timestamp | có |  |
 
 Index: PK (id); unique (code)
-
-## search_term_daily
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `day` | date |  |  |
-| `term_key` | varchar(80) |  |  |
-| `term` | varchar(80) |  |  |
-| `searches` | int unsigned |  |  |
-| `results` | int unsigned |  |  |
-
-Index: PK (id); unique (day, term_key)
 
 ## sessions
 

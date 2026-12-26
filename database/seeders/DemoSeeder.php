@@ -44,7 +44,7 @@ final class DemoSeeder extends Seeder
     public const PLUGINS = [
         'vani.cms', 'vani.store-contents', 'vani.lookbook', 'vani.product-reviews', 'vani.size-chart', 'vani.storefront-extras', 'vani.scarcity-signals', 'vani.wishlist', 'vani.media-webp',
         'vani.reports', 'vani.bundles', 'vani.promotion-rules', 'vani.pricing-campaign', 'vani.coupon-code', 'vani.cost-price', 'vani.warehouse', 'vani.preorder',
-        'vani.loyalty', 'vani.workflow', 'vani.einvoice', 'vani.cod-risk-guard', 'vani.bank-statement', 'vani.product-views', 'vani.recently-viewed', 'vani.abandoned-cart',
+        'vani.loyalty', 'vani.workflow', 'vani.einvoice', 'vani.cod-risk-guard', 'vani.bank-statement', 'vani.product-views', 'vani.search-terms', 'vani.recently-viewed', 'vani.abandoned-cart',
         'vani.tiptap-editor',
     ];
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Catalog\Contracts;
 
+use Modules\Catalog\Events\ProductsSearched;
+
 /**
- * Service contract giữa module: đếm từ khoá khách tìm cho Admin → Sản phẩm → Tìm kiếm.
+ * Service contract giữa module: nhận từ khoá khách tìm, lượt được tính thì phát {@see ProductsSearched}.
  */
 interface SearchTermRecorder
 {

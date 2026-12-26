@@ -73,6 +73,7 @@ Dữ liệu được dọn theo hạn:
 | Sự kiện, outbox đã gửi, inbox đã xử lý | `integration.retention_months`, mặc định 3 tháng | `vani:integration:prune` |
 | Nhật ký thao tác | 24 tháng rồi chuyển sang `audit_logs_archive` | `vani:audit:archive` |
 | Ảnh đổi trả của yêu cầu đã đóng | Cài đặt ở Admin, mặc định 90 ngày | `vani:returns:purge-attachments` |
+| Từ khoá khách tìm (`vani.search-terms`) | 400 ngày | `vani:search-terms:prune` |
 | Lượt xem theo giờ (`vani.product-views`) | 30 ngày rồi gộp theo ngày | `vani:product-views:flush --compact` |
 
 Nhật ký nghiệp vụ (`order_events`, `shipment_events`, `return_events`, `customer_consent_events`) không xoá.

@@ -9,7 +9,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Text\VietnameseText;
 
 /**
- * Từ đồng nghĩa của tìm kiếm storefront (Admin → Sản phẩm → Tìm kiếm). Lưu ở `core`/`catalog.search_synonyms` =
+ * Từ đồng nghĩa của tìm kiếm storefront (Admin → Sản phẩm → Từ đồng nghĩa). Lưu ở `core`/`catalog.search_synonyms` =
  * list<list<string>>, mỗi nhóm là các cách gọi thay thế được cho nhau ("đầm", "váy liền"). So khớp không phân biệt dấu, theo
  * trọn từ khách gõ.
  */

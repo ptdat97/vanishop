@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Modules\Catalog\Application\Search\SearchSynonyms;
-use Modules\Catalog\Application\Search\SearchTerms;
+use Modules\Catalog\Events\ProductsSearched;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -47,7 +47,11 @@ it('từ chối nhóm chỉ có một từ và từ nằm ở hai dòng', functi
     expect(app(SearchSynonyms::class)->text())->toBe('');
 });
 
-it('đếm từ khoá: gộp có dấu và không dấu, cùng người tìm lại không cộng thêm, bỏ email và số điện thoại', function () {
+it('từ khoá khách tìm: phát event kèm số sản phẩm server đếm; cùng người tìm lại không tính, bỏ email và số điện thoại', function () {
+    $this->searched = [];
+    Event::listen(ProductsSearched::class, function (ProductsSearched $event): void {
+        $this->searched[] = [$event->term, $event->results];
+    });
     ($this->beacon)('Đầm  lụa');
     ($this->beacon)('dam lua');
     ($this->beacon)('dam lua', 'B');
@@ -56,26 +60,8 @@ it('đếm từ khoá: gộp có dấu và không dấu, cùng người tìm l�
         ($this->beacon)($ignored);
     }
 
-    expect(DB::table('search_term_daily')->orderBy('term_key')->get(['term_key', 'term', 'searches', 'results'])->map(fn (object $row): array => (array) $row)->all())->toEqual([
-        ['term_key' => 'dam lua', 'term' => 'đầm lụa', 'searches' => 2, 'results' => 1],
-        ['term_key' => 'quan bo', 'term' => 'quần bò', 'searches' => 1, 'results' => 0],
-    ]);
-});
-
-it('trang Tìm kiếm: cộng lượt theo khoảng ngày, lọc từ khoá không ra sản phẩm theo lượt tìm gần nhất', function () {
-    $row = fn (int $daysAgo, string $term, int $searches, int $results): array => ['day' => now()->subDays($daysAgo)->toDateString(), 'term_key' => $term, 'term' => $term, 'searches' => $searches, 'results' => $results];
-    DB::table('search_term_daily')->insert([
-        $row(20, 'dam', 5, 0), $row(2, 'dam', 3, 4), // nay đã có hàng
-        $row(3, 'juyp', 4, 0), $row(60, 'juyp', 9, 0), $row(500, 'cu', 1, 0),
-    ]);
-    $this->actingAs(T::staff(), 'staff');
-
-    $rows = fn (string $query = ''): array => $this->get('/admin/catalog/search'.$query)->assertOk()->inertiaProps('terms');
-    expect(array_map(fn (array $term): array => [$term['term'], $term['searches'], $term['results']], $rows()))->toBe([['dam', 8, 4], ['juyp', 4, 0]])
-        ->and(array_column($rows('?without_results=1'), 'term'))->toBe(['juyp'])
-        ->and($rows('?days=90&q=Juýp')[0]['searches'])->toBe(13);
-
-    expect(app(SearchTerms::class)->prune())->toBe(1);
+    // "dam lua" của cùng người bị coi là trùng "Đầm  lụa".
+    expect($this->searched)->toBe([['đầm lụa', 1], ['dam lua', 1], ['quần bò', 0]]);
 });
 
 it('xem cần catalog.view, sửa từ đồng nghĩa cần catalog.manage', function () {

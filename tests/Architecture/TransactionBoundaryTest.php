@@ -17,6 +17,7 @@ use Modules\Shared\Contracts\InTransactionEvent;
 /** Event được phép phát ngay (kèm lý do). */
 const EVENTS_DISPATCHED_IMMEDIATELY = [
     'Modules\\Catalog\\Events\\ProductViewed' => 'phát ngoài transaction (beacon lượt xem), không có dữ liệu để rollback',
+    'Modules\\Catalog\\Events\\ProductsSearched' => 'phát ngoài transaction (beacon từ khoá), không có dữ liệu để rollback',
 ];
 
 /** Lời gọi ra ngoài được phép nằm trong transaction (kèm lý do, có backlog). */

@@ -53,9 +53,8 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `product_listing`
 - `product_listing_prices`
 - `product_facet_values`
-- `search_term_daily`
 
-Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_stats` — 0.5.183, lượt xem chuyển sang plugin `vani.product-views`.
+Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_stats` — 0.5.183, lượt xem chuyển sang plugin `vani.product-views`; `search_term_daily` — 2026-12-26, từ khoá khách tìm chuyển sang plugin `vani.search-terms`.
 
 ## Contract công bố
 
@@ -85,7 +84,7 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_
 
 ## Event
 
-`ProductArchived`, `ProductCreated`, `ProductDuplicated`, `ProductListingProjected`, `ProductUpdated`, `ProductViewed`, `VariantCreated`
+`ProductArchived`, `ProductCreated`, `ProductDuplicated`, `ProductListingProjected`, `ProductUpdated`, `ProductViewed`, `ProductsSearched`, `VariantCreated`
 
 ---
 

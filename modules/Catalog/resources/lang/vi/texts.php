@@ -63,7 +63,7 @@ return [
         'catalog_option_types' => 'Tuỳ chọn biến thể',
         'catalog_attributes' => 'Thuộc tính',
         'catalog_filters' => 'Bộ lọc',
-        'catalog_search' => 'Tìm kiếm',
+        'catalog_search' => 'Từ đồng nghĩa',
         'catalog_link_types' => 'Loại liên kết',
     ],
     'operations' => [

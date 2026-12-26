@@ -1,0 +1,25 @@
+{
+    "id": "vani.search-terms",
+    "name": {
+        "vi": "Từ khoá khách tìm",
+        "en": "Customer searches"
+    },
+    "description": {
+        "vi": "Thống kê từ khoá khách tìm trên cửa hàng theo ngày, gồm từ khoá không ra sản phẩm; xem ở Admin → Sản phẩm → Từ khoá khách tìm.",
+        "en": "Daily statistics of what customers search for, including terms with no products; shown in Admin → Products → Customer searches."
+    },
+    "version": "0.1.0",
+    "kind": "analytics",
+    "provider": "Plugin\\SearchTerms\\SearchTermsServiceProvider",
+    "requires": {
+        "extension_api": "^1.110",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": [],
+    "author": "VaniShop Team",
+    "data": {
+        "owned": ["plg_search_terms_daily"],
+        "references": {}
+    }
+}

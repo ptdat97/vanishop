@@ -143,7 +143,7 @@ Dispatch **sau commit**, trừ event `InTransactionEvent` ([ADR-055](../19-adr/A
 
 | Context | Events |
 |---|---|
-| Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`) |
+| Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`); `ProductsSearched` (từ khoá khách tìm đã lọc trùng kèm số sản phẩm; phát như `ProductViewed`, tham chiếu `vani.search-terms`) |
 | Pricing | `PriceChanged` (**Implemented**) |
 | Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**); `StockTransferCreated`, `StockTransferShipped`, `StockTransferReceived`, `StockTransferCancelled` (phát từ plugin `vani.warehouse`) |
 | Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged`. Plugin dùng được: `CustomerRegistered` (0.5.200), `CustomerMerged`, `CustomerAnonymized` |

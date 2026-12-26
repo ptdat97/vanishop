@@ -147,6 +147,12 @@ class Modules\Catalog\Events\ProductViewed
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Catalog\Events\ProductsSearched
+  __construct(string $term, int $results)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Checkout\Contracts\CheckoutValidator
   const TAG = 'vani.checkout.validators'
   code(): string

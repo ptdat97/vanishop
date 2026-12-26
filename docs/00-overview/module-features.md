@@ -10,7 +10,7 @@
 | Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 740 | `php artisan route:list --except-vendor --json` |
 | Route thuộc module Core | 557 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 57 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
-| Plugin trong `custom/plugin/` | 37 | `php artisan vani:plugin:list` |
+| Plugin trong `custom/plugin/` | 38 | `php artisan vani:plugin:list` |
 
 - "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
 - "Storefront" = cặp trang Blade SSR (tiếng Việt, và `/en` khi cửa hàng bật tiếng Anh) + endpoint `/api/storefront/v1` dùng chung use-case ([ADR-044](../19-adr/ADR-044-storefront-api-first.md)). Route storefront do module **Storefront** khai báo, nghiệp vụ nằm ở module được ghi trong cột.
@@ -98,7 +98,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Liên kết sản phẩm | Loại liên kết (mua kèm, tương tự…), nhóm sản phẩm liên kết | `link-types`, `products/{product}/links` |
 | Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/tự động theo điều kiện (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
 | Bộ lọc storefront | Chọn thuộc tính/tuỳ chọn làm facet | `filters` |
-| Tìm kiếm | Từ khoá khách tìm theo khoảng ngày, lọc từ khoá không ra sản phẩm; từ đồng nghĩa | `search`, `search/synonyms`, `vani:catalog:prune-search-terms` |
+| Từ đồng nghĩa | Nhóm từ cùng nghĩa cho tìm kiếm trên cửa hàng | `search`, `search/synonyms` |
 | Dữ liệu hải quan | Mã HS, nước xuất xứ, mô tả hàng cho đơn quốc tế; điền hàng loạt hoặc bằng file sản phẩm | `products/bulk-customs` |
 | Nhập/xuất | Xuất file sản phẩm (gồm các món của set); nhập file lớn chạy nền theo lô, xem tiến độ lần chạy | `products/export`, `products/import`, `products/import/runs/{run}` |
 | Thư viện media | Thư mục, tải lên, đổi tên, di chuyển, xoá, điểm lấy nét, ảnh poster video, kích thước ảnh + xoá cache | `media`, `media/folders*`, `media/items*`, `media/sizes*` |
@@ -106,7 +106,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Ảnh động | Sinh ảnh theo kích thước khi được gọi, cache trên đĩa | `GET cache/media/{shard}/{checksum}-{size}.{ext}`, `vani:media:cache` |
 | Read model | `product_listing` + `product_facet_values` cho listing/facet; dựng lại toàn bộ | `vani:catalog:rebuild-listing` |
 | Beacon lượt xem | Lọc trùng cùng người xem 30 phút, chỉ mẫu đang bán → event `ProductViewed`; đếm và thống kê ở plugin `vani.product-views` (0.5.183) | `POST /api/storefront/v1/products/views` |
-| Beacon từ khoá | Đếm lượt tìm theo ngày, lọc trùng 30 phút, bỏ email và số điện thoại, không lưu người tìm | `POST /api/storefront/v1/search/terms` |
+| Beacon từ khoá | Lọc trùng 30 phút, bỏ email và số điện thoại → event `ProductsSearched`; thống kê ở plugin `vani.search-terms` | `POST /api/storefront/v1/search/terms` |
 | Phản ứng event | `ProductUpdated`/`ProductArchived`/`PriceChanged`/`AvailabilityChanged` → xếp hàng xoá page cache | — |
 
 ### Pricing

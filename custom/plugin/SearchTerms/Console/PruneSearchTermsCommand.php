@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Modules\Catalog\Console;
+namespace Plugin\SearchTerms\Console;
 
 use Illuminate\Console\Command;
-use Modules\Catalog\Application\Search\SearchTerms;
+use Plugin\SearchTerms\Infrastructure\SearchTermStats;
 
 final class PruneSearchTermsCommand extends Command
 {
-    protected $signature = 'vani:catalog:prune-search-terms';
+    protected $signature = 'vani:search-terms:prune';
 
     protected $description = 'Xoá thống kê từ khoá tìm kiếm cũ hơn 400 ngày (chạy lại an toàn)';
 
-    public function handle(SearchTerms $terms): int
+    public function handle(SearchTermStats $stats): int
     {
-        $this->info("Đã xoá {$terms->prune()} dòng.");
+        $this->info("Đã xoá {$stats->prune()} dòng.");
 
         return self::SUCCESS;
     }

@@ -1,6 +1,6 @@
 # Kế hoạch tách capability khỏi Core và plugin bổ sung (2026-12)
 
-> Trạng thái: **Partially Implemented** — T0–T3, N2, N3, khung N5 và điểm mở rộng của N7 đã xong; còn T4 (sau khi mở bán), nhà cung cấp hoá đơn (N5) và plugin khắc tên/gói quà (N7). Lập 2026-12-09, đối chiếu Core `0.5.181`, extension API `1.77.0`. Nguồn: đợt rà soát tuân thủ [02-architecture](../02-architecture/overview.md) cùng ngày (arch test 123/123 pass). Tiêu chí vào Core hay làm plugin: [commerce-kernel §2](../02-architecture/commerce-kernel.md#2-tiêu-chí-vào-core-hay-làm-plugin). **Owner duyệt 2026-12-09**: làm T0 → T1 → T2; T3 làm sau; T4 để sau go-live SME; N1 không làm.
+> Trạng thái: **Partially Implemented** — T0–T3, T5, N2, N3, khung N5 và điểm mở rộng của N7 đã xong; còn T4 (sau khi mở bán), T6 (cùng đợt 5 bán quốc tế), nhà cung cấp hoá đơn (N5) và plugin khắc tên/gói quà (N7). Lập 2026-12-09, đối chiếu Core `0.5.181`, extension API `1.77.0`. Nguồn: đợt rà soát tuân thủ [02-architecture](../02-architecture/overview.md) cùng ngày (arch test 123/123 pass). Tiêu chí vào Core hay làm plugin: [commerce-kernel §2](../02-architecture/commerce-kernel.md#2-tiêu-chí-vào-core-hay-làm-plugin). **Owner duyệt 2026-12-09**: làm T0 → T1 → T2; T3 làm sau; T4 để sau go-live SME; N1 không làm.
 
 ## 0. Nguyên tắc chung
 
@@ -19,6 +19,8 @@
 | T2 ✅ | Đếm lượt xem sản phẩm → plugin `vani.product-views` | Tách | Cao | — |
 | T3 ✅ | Block `hero`, `rich_text` → `vani.storefront-extras` (bundled) | Tách + EP | Trung bình | — |
 | T4 | Nhập bảng kê COD → plugin `vani.cod-statement` | Tách + EP | Sau go-live SME (Owner, 2026-12-09) | Go-live SME |
+| T5 ✅ | Thống kê từ khoá khách tìm → plugin `vani.search-terms` | Tách | Owner, 2026-12-26 | — |
+| T6 | In hoá đơn thương mại xuất khẩu → plugin | Tách + EP | Cùng đợt 5 bán quốc tế (Owner, 2026-12-26) | [ADR-061](../19-adr/ADR-061-cross-border-markets.md) §10 |
 | N2–N7 | Plugin tính năng mới (N1 bỏ) | Plugin (+ EP) | Theo bảng §4 | Một số cần EP trước |
 
 Đề xuất trong lần rà soát đã **bỏ** sau khi kiểm tra kỹ (xem §6): chuyển "từ khoá tìm kiếm nổi bật" và link mạng xã hội sang `vani.store-contents`; bỏ trạng thái `low_stock` khỏi Storefront API.
@@ -116,6 +118,22 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 **Plugin `vani.cod-statement` (bundled):** xem trước/áp dụng, token, hàng đợi "Đối soát lệch", route Admin qua `adminTool`; test chuyển từ `CodStatementTest`.
 
 **Done:** kết quả đối soát trùng khớp trước/sau trên cùng file mẫu; arch test xác nhận Fulfillment không còn đọc file bảng kê.
+
+### T5. Thống kê từ khoá khách tìm → `vani.search-terms` ✅ (2026-12-26)
+
+**Lý do tách.** Cùng mẫu với T2: chỉ đếm để xem, bán hàng không cần. Core giữ endpoint `POST /search/terms`, lọc trùng 30 phút, bỏ email và số điện thoại, đếm số sản phẩm, rồi phát `ProductsSearched` (`term`, `results`). Từ đồng nghĩa ở lại Core vì nằm trong câu tìm kiếm sản phẩm.
+
+**Kết quả:** plugin giữ bảng `plg_search_terms_daily`, tab Admin qua `adminMenuTab('catalog', …)`, lệnh `vani:search-terms:prune`. Tắt plugin: beacon vẫn 204, không đếm. Không chép dữ liệu cũ (chưa go-live).
+
+### T6. In hoá đơn thương mại xuất khẩu → plugin (cùng đợt 5 bán quốc tế)
+
+**Lý do tách.** Chứng từ chỉ dùng cho đơn quốc tế (`CommercialInvoice`, `CommercialInvoiceController`, view in ở Ordering). Core giữ mã HS, xuất xứ, mô tả hải quan của SKU và bản chụp trên dòng đơn: Pricing dùng để chặn giá ngoại tệ khi SKU thiếu dữ liệu.
+
+**Extension point Core cần trước (Ordering):**
+1. Plugin gắn được chứng từ in (link GET) vào trang chi tiết đơn, kèm điều kiện hiện; `adminAction` hiện chỉ có nút thao tác.
+2. Contract đọc đơn trả dữ liệu hải quan đã chụp của từng dòng.
+
+**Done:** chứng từ in giống trước trên cùng đơn; tắt plugin → trang đơn không còn nút, Ordering không còn nhắc hoá đơn thương mại.
 
 ## 4. Plugin tính năng mới
 
