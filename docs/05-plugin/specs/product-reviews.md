@@ -161,6 +161,7 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
 - **`plg_product_reviews_events`:** lịch sử thao tác của nhân viên (chỉ insert).
 - **Tham chiếu Core:** `orders.id`, `variants.id`, `products.id`, `customers.id`, `media.id` (khai báo trong `data.references`). Dữ liệu Core đọc qua contract.
 - **Ẩn danh khách** (`CustomerAnonymized`, §8 D4): tên hiển thị → "Khách hàng", bỏ liên kết khách. Sao, nội dung và tóm tắt giữ nguyên; ảnh bị `discard`.
+- **Bản sao dữ liệu cá nhân** (`PersonalDataProvider`): mọi đánh giá của khách, kể cả chưa đăng; không có lý do từ chối nội bộ.
 
 ## 7. Sửa Core (Owner duyệt 2026-12-09, xong 2026-12-25)
 

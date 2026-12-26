@@ -97,6 +97,7 @@ sequenceDiagram
 - **Số dư**: bảng tóm tắt (`available`, `pending`, hạng) cập nhật cùng transaction với dòng sổ. Lệnh `vani:loyalty:verify` (hằng đêm 03:55) tính lại từ sổ và báo chênh lệch (không tự sửa).
 - **Bù điểm bị sót** `vani:loyalty:replay` (03:15): listener chạy sau commit nên tiến trình chết đúng lúc đó thì mất. Lệnh so đơn huỷ, huỷ một phần, hoàn tất (`OrderReader`) và trả hàng (`ReturnStatistics::resolvedByOrders`) với sổ, rồi chạy lại đúng thao tác của listener với cùng khoá chống trùng. Chỉ xét đơn đã có dòng `earn`/`redeem` (đơn không có là đặt khi plugin tắt); bỏ qua việc vừa xong trong 10 phút.
 - **Gộp hồ sơ** (`CustomerMerged`): chuyển sổ và số dư sang hồ sơ được giữ, xét lại hạng. **Ẩn danh / xoá tài khoản** (`CustomerAnonymized`): điểm về 0 bằng dòng `expire` lý do `anonymized`; giữ sổ (không dữ liệu cá nhân) để đối soát. Hook `vani.customer.before_delete` chỉ **chặn** (Core không có bước cảnh báo rồi xác nhận — Owner chốt 2026-12-10): còn điểm chờ (đơn chưa hoàn tất) thì chặn, thông báo kèm số điểm khả dụng sẽ mất; không còn điểm chờ thì xoá được, điểm khả dụng mất.
+- **Bản sao dữ liệu cá nhân** (`PersonalDataProvider`): số dư, hạng và mọi dòng sổ điểm; lý do điều chỉnh do nhân viên ghi không đưa vào.
 - **Tắt plugin**: điểm giữ nguyên, checkout không còn ô dùng điểm. Bật lại thì lệnh hằng đêm xử lý phần hết hạn bị lỡ.
 
 ## 7. Giao diện

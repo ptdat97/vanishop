@@ -7,6 +7,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
+use Modules\Customer\Testing\PersonalDataProviderContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -20,6 +21,7 @@ use Modules\Shared\Domain\Money\Money;
 use Plugin\BackInStock\BackInStockServiceProvider;
 use Plugin\BackInStock\Console\PruneCommand;
 use Plugin\BackInStock\Console\SweepCommand;
+use Plugin\BackInStock\Infrastructure\BackInStockPersonalData;
 use Plugin\BackInStock\Infrastructure\RestockNotifier;
 use Plugin\BackInStock\Persistence\Subscription;
 use Plugin\Preorder\PreorderServiceProvider;
@@ -326,4 +328,17 @@ it('Admin một SKU: liên hệ đã che, báo ngay bỏ qua thời gian chờ g
     $this->delete(route('admin.plugins.vani-back-in-stock.cancel', $waiting[2]->id))->assertSessionHas('success');
     expect(array_map(fn (Subscription $row): string => $row->refresh()->status, $waiting))->toBe(['notified', 'notified', 'cancelled']);
     $this->post("{$url}/notify")->assertSessionHas('error');
+});
+
+$subscribed = function (): int {
+    ($this->waiting)(1, ['customer_id' => 501]);
+    ($this->waiting)(1, ['customer_id' => 502, 'email' => 'nguoi-khac@example.test']);
+
+    return 501;
+};
+PersonalDataProviderContract::define('vani.back-in-stock', fn () => app(BackInStockPersonalData::class), customer: $subscribed);
+
+it('L161: bản sao dữ liệu cá nhân có đăng ký của khách: sản phẩm, liên hệ, trạng thái', function () use ($subscribed) {
+    $entry = app(BackInStockPersonalData::class)->entries($subscribed->call($this))[0];
+    expect($entry->item)->toBe('Đầm lụa')->and($entry->content)->toBe('S · khach1@example.test · Đang chờ');
 });

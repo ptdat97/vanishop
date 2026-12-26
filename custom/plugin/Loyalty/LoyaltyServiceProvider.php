@@ -8,6 +8,7 @@ use Closure;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Checkout\Contracts\Data\CheckoutFieldContext;
 use Modules\Checkout\Events\OrderPlacing;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\DemoContent;
@@ -29,6 +30,7 @@ use Plugin\Loyalty\Application\AdminPanels;
 use Plugin\Loyalty\Application\CheckoutPoints;
 use Plugin\Loyalty\Application\Ledger;
 use Plugin\Loyalty\Application\LoyaltyAlerts;
+use Plugin\Loyalty\Application\LoyaltyPersonalData;
 use Plugin\Loyalty\Application\LoyaltySettings;
 use Plugin\Loyalty\Application\OrderNotificationVariables;
 use Plugin\Loyalty\Application\OrderPoints;
@@ -103,6 +105,7 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
         // Khách tự xoá tài khoản: còn điểm chờ (đơn chưa hoàn tất) thì chặn, báo kèm số điểm khả dụng sẽ mất (spec §6).
         $this->onValidate('vani.customer.before_delete', fn (int $customerId): array => $this->app->make(AccountSummary::class)->deletionBlockers($customerId));
         $this->onFilter('vani.service.notification.request', fn (NotificationRequest $request): NotificationRequest => $this->app->make(OrderNotificationVariables::class)($request));
+        $this->contribute(PersonalDataProvider::TAG, LoyaltyPersonalData::class);
         $this->onEvent(CustomerAnonymized::class, fn (CustomerAnonymized $event) => $this->app->make(Ledger::class)->forfeit($event->customerId));
 
         LoyaltyAlerts::define($this->app->make(NotificationCatalog::class));

@@ -9,6 +9,7 @@ use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerGroup;
+use Modules\Customer\Testing\PersonalDataProviderContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -26,7 +27,9 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\Phones;
+use Modules\Shared\Support\SimpleXlsx;
 use Plugin\Wishlist\Database\WishlistDemoContent;
+use Plugin\Wishlist\Infrastructure\WishlistPersonalData;
 use Plugin\Wishlist\Infrastructure\Wishlists;
 use Plugin\Wishlist\Persistence\WishlistItem;
 use Plugin\Wishlist\WishlistServiceProvider;
@@ -267,3 +270,25 @@ it('bấm tim hai lần cùng lúc: request đến sau thấy mẫu đã có th�
 });
 
 DemoContentContract::define('vani.wishlist', fn () => app(WishlistDemoContent::class), fn () => new FakeDemoStore(products: ['VS-D02' => test()->product->id], customers: ['lan.nguyen@example.com' => (test()->signIn)()]));
+
+PersonalDataProviderContract::define('vani.wishlist', fn () => app(WishlistPersonalData::class), customer: function (): int {
+    WishlistItem::query()->create(['customer_id' => 501, 'product_id' => $this->product->id, 'in_stock' => true]);
+
+    return 501;
+});
+
+it('L161: nhân viên xuất dữ liệu cá nhân: có sản phẩm yêu thích, sản phẩm không còn bán vẫn có dòng; tắt plugin thì không có phần này', function () {
+    $customerId = ($this->signIn)();
+    foreach ([$this->product->id, 99_999] as $productId) {
+        WishlistItem::query()->create(['customer_id' => $customerId, 'product_id' => $productId, 'in_stock' => true]);
+    }
+    $this->actingAs(T::staff(['admin.access', 'customers.view', 'customers.export', 'customers.pii']), 'staff');
+    $url = '/admin/customers/'.Customer::query()->whereKey($customerId)->value('public_id').'/export';
+    $wishes = fn (): array => array_values(array_filter(SimpleXlsx::read($this->get($url)->assertOk()->baseResponse->getFile()->getPathname()), fn (array $row): bool => $row[0] === 'Sản phẩm yêu thích'));
+
+    $rows = $wishes();
+    expect($rows)->toHaveCount(2)->and($rows[0][2])->toStartWith('Đầm lụa · ')->and($rows[1][2])->toStartWith('Sản phẩm không còn bán · ');
+
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PluginManager::class)->disable(WishlistServiceProvider::ID));
+    expect($wishes())->toBe([]);
+});

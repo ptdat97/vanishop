@@ -12,5 +12,6 @@ php artisan vani:product-reviews:backfill --days=90   # chạy một lần: nạ
 - **Admin**: Catalog → Đánh giá (quyền `reviews.view`; duyệt, từ chối, ẩn, trả lời, xoá ảnh: `reviews.moderate`), cột "Đánh giá" ở Sản phẩm, ô "Việc cần làm".
 - **Tin** `review_request` (`Notifier`): một tin mỗi đơn, sau `invite_after_days` ngày kể từ khi giao.
 - **Nghe event**: `OrderDelivered`, `CustomerMerged`, `CustomerAnonymized`.
+- **Dữ liệu cá nhân** (`PersonalDataProvider`): góp đánh giá của khách, kể cả đánh giá chưa đăng; không có lý do từ chối nội bộ.
 - **Lệnh định kỳ**: `vani:product-reviews:invite` (hằng giờ), `vani:product-reviews:backfill --days=3` (hằng ngày, bù event bị mất).
 - **Dữ liệu**: `plg_product_reviews_purchases`, `_reviews`, `_photos`, `_summaries`, `_events`.

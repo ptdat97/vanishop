@@ -10,9 +10,11 @@ use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as Checkout;
 use Modules\Customer\Application\AccountLifecycle;
 use Modules\Customer\Application\ConsentService;
 use Modules\Customer\Contracts\CustomerSegments;
+use Modules\Customer\Contracts\Data\PersonalDataEntry;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerGroup;
+use Modules\Customer\Testing\PersonalDataProviderContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Customers;
 use Modules\Extension\Application\Admin\AdminExtensions;
 use Modules\Extension\Application\Plugins\PluginActivation;
@@ -38,6 +40,7 @@ use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\StoreClock;
 use Plugin\Loyalty\Application\AdminPanels;
 use Plugin\Loyalty\Application\Ledger;
+use Plugin\Loyalty\Application\LoyaltyPersonalData;
 use Plugin\Loyalty\Application\OrderPoints;
 use Plugin\Loyalty\Console\ExpirePointsCommand;
 use Plugin\Loyalty\Console\ReviewTiersCommand;
@@ -527,4 +530,17 @@ it('đơn USD không có ô dùng điểm, không giảm tiền và không tích
         return Entry::query()->where('order_id', $order->id)->where('type', Entry::EARN)->count();
     };
     expect([$earn('VND'), $earn('USD')])->toBe([1, 0]);
+});
+
+$earned = function (): int {
+    completeOrder(loyaltyOrder($this, [[$this->s, 1]]));
+
+    return $this->customer->id;
+};
+PersonalDataProviderContract::define('vani.loyalty', fn () => app(LoyaltyPersonalData::class), customer: $earned);
+
+it('L161: bản sao dữ liệu cá nhân có số dư, hạng và lịch sử điểm', function () use ($earned) {
+    $entries = app(LoyaltyPersonalData::class)->entries($earned->call($this));
+    $rows = array_map(fn (PersonalDataEntry $entry): string => "{$entry->item}: {$entry->content}", $entries);
+    expect($rows)->toContain('Điểm khả dụng: 30', 'Điểm chờ: 0', 'Tích điểm từ đơn (chờ): +30');
 });

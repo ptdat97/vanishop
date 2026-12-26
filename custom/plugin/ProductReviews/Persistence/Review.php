@@ -32,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $edited_at
  * @property Carbon $created_at
  * @property-read Purchase $purchase
+ * @property-read int|null $photos_count
  * @property-read Collection<int, Photo> $photos
  */
 final class Review extends Model

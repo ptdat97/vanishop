@@ -11,6 +11,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
+use Modules\Customer\Testing\PersonalDataProviderContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Plugins\PluginAssets;
 use Modules\Extension\Application\Plugins\PluginManager;
@@ -30,6 +31,7 @@ use Plugin\ProductReviews\Infrastructure\DisplayName;
 use Plugin\ProductReviews\Infrastructure\ProductRatingEnricher;
 use Plugin\ProductReviews\Infrastructure\ProductSummaries;
 use Plugin\ProductReviews\Infrastructure\ReviewInvitations;
+use Plugin\ProductReviews\Infrastructure\ReviewsPersonalData;
 use Plugin\ProductReviews\Persistence\Purchase;
 use Plugin\ProductReviews\Persistence\Review;
 use Plugin\ProductReviews\Persistence\Summary;
@@ -344,4 +346,18 @@ DemoContentContract::define('vani.product-reviews', fn () => app(ProductReviewsD
     }
 
     return new FakeDemoStore(products: ['VS-1' => test()->product->id]);
+});
+
+$reviewed = function (): int {
+    ($this->review)(['status' => 'rejected', 'reject_reason' => 'Ghi chú nội bộ', 'reply' => 'Cảm ơn bạn'], ['customer_id' => 501]);
+    ($this->review)([], ['customer_id' => 502]);
+
+    return 501;
+};
+PersonalDataProviderContract::define('vani.product-reviews', fn () => app(ReviewsPersonalData::class), customer: $reviewed);
+
+it('L161: bản sao dữ liệu cá nhân có đánh giá của khách, không có lý do từ chối nội bộ', function () use ($reviewed) {
+    $entries = app(ReviewsPersonalData::class)->entries($reviewed->call($this));
+    expect($entries)->toHaveCount(1)->and($entries[0]->item)->toBe('Đầm lụa S')
+        ->and($entries[0]->content)->toBe('5 sao · Vải mềm, mặc rất mát. · Lan N. · Không được đăng · Cửa hàng trả lời: Cảm ơn bạn');
 });

@@ -25,6 +25,13 @@ return [
         'too_many_subscriptions' => 'This contact is already waiting for :max items. Cancel some to add more.',
         'variant_unavailable' => 'This item is no longer available.',
     ],
+    'status' => [
+        'cancelled' => 'Cancelled',
+        'discontinued' => 'Product discontinued',
+        'expired' => 'Expired',
+        'notified' => 'Notified',
+        'waiting' => 'Waiting',
+    ],
     'submit' => 'Notify me',
     'title' => 'Get notified when it is back',
     'title_variant' => 'Get notified when __V__ is back',

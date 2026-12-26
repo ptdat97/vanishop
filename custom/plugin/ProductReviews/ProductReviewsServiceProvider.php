@@ -6,6 +6,7 @@ namespace Plugin\ProductReviews;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\DemoContent;
@@ -31,6 +32,7 @@ use Plugin\ProductReviews\Infrastructure\ReviewModeration;
 use Plugin\ProductReviews\Infrastructure\ReviewQueue;
 use Plugin\ProductReviews\Infrastructure\ReviewReader;
 use Plugin\ProductReviews\Infrastructure\ReviewSettings;
+use Plugin\ProductReviews\Infrastructure\ReviewsPersonalData;
 use Plugin\ProductReviews\Persistence\Purchase;
 use Plugin\ProductReviews\Persistence\Review;
 use Plugin\ProductReviews\Persistence\Summary;
@@ -79,6 +81,7 @@ final class ProductReviewsServiceProvider extends PluginServiceProvider
             $this->app->make(PurchaseLedger::class)->move($event->sourceId, $event->targetId);
             Review::query()->where('customer_id', $event->sourceId)->update(['customer_id' => $event->targetId]);
         });
+        $this->contribute(PersonalDataProvider::TAG, ReviewsPersonalData::class);
         $this->onEvent(CustomerAnonymized::class, function (CustomerAnonymized $event): void {
             $this->app->make(ReviewModeration::class)->anonymize($event->customerId);
             $this->app->make(PurchaseLedger::class)->forget($event->customerId);

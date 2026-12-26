@@ -23,7 +23,7 @@
 5. **Trang cache CDN**: HTML của nút tim giống nhau với mọi khách; JS tô trạng thái theo danh sách của khách (server hoặc trình duyệt). Không lộ dữ liệu khách vào bản cache.
 6. **Trang danh sách** `/tai-khoan/yeu-thich` (cần đăng nhập): thẻ sản phẩm (giá, còn hàng theo chính sách hiện giá của cửa hàng) mới thêm trước; mẫu đã ẩn/ngừng bán hiện "Không còn bán" kèm nút bỏ.
 7. **Thông báo** (bật riêng từng loại trong cấu hình plugin): khi mẫu trong danh sách **có hàng lại** (trước hết hàng, nay còn) hoặc **giảm giá** (giá thấp nhất thấp hơn giá lúc thêm/lần báo trước) → tin `wishlist_back_in_stock` / `wishlist_price_drop` loại **marketing** qua `Notifier` (Core chỉ gửi khi khách có consent marketing theo kênh). Mỗi mẫu mỗi khách tối đa một tin mỗi loại trong 7 ngày (khoá idempotency theo ngày).
-8. **Xoá/gộp khách**: khách bị ẩn danh hoá → xoá danh sách; gộp hai hồ sơ → chuyển danh sách sang hồ sơ đích (bỏ trùng).
+8. **Xoá/gộp khách**: khách bị ẩn danh hoá → xoá danh sách; gộp hai hồ sơ → chuyển danh sách sang hồ sơ đích (bỏ trùng). Khách xin bản sao dữ liệu cá nhân → có danh sách này (`PersonalDataProvider`).
 
 ## 3. Dữ liệu
 

@@ -25,6 +25,13 @@ return [
         'too_many_subscriptions' => 'Liên hệ này đang chờ tối đa :max sản phẩm. Huỷ bớt để thêm mới.',
         'variant_unavailable' => 'Sản phẩm không còn bán.',
     ],
+    'status' => [
+        'cancelled' => 'Đã huỷ',
+        'discontinued' => 'Sản phẩm ngừng bán',
+        'expired' => 'Hết hạn chờ',
+        'notified' => 'Đã báo có hàng',
+        'waiting' => 'Đang chờ',
+    ],
     'submit' => 'Báo tôi khi có hàng',
     'title' => 'Báo khi có hàng lại',
     'title_variant' => 'Báo khi __V__ có hàng lại',

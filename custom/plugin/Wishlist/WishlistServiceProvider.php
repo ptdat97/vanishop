@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Wishlist;
 
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\DemoContent;
@@ -16,6 +17,7 @@ use Modules\Pricing\Events\PriceChanged;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Plugin\Wishlist\Database\WishlistDemoContent;
 use Plugin\Wishlist\Infrastructure\WishlistAlerts;
+use Plugin\Wishlist\Infrastructure\WishlistPersonalData;
 use Plugin\Wishlist\Infrastructure\Wishlists;
 
 /**
@@ -54,6 +56,7 @@ final class WishlistServiceProvider extends PluginServiceProvider
         $this->onEvent(AvailabilityChanged::class, fn (AvailabilityChanged $event) => $this->app->make(WishlistAlerts::class)->variantsChanged($event->variantIds));
         $this->onEvent(PriceChanged::class, fn (PriceChanged $event) => $this->app->make(WishlistAlerts::class)->variantsChanged($event->variantIds));
         $this->onEvent(CustomerMerged::class, fn (CustomerMerged $event) => $this->app->make(Wishlists::class)->move($event->sourceId, $event->targetId));
+        $this->contribute(PersonalDataProvider::TAG, WishlistPersonalData::class);
         $this->onEvent(CustomerAnonymized::class, fn (CustomerAnonymized $event) => $this->app->make(Wishlists::class)->forget($event->customerId));
 
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-wishlist');

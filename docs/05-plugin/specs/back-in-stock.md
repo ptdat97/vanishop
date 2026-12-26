@@ -82,6 +82,7 @@ Hai plugin chạy độc lập. Khách vừa lưu yêu thích vừa đăng ký S
 - **Gộp/ẩn danh khách:**
   - `CustomerMerged`: chuyển đăng ký sang khách đích.
   - `CustomerAnonymized`: xoá liên hệ trên mọi đăng ký của khách và huỷ các đăng ký đang chờ.
+  - `PersonalDataProvider`: bản sao dữ liệu cá nhân có các đăng ký gắn với tài khoản.
 
 ### 2.4 Đo hiệu quả
 

@@ -11,5 +11,6 @@ php artisan vani:plugin:install vani.back-in-stock && php artisan vani:plugin:en
 - **Admin**: Catalog → Khách chờ hàng (quyền `back_in_stock.view`; xem khách chờ theo SKU, báo ngay, huỷ: `back_in_stock.manage`), cột "Khách chờ" ở Tồn kho, ô "Việc cần làm".
 - **Tin** `back_in_stock` (`Notifier`, theo yêu cầu của khách). Tin tới số điện thoại chỉ gửi khi có plugin thêm kênh và cửa hàng đã tạo mẫu ở Admin → Thông báo. Mẫu mặc định gửi theo ngôn ngữ khách dùng lúc đăng ký (có tiếng Việt và tiếng Anh).
 - **Nghe event**: `AvailabilityChanged`, `OrderPlaced`, `CustomerMerged`, `CustomerAnonymized`.
+- **Dữ liệu cá nhân** (`PersonalDataProvider`): góp đăng ký đã gắn với tài khoản; đăng ký của khách vãng lai không gắn tài khoản thì không có trong file.
 - **Lệnh định kỳ**: `vani:back-in-stock:sweep` (hằng giờ, báo lô kế tiếp và lần báo bị lỡ), `vani:back-in-stock:prune` (hằng ngày, hết hạn và xoá liên hệ cũ).
 - **Dữ liệu**: `plg_back_in_stock_subscriptions`, `plg_back_in_stock_batches`.

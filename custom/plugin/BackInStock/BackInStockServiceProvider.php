@@ -6,6 +6,7 @@ namespace Plugin\BackInStock;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\PluginServiceProvider;
@@ -20,6 +21,7 @@ use Modules\Storefront\Contracts\Data\SlotView;
 use Plugin\BackInStock\Console\PruneCommand;
 use Plugin\BackInStock\Console\SweepCommand;
 use Plugin\BackInStock\Http\Requests\SubscriptionRequest;
+use Plugin\BackInStock\Infrastructure\BackInStockPersonalData;
 use Plugin\BackInStock\Infrastructure\RecordConversion;
 use Plugin\BackInStock\Infrastructure\RestockNotifier;
 use Plugin\BackInStock\Infrastructure\Subscriptions;
@@ -68,6 +70,7 @@ final class BackInStockServiceProvider extends PluginServiceProvider
         $this->onEvent(AvailabilityChanged::class, fn (AvailabilityChanged $event) => $this->app->make(RestockNotifier::class)->stockChanged($event->variantIds));
         $this->onEvent(OrderPlaced::class, fn (OrderPlaced $event) => RecordConversion::dispatch($event->orderId));
         $this->onEvent(CustomerMerged::class, fn (CustomerMerged $event) => $this->app->make(Subscriptions::class)->move($event->sourceId, $event->targetId));
+        $this->contribute(PersonalDataProvider::TAG, BackInStockPersonalData::class);
         $this->onEvent(CustomerAnonymized::class, fn (CustomerAnonymized $event) => $this->app->make(Subscriptions::class)->forget($event->customerId));
 
         if ($this->app->runningInConsole()) {

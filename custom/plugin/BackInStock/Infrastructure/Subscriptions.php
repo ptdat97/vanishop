@@ -95,16 +95,27 @@ final class Subscriptions
             ->where(fn (Builder $query) => $query->where('status', Subscription::WAITING)
                 ->orWhere(fn (Builder $inner) => $inner->where('status', Subscription::NOTIFIED)->where('notified_at', '>=', now()->subDays(self::SHOWN_DAYS))))
             ->orderByDesc('id')->limit(100)->get();
-        $cards = [];
-        foreach (array_chunk(array_values(array_unique($subscriptions->pluck('product_id')->all())), ProductCards::MAX_IDS) as $productIds) {
-            foreach ($this->cards->forIds($productIds, App::getLocale()) as $card) {
-                $cards[(int) $card['id']] = $card;
-            }
-        }
+        $cards = $this->productCards(array_values($subscriptions->pluck('product_id')->all()));
 
         return array_values($subscriptions->map(fn (Subscription $subscription): array => [
             'subscription' => $subscription, 'product' => $cards[$subscription->product_id] ?? null,
         ])->all());
+    }
+
+    /**
+     * @param  list<int>  $productIds
+     * @return array<int, array<string, mixed>> theo id; sản phẩm không còn bán thì vắng mặt
+     */
+    public function productCards(array $productIds): array
+    {
+        $cards = [];
+        foreach (array_chunk(array_values(array_unique($productIds)), ProductCards::MAX_IDS) as $chunk) {
+            foreach ($this->cards->forIds($chunk, App::getLocale()) as $card) {
+                $cards[(int) $card['id']] = $card;
+            }
+        }
+
+        return $cards;
     }
 
     public function cancelOwn(int $customerId, int $id): ?Subscription
