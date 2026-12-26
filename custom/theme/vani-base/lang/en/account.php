@@ -3,6 +3,8 @@
 return [
     'deletion_code_intro' => 'Your account has no password. Get a confirmation code by email (or by text message if the account has no email) to delete it.',
     'enter_deletion_code' => 'Enter the confirmation code we sent you',
+    'accept_terms' => 'I have read and agree to the store’s terms and policies.',
+    'accept_terms_links' => 'I have read and agree to the following store terms and policies:',
     'marketing_title' => 'Newsletter',
     'marketing_email_label' => 'Email me offers and news. You can unsubscribe at any time.',
     'remember_me' => 'Remember me',

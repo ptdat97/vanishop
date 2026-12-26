@@ -28,7 +28,7 @@ beforeEach(function () {
     // SĐT riêng theo email (bắt buộc từ 0.5.114) để hai lần đăng ký khác email không trùng SĐT.
     $this->register = fn (string $email = 'lan@example.com', string $password = 'mat-khau-123', ?string $phone = null) => $this->postJson(H::API.'/auth/register', [
         'full_name' => 'Nguyễn Thị Lan', 'email' => $email, 'phone' => $phone ?? '098'.str_pad((string) (crc32($email) % 10_000_000), 7, '0', STR_PAD_LEFT),
-        'password' => $password, 'password_confirmation' => $password,
+        'password' => $password, 'password_confirmation' => $password, 'accept_terms' => true,
     ], H::CHANNEL);
 });
 
@@ -257,4 +257,19 @@ it('model:prune xoá mã OTP hết hạn, mã còn hạn vẫn dùng được (L
 
     expect(DB::table('otp_challenges')->pluck('subject')->all())->toBe(['+84987654321']);
     $otp->verify('+84987654321', OtpPurpose::Register, FakeOtpSender::$codes['+84987654321|register']);
+});
+
+it('đăng ký phải đồng ý điều khoản và chính sách; đồng ý ghi khi tài khoản được tạo và không nằm trong phần Nhận tin', function () {
+    $form = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987000009', 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD];
+    $this->postJson(H::API.'/auth/register', $form)->assertStatus(422)->assertJsonPath('error.details.0.field', 'accept_terms');
+    $this->postJson(H::API.'/auth/register', [...$form, 'accept_terms' => false])->assertStatus(422);
+
+    ($this->register)()->assertStatus(202);
+    expect(DB::table('customer_consents')->count())->toBe(0);
+    $token = $this->postJson(H::API.'/auth/register/verify', ['token' => H::mailedToken('lan@example.com')])->assertOk()->json('meta.token');
+
+    expect(DB::table('customer_consent_events')->sole())->channel->toBe('account')->purpose->toBe('terms')->action->toBe('granted')
+        ->source->toBe('storefront:register')->ip->toBe('127.0.0.1');
+    $this->getJson(H::API.'/me/consents', H::auth($token))->assertOk()->assertJsonPath('data', []);
+    $this->putJson(H::API.'/me/consents', ['channel' => 'account', 'purpose' => 'terms', 'granted' => false], H::auth($token))->assertStatus(422);
 });

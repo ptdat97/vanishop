@@ -100,7 +100,7 @@ final class CustomerAccountService implements CustomerAccounts
 
     public function marketingConsents(int $customerId): array
     {
-        return $this->consents->all($customerId);
+        return $this->consents->marketing($customerId);
     }
 
     public function marketingConsent(int $customerId, string $channel): bool

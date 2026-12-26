@@ -45,7 +45,8 @@ return [
         'type' => 'Type',
     ],
     'customers_show' => [
-        'consent' => 'Consent',
+        'consent' => 'Customer consents',
+        'consent_terms' => 'Terms and policies',
         'tags_placeholder' => 'e.g. regular, kol',
         'account' => 'Account',
         'actions' => 'Actions',

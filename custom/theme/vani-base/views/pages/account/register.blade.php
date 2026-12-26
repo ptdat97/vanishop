@@ -36,6 +36,7 @@
                 <x-theme::field for="password_confirmation" :label="__('theme::account.confirm_password')">
                     <x-theme::input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" required />
                 </x-theme::field>
+                <x-theme::accept-terms :policies="$policies" />
                 <x-theme::checkbox name="marketing_email" value="1" :checked="old('marketing_email')">{{ __('theme::account.marketing_email_label') }}</x-theme::checkbox>
                 <x-theme::button type="submit" block>{{ __('theme::account.sign_up') }}</x-theme::button>
             </form>

@@ -22,7 +22,7 @@ beforeEach(function () {
     ['s' => $this->s] = C::store();
     $this->mode = fn (string $mode) => app(Settings::class)->set('core', AuthService::VERIFICATION_SETTING, $mode);
     $this->register = fn (string $email = 'lan@example.com', string $phone = '0987000001') => $this->postJson(H::API.'/auth/register', [
-        'full_name' => 'Nguyễn Thị Lan', 'email' => $email, 'phone' => $phone, 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD,
+        'full_name' => 'Nguyễn Thị Lan', 'email' => $email, 'phone' => $phone, 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD, 'accept_terms' => true,
     ], H::CHANNEL);
 });
 
@@ -88,7 +88,7 @@ it('OTP: gửi mã tới SĐT, đúng mã → tài khoản; không có kênh t�
 
 it('form đăng ký của Blade: tự chấp nhận thì đăng nhập ngay; OTP thì sang trang nhập mã', function () {
     ($this->mode)(AuthService::VERIFY_NONE);
-    $form = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987000001', 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD];
+    $form = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987000001', 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD, 'accept_terms' => true];
     $this->post('/tai-khoan/dang-ky', $form)->assertRedirect()->assertSessionHas('status');
     $this->get('/tai-khoan')->assertOk();
     $this->post('/tai-khoan/dang-xuat');
@@ -104,7 +104,7 @@ it('form đăng ký của Blade: tự chấp nhận thì đăng nhập ngay; OTP
 it('Blade: không xác minh nhưng email đã có đơn → trang chờ xác minh giải thích lý do; cửa hàng bắt xác minh email → câu thường (0.5.197)', function () {
     H::guestOrder($this, $this->s->id, 'reg-reason-1', ['phone' => '0912345678', 'email' => 'lan@example.com']);
     ($this->mode)(AuthService::VERIFY_NONE);
-    $form = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987000001', 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD];
+    $form = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987000001', 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD, 'accept_terms' => true];
 
     $this->post('/tai-khoan/dang-ky', $form)->assertRedirect('/tai-khoan/dang-ky');
     $this->get('/tai-khoan/dang-ky')->assertOk()->assertSee('data-register-existing-customer', false)

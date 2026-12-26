@@ -40,6 +40,11 @@ final class AuthService
 
     private const string REGISTRATION_OTP_KEY = 'vani:customer-registration-otp:';
 
+    /** Lần đăng nhập đã đúng mã nhưng chờ khách đồng ý điều khoản: khoá theo lần xác thực + mã, để không bắt nhập mã khác. */
+    private const string PROVEN_PHONE_KEY = 'vani:customer-proven-phone:';
+
+    private const int PROVEN_PHONE_TTL = 600;
+
     /** Cài đặt cửa hàng: xác minh khi đăng ký — `none` (tạo ngay) | `email` (link, mặc định) | `otp` (mã qua SĐT, cần plugin). */
     public const string VERIFICATION_SETTING = 'customer.registration_verification';
 
@@ -78,12 +83,15 @@ final class AuthService
      *   (email trùng → link email; chỉ SĐT trùng → OTP nếu có kênh gửi tới SĐT, không thì link email) rồi mới nhận lịch sử đơn;
      * - `email`: giữ yêu cầu trong cache, gửi link xác minh (như trước);
      * - `otp`: gửi mã tới SĐT qua kênh của plugin; không có kênh tới SĐT, hoặc email trùng hồ sơ đã có đơn → link email.
-     * Email/SĐT đã là tài khoản → `customer.email_taken` / `customer.phone_taken`.
+     * Email/SĐT đã là tài khoản → `customer.email_taken` / `customer.phone_taken`; chưa đồng ý điều khoản → `customer.terms_required`.
      *
      * @return array{status: 'registered'|'verify_email'|'verify_otp', reason: 'setting'|'existing_customer'|null, email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
      */
-    public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null): array
+    public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null, bool $acceptTerms = false): array
     {
+        if (! $acceptTerms) {
+            throw CustomerRejected::termsRequired();
+        }
         $email = self::normalizeEmail($email);
         $e164 = Phones::parse($phone)->e164 ?? throw CustomerRejected::phoneInvalid();
         $byEmail = $this->activeByEmail($email);
@@ -98,6 +106,7 @@ final class AuthService
         $pending = [
             'email' => $email, 'phone' => $e164, 'password' => Hash::make($password), 'full_name' => trim($fullName),
             'locale' => App::getLocale(), 'marketing_email' => $marketingEmail,
+            'accept_terms' => true, 'ip' => $ip,
         ];
         $mode = $this->verificationMode();
         $existing = $byEmail !== null || $byPhone !== null;
@@ -236,6 +245,9 @@ final class AuthService
                 if (($pending['marketing_email'] ?? false) === true) {
                     $this->consents->set($customer->id, 'email', 'marketing', true, 'storefront:register');
                 }
+                if (($pending['accept_terms'] ?? false) === true) {
+                    $this->consents->acceptTerms($customer->id, 'storefront:register', (string) ($pending['ip'] ?? ''));
+                }
                 event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $target !== null));
 
                 return $this->startSession($customer, $device);
@@ -248,13 +260,13 @@ final class AuthService
     /**
      * Đăng nhập bằng danh tính bên ngoài (AuthProvider). Ghép theo thứ tự: danh tính đã liên kết → email đã xác minh (khách
      * đang có, hồ sơ vãng lai, hoặc tạo tài khoản mới) → SĐT đã xác minh của khách đang có. Không có →
-     * `customer.social_email_required`.
+     * `customer.social_email_required`. Phải mở tài khoản mà khách chưa đồng ý điều khoản → `customer.terms_required`, không ghi gì.
      *
      * @return array{customer: CustomerData, token: string, customer_id: int}
      */
-    public function loginWithIdentity(ExternalIdentity $identity, ?string $device = null): array
+    public function loginWithIdentity(ExternalIdentity $identity, ?string $device = null, bool $acceptTerms = false, string $ip = ''): array
     {
-        return DB::transaction(function () use ($identity, $device): array {
+        return DB::transaction(function () use ($identity, $device, $acceptTerms, $ip): array {
             $linked = CustomerIdentity::query()->where('provider', $identity->provider)->where('subject', $identity->subject)->first();
             $customer = $linked === null ? null : Customer::query()->whereKey($linked->customer_id)->where('status', CustomerStatus::Active)->first();
             $emailVerified = $identity->emailVerified && $identity->email !== null && filter_var($identity->email, FILTER_VALIDATE_EMAIL) !== false;
@@ -281,6 +293,10 @@ final class AuthService
                 $customer->update(['email_verified_at' => now()]);
             }
             if (! $customer->isRegistered()) {
+                if (! $acceptTerms) {
+                    throw CustomerRejected::termsRequired();
+                }
+                $this->consents->acceptTerms($customer->id, "social:{$identity->provider}", $ip);
                 $customer->update(['registered_at' => now()] + ($customer->phone !== null && $identity->phoneVerified ? ['phone_verified_at' => now()] : []));
                 event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $customer->orders_count > 0));
             }
@@ -331,20 +347,32 @@ final class AuthService
     }
 
     /**
-     * Đúng mã → đăng nhập; số chưa có hồ sơ thì tạo tài khoản, hồ sơ khách vãng lai cùng số thì thành tài khoản.
+     * Đúng mã → đăng nhập; số chưa có hồ sơ thì tạo tài khoản, hồ sơ khách vãng lai cùng số thì thành tài khoản. Phải mở tài
+     * khoản mà khách chưa đồng ý điều khoản → `customer.terms_required`; gọi lại với cùng mã và `$acceptTerms` trong 10 phút.
+     * Chỉ người nhập đúng mã mới biết số chưa có tài khoản, nên không lộ thêm gì so với lúc xin mã.
      *
      * @return array{customer: CustomerData, token: string, customer_id: int}
      */
-    public function loginWithCode(string $challengeId, string $code, ?string $device = null): array
+    public function loginWithCode(string $challengeId, string $code, ?string $device = null, bool $acceptTerms = false, string $ip = ''): array
     {
         $this->assertPhoneLogin();
-        $phone = $this->otp->verifyChallenge(OtpPurpose::Login, $challengeId, $code);
+        $key = self::PROVEN_PHONE_KEY.hash('sha256', "{$challengeId}|{$code}");
+        $proven = DurableCache::store()->get($key);
+        $phone = is_string($proven) ? $proven : $this->otp->verifyChallenge(OtpPurpose::Login, $challengeId, $code);
         try {
-            return $this->sessionForProvenPhone($phone, $device);
+            $session = $this->sessionForProvenPhone($phone, $device, $acceptTerms, $ip);
         } catch (UniqueConstraintViolationException) {
             // Hồ sơ cùng số vừa được tạo ở nơi khác (đặt hàng, đăng ký): đọc lại, mã đã dùng nên không bắt khách nhập lại.
-            return $this->sessionForProvenPhone($phone, $device);
+            $session = $this->sessionForProvenPhone($phone, $device, $acceptTerms, $ip);
+        } catch (CustomerRejected $rejected) {
+            if ($proven === null && $rejected->errorCode() === CustomerRejected::TERMS_REQUIRED) {
+                DurableCache::store()->put($key, $phone, self::PROVEN_PHONE_TTL);
+            }
+            throw $rejected;
         }
+        DurableCache::store()->forget($key);
+
+        return $session;
     }
 
     /**
@@ -521,12 +549,15 @@ final class AuthService
      *
      * @return array{customer: CustomerData, token: string, customer_id: int}
      */
-    private function sessionForProvenPhone(string $phone, ?string $device): array
+    private function sessionForProvenPhone(string $phone, ?string $device, bool $acceptTerms, string $ip): array
     {
-        return DB::transaction(function () use ($phone, $device): array {
+        return DB::transaction(function () use ($phone, $device, $acceptTerms, $ip): array {
             $customer = Customer::query()->where('phone_active', $phone)->lockForUpdate()->first();
             if ($customer?->isRegistered() === true) {
                 return $customer->phone_verified_at === null ? throw CustomerRejected::phoneNotVerified() : $this->startSession($customer, $device);
+            }
+            if (! $acceptTerms) {
+                throw CustomerRejected::termsRequired();
             }
 
             $proven = ['registered_at' => now(), 'phone_verified_at' => now()];
@@ -539,6 +570,7 @@ final class AuthService
                     'public_id' => (string) Str::ulid(), 'phone' => $phone, 'status' => CustomerStatus::Active, 'preferred_locale' => App::getLocale(),
                 ]);
             }
+            $this->consents->acceptTerms($customer->id, 'storefront:phone_login', $ip);
             event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $claimed));
 
             return $this->startSession($customer, $device);

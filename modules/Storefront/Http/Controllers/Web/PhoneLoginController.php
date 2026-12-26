@@ -7,12 +7,14 @@ namespace Modules\Storefront\Http\Controllers\Web;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Requests\PhoneCodeRequest;
 use Modules\Customer\Contracts\Requests\PhoneLoginRequest;
 use Modules\Shared\Http\PendingCode;
 use Modules\Shared\Support\LocalizedUrls;
+use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\SignedInCustomer;
 use Modules\Storefront\Contracts\CustomerSignIn;
 
@@ -23,10 +25,14 @@ final class PhoneLoginController
 {
     private const string PENDING = 'vani.phone_login';
 
+    /** Mã đúng, số chưa có tài khoản: hiện ô đồng ý điều khoản, giữ mã đã nhập. */
+    private const string ASK_TERMS = 'vani.phone_login_terms';
+
     public function __construct(
         private readonly CustomerSessions $sessions,
         private readonly CustomerSignIn $signIn,
         private readonly SignedInCustomer $signedIn,
+        private readonly MenuPresenter $menus,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -39,7 +45,11 @@ final class PhoneLoginController
         }
         $pending = $request->boolean('change') ? null : PendingCode::get($request->session(), self::PENDING);
 
+        $askTerms = $pending !== null && $request->session()->get(self::ASK_TERMS) === true;
+
         return view('theme::pages.account.login-phone', [
+            'askTerms' => $askTerms,
+            'policies' => $askTerms ? $this->menus->items('checkout', App::getLocale()) ?? [] : [],
             'phone' => $pending?->phone,
             'resendIn' => $pending?->resendIn() ?? 0,
         ]);
@@ -66,9 +76,13 @@ final class PhoneLoginController
         if ($pending === null) {
             return redirect()->to($page)->withErrors(['phone' => __('customer::messages.otp_invalid')]);
         }
+        $data = $request->validated();
         try {
-            $session = $this->sessions->loginWithCode($pending->challengeId, $request->validated()['code'], 'web');
+            $session = $this->sessions->loginWithCode($pending->challengeId, $data['code'], 'web', (bool) ($data['accept_terms'] ?? false), (string) $request->ip());
         } catch (CustomerRejected $exception) {
+            if ($exception->errorCode() === CustomerRejected::TERMS_REQUIRED) {
+                return redirect()->to($page)->withInput(['code' => $data['code']])->with(self::ASK_TERMS, true)->withErrors(['accept_terms' => $exception->getMessage()]);
+            }
             if ($exception->errorCode() === 'customer.otp_invalid') {
                 return redirect()->to($page)->withErrors(['code' => $exception->getMessage()]);
             }

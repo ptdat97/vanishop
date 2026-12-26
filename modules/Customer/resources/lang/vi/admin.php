@@ -45,7 +45,8 @@ return [
         'type' => 'Loại',
     ],
     'customers_show' => [
-        'consent' => 'Đồng ý nhận tin',
+        'consent' => 'Đồng ý của khách',
+        'consent_terms' => 'Điều khoản và chính sách',
         'tags_placeholder' => 'vd. khach-quen, kol',
         'account' => 'Tài khoản',
         'actions' => 'Thao tác',

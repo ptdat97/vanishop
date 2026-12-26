@@ -2793,7 +2793,7 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["full_name", "email", "phone", "password", "password_confirmation"],
+                                "required": ["full_name", "email", "phone", "password", "password_confirmation", "accept_terms"],
                                 "properties": {
                                     "full_name": {
                                         "type": "string",
@@ -2815,6 +2815,11 @@
                                     },
                                     "password_confirmation": {
                                         "type": "string"
+                                    },
+                                    "accept_terms": {
+                                        "type": "boolean",
+                                        "const": true,
+                                        "description": "Khách đã tích đồng ý với điều khoản và chính sách (link: `GET /menus/checkout`). Không tích sẵn. Thiếu hoặc `false` → 422."
                                     },
                                     "marketing_email": {
                                         "type": "boolean"
@@ -3074,7 +3079,7 @@
                     "Tài khoản"
                 ],
                 "summary": "Đăng nhập bằng mã gửi tới số điện thoại",
-                "description": "Số chưa có tài khoản thì được tạo sau khi nhập đúng mã. Số thuộc tài khoản chưa xác minh số → 409 `customer.phone_not_verified` (đăng nhập bằng email rồi xác minh ở `/me/phone/code`).",
+                "description": "Số chưa có tài khoản thì được tạo sau khi nhập đúng mã và gửi `accept_terms: true`; thiếu → 422 `customer.terms_required`. Số thuộc tài khoản chưa xác minh số → 409 `customer.phone_not_verified` (đăng nhập bằng email rồi xác minh ở `/me/phone/code`).",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -3106,6 +3111,10 @@
                                     "code": {
                                         "type": "string",
                                         "maxLength": 10
+                                    },
+                                    "accept_terms": {
+                                        "type": "boolean",
+                                        "description": "Cần khi phải mở tài khoản mới; thiếu → 422 `customer.terms_required`, gọi lại với cùng `challenge_id` và `code` trong 10 phút."
                                     },
                                     "device": {
                                         "type": [
@@ -3633,6 +3642,10 @@
                                             "maxLength": 2000
                                         },
                                         "description": "Tham số nhà cung cấp trả về (vd. `code`)."
+                                    },
+                                    "accept_terms": {
+                                        "type": "boolean",
+                                        "description": "Cần khi phải mở tài khoản mới; thiếu → 422 `customer.terms_required`, gọi lại với cùng `state` và `params` trong 10 phút."
                                     },
                                     "device": {
                                         "type": ["string", "null"],

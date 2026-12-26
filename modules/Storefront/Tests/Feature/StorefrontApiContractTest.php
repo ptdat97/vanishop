@@ -382,7 +382,7 @@ it('thêm cả bộ bằng items[] (G39, 0.5.169) khớp schema request và resp
 });
 
 it('đăng ký tự chấp nhận (201) và qua mã OTP tới SĐT (0.5.114)', function () {
-    $register = fn (string $email, string $phone): array => ['full_name' => 'Lan', 'email' => $email, 'phone' => $phone, 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123'];
+    $register = fn (string $email, string $phone): array => ['full_name' => 'Lan', 'email' => $email, 'phone' => $phone, 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123', 'accept_terms' => true];
     app(Settings::class)->set('core', AuthService::VERIFICATION_SETTING, AuthService::VERIFY_NONE);
     assertStorefrontContract($this->postJson("{$this->api}/auth/register", $register('lan@example.com', '0987200001'))->assertCreated(), '/auth/register', 'POST');
 
@@ -404,7 +404,7 @@ it('xác minh số điện thoại trong hồ sơ rồi đăng nhập bằng mã
 });
 
 it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, đồng ý nhận tin, đơn, giỏ, giá, xuất dữ liệu, quên mật khẩu, xoá tài khoản', function () {
-    $register = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100001', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123'];
+    $register = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100001', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123', 'accept_terms' => true];
     assertStorefrontContract($this->postJson("{$this->api}/auth/register", $register)->assertStatus(202), '/auth/register', 'POST');
     $verify = $this->postJson("{$this->api}/auth/register/verify", ['token' => Cu::mailedToken('lan@example.com')])->assertOk();
     assertStorefrontContract($verify, '/auth/register/verify', 'POST');
@@ -461,7 +461,7 @@ it('đăng nhập mạng xã hội: danh sách nhà cung cấp → start → com
         ->toBe(['code' => 'fake_id', 'label' => 'Fake ID']);
     $start = assertStorefrontContract($this->postJson("{$this->api}/auth/social/fake_id/start", ['redirect_uri' => 'https://shop.example/cb'])->assertOk(), '/auth/social/{provider}/start', 'POST');
     $guest = $this->postJson("{$this->api}/carts")->assertCreated();
-    $complete = $this->postJson("{$this->api}/auth/social/fake_id/complete", ['state' => $start->json('data.state'), 'params' => ['code' => 'email'], 'cart_id' => $guest->json('data.id')], ['X-Vani-Cart-Token' => $guest->json('meta.token')]);
+    $complete = $this->postJson("{$this->api}/auth/social/fake_id/complete", ['state' => $start->json('data.state'), 'params' => ['code' => 'email'], 'accept_terms' => true, 'cart_id' => $guest->json('data.id')], ['X-Vani-Cart-Token' => $guest->json('meta.token')]);
     expect(assertStorefrontContract($complete->assertOk(), '/auth/social/{provider}/complete', 'POST')->json('meta.cart_id'))->toBeString();
 });
 

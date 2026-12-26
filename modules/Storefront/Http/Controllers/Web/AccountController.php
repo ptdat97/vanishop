@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
@@ -20,6 +21,7 @@ use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
+use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\OrderPresenter;
 use Modules\Storefront\Application\ReturnFormPresenter;
@@ -47,6 +49,7 @@ final class AccountController
         private readonly OrderPresenter $presenter,
         private readonly CustomerSignIn $signIn,
         private readonly SignedInCustomer $signedIn,
+        private readonly MenuPresenter $menus,
     ) {}
 
     public function login(Request $request): View|RedirectResponse
@@ -82,6 +85,7 @@ final class AccountController
         }
 
         return view('theme::pages.account.register', [
+            'policies' => $this->menus->items('checkout', App::getLocale()) ?? [],
             'sentTo' => $request->session()->get('vani.register_sent_to'),
             'existingCustomer' => $request->session()->get(self::REGISTER_REASON) === CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER,
         ]);
@@ -94,7 +98,7 @@ final class AccountController
     public function storeRegistration(RegisterRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $result = $this->sessions->register($data['email'], $data['password'], $data['full_name'], $data['phone'], (bool) ($data['marketing_email'] ?? false), (string) $request->ip(), 'web');
+        $result = $this->sessions->register($data['email'], $data['password'], $data['full_name'], $data['phone'], (bool) ($data['marketing_email'] ?? false), (string) $request->ip(), 'web', true);
 
         if ($result['session'] !== null) {
             return redirect()->to($this->signIn->signIn($request, $result['session']['token'], $result['session']['customer']->id))->with('status', __('storefront::messages.registered_verify_email'));

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\AuthService;
@@ -55,7 +56,7 @@ it('số chưa có tài khoản: đúng mã mới tạo, đăng nhập lại và
     ($this->enter)($challenge, ($this->codeOf)() === '000000' ? '111111' : '000000')->assertStatus(422)->assertJsonPath('error.code', 'customer.otp_invalid');
     expect(Customer::query()->count())->toBe(0);
 
-    $first = ($this->enter)($challenge, ($this->codeOf)())->assertOk()->assertJsonPath('data.phone_verified', true);
+    $first = ($this->enter)($challenge, ($this->codeOf)(), ['accept_terms' => true])->assertOk()->assertJsonPath('data.phone_verified', true);
     ($this->enter)($challenge, ($this->codeOf)())->assertStatus(422);
     $this->travel(61)->seconds();
     $second = ($this->enter)(($this->ask)()->json('data.challenge_id'), ($this->codeOf)())->assertOk();
@@ -63,6 +64,19 @@ it('số chưa có tài khoản: đúng mã mới tạo, đăng nhập lại và
     expect($second->json('data.id'))->toBe($first->json('data.id'))->and(Customer::query()->count())->toBe(1);
     Event::assertDispatchedTimes(CustomerRegistered::class, 1);
     $this->getJson(H::API.'/me', H::auth($second->json('meta.token')))->assertOk();
+});
+
+it('số chưa có tài khoản mà chưa đồng ý điều khoản: không tạo gì; đồng ý rồi gửi lại cùng mã thì vào, mã khác thì không', function () {
+    $challenge = ($this->ask)()->json('data.challenge_id');
+    $code = ($this->codeOf)();
+    ($this->enter)($challenge, $code)->assertStatus(422)->assertJsonPath('error.code', 'customer.terms_required');
+    expect(Customer::query()->count())->toBe(0);
+
+    ($this->enter)($challenge, $code === '000000' ? '111111' : '000000', ['accept_terms' => true])->assertStatus(422)->assertJsonPath('error.code', 'customer.otp_invalid');
+    ($this->enter)($challenge, $code, ['accept_terms' => true])->assertOk();
+    expect(DB::table('customer_consent_events')->sole())->channel->toBe('account')->purpose->toBe('terms')->action->toBe('granted')
+        ->source->toBe('storefront:phone_login')->ip->toBe('127.0.0.1');
+    ($this->enter)($challenge, $code, ['accept_terms' => true])->assertStatus(422)->assertJsonPath('error.code', 'customer.otp_invalid');
 });
 
 it('mã của số này không đăng nhập được vào số khác', function () {
@@ -79,7 +93,7 @@ it('số từng đặt hàng: nhận lịch sử đơn, bỏ email chưa ai ch�
     ['s' => $variant] = C::store();
     H::guestOrder($this, $variant->id, 'phone-login-guest', ['phone' => '0912345678', 'email' => 'nguoi-khac@example.com']);
 
-    ($this->enter)(($this->ask)()->json('data.challenge_id'), ($this->codeOf)())->assertOk()->assertJsonPath('data.email', null);
+    ($this->enter)(($this->ask)()->json('data.challenge_id'), ($this->codeOf)(), ['accept_terms' => true])->assertOk()->assertJsonPath('data.email', null);
 
     $customer = Customer::query()->sole();
     expect($customer->isRegistered())->toBeTrue()
@@ -114,8 +128,14 @@ it('trang web: nhập số, nhập mã, vào tài khoản với phiên mới; xi
     $this->post($page, ['phone' => '0912345678'])->assertSessionHasErrors('phone');
     $this->post("{$page}/xac-nhan", ['code' => 'sai'])->assertRedirect($page)->assertSessionHasErrors('code');
 
+    // Số chưa có tài khoản: hỏi đồng ý điều khoản, giữ mã vừa nhập.
+    $this->get($page)->assertDontSee('name="accept_terms"', false);
+    $this->post("{$page}/xac-nhan", ['code' => ($this->codeOf)()])->assertRedirect($page)->assertSessionHasErrors('accept_terms');
+    $this->get($page)->assertSee('name="accept_terms"', false)->assertSee('value="'.($this->codeOf)().'"', false);
+    expect(Customer::query()->count())->toBe(0);
+
     $before = session()->getId();
-    $this->post("{$page}/xac-nhan", ['code' => ($this->codeOf)()])->assertRedirect('/tai-khoan');
+    $this->post("{$page}/xac-nhan", ['code' => ($this->codeOf)(), 'accept_terms' => '1'])->assertRedirect('/tai-khoan');
     expect(session()->getId())->not->toBe($before);
     $this->get('/tai-khoan')->assertOk();
     $this->get($page)->assertRedirect('/tai-khoan');

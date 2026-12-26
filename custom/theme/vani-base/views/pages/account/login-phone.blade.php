@@ -19,8 +19,11 @@
             <form action="{{ vani_route('storefront.account.login.phone.verify') }}" method="post" class="space-y-5">
                 @csrf
                 <x-theme::field for="code" :label="__('theme::account.register_otp_code')">
-                    <x-theme::input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required autofocus class="tabular-nums" />
+                    <x-theme::input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required :autofocus="! $askTerms" value="{{ old('code') }}" class="tabular-nums" />
                 </x-theme::field>
+                @if ($askTerms)
+                    <x-theme::accept-terms :policies="$policies" />
+                @endif
                 <x-theme::button type="submit" block>{{ __('theme::account.sign_in') }}</x-theme::button>
             </form>
             <form action="{{ vani_route('storefront.account.login.phone.code') }}" method="post" class="mt-4 flex flex-wrap items-center justify-center gap-x-5 text-sm">

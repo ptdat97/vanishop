@@ -38,7 +38,7 @@ BB25–BB27 trong [danh mục bất biến](../07-database/database.md#2-danh-m�
 | Định danh | phone, email, full_name, ngày sinh, giới tính |
 | Địa chỉ | Sổ địa chỉ theo địa giới 2 cấp ([vietnam-localization](vietnam-localization.md)) |
 | Thống kê mua | Trên hồ sơ khách: ngày mua đầu, tổng chi tiêu, số đơn (tính lại khi đặt/huỷ/merge). Mua theo brand: báo cáo từ dòng đơn |
-| Consent | `customer_consents(channel[email|sms|…], purpose, granted_at, revoked_at, source)` |
+| Consent | `customer_consents(channel[email|sms|…], purpose, granted_at, revoked_at, source)`; đồng ý điều khoản là `account` + `terms` |
 | Phân khúc | **Implemented (0.3.35):** nhóm khách `customer_groups` — mỗi khách **tối đa một nhóm** (`customers.customer_group_id`, quyết định bảng giá thành viên) — và tag tự do `customer_tags` (slug, tối đa 20/khách). Admin: Khách hàng → Nhóm khách; gán nhóm/tag ở trang khách; lọc danh sách theo nhóm/tag. Quyền `customers.segment`. Contract `CustomerSegments` (nhóm + tag); rule khuyến mãi `in_customer_groups`, `customer_has_tags` (plugin `vani.promotion-rules` 0.3.0) |
 | Mở rộng | Tab hồ sơ do plugin thêm qua `customerProfileTabs()`; dữ liệu nhỏ trong `customers.meta.<plugin>` |
 
@@ -60,6 +60,10 @@ Mã một lần dùng khung chung `Shared\Contracts\OneTimeCodes` (cùng khung v
 - Tin giao dịch (xác nhận đơn, thanh toán, giao hàng, đổi trả, OTP) không cần consent marketing.
 - Tin marketing chỉ gửi khi có consent theo kênh gửi; mỗi tin có link huỷ đăng ký.
 - **Nơi khách đồng ý (0.5.85):** ô "Nhận ưu đãi và tin mới qua email" (mặc định không chọn) ở form đăng ký (ghi khi tài khoản được tạo — ngay hoặc sau xác minh, nguồn `storefront:register`) và checkout (ghi sau khi đặt hàng thành công, nguồn `storefront:checkout`); bật/tắt ở **Tài khoản → Hồ sơ** và `PUT /me/consents` (cùng `ConsentRequest`, nguồn `storefront:account`). Checkout không tích thì giữ nguyên đồng ý cũ.
+- **Đồng ý điều khoản khi mở tài khoản** (khoản 4 Điều 11 Luật Thương mại điện tử 2025): bắt buộc, không tích sẵn, kèm link của menu vị trí `checkout`. Ghi `account` + `terms` cùng IP lúc tài khoản được tạo; không thuộc phần Nhận tin nên khách không bật/tắt ở `/me/consents`, nhưng có trong file dữ liệu cá nhân.
+  - Đăng ký: `accept_terms` bắt buộc (`RegisterRequest`), nguồn `storefront:register`.
+  - Mã gửi tới SĐT, mạng xã hội: chỉ hỏi khi phải mở tài khoản mới. Thiếu `accept_terms` → `customer.terms_required`, chưa tạo gì; client hỏi khách rồi gọi lại trong 10 phút với cùng mã (`challenge_id` + `code`) hoặc cùng `state` + `params`. Nguồn `storefront:phone_login`, `social:{mã nhà cung cấp}`.
+  - Chưa có: lưu phiên bản chính sách khách đã đồng ý và hỏi lại khi chính sách đổi.
 - **Link huỷ nhận tin:** `CustomerAccounts::unsubscribeUrl()` — `/tai-khoan/huy-nhan-tin/{mã khách}/{kênh}` có chữ ký, không hết hạn, không cần đăng nhập. Mở link chỉ hỏi lại; bấm nút mới huỷ (nguồn `unsubscribe_link`), để trình quét link của hộp thư không vô tình huỷ.
 
 ## 6. Kiểm thử

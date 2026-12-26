@@ -24,6 +24,11 @@ final class ConsentService
 
     public const array PURPOSES = ConsentRequest::PURPOSES;
 
+    /** Đồng ý với điều khoản và chính sách khi mở tài khoản: không phải kênh nhận tin, khách không bật/tắt ở phần Nhận tin. */
+    public const string TERMS_CHANNEL = 'account';
+
+    public const string TERMS_PURPOSE = 'terms';
+
     /**
      * @return list<array{channel: string, purpose: string, granted: bool, granted_at: ?string, revoked_at: ?string, source: string}>
      */
@@ -35,6 +40,21 @@ final class ConsentService
                 'granted' => $row->revoked_at === null && $row->granted_at !== null,
                 'granted_at' => StoreClock::iso($row->granted_at), 'revoked_at' => StoreClock::iso($row->revoked_at), 'source' => (string) $row->source,
             ])->all();
+    }
+
+    /**
+     * Đồng ý nhận tin (không gồm đồng ý điều khoản).
+     *
+     * @return list<array{channel: string, purpose: string, granted: bool, granted_at: ?string, revoked_at: ?string, source: string}>
+     */
+    public function marketing(int $customerId): array
+    {
+        return array_values(array_filter($this->all($customerId), fn (array $consent): bool => $consent['purpose'] !== self::TERMS_PURPOSE));
+    }
+
+    public function acceptTerms(int $customerId, string $source, string $ip): void
+    {
+        $this->set($customerId, self::TERMS_CHANNEL, self::TERMS_PURPOSE, true, $source, $ip === '' ? null : $ip);
     }
 
     public function allows(int $customerId, string $channel, string $purpose): bool

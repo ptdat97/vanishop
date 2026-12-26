@@ -7,6 +7,7 @@ use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Hooks\HookManager;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
@@ -43,7 +44,7 @@ it('đăng ký: gửi link xác minh (chưa tạo tài khoản), bấm link → 
 
     $this->post('/tai-khoan/dang-ky', ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100001', 'password' => 'mat-khau-123', 'password_confirmation' => 'khac'])
         ->assertSessionHasErrors('password');
-    $this->post('/tai-khoan/dang-ky', ['full_name' => 'Lan', 'email' => 'Lan@Example.com', 'phone' => '0987100002', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123'])
+    $this->post('/tai-khoan/dang-ky', ['full_name' => 'Lan', 'email' => 'Lan@Example.com', 'phone' => '0987100002', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123', 'accept_terms' => true])
         ->assertRedirect('/tai-khoan/dang-ky');
     $this->get('/tai-khoan/dang-ky')->assertSee('Kiểm tra hộp thư của bạn')->assertSee('lan@example.com');
     expect(Customer::query()->count())->toBe(0);
@@ -57,7 +58,7 @@ it('đăng ký: gửi link xác minh (chưa tạo tài khoản), bấm link → 
 
     $this->post('/tai-khoan/dang-xuat');
     $this->get($link)->assertRedirect('/tai-khoan/dang-ky')->assertSessionHasErrors(['business' => 'Link xác minh không đúng hoặc đã hết hạn. Vui lòng đăng ký lại.']);
-    $this->post('/tai-khoan/dang-ky', ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100003', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123'])
+    $this->post('/tai-khoan/dang-ky', ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100003', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123', 'accept_terms' => true])
         ->assertSessionHasErrors(['business' => 'Email đã được dùng cho tài khoản khác.']);
 });
 
@@ -172,4 +173,19 @@ it('email đặt lại mật khẩu từ Storefront API mở đúng origin Headl
     $this->postJson('/api/storefront/v1/auth/password/forgot', ['email' => $customer->email])->assertSuccessful();
 
     expect(H::mailedLink($customer->email))->toStartWith('https://shop.example.test/tai-khoan/dat-lai-mat-khau/');
+});
+
+it('form đăng ký: ô đồng ý điều khoản chưa tích sẵn, kèm link chính sách của cửa hàng; không tích thì không đăng ký được', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
+    $this->put('/admin/storefront/menus/checkout', ['items' => [
+        ['link' => ['type' => 'url', 'value' => '/chinh-sach-bao-mat'], 'label' => ['vi' => 'Chính sách bảo mật'], 'badge' => null, 'enabled' => true, 'children' => []],
+    ]])->assertSessionHasNoErrors();
+    $this->post('/admin/storefront/menus/checkout/publish')->assertSessionHasNoErrors();
+
+    $html = $this->get('/tai-khoan/dang-ky')->assertOk()->assertSee('/chinh-sach-bao-mat"', false)->assertSee('Chính sách bảo mật')->getContent();
+    preg_match('/<input[^>]*name="accept_terms"[^>]*>/', (string) $html, $input);
+    expect($input[0])->toContain('required')->not->toContain('checked');
+
+    $this->post('/tai-khoan/dang-ky', ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100009', 'password' => 'mat-khau-123', 'password_confirmation' => 'mat-khau-123'])
+        ->assertSessionHasErrors(['accept_terms' => 'Bạn cần đồng ý với điều khoản và chính sách của cửa hàng để mở tài khoản.']);
 });

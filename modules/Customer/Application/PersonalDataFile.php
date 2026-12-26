@@ -92,7 +92,7 @@ final class PersonalDataFile
      */
     private function consentName(array $consent): string
     {
-        return "{$consent['purpose']} ({$consent['channel']})";
+        return $consent['purpose'] === ConsentService::TERMS_PURPOSE ? $this->text('consent_terms') : "{$consent['purpose']} ({$consent['channel']})";
     }
 
     /**

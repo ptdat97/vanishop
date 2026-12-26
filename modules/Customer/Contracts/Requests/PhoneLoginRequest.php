@@ -17,6 +17,8 @@ final class PhoneLoginRequest extends FormRequest
         return [
             'challenge_id' => ['nullable', 'string', 'size:26'],
             'code' => ['required', 'string', 'max:10'],
+            // Chỉ cần khi số chưa có tài khoản (thiếu → `customer.terms_required`).
+            'accept_terms' => ['sometimes', 'boolean'],
             'device' => ['nullable', 'string', 'max:64'],
             'cart_id' => ['nullable', 'string', 'size:26'],
         ];

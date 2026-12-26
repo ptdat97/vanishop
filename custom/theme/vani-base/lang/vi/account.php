@@ -3,6 +3,8 @@
 return [
     'deletion_code_intro' => 'Tài khoản chưa có mật khẩu. Nhận mã xác nhận qua email (hoặc tin nhắn nếu tài khoản chưa có email) để xoá tài khoản.',
     'enter_deletion_code' => 'Nhập mã xác nhận đã gửi cho bạn',
+    'accept_terms' => 'Tôi đã đọc và đồng ý với điều khoản và chính sách của cửa hàng.',
+    'accept_terms_links' => 'Tôi đã đọc và đồng ý với các điều khoản và chính sách sau của cửa hàng:',
     'marketing_title' => 'Nhận tin',
     'marketing_email_label' => 'Nhận ưu đãi và tin mới qua email. Bạn có thể huỷ bất cứ lúc nào.',
     'remember_me' => 'Ghi nhớ đăng nhập',

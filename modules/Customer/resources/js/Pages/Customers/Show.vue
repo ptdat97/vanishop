@@ -147,7 +147,7 @@ async function anonymize(): Promise<void> {
             <section class="rounded-lg border border-slate-200 bg-white p-4">
                 <h2 class="mb-3 font-semibold">{{ t('customer::admin.customers_show.consent') }}</h2>
                 <div v-for="consent in consents" :key="`${consent.channel}-${consent.purpose}`" class="text-sm">
-                    {{ consent.channel }} · {{ consent.purpose }}:
+                    {{ consent.purpose === 'terms' ? t('customer::admin.customers_show.consent_terms') : `${consent.channel} · ${consent.purpose}` }}:
                     <strong :class="consent.granted ? 'text-green-700' : 'text-slate-500'">{{ consent.granted ? t('customer::admin.customers_show.consented') : t('customer::admin.customers_show.withdrawn') }}</strong>
                     <span class="text-xs text-slate-400"> ({{ consent.source }})</span>
                 </div>

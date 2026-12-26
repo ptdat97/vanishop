@@ -10,6 +10,7 @@ return [
     'otp_subject' => ':store verification code',
     'otp_body' => 'Your verification code is :code (valid for 5 minutes). Do not share it with anyone.',
     'phone_login_disabled' => 'This store has not enabled signing in with a code sent to your phone.',
+    'terms_required' => 'You need to agree to the store’s terms and policies to open an account.',
     'phone_not_verified' => 'This phone number belongs to an account that has not verified it yet. Sign in with your email and password, then verify the number in your profile.',
     'phone_already_verified' => 'The phone number is already verified, or the account has no phone number.',
     'phone_verified' => 'Phone number verified.',

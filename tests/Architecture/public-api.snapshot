@@ -487,6 +487,7 @@ interface Modules\Customer\Contracts\CustomerNotes
   add(int $customerId, string $note, string $source): void
   latest(int $customerId, int $limit = 20): array
 class Modules\Customer\Contracts\CustomerRejected extends Modules\Shared\Domain\BusinessRuleViolation
+  const TERMS_REQUIRED = 'customer.terms_required'
   static unauthenticated(): self
   static otpInvalid(): self
   static otpRateLimited(int $retryAfter): self
@@ -494,6 +495,7 @@ class Modules\Customer\Contracts\CustomerRejected extends Modules\Shared\Domain\
   static phoneLoginDisabled(): self
   static phoneNotVerified(): self
   static phoneAlreadyVerified(): self
+  static termsRequired(): self
   static invalidCredentials(): self
   static socialUnknown(): self
   static socialState(): self
@@ -534,13 +536,13 @@ interface Modules\Customer\Contracts\CustomerSessions
   const REMEMBER_DAYS = 30
   const REGISTRATION_REASON_SETTING = 'setting'
   const REGISTRATION_REASON_EXISTING_CUSTOMER = 'existing_customer'
-  register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = NULL): array
+  register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = NULL, bool $acceptTerms = false): array
   verifyRegistration(string $token, ?string $device = NULL): array
   verifyRegistrationOtp(string $phone, string $code, ?string $device = NULL): array
   loginWithPassword(string $email, string $password, string $ip, ?string $device = NULL): array
   phoneLoginEnabled(): bool
   requestLoginCode(string $phone, string $ip): Modules\Shared\Contracts\Data\OtpIssued
-  loginWithCode(string $challengeId, string $code, ?string $device = NULL): array
+  loginWithCode(string $challengeId, string $code, ?string $device = NULL, bool $acceptTerms = false, string $ip = ''): array
   requestPasswordReset(string $email): void
   resetPassword(string $email, string $token, string $password): void
   authenticate(string $token): ?Modules\Customer\Contracts\Data\CustomerData
@@ -592,6 +594,7 @@ class Modules\Customer\Contracts\Requests\RegisterOtpRequest extends Illuminate\
   rules(): array
 class Modules\Customer\Contracts\Requests\RegisterRequest extends Illuminate\Foundation\Http\FormRequest
   rules(): array
+  messages(): array
 class Modules\Customer\Contracts\Requests\ResetPasswordRequest extends Illuminate\Foundation\Http\FormRequest
   rules(): array
 class Modules\Customer\Events\ConsentChanged

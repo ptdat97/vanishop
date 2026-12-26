@@ -10,6 +10,7 @@ return [
     'otp_subject' => 'Mã xác thực :store',
     'otp_body' => 'Mã xác thực của bạn là :code (hiệu lực 5 phút). Không chia sẻ mã này với bất kỳ ai.',
     'phone_login_disabled' => 'Cửa hàng chưa bật đăng nhập bằng mã gửi tới số điện thoại.',
+    'terms_required' => 'Bạn cần đồng ý với điều khoản và chính sách của cửa hàng để mở tài khoản.',
     'phone_not_verified' => 'Số điện thoại này thuộc một tài khoản chưa xác minh số. Hãy đăng nhập bằng email và mật khẩu, rồi xác minh số trong Hồ sơ.',
     'phone_already_verified' => 'Số điện thoại đã được xác minh, hoặc tài khoản chưa có số điện thoại.',
     'phone_verified' => 'Đã xác minh số điện thoại.',

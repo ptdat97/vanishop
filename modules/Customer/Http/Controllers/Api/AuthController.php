@@ -41,7 +41,7 @@ final class AuthController
     {
         $data = $request->validated();
         $this->signIn->assertCart($request, $data['cart_id'] ?? null);
-        $result = $this->auth->register($data['email'], $data['password'], $data['full_name'], $data['phone'], (bool) ($data['marketing_email'] ?? false), (string) $request->ip(), $data['device'] ?? null);
+        $result = $this->auth->register($data['email'], $data['password'], $data['full_name'], $data['phone'], (bool) ($data['marketing_email'] ?? false), (string) $request->ip(), $data['device'] ?? null, true);
         if ($result['session'] !== null) {
             return $this->respond($result['session'], $request, $data['cart_id'] ?? null, ['status' => 'registered'], 201);
         }
@@ -107,12 +107,13 @@ final class AuthController
         return response()->json(['data' => $this->auth->requestLoginCode($request->validated()['phone'], (string) $request->ip())->toArray()], 202);
     }
 
+    /** Số chưa có tài khoản cần `accept_terms`; thiếu → 422 `customer.terms_required`, gọi lại với cùng mã trong 10 phút. */
     public function phoneLogin(PhoneLoginRequest $request): JsonResponse
     {
         $data = $request->validated();
         $this->signIn->assertCart($request, $data['cart_id'] ?? null);
 
-        return $this->respond($this->auth->loginWithCode((string) ($data['challenge_id'] ?? ''), $data['code'], $data['device'] ?? null), $request, $data['cart_id'] ?? null);
+        return $this->respond($this->auth->loginWithCode((string) ($data['challenge_id'] ?? ''), $data['code'], $data['device'] ?? null, (bool) ($data['accept_terms'] ?? false), (string) $request->ip()), $request, $data['cart_id'] ?? null);
     }
 
     /**
@@ -167,7 +168,8 @@ final class AuthController
     }
 
     /**
-     * Hoàn tất: tham số nhà cung cấp trả về (vd. `code`) + `state` → token như đăng nhập email.
+     * Hoàn tất: tham số nhà cung cấp trả về (vd. `code`) + `state` → token như đăng nhập email. Tài khoản mới cần `accept_terms`; thiếu →
+     * 422 `customer.terms_required`, gọi lại với cùng `state` + `params` trong 10 phút.
      */
     public function socialComplete(Request $request, string $provider, SocialLogin $social): JsonResponse
     {
@@ -175,11 +177,12 @@ final class AuthController
             'state' => ['required', 'string', 'size:40'],
             'params' => ['required', 'array', 'max:10'],
             'params.*' => ['nullable', 'string', 'max:2000'],
+            'accept_terms' => ['sometimes', 'boolean'],
             'device' => ['nullable', 'string', 'max:64'],
             'cart_id' => ['nullable', 'string', 'size:26'],
         ]);
         $this->signIn->assertCart($request, $data['cart_id'] ?? null);
-        $session = $social->complete($provider, $data['state'], array_map('strval', array_filter($data['params'], fn (mixed $value): bool => $value !== null)), $data['device'] ?? null);
+        $session = $social->complete($provider, $data['state'], array_map('strval', array_filter($data['params'], fn (mixed $value): bool => $value !== null)), $data['device'] ?? null, (bool) ($data['accept_terms'] ?? false), (string) $request->ip());
 
         return $this->respond($session, $request, $data['cart_id'] ?? null);
     }

@@ -35,11 +35,12 @@ interface CustomerSessions
      * SĐT, gọi `verifyRegistrationOtp`). Email/SĐT trùng hồ sơ khách vãng lai đã đặt hàng luôn phải xác minh trước khi nhận lịch sử
      * đơn. `$marketingEmail` = khách tích "Nhận ưu đãi qua email"; đồng ý chỉ ghi khi tài khoản được tạo. `reason` (0.5.197) khi phải
      * xác minh: `existing_customer` (email/SĐT trùng hồ sơ khách đã có — kể cả khi cài đặt là "không xác minh") hoặc `setting`;
-     * `registered` → null.
+     * `registered` → null. `$acceptTerms` = khách tích đồng ý với điều khoản và chính sách; thiếu → `customer.terms_required`. Đồng ý
+     * được ghi (kèm `$ip`) khi tài khoản được tạo.
      *
      * @return array{status: 'registered'|'verify_email'|'verify_otp', reason: 'setting'|'existing_customer'|null, email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
      */
-    public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null): array;
+    public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null, bool $acceptTerms = false): array;
 
     /**
      * Bấm link xác minh → tạo tài khoản (hoặc nhận hồ sơ khách vãng lai cùng email) và đăng nhập.
@@ -71,11 +72,12 @@ interface CustomerSessions
 
     /**
      * Đúng mã → đăng nhập; số chưa có tài khoản thì tạo (nhận hồ sơ khách vãng lai cùng số nếu có). Số thuộc tài khoản đã đăng ký
-     * mà chưa xác minh → `customer.phone_not_verified`; sai/hết hạn mã → `customer.otp_invalid`.
+     * mà chưa xác minh → `customer.phone_not_verified`; sai/hết hạn mã → `customer.otp_invalid`. Phải tạo tài khoản mà
+     * `$acceptTerms` là false → `customer.terms_required`: hỏi khách rồi gọi lại với cùng mã trong 10 phút.
      *
      * @return array{customer: CustomerData, token: string}
      */
-    public function loginWithCode(string $challengeId, string $code, ?string $device = null): array;
+    public function loginWithCode(string $challengeId, string $code, ?string $device = null, bool $acceptTerms = false, string $ip = ''): array;
 
     /** Gửi link đặt lại mật khẩu nếu email là tài khoản; không báo email có tồn tại hay không. */
     public function requestPasswordReset(string $email): void;

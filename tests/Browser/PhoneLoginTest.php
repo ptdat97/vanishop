@@ -29,6 +29,10 @@ it('điện thoại: từ trang đăng nhập tới tài khoản mới bằng m�
         ->assertSee('Mã xác thực không đúng')
         ->fill('#code', FakeOtpSender::$codes['+84912345678|login'])
         ->click('.vani-auth form:has(#code) button[type="submit"]')
+        ->assertVisible('[name="accept_terms"]')
+        ->assertNotChecked('[name="accept_terms"]')
+        ->check('[name="accept_terms"]')
+        ->click('.vani-auth form:has(#code) button[type="submit"]')
         ->assertPathIs('/tai-khoan')
         ->assertNoJavaScriptErrors();
 });

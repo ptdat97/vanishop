@@ -23,10 +23,20 @@ final class RegisterRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:190'],
             'phone' => ['required', 'string', 'max:20', fn (string $attribute, mixed $value, Closure $fail) => Phones::parse((string) $value) === null ? $fail(__('customer::messages.phone_invalid')) : null],
             'password' => ['required', 'string', 'min:8', 'max:200', 'confirmed'],
+            // Đồng ý điều khoản và chính sách trước khi mở tài khoản (khoản 4 Điều 11 Luật Thương mại điện tử 2025).
+            'accept_terms' => ['accepted'],
             'marketing_email' => ['sometimes', 'boolean'],
             // Storefront API: tên thiết bị của phiên và giỏ vãng lai để gộp khi tài khoản được tạo ngay (0.5.114).
             'device' => ['nullable', 'string', 'max:64'],
             'cart_id' => ['nullable', 'string', 'size:26'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['accept_terms.accepted' => __('customer::messages.terms_required')];
     }
 }

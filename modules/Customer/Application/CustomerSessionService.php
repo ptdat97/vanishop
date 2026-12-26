@@ -15,9 +15,9 @@ final class CustomerSessionService implements CustomerSessions
         private readonly AddressBook $addresses,
     ) {}
 
-    public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null): array
+    public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null, bool $acceptTerms = false): array
     {
-        return $this->auth->register($email, $password, $fullName, $phone, $marketingEmail, $ip, $device);
+        return $this->auth->register($email, $password, $fullName, $phone, $marketingEmail, $ip, $device, $acceptTerms);
     }
 
     public function verifyRegistrationOtp(string $phone, string $code, ?string $device = null): array
@@ -51,9 +51,9 @@ final class CustomerSessionService implements CustomerSessions
         return $this->auth->requestLoginCode($phone, $ip);
     }
 
-    public function loginWithCode(string $challengeId, string $code, ?string $device = null): array
+    public function loginWithCode(string $challengeId, string $code, ?string $device = null, bool $acceptTerms = false, string $ip = ''): array
     {
-        $session = $this->auth->loginWithCode($challengeId, $code, $device);
+        $session = $this->auth->loginWithCode($challengeId, $code, $device, $acceptTerms, $ip);
 
         return ['customer' => $session['customer'], 'token' => $session['token']];
     }

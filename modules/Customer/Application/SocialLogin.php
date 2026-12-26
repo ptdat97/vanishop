@@ -9,6 +9,7 @@ use Modules\Customer\Contracts\AuthProvider;
 use Modules\Customer\Contracts\AuthProviderFailed;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\Data\CustomerData;
+use Modules\Customer\Contracts\Data\ExternalIdentity;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Support\DurableCache;
 
@@ -48,10 +49,13 @@ final class SocialLogin
     }
 
     /**
+     * Phải mở tài khoản mà khách chưa đồng ý điều khoản → `customer.terms_required`; danh tính đã xác nhận được giữ theo `state` để
+     * client hỏi khách rồi gọi lại với cùng `state` + `params` (mã của nhà cung cấp chỉ dùng được một lần).
+     *
      * @param  array<string, string>  $params
      * @return array{customer: CustomerData, token: string, customer_id: int}
      */
-    public function complete(string $provider, string $state, array $params, ?string $device = null): array
+    public function complete(string $provider, string $state, array $params, ?string $device = null, bool $acceptTerms = false, string $ip = ''): array
     {
         $implementation = $this->provider($provider);
         $stored = DurableCache::store()->pull("vani:social-state:{$state}");
@@ -59,16 +63,28 @@ final class SocialLogin
             throw CustomerRejected::socialState();
         }
 
-        try {
-            $identity = $implementation->resolve($params, (string) $stored['redirect_uri']);
-        } catch (AuthProviderFailed) {
-            throw CustomerRejected::socialFailed();
+        $proof = hash('sha256', (string) json_encode($params));
+        if (isset($stored['identity'])) {
+            $identity = hash_equals((string) $stored['proof'], $proof) ? new ExternalIdentity(...$stored['identity']) : throw CustomerRejected::socialState();
+        } else {
+            try {
+                $identity = $implementation->resolve($params, (string) $stored['redirect_uri']);
+            } catch (AuthProviderFailed) {
+                throw CustomerRejected::socialFailed();
+            }
         }
         if ($identity->provider !== $provider || trim($identity->subject) === '') {
             throw CustomerRejected::socialFailed();
         }
 
-        return $this->auth->loginWithIdentity($identity, $device);
+        try {
+            return $this->auth->loginWithIdentity($identity, $device, $acceptTerms, $ip);
+        } catch (CustomerRejected $rejected) {
+            if ($rejected->errorCode() === CustomerRejected::TERMS_REQUIRED) {
+                DurableCache::store()->put("vani:social-state:{$state}", [...$stored, 'identity' => get_object_vars($identity), 'proof' => $proof], self::STATE_TTL);
+            }
+            throw $rejected;
+        }
     }
 
     private function provider(string $code): AuthProvider

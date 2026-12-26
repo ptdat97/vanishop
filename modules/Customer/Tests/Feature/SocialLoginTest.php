@@ -21,10 +21,10 @@ beforeEach(function () {
     config(['vanishop.customer.auth_redirect_uris' => ['https://shop.example']]);
     // `vani.cod` đang bật (plugin hệ thống) — chủ sở hữu giả của nhà cung cấp đăng nhập.
     app(Extensions::class)->contribute(AuthProvider::TAG, FakeAuthProvider::class, 'vani.cod');
-    $this->login = function (string $code): TestResponse {
+    $this->login = function (string $code, bool $acceptTerms = true): TestResponse {
         $state = $this->postJson(H::API.'/auth/social/fake_id/start', ['redirect_uri' => 'https://shop.example/auth/callback'])->assertOk()->json('data.state');
 
-        return $this->postJson(H::API.'/auth/social/fake_id/complete', ['state' => $state, 'params' => ['code' => $code]]);
+        return $this->postJson(H::API.'/auth/social/fake_id/complete', ['state' => $state, 'params' => ['code' => $code], 'accept_terms' => $acceptTerms]);
     };
 });
 
@@ -75,6 +75,26 @@ it('state chỉ dùng một lần và gắn với nhà cung cấp; nhà cung c�
     $this->postJson(H::API.'/auth/social/fake_id/complete', ['state' => $state, 'params' => ['code' => 'het-han']])->assertStatus(422)->assertJsonPath('error.code', 'customer.social_failed');
     $this->postJson(H::API.'/auth/social/fake_id/complete', ['state' => $state, 'params' => ['code' => 'phone']])->assertStatus(422)->assertJsonPath('error.code', 'customer.social_state');
     $this->postJson(H::API.'/auth/social/fake_id/complete', ['state' => str_repeat('x', 40), 'params' => ['code' => 'phone']])->assertStatus(422)->assertJsonPath('error.code', 'customer.social_state');
+});
+
+it('tài khoản mới mà chưa đồng ý điều khoản: không tạo gì; gửi lại cùng state + params kèm đồng ý thì xong, params khác thì không', function () {
+    $start = fn (): string => $this->postJson(H::API.'/auth/social/fake_id/start', ['redirect_uri' => 'https://shop.example/auth/callback'])->json('data.state');
+    $complete = fn (string $state, array $extra = [], string $code = 'email') => $this->postJson(H::API.'/auth/social/fake_id/complete', ['state' => $state, 'params' => ['code' => $code], ...$extra]);
+
+    $state = $start();
+    $complete($state)->assertStatus(422)->assertJsonPath('error.code', 'customer.terms_required');
+    expect(Customer::query()->count())->toBe(0)->and(DB::table('customer_identities')->count())->toBe(0);
+    $complete($state, ['accept_terms' => true])->assertOk();
+    expect(DB::table('customer_consent_events')->sole())->purpose->toBe('terms')->source->toBe('social:fake_id');
+    $complete($state, ['accept_terms' => true])->assertStatus(422)->assertJsonPath('error.code', 'customer.social_state');
+
+    // Đã có tài khoản: không hỏi lại.
+    $complete($start())->assertOk();
+
+    Customer::query()->sole()->update(['registered_at' => null]);
+    $other = $start();
+    $complete($other)->assertJsonPath('error.code', 'customer.terms_required');
+    $complete($other, ['accept_terms' => true], 'phone')->assertStatus(422)->assertJsonPath('error.code', 'customer.social_state');
 });
 
 it('hợp nhất khách chuyển danh tính liên kết sang khách đích; ẩn danh hoá xoá danh tính', function () {
