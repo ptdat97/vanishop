@@ -29,7 +29,7 @@
 | Mục | Quy ước |
 |---|---|
 | Tiền | VND, **số nguyên**, không phần thập phân. Hiển thị `1.250.000 ₫` hoặc `1.250.000đ` (cấu hình của cửa hàng) |
-| Làm tròn | Giảm % → làm tròn đến đồng (hoặc 1.000đ theo cấu hình) ở từng dòng; tổng đơn = tổng các dòng |
+| Làm tròn | Giảm % → làm tròn đến đồng ở từng dòng; tổng đơn = tổng các dòng |
 | Số | Dấu `.` phân cách nghìn, `,` thập phân |
 | Ngày giờ | `dd/mm/yyyy`, múi giờ `Asia/Ho_Chi_Minh` (Admin → Cài đặt → Cửa hàng đổi được); DB lưu UTC |
 

@@ -206,7 +206,7 @@ Ranh giới không chỉ dựa vào review — vi phạm làm đỏ arch test:
 
 Tham số mang chính sách thị trường của một bất biến Core (vd. trần giảm giá của giá sàn — VN 50%, NĐ 81/2018) có một nguồn duy nhất là cài đặt ở Admin: cơ chế ở Core, mức cụ thể do cửa hàng đặt (`DiscountCap`, để trống = 50% để không vô tình vượt mức luật cho phép; 100 = không giới hạn). Lý do đổi trả (`wrong_size`, `defective`…) là trung lập, ở lại Core.
 
-Giá trị **thị trường và vận hành** (múi giờ, ngôn ngữ, tiền tệ, định dạng ngày/tiền, rate limit, OTP, breaker, giới hạn upload…) nằm ở `config/vanishop.php`, Core đọc qua `StoreClock`/`StoreLocale`/`MoneyFormatter` hoặc `config()` — arch test chặn literal múi giờ/ngôn ngữ/tiền tệ/định dạng trong `modules/` (0.3.41). Plugin tích hợp một nhà cung cấp cụ thể vẫn được dùng giá trị của giao thức nhà cung cấp (vd. VNPay: giờ GMT+7, `VND`).
+Giá trị **thị trường và vận hành** (múi giờ, ngôn ngữ, tiền tệ, định dạng ngày/tiền, rate limit, OTP, breaker, giới hạn upload…) nằm ở `config/vanishop.php`, Core đọc qua `StoreClock`/`StoreLocale`/`MoneyFormatter` hoặc `config()` — arch test chặn literal múi giờ/ngôn ngữ/tiền tệ/định dạng trong `modules/` (0.3.41). Plugin tích hợp một nhà cung cấp cụ thể vẫn được dùng giá trị của giao thức nhà cung cấp (vd. mốc giờ, mã tiền tệ mà API của họ quy định).
 
 Ngoại lệ có chủ đích (giai đoạn SME, [vision §2.1](../00-overview/vision.md#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên) — giữ đơn giản, không trừu tượng hoá trước nhu cầu; ghi ở backlog [§6b L27](../20-roadmap/reference-parity-refactor.md)):
 

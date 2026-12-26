@@ -33,7 +33,7 @@ flowchart TB
     ODO[[ODO — tạm hoãn]]
     PAY[[Cổng thanh toán]]
     SHIP[[Hãng vận chuyển]]
-    NOTI[[Email]]
+    NOTI[[Email · Zalo]]
     Customer --> SF & API
     Staff --> ADM
     SF & ADM & API --> CORE

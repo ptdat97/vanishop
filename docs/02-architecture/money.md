@@ -46,7 +46,7 @@ final readonly class Money
 
 | Tình huống | Quy tắc |
 |---|---|
-| Giảm theo % trên một dòng | Tính trên tổng dòng, làm tròn **half-up** đến `rounding_step` của cửa hàng (mặc định 1 ₫; có thể chọn 1.000 ₫) |
+| Giảm theo % trên một dòng | Tính trên tổng dòng, làm tròn **half-up** đến đơn vị nhỏ nhất của tiền tệ (VND: 1 ₫). Bước 1.000 ₫ chỉ có khi nhân viên áp giá hàng loạt cho bảng giá |
 | Giảm cấp đơn phân bổ xuống dòng | `Money::allocate()` theo **largest remainder**: tổng phân bổ **luôn bằng** số giảm cấp đơn |
 | Thuế VAT (giá đã gồm thuế) | Tách thuế theo từng dòng: `tax = round_half_up(gross × rate / (10000 + rate))` với `rate` tính bằng basis points; tổng thuế đơn bằng tổng thuế các dòng |
 | Tổng đơn | Tổng các dòng + adjustment; không làm tròn lại lần hai |

@@ -42,7 +42,7 @@ DB::transaction(function () use ($command) {
 |---|---|---|
 | `POST /checkout/.../orders` | Header `Idempotency-Key` (bắt buộc) | `idempotency_keys(scope, key, request_hash, status, response_*, expires_at)` 24h. **Implemented** (`Modules\Shared\Application\IdempotencyStore`: claim ngoài transaction, `complete` trong transaction nghiệp vụ, lỗi thì nhả key; bản ghi `processing` quá 5 phút cho chạy lại; dọn key hết hạn bằng `model:prune` hằng ngày — model `IdempotencyKey` là `MassPrunable`) |
 | `POST /orders/{id}/returns` | Header `Idempotency-Key` (bắt buộc); hash gồm đơn, dòng, lý do, ghi chú và nội dung ảnh | Cùng bảng, scope theo order; `Storefront\Application\ReturnSubmission` lưu ID + số yêu cầu cùng transaction tạo yêu cầu, chi tiết đơn của phản hồi dựng sau commit (order-detail hooks không transaction-safe). Form Blade đi cùng luồng với khoá ở trường ẩn sinh khi hiện form (bấm gửi hai lần → một yêu cầu). **Implemented** |
-| API tạo tài nguyên khác (refund, shipment…) | `Idempotency-Key` | như trên |
+| `POST /api/integration/v1/orders/{number}/acknowledgements` | Header `Idempotency-Key` (bắt buộc) | Cùng bảng. **Implemented** |
 | IPN / webhook cổng thanh toán | `(gateway, gateway_transaction_id, type, status)` | unique trên `payment_transactions` + khoá dòng `payments`; cùng trạng thái bị dedupe, chuyển trạng thái được ghi nhận riêng. Số tiền được xác minh trước khi tiêu thụ khoá; mismatch vào đối soát. **Implemented** (concurrency test: 6 IPN trùng → 1 lần ghi nhận) |
 | Webhook / inbox tích hợp | `(system, external_event_id)` | unique trên `integration_inbox` |
 | Outbox gửi đi | `message_id` (uuid) gửi kèm header `Idempotency-Key` | phía nhận |
@@ -56,7 +56,7 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 |---|---|
 | Nhiều khách cùng mua SKU cuối | Pessimistic lock `SELECT … FOR UPDATE` trên `stock_levels`, khoá theo thứ tự `(location_id, variant_id)` tăng dần để tránh deadlock ([inventory](../08-inventory/inventory.md)) |
 | Flash sale | *Planned* — cổng chặn bằng counter Redis `DECRBY` trước khi vào transaction DB (chưa có; hiện chỉ dùng khoá dòng ở trên) |
-| Admin sửa cùng một bản ghi | Optimistic lock: cột `lock_version`, `UPDATE … WHERE id = ? AND lock_version = ?`, nếu không có dòng nào được cập nhật thì trả `409 stale_record` |
+| Admin sửa cùng một bản ghi | Optimistic lock: cột `lock_version`, `UPDATE … WHERE id = ? AND lock_version = ?`, hoặc khoá dòng rồi so `lock_version`; lệch thì không ghi. Form Admin nhận lỗi ở trường `lock_version` (422); đơn và đổi/trả trả `409 order.stale`, `409 return.stale` |
 | Hai IPN đến cùng lúc | Unique `(gateway, gateway_transaction_id, type, status)` + khoá dòng `payments`; khác trạng thái có thể tiến triển payment state machine |
 | Nhiều lượt thanh toán của một đơn (thanh toán lại) cùng báo đã trả | Ghi nhận tiền và thanh toán lại khoá **mọi** dòng `payments` của đơn theo id tăng dần; lượt thắng huỷ lượt còn chờ, lượt về sau tự hoàn/huỷ giữ tiền |
 | Inbound tồn từ ERP đến sai thứ tự | So `version`/`occurred_at`; bản cũ bị bỏ qua và ghi log |

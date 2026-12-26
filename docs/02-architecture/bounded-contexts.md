@@ -8,9 +8,9 @@
 
 | Context | Sở hữu (dữ liệu, quy tắc) | Không sở hữu | Contract công bố chính |
 |---|---|---|---|
-| **Shared** | `Money`, `Currency`, `PhoneNumber`, `CurrentContext`, correlation id (middleware `AssignCorrelationId`), khung `PhoneNumberPolicy`/`AddressDirectory` | Nghiệp vụ; dữ liệu đặc thù thị trường (địa giới VN: plugin `vani.provinces-vn`, SĐT VN: `vani.phone-vn`) | — (kernel dùng chung) |
+| **Shared** | `Money`, `Currency`, `PhoneNumber`, `CurrentContext`, correlation id (middleware `AssignCorrelationId`), khung `PhoneNumberPolicy`/`AddressDirectory`, mã một lần (`OneTimeCodes`, contract kênh gửi `OtpSender`) | Nghiệp vụ; dữ liệu đặc thù thị trường (địa giới VN: plugin `vani.provinces-vn`, SĐT VN: `vani.phone-vn`) | — (kernel dùng chung) |
 | **Shared — cửa hàng** (gộp từ Tenancy, ADR-055) | Thông tin cửa hàng, theme tokens cấp cửa hàng, settings một cấp | Catalog | `Settings` |
-| **Identity & Access** | Nhân viên, vai trò, permission (`owner`/`location`), audit log | Khách hàng | `Authorizer`, `AuditLogger` |
+| **Identity & Access** | Nhân viên, vai trò, permission mức module (không giới hạn theo kho hay thương hiệu), audit log | Khách hàng | `Authorizer`, `AuditLogger` |
 | **Extension** | Hook registry, plugin loader, manifest, trạng thái plugin, settings schema | Nghiệp vụ plugin | `Hook`, `PluginDirectory`, `Extensions` |
 | **Catalog** | **Brand**, sản phẩm (product), loại tuỳ chọn, variant/SKU, thuộc tính, danh mục, bộ sưu tập, media, nội dung | Giá, tồn | `CatalogReader`, `VariantDirectory` |
 | **Pricing** | Bảng giá, giá theo variant, lịch giá, lịch sử giá, `PricingStrategy` | Khuyến mãi | `PriceResolver` |
@@ -39,16 +39,17 @@ flowchart TB
     CAT[Catalog] --> PR[Pricing]
     CAT --> INV[Inventory]
     CART[Cart] --> CAT & PR & INV
-    CO[Checkout] --> CART & PROMO[Promotion] & INV & CU[Customer]
-    CO --> ORD[Ordering]
-    ORD --> PAY[Payment]
-    ORD --> FUL[Fulfillment]
-    FUL --> INV
-    RET[Returns] --> ORD & PAY & INV
-    ORD -. events .-> IN[Integration] & NOT[Notification] & REP[Reporting — plugin vani.reports]
+    PROMO[Promotion] --> PR
+    ORD[Ordering] --> CAT & PR & INV & PROMO
+    CU[Customer] --> ORD & CART & PR
+    PAY[Payment] --> ORD & INV
+    CO[Checkout] --> CART & PROMO & CAT & PR & INV & CU & ORD & PAY
+    FUL[Fulfillment] --> ORD & INV & PAY & CAT
+    RET[Returns] --> ORD & PAY & FUL & CO & INV & CAT & PR
+    ORD -. events .-> PAY & FUL & CU & IN[Integration] & NOT[Notification] & REP[Reporting — plugin vani.reports]
 ```
 
-Kernel nền tảng = vòng 0; Integration và Notification thuộc vòng 1 (khung dùng chung, [commerce-kernel §1.1](commerce-kernel.md)). Mũi tên liền nghĩa là **gọi đồng bộ qua Contract** (downstream phụ thuộc upstream). Mũi tên đứt nghĩa là **lắng nghe Domain Event**. Không có vòng phụ thuộc: nếu hai context cần nhau thì một chiều đi qua event.
+Kernel nền tảng = vòng 0; Integration và Notification thuộc vòng 1 (khung dùng chung, [commerce-kernel §1.1](commerce-kernel.md)). Mũi tên liền nghĩa là **gọi đồng bộ qua Contract** (downstream phụ thuộc upstream). Mũi tên đứt nghĩa là **lắng nghe Domain Event**; sơ đồ chỉ vẽ event của Ordering. Integration, Notification và Storefront đứng cuối, đọc contract của nhiều module, không vẽ ở đây. Không có vòng phụ thuộc: nếu hai context cần nhau thì một chiều đi qua event.
 
 ## 3. Quan hệ giữa các context
 
@@ -56,7 +57,7 @@ Kernel nền tảng = vòng 0; Integration và Notification thuộc vòng 1 (khu
 |---|---|---|
 | Checkout → Inventory | Customer/Supplier, đồng bộ | `reserve()` trong transaction đặt hàng |
 | Checkout → Ordering | Đồng bộ | `OrderWriter` trong cùng transaction; Checkout điều phối |
-| Ordering → Payment/Fulfillment | Event + Contract | Payment/Fulfillment cập nhật trạng thái qua `OrderTransitions` |
+| Payment/Fulfillment → Ordering | Contract + Event | Payment/Fulfillment cập nhật trạng thái qua `OrderTransitions` và nghe event của Ordering; Ordering không gọi ngược lại |
 | Integration → mọi context | Anti-Corruption Layer | Payload canonical có version; không lộ model nội bộ ra ngoài |
 | Plugin → Core | Conformist với Contract | Plugin tuân theo contract; Core không biết plugin |
 

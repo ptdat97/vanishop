@@ -11,7 +11,7 @@ Mọi bề mặt gọi **cùng Application layer / Contracts** của module. Kh�
 | Bề mặt | Đối tượng | Prefix | Auth | Nạp bởi | Trạng thái |
 |---|---|---|---|---|---|
 | **Storefront native** (Blade SSR) | Khách trên web | `/…` (một website, [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) | Phiên web (khách) | `StorefrontServiceProvider`, `storefront-web.php`, theme `custom/theme/vani-base` | Partially Implemented ([storefront](../14-storefront/storefront.md)) |
-| **Storefront API** (JSON) | Headless, mobile, Zalo Mini App | `/api/storefront/v1` | Khách vãng lai: token giỏ/đơn ([ADR-022](../19-adr/ADR-022-guest-cart-token.md)); đã đăng nhập: Bearer Sanctum ([ADR-057](../19-adr/ADR-057-customer-sessions-sanctum.md)) | `loadStorefrontApiRoutes()` (Storefront, Customer) | Implemented |
+| **Storefront API** (JSON) | Headless, mobile, Zalo Mini App | `/api/storefront/v1` | Khách vãng lai: token giỏ/đơn ([ADR-022](../19-adr/ADR-022-guest-cart-token.md)); đã đăng nhập: Bearer Sanctum ([ADR-057](../19-adr/ADR-057-customer-sessions-sanctum.md)), hoặc phiên web khi gọi cùng nguồn | `loadStorefrontApiRoutes()` (Storefront, Customer) | Implemented |
 | **Admin** (Inertia + Vue) | Nhân viên | `/{đường dẫn Admin}` ([ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)) | Guard `staff`, phiên Admin riêng | Module providers đăng ký `loadAdminRoutes()` / `loadAdminSectionRoutes()` | Implemented |
 | **Admin API** (JSON) | App quản trị, công cụ nội bộ | `/api/admin/v1` | Designed | — | Designed |
 | **Integration API** (JSON) | ERP, POS, đối tác | `/api/integration/v1` | Client key + chữ ký HMAC, scope và allowlist IP | `IntegrationServiceProvider` | Partially Implemented; ERP connector đang đóng băng |
@@ -83,6 +83,6 @@ Route (nhóm theo bề mặt) → Middleware (correlation id, scope, auth)
 |---|---|---|
 | Module Core | 17 | `config/modules.php` |
 | Plugin và tác vụ định kỳ | Thay đổi theo manifest và code | `custom/plugin/*/vanishop.json`, module service providers |
-| Queue | `notifications`, `fulfillment`, `default`, `catalog-sync`, `low` (theo thứ tự ưu tiên) | `config/horizon.php` |
+| Queue | `notifications`, `fulfillment`, `default`, `catalog-sync`, `low` (theo thứ tự ưu tiên); `bulk` có worker riêng | `config/horizon.php` |
 
 > Số liệu chi tiết dễ trôi; hãy đếm lại từ source trước khi ghi vào tài liệu. Chỗ tài liệu khác mâu thuẫn với code: sửa tài liệu theo code (R24) và ghi vào [status](../00-overview/status.md).

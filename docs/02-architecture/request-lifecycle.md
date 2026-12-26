@@ -48,14 +48,14 @@ bootstrap/providers.php
 | Admin (`loadAdminRoutes`) | `web` → `vani.admin` (`AdminGate`: IP allowlist, noindex… + Inertia) → `auth:staff` → `vani.staff-context` | Đăng nhập Admin: giới hạn số lần sai (`StaffLoginRequest`) | Có (phiên Admin, CSRF) |
 | Admin theo mục (`loadAdminSectionRoutes`) | như Admin; prefix `/{admin}/{section}` | — | Có |
 | Admin của plugin (`adminRoutes`) | như Admin + `vani.plugin-active:{id}` (404 khi plugin không active); prefix `/{admin}/plugins/{slug}` | — | Có |
-| Storefront API (`loadStorefrontApiRoutes`) | `api` → `throttle:storefront-api` → `vani.storefront-context` (locale `X-Vani-Locale`, thị trường `X-Vani-Market`, nguồn đơn `X-Vani-Source`) → maintenance/response hooks | 240/phút/IP; tạo giỏ 30, checkout 20, tra đơn 10, đăng nhập khách 20 | Không (Bearer token khi cần xác thực) |
+| Storefront API (`loadStorefrontApiRoutes`) | `api` → `vani.first-party-session` → `throttle:storefront-api` → `vani.storefront-context` (locale `X-Vani-Locale`, thị trường `X-Vani-Market`, nguồn đơn `X-Vani-Source`) → `vani.maintenance` | 240/phút/IP (máy chủ storefront có khoá tin cậy: 3.000/phút theo khoá); tạo giỏ 30, checkout 20, mã giảm giá 10, tra đơn 10, đăng nhập khách 20 | Không (Bearer token khi cần xác thực). Ngoại lệ: request cùng nguồn không có `Authorization` dùng phiên web, request ghi qua kiểm CSRF ([ADR-044](../19-adr/ADR-044-storefront-api-first.md) §4) |
 | Integration API | `api` → `vani.integration-client` (HMAC, scope, IP) → `throttle:integration-api` | Theo client | Không |
 | Callback thanh toán | `api` → `throttle:payment-callbacks`; `/api/payments/{gateway}/callback` | 600/phút/IP | Không |
 | Webhook vận chuyển | `api` → `throttle:shipping-webhooks`; `/api/shipping/{carrier}/webhook` | 600/phút/IP | Không |
 | Webhook của plugin (`webhookRoutes`) | `api`; `/api/integrations/{slug}/…` | Plugin tự đặt | Không |
 | Storefront native | `web` → `vani.storefront-context:<locale>` → customer session → theme → maintenance; page cache chỉ trên route công khai được chọn | Theo route | Có (phiên khách) |
 
-Nhóm `api` không có phiên và CSRF, nên callback/webhook không cần "loại trừ CSRF"; bù lại **bắt buộc xác minh chữ ký** ở plugin ([payment-gateway](../05-plugin/contracts/payment-gateway.md), [shipping-carrier](../05-plugin/contracts/shipping-carrier.md)).
+Callback và webhook chạy trong nhóm `api`, không có phiên và CSRF, nên callback/webhook không cần "loại trừ CSRF"; bù lại **bắt buộc xác minh chữ ký** ở plugin ([payment-gateway](../05-plugin/contracts/payment-gateway.md), [shipping-carrier](../05-plugin/contracts/shipping-carrier.md)).
 
 ### 2.3 Lỗi
 
@@ -102,6 +102,6 @@ Core đăng ký lịch trong provider của module (`withoutOverlapping()->onOne
 
 Bảng chỉ nêu lệnh chính (giờ Việt Nam; code đăng ký theo UTC). Đầy đủ: `php artisan schedule:list`, [operations §4](../18-operations/operations.md#4-scheduler).
 
-Hàng đợi: `notifications` (gửi tin), `fulfillment` (đặt vận đơn), `catalog-sync` (đồng bộ giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá), `low` (việc nền ưu tiên thấp, chạy sau cùng — vd. luật của `vani.workflow`); còn lại `default`. Driver mặc định là `database`; Redis + Horizon đã cấu hình sẵn cho nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md), [operations](../18-operations/operations.md)). Mọi job/listener phải idempotent (R18).
+Hàng đợi: `notifications` (gửi tin), `fulfillment` (đặt vận đơn), `catalog-sync` (đồng bộ giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá), `low` (việc nền ưu tiên thấp, chạy sau cùng — vd. luật của `vani.workflow`), `bulk` (việc dài quá 80 giây: nhập file, tồn hàng loạt, tác vụ vận hành; worker riêng, giữ bằng `ModuleConventionsTest`); còn lại `default`. Driver mặc định là `database`; Redis + Horizon đã cấu hình sẵn cho nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md), [operations](../18-operations/operations.md)). Mọi job/listener phải idempotent (R18).
 
 > Tồn kho **không phụ thuộc** tác vụ nền để đúng: reservation hết hạn chỉ làm ATS thấp hơn thực tế cho tới khi `release-expired` chạy, không bao giờ gây oversell. Đây là điểm VaniShop giữ khác hệ tham chiếu ([reference-comparison §3](reference-comparison.md)).

@@ -134,7 +134,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `StoreCountries` | Đọc: `all()` các nước cửa hàng bán tới kèm tên và tiền tệ, kể cả thị trường chưa bật ([ADR-061](../19-adr/ADR-061-cross-border-markets.md), experimental). **Implemented** | Shared |
 | `StoreCurrencies` | Đọc: `current()` tiền tệ khách đang xem, `all()` các tiền tệ cửa hàng bán ([ADR-061](../19-adr/ADR-061-cross-border-markets.md), experimental). **Implemented** | Shared |
 | `CurrentContext` | Actor/locale hiện tại; `runAs()` tạm thời đổi context | Shared |
-| `Authorizer` | Kiểm tra quyền ở phạm vi `owner` hoặc `location` | Identity |
+| `Authorizer` | Kiểm tra quyền của nhân viên | Identity |
 
 ## 3. Domain Events
 
