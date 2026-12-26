@@ -56,7 +56,7 @@ it('đếm từ khoá: gộp có dấu và không dấu, cùng người tìm l�
         ($this->beacon)($ignored);
     }
 
-    expect(DB::table('search_term_daily')->orderBy('term_key')->get(['term_key', 'term', 'searches', 'results'])->map(fn ($row): array => (array) $row)->all())->toEqual([
+    expect(DB::table('search_term_daily')->orderBy('term_key')->get(['term_key', 'term', 'searches', 'results'])->map(fn (object $row): array => (array) $row)->all())->toEqual([
         ['term_key' => 'dam lua', 'term' => 'đầm lụa', 'searches' => 2, 'results' => 1],
         ['term_key' => 'quan bo', 'term' => 'quần bò', 'searches' => 1, 'results' => 0],
     ]);

@@ -7,6 +7,7 @@ namespace Modules\Catalog\Application\Search;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
 use Modules\Catalog\Contracts\SearchTermRecorder;
@@ -63,7 +64,7 @@ final class SearchTerms implements SearchTermRecorder
         $needle = VietnameseText::normalize($search);
 
         return DB::query()->fromSub($totals, 'totals')
-            ->join('search_term_daily as latest', fn ($join) => $join->on('latest.term_key', '=', 'totals.term_key')->on('latest.day', '=', 'totals.last_day'))
+            ->join('search_term_daily as latest', fn (JoinClause $join) => $join->on('latest.term_key', '=', 'totals.term_key')->on('latest.day', '=', 'totals.last_day'))
             ->when($withoutResults, fn (Builder $query) => $query->where('latest.results', 0))
             ->when($needle !== '', fn (Builder $query) => $query->where('latest.term_key', 'like', "%{$needle}%"))
             ->orderByDesc('totals.searches')->orderBy('latest.term_key')
