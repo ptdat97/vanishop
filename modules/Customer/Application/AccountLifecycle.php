@@ -6,12 +6,15 @@ namespace Modules\Customer\Application;
 
 use Illuminate\Support\Facades\DB;
 use Modules\Customer\Contracts\CustomerRejected;
+use Modules\Customer\Contracts\Data\PersonalDataEntry;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Persistence\Models\CustomerAddress;
 use Modules\Customer\Persistence\Models\CustomerIdentity;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Ordering\Contracts\CustomerOrders;
@@ -35,6 +38,7 @@ final class AccountLifecycle
         private readonly AuditLogger $audit,
         private readonly CurrentContext $context,
         private readonly OtpService $otp,
+        private readonly Extensions $extensions,
     ) {}
 
     /**
@@ -190,6 +194,27 @@ final class AccountLifecycle
                 'total' => $order->amounts['total'], 'currency' => $order->currencyCode,
                 'contact' => $order->customer, 'note' => $order->note, 'shipping_address' => $order->shippingAddress, 'lines' => $order->lines,
             ], $orders),
+            'sections' => $this->personalDataSections($customerId),
         ];
+    }
+
+    /**
+     * Phần do module và plugin đang bật góp; phần rỗng thì bỏ. Một bên lỗi thì cả lần xuất lỗi, không trả bản thiếu.
+     *
+     * @return list<array{code: string, label: string, entries: list<array{item: string, content: string, at: string|null}>}>
+     */
+    private function personalDataSections(int $customerId): array
+    {
+        $sections = [];
+        foreach ($this->extensions->implementations(PersonalDataProvider::TAG, PersonalDataProvider::class) as $provider) {
+            $entries = $provider->entries($customerId);
+            if ($entries !== []) {
+                $sections[] = ['code' => $provider->code(), 'label' => $provider->label(), 'entries' => array_map(
+                    fn (PersonalDataEntry $entry): array => ['item' => $entry->item, 'content' => $entry->content, 'at' => StoreClock::iso($entry->at)], $entries,
+                )];
+            }
+        }
+
+        return $sections;
     }
 }

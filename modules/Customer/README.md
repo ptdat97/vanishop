@@ -45,6 +45,7 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `customer_otps
 | `CustomerSegments` | interface | plugin |
 | `CustomerSessions` | interface | giữa module |
 | `Customers` | interface | plugin |
+| `PersonalDataProvider` | interface | tag `vani.customer.personal_data`, plugin |
 | `PolicyVersions` | interface | giữa module |
 
 ## Event

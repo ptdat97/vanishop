@@ -12,7 +12,8 @@
                 "exported_at",
                 "profile",
                 "addresses",
-                "orders"
+                "orders",
+                "sections"
             ],
             "properties": {
                 "exported_at": {
@@ -430,6 +431,54 @@
                                     "null"
                                 ],
                                 "format": "date-time"
+                            }
+                        }
+                    }
+                },
+                "sections": {
+                    "type": "array",
+                    "description": "Phần do module và plugin đang bật góp (đổi trả, tài khoản nhận hoàn tiền, tin đã gửi, ghi chú, điểm thưởng…); phần không có dữ liệu thì vắng mặt.",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "code",
+                            "label",
+                            "entries"
+                        ],
+                        "properties": {
+                            "code": {
+                                "type": "string",
+                                "description": "Mã ổn định; plugin dùng id của mình."
+                            },
+                            "label": {
+                                "type": "string",
+                                "description": "Tên phần theo ngôn ngữ của request."
+                            },
+                            "entries": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": [
+                                        "item",
+                                        "content",
+                                        "at"
+                                    ],
+                                    "properties": {
+                                        "item": {
+                                            "type": "string"
+                                        },
+                                        "content": {
+                                            "type": "string"
+                                        },
+                                        "at": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "format": "date-time"
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

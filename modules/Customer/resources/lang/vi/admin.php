@@ -85,6 +85,7 @@ return [
         'no_group' => '— Không nhóm —',
         'no_name_yet' => '(chưa có tên)',
         'no_notes_yet' => 'Chưa có ghi chú.',
+        'note_customer_can_read' => 'Khách đọc được ghi chú này khi tải dữ liệu cá nhân của mình.',
         'no_orders_yet' => 'Chưa có đơn.',
         'order' => 'Đơn',
         'phone' => 'SĐT:',

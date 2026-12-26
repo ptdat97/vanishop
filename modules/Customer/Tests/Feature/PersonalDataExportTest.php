@@ -2,8 +2,14 @@
 
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Application\CustomerNotesPersonalData;
+use Modules\Customer\Contracts\CustomerNotes;
+use Modules\Customer\Contracts\Data\PersonalDataEntry;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Customer\Testing\PersonalDataProviderContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Shared\Support\SimpleXlsx;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -75,3 +81,70 @@ it('khách tải dữ liệu của mình từ trang hồ sơ; chưa đăng nhậ
     expect($groups['Hồ sơ'])->toContain("Email: {$customer->email}", 'Số điện thoại: 0912345678')
         ->and($groups)->not->toHaveKey('Đơn hàng');
 });
+
+$noted = function (): int {
+    H::guestOrder($this, $this->s->id, 'export-1');
+    $customerId = Customer::query()->sole()->id;
+    app(CustomerNotes::class)->add($customerId, 'Khách hẹn nhận sau 18h', 'staff');
+
+    return $customerId;
+};
+PersonalDataProviderContract::define('service notes', fn () => app(CustomerNotesPersonalData::class), customer: $noted);
+
+it('L161: file và API có phần do module, plugin đang bật góp; phần rỗng và plugin tắt thì không có', function () use ($noted) {
+    $customerId = $noted->call($this);
+    app(Extensions::class)->tag([FakePersonalData::class], PersonalDataProvider::TAG);
+    app(Extensions::class)->contribute(PersonalDataProvider::TAG, BrokenPersonalData::class, 'shop.disabled');
+
+    $this->actingAs(T::staff(['admin.access', 'customers.view', 'customers.export', 'customers.pii']), 'staff');
+    $publicId = Customer::query()->whereKey($customerId)->value('public_id');
+    $groups = ($this->file)($this->get("/admin/customers/{$publicId}/export")->assertOk()->baseResponse);
+    expect($groups['Ghi chú chăm sóc khách hàng'][0])->toStartWith('Ghi chú: Khách hẹn nhận sau 18h · ')
+        ->and($groups['Phần mẫu'])->toBe(['Mục: Nội dung'])
+        ->and($groups)->not->toHaveKey('Yêu cầu đổi trả');
+});
+
+it('L161: một phần bị lỗi thì cả lần xuất lỗi, không trả file thiếu và không ghi nhật ký', function () use ($noted) {
+    $customerId = $noted->call($this);
+    app(Extensions::class)->tag([BrokenPersonalData::class], PersonalDataProvider::TAG);
+    $this->actingAs(T::staff(['admin.access', 'customers.view', 'customers.export', 'customers.pii']), 'staff');
+
+    $this->get('/admin/customers/'.Customer::query()->whereKey($customerId)->value('public_id').'/export')->assertInternalServerError();
+    expect(AuditLog::query()->where('action', 'customer.data_exported')->exists())->toBeFalse();
+});
+
+final class FakePersonalData implements PersonalDataProvider
+{
+    public function code(): string
+    {
+        return 'sample';
+    }
+
+    public function label(): string
+    {
+        return 'Phần mẫu';
+    }
+
+    public function entries(int $customerId): array
+    {
+        return [new PersonalDataEntry('Mục', 'Nội dung')];
+    }
+}
+
+final class BrokenPersonalData implements PersonalDataProvider
+{
+    public function code(): string
+    {
+        return 'broken';
+    }
+
+    public function label(): string
+    {
+        return 'Phần lỗi';
+    }
+
+    public function entries(int $customerId): array
+    {
+        throw new RuntimeException('Không đọc được dữ liệu.');
+    }
+}

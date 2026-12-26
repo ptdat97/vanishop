@@ -99,4 +99,5 @@ return [
         'no_email' => 'The customer left no email, so they get no automatic messages. Copy a message, then paste it into Zalo, Messenger or SMS.',
         'title' => 'Message the customer',
     ],
+    'personal_data' => ['label' => 'Messages sent to the customer'],
 ];

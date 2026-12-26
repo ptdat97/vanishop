@@ -31,6 +31,7 @@ return [
         'total_spent' => 'Tổng chi tiêu',
     ],
     'order_customer_notes_panel' => [
+        'customer_can_read' => 'Khách đọc được ghi chú này khi tải dữ liệu cá nhân của mình.',
         'add_customer_service_note' => 'Thêm ghi chú CSKH',
         'customer_profile' => 'Hồ sơ khách',
         'customer_service_notes' => 'Ghi chú CSKH',
@@ -65,6 +66,8 @@ return [
         'order_address' => ':number: người nhận',
         'order_note' => ':number: ghi chú',
         'order_line' => ':number: sản phẩm',
+        'service_notes' => 'Ghi chú chăm sóc khách hàng',
+        'service_note' => 'Ghi chú',
     ],
     'phone_login' => [
         'label' => 'Đăng nhập bằng mã gửi tới số điện thoại',

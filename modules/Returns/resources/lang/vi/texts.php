@@ -55,4 +55,11 @@ return [
     'operations' => [
         'purge_attachments' => ['label' => 'Xoá ảnh đổi trả cũ', 'description' => 'Xoá ảnh của yêu cầu đổi trả đã đóng quá hạn lưu.'],
     ],
+    'personal_data' => [
+        'label' => 'Yêu cầu đổi trả',
+        'refunded' => 'đã hoàn :amount',
+        'note' => 'ghi chú: :note',
+        'tracking' => 'mã vận đơn gửi về: :number',
+        'photos' => ':count ảnh',
+    ],
 ];

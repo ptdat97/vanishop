@@ -36,6 +36,7 @@ final class OrderCustomerNotesPanel
             'link' => ['label' => __('customer::texts.order_customer_notes_panel.customer_profile'), 'url' => route('admin.customers.show', $publicId)],
             'actions' => Gate::allows('customers.segment') ? [[
                 'key' => 'customer-note', 'label' => __('customer::texts.order_customer_notes_panel.add_customer_service_note'), 'url' => route('admin.customers.notes.store', $publicId), 'tone' => 'secondary',
+                'confirm' => __('customer::texts.order_customer_notes_panel.customer_can_read'),
                 'fields' => [['key' => 'note', 'label' => __('customer::texts.order_customer_notes_panel.note_customer_pick_up_after'), 'required' => true]],
             ]] : [],
         ];

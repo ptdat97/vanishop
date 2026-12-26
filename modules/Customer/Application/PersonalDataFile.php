@@ -22,8 +22,9 @@ final class PersonalDataFile
     /** Ghi file .xlsx tạm và trả đường dẫn; người gọi xoá sau khi gửi. */
     public function write(int $customerId): string
     {
+        $rows = $this->rows($customerId);
         $path = tempnam(sys_get_temp_dir(), 'vani-customer-') ?: throw new RuntimeException('Không tạo được file tạm.');
-        SimpleXlsx::write($path, $this->rows($customerId), 'Du lieu ca nhan');
+        SimpleXlsx::write($path, $rows, 'Du lieu ca nhan');
 
         return $path;
     }
@@ -71,6 +72,11 @@ final class PersonalDataFile
             $add('orders', $this->text('order_note', ['number' => $order['number']]), $order['note']);
             foreach ($order['lines'] as $line) {
                 $add('orders', $this->text('order_line', ['number' => $order['number']]), trim($line['name'].' '.$line['variant_label'])." × {$line['quantity']}");
+            }
+        }
+        foreach ($data['sections'] as $section) {
+            foreach ($section['entries'] as $entry) {
+                $rows[] = [$section['label'], $entry['item'], implode(' · ', array_filter([$entry['content'], (string) StoreClock::format($entry['at'])], fn (string $part): bool => $part !== ''))];
             }
         }
 

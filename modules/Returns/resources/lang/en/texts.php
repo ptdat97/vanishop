@@ -55,4 +55,11 @@ return [
     'operations' => [
         'purge_attachments' => ['label' => 'Purge return photos', 'description' => 'Deletes photos of closed return requests past the retention period.'],
     ],
+    'personal_data' => [
+        'label' => 'Return requests',
+        'refunded' => 'refunded :amount',
+        'note' => 'note: :note',
+        'tracking' => 'return tracking number: :number',
+        'photos' => ':count photos',
+    ],
 ];

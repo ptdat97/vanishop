@@ -2592,6 +2592,15 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.profile.preferred_locale: string|null
     $.data.profile.registered: boolean
     $.data.profile.registered_at: string|null (date-time)
+    $.data.sections: array
+    $.data.sections[]: object
+    $.data.sections[].code: string
+    $.data.sections[].entries: array
+    $.data.sections[].entries[]: object
+    $.data.sections[].entries[].at: string|null (date-time)
+    $.data.sections[].entries[].content: string
+    $.data.sections[].entries[].item: string
+    $.data.sections[].label: string
   401
     $: object closed
     $.error: object closed

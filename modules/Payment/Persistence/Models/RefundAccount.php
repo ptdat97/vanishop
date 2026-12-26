@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Payment\Persistence\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Modules\Payment\Contracts\Data\RefundAccountData;
 
 /**
@@ -14,6 +15,7 @@ use Modules\Payment\Contracts\Data\RefundAccountData;
  * @property string $account_number
  * @property string $account_holder
  * @property string $source customer | staff
+ * @property Carbon|null $updated_at
  */
 final class RefundAccount extends Model
 {

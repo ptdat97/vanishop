@@ -7,6 +7,7 @@ namespace Modules\Notification;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Event;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Customer\Events\CustomerMerged;
 use Modules\Extension\Contracts\Extensions;
@@ -28,6 +29,7 @@ use Modules\Notification\Application\Listeners\OrderMessagePanel;
 use Modules\Notification\Application\Listeners\SendOrderNotifications;
 use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Notification\Application\Mail\SettingsMailTransport;
+use Modules\Notification\Application\MessagesPersonalData;
 use Modules\Notification\Application\NotificationService;
 use Modules\Notification\Application\StaffAlertSettings;
 use Modules\Notification\Console\ReleaseMarketingCommand;
@@ -71,6 +73,7 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $this->app->bind(Notifier::class, NotificationService::class);
         $this->app->singleton(NotificationCatalog::class, InMemoryNotificationCatalog::class);
         $this->app->make(Extensions::class)->tag([MailChannel::class], NotificationChannel::TAG);
+        $this->app->make(Extensions::class)->tag([MessagesPersonalData::class], PersonalDataProvider::TAG);
         $this->app->make(Extensions::class)->requires(NotificationChannel::TAG, Requirement::AtLeastOne, 'notification::texts.notification_service_provider.notification_channels');
         $this->app->make(Extensions::class)->kindContract('notification_channel', NotificationChannel::TAG);
         // Mailer `vani` (mặc định, config/mail.php): theo Admin → Cài đặt → Email gửi đi, đọc lúc gửi.

@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Mail;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Customer\Application\AccountLifecycle;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Customer\Testing\PersonalDataProviderContract;
+use Modules\Notification\Application\MessagesPersonalData;
 use Modules\Notification\Application\SendNotificationJob;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\Recipient;
@@ -91,4 +93,20 @@ it('gộp hồ sơ rồi ẩn danh thì xoá cả tin của hồ sơ cũ; mất 
 
     // Hồ sơ gộp trỏ tới hồ sơ đã ẩn danh: chuyển trước, xoá sau trong cùng lần chạy.
     expect(array_filter($missed, $this->erased))->toHaveCount(2);
+});
+
+PersonalDataProviderContract::define('messages', fn () => app(MessagesPersonalData::class), customer: function (): int {
+    ($this->log)(501);
+
+    return 501;
+});
+
+it('L161: bản sao dữ liệu cá nhân ghi loại tin và kênh của tin đã gửi, không có nội dung; tin chưa gửi thì không có', function () {
+    ($this->log)(501, ['body' => 'Mã riêng 9911']);
+    ($this->log)(501, ['status' => 'failed']);
+    ($this->log)(502);
+
+    $entries = app(MessagesPersonalData::class)->entries(501);
+    expect($entries)->toHaveCount(1)->and($entries[0]->content)->toBe('Email')->and($entries[0]->item)->not->toBe('order_placed')
+        ->and(json_encode($entries))->not->toContain('9911', 'lan@example.com');
 });

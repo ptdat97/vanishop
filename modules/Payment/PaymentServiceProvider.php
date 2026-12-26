@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
@@ -31,6 +32,7 @@ use Modules\Payment\Application\Listeners\SettleOrderCancellation;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Application\RefundAccountBook;
+use Modules\Payment\Application\RefundAccountsPersonalData;
 use Modules\Payment\Console\ExpirePaymentsCommand;
 use Modules\Payment\Console\ReconcilePaymentsCommand;
 use Modules\Payment\Console\SyncAuthorizationsCommand;
@@ -71,6 +73,7 @@ final class PaymentServiceProvider extends ModuleServiceProvider
             ? __('payment::texts.payment_service_provider.no_cash_delivery_gateway_collectsondelivery')
             : null);
         $this->app->make(Extensions::class)->kindContract('payment_gateway', PaymentGateway::TAG);
+        $this->app->make(Extensions::class)->tag([RefundAccountsPersonalData::class], PersonalDataProvider::TAG);
     }
 
     public function boot(PermissionRegistry $permissions, AdminNavigation $navigation): void

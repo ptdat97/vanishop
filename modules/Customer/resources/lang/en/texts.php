@@ -31,6 +31,7 @@ return [
         'total_spent' => 'Total spent',
     ],
     'order_customer_notes_panel' => [
+        'customer_can_read' => 'Customers can read this note when they download their personal data.',
         'add_customer_service_note' => 'Add customer service note',
         'customer_profile' => 'Customer profile',
         'customer_service_notes' => 'Customer service notes',
@@ -65,6 +66,8 @@ return [
         'order_address' => ':number: recipient',
         'order_note' => ':number: note',
         'order_line' => ':number: item',
+        'service_notes' => 'Customer service notes',
+        'service_note' => 'Note',
     ],
     'phone_login' => [
         'label' => 'Sign in with a code sent to the phone number',

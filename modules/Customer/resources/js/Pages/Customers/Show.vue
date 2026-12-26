@@ -132,6 +132,7 @@ async function anonymize(): Promise<void> {
                     <input v-model="noteForm.note" :class="inputClass" maxlength="500" :placeholder="t('customer::admin.customers_show.customer_pick_up_after_6pm')" :aria-label="t('customer::admin.customers_show.customer_service_notes')" />
                     <button type="submit" :class="secondaryButton" :disabled="noteForm.processing || !noteForm.note.trim()">{{ t('customer::admin.customers_show.add') }}</button>
                 </form>
+                <p v-if="can.segment" class="mb-3 text-xs text-slate-500">{{ t('customer::admin.customers_show.note_customer_can_read') }}</p>
                 <p v-if="!notes.length" class="text-sm text-slate-500">{{ t('customer::admin.customers_show.no_notes_yet') }}</p>
                 <div v-for="(note, index) in notes" :key="index" class="border-t border-slate-100 py-1.5 text-sm">
                     {{ note.note }}

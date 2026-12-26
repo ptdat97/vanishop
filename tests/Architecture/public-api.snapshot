@@ -570,8 +570,16 @@ class Modules\Customer\Contracts\Data\CustomerSummary
   __construct(int $id, ?string $fullName, ?string $phone, ?string $email)
 class Modules\Customer\Contracts\Data\ExternalIdentity
   __construct(string $provider, string $subject, ?string $phone = NULL, bool $phoneVerified = false, ?string $email = NULL, bool $emailVerified = false, ?string $fullName = NULL)
+class Modules\Customer\Contracts\Data\PersonalDataEntry
+  __construct(string $item, string $content, ?DateTimeInterface $at = NULL)
+  static of(string $item, array $parts, ?DateTimeInterface $at = NULL): self
 class Modules\Customer\Contracts\Data\PolicyVersionData
   __construct(int $number, bool $important, ?string $note, string $publishedAt, array $documents)
+interface Modules\Customer\Contracts\PersonalDataProvider
+  const TAG = 'vani.customer.personal_data'
+  code(): string
+  label(): string
+  entries(int $customerId): array
 interface Modules\Customer\Contracts\PolicyVersions
   current(): ?Modules\Customer\Contracts\Data\PolicyVersionData
   isCurrent(array $documents): bool

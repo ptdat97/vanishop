@@ -99,4 +99,5 @@ return [
         'no_email' => 'Khách không để email nên không nhận tin tự động. Chép tin rồi dán vào Zalo, Messenger hoặc SMS.',
         'title' => 'Nhắn khách',
     ],
+    'personal_data' => ['label' => 'Tin đã gửi cho khách'],
 ];

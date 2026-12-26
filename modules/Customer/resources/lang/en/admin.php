@@ -85,6 +85,7 @@ return [
         'no_group' => '— No group —',
         'no_name_yet' => '(no name yet)',
         'no_notes_yet' => 'No notes yet.',
+        'note_customer_can_read' => 'Customers can read this note when they download their personal data.',
         'no_orders_yet' => 'No orders yet.',
         'order' => 'Order',
         'phone' => 'Phone:',

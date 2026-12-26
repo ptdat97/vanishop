@@ -22,6 +22,7 @@ use Modules\Customer\Application\CustomerAdminSearch;
 use Modules\Customer\Application\CustomerApiSignInService;
 use Modules\Customer\Application\CustomerDirectoryService;
 use Modules\Customer\Application\CustomerNoteService;
+use Modules\Customer\Application\CustomerNotesPersonalData;
 use Modules\Customer\Application\CustomerSegmentService;
 use Modules\Customer\Application\CustomerService;
 use Modules\Customer\Application\CustomerSessionService;
@@ -40,6 +41,7 @@ use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Contracts\PolicyVersions;
 use Modules\Customer\Http\Middleware\AuthenticateCustomer;
 use Modules\Customer\Http\Middleware\CustomerSession;
@@ -113,6 +115,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         // Nhật ký thao tác: mã và link của đối tượng.
         $this->app->make(AuditSubjects::class)->define(new AuditSubject('customer', 'admin.customers.show', 'customers.view', fn () => Customer::query(), routeKey: 'public_id'));
         $this->app->make(Extensions::class)->tag([CustomerAdminSearch::class], AdminSearchProvider::TAG);
+        $this->app->make(Extensions::class)->tag([CustomerNotesPersonalData::class], PersonalDataProvider::TAG);
         // Xác minh khi khách tự đăng ký (0.5.114): Admin → Cài đặt → Bán hàng & thuế.
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', AuthService::VERIFICATION_SETTING, 'customer::texts.registration_verification.label', 'select', AuthService::VERIFY_EMAIL,

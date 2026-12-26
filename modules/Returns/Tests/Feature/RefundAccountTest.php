@@ -5,16 +5,19 @@ use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\AccountLifecycle;
+use Modules\Customer\Testing\PersonalDataProviderContract;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Payment\Application\RefundAccountsPersonalData;
 use Modules\Payment\Contracts\PaymentGateway;
 use Modules\Payment\Contracts\RefundAccounts;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\RefundAccount;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
+use Modules\Returns\Application\ReturnsPersonalData;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -139,4 +142,25 @@ it('khách bị ẩn danh hoá thì tài khoản bị xoá; mất sự kiện th
     $this->travel(11)->minutes();
     $this->artisan('vani:customers:replay')->assertSuccessful();
     expect(RefundAccount::query()->count())->toBe(0);
+});
+
+$withAccount = function (): int {
+    ($this->ask)('ra-key-data', ['refund_account' => $this->account, 'note' => 'Khoá kéo bị kẹt'])->assertCreated();
+
+    return (int) $this->order->customer_id;
+};
+PersonalDataProviderContract::define('returns', fn () => app(ReturnsPersonalData::class), customer: $withAccount);
+PersonalDataProviderContract::define('refund accounts', fn () => app(RefundAccountsPersonalData::class), customer: $withAccount);
+
+it('L161: bản sao dữ liệu cá nhân có yêu cầu đổi trả, tài khoản nhận hoàn (che số) và tin đã gửi', function () use ($withAccount) {
+    $customerId = $withAccount->call($this);
+    $sections = array_column(app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(AccountLifecycle::class)->export($customerId))['sections'], null, 'code');
+
+    expect($sections['returns']['label'])->toBe('Yêu cầu đổi trả')
+        ->and($sections['returns']['entries'])->toHaveCount(1)
+        ->and($sections['returns']['entries'][0]['item'])->toBe(ReturnRequest::query()->sole()->number)
+        ->and($sections['returns']['entries'][0]['content'])->toContain('Lỗi sản phẩm', 'Đầm lụa', '× 1', 'Khoá kéo bị kẹt')
+        ->and($sections['refund_accounts']['entries'][0])->toMatchArray(['item' => $this->order->number, 'content' => 'Vietcombank · ****3344 · NGUYEN THI LAN'])
+        ->and(array_column($sections['messages']['entries'], 'content'))->each->toBe('Email')
+        ->and(json_encode($sections))->not->toContain('001100223344');
 });

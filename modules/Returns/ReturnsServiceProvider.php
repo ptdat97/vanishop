@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Event;
 use Modules\Catalog\Contracts\VariantUsage;
+use Modules\Customer\Contracts\PersonalDataProvider;
 use Modules\Customer\Events\CustomerAnonymized;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Extensions;
@@ -27,6 +28,7 @@ use Modules\Returns\Application\Listeners\ReturnDashboardTasks;
 use Modules\Returns\Application\ReturnedVariants;
 use Modules\Returns\Application\ReturnService;
 use Modules\Returns\Application\ReturnsFlows;
+use Modules\Returns\Application\ReturnsPersonalData;
 use Modules\Returns\Console\PurgeReturnAttachmentsCommand;
 use Modules\Returns\Contracts\ReturnPolicy;
 use Modules\Returns\Contracts\Returns;
@@ -56,6 +58,7 @@ final class ReturnsServiceProvider extends ModuleServiceProvider
         $this->app->bind(DaysWindowPolicy::class, fn (Application $app): DaysWindowPolicy => new DaysWindowPolicy((int) $app->make(Settings::class)->get('core', OrderSettings::RETURN_WINDOW_DAYS)));
         $this->app->make(Extensions::class)->tag([DaysWindowPolicy::class], ReturnPolicy::TAG);
         $this->app->make(Extensions::class)->tag([ReturnedVariants::class], VariantUsage::TAG);
+        $this->app->make(Extensions::class)->tag([ReturnsPersonalData::class], PersonalDataProvider::TAG);
         $this->app->make(Extensions::class)->requires(ReturnPolicy::TAG, Requirement::ExactlyOne, 'returns::texts.returns_service_provider.return_policy');
     }
 
