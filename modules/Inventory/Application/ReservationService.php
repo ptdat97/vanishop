@@ -295,6 +295,58 @@ final class ReservationService implements InventoryReservation
         $this->finish($key, ReservationStatus::Committed, null);
     }
 
+    public function commitQuantities(string $key, int $locationId, array $lines): void
+    {
+        [$sets, $singles] = self::merge(self::positive($lines));
+        // Số cần xuất theo (set, SKU): món giữ cho set tách khỏi cùng SKU bán lẻ (ADR-059).
+        $wanted = [];
+        foreach ($singles as $variantId => $quantity) {
+            $wanted[0][$variantId] = $quantity;
+        }
+        foreach ($sets as $set) {
+            foreach ($set->components as $variantId => $perSet) {
+                $wanted[$set->variantId][$variantId] = ($wanted[$set->variantId][$variantId] ?? 0) + $perSet * $set->quantity;
+            }
+        }
+        if ($wanted === []) {
+            return;
+        }
+
+        DB::transaction(function () use ($key, $locationId, $wanted): void {
+            $variantIds = array_values(array_unique(array_merge(...array_map(array_keys(...), array_values($wanted)))));
+            $locked = $this->lockReservations(
+                StockReservation::query()->where('reservation_key', $key)->where('status', ReservationStatus::Active)->where('location_id', $locationId)->whereIn('variant_id', $variantIds),
+                fn (StockReservation $row): bool => $row->status === ReservationStatus::Active,
+            );
+            if ($locked === null) {
+                return;
+            }
+            $managesOnHand = Location::query()->findOrFail($locationId)->managesOnHand();
+            $committed = [];
+            foreach ($locked['rows'] as $row) {
+                $owner = (int) $row->set_variant_id;
+                $take = min($row->quantity, $wanted[$owner][$row->variant_id] ?? 0);
+                if ($take <= 0) {
+                    continue;
+                }
+                $wanted[$owner][$row->variant_id] -= $take;
+                $record = $locked['records']["{$row->location_id}:{$row->variant_id}"];
+                $this->ledger->save($record, $record->toDomain()->commit($take, $managesOnHand), MovementType::Commit, null, $key);
+                if ($take < $row->quantity) {
+                    $row->replicate()->fill(['quantity' => $take, 'status' => ReservationStatus::Committed])->save();
+                    $row->update(['quantity' => $row->quantity - $take]);
+                } else {
+                    $row->update(['status' => ReservationStatus::Committed]);
+                }
+                $committed[(int) $row->variant_id] = true;
+            }
+            if ($committed !== []) {
+                event(new StockCommitted($key, array_keys($committed)));
+                event(new AvailabilityChanged(array_keys($committed)));
+            }
+        }, attempts: 3);
+    }
+
     public function releaseQuantities(string $key, array $lines, string $reason): void
     {
         [$sets, $singles] = self::merge(self::positive($lines));

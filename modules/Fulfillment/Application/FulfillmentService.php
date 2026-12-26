@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Fulfillment\Application;
 
 use DateTimeImmutable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -26,10 +27,12 @@ use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Persistence\Models\ShipmentLine;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Inventory\Contracts\Data\ReservationLine;
 use Modules\Inventory\Contracts\Data\ReservedLine;
 use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Contracts\InventoryReturns;
 use Modules\Ordering\Contracts\Data\OrderLineComponent;
+use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
@@ -42,8 +45,8 @@ use Throwable;
 
 /**
  * docs/09-order/fulfillment.md §3 (chế độ internal). Mọi thay đổi shipment: khoá dòng shipment → ghi shipment_events
- * (unique chống trùng) → không cho lùi trạng thái → tính lại fulfillment_status của đơn → commit giữ hàng khi mọi
- * shipment đã rời kho → nhập lại kho khi hàng hoàn về.
+ * (unique chống trùng) → không cho lùi trạng thái → xuất hàng giữ của kiện khi kiện rời kho → tính lại
+ * fulfillment_status của đơn → nhập lại kho khi hàng hoàn về.
  */
 final class FulfillmentService implements ShipmentBooking
 {
@@ -64,7 +67,8 @@ final class FulfillmentService implements ShipmentBooking
     ) {}
 
     /**
-     * Tạo shipment cho đơn đã xác nhận theo SourcingStrategy. Trả các shipment id vừa tạo.
+     * Tạo shipment cho đơn đã xác nhận theo SourcingStrategy, chỉ cho phần hàng chưa nằm trong vận đơn nào còn hiệu lực
+     * (cả đơn, hoặc phần của kiện đã huỷ). Trả các shipment id vừa tạo.
      *
      * Carrier: chỉ định tường minh (nhân viên) → quy tắc `CarrierAssignment` của plugin (EP v3 X3) → carrier của phương thức giao khách chọn (`shippingMethod.source`,
      * dịch vụ = `shippingMethod.code`) nếu carrier đó đang bật → carrier mặc định (FulfillmentSettings::DEFAULT_CARRIER).
@@ -89,12 +93,20 @@ final class FulfillmentService implements ShipmentBooking
             if (! in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Processing], true)) {
                 throw FulfillmentRejected::orderNotReady($order->status->value);
             }
-            if (Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->exists()) {
+            $missing = $this->missingQuantities($orderId);
+            if ($missing === []) {
                 throw FulfillmentRejected::alreadyHasShipments();
             }
 
-            $lines = $this->orders->lines($orderId);
-            $reserved = $this->inventory->reservedLines($order->reservationKey);
+            $allLines = $this->orders->lines($orderId);
+            $lines = [];
+            foreach ($allLines as $line) {
+                if (isset($missing[$line->id])) {
+                    $lines[] = $missing[$line->id] === $line->quantity ? $line : new OrderLineData(...[...get_object_vars($line), 'quantity' => $missing[$line->id]]);
+                }
+            }
+            $active = Shipment::query()->with('lines')->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->get();
+            $reserved = $this->unassigned($this->inventory->reservedLines($order->reservationKey), $active, $allLines);
             $strategy = $this->registry->sourcing()
                 ?? throw new \InvalidArgumentException('SourcingStrategy chưa đăng ký.');
             $proposals = $strategy->allocate(new SourcingRequest($orderId, $lines, $reserved, $order->shippingAddress));
@@ -112,7 +124,7 @@ final class FulfillmentService implements ShipmentBooking
 
             $ids = [];
             // Thu hộ: cả đơn khi trả khi nhận hàng, hoặc phần thu thêm của đơn đã trả trước (L117).
-            $cod = ShipmentCod::amounts(count($proposals), $order->dueOnDelivery);
+            $cod = ShipmentCod::amounts(count($proposals), $order->dueOnDelivery, (int) $active->sum('cod_amount'));
             foreach ($proposals as $index => $proposal) {
                 $shipment = Shipment::query()->create([
                     'public_id' => (string) Str::ulid(), 'order_id' => $orderId, 'location_id' => $proposal->locationId,
@@ -143,11 +155,65 @@ final class FulfillmentService implements ShipmentBooking
     }
 
     /**
+     * Hàng của đơn chưa nằm trong vận đơn nào còn hiệu lực; rỗng = đủ vận đơn.
+     *
+     * @return array<int, int> dòng đơn => số lượng
+     */
+    public function missingQuantities(int $orderId): array
+    {
+        $shipped = ShipmentLine::query()->join('shipments', 'shipments.id', '=', 'shipment_lines.shipment_id')
+            ->where('shipments.order_id', $orderId)->where('shipments.status', '!=', ShipmentStatus::Cancelled->value)
+            ->groupBy('shipment_lines.order_line_id')->selectRaw('shipment_lines.order_line_id, sum(shipment_lines.quantity) as quantity')
+            ->pluck('quantity', 'order_line_id')->map(fn (mixed $quantity): int => (int) $quantity)->all();
+
+        return FulfillmentProgress::missing(array_column($this->orders->lines($orderId), 'quantity', 'id'), $shipped);
+    }
+
+    /**
+     * Hàng đang giữ của đơn chưa thuộc vận đơn nào: bỏ phần của các vận đơn còn trong kho (kiện đã rời kho đã xuất hàng giữ).
+     *
+     * @param  list<ReservedLine>  $reserved
+     * @param  Collection<int, Shipment>  $active
+     * @param  list<OrderLineData>  $lines
+     * @return list<ReservedLine>
+     */
+    private function unassigned(array $reserved, Collection $active, array $lines): array
+    {
+        $orderLines = array_column($lines, null, 'id');
+        $taken = [];
+        foreach ($active as $shipment) {
+            if ($shipment->status->hasLeftWarehouse()) {
+                continue;
+            }
+            foreach ($shipment->lines as $line) {
+                $orderLine = $orderLines[$line->order_line_id] ?? null;
+                $set = $orderLine === null || $orderLine->components === [] ? 0 : $orderLine->variantId;
+                foreach ($orderLine?->stockQuantities($line->quantity) ?? [] as $variantId => $quantity) {
+                    $key = "{$shipment->location_id}:{$set}:{$variantId}";
+                    $taken[$key] = ($taken[$key] ?? 0) + $quantity;
+                }
+            }
+        }
+
+        $free = [];
+        foreach ($reserved as $row) {
+            $key = "{$row->locationId}:".($row->setVariantId ?? 0).":{$row->variantId}";
+            $used = min($row->quantity, $taken[$key] ?? 0);
+            $taken[$key] = ($taken[$key] ?? 0) - $used;
+            if ($row->quantity > $used) {
+                $free[] = $used === 0 ? $row : new ReservedLine($row->variantId, $row->locationId, $row->quantity - $used, $row->setVariantId);
+            }
+        }
+
+        return $free;
+    }
+
+    /**
      * "Giao trước phần có hàng" (0.5.36, backlog L37 — Owner 2026-11-19): tách vận đơn đang chờ đặt thành hai — `$move`
      * (order_line_id → số lượng) sang vận đơn mới cùng kho/hãng, ở "Chờ đóng gói" (vd. món đặt trước còn chờ hàng); vận đơn
      * cũ giữ phần còn lại để đẩy lên hãng trước. COD thu theo giá trị từng kiện: vận đơn mới thu tiền hàng của phần chuyển
      * (thành tiền dòng đã phân bổ giảm giá, chia theo số lượng), vận đơn cũ giữ phần còn lại + phí ship. Phí ship kiện thứ
-     * hai cửa hàng chịu. Trừ tồn vẫn khi mọi vận đơn đã rời kho.
+     * hai cửa hàng chịu. Mỗi kiện rời kho thì trừ tồn phần hàng của kiện đó.
      *
      * @param  array<int, int>  $move
      */
@@ -477,6 +543,10 @@ final class FulfillmentService implements ShipmentBooking
             'lock_version' => $shipment->lock_version + 1,
         ]);
 
+        if ($to->hasLeftWarehouse() && ! $from->hasLeftWarehouse()) {
+            $this->commitStock($shipment);
+        }
+
         if ($to === ShipmentStatus::Returned) {
             // Gộp theo SKU trong kho: cùng SKU có thể nằm ở nhiều dòng đơn (khác tuỳ chọn, món của set) mà reference chống trùng
             // tính theo vận đơn + SKU.
@@ -505,13 +575,21 @@ final class FulfillmentService implements ShipmentBooking
     private function syncOrder(int $orderId): void
     {
         $statuses = Shipment::query()->where('order_id', $orderId)->pluck('status')->all();
-        $this->transitions->setFulfillmentStatus($orderId, FulfillmentProgress::orderStatus($statuses), 'shipments_changed', 'system');
+        $this->transitions->setFulfillmentStatus($orderId, FulfillmentProgress::orderStatus($statuses, $this->missingQuantities($orderId) === []), 'shipments_changed', 'system');
         $this->transitions->setDeliveryIssue($orderId, FulfillmentProgress::deliveryIssue($statuses), 'shipments_changed', 'system');
+    }
 
-        $order = $this->orders->find($orderId);
-        if ($order !== null && FulfillmentProgress::allLeftWarehouse($statuses)) {
-            $this->inventory->commit($order->reservationKey); // idempotent: chỉ commit dòng còn active
+    /** Kiện rời kho → xuất đúng phần hàng giữ của kiện; hàng của kiện khác (kể cả kiện đã huỷ) vẫn giữ cho đơn. */
+    private function commitStock(Shipment $shipment): void
+    {
+        $order = $this->orders->find($shipment->order_id);
+        if ($order === null) {
+            return;
         }
+        $orderLines = array_column($this->orders->lines($shipment->order_id), null, 'id');
+        $this->inventory->commitQuantities($order->reservationKey, $shipment->location_id, $shipment->lines()->get()->map(fn (ShipmentLine $line): ReservationLine => new ReservationLine(
+            $line->variant_id, $line->quantity, OrderLineComponent::quantities($orderLines[$line->order_line_id]->components ?? []),
+        ))->values()->all());
     }
 
     /**

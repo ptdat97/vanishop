@@ -52,7 +52,7 @@ final class ShipmentController
         return redirect()->route('admin.fulfillment.shipments.index');
     }
 
-    public function index(Request $request, OrderReader $orders, CarrierRegistry $registry, AdminScreen $screen): Response
+    public function index(Request $request, OrderReader $orders, CarrierRegistry $registry, AdminScreen $screen, FulfillmentService $fulfillment): Response
     {
         Gate::authorize('fulfillment.view');
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
@@ -84,7 +84,7 @@ final class ShipmentController
                 'id' => $order->id, 'number' => $order->number, 'status' => $order->status->value,
                 'status_label' => (string) __("ordering::labels.order_status.{$order->status->value}"),
                 'can_create' => in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Processing], true)
-                    && ! $this->queries->hasActiveShipments($order->id),
+                    && $fulfillment->missingQuantities($order->id) !== [],
             ],
             'shipments' => $shipments->map(fn (Shipment $shipment): array => [
                 'id' => $shipment->id,
@@ -142,7 +142,7 @@ final class ShipmentController
             }
             $reason = match (true) {
                 ! in_array($order->status, [OrderStatus::Confirmed, OrderStatus::Processing], true) => __('fulfillment::messages.bulk_skip_order_status', ['status' => __("ordering::labels.order_status.{$order->status->value}")]),
-                $this->queries->hasActiveShipments($orderId) => __('fulfillment::messages.exists'),
+                $fulfillment->missingQuantities($orderId) === [] => __('fulfillment::messages.exists'),
                 default => null,
             };
             if ($reason === null) {

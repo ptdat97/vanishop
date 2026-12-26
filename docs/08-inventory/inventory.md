@@ -6,7 +6,7 @@
 >
 > **Đã có:** `locations`, `stock_levels`, `stock_reservations`, `stock_movements` (append-only); domain `StockLevel` + `Allocation` (thuần PHP); `InventoryReservation` (reserve idempotent theo `reservation_key`, release, retain sau khi thanh toán/ủy quyền thành công, commit), `AvailabilityReader`, `InventoryStrategy` mặc định `standard`; điều chỉnh tay / kiểm kê / tồn an toàn (chặn khi location do hệ thống ngoài quản lý); lệnh `vani:inventory:release-expired` (mỗi phút, kiểm tra lại hạn trong transaction); Admin: cấu hình Kho chính, lưới tồn và lịch sử biến động; Storefront API: `in_stock`, `available`, `low_stock` (không lộ số lượng). Không còn `location_brands`/`channel_locations`.
 >
-> **Slice 9:** `InventoryReservation::reservedLines` (Fulfillment tạo vận đơn theo kho đã giữ), `InventoryReturns::restock` (hàng hoàn về, movement `return`, idempotent theo reference), commit khi mọi vận đơn rời kho.
+> **Slice 9:** `InventoryReservation::reservedLines` (Fulfillment tạo vận đơn theo kho đã giữ), `InventoryReturns::restock` (hàng hoàn về, movement `return`, idempotent theo reference), kiện rời kho thì xuất phần hàng giữ của kiện đó (`commitQuantities`).
 >
 > **Slice 11:** sync từ authority ngoài qua `PUT /api/integration/v1/inventory/levels` → contract `InventorySync` (chỉ client là `stock_authority` của location được ghi, bản cũ theo `sync_version` bị bỏ qua, movement `sync` có `reference = v<version>`).
 >

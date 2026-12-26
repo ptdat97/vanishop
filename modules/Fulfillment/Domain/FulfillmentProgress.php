@@ -11,8 +11,9 @@ final class FulfillmentProgress
 {
     /**
      * @param  list<ShipmentStatus>  $statuses
+     * @param  bool  $covered  các vận đơn chưa huỷ có đủ hàng của đơn; thiếu (một kiện đã huỷ) → đơn không thể "đã gửi", "đã giao"
      */
-    public static function orderStatus(array $statuses): string
+    public static function orderStatus(array $statuses, bool $covered = true): string
     {
         $active = array_values(array_filter($statuses, fn (ShipmentStatus $status): bool => $status !== ShipmentStatus::Cancelled));
         if ($active === []) {
@@ -23,9 +24,9 @@ final class FulfillmentProgress
         $left = count(array_filter($active, fn (ShipmentStatus $status): bool => $status->hasLeftWarehouse()));
 
         return match (true) {
-            $all(ShipmentStatus::Delivered) => 'delivered',
             $all(ShipmentStatus::Returned) => 'returned_to_sender',
-            $left === count($active) => 'shipped',
+            $covered && $all(ShipmentStatus::Delivered) => 'delivered',
+            $covered && $left === count($active) => 'shipped',
             $left > 0 => 'partially_shipped',
             default => 'allocated',
         };
@@ -49,14 +50,21 @@ final class FulfillmentProgress
     }
 
     /**
-     * Mọi shipment còn hiệu lực đã rời kho → commit giữ hàng (trừ on_hand).
+     * Hàng của đơn chưa nằm trong vận đơn nào còn hiệu lực (chưa tạo, hoặc kiện đã huỷ).
      *
-     * @param  list<ShipmentStatus>  $statuses
+     * @param  array<int, int>  $ordered  dòng đơn => số lượng hiện tại
+     * @param  array<int, int>  $shipped  dòng đơn => tổng số trong các vận đơn chưa huỷ
+     * @return array<int, int> dòng đơn => số lượng còn thiếu
      */
-    public static function allLeftWarehouse(array $statuses): bool
+    public static function missing(array $ordered, array $shipped): array
     {
-        $active = array_filter($statuses, fn (ShipmentStatus $status): bool => $status !== ShipmentStatus::Cancelled);
+        $missing = [];
+        foreach ($ordered as $lineId => $quantity) {
+            if ($quantity > ($shipped[$lineId] ?? 0)) {
+                $missing[$lineId] = $quantity - ($shipped[$lineId] ?? 0);
+            }
+        }
 
-        return $active !== [] && array_filter($active, fn (ShipmentStatus $status): bool => ! $status->hasLeftWarehouse()) === [];
+        return $missing;
     }
 }

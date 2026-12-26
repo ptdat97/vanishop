@@ -11,13 +11,14 @@ namespace Modules\Fulfillment\Domain;
 final class ShipmentCod
 {
     /**
+     * @param  int  $assigned  đã ghi ở các vận đơn chưa huỷ khác của đơn (tạo thêm vận đơn cho phần còn thiếu)
      * @return list<int>
      */
-    public static function amounts(int $shipmentCount, int $dueOnDelivery): array
+    public static function amounts(int $shipmentCount, int $dueOnDelivery, int $assigned = 0): array
     {
         $amounts = array_fill(0, max(0, $shipmentCount), 0);
         if ($amounts !== []) {
-            $amounts[0] = $dueOnDelivery;
+            $amounts[0] = max(0, $dueOnDelivery - $assigned);
         }
 
         return $amounts;

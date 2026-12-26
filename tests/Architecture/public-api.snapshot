@@ -1072,6 +1072,7 @@ interface Modules\Inventory\Contracts\InventoryReservation
   retain(string $key): void
   releaseExpired(string $key): void
   commit(string $key): void
+  commitQuantities(string $key, int $locationId, array $lines): void
   releaseQuantities(string $key, array $lines, string $reason): void
   swapQuantities(string $key, array $release, array $reserve, string $reason): void
   reservedLines(string $key): array

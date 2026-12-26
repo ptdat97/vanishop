@@ -57,6 +57,7 @@ return [
         'cancel_shipment' => 'Huỷ vận đơn',
         'carrier' => 'Hãng vận chuyển',
         'cod_amount' => 'Thu hộ (COD)',
+        'create_missing_shipment' => 'Tạo vận đơn cho phần còn thiếu',
         'create_shipment' => 'Tạo vận đơn',
         'delivered' => 'Đã giao',
         'delivery_failed' => 'Giao không thành công',

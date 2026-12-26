@@ -12,7 +12,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 
 - Trạng thái vận đơn chỉ đi tiến (`ShipmentStatus::canMoveTo`); webhook cũ không làm lùi.
 - COD thu ở vận đơn đầu.
-- Nhân viên đóng gói rồi mới đẩy lên hãng (ADR-046); chốt tồn khi mọi vận đơn đã rời kho.
+- Nhân viên đóng gói rồi mới đẩy lên hãng (ADR-046); chốt tồn từng kiện khi kiện rời kho.
 
 ## Bảng sở hữu
 

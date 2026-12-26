@@ -43,6 +43,15 @@ interface InventoryReservation
     public function commit(string $key): void;
 
     /**
+     * Xuất kho MỘT PHẦN: hàng giữ còn active của `$key` ở `$locationId` ứng với một kiện vừa rời kho; phần còn lại vẫn giữ.
+     * Dòng set (có `components`) xuất từng món giữ cho đúng set đó. Số xuất vượt số đang giữ → xuất hết phần đang giữ.
+     * Idempotent theo gọi lại: không.
+     *
+     * @param  list<ReservationLine>  $lines
+     */
+    public function commitQuantities(string $key, int $locationId, array $lines): void;
+
+    /**
      * Nhả MỘT PHẦN hàng giữ còn active của `$key` (huỷ một phần đơn, 0.3.18): theo SKU, nhả từ dòng giữ mới nhất;
      * dòng set nhả trọn bộ theo kho. Số nhả vượt số đang giữ → nhả hết phần đang giữ của SKU đó. Idempotent theo gọi lại: không.
      *

@@ -26,6 +26,7 @@ use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiCarrier;
 use Modules\Fulfillment\Tests\Feature\Fixtures\FakeApiRates;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
+use Modules\Ordering\Application\OrderCommands;
 use Modules\Ordering\Events\OrderCompleted;
 use Modules\Ordering\Events\OrderConfirmed;
 use Modules\Ordering\Events\OrderLinesCancelled;
@@ -302,7 +303,7 @@ it('hãng lỗi khi đặt vận đơn quá số lần thử → booking_failed,
         ->and($shipment->fresh()->last_error)->toBe('Hãng đang bảo trì');
 });
 
-it('đơn giữ hàng ở hai kho → hai vận đơn; chỉ trừ tồn khi cả hai đã rời kho', function () {
+it('đơn giữ hàng ở hai kho → hai vận đơn; kiện nào rời kho thì trừ tồn kiện đó', function () {
     $store = I::location(['code' => 'ST-Q1', 'priority' => -1]);
     I::stock($this->location, $this->s->id, 1);
     I::stock($store, $this->s->id, 5);
@@ -322,7 +323,7 @@ it('đơn giữ hàng ở hai kho → hai vận đơn; chỉ trừ tồn khi c�
         ->assertSessionHasNoErrors()->assertSessionHas('success', 'Đã ghi nhận bàn giao 1 vận đơn cho hãng.');
     expect(($this->order)()->fulfillment_status)->toBe('partially_shipped')
         ->and($shipments[1]->fresh()->status->value)->toBe('created')
-        ->and((int) DB::table('stock_levels')->sum('reserved'))->toBe(3);
+        ->and((int) DB::table('stock_levels')->sum('reserved'))->toBe(2); // kiện một món đã đi, kiện hai món còn giữ
 
     $this->post("{$this->ship}/bulk-hand-over", ['shipment_ids' => [$shipments[0]->id]])
         ->assertSessionHasNoErrors()->assertSessionHas('success', fn (string $message): bool => str_contains($message, 'Bỏ qua 1 vận đơn'))
@@ -640,4 +641,80 @@ it('ShipmentReader::statusChangesBetween: đúng các lần Core đổi trạng 
     }
     expect($paged)->toBe($all)
         ->and(array_column($reader->statusChangesBetween($start->addMinutes(2), $start->addMinutes(5)), 'to'))->toBe(['out_for_delivery', 'failed_attempt']);
+});
+
+it('huỷ một kiện của đơn đã tách: đơn chưa giao đủ, chỉ trừ tồn kiện đã đi; tạo lại vận đơn phần thiếu rồi mới hoàn tất', function (bool $cancelFirst) {
+    ($this->place)([[$this->s, 1], [$this->m, 1]], 530_000);
+    $order = ($this->order)();
+    $service = app(FulfillmentService::class);
+    $first = Shipment::query()->sole();
+    $second = $service->split($first->id, [$order->lines()->where('variant_id', $this->m->id)->value('id') => 1]);
+    $move = fn (int $id, ShipmentStatus $to) => T::seed(fn () => $service->updateStatus($id, $to, "t:{$id}:{$to->value}", 'staff'));
+    $cancel = fn () => T::seed(fn () => $service->cancel($second, 'đóng gói lại'));
+    T::seed(fn () => $service->book($first->id, 'KIEN-1'));
+
+    if ($cancelFirst) {
+        $cancel();
+    }
+    $move($first->id, ShipmentStatus::PickedUp);
+    if (! $cancelFirst) {
+        $cancel();
+    }
+    expect(($this->level)($this->s))->on_hand->toEqual(9)->reserved->toEqual(0)
+        ->and(($this->level)($this->m))->on_hand->toEqual(10)->reserved->toEqual(1);
+
+    $move($first->id, ShipmentStatus::Delivered);
+    $this->travel(8)->days();
+    $this->artisan('vani:orders:complete-delivered')->assertSuccessful();
+    expect(($this->order)())->fulfillment_status->toBe('partially_shipped')->payment_status->toBe('cod_pending')
+        ->and(($this->order)()->order_status->value)->toBe('processing');
+
+    ($this->asStaff)();
+    $this->get("/admin/orders/orders/{$order->id}")->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('panels', fn (mixed $panels): bool => str_contains((string) json_encode($panels, JSON_UNESCAPED_UNICODE), 'Tạo vận đơn cho phần còn thiếu')));
+    $this->post($this->ship, ['order_id' => $order->id])->assertSessionHasNoErrors();
+    $again = Shipment::query()->with('lines')->latest('id')->first();
+    expect($again->cod_amount)->toBe(200_000)
+        ->and($again->lines->pluck('quantity', 'variant_id')->all())->toBe([$this->m->id => 1]);
+    $this->post($this->ship, ['order_id' => $order->id])->assertSessionHasErrors('business'); // đã đủ vận đơn
+
+    T::seed(fn () => $service->book($again->id, 'KIEN-2'));
+    $move($again->id, ShipmentStatus::PickedUp);
+    $move($again->id, ShipmentStatus::Delivered);
+    expect(($this->order)())->fulfillment_status->toBe('delivered')->payment_status->toBe('cod_collected')
+        ->and(($this->level)($this->m))->on_hand->toEqual(9)->reserved->toEqual(0);
+})->with(['huỷ trước khi kiện kia đi' => [true], 'huỷ sau khi kiện kia đi' => [false]]);
+
+it('kiện còn lại hoàn về sau khi một kiện đã huỷ: huỷ đơn được và tồn về đúng số ban đầu', function () {
+    ($this->place)([[$this->s, 1], [$this->m, 1]], 530_000);
+    $order = ($this->order)();
+    $service = app(FulfillmentService::class);
+    $first = Shipment::query()->sole();
+    T::seed(function () use ($service, $first, $order): void {
+        $second = $service->split($first->id, [$order->lines()->where('variant_id', $this->m->id)->value('id') => 1]);
+        $service->cancel($second, 'x');
+        $service->book($first->id, 'KIEN-1');
+        foreach ([ShipmentStatus::PickedUp, ShipmentStatus::Returned] as $to) {
+            $service->updateStatus($first->id, $to, "t:{$to->value}", 'staff');
+        }
+        app(OrderCommands::class)->cancel($order->id, 'khách không nhận', 'staff');
+    });
+
+    expect(($this->order)()->order_status->value)->toBe('cancelled')
+        ->and(($this->level)($this->s))->on_hand->toEqual(10)->reserved->toEqual(0)
+        ->and(($this->level)($this->m))->on_hand->toEqual(10)->reserved->toEqual(0);
+});
+
+it('cùng SKU chia hai kiện: huỷ một kiện rồi tạo lại đúng số còn thiếu, không lấy hàng giữ của kiện còn trong kho', function () {
+    ($this->place)([[$this->s, 3]], 930_000);
+    $order = ($this->order)();
+    $service = app(FulfillmentService::class);
+    $first = Shipment::query()->sole();
+    $second = $service->split($first->id, [$order->lines()->value('id') => 1]);
+    T::seed(fn () => $service->cancel($second, 'x'));
+    $ids = T::seed(fn () => $service->createForOrder($order->id));
+
+    expect(Shipment::query()->with('lines')->findOrFail($ids[0]))->cod_amount->toBe(300_000)
+        ->and(Shipment::query()->with('lines')->findOrFail($ids[0])->lines->sum('quantity'))->toBe(1)
+        ->and(($this->order)()->fulfillment_status)->toBe('allocated');
 });

@@ -18,15 +18,23 @@ it('trạng thái vận đơn chỉ đi tiến; lặp giao lại được; khôn
         ->and(S::BookingFailed->canMoveTo(S::Created))->toBeTrue();
 });
 
-it('tổng hợp fulfillment_status của đơn từ các vận đơn', function (array $statuses, string $expected, bool $left) {
-    expect(FulfillmentProgress::orderStatus($statuses))->toBe($expected)
-        ->and(FulfillmentProgress::allLeftWarehouse($statuses))->toBe($left);
+it('tổng hợp fulfillment_status của đơn từ các vận đơn', function (array $statuses, string $expected, bool $covered = true) {
+    expect(FulfillmentProgress::orderStatus($statuses, $covered))->toBe($expected);
 })->with([
-    'chưa có' => [[], 'unfulfilled', false],
-    'đã huỷ hết' => [[S::Cancelled], 'unfulfilled', false],
-    'chờ đặt' => [[S::PendingBooking], 'allocated', false],
-    'một phần' => [[S::PickedUp, S::Created], 'partially_shipped', false],
-    'đã xuất hết' => [[S::InTransit, S::Delivered, S::Cancelled], 'shipped', true],
-    'giao hết' => [[S::Delivered, S::Delivered], 'delivered', true],
-    'hoàn hết' => [[S::Returned], 'returned_to_sender', true],
+    'chưa có' => [[], 'unfulfilled'],
+    'đã huỷ hết' => [[S::Cancelled], 'unfulfilled'],
+    'chờ đặt' => [[S::PendingBooking], 'allocated'],
+    'một phần' => [[S::PickedUp, S::Created], 'partially_shipped'],
+    'đã xuất hết' => [[S::InTransit, S::Delivered, S::Cancelled], 'shipped'],
+    'giao hết' => [[S::Delivered, S::Delivered], 'delivered'],
+    'hoàn hết' => [[S::Returned], 'returned_to_sender'],
+    'giao một kiện, kiện kia huỷ' => [[S::Delivered, S::Cancelled], 'partially_shipped', false],
+    'xuất một kiện, kiện kia huỷ' => [[S::InTransit, S::Cancelled], 'partially_shipped', false],
+    'chờ đặt, kiện kia huỷ' => [[S::PendingBooking, S::Cancelled], 'allocated', false],
+    'hoàn về, kiện kia huỷ: vẫn huỷ được đơn' => [[S::Returned, S::Cancelled], 'returned_to_sender', false],
 ]);
+
+it('hàng còn thiếu vận đơn tính theo số lượng từng dòng', function () {
+    expect(FulfillmentProgress::missing([1 => 2, 2 => 1, 3 => 0], [1 => 1, 2 => 1]))->toBe([1 => 1])
+        ->and(FulfillmentProgress::missing([1 => 1], [1 => 3]))->toBe([]);
+});

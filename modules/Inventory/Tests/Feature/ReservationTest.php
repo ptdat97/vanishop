@@ -216,3 +216,16 @@ it('phạm vi chỉ đọc: mỗi SKU tra tồn một lần; ngoài phạm vi lu
     I::stock($this->hn, $this->s->id, 1);
     expect($reader->forVariants([$this->s->id]))->toBe([$this->s->id => 1]); // phạm vi đã đóng → đọc mới
 });
+
+it('xuất kho một phần theo kho: trừ đúng số của kiện, phần còn lại vẫn giữ và chỉ nhả phần đó', function () {
+    I::stock($this->hn, $this->s->id, 5);
+    $this->reservations->reserve(($this->request)('order:1', [[$this->s->id, 3]]));
+
+    $this->reservations->commitQuantities('order:1', $this->hcm->id, [new ReservationLine($this->s->id, 1)]); // kho khác: không làm gì
+    $this->reservations->commitQuantities('order:1', $this->hn->id, [new ReservationLine($this->s->id, 2)]);
+    expect(($this->level)($this->hn, $this->s))->on_hand->toBe(3)->reserved->toBe(1)
+        ->and(StockReservation::query()->orderBy('status')->pluck('quantity', 'status')->all())->toBe(['active' => 1, 'committed' => 2]);
+
+    $this->reservations->release('order:1', 'huỷ');
+    expect(($this->level)($this->hn, $this->s))->on_hand->toBe(3)->reserved->toBe(0);
+});

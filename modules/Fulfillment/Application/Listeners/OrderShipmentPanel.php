@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Fulfillment\Application\CarrierRegistry;
+use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Persistence\Models\ShipmentLine;
@@ -27,6 +28,7 @@ final class OrderShipmentPanel
         private readonly CarrierRegistry $carriers,
         private readonly MoneyFormatter $money,
         private readonly VariantDirectory $variants,
+        private readonly FulfillmentService $fulfillment,
     ) {}
 
     /**
@@ -42,7 +44,6 @@ final class OrderShipmentPanel
         $editFees = Gate::allows('payments.confirm');
         $base = route('admin.fulfillment.shipments.index');
         $shipments = Shipment::query()->where('order_id', $order->id)->orderBy('id')->get();
-        $active = $shipments->filter(fn (Shipment $shipment): bool => $shipment->status !== ShipmentStatus::Cancelled);
 
         $rows = [];
         $actions = [];
@@ -73,8 +74,10 @@ final class OrderShipmentPanel
             }
         }
 
-        if ($manage && $active->isEmpty() && in_array($order->orderStatus, ['confirmed', 'processing'], true)) {
-            $actions[] = ['key' => 'create', 'label' => __('fulfillment::texts.order_shipment_panel.create_shipment'), 'url' => $base, 'data' => ['order_id' => $order->id], 'primary' => true, 'tone' => 'primary'];
+        // Chưa có vận đơn, hoặc một kiện đã huỷ khi đơn còn kiện khác: tạo vận đơn cho phần hàng còn thiếu.
+        if ($manage && in_array($order->orderStatus, ['confirmed', 'processing'], true) && $this->fulfillment->missingQuantities($order->id) !== []) {
+            $partial = $shipments->contains(fn (Shipment $shipment): bool => $shipment->status !== ShipmentStatus::Cancelled);
+            $actions[] = ['key' => 'create', 'label' => $partial ? __('fulfillment::texts.order_shipment_panel.create_missing_shipment') : __('fulfillment::texts.order_shipment_panel.create_shipment'), 'url' => $base, 'data' => ['order_id' => $order->id], 'primary' => true, 'tone' => 'primary'];
         }
 
         return [

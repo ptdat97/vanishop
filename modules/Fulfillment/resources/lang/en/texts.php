@@ -57,6 +57,7 @@ return [
         'cancel_shipment' => 'Cancel shipment',
         'carrier' => 'Carrier',
         'cod_amount' => 'COD',
+        'create_missing_shipment' => 'Create shipment for missing items',
         'create_shipment' => 'Create shipment',
         'delivered' => 'Delivered',
         'delivery_failed' => 'Delivery failed',

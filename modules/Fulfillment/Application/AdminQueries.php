@@ -51,11 +51,6 @@ final class AdminQueries
             ->pluck('aggregate', 'status')->map(fn (mixed $count): int => (int) $count)->all();
     }
 
-    public function hasActiveShipments(int $orderId): bool
-    {
-        return Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->exists();
-    }
-
     /**
      * @param  list<int>  $orderIds
      * @return Collection<int, Shipment>
