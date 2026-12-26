@@ -205,13 +205,18 @@ jobs:
           VANI_MIGRATION_TEST_DATABASE: vanishop_migration_test_ci
 
   browser:
-    name: browser (${{ matrix.shard }}/2)
+    name: browser (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
+      # Chia theo thời gian đo được, không theo số file: riêng StorefrontAcceptanceTest lâu gần gấp đôi mọi file còn lại.
       matrix:
-        shard: [1, 2]
+        include:
+          - part: storefront
+            args: tests/Browser/StorefrontAcceptanceTest.php
+          - part: admin
+            args: --exclude-filter=StorefrontAcceptanceTest
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -220,13 +225,13 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Test trình duyệt — form, toast, dialog của Admin (Pest Browser)
-        run: vendor/bin/pest --compact --group=browser --shard=${{ matrix.shard }}/2
+        run: vendor/bin/pest --compact --group=browser ${{ matrix.args }}
 
       - name: Lưu ảnh chụp khi test trình duyệt lỗi
         uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: browser-tests-${{ matrix.shard }}
+          name: browser-tests-${{ matrix.part }}
           path: |
             tests/Browser/Screenshots
             tests/Browser/Traces

@@ -117,7 +117,7 @@ Flow tối thiểu (chạy mỗi PR vào `main`, trên MySQL):
 
 ## 8. CI
 
-Các job chạy song song, độc lập ([ci.yml](../../.github/workflows/ci.yml)): `secret scan`, `quality`, `sqlite` (2 phần), `mysql` (3 phần), `redis` (2 phần), `concurrency + migration`, `browser` (2 phần). Bộ chính và bộ trình duyệt chia bằng `pest --shard=i/n`. CI chạy sau khi commit đã lên `main`, nên commit đỏ bị chặn ở bước deploy ([production §5](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy)).
+Các job chạy song song, độc lập ([ci.yml](../../.github/workflows/ci.yml)): `secret scan`, `quality`, `sqlite` (2 phần), `mysql` (3 phần), `redis` (2 phần), `concurrency + migration`, `browser` (2 phần). Bộ chính chia bằng `pest --shard=i/n`; bộ trình duyệt chia theo thời gian: `StorefrontAcceptanceTest` một phần, các file còn lại một phần. CI chạy sau khi commit đã lên `main`, nên commit đỏ bị chặn ở bước deploy ([production §5](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy)).
 
 | Job | Kiểm gì |
 |---|---|
