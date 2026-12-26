@@ -273,7 +273,7 @@ final class OrderController
             'printUrl' => route('admin.orders.orders.print', ['ids' => [$order->id]]),
             'commercialInvoiceUrl' => $contacts && CommercialInvoice::appliesTo($order->currency_code, $order->order_status) ? route('admin.orders.orders.commercial-invoice', $order->id) : null,
             'can' => [
-                'confirm' => $canManage && OrderStateMachine::can($order->order_status, OrderStatus::Confirmed),
+                'confirm' => $canManage && $order->awaitsConfirmation(),
                 'cancel' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancel($order->order_status, (string) $order->fulfillment_status),
                 'cancel_lines' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancelLines($order->order_status, (string) $order->fulfillment_status, (string) $order->payment_status),
                 'change_address' => $canManage && OrderPolicy::canChangeAddress($order->order_status, (string) $order->fulfillment_status),
@@ -443,8 +443,8 @@ final class OrderController
         $result = new BulkResult;
         foreach ($this->queries->ordersByIds($data['ids']) as $order) {
             $url = route('admin.orders.orders.show', $order);
-            if (! OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
-                $result->skip($order->number, $this->notPending($order), $url);
+            if (! $order->awaitsConfirmation()) {
+                $result->skip($order->number, $this->notAwaitingConfirmation($order), $url);
 
                 continue;
             }
@@ -460,9 +460,14 @@ final class OrderController
         return $result->flash(back(), __('ordering::messages.bulk_confirmed', ['count' => $confirmed, 'skipped' => count($data['ids']) - $confirmed]));
     }
 
-    private function notPending(Order $order): string
+    /** Vì sao chưa/không xác nhận được: còn chờ tiền trả trước, hoặc đơn đã qua bước chờ xác nhận. */
+    private function notAwaitingConfirmation(Order $order, ?string $notPending = null): string
     {
-        return __('ordering::messages.bulk_skip_not_pending', ['status' => __("ordering::labels.order_status.{$order->order_status->value}")]);
+        if (OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
+            return __('ordering::messages.confirm_unpaid');
+        }
+
+        return $notPending ?? __('ordering::messages.bulk_skip_not_pending', ['status' => __("ordering::labels.order_status.{$order->order_status->value}")]);
     }
 
     /**
@@ -472,8 +477,8 @@ final class OrderController
     {
         Gate::authorize('orders.manage');
         $found = $this->showData->confirmationChannels()[$channel] ?? abort(404);
-        if (! OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
-            throw OrderActionRejected::statusChangeBlocked(__('ordering::messages.confirmation_not_pending'));
+        if (! $order->awaitsConfirmation()) {
+            throw OrderActionRejected::statusChangeBlocked($this->notAwaitingConfirmation($order, __('ordering::messages.confirmation_not_pending')));
         }
         ExternalCalls::guard("ordering.confirmation:{$channel}");
         $message = $found->request($reader->find($order->id) ?? abort(404));
@@ -493,8 +498,8 @@ final class OrderController
         foreach ($this->queries->ordersByIds($data['ids']) as $order) {
             $url = route('admin.orders.orders.show', $order);
             $view = $reader->find($order->id);
-            if ($view === null || ! OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
-                $result->skip($order->number, $this->notPending($order), $url);
+            if ($view === null || ! $order->awaitsConfirmation()) {
+                $result->skip($order->number, $this->notAwaitingConfirmation($order), $url);
 
                 continue;
             }

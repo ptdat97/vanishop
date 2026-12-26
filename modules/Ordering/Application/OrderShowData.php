@@ -18,7 +18,6 @@ use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderReasonLabels;
 use Modules\Ordering\Contracts\OrderStatusAction;
 use Modules\Ordering\Domain\OrderPolicy;
-use Modules\Ordering\Domain\OrderStateMachine;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Support\ActorLabel;
 use Modules\Shared\Support\StoreClock;
@@ -58,7 +57,7 @@ final class OrderShowData
     {
         $url = route('admin.orders.orders.show', $order->id);
         $actions = [];
-        if (Gate::allows('orders.manage') && OrderStateMachine::can($order->order_status, OrderStatus::Confirmed)) {
+        if (Gate::allows('orders.manage') && $order->awaitsConfirmation()) {
             $actions[] = ['key' => 'confirm', 'label' => __('ordering::texts.order_controller.confirm_order'), 'url' => "{$url}/confirm", 'primary' => true, 'tone' => 'primary'];
             foreach ($this->confirmationChannels() as $channel) {
                 $actions[] = ['key' => "confirmation-{$channel->code()}", 'label' => __('ordering::texts.order_controller.send_confirmation_via_label', ['label' => $channel->label()]), 'url' => "{$url}/confirmation/{$channel->code()}", 'tone' => 'secondary',

@@ -64,7 +64,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 ## 4. Đơn chuyển khoản
 
 - Khách thấy số tài khoản, số tiền, mã đơn và mã QR điền sẵn (khi cửa hàng đã chọn ngân hàng ở cài đặt plugin chuyển khoản). Quét QR **không** tự xác nhận đơn: vẫn phải thấy tiền về rồi mới bấm xác nhận.
-- Đơn chưa trả tiền nằm ở **Chờ thanh toán**, không vào Cần xác nhận.
+- Đơn chưa trả tiền nằm ở **Chờ thanh toán**, không vào Cần xác nhận và không có nút **Xác nhận đơn**. Khách quen muốn nhận hàng trước, trả tiền sau: chủ shop đổi trạng thái đơn ở thẻ **Trạng thái đơn**, có ghi lý do.
 - Khi tiền về: Thanh toán → khoản của đơn → **Xác nhận đã nhận tiền** (ghi mã giao dịch vào ghi chú). Đơn tự sang xác nhận và Chờ đóng gói.
 - Nhiều giao dịch: trên trang **Thanh toán** dùng công cụ nhập sao kê ngân hàng — hệ thống khớp theo số đơn và số tiền (nội dung thiếu dấu gạch như `VN2612000053` vẫn nhận); dòng không khớp vào **Đối soát lệch** để xử lý tay, nhập lại file không tự khớp lại dòng đó.
 - Đơn quá hạn thanh toán tự huỷ và trả hàng về kho.

@@ -15,7 +15,8 @@ use Modules\Shared\Contracts\PluginApi;
 interface OrderActions
 {
     /**
-     * Xác nhận đơn đang chờ. Hook chặn trả lý do → OrderActionRejected (`order.confirm_blocked`).
+     * Xác nhận đơn đang chờ. Hook chặn trả lý do → OrderActionRejected (`order.confirm_blocked`); đơn trả trước chưa nhận
+     * được tiền → OrderActionRejected (`order.status_change_blocked`), ghi nhận đã thu qua `Payments` thì đơn tự xác nhận.
      *
      * @throws OrderActionRejected
      */

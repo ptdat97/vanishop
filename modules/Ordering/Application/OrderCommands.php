@@ -70,15 +70,19 @@ final class OrderCommands implements OrderActions
 
     /**
      * Xác nhận đơn — nhân viên (trang đơn, hàng loạt) và tự động hoá của plugin (`OrderActions`, nguồn `system:<plugin>`)
-     * đi chung lệnh này. Hook chặn `vani.order.before_confirm` (EP v3 X2) trả lý do → từ chối, đơn giữ nguyên.
+     * đi chung lệnh này. Đơn trả trước chưa nhận được tiền bị từ chối: ghi nhận đã nhận tiền thì đơn tự xác nhận. Hook chặn
+     * `vani.order.before_confirm` (EP v3 X2) trả lý do → từ chối, đơn giữ nguyên.
      *
-     * @throws OrderActionRejected plugin chặn
+     * @throws OrderActionRejected chưa nhận tiền trả trước, hoặc plugin chặn
      * @throws OrderTransitionRejected đơn không còn ở trạng thái xác nhận được
      */
     public function confirm(int $orderId, string $reason, string $source = 'staff', ?string $reasonCode = null): void
     {
         $order = $this->orders->find($orderId);
         if ($order !== null) {
+            if ($order->status === OrderStatus::Pending && OrderPolicy::awaitsPrepayment($order->paymentStatus, $order->totalAmount)) {
+                throw OrderActionRejected::statusChangeBlocked(__('ordering::messages.confirm_unpaid'));
+            }
             $blocked = array_values(array_filter(Hook::collect('vani.order.before_confirm', $order), fn (mixed $message): bool => is_string($message) && $message !== ''));
             if ($blocked !== []) {
                 throw OrderActionRejected::confirmBlocked($blocked);

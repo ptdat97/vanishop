@@ -11,6 +11,20 @@ use Modules\Ordering\Contracts\Data\OrderStatus;
  */
 final class OrderPolicy
 {
+    /**
+     * Xác nhận đơn: đơn chờ xác nhận, và không còn chờ tiền trả trước. Đơn chuyển khoản/online chưa trả được xác nhận khi
+     * ghi nhận đã nhận tiền; xác nhận trước thì vận đơn đi với tiền thu hộ bằng 0. Đơn 0 đồng không có gì phải chờ.
+     */
+    public static function canConfirm(OrderStatus $status, string $paymentStatus, int $totalAmount): bool
+    {
+        return OrderStateMachine::can($status, OrderStatus::Confirmed) && ! self::awaitsPrepayment($paymentStatus, $totalAmount);
+    }
+
+    public static function awaitsPrepayment(string $paymentStatus, int $totalAmount): bool
+    {
+        return $totalAmount > 0 && in_array($paymentStatus, ['unpaid', 'failed'], true);
+    }
+
     /** Khách tự huỷ: hàng chưa rời kho (vận đơn đã tạo nhưng chưa lấy hàng vẫn huỷ được). */
     public static function customerCanCancel(OrderStatus $status, string $fulfillmentStatus): bool
     {

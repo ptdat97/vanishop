@@ -5,6 +5,8 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Ordering\Application\CancellationReasons;
+use Modules\Ordering\Contracts\OrderActionRejected;
+use Modules\Ordering\Contracts\OrderActions;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Ordering\Contracts\OrderStatusAction;
 use Modules\Ordering\Persistence\Models\Order;
@@ -103,6 +105,51 @@ it('Core: 4 chiều trạng thái; Xác nhận (bước tiếp theo) và Huỷ k
         ->and(json_decode($event->data, true))->toBe(['reason_code' => 'delivery_confirmed'])
         ->and(DB::table('audit_logs')->where('action', 'order.completed')->where('subject_id', (string) $order->id)->exists())->toBeTrue()
         ->and(($this->card)($order)['actions'])->toBe([]);
+});
+
+it('đơn chuyển khoản chưa nhận tiền: không có nút Xác nhận đơn; gọi thẳng, hàng loạt hay từ plugin đều bị từ chối, không tạo vận đơn', function () {
+    $transfer = ($this->place)('manual_bank_transfer');
+    $cod = ($this->place)();
+    ($this->staff)();
+    $unpaid = 'Đơn trả trước chưa nhận được tiền. Khi tiền về, bấm "Xác nhận đã nhận tiền" ở thẻ Thanh toán, đơn sẽ tự được xác nhận.';
+
+    expect(collect(($this->card)($transfer)['actions'])->pluck('key')->all())->toBe(['cancel']);
+    $this->post("/admin/orders/orders/{$transfer->id}/confirm")->assertSessionHasErrors(['business' => $unpaid]);
+    DB::table('orders')->where('id', $transfer->id)->update(['payment_status' => 'failed']);
+    $this->post("/admin/orders/orders/{$transfer->id}/confirm")->assertSessionHasErrors(['business' => $unpaid]);
+    expect(fn () => app(OrderActions::class)->confirm($transfer->id, 'auto', 'system:test'))->toThrow(OrderActionRejected::class, $unpaid);
+
+    // Đơn COD trong cùng lô vẫn được xác nhận.
+    $this->post('/admin/orders/orders/bulk-confirm', ['ids' => [$transfer->id, $cod->id]])
+        ->assertSessionHas('bulk_result.skipped', fn (array $skipped): bool => array_column($skipped, 'reason', 'label') === [$transfer->number => $unpaid]);
+
+    expect($transfer->fresh()->order_status->value)->toBe('pending')
+        ->and($cod->fresh()->order_status->value)->toBe('processing')
+        ->and(DB::table('shipments')->where('order_id', $transfer->id)->exists())->toBeFalse();
+});
+
+it('đơn chuyển khoản chưa nhận tiền: đổi sang Đã xác nhận ở ô trạng thái cần quyền ngoài trình tự và ghi chú', function () {
+    $transfer = ($this->place)('manual_bank_transfer');
+    $url = "/admin/orders/orders/{$transfer->id}/status";
+
+    ($this->staff)();
+    $this->post($url, ['status' => 'confirmed', 'reason' => 'Khách quen'])->assertForbidden();
+    expect($transfer->fresh()->order_status->value)->toBe('pending');
+
+    ($this->staff)(['orders.manage', 'orders.override_status']);
+    $this->post($url, ['status' => 'confirmed'])->assertSessionHasErrors();
+    $this->post($url, ['status' => 'confirmed', 'reason' => 'Khách quen, giao trước trả sau'])->assertSessionHasNoErrors();
+    expect($transfer->fresh()->order_status->value)->toBe('processing')
+        ->and(DB::table('audit_logs')->where('action', 'order.status_overridden')->where('subject_id', (string) $transfer->id)->exists())->toBeTrue();
+});
+
+it('đơn 0 đồng không có tiền phải chờ: vẫn xác nhận được', function () {
+    $order = ($this->place)('manual_bank_transfer');
+    DB::table('orders')->where('id', $order->id)->update(['total_amount' => 0]);
+    ($this->staff)();
+
+    $this->post("/admin/orders/orders/{$order->id}/confirm")->assertSessionHasNoErrors();
+    expect($order->fresh()->order_status->value)->toBe('processing');
 });
 
 it('plugin cắm thao tác đổi trạng thái (OrderStatusAction): hiện khi áp dụng + đủ quyền; validate ô nhập; perform qua contract Core; audit', function () {

@@ -24,7 +24,7 @@ flowchart LR
 | ② Đẩy lên hãng | Vận đơn `pending_booking` → "Chờ đóng gói" | Đẩy lên hãng (hãng API, hàng loạt) / nhập mã / nhập file; bàn giao shipper | `created` → `picked_up` (trừ tồn) → hãng cập nhật tới `delivered` |
 | ③ Đổi trả | Yêu cầu `requested` → "Đổi/trả chờ duyệt" | `ReturnService::approve`/`reject`, nhận hàng, hoàn tất | Nhập kho hàng bán được, hoàn tiền/đơn thay thế |
 
-- Đơn **đã trả tiền trước** (cổng online báo `paid`/`authorized`, hoặc nhân viên xác nhận đã nhận chuyển khoản — chính là chốt ① của đơn chuyển khoản) tự sang `confirmed`; đơn chuyển khoản/online chưa trả nằm ở "Chờ thanh toán", không vào "Cần xác nhận".
+- Đơn **đã trả tiền trước** (cổng online báo `paid`/`authorized`, hoặc nhân viên xác nhận đã nhận chuyển khoản — chính là chốt ① của đơn chuyển khoản) tự sang `confirmed`; đơn chuyển khoản/online chưa trả nằm ở "Chờ thanh toán", không vào "Cần xác nhận" và **không xác nhận được** bằng nút, hàng loạt hay `OrderActions` của plugin (`OrderPolicy::canConfirm`): xác nhận trước thì vận đơn đi với tiền thu hộ bằng 0. Cố ý giao trước thu sau: đổi trạng thái ngoài trình tự (§3), cần `orders.override_status` và ghi chú.
 - **Mặc định có người, tự động là điểm mở rộng** ([ADR-046 §4](../19-adr/ADR-046-staffed-operations-vietnam.md#decision)): ① `vani.cod` `auto_confirm_mode` (`off` mặc định · `trusted` · `all`) hoặc plugin nghe `OrderPlaced`; ② `core.fulfillment.booking` ở Admin → Cài đặt (`manual` mặc định · `on_create`) hoặc plugin nghe `ShipmentCreated`/đặt theo đợt; ③ `ReturnPolicy` của plugin trả `autoApprove`. Tự động hoá chỉ gọi đúng lệnh của nhân viên với nguồn `system` (có `order_events`/`return_events` như người làm).
 - **Hiện trạng (0.4.53):** chốt ① đúng mặc định (`vani.cod` 1.2.0 tắt tự xác nhận; danh sách "Cần xác nhận" có nhãn rủi ro theo SĐT). Chốt ② đúng mặc định từ 0.4.54 (`core.fulfillment.booking = manual`, "Đẩy lên hãng" hàng loạt). Chốt ③: `days_window` không tự duyệt, chính sách plugin tự duyệt có test. Kiểm chứng cả ba chốt ở mặc định và khi bật tự động: `tests/Feature/Operations/StaffedCheckpointsTest`.
 
@@ -155,7 +155,7 @@ Admin → đơn → thẻ Khách → "Sửa số", `OrderCommands::changePhone()
 ```mermaid
 stateDiagram-v2
     [*] --> pending: PlaceOrder
-    pending --> confirmed: thanh toán thành công / nhân viên xác nhận (COD, chuyển khoản)
+    pending --> confirmed: thanh toán thành công / nhân viên xác nhận đơn COD / xác nhận đã nhận chuyển khoản
     pending --> cancelled: hết hạn thanh toán / khách huỷ
     confirmed --> processing: đã phân bổ kho (internal) / đối tác nhận đơn (external)
     confirmed --> cancelled: huỷ trước xử lý

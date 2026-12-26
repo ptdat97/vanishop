@@ -81,6 +81,7 @@ return [
     'deletion_open_return' => 'đổi trả của đơn :number đang xử lý',
     'cannot_confirm_receipt' => 'Chỉ xác nhận đã nhận hàng khi đơn đã giao (hoặc đang giao đã lâu) và chưa xác nhận.',
     'confirm_blocked' => 'Chưa xác nhận được đơn: :reasons',
+    'confirm_unpaid' => 'Đơn trả trước chưa nhận được tiền. Khi tiền về, bấm "Xác nhận đã nhận tiền" ở thẻ Thanh toán, đơn sẽ tự được xác nhận.',
     'confirmation_not_pending' => 'Chỉ gửi yêu cầu xác nhận cho đơn đang chờ xác nhận.',
     'bulk_confirmation_sent' => 'Đã gửi yêu cầu xác nhận qua :channel cho :count đơn; bỏ qua :skipped đơn.',
 ];

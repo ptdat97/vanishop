@@ -81,6 +81,7 @@ return [
     'deletion_open_return' => 'the return of order :number is in progress',
     'cannot_confirm_receipt' => 'You can confirm receipt only once the order has been delivered (or has been in transit for a while).',
     'confirm_blocked' => 'Order cannot be confirmed yet: :reasons',
+    'confirm_unpaid' => 'This prepaid order has not been paid yet. Once the money arrives, use "Confirm money received" on the Payment card; the order is then confirmed automatically.',
     'confirmation_not_pending' => 'Only orders awaiting confirmation can be sent a confirmation request.',
     'bulk_confirmation_sent' => 'Sent confirmation requests via :channel for :count orders; skipped :skipped.',
 ];

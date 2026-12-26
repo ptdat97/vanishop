@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Modules\Ordering\Contracts\Data\OrderStatus;
+use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Shared\Support\Countries;
 
 /**
@@ -83,6 +84,12 @@ final class Order extends Model
         $address = $value === null ? [] : (array) $this->fromJson($value);
 
         return ($address['country_code'] ?? '') === '' ? [...$address, 'country_code' => Countries::store()] : $address;
+    }
+
+    /** Chờ nhân viên xác nhận (đơn trả trước chưa nhận được tiền thì chờ tiền, chưa chờ xác nhận). */
+    public function awaitsConfirmation(): bool
+    {
+        return OrderPolicy::canConfirm($this->order_status, (string) $this->payment_status, (int) $this->total_amount);
     }
 
     /**
