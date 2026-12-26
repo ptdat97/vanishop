@@ -22,6 +22,7 @@ use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\NativeCart;
 use Modules\Storefront\Application\Theme\Themes;
 use Modules\Storefront\Contracts\Data\SlotView;
@@ -262,7 +263,8 @@ it('chuyển khoản: trang cảm ơn có hướng dẫn chuyển khoản; xem �
     $this->post('/thanh-toan', ($this->checkout)(['payment_method' => 'manual_bank_transfer']));
     $order = Order::query()->withoutGlobalScopes()->sole();
 
-    $this->get("/don-hang/{$order->public_id}")->assertOk()->assertSee('0123456789')->assertSee($order->number)->assertDontSee('data-payment-qr', false);
+    $this->get("/don-hang/{$order->public_id}")->assertOk()->assertSee('0123456789')->assertSee($order->number)->assertDontSee('data-payment-qr', false)
+        ->assertSee(__('theme::order.payment_deadline', ['time' => StoreClock::format(DB::table('payments')->where('order_id', $order->id)->value('expires_at'))]));
 
     $this->flushSession();
     $this->get("/don-hang/{$order->public_id}")->assertNotFound();

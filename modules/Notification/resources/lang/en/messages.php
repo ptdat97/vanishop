@@ -34,6 +34,12 @@ return [
         'paid' => 'Paid.',
         'awaiting_payment' => 'Not paid yet, waiting for the customer to pay.',
     ],
+    'order_placed' => [
+        'awaiting_payment' => 'Your order is awaiting payment.',
+    ],
+    'order_cancelled' => [
+        'payment_timeout' => 'Reason: the payment deadline passed before the store received your payment. You are welcome to order again on our website.',
+    ],
     // Variables of the `payment_request` message.
     'payment_request' => [
         'bank' => 'Bank: :value',

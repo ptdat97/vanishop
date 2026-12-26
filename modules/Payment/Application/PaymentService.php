@@ -23,6 +23,7 @@ use Modules\Payment\Contracts\PaymentRejected;
 use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Contracts\RefundPayout;
 use Modules\Payment\Domain\PaymentStatus;
+use Modules\Payment\Events\PaymentInstructed;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
 use Modules\Shared\Domain\Money\Money;
@@ -126,6 +127,9 @@ final class PaymentService implements Payments
             'meta' => [...($payment->meta ?? []), 'action' => $this->records->serializeAction($initiation)],
         ]);
         $this->records->recordTransaction($payment, 'initiate', $initiation->gatewayReference ?? "initiate:{$payment->public_id}", null, 'ok', []);
+        if ($initiation->instructions !== []) {
+            event(new PaymentInstructed($payment->id, $payment->order_id, $payment->gateway_code, $payment->public_id));
+        }
 
         return $this->records->toView($payment);
     }

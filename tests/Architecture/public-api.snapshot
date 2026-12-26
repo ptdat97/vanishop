@@ -1680,6 +1680,12 @@ class Modules\Payment\Events\PaymentFailed
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Payment\Events\PaymentInstructed
+  __construct(int $paymentId, int $orderId, string $gatewayCode, string $paymentPublicId)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 class Modules\Payment\Events\RefundCompleted
   __construct(int $refundId, int $paymentId, int $orderId, int $amount, ?string $refundPublicId = NULL, ?string $paymentPublicId = NULL)
   static dispatch(...$arguments)

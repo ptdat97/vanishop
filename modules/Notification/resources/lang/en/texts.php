@@ -40,7 +40,7 @@ return [
         'order_out_delivery' => 'Order out for delivery',
         'order_placed' => 'Order placed',
         'order_updated' => 'Order changed by the store',
-        'payment_request' => 'Payment reminder (copied by staff, never sent automatically)',
+        'payment_request' => 'Payment instructions (prepaid orders)',
         'payment_received' => 'Payment received',
         'refund_completed' => 'Refund sent',
         'return_requested' => 'Return request received',

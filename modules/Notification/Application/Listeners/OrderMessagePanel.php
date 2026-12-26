@@ -77,7 +77,9 @@ final class OrderMessagePanel
     private function requests(OrderData $order, OrderDetail $detail): array
     {
         if ($detail->orderStatus === 'cancelled') {
-            return [[$this->messages->cancelled($order), '']];
+            $cancelled = array_find(array_reverse($detail->events), fn (array $event): bool => ($event['to'] ?? null) === 'cancelled');
+
+            return [[$this->messages->cancelled($order, $cancelled['reason'] ?? null), '']];
         }
 
         $shipped = array_values(array_filter($this->shipments->forOrder($order->id), fn (ShipmentView $shipment): bool => ! in_array($shipment->status, self::NOT_SHIPPED, true)));

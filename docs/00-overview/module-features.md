@@ -237,7 +237,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
 | Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh ngoài email là plugin (`vani.zalo-zns`) | — |
 | Lịch | Dọn nhật ký cũ (03:30) | `model:prune` (`NotificationLog` là `MassPrunable`) |
-| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged`, `PaymentCaptured`, `RefundCompleted`, `ReturnRequested`, `ReturnStatusChanged` và các event sửa đơn → gửi tin cho khách | — |
+| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged`, `PaymentInstructed`, `PaymentCaptured`, `RefundCompleted`, `ReturnRequested`, `ReturnStatusChanged` và các event sửa đơn → gửi tin cho khách | — |
 
 ### Integration (đóng băng tăng trưởng)
 

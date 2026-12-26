@@ -10,6 +10,7 @@ use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Ordering\Contracts\Data\OrderData;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Payment\Contracts\Data\PaymentView;
+use Modules\Payment\Contracts\Payments;
 use Modules\Returns\Contracts\Data\ReturnView;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\LocalizedUrls;
@@ -24,11 +25,15 @@ use Modules\Shared\Support\StoreLocale;
  */
 final class OrderMessages
 {
+    /** Lý do huỷ do hệ thống ghi khi đơn trả trước hết hạn thanh toán. */
+    private const string PAYMENT_TIMEOUT = 'payment_timeout';
+
     public function __construct(
         private readonly OrderReader $orders,
         private readonly OrderItemsText $items,
         private readonly MoneyFormatter $money,
         private readonly ReturnAddress $returnAddress,
+        private readonly Payments $payments,
     ) {}
 
     /** Đơn thay thế khi đổi hàng do hệ thống tạo: tin riêng, cùng khoá idempotency với tin đặt đơn. */
@@ -38,13 +43,17 @@ final class OrderMessages
 
         return $this->request($order, $exchange ? 'exchange_placed' : 'order_placed', "order_placed:{$order->id}", [
             'items' => $this->items->forOrder($order->id),
+            'payment_note' => $exchange ? '' : $this->awaitingPayment($order),
             ...($exchange ? ['original_order_number' => $this->originalNumber($order)] : []),
         ]);
     }
 
-    public function cancelled(OrderData $order): NotificationRequest
+    /** Lý do nhân viên ghi là nội bộ; chỉ nói khi đơn tự huỷ vì quá hạn thanh toán, việc khách không tự biết được. */
+    public function cancelled(OrderData $order, ?string $reason = null): NotificationRequest
     {
-        return $this->request($order, 'order_cancelled', "order_cancelled:{$order->id}");
+        return $this->request($order, 'order_cancelled', "order_cancelled:{$order->id}", [
+            'cancel_reason' => $reason === self::PAYMENT_TIMEOUT ? __('notification::messages.order_cancelled.payment_timeout', [], $this->locale($order)) : '',
+        ]);
     }
 
     /**
@@ -88,7 +97,7 @@ final class OrderMessages
         ]);
     }
 
-    /** Nhắc khách trả tiền: chỉ để nhân viên chép, hệ thống không tự gửi. */
+    /** Hướng dẫn khách tự trả tiền (tài khoản, nội dung chuyển khoản, hạn trả). Cổng online không có hướng dẫn thì chỉ để nhân viên chép. */
     public function paymentRequest(OrderData $order, PaymentView $payment): NotificationRequest
     {
         $locale = $this->locale($order);
@@ -101,7 +110,7 @@ final class OrderMessages
         return $this->request($order, 'payment_request', "payment_request:{$payment->publicId}", [
             'amount_due' => $this->amount($payment->amount, $payment->currencyCode, $locale),
             'payment_instructions' => implode("\n", $lines),
-            'payment_deadline' => $payment->expiresAt === null ? '' : $text('deadline', ['time' => (string) StoreClock::format($payment->expiresAt)]),
+            'payment_deadline' => $this->paymentDeadline($payment, $locale),
         ]);
     }
 
@@ -129,6 +138,23 @@ final class OrderMessages
             'return_address' => $return->status === 'approved' ? $text('address', $this->returnAddress->forOrder($order->id)) : '',
             'reject_reason' => $return->status === 'rejected' ? $text('reject_reason', trim((string) (array_last($return->events)['note'] ?? ''))) : '',
         ]);
+    }
+
+    /** Đơn trả trước chưa có tiền: cửa hàng chưa chuẩn bị hàng, quá hạn thì đơn tự huỷ. */
+    private function awaitingPayment(OrderData $order): string
+    {
+        $payment = $this->payments->latestForOrder($order->id);
+        if ($payment === null || $payment->status !== 'pending' || $this->payments->collectsOnDelivery($payment->gatewayCode)) {
+            return '';
+        }
+        $locale = $this->locale($order);
+
+        return trim(__('notification::messages.order_placed.awaiting_payment', [], $locale).' '.$this->paymentDeadline($payment, $locale));
+    }
+
+    private function paymentDeadline(PaymentView $payment, string $locale): string
+    {
+        return $payment->expiresAt === null ? '' : __('notification::messages.payment_request.deadline', ['time' => (string) StoreClock::format($payment->expiresAt)], $locale);
     }
 
     private function amount(int $amount, string $currency, string $locale): string

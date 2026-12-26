@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Notification\Persistence\Models\NotificationLog;
+use Modules\Ordering\Contracts\Data\OrderStatus;
+use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Tests\Feature\OrderEditHelpers as H;
 use Modules\Payment\Application\RefundService;
@@ -41,20 +43,40 @@ beforeEach(function () {
     $this->move = fn (ReturnRequest $return, string $to, ?string $note = null) => $this->post("/admin/returns/returns/{$return->id}/transition", ['to' => $to, 'note' => $note, 'lock_version' => $return->fresh()->lock_version])->assertSessionHasNoErrors();
 });
 
-it('đơn chuyển khoản: chờ tiền thì có tin nhắc kèm tài khoản để chép, không tự gửi; nhận tiền thì tự báo khách một lần', function () {
+it('đơn chuyển khoản: email đặt đơn báo đang chờ tiền và hạn trả, email riêng có tài khoản nhận tiền; nhận tiền thì báo một lần', function () {
     config(['vani.bank-transfer.account' => ['bank' => 'Vietcombank', 'account_number' => '0011001234567', 'account_name' => 'CUA HANG VANI']]);
     $order = ($this->place)(['payment_method' => 'manual_bank_transfer']);
     $request = ($this->messages)($order)['Chép tin nhắc thanh toán'];
     expect($request)->toContain('đang chờ thanh toán 330.000')->toContain("Ngân hàng: Vietcombank\nSố tài khoản: 0011001234567\nChủ tài khoản: CUA HANG VANI\n")->toContain("Nội dung chuyển khoản: {$order->number}")->toContain('Vui lòng thanh toán trước ')
-        ->and(($this->types)())->toBe(['order_placed']);
+        ->and(($this->types)())->toBe(['order_placed', 'payment_request'])
+        ->and(($this->mailed)())->toBe($request)
+        ->and(NotificationLog::query()->where('type', 'order_placed')->value('body'))->toContain("330.000 ₫\nĐơn đang chờ bạn thanh toán. Vui lòng thanh toán trước ");
 
     $payment = Payment::query()->where('order_id', $order->id)->sole();
     ($this->system)(fn () => app(Payments::class)->confirmManually($payment->id, 'đã thấy tiền'));
 
-    expect(($this->types)())->toBe(['order_placed', 'payment_received'])
+    expect(($this->types)())->toBe(['order_placed', 'payment_request', 'payment_received'])
         ->and(($this->mailed)())->toContain('đã nhận 330.000')
         ->and(($this->messages)($order))->not->toHaveKey('Chép tin nhắc thanh toán')
         ->and(($this->messages)($order)['Chép tin đã nhận tiền'])->toBe(($this->mailed)());
+});
+
+it('đơn chuyển khoản tự huỷ vì quá hạn: email nêu lý do; nhân viên huỷ thì lý do nội bộ không lộ ra', function () {
+    config(['vani.bank-transfer.account' => ['bank' => 'Vietcombank', 'account_number' => '0011001234567', 'account_name' => 'CUA HANG VANI']]);
+    $order = ($this->place)(['payment_method' => 'manual_bank_transfer']);
+    $this->travel(3)->days();
+    $this->artisan('vani:payment:expire');
+    expect(($this->mailed)())->toContain("đã được huỷ.\nLý do: quá hạn thanh toán")
+        ->and(($this->messages)($order)['Chép tin huỷ đơn'])->toBe(($this->mailed)());
+
+    $other = ($this->place)();
+    ($this->system)(fn () => app(OrderTransitions::class)->transition($other->id, OrderStatus::Cancelled, 'khách hay bùng hàng', 'staff'));
+    expect(($this->mailed)())->toContain("{$other->number} đã được huỷ.")->not->toContain('Lý do')->not->toContain('bùng');
+});
+
+it('đơn trả online: email đặt đơn báo hạn trả, không gửi thêm tin hướng dẫn', function () {
+    ($this->place)(['payment_method' => 'fake_online']);
+    expect(($this->types)())->toBe(['order_placed'])->and(($this->mailed)())->toContain('Đơn đang chờ bạn thanh toán.');
 });
 
 it('đơn COD giao xong thu tiền: chỉ có tin đã giao, không báo thêm đã nhận tiền', function () {
@@ -62,7 +84,8 @@ it('đơn COD giao xong thu tiền: chỉ có tin đã giao, không báo thêm �
     ($this->deliver)($order);
 
     expect(Payment::query()->where('order_id', $order->id)->value('status')->value)->toBe('paid')
-        ->and(($this->types)())->toBe(['order_placed', 'shipment_shipped', 'shipment_delivered']);
+        ->and(($this->types)())->toBe(['order_placed', 'shipment_shipped', 'shipment_delivered'])
+        ->and(NotificationLog::query()->where('type', 'order_placed')->value('body'))->not->toContain('chờ bạn thanh toán');
 });
 
 it('trả hàng: báo khách từng bước, hoàn tiền thì chỉ báo khi tiền đã chuyển', function () {

@@ -20,6 +20,7 @@ use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Events\PaymentCaptured;
+use Modules\Payment\Events\PaymentInstructed;
 use Modules\Payment\Events\RefundCompleted;
 use Modules\Returns\Contracts\Data\ReturnView;
 use Modules\Returns\Contracts\Returns;
@@ -52,7 +53,7 @@ final class SendOrderNotifications
 
     public function orderCancelled(OrderCancelled $event): void
     {
-        $this->send($event->orderId, 'order_cancelled', $this->messages->cancelled(...));
+        $this->send($event->orderId, 'order_cancelled', fn (OrderData $order): NotificationRequest => $this->messages->cancelled($order, $event->reason));
     }
 
     /** Phí giao, thêm hàng, đổi mẫu (L117). */
@@ -90,6 +91,16 @@ final class SendOrderNotifications
             }
 
             return $this->messages->shipment($order, $type, $event->shipmentId, $found);
+        });
+    }
+
+    /** Khách tự trả (chuyển khoản): gửi tài khoản nhận tiền và hạn trả. Đơn vừa huỷ hoặc đã trả thì thôi. */
+    public function paymentInstructed(PaymentInstructed $event): void
+    {
+        $this->send($event->orderId, 'payment_request', function (OrderData $order) use ($event): ?NotificationRequest {
+            $payment = $this->payments->view($event->paymentPublicId);
+
+            return $payment === null || $payment->status !== 'pending' || $order->status->value === 'cancelled' ? null : $this->messages->paymentRequest($order, $payment);
         });
     }
 

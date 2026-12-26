@@ -34,6 +34,12 @@ return [
         'paid' => 'Đã thanh toán.',
         'awaiting_payment' => 'Chưa thanh toán, đang chờ khách trả tiền.',
     ],
+    'order_placed' => [
+        'awaiting_payment' => 'Đơn đang chờ bạn thanh toán.',
+    ],
+    'order_cancelled' => [
+        'payment_timeout' => 'Lý do: quá hạn thanh toán mà cửa hàng chưa nhận được tiền. Bạn vẫn có thể đặt lại trên website.',
+    ],
     // Biến của tin `payment_request`.
     'payment_request' => [
         'bank' => 'Ngân hàng: :value',

@@ -14,6 +14,7 @@
         <x-theme::alert type="warning" as="section" class="mb-6" data-payment-retry>
             <p class="mb-3">{{ ($payment['status'] ?? null) === 'failed' ? __('theme::order.payment_was_not_successful') : __('theme::order.order_awaiting_payment') }}</p>
             @if ($payment['error'] ?? null)<p class="mb-3 text-danger">{{ $payment['error'] }}</p>@endif
+            @if ($payment['expires_at'] ?? null)<p class="mb-3" data-payment-deadline>{{ __('theme::order.payment_deadline', ['time' => vani_date($payment['expires_at'], 'datetime')]) }}</p>@endif
             <form action="{{ vani_route('storefront.order.pay', $order['id']) }}" method="post">
                 @csrf
                 <x-theme::button type="submit">{{ ($payment['status'] ?? null) === 'failed' ? __('theme::order.try_payment_again') : __('theme::order.pay_now') }}</x-theme::button>
@@ -34,6 +35,7 @@
     @if (($payment['action']['instructions'] ?? null) !== null && ($payment['status'] ?? null) !== 'paid')
         <x-theme::alert type="warning" as="section" class="mb-6">
             <h2 class="vani-panel-title mb-2">{{ __('theme::order.payment_instructions') }}</h2>
+            @if ($payment['expires_at'] ?? null)<p class="mb-3" data-payment-deadline>{{ __('theme::order.payment_deadline', ['time' => vani_date($payment['expires_at'], 'datetime')]) }}</p>@endif
             <dl class="grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] items-center gap-x-4 gap-y-3 sm:grid-cols-[11rem_minmax(0,1fr)]" data-payment-instructions>
                 @foreach ($payment['action']['instructions'] as $field => $value)
                     @php($label = $payment['action']['instruction_labels'][$field] ?? $field)

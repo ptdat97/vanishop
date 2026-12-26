@@ -1023,6 +1023,12 @@ class Modules\Payment\Events\PaymentCaptured
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Payment\Events\PaymentInstructed
+  __construct(int $paymentId, int $orderId, string $gatewayCode, string $paymentPublicId)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Pricing\Contracts\BulkPriceMode [experimental]
   const TAG = 'vani.pricing.bulk_modes'
   code(): string

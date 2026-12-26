@@ -83,6 +83,7 @@ const AFTER_COMMIT_POINTS = [
     'modules/Notification/NotificationServiceProvider.php: OrderCancelled → SendOrderNotifications@orderCancelled' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: OrderPlaced → AlertStaffOfNewOrder' => ['none', 'tin báo nhân viên, đơn vẫn nằm ở hàng đợi Cần xác nhận/Chờ thanh toán'],
     'modules/Notification/NotificationServiceProvider.php: OrderPlaced → SendOrderNotifications@orderPlaced' => ['none', 'tin gửi khách'],
+    'modules/Notification/NotificationServiceProvider.php: PaymentInstructed → SendOrderNotifications@paymentInstructed' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: PaymentCaptured → SendOrderNotifications@paymentCaptured' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: RefundCompleted → SendOrderNotifications@refundCompleted' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: ReturnRequested → SendOrderNotifications@returnRequested' => ['none', 'tin gửi khách'],

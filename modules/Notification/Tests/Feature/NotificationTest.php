@@ -177,7 +177,10 @@ it('cập nhật mẫu mặc định: mẫu còn nguyên được thay, mẫu nh
     $body = fn (string $type): string => (string) NotificationTemplate::query()->where(['type' => $type, 'channel' => 'mail', 'locale' => 'vi'])->value('body');
     $new = $body('order_placed');
     $later = require __DIR__.'/../../Persistence/Database/migrations/2026_12_24_000800_add_import_duties_note_to_mail_templates.php';
+    $payment = require __DIR__.'/../../Persistence/Database/migrations/2026_12_26_000200_add_payment_note_and_cancel_reason_to_mail_templates.php';
 
+    $payment->down();
+    expect($body('order_placed'))->not->toContain('{{ payment_note }}')->and($body('order_cancelled'))->not->toContain('{{ cancel_reason }}');
     $later->down();
     expect($body('order_placed'))->not->toContain('{{ import_duties_note }}');
     $migration->down();
@@ -185,6 +188,7 @@ it('cập nhật mẫu mặc định: mẫu còn nguyên được thay, mẫu nh
     NotificationTemplate::query()->where(['type' => 'shipment_shipped', 'locale' => 'vi'])->update(['body' => 'Cửa hàng tự viết']);
     $migration->up();
     $later->up();
+    $payment->up();
 
     expect($body('order_placed'))->toBe($new)->toContain('{{ items }}')->toContain('{{ order_url }}')
         ->and($body('shipment_shipped'))->toBe('Cửa hàng tự viết');

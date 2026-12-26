@@ -40,7 +40,7 @@ return [
         'order_out_delivery' => 'Đơn đang được giao',
         'order_placed' => 'Đặt đơn thành công',
         'order_updated' => 'Đơn được cửa hàng sửa',
-        'payment_request' => 'Nhắc thanh toán (nhân viên chép tay, không tự gửi)',
+        'payment_request' => 'Hướng dẫn thanh toán (đơn trả trước)',
         'payment_received' => 'Đã nhận tiền',
         'refund_completed' => 'Đã hoàn tiền',
         'return_requested' => 'Đã nhận yêu cầu đổi/trả',
