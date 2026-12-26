@@ -10,6 +10,7 @@ use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\Data\TotalsLine;
+use Modules\Checkout\Contracts\DiscountAllowance;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\Data\PlacedOrder;
@@ -38,6 +39,7 @@ final class CheckoutPoints
         private readonly OrderReader $orders,
         private readonly MoneyFormatter $money,
         private readonly CurrentCart $shopper,
+        private readonly DiscountAllowance $allowance,
     ) {}
 
     /**
@@ -52,7 +54,9 @@ final class CheckoutPoints
             return [];
         }
         $available = $this->ledger->available($context->customerId);
-        $max = $this->redeemable($this->merchandise($context->totals->lines, $context->totals->adjustments), $available);
+        // Quote đã trừ phần đổi điểm của chính plugin → cộng trả lại vào cả tiền hàng và phần còn giảm được.
+        $redeemed = $this->redemption($context->totals)['amount'] ?? 0;
+        $max = $this->redeemable($this->merchandise($context->totals->lines) + $redeemed, $available, array_sum($this->rooms($context->totals->lines)) + $redeemed);
         if ($max < max(1, $this->settings->minRedeem())) {
             return [];
         }
@@ -83,7 +87,8 @@ final class CheckoutPoints
 
     /**
      * `vani.service.checkout.totals`: chỉ khách đang đăng nhập (không phải hồ sơ tìm theo SĐT), trong giới hạn (D5); nhập vượt
-     * → dùng mức tối đa. Giảm giá phân bổ vào dòng theo thành tiền, kèm `Adjustment` để truy vết.
+     * → dùng mức tối đa. Giảm giá phân bổ vào dòng theo thành tiền, không quá phần dòng còn giảm được (trần giảm của cửa
+     * hàng) để số điểm trừ luôn khớp số tiền được giảm; kèm `Adjustment` để truy vết.
      */
     public function totals(TotalsContext $context): TotalsContext
     {
@@ -92,15 +97,15 @@ final class CheckoutPoints
         if ($requested <= 0 || $signedIn === null || $signedIn !== $context->customerId || $context->currencyCode !== config('vanishop.currency')) {
             return $context;
         }
-        $merchandise = $context->linesTotal()->amount;
-        $max = $this->redeemable($merchandise, $this->ledger->available($signedIn));
+        $rooms = $this->rooms($context->lines);
+        $max = $this->redeemable($this->merchandise($context->lines), $this->ledger->available($signedIn), array_sum($rooms));
         $points = min($requested, $max);
         if ($points < max(1, $this->settings->minRedeem())) {
             return $context;
         }
-        $amount = min($merchandise, $points * $this->settings->pointValue());
-        $shares = Money::of($amount, $context->currencyCode)->allocate(array_map(fn (TotalsLine $line): int => max(0, $line->total()->amount), $context->lines));
-        $lines = array_map(fn (TotalsLine $line, Money $share): TotalsLine => $line->withDiscount($line->discount->add($share)), $context->lines, $shares);
+        $amount = $points * $this->settings->pointValue();
+        $shares = $this->spread(Money::of($amount, $context->currencyCode), $context->lines, $rooms);
+        $lines = array_map(fn (TotalsLine $line, int $share): TotalsLine => $line->withDiscount($line->discount->add($context->money($share))), $context->lines, $shares);
 
         return $context->withLines($lines)->withAdjustment(new Adjustment(
             self::TYPE, LoyaltyServiceProvider::ID, null,
@@ -168,26 +173,45 @@ final class CheckoutPoints
         return null;
     }
 
-    private function redeemable(int $merchandise, int $available): int
+    private function redeemable(int $merchandise, int $available, int $room): int
     {
-        return Points::redeemable($merchandise, $this->settings->maxRedeemPercent(), $this->settings->pointValue(), $available);
+        return Points::redeemable($merchandise, $this->settings->maxRedeemPercent(), $this->settings->pointValue(), $available, $room);
+    }
+
+    /** @param  list<TotalsLine>  $lines */
+    private function merchandise(array $lines): int
+    {
+        return max(0, array_sum(array_map(fn (TotalsLine $line): int => $line->total()->amount, $lines)));
     }
 
     /**
-     * Tiền hàng trước phần giảm bằng điểm của chính plugin (quote đã có dòng đổi điểm thì cộng trả lại).
+     * Số tiền mỗi dòng còn giảm được theo Core.
      *
      * @param  list<TotalsLine>  $lines
-     * @param  list<Adjustment>  $adjustments
+     * @return list<int>
      */
-    private function merchandise(array $lines, array $adjustments): int
+    private function rooms(array $lines): array
     {
-        $total = array_sum(array_map(fn (TotalsLine $line): int => $line->total()->amount, $lines));
-        foreach ($adjustments as $adjustment) {
-            if ($adjustment->source === LoyaltyServiceProvider::ID) {
-                $total -= $adjustment->amount->amount;
-            }
+        return array_map(fn (TotalsLine $line): int => $this->allowance->remaining($line)->amount, $lines);
+    }
+
+    /**
+     * Chia tiền giảm theo thành tiền dòng; dòng đã đủ mức còn giảm được thì phần dư chia tiếp cho các dòng khác.
+     *
+     * @param  list<TotalsLine>  $lines
+     * @param  list<int>  $rooms  tổng không nhỏ hơn $amount
+     * @return list<int>
+     */
+    private function spread(Money $amount, array $lines, array $rooms): array
+    {
+        $shares = array_map(fn (): int => 0, $lines);
+        while ($amount->amount > 0) {
+            $weights = array_map(fn (TotalsLine $line, int $room, int $share): int => $share < $room ? $line->total()->amount : 0, $lines, $rooms, $shares);
+            $before = array_sum($shares);
+            $shares = array_map(fn (int $share, int $room, Money $part): int => min($room, $share + $part->amount), $shares, $rooms, $amount->allocate($weights));
+            $amount = Money::of($amount->amount - (array_sum($shares) - $before), $amount->currency);
         }
 
-        return max(0, $total);
+        return $shares;
     }
 }

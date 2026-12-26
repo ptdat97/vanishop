@@ -19,14 +19,16 @@ final class Points
         return intdiv(intdiv($base, $unit) * max(0, $multiplierBp), 10_000);
     }
 
-    /** Số điểm tối đa được dùng cho đơn: X% tiền hàng quy ra điểm, không vượt số dư. */
-    public static function redeemable(int $merchandise, int $percent, int $pointValue, int $available): int
+    /** Số điểm tối đa được dùng cho đơn: X% tiền hàng và số tiền các dòng còn giảm được, quy ra điểm, không vượt số dư. */
+    public static function redeemable(int $merchandise, int $percent, int $pointValue, int $available, int $room): int
     {
         if ($merchandise <= 0 || $pointValue <= 0) {
             return 0;
         }
 
-        return max(0, min($available, intdiv(intdiv($merchandise * max(0, min(100, $percent)), 100), $pointValue)));
+        $amount = min($room, intdiv($merchandise * max(0, min(100, $percent)), 100));
+
+        return max(0, min($available, intdiv($amount, $pointValue)));
     }
 
     /** Phần điểm theo tỷ lệ tiền (thu hồi/trả lại khi huỷ một phần, trả hàng). */

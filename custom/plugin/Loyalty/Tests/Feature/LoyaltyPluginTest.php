@@ -169,6 +169,51 @@ it('dùng điểm: quote và đơn cùng số tiền giảm, giới hạn % ti�
         ->and(loyaltyAccount($this->customer->id)->pending)->toBe(15);
 });
 
+it('món đang giảm sâu: chỉ trừ số điểm ứng với phần còn giảm được theo trần của cửa hàng', function () {
+    $this->ledger->adjust($this->customer->id, 1_000, 'Tặng', 'staff:1');
+    Checkout::promotion(['action_config' => ['basis_points' => 4_000]]);
+
+    // 200.000 đã giảm 80.000; trần 50% còn 20.000 = 200 điểm. Gợi ý ở ô nhập cũng là 200, kể cả khi quote đã trừ điểm.
+    [$cart, $headers] = loyaltyCart($this, [[$this->m, 1]], $this->token);
+    foreach ([null, 600] as $points) {
+        $payload = Checkout::orderPayload($points === null ? [] : ['extra' => [LoyaltyServiceProvider::ID => ['points' => $points]]]);
+        expect($this->postJson(LOYALTY_API."/checkout/{$cart}/quote", $payload, $headers)->assertOk()->json('data.extra_fields.0.help'))->toContain('tối đa 200 điểm');
+    }
+
+    $order = loyaltyOrder($this, [[$this->m, 1]], 600);
+    expect($order->totalAmount)->toBe(130_000)
+        ->and($order->meta[LoyaltyServiceProvider::ID])->toEqual(['redeem_points' => 200, 'redeem_amount' => 20_000])
+        ->and((int) DB::table('order_adjustments')->where('order_id', $order->id)->where('amount', '<', 0)->sum('amount'))->toBe(-100_000)
+        ->and(app(OrderReader::class)->lines($order->id)[0]->totalAmount)->toBe(100_000)
+        ->and(loyaltyAccount($this->customer->id)->available)->toBe(800);
+});
+
+it('dòng đã gần chạm trần nhận ít, phần dư của tiền đổi điểm chuyển sang dòng còn giảm được', function () {
+    $this->ledger->adjust($this->customer->id, 5_000, 'Tặng', 'staff:1');
+    // S 300.000 bán 160.000 → còn giảm được 10.000; M 200.000 → còn 100.000. Tổng 110.000 = 1.100 điểm.
+    Pricing::priceList(['type' => 'sale', 'priority' => 10], [$this->s->id => [160_000, 300_000]]);
+    $totals = fn (OrderData $order): array => collect(app(OrderReader::class)->lines($order->id))->pluck('totalAmount', 'variantId')->all();
+
+    $partial = loyaltyOrder($this, [[$this->s, 1], [$this->m, 1]], 500);
+    $max = loyaltyOrder($this, [[$this->s, 1], [$this->m, 1]], 9_000);
+
+    expect($totals($partial))->toEqual([$this->s->id => 150_000, $this->m->id => 160_000])
+        ->and($partial->meta[LoyaltyServiceProvider::ID])->toEqual(['redeem_points' => 500, 'redeem_amount' => 50_000])
+        ->and($totals($max))->toEqual([$this->s->id => 150_000, $this->m->id => 100_000])
+        ->and($max->meta[LoyaltyServiceProvider::ID])->toEqual(['redeem_points' => 1_100, 'redeem_amount' => 110_000]);
+});
+
+it('phần còn giảm được dưới mức tối thiểu: ẩn ô và không trừ điểm', function () {
+    $this->ledger->adjust($this->customer->id, 1_000, 'Tặng', 'staff:1');
+    Checkout::promotion(['action_config' => ['basis_points' => 4_900]]);
+
+    [$cart, $headers] = loyaltyCart($this, [[$this->m, 1]], $this->token);
+    expect($this->postJson(LOYALTY_API."/checkout/{$cart}/quote", Checkout::orderPayload(), $headers)->assertOk()->json('data.extra_fields'))->toBe([]);
+
+    loyaltyOrder($this, [[$this->m, 1]], 600);
+    expect(loyaltyAccount($this->customer->id)->available)->toBe(1_000);
+});
+
 it('huỷ cả đơn: bỏ điểm chờ và trả lại điểm đã dùng; huỷ một phần thu hồi theo tỷ lệ', function () {
     $this->ledger->adjust($this->customer->id, 1_000, 'Tặng', 'staff:1');
     $order = loyaltyOrder($this, [[$this->s, 1], [$this->m, 1]], 500);
