@@ -15,7 +15,7 @@
 | Queue worker | ✅ | Một web node (`VANI_WEB_NODES=1`, [ADR-052](../19-adr/ADR-052-sme-load-targets.md)): `php artisan queue:work` với queue `database`. Nhiều node: Horizon (`php artisan horizon`). Cả hai dưới supervisor — §6 |
 | Redis | Nhiều web node | Cache, session, queue (Horizon), lock của scheduler (`onOneServer`) dùng chung giữa node. Một node không bắt buộc; có Redis thì nên dùng cho `PULSE_INGEST_DRIVER` |
 | Scheduler | ✅ | Cron mỗi phút `php artisan schedule:run` — §6 |
-| Object storage S3-compatible | Khuyến nghị | Ảnh catalog (`VANI_MEDIA_DISK=s3`) + bucket backup riêng |
+| Object storage S3-compatible | ✅ cho backup | Bucket backup riêng, ngoài VPS (`vani:production:check` chặn khi thiếu, §9). Ảnh catalog trên S3 (`VANI_MEDIA_DISK=s3`) khuyến nghị; bắt buộc khi nhiều web node |
 | Node.js | Chỉ lúc build | `npm ci && npm run build` trên CI, không cần trên server |
 
 ### Bố trí Redis
@@ -47,7 +47,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `APP_URL` | `https://ten-mien` | URL ảnh, email, sitemap, callback cổng thanh toán. Ngoài `local`, **mọi** URL tuyệt đối sinh theo giá trị này, không theo header `Host` ([security §5.2](../15-security/security.md)) — đặt đúng domain công khai |
 | `LOG_LEVEL` | `info` (hoặc `warning`) | |
 | `LOG_STACK` | `json` | Mỗi dòng log một JSON có `extra.correlation_id` — đẩy vào hệ thu log, lọc theo một luồng đặt hàng |
-| `DB_*` | User riêng, chỉ quyền trên DB của app | MySQL cùng máy với web: đặt `DB_SOCKET` (unix socket) thay `127.0.0.1`. Mỗi request mở một kết nối TCP mới; ở vài trăm request/giây, cổng đã đóng nằm ở TIME_WAIT làm hết cổng tạm (`Can't assign requested address`) — gặp khi đo local 2026-12-03. MySQL ở máy khác: nới `net.ipv4.ip_local_port_range`, bật `net.ipv4.tcp_tw_reuse` Truy vấn ghép tham số ở client (`PDO::ATTR_EMULATE_PREPARES`, `config/database.php`): một vòng mạng mỗi truy vấn — DB ở máy khác càng lợi |
+| `DB_*` | User riêng, chỉ quyền trên DB của app | MySQL cùng máy với web: đặt `DB_SOCKET` (unix socket) thay `127.0.0.1`. Mỗi request mở một kết nối TCP mới; ở vài trăm request/giây, cổng đã đóng nằm ở TIME_WAIT làm hết cổng tạm (`Can't assign requested address`) — gặp khi đo local 2026-12-03. MySQL ở máy khác: nới `net.ipv4.ip_local_port_range`, bật `net.ipv4.tcp_tw_reuse`. Truy vấn ghép tham số ở client (`PDO::ATTR_EMULATE_PREPARES`, `config/database.php`): một vòng mạng mỗi truy vấn — DB ở máy khác càng lợi |
 | `VANI_WEB_NODES` | `1` (mặc định) hoặc số node | [ADR-052](../19-adr/ADR-052-sme-load-targets.md). `vani:security:check` và `vani:production:check` kiểm queue/cache/session theo số này |
 | `CACHE_STORE` / `SESSION_DRIVER` / `QUEUE_CONNECTION` | Một node: `database` / `database` / `database` (`file` cũng được cho cache/session). Nhiều node: `redis` / `redis` (hoặc `database`) / `redis` | Một node: `sync` (job chạy trong request) và `array` (không giữ gì giữa request) bị cảnh báo. Nhiều node cần store dùng chung; queue `redis` chạy bằng Horizon, Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)) |
 | `PULSE_INGEST_DRIVER` | `redis` | Mặc định `storage` ghi Pulse thẳng vào MySQL ở **mỗi request** (cả lượt trúng cache trang): các request chờ khoá dòng `pulse_aggregates` của nhau — thử tải trang chủ trúng cache 97 req/s so với ~650 req/s khi ingest qua Redis (0.5.124). Scheduler chạy `vani:pulse:digest` mỗi phút để đưa số liệu vào DB, không cần thêm tiến trình `pulse:work`; dashboard Pulse chậm tối đa ~1 phút. `vani:production:check` cảnh báo khi chưa đặt |
@@ -76,12 +76,9 @@ Không đặt `VANI_OTP_LOG_SENDER=true` ở production (ghi OTP ra log).
 **Storefront ngoài.** Đặt danh sách origin HTTPS trong `VANI_STOREFRONT_ALLOWED_ORIGINS` trước khi bật Headless. Origin HTTPS đã cấu hình bằng `VANI_STOREFRONT_URL` cũng được duyệt cho luồng nâng cấp. Admin lưu giá trị ưu tiên cho mode/URL, nhưng Laravel chỉ sinh link ra origin đã duyệt trên production. Toàn quyền `settings.manage` có thể đổi mode, origin và quản lý khóa.
 
 - **Xoay khóa.** Trong Admin, bấm **Tạo khóa**, sao chép rồi bấm **Lưu**. Có thể nhập khóa tạo bằng `openssl rand -hex 32`. Cấp cùng giá trị qua secret manager thành `VANISHOP_STOREFRONT_KEY`, deploy Next.js và xác nhận thời điểm dùng gần nhất. Thu hồi khóa cũ trong Admin. Có thể dùng tối đa tám khóa đồng thời. Việc thu hồi khóa cuối giữ danh sách rỗng, kể cả khi môi trường còn cấu hình cũ.
-- **Nâng cấp.** Migration băm khóa trước đây lưu ở Admin. Next.js có thể tiếp tục gửi cùng giá trị trong lúc nâng cấp. Bỏ `VANI_STOREFRONT_KEYS` khi đã đưa các khóa cần giữ vào Admin. Nếu quay về phiên bản trước hỗ trợ hash, cấp lại khóa trong Admin bằng bí mật phía Next.js. Khóa từng xuất hiện trong chat hoặc log cần được thay mới.
+- **Một nơi giữ khóa.** Bỏ `VANI_STOREFRONT_KEYS` khi đã đưa các khóa cần giữ vào Admin. Khóa từng xuất hiện trong chat hoặc log cần được thay mới.
 - **Phạm vi tin cậy.** Hạn mức khóa chỉ áp dụng cho route GET/HEAD công khai của Core. Muốn dùng cho route đọc công khai khác, khai báo từng tên route trong `VANI_STOREFRONT_TRUSTED_READ_ROUTES`. Dùng IP/CIDR cụ thể cho `VANI_TRUSTED_PROXIES` và giới hạn đường vào origin. Nếu tin định danh lượt xem do BFF gửi, khai báo thêm proxy dành riêng cho BFF trong `VANI_STOREFRONT_VIEWER_PROXIES`. Ingress của Next.js phải ghi đè header IP riêng trước khi bật `VANISHOP_TRUSTED_CLIENT_IP_HEADER`.
 - **Giám sát.** Kiểm tra `vani.storefront.server_key` trong Pulse theo nhóm `matched`, `invalid`, `missing`. Các nhóm chỉ thống kê luồng đọc đủ điều kiện. Dùng HTTPS giữa Next.js và VaniShop. Che `X-Vani-Storefront-Key` trong reverse proxy, APM và log request; đối chiếu bằng ID và thời điểm dùng trong Admin.
-
-
-**Nâng cấp cấu hình plugin:** các biến môi trường cấu hình plugin cũ không còn được đọc. Sau khi deploy bản này, nhập lại giá trị đang dùng trong Admin → Plugins trước khi bật/tiếp tục dùng plugin tương ứng. Giữ nguyên `APP_KEY` để giải mã các secret đã lưu.
 
 ### Cache và SEO của storefront headless
 
@@ -102,7 +99,7 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 | | `locale.timezone` (Admin → Cài đặt → Cửa hàng đặt thì thay), `locale.formats.*` | `Asia/Ho_Chi_Minh`; `d/m/Y`, `d/m/Y H:i`… |
 | | `locale.money.*` (dấu phân cách, ký hiệu), `currency` (`VANI_CURRENCY`) | `1.250.000 ₫`; `VND` |
 | | `tax.calculator` | `vn_vat_inclusive` |
-| Rate limit (request/phút/IP) | `rate_limits.storefront_api` (`VANI_RATE_STOREFRONT_API`), `storefront_trusted` (`VANI_RATE_STOREFRONT_TRUSTED`, theo khoá storefront — không theo IP), `cart_create`, `checkout`, `order_track`, `customer_auth`, `payment_callbacks`, `shipping_webhooks`, `integration_anonymous` | 240, 3000, 30, 20, 10, 20, 600, 600, 60 |
+| Rate limit (request/phút/IP) | `rate_limits.storefront_api` (`VANI_RATE_STOREFRONT_API`), `storefront_trusted` (`VANI_RATE_STOREFRONT_TRUSTED`, theo khoá storefront — không theo IP), `cart_create`, `checkout`, `voucher`, `order_track`, `customer_auth`, `payment_callbacks`, `shipping_webhooks`, `integration_anonymous` | 240, 3000, 30, 20, 10, 10, 20, 600, 600, 60 |
 | Bảo mật | `admin.login_max_attempts` (`VANI_ADMIN_LOGIN_MAX_ATTEMPTS`), `customer.otp.ttl`/`max_attempts` (`VANI_OTP_TTL`, `VANI_OTP_MAX_ATTEMPTS`), `integration.signature_tolerance` | 5; 300 giây/5 lần; 300 giây |
 | Plugin | `plugins.breaker.threshold`/`cooldown` (`VANI_PLUGIN_BREAKER_*`) | 5 lỗi/phút → bỏ qua 300 giây |
 | Ảnh, thanh toán | `media.max_upload_kb` (`VANI_MEDIA_MAX_UPLOAD_KB`), `media.max_video_kb` (`VANI_MEDIA_MAX_VIDEO_KB`, video MP4/WebM), `media.max_files_per_upload`, `payment.reconcile_after_minutes` | 10240 KB, 102400 KB, 20 tệp; 5 phút |
@@ -205,7 +202,7 @@ Tạo `/etc/php/8.4/fpm/conf.d/99-vanishop.ini`. Cấu hình CLI (cron, worker) 
 ```ini
 expose_php = Off
 memory_limit = 512M
-upload_max_filesize = 110M      ; ≥ VANI_MEDIA_MAX_VIDEO_KB (mặc định 100 MB) — §5 lưu ý 11
+upload_max_filesize = 110M      ; ≥ VANI_MEDIA_MAX_VIDEO_KB (mặc định 100 MB) — §5 lưu ý 12
 post_max_size = 120M
 max_execution_time = 60
 date.timezone = UTC
@@ -397,7 +394,7 @@ Chạy trong thư mục release, bằng user `deploy`. Cron và worker chạy b�
 
 ```bash
 php artisan key:generate                # chỉ lần đầu, rồi cất APP_KEY vào kho bí mật — đổi key là mất secret plugin (§5 lưu ý 11)
-php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành) + VANI_INSTALL_PLUGINS + tạo "Kho chính"
+php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT, trình soạn thảo, khối trang chủ) + VANI_INSTALL_PLUGINS + tạo "Kho chính"
 php artisan vani:staff:create-owner owner@ten-mien "Tên chủ shop"   # hỏi mật khẩu; tài khoản Owner đầu tiên
 php artisan storage:link                # chỉ khi VANI_MEDIA_DISK=public
 php artisan vani:admin-path quan-tri-xxxx   # đổi đường dẫn Admin khỏi "admin" (ADR-020)
@@ -485,22 +482,20 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 ### Lưu ý khi deploy
 
-> **Bản 0.3.42 thêm plugin hệ thống `vani.phone-vn`** (luật SĐT Việt Nam). Deploy phải chạy `vani:install` (đã có ở bước trên): thiếu plugin này Core vẫn nhận `0912…` nhưng không kiểm đầu số, số sai như `0112…` cũng qua. `vani:plugin:doctor` báo `bundled_not_installed` khi còn thiếu.
-
 0. **Cổng CI.** `scripts/ci/deploy-gate.sh [SHA]` hỏi GitHub lượt CI do push lên `main` của đúng commit đó; mã thoát 1 khi CI đỏ, đang chạy, chưa có, không hỏi được GitHub, hoặc mã nguồn có sửa đổi chưa commit. Thư mục release không có `.git` thì truyền SHA đủ 40 ký tự. Repo riêng tư hoặc hết hạn mức API: đặt `GITHUB_TOKEN` chỉ có quyền đọc Actions. Rollback về release cũ (§8) không qua cổng này.
-1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy. Từ 0.5.137 `optimize` dựng file này **trước** khi cache config/route: bản cũ hơn dựng route cache thiếu route plugin ở release mới (trang chủ lỗi 500 vì thiếu route `vani.cms`, config plugin không gộp) cho tới lần `optimize` thứ hai.
+1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy.
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
 4. **Migration chạy trước khi chuyển traffic** trên luồng deploy tương thích. Cả schema lẫn định dạng dữ liệu phải đọc/ghi được ở hai release. Thêm cột nullable/bảng mới trước, chuyển code, rồi xoá cột cũ ở release sau.
-5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>` (chạy cả migration thêm mới khi version không đổi); `vani:production:check` không đạt khi còn migration plugin chưa chạy; `vani:plugin:doctor` liệt kê plugin cần nâng và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
+5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>` (chạy cả migration thêm mới khi version không đổi); `vani:production:check` không đạt khi còn migration plugin chưa chạy; `vani:plugin:doctor` liệt kê plugin cần nâng, plugin hệ thống chưa cài (`bundled_not_installed`) và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
 6. **Scheduler chỉ chạy trên một server** (`onOneServer`, cần cache dùng chung `CACHE_STORE=redis` hoặc `database`). Cron có thể đặt trên mọi node nhưng cache phải chung, không thì lệnh chạy trùng. Deploy không cần khởi động lại cron (§6).
 7. **Nginx phải chuyển request `/cache/` chưa có file về Laravel** (§7). Cấu hình kiểu `location ~* \.(jpg|png|webp)$ { try_files $uri =404; }` áp lên `/cache/` làm ảnh thu nhỏ không bao giờ được tạo (storefront mất ảnh). Sau khi bật/tắt `vani.media-webp` hoặc đổi chất lượng: `php artisan vani:media:cache --clear`.
 8. **Callback/webhook phải vào được từ Internet**, không bị allowlist Admin hay WAF chặn: `/api/payments/{gateway}/callback` (IPN cổng thanh toán, GET+POST), `/api/shipping/{carrier}/webhook`, `/api/integration/v1/*` (ERP/POS, xác thực HMAC). URL đăng ký với nhà cung cấp phải là `https://` theo `APP_URL`.
 9. **Đổi đường dẫn Admin** làm mất đường dẫn cũ (kể cả Horizon/Pulse dưới `/{admin}/system/...`) và đăng xuất mọi nhân viên; báo nhân viên trước. Route đã cache (`route:cache`) được dựng lại tự động; nhiều máy chủ dùng chung cache thì máy khác nhận giá trị mới ở request kế tiếp nhưng route cache của từng máy phải dựng lại (`php artisan route:cache`). Quên đường dẫn: `php artisan vani:admin-path`.
 10. **Cài/gỡ plugin trên production** (0.5.121), ở Admin hay bằng `vani:plugin:*`: Core tự dựng lại route cache (route của plugin chỉ đăng ký khi chưa có cache — thiếu bước này trang theme gọi `route()` của plugin lỗi 500) và gửi `queue:restart` để Horizon nạp tập plugin mới. Bật/tắt plugin đã cài không cần các bước này. Opcache `validate_timestamps=0` vẫn dùng được, **không cần reload PHP-FPM** sau lệnh: file cache plugin/route ghi lại (kể cả `php artisan route:cache` chạy tay) để dấu ở `bootstrap/cache/opcache-stamp.json`, request web kế tiếp của từng máy/pool PHP-FPM tự bỏ bản biên dịch cũ. Deploy mã mới vẫn reload PHP-FPM như §5. Nhiều máy chủ: chạy `php artisan optimize` trên từng máy.
 11. **Không đổi `APP_KEY`** trên hệ thống đang chạy: secret plugin lưu mã hoá trong Cấu hình sẽ không đọc được.
-11. **Upload ảnh tối đa 10 MB/ảnh**: đặt `client_max_body_size` (Nginx) và `upload_max_filesize`/`post_max_size` (PHP) ≥ 12M nếu upload nhiều ảnh một lần thì lớn hơn. **Video** (Thư viện ảnh, 0.3.91) giới hạn riêng `VANI_MEDIA_MAX_VIDEO_KB` (mặc định 100 MB): Nginx/PHP phải ≥ giới hạn này, nếu không request bị chặn trước khi tới ứng dụng.
-12. **Đóng băng deploy** 48 giờ trước và trong các đợt sale lớn ([operations §9](operations.md)).
+12. **Upload ảnh tối đa 10 MB/ảnh**: đặt `client_max_body_size` (Nginx) và `upload_max_filesize`/`post_max_size` (PHP) ≥ 12M, lớn hơn nếu upload nhiều ảnh một lần. **Video** (Thư viện ảnh, 0.3.91) giới hạn riêng `VANI_MEDIA_MAX_VIDEO_KB` (mặc định 100 MB): Nginx/PHP phải ≥ giới hạn này, nếu không request bị chặn trước khi tới ứng dụng. Mẫu ở §4.2 và §7 đã đủ cho cả video.
+13. **Đóng băng deploy** 48 giờ trước và trong các đợt sale lớn ([operations §9](operations.md)).
 
 ### Nâng qua migration đổi định dạng bộ sưu tập
 
@@ -537,7 +532,7 @@ stdout_logfile=/var/www/vanishop/shared/storage/logs/queue-bulk.log
 
 Queue `bulk` xử lý nhập sản phẩm, cập nhật tồn kho hàng loạt và phát mã giảm giá theo nhóm. Job dài nhất có timeout 600 giây. Redis và database giữ chỗ tối thiểu 660 giây (`REDIS_QUEUE_RETRY_AFTER`, `DB_QUEUE_RETRY_AFTER`) để worker khác chỉ lấy lại job sau khi đã qua timeout. Nếu worker chết khi đang giữ job, job có thể chờ hết khoảng giữ chỗ mới được nhận lại.
 
-Khi nâng cấp, thêm worker `bulk` và nạp lại cấu hình Supervisor cùng đợt triển khai. Worker giao dịch tiếp tục đọc queue `default` để xử lý các job tồn trước khi nâng cấp. Sau deploy chạy `php artisan queue:restart` để các worker database nạp mã mới sau khi xong job hiện tại. Cảnh báo `queue.wait` báo khi job chờ quá `VANI_ALERT_QUEUE_WAIT` (mặc định 120 giây).
+Sau deploy chạy `php artisan queue:restart` để các worker database nạp mã mới sau khi xong job hiện tại. Cảnh báo `queue.wait` báo khi job chờ quá `VANI_ALERT_QUEUE_WAIT` (mặc định 120 giây).
 
 **Horizon — nhiều web node** (supervisor):
 
@@ -606,7 +601,7 @@ server {
     server_name ten-mien;
     root /var/www/vanishop/current/public;
     index index.php;
-    client_max_body_size 50M;
+    client_max_body_size 120M;      # ≥ post_max_size của PHP (§4.2)
 
     # Asset Vite có hash trong tên file
     location /build/ { expires 1y; add_header Cache-Control "public, immutable"; try_files $uri =404; }
@@ -632,8 +627,7 @@ server {
 
 Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML cache trong ứng dụng (không cần CDN), phần riêng của khách tải bằng JS qua `/_vani/phien`. Cần **cron `schedule:run` mỗi phút** để thay đổi hiện sau ~1 phút (thiếu cron thì request tự chạy lô xoá, health check `scheduler` báo `degraded`). Nhiều server: cache trang cần store dùng chung (`CACHE_STORE=redis` hoặc `database`) — `vani:production:check` cảnh báo khi dùng `file`. `VANI_PAGE_CACHE=off`: mọi trang chạy có phiên, render sẵn theo khách, không cache. Khi đặt CDN trước app: `VANI_PAGE_CACHE=cdn`, cấu hình CDN theo các mục dưới, rồi `php artisan config:cache`. Hiển thị cho khách như nhau ở ba chế độ.
 
-
-- Khi bật: trang chủ, danh mục, thương hiệu, tìm kiếm, sản phẩm, CMS trả `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=600` và không `Set-Cookie`. Cấu hình CDN **tôn trọng header gốc** (không ép cache mọi thứ), khoá cache theo URL đầy đủ (gồm query cho tìm kiếm/lọc), không cache response có `Set-Cookie` hoặc `private`.
+- Ở chế độ `cdn`: trang chủ, danh mục, thương hiệu, tìm kiếm, sản phẩm, CMS trả `Cache-Control: public, max-age=0, s-maxage=300, stale-while-revalidate=600` và không `Set-Cookie`. Cấu hình CDN **tôn trọng header gốc** (không ép cache mọi thứ), khoá cache theo URL đầy đủ (gồm query cho tìm kiếm/lọc), không cache response có `Set-Cookie` hoặc `private`.
 - **Không** cache: `/_vani/*`, `/gio-hang`, `/thanh-toan`, `/don-hang/*`, `/tai-khoan/*`, `/api/*`, đường dẫn Admin. Các route này đã trả `private`/`no-store`, nhưng nên có rule loại trừ ở CDN cho chắc.
 - TTL đổi bằng `VANI_PAGE_CACHE_TTL` (giây); gỡ CDN thì về `VANI_PAGE_CACHE=app` trước. Header tag (`Cache-Tag`, đổi bằng `VANI_PAGE_CACHE_TAG_HEADER`) dùng khi xoá CDN theo tag (không có plugin tự xoá). Giá/tồn mới hiện trên CDN sau tối đa TTL — khi đổi giá đồng loạt (sale lớn), purge ở CDN hoặc hạ TTL trước đó.
 
@@ -684,7 +678,7 @@ Sự cố thường gặp:
 | Ảnh storefront 404 | Nginx chặn fallback `/cache/`; thư mục `public/cache` không ghi được | Sửa location §7; quyền ghi cho user PHP-FPM |
 | Một plugin làm sập site | Lỗi trong plugin | Tạm đặt `VANI_PLUGINS_SAFE_MODE=true` + `optimize` (không nạp plugin nào — site chạy Core, **không có thanh toán/giao hàng**), xác định plugin, `vani:plugin:disable <id>`, tắt safe mode |
 | `integration_outbox` degraded | Đối tác/ERP lỗi, message dead | Admin → Tích hợp; `vani:integration:replay` sau khi đối tác ổn |
-| Trang lỗi 500 (trang mặc định của Laravel, không theo theme), `/health` cache `fail` (503) | Redis chết, đầy bộ nhớ hoặc mất mạng ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)) | Không có dự phòng: sửa Redis (`redis-cli ping`, `INFO memory`, `maxmemory`). Redis chạy lại thì trang chạy tiếp; job đẩy trong lúc lỗi không vào queue, kiểm tra đơn trong khoảng đó (email, vận đơn) |
+| Trang lỗi 500 (trang tĩnh, không theo theme, có mã lỗi để tra log), `/health` cache `fail` (503) | Redis chết, đầy bộ nhớ hoặc mất mạng ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)) | Không có dự phòng: sửa Redis (`redis-cli ping`, `INFO memory`, `maxmemory`). Redis chạy lại thì trang chạy tiếp; job đẩy trong lúc lỗi không vào queue, kiểm tra đơn trong khoảng đó (email, vận đơn) |
 | IP khách trong log/allowlist toàn là IP LB | Thiếu `VANI_TRUSTED_PROXIES` | Đặt biến, `optimize` |
 
 ## 11. Bảo mật tối thiểu
@@ -697,7 +691,7 @@ Sự cố thường gặp:
 
 ## 12. Chưa có (cần biết khi vận hành)
 
-- **Cảnh báo tự động** đã có (0.3.30, [observability §7.1](../16-observability/observability.md)): email (Laravel Notification) tới `VANI_ALERT_EMAILS`, thêm Telegram/Slack/Zalo bằng plugin `AlertChannel` (custom notification channel). Vẫn cần dịch vụ giám sát ngoài gọi `/health` mỗi 1–5 phút, vì khi scheduler/server chết thì không còn gì tự gửi cảnh báo. Chưa có gọi điện on-call.
+- **Giám sát từ bên ngoài và gọi điện on-call.** Cảnh báo tự động qua email đã có ([observability §7.1](../16-observability/observability.md)), nhưng scheduler hoặc máy chủ chết thì không còn gì tự gửi: phải có dịch vụ ngoài gọi `/health` mỗi 1–5 phút. Kênh Telegram/Slack/Zalo cần plugin `AlertChannel`.
 - Tracing, Prometheus/Grafana chưa có ([observability](../16-observability/observability.md)).
 - PHP-FPM: đặt `pm.max_children` theo RAM (≈ RAM dành cho PHP ÷ bộ nhớ một tiến trình, thường 60–100 MB) và tăng `listen.backlog`. Số tiến trình quá ít thì quá tải sẽ thành lỗi `Connection refused` ở Nginx thay vì chậm dần — đo local 2026-12-03 với 5 tiến trình chịu được 500 đơn/phút nhưng không chịu được gấp đôi.
 - Một web node là cấu hình đã kiểm chứng và là cấu hình mở bán SME ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)); nhiều node cần Redis dùng chung (`VANI_WEB_NODES` > 1), media trên S3 và cân nhắc CDN trước `/cache/`.
@@ -759,7 +753,6 @@ Container chạy thêm Horizon (worker `queue:work database` vẫn chạy nhưng
 
 `public/storage` do Herd tạo là link tuyệt đối tới thư mục trên máy — container không đi theo được (ảnh không hiện trong Docker dev). Chạy một lần `php artisan storage:link --relative --force` trên máy: link tương đối dùng được cả Herd lẫn Docker. Chạy staging và dev cùng lúc trên một máy: đổi `APP_PORT`, `MAILPIT_PORT`, `DOCKER_SUBNET`, `DOCKER_K6_IP` và tên project (`-p`).
 
-
 ## 14. Danh mục lệnh `vani:*`
 
 ### Tác vụ vận hành trong Admin
@@ -800,7 +793,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 
 | Lệnh | Tham số | Lịch | Việc làm / khi dùng |
 |---|---|---|---|
-| `vani:install` | `--no-migrate` | | Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT VN), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
+| `vani:install` | `--no-migrate` | | Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT VN, trình soạn thảo, khối trang chủ), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
 | `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin, manifest Vite; cảnh báo khi chưa nhập mô tả và ảnh chia sẻ link. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
 | `vani:security:check` | | | Kiểm tra cấu hình bảo mật/vận hành theo chuẩn production: `APP_DEBUG`, `APP_URL`, Redis `noeviction`, `VANI_LOAD_TEST_IPS`… *Mã thoát 1* khi lỗi |
 | `vani:admin-path` | `{path?}`, `--reset` | | Không có tham số: in đường dẫn Admin hiện tại (dùng khi quên). Có `path`: đổi đường dẫn, làm đăng xuất mọi nhân viên (§5 lưu ý 9). `--reset`: về `admin` |
@@ -899,6 +892,11 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | `vani:einvoice:verify` | `vani.einvoice` | `--days=7` | 04:15 | Lập bù hoá đơn điều chỉnh khi trả hàng. In số đơn đã giao (hoặc hoàn tất) chưa có hoá đơn: nhân viên lập ở trang đơn. Tuần đầu sau khi bật plugin có thể gồm đơn giao trước đó |
 | `vani:workflow:run-due` | `vani.workflow` | `--limit=100` | Mỗi phút | Chạy lượt tự động hoá đến hạn: hết hạn chờ, thử lại, job bị mất |
 | `vani:workflow:catch-up` | `vani.workflow` | | Hằng giờ (phút 25) | Tạo lượt cho việc trong 24 giờ qua mà luật chưa nhận được sự kiện, gồm cả phát mã và gửi tin. Chạy lại không phát trùng. Log cảnh báo khi có lượt bù |
+| `vani:back-in-stock:sweep` | `vani.back-in-stock` | | Hằng giờ | Báo lô khách chờ kế tiếp cho SKU đang có hàng |
+| `vani:back-in-stock:prune` | `vani.back-in-stock` | | 03:40 | Đóng đăng ký chờ hàng quá hạn và xoá liên hệ cũ |
+| `vani:product-reviews:invite` | `vani.product-reviews` | | Hằng giờ (phút 20) | Gửi tin mời đánh giá cho đơn đã giao |
+| `vani:product-reviews:backfill` | `vani.product-reviews` | `--days=` | 03:50 (`--days=3`) | Nạp đơn đã giao để khách đánh giá được. Không ghi `--days` thì xét theo hạn đánh giá |
+| `vani:zalo-zns:sync` | `vani.zalo-zns` | | 04:20 | Đồng bộ mẫu tin và hạn mức gửi từ Zalo |
 | `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động |
 | `vani:warehouse:reconcile` | `vani.warehouse` | `--source=`, `--file=`, `--json=`, `--dry-run` | | Đối soát tồn với nguồn ngoài theo snapshot JSON. `--dry-run` chỉ ghi bảng đối soát, không áp số |
 
