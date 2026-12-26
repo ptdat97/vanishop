@@ -62,7 +62,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `DB_DUMP_GTID_PURGED` | `OFF` khi MySQL bật GTID | Mặc định `AUTO`: `backup:run` lỗi vì tài khoản ứng dụng không có quyền `RELOAD` |
 | `BACKUP_ARCHIVE_PASSWORD` | Chuỗi mạnh | File backup chứa dữ liệu khách |
 | `MAIL_*` | SMTP/dịch vụ email thật — hoặc để chủ shop tự đặt SMTP ở Admin → Cài đặt → Email gửi đi (ưu tiên hơn `.env`, có nút gửi thử) | Email đơn hàng, cảnh báo backup, cảnh báo vận hành |
-| `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`); trống = chỉ ghi log và hiện trên Tổng quan Admin |
+| `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`) và email kết quả sao lưu, dọn, kiểm bản sao lưu; trống = chỉ ghi log và hiện trên Tổng quan Admin |
 | Khóa máy chủ storefront (Admin → Cài đặt → Giao diện) | Khóa ngẫu nhiên 64 ký tự hex | Dùng cho lượt đọc công khai từ máy chủ Next.js. Chỉ toàn quyền cài đặt thêm hoặc thu hồi. VaniShop lưu hash và thời điểm dùng gần nhất. |
 | URL storefront ngoài (Admin → Cài đặt → Giao diện) | Origin công khai dùng HTTPS nếu có storefront ngoài | Khi chọn Headless, dùng cho link trong API, email và chuyển hướng sau thanh toán |
 | Chế độ storefront (Admin → Cài đặt → Giao diện) | Blade (mặc định) hoặc Storefront ngoài (Headless) | Headless cần URL storefront ngoài. Các trang Blade trả 404. Admin, API và callback vẫn hoạt động |

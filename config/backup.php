@@ -236,7 +236,8 @@ return [
         'notifiable' => Notifiable::class,
 
         'mail' => [
-            'to' => 'your@example.com',
+            // Cùng người nhận với cảnh báo hệ thống; trống thì không gửi. Bỏ địa chỉ sai: gói báo lỗi cấu hình và dừng cả lượt sao lưu.
+            'to' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_ALERT_EMAILS', ''))), fn (string $email): bool => filter_var($email, FILTER_VALIDATE_EMAIL) !== false)),
 
             'from' => [
                 'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
