@@ -201,6 +201,8 @@ class Modules\Checkout\Contracts\Data\TotalsLine
 class Modules\Checkout\Contracts\Data\VoucherPreviewResult
   __construct(string $code, Modules\Shared\Domain\Money\Money $discount, Modules\Shared\Domain\Money\Money $totalDiscount, ?Modules\Promotion\Contracts\Data\VoucherRejection $rejection, bool $attached = false, ?string $replaces = NULL)
   applicable(): bool
+interface Modules\Checkout\Contracts\DiscountAllowance
+  remaining(Modules\Checkout\Contracts\Data\TotalsLine $line): Modules\Shared\Domain\Money\Money
 interface Modules\Checkout\Contracts\FeeProvider [experimental]
   const TAG = 'vani.checkout.fees'
   fees(Modules\Checkout\Contracts\Data\TotalsContext $context): array

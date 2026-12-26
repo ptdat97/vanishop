@@ -15,6 +15,7 @@ use Modules\Checkout\Application\CheckoutFieldResolver;
 use Modules\Checkout\Application\CheckoutFlows;
 use Modules\Checkout\Application\CheckoutService;
 use Modules\Checkout\Application\CurrentLinePricing;
+use Modules\Checkout\Application\LineDiscountAllowance;
 use Modules\Checkout\Application\ReplacementOrderService;
 use Modules\Checkout\Application\Tax\ConfiguredTaxCalculator;
 use Modules\Checkout\Application\Tax\NoTax;
@@ -24,6 +25,7 @@ use Modules\Checkout\Application\Validators\ExtraFieldsValidator;
 use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\CheckoutFields;
 use Modules\Checkout\Contracts\CheckoutValidator;
+use Modules\Checkout\Contracts\DiscountAllowance;
 use Modules\Checkout\Contracts\ReplacementOrders;
 use Modules\Checkout\Contracts\ShippingRateProvider;
 use Modules\Checkout\Contracts\TaxCalculator;
@@ -48,6 +50,7 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(Checkout::class, CheckoutService::class);
+        $this->app->bind(DiscountAllowance::class, LineDiscountAllowance::class);
         $this->app->bind(VoucherPreview::class, CheckoutService::class);
         $this->app->bind(LinePricing::class, CurrentLinePricing::class);
         $this->app->bind(ReplacementOrders::class, ReplacementOrderService::class);
