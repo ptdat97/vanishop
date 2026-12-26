@@ -22,6 +22,11 @@ final class SyncAccount implements ShouldBeUnique, ShouldQueue
 
     public int $uniqueFor = 300;
 
+    public function __construct()
+    {
+        $this->onQueue('bulk');
+    }
+
     public function handle(AccountSync $sync): void
     {
         $sync->run();

@@ -60,3 +60,23 @@ it('action Admin kiểm tra quyền (trực tiếp, FormRequest, helper hoặc s
 
     expect($offenders)->toBe([]);
 });
+
+it('job chạy quá 80 giây (timeout của worker giao dịch) nằm ở queue bulk', function () {
+    // Job dài ở queue `default` chiếm worker đang gửi tin, đặt vận đơn (production §6). Job `Batchable` vào `bulk` qua BulkRun.
+    $found = 0;
+    $offenders = [];
+    foreach (['modules', 'custom/plugin'] as $directory) {
+        foreach (conventionSources(base_path($directory)) as $path => $source) {
+            if (preg_match('/public int \$timeout = (\d+);/', $source, $match) !== 1 || (int) $match[1] <= 80) {
+                continue;
+            }
+            $found++;
+            if (! str_contains($source, "onQueue('bulk')") && preg_match('/^    use [^;]*\bBatchable\b/m', $source) !== 1) {
+                $offenders[] = "{$directory}/{$path}";
+            }
+        }
+    }
+
+    expect($found)->toBeGreaterThanOrEqual(5, 'Không thấy job dài — mẫu tìm kiếm đã lỗi thời?')
+        ->and($offenders)->toBe([]);
+});
