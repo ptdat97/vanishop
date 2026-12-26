@@ -35,6 +35,14 @@ VaniShop là **Commerce Kernel** của Owner, chạy **một cửa hàng** ([ADR
 - **Plugin độc lập** — plugin chỉ dùng API `#[PluginApi]`, có version riêng, bật/tắt và nâng cấp không cần sửa Core hay plugin khác.
 - **Hiệu năng được đo bằng test** — số truy vấn của trang/API nóng được khoá bằng test, không tăng theo số sản phẩm/SKU/dòng; mỗi lần tối ưu có số đo trước/sau và test đỏ trên code cũ.
 
+### Hướng tới nhiều nước, Core không theo luật nước nào
+
+> **VaniShop hướng tới bán ở nhiều nước. Core trung lập với thị trường; thuế, địa giới, số điện thoại, thanh toán, giao hàng và yêu cầu pháp lý của từng nước nằm ở plugin.** (Owner, 2026-12-26 — [ADR-062](../19-adr/ADR-062-market-neutral-core.md))
+
+- Việt Nam là thị trường đầu tiên và là bộ plugin đầu tiên, không phải mặc định viết trong Core.
+- Mở thêm một nước là bật thị trường, thêm plugin và cấu hình; không sửa Core.
+- Vẫn là một cửa hàng D2C của Owner bán ra nhiều nước, không phải nền tảng cho nhiều người bán ([§4](#4-không-nằm-trong-phạm-vi-non-goals)).
+
 Với Owner, điều đó có nghĩa là:
 
 - **Một website** trên một domain, **một giao diện** (theme `vani-base`), một bộ cấu hình, một pháp nhân đứng tên bán hàng.
@@ -112,9 +120,9 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 | G2 | Single customer view | 100% đơn web gắn với 1 hồ sơ khách hàng hợp nhất |
 | G3 | Tồn kho chính xác | Chênh lệch tồn web so với kiểm kê thực tế < 0,5%; oversell < 0,1% đơn |
 | G4 | Tích hợp tự động qua module Integration (**đóng băng**) | Chỉ đo khi Owner mở lại kết nối ERP: ≥ 99% message tới hệ thống ngoài (ERP, ODO khi có) không cần can thiệp tay; độ trễ P95 < 60 giây |
-| G5 | Phù hợp thị trường VN | Hỗ trợ COD, chuyển khoản bằng mã QR, hoá đơn điện tử, địa chỉ 2 cấp mới; ví điện tử (MoMo, ZaloPay) chưa có, nằm trong [danh mục plugin](../05-plugin/plugin-catalog.md) |
+| G5 | Core trung lập, thị trường là plugin ([ADR-062](../19-adr/ADR-062-market-neutral-core.md)) | Core và theme không có tên luật hay cơ quan của nước nào (`MarketNeutralTest`); thêm một nước không sửa Core. Bộ plugin Việt Nam: COD, chuyển khoản bằng mã QR, hoá đơn điện tử, địa chỉ 2 cấp mới; ví điện tử (MoMo, ZaloPay) chưa có, nằm trong [danh mục plugin](../05-plugin/plugin-catalog.md) |
 | G6 | Hiệu năng | TTFB storefront P95 < 300 ms (cache nóng), LCP mobile < 2,5 s |
-| G7 | Pháp lý | Tuân thủ quy định TMĐT, bảo vệ dữ liệu cá nhân, hoá đơn điện tử |
+| G7 | Pháp lý theo từng nước | Mỗi nước đang bán có plugin tuân thủ; Việt Nam: `vani.compliance-vn`, `vani.einvoice`, `vani.tax-vn-vat` ([vietnam-localization](../03-domains/vietnam-localization.md)) |
 | G8 | Vận hành dễ thao tác cho SME ([§2.1](#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)) | Một đơn COD thường đi từ "Cần xác nhận" tới "Đang giao" chỉ trên danh sách đơn + trang đơn, không mở trang khác; việc lặp lại hằng ngày (xác nhận, đẩy lên hãng, bàn giao) có thao tác hàng loạt; nhân viên mới tự xử lý đơn trong ngày đầu |
 | G9 | Có người ở ba chốt ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)) | Với cấu hình mặc định: 100% đơn COD có nhân viên xác nhận trước khi tạo được mã vận đơn; 0 vận đơn đặt ở hãng mà nhân viên chưa bấm; 100% yêu cầu đổi trả có CSKH duyệt. Khi bật tự động: mọi bước tự động có lịch sử nguồn `system` + lý do. Mỗi chốt xử lý 50 đơn trong ≤ 5 thao tác (lọc → chọn tất cả → một nút) |
 | G10 | Core nhỏ, extension point có chủ đích, plugin độc lập, hiệu năng đo bằng test ([§2](#2-tầm-nhìn)) | Core không biết plugin, plugin chỉ dùng `#[PluginApi]` (`ArchitectureTest`, `MicrokernelTest`); mọi extension point nằm trong snapshot, đổi mà chưa cập nhật snapshot thì test đỏ (`PluginApiSnapshotTest`, `PublicApiSnapshotTest`); tăng version Core, API và plugin chỉ bắt buộc từ giai đoạn `stable` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)); trang/API nóng có test đếm truy vấn không tăng theo dữ liệu — 32 file test (2026-12-25, `grep -rln QueryLog modules custom tests --include='*Test.php' \| wc -l`). Hiện có 17 module Core (`config/modules.php`) và 37 plugin (`ls -d custom/plugin/*/ \| wc -l`) |
@@ -123,7 +131,7 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 
 - Danh sách hạng mục **không phải mục tiêu của dự án** (không hoãn, không đóng băng): [ADR-033](../19-adr/ADR-033-out-of-scope.md). Không thiết kế, không plugin, không extension point chuẩn bị cho chúng.
 - **Không** làm SaaS cho khách hàng khác (một bản cài đặt = một Owner).
-- **Không** làm nền tảng TMĐT toàn cầu: mặc định không chạy luồng khép kín không người, Core không xây chấm điểm gian lận/rủi ro hay quy trình kho nhiều bước (wave picking, đóng gói theo trạm). Ba chốt có người là thiết kế mặc định, không phải tạm thời; tự động hoá từng chốt là điểm mở rộng cho plugin ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)).
+- **Không** làm nền tảng TMĐT cho nhiều người bán hay cho mọi quy mô: bán ở nhiều nước vẫn là một cửa hàng. Mặc định không chạy luồng khép kín không người, Core không xây chấm điểm gian lận/rủi ro hay quy trình kho nhiều bước (wave picking, đóng gói theo trạm). Ba chốt có người là thiết kế mặc định, không phải tạm thời; tự động hoá từng chốt là điểm mở rộng cho plugin ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)).
 - **Không** thay thế ERP (kế toán, giá vốn, mua hàng, sản xuất) hay ODO (vận hành kho, pick–pack, điều phối vận chuyển).
 - **Không** tự xây POS (POS hiện hữu tích hợp qua API; POS riêng là tuỳ chọn về sau).
 - **Bán ra nước ngoài** từ chính cửa hàng này đã được đưa vào phạm vi, làm theo đợt: [ADR-061](../19-adr/ADR-061-cross-border-markets.md). Vẫn một cửa hàng, một pháp nhân, chung tồn kho.
