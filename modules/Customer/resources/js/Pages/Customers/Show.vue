@@ -57,7 +57,7 @@ const props = defineProps<{
         currency: string;
         placed_at: string;
     }>;
-    can: { merge: boolean; anonymize: boolean; segment: boolean };
+    can: { merge: boolean; anonymize: boolean; segment: boolean; export: boolean };
     segment: { customer_group_id: number | null; tags: string[]; groups: Array<{ id: number; code: string; name: string }> };
     extensions: ExtensionDetail & { id: number };
     /** Ghi chú CSKH (nhân viên + plugin, EP v3 X6). */
@@ -215,7 +215,7 @@ async function anonymize(): Promise<void> {
             </section>
 
             <section
-                v-if="customer.status === 'active' && (can.merge || can.anonymize)"
+                v-if="customer.status === 'active' && (can.merge || can.export || can.anonymize)"
                 class="space-y-3 rounded-lg border border-slate-200 bg-white p-4 text-sm"
             >
                 <h2 class="font-semibold">{{ t('customer::admin.customers_show.actions') }}</h2>
@@ -227,6 +227,10 @@ async function anonymize(): Promise<void> {
                     </p>
                     <button type="submit" :class="secondaryButton" :disabled="mergeForm.processing">{{ t('customer::admin.customers_show.merge') }}</button>
                 </form>
+                <div v-if="can.export" class="space-y-2">
+                    <a :href="`${baseUrl}/${customer.id}/export`" :class="secondaryButton" data-export>{{ t('customer::admin.customers_show.data_export') }}</a>
+                    <p class="text-xs text-slate-500">{{ t('customer::admin.customers_show.data_export_hint') }}</p>
+                </div>
                 <button v-if="can.anonymize" :class="dangerButton" @click="anonymize">{{ t('customer::admin.customers_show.anonymise') }}</button>
             </section>
         </div>

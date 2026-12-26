@@ -390,6 +390,7 @@ const STOREFRONT_API_READ_PAIRS = [
     'storefront.account.addresses' => ['api.storefront.v1.me.addresses.index'],
     'storefront.account.addresses.create' => ['api.storefront.v1.address.provinces', 'api.storefront.v1.address.wards'],
     'storefront.account.addresses.edit' => ['api.storefront.v1.me.addresses.index', 'api.storefront.v1.address.wards'],
+    'storefront.account.export' => ['api.storefront.v1.me.export'],
     'storefront.account.delete' => ['api.storefront.v1.me.deletion'],
     'storefront.p.vani-bundles.index' => ['api.storefront.x.vani-bundles.index'],
     'storefront.p.vani-cms.blog' => ['api.storefront.x.vani-cms.posts.index', 'api.storefront.x.vani-cms.categories.index'],
@@ -566,6 +567,8 @@ const STOREFRONT_VIEW_DATA = [
         'address' => 'view-only: địa chỉ đang sửa — một phần tử của GET /me/addresses',
         'format' => 'AddressOptions',
     ],
+    // Trả file tải về, không dựng trang.
+    'storefront.account.export' => [],
     'storefront.account.delete' => [
         'customer' => 'CustomerSessions',
         'blockers' => 'CustomerAccounts',

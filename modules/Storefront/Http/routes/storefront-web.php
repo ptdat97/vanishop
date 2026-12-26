@@ -117,6 +117,7 @@ foreach (InstalledLocales::codes() as $locale) {
                 Route::post($p('account.phone.code'), [AccountSettingsController::class, 'sendPhoneCode'])->middleware('throttle:vani-customer-auth')->name('account.phone.code');
                 Route::post($p('account.phone.verify'), [AccountSettingsController::class, 'verifyPhone'])->middleware('throttle:vani-customer-auth')->name('account.phone.verify');
                 Route::put($p('account.password'), [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:vani-customer-auth')->name('account.password.update');
+                Route::get($p('account.export'), [AccountSettingsController::class, 'export'])->middleware('throttle:vani-customer-auth')->name('account.export');
                 Route::get($p('account.delete'), [AccountSettingsController::class, 'deletion'])->name('account.delete');
                 Route::post($p('account.delete'), [AccountSettingsController::class, 'destroyAccount'])->middleware('throttle:vani-customer-auth')->name('account.delete.confirm');
                 Route::post($p('account.delete.code'), [AccountSettingsController::class, 'sendDeletionCode'])->middleware('throttle:vani-customer-auth')->name('account.delete.code');

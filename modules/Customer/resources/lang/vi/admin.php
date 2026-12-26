@@ -58,6 +58,8 @@ return [
         'customer_group_determines_member_prices' => 'Nhóm khách (quyết định giá thành viên)',
         'customer_pick_up_after_6pm' => 'vd. khách hẹn nhận sau 18h',
         'customer_service_notes' => 'Ghi chú CSKH',
+        'data_export' => 'Xuất dữ liệu cá nhân',
+        'data_export_hint' => 'Dùng khi khách yêu cầu. File có đủ họ tên, liên hệ, địa chỉ và đơn hàng; kiểm đúng người trước khi gửi.',
         'date_birth' => 'Ngày sinh:',
         'default' => '(mặc định)',
         'group_tags' => 'Nhóm & tag',

@@ -13,4 +13,5 @@ Route::post('customers/{customer}/notes', [CustomerController::class, 'addNote']
 Route::put('customers/{customer}/segment', [CustomerController::class, 'segment'])->where('customer', '[0-9A-Za-z]{26}')->name('customers.segment');
 Route::get('customers/{customer}', [CustomerController::class, 'show'])->where('customer', '[0-9A-Za-z]{26}')->name('customers.show');
 Route::post('customers/{customer}/merge', [CustomerController::class, 'merge'])->where('customer', '[0-9A-Za-z]{26}')->name('customers.merge');
+Route::get('customers/{customer}/export', [CustomerController::class, 'export'])->where('customer', '[0-9A-Za-z]{26}')->name('customers.export');
 Route::post('customers/{customer}/anonymize', [CustomerController::class, 'anonymize'])->where('customer', '[0-9A-Za-z]{26}')->name('customers.anonymize');

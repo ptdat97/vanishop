@@ -17,12 +17,14 @@ use Modules\Customer\Application\ConsentService;
 use Modules\Customer\Application\CustomerInsights;
 use Modules\Customer\Application\CustomerQueries;
 use Modules\Customer\Application\CustomerSegmentService;
+use Modules\Customer\Application\PersonalDataFile;
 use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\Data\Metric;
 use Modules\Extension\Contracts\Data\Series;
+use Modules\Identity\Contracts\AuditLogger;
 use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Ordering\Contracts\Data\OrderPermissions;
@@ -33,6 +35,7 @@ use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\Phones;
 use Modules\Shared\Support\StoreClock;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Khách hàng của cửa hàng.
@@ -120,6 +123,7 @@ final class CustomerController
                 'merge' => Gate::allows('customers.merge'),
                 'anonymize' => Gate::allows('customers.anonymize'),
                 'segment' => Gate::allows('customers.segment'),
+                'export' => $this->canExport(),
             ],
             'extensions' => ['id' => $model->id, 'actions' => $screen->actions('customer', 'detail'), 'tabs' => $screen->tabs('customer', $model->id)],
         ]);
@@ -138,6 +142,29 @@ final class CustomerController
         $lifecycle->merge($source->id, $target->id);
 
         return redirect()->route('admin.customers.show', $target->public_id)->with('success', __('customer::messages.merged'));
+    }
+
+    /**
+     * Khách yêu cầu bản sao dữ liệu cá nhân, kể cả khách vãng lai không có tài khoản. File không che liên hệ nên cần cả quyền xem liên hệ.
+     */
+    public function export(string $customer, CustomerQueries $queries, PersonalDataFile $file, AuditLogger $audit): BinaryFileResponse
+    {
+        Gate::authorize('customers.export');
+        Gate::authorize(OrderPermissions::CUSTOMER_CONTACTS);
+        $model = $queries->byPublicId($customer) ?? abort(404);
+        abort_unless($model->isActive(), 404);
+        $path = $file->write($model->id);
+        $audit->record('customer.data_exported', 'customer', $model->id);
+
+        return response()->download($path, 'du-lieu-khach-'.now(StoreClock::timezone())->format('Ymd-Hi').'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store',
+        ])->setPrivate()->deleteFileAfterSend();
+    }
+
+    private function canExport(): bool
+    {
+        return Gate::allows('customers.export') && Gate::allows(OrderPermissions::CUSTOMER_CONTACTS);
     }
 
     public function anonymize(string $customer, CustomerQueries $queries, AccountLifecycle $lifecycle): RedirectResponse

@@ -133,6 +133,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 | Đơn kẹt ở **Sự cố giao hàng** (giao không thành công, hoàn về) | Gọi khách; giao lại thì cập nhật theo hãng; hoàn về thì "Đã hoàn về" để nhập kho, rồi huỷ đơn |
 | Bảng kê COD có dòng lệch | Thanh toán → đối soát → xem từng dòng, ghi cách xử lý |
 | Khách báo chuyển khoản nhưng chưa thấy | Kiểm sao kê; khớp thì **Xác nhận đã nhận tiền**; không khớp thì giữ ở Chờ thanh toán và hỏi khách |
+| Khách xin bản sao dữ liệu cá nhân | Khách có tài khoản tự tải ở **Tài khoản → Hồ sơ → Tải dữ liệu của tôi**. Khách không có tài khoản: xác minh đúng người (gọi lại số trên đơn), người có quyền xuất mở trang khách, bấm **Xuất dữ liệu cá nhân** rồi gửi file cho khách. Không gửi cho số hoặc email lạ |
 | Cần biết ai đã sửa đơn, giá, tồn hoặc cài đặt | Owner mở **Hệ thống** → **Nhật ký thao tác**, gõ số đơn hoặc mã sản phẩm, bấm vào dòng để xem chi tiết |
 | Không bấm được nút (bị ẩn hoặc báo lỗi quyền) | Báo Owner kiểm vai trò ở **Nhân viên** |
 | Trang lỗi hoặc không đặt được đơn | Báo người phụ trách kỹ thuật kèm số đơn và giờ xảy ra; không thử đặt lại nhiều lần |

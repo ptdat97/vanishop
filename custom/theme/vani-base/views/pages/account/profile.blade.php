@@ -97,6 +97,9 @@
             <x-theme::button type="submit" variant="outline">{{ __('theme::account.save_preferences') }}</x-theme::button>
         </form>
 
+        <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ __('theme::account.data_export_title') }}</h2>
+        <p class="text-sm text-muted">{{ __('theme::account.data_export_intro') }} <a href="{{ vani_route('storefront.account.export') }}" class="underline underline-offset-4" download data-account-export>{{ __('theme::account.data_export_link') }}</a></p>
+
         <h2 class="vani-panel-title mb-4 mt-12 border-t border-border pt-6">{{ __('theme::account.delete_account') }}</h2>
         <p class="text-sm text-muted">{{ __('theme::account.deletion_intro') }} <a href="{{ vani_route('storefront.account.delete') }}" class="text-danger underline underline-offset-4">{{ __('theme::account.delete_account') }}</a></p>
         <x-vani::hook-slot name="vani.storefront.account.profile" :args="[$customer]" />

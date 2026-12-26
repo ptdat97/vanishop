@@ -148,6 +148,31 @@
                             "currency": {
                                 "type": "string"
                             },
+                            "contact": {
+                                "type": "object",
+                                "description": "Người đặt ghi trên đơn; có thể khác hồ sơ.",
+                                "properties": {
+                                    "full_name": {
+                                        "type": "string"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "Ghi chú khách để lại khi đặt."
+                            },
                             "shipping_address": {
                                 "type": "object",
                                 "additionalProperties": {

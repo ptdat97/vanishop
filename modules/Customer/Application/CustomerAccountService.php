@@ -20,6 +20,7 @@ final class CustomerAccountService implements CustomerAccounts
         private readonly AuthService $auth,
         private readonly AddressBook $addresses,
         private readonly AccountLifecycle $lifecycle,
+        private readonly PersonalDataFile $dataFile,
         private readonly ConsentService $consents,
         private readonly OtpService $otp,
     ) {}
@@ -75,6 +76,11 @@ final class CustomerAccountService implements CustomerAccounts
     public function deleteAddress(int $customerId, int $addressId): void
     {
         $this->addresses->delete($customerId, $addressId);
+    }
+
+    public function personalDataFile(int $customerId): string
+    {
+        return $this->dataFile->write($customerId);
     }
 
     public function deletionBlockers(int $customerId): array

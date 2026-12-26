@@ -458,6 +458,7 @@ interface Modules\Customer\Contracts\CustomerAccounts
   addAddress(int $customerId, array $data): array
   updateAddress(int $customerId, int $addressId, array $data): array
   deleteAddress(int $customerId, int $addressId): void
+  personalDataFile(int $customerId): string
   deletionBlockers(int $customerId): array
   requestDeletionCode(int $customerId, string $ip): array
   deleteAccount(int $customerId, ?string $password = NULL, ?string $code = NULL): void

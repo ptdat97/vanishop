@@ -2531,6 +2531,10 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.linked_accounts[].provider: string
     $.data.orders: array
     $.data.orders[]: object
+    $.data.orders[].contact: object optional
+    $.data.orders[].contact.email: string|null optional
+    $.data.orders[].contact.full_name: string optional
+    $.data.orders[].contact.phone: string optional
     $.data.orders[].currency: string
     $.data.orders[].lines: array
     $.data.orders[].lines[]: object
@@ -2566,6 +2570,7 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.orders[].lines[].variant_options[].name: string optional
     $.data.orders[].lines[].variant_options[].type: string optional
     $.data.orders[].lines[].variant_options[].value: string optional
+    $.data.orders[].note: string|null optional
     $.data.orders[].number: string
     $.data.orders[].placed_at: string (date-time)
     $.data.orders[].shipping_address: object

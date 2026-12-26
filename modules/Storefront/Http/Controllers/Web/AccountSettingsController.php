@@ -19,10 +19,12 @@ use Modules\Customer\Contracts\Requests\PasswordRequest;
 use Modules\Customer\Contracts\Requests\PhoneVerificationRequest;
 use Modules\Customer\Contracts\Requests\ProfileRequest;
 use Modules\Shared\Support\LocalizedUrls;
+use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\AddressOptions;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\ShipTo;
 use Modules\Storefront\Application\SignedInCustomer;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
  * Tài khoản khách trên native storefront: sửa hồ sơ, đặt/đổi mật khẩu, sổ địa chỉ (thêm/sửa/xoá/mặc định), xoá
@@ -146,6 +148,17 @@ final class AccountSettingsController
         $this->accounts->setPassword($customer->id, $data['current_password'] ?? null, $data['password'], (string) $request->session()->get(NativeCustomerSignIn::TOKEN, ''));
 
         return redirect()->to(LocalizedUrls::route('storefront.account.profile'))->with('status', __('storefront::messages.password_saved'));
+    }
+
+    /** Khách tải dữ liệu cá nhân của mình (bản đọc được của `GET /me/export`). */
+    public function export(Request $request): BinaryFileResponse
+    {
+        $path = $this->accounts->personalDataFile($this->required($request)->id);
+
+        return response()->download($path, 'du-lieu-ca-nhan-'.now(StoreClock::timezone())->format('Ymd').'.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store',
+        ])->setPrivate()->deleteFileAfterSend();
     }
 
     public function deletion(Request $request): View

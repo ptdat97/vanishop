@@ -58,6 +58,8 @@ return [
         'customer_group_determines_member_prices' => 'Customer group (determines member prices)',
         'customer_pick_up_after_6pm' => 'e.g. customer will pick up after 6pm',
         'customer_service_notes' => 'Customer service notes',
+        'data_export' => 'Export personal data',
+        'data_export_hint' => 'Use when the customer asks for it. The file has their name, contacts, addresses and orders; verify who is asking before you send it.',
         'date_birth' => 'Date of birth:',
         'default' => '(default)',
         'group_tags' => 'Group & tags',

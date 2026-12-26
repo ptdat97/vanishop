@@ -192,7 +192,7 @@ final class AccountLifecycle
             'orders' => array_map(fn (mixed $order): array => [
                 'number' => $order->number, 'placed_at' => $order->placedAt, 'status' => $order->customerStatus['label'],
                 'total' => $order->amounts['total'], 'currency' => $order->currencyCode,
-                'shipping_address' => $order->shippingAddress, 'lines' => $order->lines,
+                'contact' => $order->customer, 'note' => $order->note, 'shipping_address' => $order->shippingAddress, 'lines' => $order->lines,
             ], $orders),
         ];
     }

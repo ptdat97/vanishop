@@ -5,6 +5,7 @@ return [
     'actions' => [
         'customer.merged' => 'Merged customers',
         'customer.anonymized' => 'Anonymized customer',
+        'customer.data_exported' => 'Exported customer personal data',
         'customer.segment_changed' => 'Changed customer segment',
         'customer.group_changed' => 'Changed customer group',
         'customer.tagged' => 'Tagged customer',

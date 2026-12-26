@@ -5,6 +5,7 @@ return [
     'actions' => [
         'customer.merged' => 'Gộp hồ sơ khách',
         'customer.anonymized' => 'Ẩn danh khách',
+        'customer.data_exported' => 'Xuất dữ liệu cá nhân của khách',
         'customer.segment_changed' => 'Đổi nhóm và nhãn khách',
         'customer.group_changed' => 'Đổi nhóm khách',
         'customer.tagged' => 'Gắn nhãn khách',

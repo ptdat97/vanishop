@@ -57,6 +57,12 @@ interface CustomerAccounts
     public function deleteAddress(int $customerId, int $addressId): void;
 
     /**
+     * Ghi dữ liệu cá nhân của khách (hồ sơ, địa chỉ, đồng ý nhận tin, đơn hàng; như `GET /me/export`) ra file .xlsx tạm để khách
+     * tải về. Trả đường dẫn; người gọi xoá file sau khi gửi.
+     */
+    public function personalDataFile(int $customerId): string;
+
+    /**
      * Việc còn dở chặn xoá tài khoản (đơn chưa hoàn tất, đổi trả đang mở, việc do plugin báo qua `vani.customer.before_delete`).
      *
      * @return list<array{type: string, reference: string, label: string}>

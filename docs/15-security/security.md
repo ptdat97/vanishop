@@ -67,13 +67,13 @@ Phân quyền theo team ở **mức module** (Owner 2026-11-19): team không là
 - Màn này luôn che số điện thoại, email, địa chỉ, tên người nhận và số tài khoản, kể cả số điện thoại và email nằm trong ghi chú, vì `audit.view` không kèm `customers.pii`. Tên khách gõ trong ghi chú tự do không nhận ra được nên không che. Giá trị trong DB giữ nguyên như lúc ghi.
 - Ghi một hành động mới thì khai tên của nó, loại đối tượng và khoá mới trong nhóm dịch `<namespace>::audit` (`actions`, `subjects`, `fields`) của module hoặc plugin ghi (`AuditTextsTest`). Đối tượng có trang xem trong Admin thì module khai `Identity\Contracts\AuditSubjects` để hiện mã và link.
 
-## 4. Bảo vệ dữ liệu cá nhân (NĐ 13/2023, Luật BVDLCN 2025)
+## 4. Bảo vệ dữ liệu cá nhân (Luật BVDLCN 91/2025/QH15, NĐ 356/2025)
 
 | Yêu cầu | Thực hiện |
 |---|---|
 | Consent theo mục đích | `customer_consents` theo kênh gửi/mục đích, có nguồn & thời điểm; checkbox **không tick sẵn** |
 | Thông báo xử lý | Chính sách bảo mật của cửa hàng (pháp nhân vận hành), liên kết tại mọi form thu thập |
-| Quyền của chủ thể | Trang tài khoản: tải dữ liệu của tôi, rút consent, yêu cầu xoá tài khoản (ẩn danh hoá, giữ đơn hàng theo nghĩa vụ kế toán/thuế) |
+| Quyền của chủ thể | Trang hồ sơ: tải dữ liệu của tôi (file Excel), rút consent, xoá tài khoản (ẩn danh hoá, giữ đơn hàng theo nghĩa vụ kế toán/thuế). Khách vãng lai hoặc khách nhờ cửa hàng: Admin → Khách hàng → trang khách → **Xuất dữ liệu cá nhân**, cần cả `customers.export` (không thuộc vai trò mẫu nào) và `customers.pii`, mỗi lần xuất ghi nhật ký `customer.data_exported`. File có hồ sơ, địa chỉ, consent, đơn; chưa có dữ liệu của đổi trả, ghi chú CSKH và plugin (L161). Thời hạn trả lời theo NĐ 356/2025 cần tư vấn pháp lý xác nhận trước khi mở bán |
 | Thời hạn lưu | Ảnh khách gửi kèm yêu cầu đổi trả: xoá 90 ngày sau khi yêu cầu đóng (`core.returns.attachments_retention_days`, đặt ở Admin → Cài đặt; lệnh hằng đêm) và xoá ngay khi khách bị ẩn danh hoá (0.5.30). Nhật ký gửi tin: 6 tháng, xoá người nhận và nội dung ngay khi ẩn danh ([notification §5](../03-domains/notification.md#5-dữ-liệu)) |
 | Tối thiểu hoá | Không thu dữ liệu không cần; không lưu số thẻ (tokenize ở cổng TT) |
 | Mã hoá | TLS 1.2+; mã hoá cột nhạy cảm (số tài khoản ngân hàng hoàn tiền, secret tích hợp) bằng Laravel encrypted cast; key quản lý tách biệt |
