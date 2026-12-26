@@ -195,6 +195,20 @@ return [
         'attention' => ':count tác vụ cần xem (lỗi, bị ngắt hoặc trễ lịch).',
         'auto_refresh' => 'Đang tự cập nhật trong lúc tác vụ chạy.',
     ],
+    'failed_jobs' => [
+        'title' => 'Việc nền bị lỗi',
+        'subtitle' => 'Việc chạy ngầm đã thử hết số lần mà vẫn lỗi. Sửa nguyên nhân trước rồi hãy chạy lại.',
+        'empty' => 'Không có việc nền nào bị lỗi.',
+        'job' => 'Việc',
+        'error' => 'Lỗi',
+        'failed_at' => 'Lỗi lúc',
+        'queue' => 'Hàng đợi: :queue',
+        'not_retryable' => 'Không chạy lại được từ đây vì có thể đã ghi một phần. Kiểm tra dữ liệu rồi làm lại ở màn hình ban đầu.',
+        'retry' => 'Chạy lại',
+        'retry_confirm' => 'Chạy lại :count việc đã chọn? Việc không chạy lại được sẽ bị bỏ qua.',
+        'dismiss' => 'Bỏ khỏi danh sách',
+        'dismiss_confirm' => 'Bỏ :count việc đã chọn? Các việc này sẽ không được thực hiện và không khôi phục được.',
+    ],
     'operations_show' => [
         'run_mode' => 'Khi bấm Chạy ngay',
         'run_modes' => [

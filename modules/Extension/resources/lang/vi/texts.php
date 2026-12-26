@@ -185,6 +185,8 @@ return [
     ],
     'operations' => [
         'nav' => 'Tác vụ vận hành',
+        'tab_tasks' => 'Tác vụ',
+        'tab_failed_jobs' => 'Việc nền bị lỗi',
         'run_permission' => 'Chạy ngay tác vụ vận hành (Hệ thống → Tác vụ vận hành)',
         'skipped_overlapping' => 'Bỏ qua: tác vụ đang chạy.',
         'skipped_plugin_inactive' => 'Bỏ qua: plugin của tác vụ đã tắt.',

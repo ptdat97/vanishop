@@ -71,7 +71,7 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 | Vi phạm invariant (hết hàng, chuyển trạng thái sai) | Domain exception → rollback → HTTP 409/422 với mã lỗi ổn định (`inventory.insufficient_stock`) |
 | Lỗi hạ tầng tạm thời (deadlock, timeout DB) | Retry có giới hạn; quá giới hạn thì trả 503 |
 | Dịch vụ ngoài lỗi | Không ảnh hưởng transaction; outbox retry với backoff → dead letter → replay ([integration-platform](../11-integration/integration-platform.md)) |
-| Job lỗi | `tries` + `backoff`; hết lần thử thì vào `failed_jobs` + cảnh báo |
+| Job lỗi | `tries` + `backoff`; hết lần thử thì vào `failed_jobs` + cảnh báo; nhân viên chạy lại ở Admin → Tác vụ vận hành → Việc nền bị lỗi (trừ job `tries = 1`) |
 
 ## 6. Kiểm thử
 

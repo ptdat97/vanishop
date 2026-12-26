@@ -12,4 +12,7 @@ return [
     'operations_queued' => ':count task(s) running in the background; results appear on this page when they finish.',
     'operations_skipped' => 'Skipped (queued, running or not runnable manually): :tasks.',
     'operations_nothing_run' => 'Nothing was run: :tasks are queued, running or cannot be run manually.',
+    'failed_jobs_retried' => ':count jobs queued to run again. Jobs that still fail will show up here again.',
+    'failed_jobs_none_retried' => 'No jobs were retried: someone else already handled them, or they cannot be retried.',
+    'failed_jobs_dismissed' => ':count jobs removed from the list.',
 ];

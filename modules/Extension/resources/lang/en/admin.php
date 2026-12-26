@@ -195,6 +195,20 @@ return [
         'attention' => ':count task(s) need attention (failed, interrupted or overdue).',
         'auto_refresh' => 'Refreshing automatically while tasks run.',
     ],
+    'failed_jobs' => [
+        'title' => 'Failed jobs',
+        'subtitle' => 'Background jobs that failed after every attempt. Fix the cause before retrying.',
+        'empty' => 'No failed background jobs.',
+        'job' => 'Job',
+        'error' => 'Error',
+        'failed_at' => 'Failed at',
+        'queue' => 'Queue: :queue',
+        'not_retryable' => 'Cannot be retried here because it may have written part of its data. Check the data, then redo it from the original screen.',
+        'retry' => 'Retry',
+        'retry_confirm' => 'Retry :count selected jobs? Jobs that cannot be retried are skipped.',
+        'dismiss' => 'Remove from list',
+        'dismiss_confirm' => 'Remove :count selected jobs? They will not be carried out and cannot be restored.',
+    ],
     'operations_show' => [
         'run_mode' => 'When run now',
         'run_modes' => [

@@ -185,6 +185,8 @@ return [
     ],
     'operations' => [
         'nav' => 'Operation tasks',
+        'tab_tasks' => 'Tasks',
+        'tab_failed_jobs' => 'Failed jobs',
         'run_permission' => 'Run operation tasks now (System → Operation tasks)',
         'skipped_overlapping' => 'Skipped: the task is already running.',
         'skipped_plugin_inactive' => 'Skipped: the plugin of this task is disabled.',

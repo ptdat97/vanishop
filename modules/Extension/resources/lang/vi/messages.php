@@ -12,4 +12,7 @@ return [
     'operations_queued' => 'Đang chạy ngầm :count tác vụ, kết quả hiện trên trang khi chạy xong.',
     'operations_skipped' => 'Bỏ qua (đang chờ, đang chạy hoặc không chạy tay được): :tasks.',
     'operations_nothing_run' => 'Không có tác vụ nào được chạy: :tasks đang chờ, đang chạy hoặc không chạy tay được.',
+    'failed_jobs_retried' => 'Đã xếp hàng chạy lại :count việc. Việc vẫn lỗi sẽ hiện lại ở đây.',
+    'failed_jobs_none_retried' => 'Không có việc nào được chạy lại: đã được người khác xử lý, hoặc là việc không chạy lại được.',
+    'failed_jobs_dismissed' => 'Đã bỏ :count việc khỏi danh sách.',
 ];

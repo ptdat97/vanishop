@@ -13,6 +13,8 @@ return [
         'extension.plugin.seeded' => 'Nạp dữ liệu mẫu của plugin',
         'extension.plugin.failed' => 'Plugin bị lỗi',
         'operations.task_run' => 'Chạy tác vụ vận hành',
+        'operations.failed_jobs_retried' => 'Chạy lại việc nền bị lỗi',
+        'operations.failed_jobs_dismissed' => 'Bỏ việc nền bị lỗi khỏi danh sách',
         'plugin.action' => 'Thao tác của plugin',
         'plugin.tool' => 'Công cụ của plugin',
         'settings.updated' => 'Sửa cài đặt',
@@ -29,6 +31,7 @@ return [
     'subjects' => [
         'plugin' => 'Plugin',
         'operation_task' => 'Tác vụ vận hành',
+        'failed_job' => 'Việc nền bị lỗi',
         'settings' => 'Cài đặt chung',
         'setting' => 'Cài đặt',
         'market' => 'Thị trường',

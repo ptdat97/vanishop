@@ -159,7 +159,7 @@ final class AlertRules
                 }
                 $failed = DB::table('failed_jobs')->where('failed_at', '>=', now()->subHour())->count();
 
-                return $failed === 0 ? null : $this->incident(Alert::HIGH, 'Job queue thất bại', "{$failed} job thất bại trong 60 phút. Xem Horizon → Failed jobs.");
+                return $failed === 0 ? null : $this->incident(Alert::HIGH, 'Job queue thất bại', "{$failed} job thất bại trong 60 phút. Admin → Hệ thống → Tác vụ vận hành → Việc nền bị lỗi để xem lỗi và chạy lại.");
             },
             'backup.drill_stale' => function () use ($config): ?array {
                 if (! app()->isProduction()) {

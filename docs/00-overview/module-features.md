@@ -7,8 +7,8 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 734 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 551 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 737 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 554 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 56 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 37 | `php artisan vani:plugin:list` |
 
@@ -23,7 +23,7 @@
 |---|---|---|---|---|---|
 | 0 | Shared | Tiền, idempotency, số thứ tự, page cache; cửa hàng, thị trường và tỷ giá, cấu hình namespace (gộp Tenancy, [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) | (qua Extension → Cài đặt) | `GET /store` | [money](../02-architecture/money.md) |
 | 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, bộ lọc lưu sẵn, nhật ký thao tác | 38 route | — | [security](../15-security/security.md) |
-| 0 | Extension | Plugin, hook, cài đặt, thị trường, báo cáo, widget | 31 route | — | [extension-model](../04-extension/extension-model.md) |
+| 0 | Extension | Plugin, hook, cài đặt, thị trường, báo cáo, widget | 34 route | — | [extension-model](../04-extension/extension-model.md) |
 | 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 84 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Pricing | Bảng giá, giá hàng loạt, hạn mức giá | 24 route | giá thành viên | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Inventory | Tồn kho, giữ hàng, phiếu nhập, kiểm kê | 30 route | tồn bán được trên PDP | [inventory](../08-inventory/inventory.md) |
@@ -82,6 +82,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Báo cáo | Khung báo cáo do plugin cung cấp (`ReportProvider`), xem + xuất file | `reports`, `reports/{key}`, `reports/{key}/export` |
 | Mở rộng Admin | Nút hành động/công cụ của plugin trên tài nguyên Core, widget dashboard, menu Admin, trang tài khoản khách của plugin | `extensions/{resource}/actions|tools/{plugin}/{key}` |
 | Tác vụ vận hành | Danh sách tác vụ do Core/plugin khai báo (dựng lại chỉ mục, làm nóng ảnh…), chạy tay, xem lần chạy, cảnh báo khi hàng đợi bận | `operations`, `operations/run`, `operations/{task}` |
+| Việc nền bị lỗi | Việc trong hàng đợi đã hết lần thử: xem lỗi, chạy lại, bỏ khỏi danh sách | `operations/failed-jobs`, `operations/failed-jobs/retry|dismiss` |
 | An toàn | Circuit breaker khi plugin lỗi, plugin không tương thích `requires.*` không được nạp, xả dần plugin bị tắt | `vani:plugin:health` (15 phút), `vani:plugin:finish-draining` (5 phút) |
 
 ## Vòng 1 — Commerce Core

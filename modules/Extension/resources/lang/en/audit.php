@@ -13,6 +13,8 @@ return [
         'extension.plugin.seeded' => 'Seeded plugin data',
         'extension.plugin.failed' => 'Plugin failed',
         'operations.task_run' => 'Ran operation task',
+        'operations.failed_jobs_retried' => 'Retried failed background jobs',
+        'operations.failed_jobs_dismissed' => 'Dismissed failed background jobs',
         'plugin.action' => 'Plugin action',
         'plugin.tool' => 'Plugin tool',
         'settings.updated' => 'Updated setting',
@@ -29,6 +31,7 @@ return [
     'subjects' => [
         'plugin' => 'Plugin',
         'operation_task' => 'Operation task',
+        'failed_job' => 'Failed background job',
         'settings' => 'General settings',
         'setting' => 'Setting',
         'market' => 'Market',

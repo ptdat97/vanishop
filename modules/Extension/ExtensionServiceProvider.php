@@ -247,6 +247,8 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $navigation->add('plugins', 'Plugin', 'admin.plugins.index', 'admin.access', 810, when: fn (): bool => Gate::allows('extension.plugins.view') || $this->app->make(SettingsAdmin::class)->configurablePlugins() !== []);
         // Hiện khi có quyền sửa ít nhất một nhóm Cài đặt hệ thống.
         $navigation->add('operations', 'extension::texts.operations.nav', 'admin.operations.index', 'system.monitor', 825, group: 'system');
+        $navigation->tab('operations', 'tasks', 'extension::texts.operations.tab_tasks', 'admin.operations.index', 'system.monitor', 10, routes: ['admin.operations.*']);
+        $navigation->tab('operations', 'failed-jobs', 'extension::texts.operations.tab_failed_jobs', 'admin.operations.failed-jobs.index', 'system.monitor', 20);
         $navigation->add('settings', 'extension::texts.extension_service_provider.settings', 'admin.settings.index', 'admin.access', 840, when: fn (): bool => $this->app->make(SettingsAdmin::class)->canOpenAny(), group: 'system');
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));

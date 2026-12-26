@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Extension\Http\Controllers\Admin\AdminActionController;
 use Modules\Extension\Http\Controllers\Admin\AdminToolController;
 use Modules\Extension\Http\Controllers\Admin\CacheController;
+use Modules\Extension\Http\Controllers\Admin\FailedJobController;
 use Modules\Extension\Http\Controllers\Admin\MarketController;
 use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Controllers\Admin\PluginController;
@@ -49,4 +50,7 @@ Route::get('reports/{key}', [ReportController::class, 'show'])->where('key', '[a
 Route::get('reports/{key}/export', [ReportController::class, 'export'])->where('key', '[a-z0-9_-]+')->name('reports.export');
 Route::get('operations', [OperationTaskController::class, 'index'])->name('operations.index');
 Route::post('operations/run', [OperationTaskController::class, 'run'])->name('operations.run');
+Route::get('operations/failed-jobs', [FailedJobController::class, 'index'])->name('operations.failed-jobs.index');
+Route::post('operations/failed-jobs/retry', [FailedJobController::class, 'retry'])->name('operations.failed-jobs.retry');
+Route::post('operations/failed-jobs/dismiss', [FailedJobController::class, 'dismiss'])->name('operations.failed-jobs.dismiss');
 Route::get('operations/{task}', [OperationTaskController::class, 'show'])->where('task', '[a-z0-9][a-z0-9._-]*')->name('operations.show');

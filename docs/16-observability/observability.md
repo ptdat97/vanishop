@@ -113,7 +113,7 @@ Trạng thái lưu ở `alert_states`: sự cố mới → báo ngay; còn → n
 | `integration.dead` | Cao | Message outbox (không phải `order.*`) hoặc inbox ở `dead` |
 | `plugins.failed` | Cao | Plugin ở trạng thái `failed` |
 | `plugins.health` | Cao | `vani:plugin:health` báo `error` |
-| `jobs.failed` | Cao | Có job thất bại trong 60 phút |
+| `jobs.failed` | Cao | Có job thất bại trong 60 phút. Xem lỗi và chạy lại ở Admin → Hệ thống → Tác vụ vận hành → Việc nền bị lỗi |
 | `reconciliation.open` | Thường | Phiên đối soát tồn mới nhất của mỗi nguồn còn lệch, hoặc "Đối soát lệch" ở trang Thanh toán còn dòng chưa xử lý (cổng, sao kê, bảng kê COD) |
 
 Ngưỡng ở `vanishop.alerts` (`VANI_ALERT_OUTBOX_BACKLOG`, `VANI_ALERT_QUEUE_WAIT`). Scheduler chết thì lệnh này không chạy: dùng giám sát ngoài gọi `GET /health` (mục `scheduler`). Chưa có: tỷ lệ checkout lỗi theo 5 phút, replica lag, deadlock, slow query, gọi điện on-call.

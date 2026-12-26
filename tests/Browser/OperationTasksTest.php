@@ -1,6 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Application\Operations\RunOperationTaskJob;
 
@@ -31,4 +33,23 @@ it('lọc theo loại chạy; hộp xác nhận ghi tác vụ nào chạy luôn,
         ->assertNoJavaScriptErrors();
 
     Queue::assertPushed(RunOperationTaskJob::class, 1);
+});
+
+it('tab Việc nền bị lỗi: việc chỉ chạy một lần không có nút chạy lại, việc còn lại chạy lại được', function () {
+    foreach (['Modules\\Fulfillment\\Application\\BookShipmentJob' => 3, 'Modules\\Inventory\\Application\\ApplyStockChunkJob' => 1] as $class => $tries) {
+        DB::table('failed_jobs')->insert(['uuid' => (string) Str::uuid(), 'connection' => 'database', 'queue' => 'default', 'payload' => json_encode(['displayName' => $class, 'maxTries' => $tries, 'attempts' => 1, 'data' => []]), 'exception' => 'RuntimeException: hãng không trả lời', 'failed_at' => now()]);
+    }
+    $this->actingAs(T::staff(['admin.access', 'system.monitor', 'system.operations.run']), 'staff');
+
+    visit('/admin/operations')
+        ->click('Việc nền bị lỗi')
+        ->assertSee('hãng không trả lời')->assertCount('[data-not-retryable]', 1)
+        ->click('input[aria-label="Chọn Apply Stock Chunk Job"]')->assertDisabled('[data-failed-jobs-retry]')
+        ->click('input[aria-label="Chọn Apply Stock Chunk Job"]')
+        ->click('input[aria-label="Chọn Book Shipment Job"]')
+        ->click('[data-failed-jobs-retry]')
+        ->click('[role="alertdialog"] button[type="submit"]')
+        ->assertSee('Đã xếp hàng chạy lại 1 việc')
+        ->assertDontSee('Book Shipment Job')->assertSee('Apply Stock Chunk Job')
+        ->assertNoJavaScriptErrors();
 });
