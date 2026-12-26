@@ -1682,7 +1682,7 @@ html:not(.js) [data-js-only] {
 @layer components {
     .vani-site-footer .vani-footer-heading,
     .vani-site-footer .vani-panel-title {
-        @apply mb-0 text-sm leading-5 font-semibold tracking-normal normal-case text-primary md:mb-3;
+        @apply mb-0 text-sm leading-5 font-semibold tracking-normal normal-case text-primary md:mb-1;
     }
 
     .vani-site-footer .vani-footer-column {
@@ -1698,7 +1698,7 @@ html:not(.js) [data-js-only] {
     }
 
     .vani-site-footer nav ul {
-        @apply flex flex-col md:gap-2;
+        @apply flex flex-col;
     }
 
     .vani-site-footer nav li {
