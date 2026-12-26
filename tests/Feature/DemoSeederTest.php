@@ -5,6 +5,7 @@ use Database\Seeders\Demo\CatalogSeeder;
 use Database\Seeders\Demo\DemoClock;
 use Database\Seeders\Demo\DemoPassword;
 use Database\Seeders\Demo\DemoProducts;
+use Database\Seeders\Demo\DemoTour;
 use Database\Seeders\Demo\HomeBlocksSeeder;
 use Database\Seeders\Demo\LayoutSeeder;
 use Database\Seeders\Demo\MenuSeeder;
@@ -14,6 +15,8 @@ use Database\Seeders\Demo\StaffSeeder;
 use Database\Seeders\Demo\StoreSeeder;
 use Database\Seeders\Demo\TodaySeeder;
 use Database\Seeders\DemoSeeder;
+use Illuminate\Console\Command;
+use Illuminate\Console\OutputStyle;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -21,9 +24,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Extension\Testing\DemoContentContract;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\Menus\MenuRepository;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
 
 /*
 | Dữ liệu demo toàn dự án (database/seeders/DemoSeeder).
@@ -146,6 +152,21 @@ it('mẫu ba trục: Màu × Size × Chất liệu (danh sách thả xuống), t
 
     $skuId = DB::table('variants')->where('sku', DemoProducts::THREE_AXIS.'-BLK-S-COT')->value('id');
     expect(DB::table('mediables')->where('mediable_type', 'catalog.variant')->where('mediable_id', $skuId)->count())->toBe(0);
+});
+
+it('danh sách tài khoản demo chỉ in chủ cửa hàng khi tài khoản đó có thật; không có thì chỉ cách tạo', function () {
+    $print = function (): string {
+        $command = new Command;
+        $command->setOutput(new OutputStyle(new ArrayInput([]), $buffer = new BufferedOutput));
+        app(DemoTour::class)->print($command);
+
+        return $buffer->fetch();
+    };
+
+    expect($print())->not->toContain(StaffSeeder::OWNER)->toContain('vani:staff:create-owner')->toContain(StaffSeeder::ORDER_OPS);
+
+    StaffUser::factory()->create(['email' => StaffSeeder::OWNER]);
+    expect($print())->toContain(StaffSeeder::OWNER)->not->toContain('vani:staff:create-owner');
 });
 
 it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lại không trùng, chiến dịch hết hạn được làm mới', function () {

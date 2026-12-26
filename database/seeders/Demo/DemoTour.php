@@ -7,6 +7,7 @@ namespace Database\Seeders\Demo;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Modules\Identity\Persistence\Models\StaffUser;
 
 /** In sau khi seed: xem tính năng nào ở trang nào, và tài khoản để đăng nhập. Trang của plugin chưa bật thì không in. */
 final class DemoTour
@@ -29,10 +30,15 @@ final class DemoTour
 
         $password = DemoPassword::isKnown() ? DemoPassword::LOCAL : 'ngẫu nhiên, đặt lại bằng "Quên mật khẩu"';
         $command->info("Tài khoản demo (mật khẩu: {$password})");
+        // Ngoài máy dev, hoặc cửa hàng đã có chủ, StaffSeeder không tạo tài khoản chủ cửa hàng demo.
+        $hasOwner = StaffUser::query()->where('email', StaffSeeder::OWNER)->exists();
         $command->table(['Vai trò', 'Đăng nhập'], [
-            ['Chủ cửa hàng', StaffSeeder::OWNER], ['Xử lý đơn', StaffSeeder::ORDER_OPS], ['Marketing', 'marketing@example.com'], ['Nội dung', 'noi-dung@example.com'],
+            ...($hasOwner ? [['Chủ cửa hàng', StaffSeeder::OWNER]] : []), ['Xử lý đơn', StaffSeeder::ORDER_OPS], ['Marketing', 'marketing@example.com'], ['Nội dung', 'noi-dung@example.com'],
             ['Phân tích', 'phan-tich@example.com'], ['Khách VIP (giá riêng, điểm, yêu thích, giỏ có set)', DemoOrders::LAN], ['Khách thường (giỏ bỏ quên)', 'minhanh@example.com'],
         ]);
+        if (! $hasOwner) {
+            $command->line('Chưa có tài khoản chủ cửa hàng demo. Tạo chủ cửa hàng: php artisan vani:staff:create-owner <email> <tên>');
+        }
     }
 
     /** @return array<string, list<array{string, string, array<int|string, mixed>}>> nhóm => [tính năng, tên route, tham số] */
