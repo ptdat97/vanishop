@@ -34,6 +34,7 @@ use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderRecipientChangeRecorded;
+use Modules\Ordering\Events\UndeliveredLinesSettled;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderFee;
 use Modules\Ordering\Persistence\Models\OrderLine;
@@ -236,6 +237,7 @@ final class OrderCommands implements OrderActions, UndeliveredLines
             if (! OrderPolicy::canCancelUndelivered($order->order_status, (string) $order->fulfillment_status, (string) $order->payment_status)) {
                 throw OrderActionRejected::cannotCancelUndelivered();
             }
+            $fromTotal = $order->total_amount;
             $this->takeOut($order, $quantities, $reason, LineCancellationCause::Shop);
 
             // Phí giao nằm trong tiền thu hộ của kiện hoàn về: không còn kiện nào thu, giữ lại thì khoản COD không bao giờ đủ.
@@ -243,6 +245,7 @@ final class OrderCommands implements OrderActions, UndeliveredLines
             if ($order->payment_status === 'cod_pending' && $collected > 0 && $uncollected > 0 && $uncollected <= $order->shipping_amount) {
                 $this->applyShippingFee($order, $order->shipping_amount - $uncollected, $reason);
             }
+            event(new UndeliveredLinesSettled($order->id, $order->public_id, (string) Str::ulid(), $fromTotal, $order->total_amount, $reason));
         }, attempts: 3);
     }
 

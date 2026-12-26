@@ -37,6 +37,10 @@ return [
     'order_placed' => [
         'awaiting_payment' => 'Your order is awaiting payment.',
     ],
+    'shipment' => [
+        'package' => "This order ships in several parcels. This one contains:\n:items",
+        'remaining' => 'The rest of your order will arrive separately. We will keep you posted.',
+    ],
     'order_cancelled' => [
         'payment_timeout' => 'Reason: the payment deadline passed before the store received your payment. You are welcome to order again on our website.',
     ],

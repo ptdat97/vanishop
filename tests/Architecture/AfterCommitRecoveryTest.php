@@ -79,6 +79,7 @@ const AFTER_COMMIT_POINTS = [
     'modules/Notification/NotificationServiceProvider.php: CustomerMerged → MoveMergedMessages' => ['swept', 'vani:customers:replay', 'modules/Notification/Tests/Feature/ForgetCustomerMessagesTest.php'],
     'modules/Notification/NotificationServiceProvider.php: OrderAmountChanged → SendOrderNotifications@orderAmountChanged' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: OrderLinesCancelled → SendOrderNotifications@orderLinesCancelled' => ['none', 'tin gửi khách'],
+    'modules/Notification/NotificationServiceProvider.php: UndeliveredLinesSettled → SendOrderNotifications@undeliveredSettled' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: OrderLineVariantChanged → SendOrderNotifications@orderLineVariantChanged' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: OrderCancelled → SendOrderNotifications@orderCancelled' => ['none', 'tin gửi khách'],
     'modules/Notification/NotificationServiceProvider.php: OrderPlaced → AlertStaffOfNewOrder' => ['none', 'tin báo nhân viên, đơn vẫn nằm ở hàng đợi Cần xác nhận/Chờ thanh toán'],

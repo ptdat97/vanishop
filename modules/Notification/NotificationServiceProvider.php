@@ -38,6 +38,7 @@ use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderPlaced;
+use Modules\Ordering\Events\UndeliveredLinesSettled;
 use Modules\Payment\Events\PaymentCaptured;
 use Modules\Payment\Events\PaymentInstructed;
 use Modules\Payment\Events\RefundCompleted;
@@ -84,12 +85,15 @@ final class NotificationServiceProvider extends ModuleServiceProvider
 
         $catalog = $this->app->make(NotificationCatalog::class);
         $order = ['store_name', 'customer_name', 'order_number', 'total', 'order_url'];
+        $shipment = ['carrier', 'tracking_number', 'shipment_items'];
         $catalog->define(new NotificationType('order_placed', 'notification::texts.notification_service_provider.order_placed', [...$order, 'items', 'import_duties_note', 'payment_note']));
         $catalog->define(new NotificationType('exchange_placed', 'notification::texts.notification_service_provider.exchange_placed', [...$order, 'items', 'original_order_number']));
         $catalog->define(new NotificationType('order_updated', 'notification::texts.notification_service_provider.order_updated', [...$order, 'change', 'items', 'total_note', 'payment_note']));
         $catalog->define(new NotificationType('order_cancelled', 'notification::texts.notification_service_provider.order_cancelled', [...$order, 'cancel_reason']));
-        $catalog->define(new NotificationType('shipment_shipped', 'notification::texts.notification_service_provider.order_out_delivery', [...$order, 'carrier', 'tracking_number', 'import_duties_note']));
-        $catalog->define(new NotificationType('shipment_delivered', 'notification::texts.notification_service_provider.order_delivered', [...$order, 'carrier', 'tracking_number']));
+        $catalog->define(new NotificationType('shipment_shipped', 'notification::texts.notification_service_provider.order_out_delivery', [...$order, ...$shipment, 'package_note', 'import_duties_note']));
+        $catalog->define(new NotificationType('shipment_delivered', 'notification::texts.notification_service_provider.order_delivered', [...$order, ...$shipment]));
+        $catalog->define(new NotificationType('shipment_part_delivered', 'notification::texts.notification_service_provider.order_part_delivered', [...$order, ...$shipment, 'remaining_note']));
+        $catalog->define(new NotificationType('order_settled', 'notification::texts.notification_service_provider.order_settled', [...$order, 'items', 'total_note', 'payment_note']));
         $catalog->define(new NotificationType('payment_request', 'notification::texts.notification_service_provider.payment_request', [...$order, 'amount_due', 'payment_instructions', 'payment_deadline']));
         $catalog->define(new NotificationType('payment_received', 'notification::texts.notification_service_provider.payment_received', [...$order, 'paid_amount']));
         $catalog->define(new NotificationType('refund_completed', 'notification::texts.notification_service_provider.refund_completed', [...$order, 'refund_amount']));
@@ -112,6 +116,7 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         Event::listen(OrderCancelled::class, [SendOrderNotifications::class, 'orderCancelled']);
         Event::listen(OrderAmountChanged::class, [SendOrderNotifications::class, 'orderAmountChanged']);
         Event::listen(OrderLinesCancelled::class, [SendOrderNotifications::class, 'orderLinesCancelled']);
+        Event::listen(UndeliveredLinesSettled::class, [SendOrderNotifications::class, 'undeliveredSettled']);
         Event::listen(OrderLineVariantChanged::class, [SendOrderNotifications::class, 'orderLineVariantChanged']);
         Event::listen(ShipmentStatusChanged::class, [SendOrderNotifications::class, 'shipmentStatusChanged']);
         Event::listen(PaymentInstructed::class, [SendOrderNotifications::class, 'paymentInstructed']);

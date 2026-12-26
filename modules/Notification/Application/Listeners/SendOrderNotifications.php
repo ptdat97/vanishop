@@ -18,6 +18,7 @@ use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Events\OrderLinesCancelled;
 use Modules\Ordering\Events\OrderLineVariantChanged;
 use Modules\Ordering\Events\OrderPlaced;
+use Modules\Ordering\Events\UndeliveredLinesSettled;
 use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Events\PaymentCaptured;
 use Modules\Payment\Events\PaymentInstructed;
@@ -72,9 +73,15 @@ final class SendOrderNotifications
         $this->orderUpdated($event->orderId, $event->changeId, 'line_variant_changed', 0);
     }
 
+    public function undeliveredSettled(UndeliveredLinesSettled $event): void
+    {
+        $this->send($event->orderId, 'order_settled', fn (OrderData $order): NotificationRequest => $this->messages->settled($order, $event->settlementId, $event->toTotal - $event->fromTotal));
+    }
+
     private function orderUpdated(int $orderId, string $changeId, string $kind, int $difference): void
     {
-        $this->send($orderId, 'order_updated', fn (OrderData $order): NotificationRequest => $this->messages->updated($order, $changeId, $kind, $difference));
+        // Đơn chỉ sửa được trước khi giao; đã giao xong mà còn đổi là lần chốt theo phần đã giao, có tin riêng.
+        $this->send($orderId, 'order_updated', fn (OrderData $order): ?NotificationRequest => $order->fulfillmentStatus === 'delivered' ? null : $this->messages->updated($order, $changeId, $kind, $difference));
     }
 
     public function shipmentStatusChanged(ShipmentStatusChanged $event): void
@@ -84,14 +91,7 @@ final class SendOrderNotifications
             return;
         }
 
-        $this->send($event->orderId, $type, function (OrderData $order) use ($event, $type): NotificationRequest {
-            $found = null;
-            foreach ($this->shipments->forOrder($order->id) as $shipment) {
-                $found = $shipment->id === $event->shipmentId ? $shipment : $found;
-            }
-
-            return $this->messages->shipment($order, $type, $event->shipmentId, $found);
-        });
+        $this->send($event->orderId, $type, fn (OrderData $order): NotificationRequest => $this->messages->shipment($order, $type, $event->shipmentId, $this->shipments->forOrder($order->id)));
     }
 
     /** Khách tự trả (chuyển khoản): gửi tài khoản nhận tiền và hạn trả. Đơn vừa huỷ hoặc đã trả thì thôi. */

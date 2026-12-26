@@ -82,14 +82,15 @@ final class OrderMessagePanel
             return [[$this->messages->cancelled($order, $cancelled['reason'] ?? null), '']];
         }
 
-        $shipped = array_values(array_filter($this->shipments->forOrder($order->id), fn (ShipmentView $shipment): bool => ! in_array($shipment->status, self::NOT_SHIPPED, true)));
+        $shipments = $this->shipments->forOrder($order->id);
+        $shipped = array_values(array_filter($shipments, fn (ShipmentView $shipment): bool => ! in_array($shipment->status, self::NOT_SHIPPED, true)));
         if ($shipped !== []) {
             $requests = [];
             foreach ($shipped as $shipment) {
                 // Đang phát hoặc phát chưa được vẫn là "đang trên đường giao"; hàng hoàn thì không có tin mẫu.
                 $type = in_array($shipment->status, ['out_for_delivery', 'failed_attempt'], true) ? 'shipment_shipped' : OrderMessages::shipmentType($shipment->status);
                 if ($type !== null) {
-                    $requests[] = [$this->messages->shipment($order, $type, $shipment->id, $shipment), count($shipped) > 1 && $shipment->trackingNumber !== null ? " ({$shipment->trackingNumber})" : ''];
+                    $requests[] = [$this->messages->shipment($order, $type, $shipment->id, $shipments), count($shipped) > 1 && $shipment->trackingNumber !== null ? " ({$shipment->trackingNumber})" : ''];
                 }
             }
 

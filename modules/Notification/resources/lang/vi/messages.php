@@ -37,6 +37,10 @@ return [
     'order_placed' => [
         'awaiting_payment' => 'Đơn đang chờ bạn thanh toán.',
     ],
+    'shipment' => [
+        'package' => "Đơn này được giao làm nhiều kiện. Kiện này gồm:\n:items",
+        'remaining' => 'Phần còn lại của đơn sẽ được giao riêng, cửa hàng sẽ báo bạn.',
+    ],
     'order_cancelled' => [
         'payment_timeout' => 'Lý do: quá hạn thanh toán mà cửa hàng chưa nhận được tiền. Bạn vẫn có thể đặt lại trên website.',
     ],

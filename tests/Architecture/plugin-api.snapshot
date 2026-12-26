@@ -879,6 +879,12 @@ class Modules\Ordering\Events\OrderPlaced
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Ordering\Events\UndeliveredLinesSettled
+  __construct(int $orderId, string $publicId, string $settlementId, int $fromTotal, int $toTotal, string $reason)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 interface Modules\Payment\Contracts\CallbackResponder
   callbackResponse(Modules\Payment\Contracts\Data\CallbackOutcome $outcome, ?Modules\Payment\Contracts\Data\GatewayCallback $callback): array
 interface Modules\Payment\Contracts\CapturesLater

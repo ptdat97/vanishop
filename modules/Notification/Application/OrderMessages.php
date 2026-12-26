@@ -63,12 +63,24 @@ final class OrderMessages
      */
     public function updated(OrderData $order, string $changeId, string $kind, int $difference): NotificationRequest
     {
+        return $this->request($order, 'order_updated', "order_updated:{$changeId}", [
+            'change' => __("notification::messages.order_updated.changes.{$kind}", [], $this->locale($order)),
+            ...$this->changeVariables($order, $difference),
+        ]);
+    }
+
+    /**
+     * Hàng còn trong đơn và phần tiền tăng/giảm.
+     *
+     * @return array{items: string, total_note: string, payment_note: string}
+     */
+    private function changeVariables(OrderData $order, int $difference): array
+    {
         $locale = $this->locale($order);
         $money = fn (int $amount): string => $this->money->format(Money::of($amount, $order->currencyCode), $locale);
         $text = fn (string $key, array $replace = []): string => __("notification::messages.order_updated.{$key}", $replace, $locale);
 
-        return $this->request($order, 'order_updated', "order_updated:{$changeId}", [
-            'change' => $text("changes.{$kind}"),
+        return [
             'items' => $this->items->forOrder($order->id),
             'total_note' => $difference === 0 ? '' : $text($difference > 0 ? 'total_increased' : 'total_decreased', ['amount' => $money(abs($difference))]),
             'payment_note' => match (true) {
@@ -77,7 +89,7 @@ final class OrderMessages
                 $difference < 0 && in_array($order->paymentStatus, ['paid', 'partially_refunded'], true) => $text('refund'),
                 default => '',
             },
-        ]);
+        ];
     }
 
     /** Loại tin ứng với trạng thái vận đơn lúc vừa đổi; null khi trạng thái không báo khách. */
@@ -90,11 +102,57 @@ final class OrderMessages
         };
     }
 
-    public function shipment(OrderData $order, string $type, int $shipmentId, ?ShipmentView $shipment): NotificationRequest
+    /**
+     * Đơn nhiều kiện mà kiện này chưa phải kiện cuối: "đã giao một phần" thay cho "đã giao thành công", cùng khoá chống trùng.
+     *
+     * @param  list<ShipmentView>  $shipments  mọi vận đơn của đơn
+     */
+    public function shipment(OrderData $order, string $type, int $shipmentId, array $shipments): NotificationRequest
     {
-        return $this->request($order, $type, "{$type}:{$shipmentId}", $shipment === null ? [] : [
+        $key = "{$type}:{$shipmentId}";
+        $shipment = array_find($shipments, fn (ShipmentView $candidate): bool => $candidate->id === $shipmentId);
+        if ($shipment === null) {
+            return $this->request($order, $type, $key);
+        }
+
+        $locale = $this->locale($order);
+        $remaining = $this->remaining($order, $shipment, $shipments);
+        $split = count(array_filter($shipments, fn (ShipmentView $candidate): bool => $candidate->status !== 'cancelled')) > 1 || $remaining['unshipped'];
+        $items = $this->items->forShipment($order->id, $shipment);
+
+        return $this->request($order, $type === 'shipment_delivered' && $remaining['undelivered'] ? 'shipment_part_delivered' : $type, $key, [
             'carrier' => $shipment->carrierLabel, 'tracking_number' => (string) $shipment->trackingNumber,
+            'shipment_items' => $items,
+            'package_note' => $split ? __('notification::messages.shipment.package', ['items' => $items], $locale) : '',
+            'remaining_note' => $remaining['coming'] ? __('notification::messages.shipment.remaining', [], $locale) : '',
         ]);
+    }
+
+    /**
+     * Hàng của đơn ngoài kiện này: còn món chưa tới tay khách, còn món sẽ giao tiếp (không tính kiện đã hoàn về), còn món
+     * chưa có kiện.
+     *
+     * @param  list<ShipmentView>  $shipments
+     * @return array{undelivered: bool, coming: bool, unshipped: bool}
+     */
+    private function remaining(OrderData $order, ShipmentView $current, array $shipments): array
+    {
+        $quantity = fn (callable $counts): int => array_sum(array_map(fn (ShipmentView $shipment): int => $counts($shipment) ? array_sum(array_column($shipment->lines, 'quantity')) : 0, $shipments));
+        $ordered = array_sum(array_column($this->orders->lines($order->id), 'quantity'));
+        $delivered = $quantity(fn (ShipmentView $shipment): bool => $shipment->id === $current->id || $shipment->status === 'delivered');
+        $returned = $quantity(fn (ShipmentView $shipment): bool => $shipment->id !== $current->id && in_array($shipment->status, ['returning', 'returned'], true));
+
+        return [
+            'undelivered' => $delivered < $ordered,
+            'coming' => $delivered + $returned < $ordered,
+            'unshipped' => $quantity(fn (ShipmentView $shipment): bool => $shipment->status !== 'cancelled') < $ordered,
+        ];
+    }
+
+    /** Hàng hoàn về đã bỏ khỏi đơn, phần đã giao là đơn cuối cùng. */
+    public function settled(OrderData $order, string $settlementId, int $difference): NotificationRequest
+    {
+        return $this->request($order, 'order_settled', "order_settled:{$settlementId}", $this->changeVariables($order, $difference));
     }
 
     /** Hướng dẫn khách tự trả tiền (tài khoản, nội dung chuyển khoản, hạn trả). Cổng online không có hướng dẫn thì chỉ để nhân viên chép. */
