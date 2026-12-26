@@ -138,6 +138,7 @@
 | [`stock_grid_index`](#stock_grid_index) | 10 |
 | [`stock_grid_options`](#stock_grid_options) | 3 |
 | [`stock_levels`](#stock_levels) | 9 |
+| [`stock_low_notices`](#stock_low_notices) | 3 |
 | [`stock_movements`](#stock_movements) | 14 |
 | [`stock_receipt_lines`](#stock_receipt_lines) | 4 |
 | [`stock_receipts`](#stock_receipts) | 12 |
@@ -2424,6 +2425,16 @@ Index: PK (type_code, value_code, variant_id); index (variant_id)
 Index: PK (id); unique (location_id, variant_id); index (variant_id)
 
 Khoá ngoại: location_id → locations(id); variant_id → variants(id)
+
+## stock_low_notices
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `variant_id` | bigint unsigned |  |  |
+| `out_of_stock` | tinyint(1) |  |  |
+| `noticed_at` | timestamp |  |  |
+
+Index: PK (variant_id)
 
 ## stock_movements
 

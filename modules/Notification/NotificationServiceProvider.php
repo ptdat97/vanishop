@@ -15,9 +15,11 @@ use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Inventory\Events\StockRanLow;
 use Modules\Notification\Application\Channels\MailChannel;
 use Modules\Notification\Application\InMemoryNotificationCatalog;
 use Modules\Notification\Application\Listeners\AlertStaffOfNewOrder;
+use Modules\Notification\Application\Listeners\AlertStaffOfPendingWork;
 use Modules\Notification\Application\Listeners\ForgetAnonymizedMessages;
 use Modules\Notification\Application\Listeners\MoveMergedMessages;
 use Modules\Notification\Application\Listeners\NotificationDashboardTasks;
@@ -41,6 +43,7 @@ use Modules\Ordering\Events\OrderPlaced;
 use Modules\Ordering\Events\UndeliveredLinesSettled;
 use Modules\Payment\Events\PaymentCaptured;
 use Modules\Payment\Events\PaymentInstructed;
+use Modules\Payment\Events\RefundAwaitingPayout;
 use Modules\Payment\Events\RefundCompleted;
 use Modules\Returns\Events\ReturnRequested;
 use Modules\Returns\Events\ReturnStatusChanged;
@@ -103,6 +106,9 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $catalog->define(new NotificationType('return_resolved', 'notification::texts.notification_service_provider.return_resolved', [...$order, 'return_number', 'return_items']));
         $catalog->define(new NotificationType('return_rejected', 'notification::texts.notification_service_provider.return_rejected', [...$order, 'return_number', 'return_items', 'reject_reason']));
         $catalog->define(new NotificationType(AlertStaffOfNewOrder::TYPE, 'notification::texts.notification_service_provider.staff_order_placed', [...$order, 'items', 'payment_note']));
+        $catalog->define(new NotificationType(AlertStaffOfPendingWork::RETURN_REQUESTED, 'notification::texts.notification_service_provider.staff_return_requested', ['store_name', 'order_number', 'return_number', 'return_reason', 'return_items', 'return_url']));
+        $catalog->define(new NotificationType(AlertStaffOfPendingWork::REFUND_WAITING, 'notification::texts.notification_service_provider.staff_refund_waiting', ['store_name', 'order_number', 'refund_amount', 'order_url', 'refunds_url']));
+        $catalog->define(new NotificationType(AlertStaffOfPendingWork::LOW_STOCK, 'notification::texts.notification_service_provider.staff_low_stock', ['store_name', 'stock_count', 'stock_items', 'stock_url']));
 
         $permissions->register('notifications.view', 'notification::texts.notification_service_provider.view_message_templates_send_log', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING]);
         $permissions->register('notifications.manage', 'notification::texts.notification_service_provider.edit_message_templates', [PermissionRegistry::PRESET_MARKETING]);
@@ -125,6 +131,10 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         Event::listen(RefundCompleted::class, [SendOrderNotifications::class, 'refundCompleted']);
         Event::listen(ReturnRequested::class, [SendOrderNotifications::class, 'returnRequested']);
         Event::listen(ReturnStatusChanged::class, [SendOrderNotifications::class, 'returnStatusChanged']);
+
+        Event::listen(ReturnRequested::class, [AlertStaffOfPendingWork::class, 'returnRequested']);
+        Event::listen(RefundAwaitingPayout::class, [AlertStaffOfPendingWork::class, 'refundAwaitingPayout']);
+        Event::listen(StockRanLow::class, [AlertStaffOfPendingWork::class, 'stockRanLow']);
 
         // Dữ liệu cá nhân trong nhật ký gửi tin (L157).
         Event::listen(CustomerAnonymized::class, ForgetAnonymizedMessages::class);

@@ -29,6 +29,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `stock_counts`
 - `stock_count_lines`
 - `stock_grid_index`
+- `stock_low_notices`
 - `stock_grid_options`
 
 ## Contract công bố
@@ -58,7 +59,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 
 ## Event
 
-`AvailabilityChanged`, `StockAdjusted`, `StockCommitted`, `StockReleased`, `StockReserved`, `StockTransferCancelled`, `StockTransferCreated`, `StockTransferReceived`, `StockTransferShipped`
+`AvailabilityChanged`, `StockAdjusted`, `StockCommitted`, `StockRanLow`, `StockReleased`, `StockReserved`, `StockTransferCancelled`, `StockTransferCreated`, `StockTransferReceived`, `StockTransferShipped`
 
 ---
 

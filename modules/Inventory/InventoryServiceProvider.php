@@ -46,6 +46,7 @@ use Modules\Inventory\Application\StockMovementService;
 use Modules\Inventory\Application\StockQueries;
 use Modules\Inventory\Application\VariantStockFields;
 use Modules\Inventory\Console\EnsureDefaultLocationCommand;
+use Modules\Inventory\Console\NoticeLowStockCommand;
 use Modules\Inventory\Console\ReleaseExpiredReservationsCommand;
 use Modules\Inventory\Console\SyncStockGridCommand;
 use Modules\Inventory\Console\VerifyStockCommand;
@@ -167,16 +168,18 @@ final class InventoryServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:inventory:release-expired')->everyMinute()->withoutOverlapping()->onOneServer();
+            $schedule->command('vani:inventory:notice-low-stock')->hourly()->withoutOverlapping()->onOneServer();
             $schedule->command('vani:inventory:verify')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('inventory.release-expired', 'vani:inventory:release-expired', 'inventory::texts.operations.release_expired.label', 'inventory::texts.operations.release_expired.description', OperationTask::INVENTORY, run: OperationTask::RUN_NOW));
+            $tasks->define(new OperationTask('inventory.notice-low-stock', 'vani:inventory:notice-low-stock', 'inventory::texts.operations.notice_low_stock.label', 'inventory::texts.operations.notice_low_stock.description', OperationTask::INVENTORY, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('inventory.verify', 'vani:inventory:verify', 'inventory::texts.operations.verify.label', 'inventory::texts.operations.verify.description', OperationTask::INVENTORY));
             $tasks->define(new OperationTask('inventory.sync-stock-grid', 'vani:inventory:sync-stock-grid', 'inventory::texts.operations.sync_grid.label', 'inventory::texts.operations.sync_grid.description', OperationTask::INVENTORY));
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([EnsureDefaultLocationCommand::class, ReleaseExpiredReservationsCommand::class, VerifyStockCommand::class, SyncStockGridCommand::class]);
+            $this->commands([EnsureDefaultLocationCommand::class, ReleaseExpiredReservationsCommand::class, NoticeLowStockCommand::class, VerifyStockCommand::class, SyncStockGridCommand::class]);
         }
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-owner.php'));

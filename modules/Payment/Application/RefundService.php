@@ -26,6 +26,7 @@ use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Domain\RefundDecision;
 use Modules\Payment\Domain\RefundRules;
 use Modules\Payment\Domain\RefundStatus;
+use Modules\Payment\Events\RefundAwaitingPayout;
 use Modules\Payment\Events\RefundCompleted;
 use Modules\Payment\Events\RefundCreated;
 use Modules\Payment\Persistence\Models\Payment;
@@ -267,6 +268,9 @@ final class RefundService
             }
             $this->audit->record('payment.refund_created', 'payment', $payment->id, ['refund' => $refund->public_id, 'amount' => $decision->amount, 'reason' => $reason]);
             event(new RefundCreated($refund->id, $payment->id, $payment->order_id, $decision->amount, $refund->status));
+            if ($refund->status === RefundStatus::Requested->value) {
+                event(new RefundAwaitingPayout($refund->id, $payment->id, $payment->order_id, $decision->amount));
+            }
 
             return [$refund, $payment];
         }, attempts: 3);
@@ -356,7 +360,7 @@ final class RefundService
             match ($result->outcome) {
                 RefundOutcome::Succeeded => $this->completeGatewayRefund($locked, $payment, $result->gatewayReference),
                 RefundOutcome::Pending => $locked->update(['gateway_reference' => $result->gatewayReference ?? $locked->gateway_reference, 'updated_at' => now()]),
-                RefundOutcome::Failed => $locked->update(['status' => RefundStatus::Requested->value]),
+                RefundOutcome::Failed => $this->leaveToStaff($locked, $payment),
             };
             if ($result->outcome === RefundOutcome::Failed && $result->message !== null) {
                 $this->audit->record('payment.refund_gateway_failed', 'refund', $locked->id, ['message' => mb_substr($result->message, 0, 255)]);
@@ -364,6 +368,12 @@ final class RefundService
 
             return $result->outcome;
         }, attempts: 3);
+    }
+
+    private function leaveToStaff(Refund $refund, Payment $payment): void
+    {
+        $refund->update(['status' => RefundStatus::Requested->value]);
+        event(new RefundAwaitingPayout($refund->id, $payment->id, $payment->order_id, (int) $refund->amount));
     }
 
     private function completeGatewayRefund(Refund $refund, Payment $payment, ?string $gatewayReference): void

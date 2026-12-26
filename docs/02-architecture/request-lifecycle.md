@@ -96,6 +96,7 @@ Core đăng ký lịch trong provider của module (`withoutOverlapping()->onOne
 | `vani:payment:expire`, `vani:payment:reconcile` | mỗi phút | Payment |
 | `vani:integration:dispatch`, `vani:integration:process-inbox` | mỗi phút | Integration |
 | `vani:integration:reconcile-orders` | mỗi giờ | Integration |
+| `vani:inventory:notice-low-stock` | mỗi giờ | Inventory |
 | `vani:orders:complete-delivered` | mỗi giờ | Fulfillment |
 | `model:prune` | 03:30 hằng ngày | Shared (dọn mọi model đã khai `prunableModels()`: giỏ, nhật ký gửi tin, lịch sử tác vụ vận hành, Idempotency-Key, mã OTP, plugin) |
 | `vani:cart:detect-abandoned` | 5 phút | Cart |

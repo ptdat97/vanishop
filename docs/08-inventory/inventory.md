@@ -131,6 +131,7 @@ public function reserve(ReservationRequest $req): Reservation   // gọi trong t
 - **Đổi hàng giữ** (`swapQuantities`, đổi size/màu trên đơn chưa rời kho — L41): khoá một lượt dòng tồn của variant giữ thêm (mọi kho online) và của hàng giữ sắp nhả → nhả như `releaseQuantities` → giữ thêm như `reserve` (không kiểm tra idempotency theo key; hạn tự nhả theo hàng đang giữ của key). Thiếu hàng → `StockUnavailable`, transaction huỷ, không nhả gì. Regression test cùng thứ tự khoá ngược: `tests/Concurrency/ReservationConcurrencyTest` (L41).
 - **Flash sale** (*Planned*, chưa có code): counter Redis `DECRBY` chặn trước; hết counter thì trả hết hàng ngay, không vào DB. Hiện chỉ dùng khoá dòng MySQL; DB luôn là nguồn đúng cuối cùng.
 - Lệnh `vani:inventory:release-expired` chạy mỗi phút, idempotent (chỉ xử lý `active` + `expires_at < now`).
+- **Báo hàng sắp hết:** `vani:inventory:notice-low-stock` chạy mỗi giờ, tìm SKU đang bán mới xuống tới ngưỡng "sắp hết hàng" hoặc hết hàng và phát `StockRanLow`; [Notification](../03-domains/notification.md) gửi một email gộp cho nhân viên. Mỗi SKU báo một lần cho mỗi mức, nhớ ở `stock_low_notices`. SKU có hàng lại chỉ được báo tiếp khi lần báo trước đã quá 24 giờ, để giữ hàng rồi nhả quanh ngưỡng không sinh email lặp.
 
 ## 5. Tình huống cần xử lý
 

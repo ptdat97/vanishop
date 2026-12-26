@@ -46,7 +46,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 
 ## Event
 
-`PaymentAuthorized`, `PaymentCaptured`, `PaymentFailed`, `RefundCompleted`, `RefundCreated`
+`PaymentAuthorized`, `PaymentCaptured`, `PaymentFailed`, `RefundAwaitingPayout`, `RefundCompleted`, `RefundCreated`
 
 ---
 

@@ -9,7 +9,7 @@
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
 | Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 734 | `php artisan route:list --except-vendor --json` |
 | Route thuộc module Core | 551 | nhóm theo namespace `Modules\<Tên>\` của `action` |
-| Job theo lịch | 55 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
+| Job theo lịch | 56 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 37 | `php artisan vani:plugin:list` |
 
 - "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
@@ -130,6 +130,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Sổ biến động | Xem `stock_movements` (chỉ thêm) | `movements` |
 | Đối soát | Xem kết quả đối soát tồn nội bộ | `reconciliations*`, `vani:inventory:verify` (20:30) |
 | Giữ hàng | Giữ atomic khi đặt hàng, nhả khi hết hạn, chốt khi rời kho | `vani:inventory:release-expired` (mỗi phút) |
+| Báo hàng sắp hết | Mỗi giờ gửi nhân viên một email gộp SKU vừa sắp hết hoặc hết hàng | `vani:inventory:notice-low-stock` |
 | Đặt trước / hàng đang về | `Backorders`, `IncomingStock` cho plugin (ví dụ `vani.preorder`) | — |
 | Khác | Tạo kho mặc định, đồng bộ chỉ mục lưới tồn | `vani:inventory:ensure-location`, `vani:inventory:sync-stock-grid` |
 | Phản ứng event | `AvailabilityChanged`/`ProductListingProjected` → cập nhật tồn trên listing và chỉ mục lưới tồn | — |
@@ -237,7 +238,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
 | Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh ngoài email là plugin (`vani.zalo-zns`) | — |
 | Lịch | Dọn nhật ký cũ (03:30) | `model:prune` (`NotificationLog` là `MassPrunable`) |
-| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged`, `PaymentInstructed`, `PaymentCaptured`, `RefundCompleted`, `ReturnRequested`, `ReturnStatusChanged` và các event sửa đơn → gửi tin cho khách | — |
+| Phản ứng event | `OrderPlaced`, `OrderCancelled`, `ShipmentStatusChanged`, `PaymentInstructed`, `PaymentCaptured`, `RefundCompleted`, `ReturnRequested`, `ReturnStatusChanged` và các event sửa đơn → gửi tin cho khách; `OrderPlaced`, `ReturnRequested`, `RefundAwaitingPayout`, `StockRanLow` → báo nhân viên qua email | — |
 
 ### Integration (đóng băng tăng trưởng)
 

@@ -64,5 +64,5 @@ it('Admin: lưu được danh sách địa chỉ, địa chỉ sai bị từ ch�
 
     $save('chu@example.com, kho')->assertSessionHasErrors('values.'.StaffAlertSettings::NEW_ORDER_EMAILS);
     $save('chu@example.com, kho@example.com')->assertSessionHasNoErrors();
-    expect(app(StaffAlertSettings::class)->newOrderEmails())->toBe(['chu@example.com', 'kho@example.com']);
+    expect(app(StaffAlertSettings::class)->emails(StaffAlertSettings::NEW_ORDER_EMAILS))->toBe(['chu@example.com', 'kho@example.com']);
 });

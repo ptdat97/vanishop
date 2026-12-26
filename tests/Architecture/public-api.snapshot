@@ -1142,6 +1142,12 @@ class Modules\Inventory\Events\StockCommitted
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
+class Modules\Inventory\Events\StockRanLow
+  __construct(string $batchId, array $sellable)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 class Modules\Inventory\Events\StockReleased
   __construct(string $reservationKey, array $variantIds)
   static dispatch(...$arguments)
@@ -1688,6 +1694,12 @@ class Modules\Payment\Events\PaymentFailed
   static broadcast(...$arguments)
 class Modules\Payment\Events\PaymentInstructed
   __construct(int $paymentId, int $orderId, string $gatewayCode, string $paymentPublicId)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Payment\Events\RefundAwaitingPayout
+  __construct(int $refundId, int $paymentId, int $orderId, int $amount)
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)

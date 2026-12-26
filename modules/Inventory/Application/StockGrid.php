@@ -125,6 +125,18 @@ final class StockGrid
     }
 
     /**
+     * SKU mà {@see attentionCounts()} đếm.
+     *
+     * @return array<int, int> variant id => số bán được, ít nhất trước
+     */
+    public function attention(): array
+    {
+        return $this->onSale(DB::table('stock_grid_index as g'))->where('g.sellable', '<=', $this->lowStock->value())
+            ->orderBy('g.sellable')->orderBy('g.name_sort')->orderBy('g.variant_rank')->pluck('g.sellable', 'g.variant_id')
+            ->map(fn (mixed $sellable): int => (int) $sellable)->all();
+    }
+
+    /**
      * Truy vấn SKU khớp bộ lọc trên read model `stock_grid_index` (bí danh `g`).
      *
      * @param  array{q?: string, product?: string, filter?: string, options?: array<string, string>, ids?: list<int>|null}  $criteria  `ids`: giới hạn theo bộ lọc của plugin (EP v3 X1)

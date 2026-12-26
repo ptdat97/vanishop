@@ -52,6 +52,7 @@ return [
     'operations' => [
         'release_expired' => ['label' => 'Release expired reservations', 'description' => 'Releases stock held for carts and orders whose reservation expired.'],
         'verify' => ['label' => 'Verify stock', 'description' => 'Checks stock against the movement ledger, reserved quantities against active holds and that nothing is negative. Records results only.'],
+        'notice_low_stock' => ['label' => 'Report low stock', 'description' => 'Finds SKUs on sale that have just become low or out of stock and emails staff. Each SKU is reported once until it is restocked.'],
         'sync_grid' => ['label' => 'Rebuild stock grid', 'description' => 'Recalculates sellable quantities in the Admin stock grid for every SKU.'],
     ],
 ];

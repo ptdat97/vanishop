@@ -444,7 +444,7 @@ php artisan vani:alerts:check --dry-run                 # xem cảnh báo nào s
 Đăng nhập Admin tại `https://ten-mien/<đường dẫn Admin>` bằng tài khoản Owner rồi làm lần lượt:
 
 1. Admin → Cài đặt → Cửa hàng: tên shop, thông tin pháp lý, múi giờ.
-2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử. Đặt **Email nhận báo đơn mới** ở Đơn hàng & đổi trả.
+2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử. Đặt email nhận báo **đơn mới**, **yêu cầu đổi/trả**, **khoản hoàn chờ chuyển** ở Đơn hàng & đổi trả và **hàng sắp hết** ở Tồn kho.
 3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng, phí giao. Chuyển khoản: chọn ngân hàng, nhập tài khoản, đặt một đơn thử rồi **quét mã QR bằng ứng dụng ngân hàng thật**, kiểm đúng tên chủ tài khoản, số tiền, mã đơn trước khi mở bán.
 4. Mời nhân viên theo vai trò ([staff-guide](staff-guide.md)).
 5. Nhập dữ liệu thật: danh mục, sản phẩm, tồn kho.
@@ -573,7 +573,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:pricing:sync-sale-prices` (qua mốc lịch bảng giá thì tính lại giá bán cho bộ sưu tập theo khoảng giá), `vani:product-views:flush` (plugin `vani.product-views`, khi bật), `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động), `vani:pulse:digest` (khi `PULSE_INGEST_DRIVER=redis`; thêm `--trim` lúc phút 50 mỗi giờ để dọn số liệu quá 7 ngày) |
 | 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:payment:authorizations`, `vani:plugin:finish-draining`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
-| Hằng giờ | `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
+| Hằng giờ | `vani:inventory:notice-low-stock`, `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
 | Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:25 `vani:catalog:search-index --repair` · 03:30 `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:05 `vani:customers:replay` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
 
 Kiểm tra sau khi cài:
@@ -823,6 +823,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | Lệnh | Tham số | Lịch | Việc làm / khi dùng |
 |---|---|---|---|
 | `vani:inventory:release-expired` | `--limit=500` | Mỗi phút | Giải phóng hàng giữ đã hết hạn |
+| `vani:inventory:notice-low-stock` | | Hằng giờ | Báo nhân viên SKU vừa sắp hết hoặc hết hàng (Cài đặt → Tồn kho → Email nhận báo hàng sắp hết). Chạy lại an toàn |
 | `vani:inventory:verify` | `--repair-reserved` | 03:30 | Đối soát tồn: reserved ↔ hàng giữ, tồn ↔ sổ biến động, không âm. Kết quả lưu vào bảng đối soát. `--repair-reserved` sửa reserved và ghi biến động reconcile. Chạy sau load test (operations §9) |
 | `vani:inventory:ensure-location` | | | Tạo "Kho chính" khi chưa có kho nào. `vani:install` đã gọi. Chạy lại an toàn |
 | `vani:inventory:sync-stock-grid` | | | Tính lại số bán được của lưới tồn Admin cho mọi SKU. Chạy lại an toàn |

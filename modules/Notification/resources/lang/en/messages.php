@@ -34,6 +34,12 @@ return [
         'paid' => 'Paid.',
         'awaiting_payment' => 'Not paid yet, waiting for the customer to pay.',
     ],
+    // Dòng của biến `stock_items` trong tin `staff_low_stock`.
+    'staff_low_stock' => [
+        'out' => 'out of stock',
+        'left' => ':count left',
+        'more' => '… and :count more SKUs, see the stock grid.',
+    ],
     'order_placed' => [
         'awaiting_payment' => 'Your order is awaiting payment.',
     ],

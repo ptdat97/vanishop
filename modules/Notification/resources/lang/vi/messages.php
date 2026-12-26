@@ -34,6 +34,12 @@ return [
         'paid' => 'Đã thanh toán.',
         'awaiting_payment' => 'Chưa thanh toán, đang chờ khách trả tiền.',
     ],
+    // Dòng của biến `stock_items` trong tin `staff_low_stock`.
+    'staff_low_stock' => [
+        'out' => 'hết hàng',
+        'left' => 'còn :count',
+        'more' => '… và :count SKU khác, xem trong lưới tồn kho.',
+    ],
     'order_placed' => [
         'awaiting_payment' => 'Đơn đang chờ bạn thanh toán.',
     ],
