@@ -296,6 +296,8 @@ it('giá thành viên: khách lên hạng vào nhóm có bảng giá member củ
 });
 
 it('lô quá hạn hết hạn theo FIFO; nhắc trước hạn một lần (tin marketing)', function () {
+    // Trong khung giờ được gửi tin quảng cáo.
+    $this->travelTo(now('Asia/Ho_Chi_Minh')->setTime(10, 0));
     $this->ledger->adjust($this->customer->id, 100, 'Lô 1', 'staff:1');
     $this->travel(2)->months();
     $this->ledger->adjust($this->customer->id, 50, 'Lô 2', 'staff:1');

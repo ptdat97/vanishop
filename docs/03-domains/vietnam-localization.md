@@ -69,7 +69,7 @@
 | Bảo vệ dữ liệu cá nhân | **Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15**, **Nghị định 356/2025/NĐ-CP** (cùng hiệu lực 01/01/2026, thay Nghị định 13/2023) | Consent rõ ràng từng mục đích, quyền truy cập/xoá/rút consent, đánh giá tác động xử lý DLCN, thông báo vi phạm, hạn chế chuyển dữ liệu ra nước ngoài (chọn vị trí lưu trữ) — xem [security](../15-security/security.md) |
 | Bảo vệ người tiêu dùng | Luật Bảo vệ quyền lợi người tiêu dùng 2023 | Ghi âm/lưu vết giao dịch, chính sách đổi trả rõ ràng, không điều khoản bất lợi ẩn |
 | Khuyến mãi | Luật Thương mại, **Nghị định 81/2018/NĐ-CP** (và văn bản thay thế nếu có) | Mức giảm tối đa (thường 50%, trừ trường hợp đặc biệt), thời gian KM, thông báo/đăng ký KM với Sở Công Thương; lưu lịch sử giá để chứng minh giá gốc |
-| Quảng cáo, tin nhắn | Luật Quảng cáo, Nghị định về chống tin nhắn rác | SMS/Email marketing cần consent, có cách từ chối, giới hạn khung giờ gửi |
+| Quảng cáo, tin nhắn | Luật Quảng cáo, Nghị định 91/2020/NĐ-CP (Bộ Công an đang dự thảo nghị định thay thế, 09/2026) | SMS/Email marketing cần consent, có cách từ chối, chỉ gửi trong khung giờ cửa hàng đặt ([notification §2](notification.md)) |
 | Nhãn hàng hoá | Nghị định 43/2017 & 111/2021 | Trang sản phẩm hiện xuất xứ, chất liệu, hướng dẫn bảo quản; Admin báo sản phẩm còn thiếu ([catalog-pricing](catalog-pricing.md)) |
 | Thuế | Luật Quản lý thuế, quy định với website TMĐT | Báo cáo doanh thu, xuất dữ liệu cho kế toán |
 

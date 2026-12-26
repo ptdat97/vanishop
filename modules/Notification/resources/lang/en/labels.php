@@ -7,5 +7,5 @@
 return [
     'log_status' => ['queued' => 'Queued', 'sent' => 'Sent', 'failed' => 'Failed', 'standby' => 'Fallback', 'skipped' => 'Skipped'],
     'channel_mail' => 'Email',
-    'log_error' => ['fallback.not_needed' => 'Delivered through another channel', 'fallback.used' => 'Handed over to another channel'],
+    'log_error' => ['marketing.waiting' => 'Waiting for marketing hours', 'fallback.not_needed' => 'Delivered through another channel', 'fallback.used' => 'Handed over to another channel'],
 ];

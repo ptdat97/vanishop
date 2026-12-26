@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
+import FormField from '@admin/Components/FormField.vue';
 import FormSaveBar from '@admin/Components/FormSaveBar.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
 import { useAdminForm } from '@admin/forms';
+import { inputClass } from '@admin/styles';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 
@@ -18,11 +20,13 @@ const props = defineProps<{
     /** Theo thứ tự ưu tiên đang lưu. */
     channels: Array<{ code: string; label: string }>;
     mode: 'all' | 'first';
+    marketingHours: { from: string; to: string };
     rows: Row[];
     can: { manage: boolean };
 }>();
 
-const { form, save } = useAdminForm({ mode: props.mode, order: props.channels.map((channel) => channel.code) });
+const { form, save } = useAdminForm({ mode: props.mode, order: props.channels.map((channel) => channel.code), marketing_hours: { ...props.marketingHours } });
+const errors = computed(() => form.errors as Record<string, string | undefined>);
 const modes = ['all', 'first'] as const;
 const labels = computed(() => Object.fromEntries(props.channels.map((channel) => [channel.code, channel.label])));
 const columns = computed(() => [
@@ -67,8 +71,20 @@ function toggle(row: Row, channel: string, on: boolean): void {
         </template>
     </DataTable>
 
-    <form v-if="channels.length > 1" class="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-delivery-form @submit.prevent="submit">
-        <fieldset :disabled="!can.manage" class="space-y-2">
+    <form class="mt-6 space-y-4 rounded-lg border border-slate-200 bg-white p-4 text-sm" data-delivery-form @submit.prevent="submit">
+        <fieldset :disabled="!can.manage" data-marketing-hours>
+            <legend class="mb-1 font-medium">{{ t('notification::admin.channels_index.marketing_hours') }}</legend>
+            <p class="mb-3 text-xs text-slate-500">{{ t('notification::admin.channels_index.marketing_hours_help') }}</p>
+            <div class="flex flex-wrap gap-4">
+                <FormField :label="t('notification::admin.channels_index.marketing_from')" :error="errors['marketing_hours.from']" required>
+                    <input v-model="form.marketing_hours.from" type="time" :class="[inputClass, 'w-32']" />
+                </FormField>
+                <FormField :label="t('notification::admin.channels_index.marketing_to')" :error="errors['marketing_hours.to']" required>
+                    <input v-model="form.marketing_hours.to" type="time" :class="[inputClass, 'w-32']" />
+                </FormField>
+            </div>
+        </fieldset>
+        <fieldset v-if="channels.length > 1" :disabled="!can.manage" class="space-y-2">
             <legend class="mb-2 font-medium">{{ t('notification::admin.channels_index.mode') }}</legend>
             <label v-for="mode in modes" :key="mode" class="flex items-start gap-2">
                 <input v-model="form.mode" type="radio" name="mode" :value="mode" class="mt-0.5" />
@@ -78,7 +94,8 @@ function toggle(row: Row, channel: string, on: boolean): void {
                 </span>
             </label>
         </fieldset>
-        <div v-if="form.mode === 'first'">
+        <p v-else class="text-slate-500">{{ t('notification::admin.channels_index.one_channel') }}</p>
+        <div v-if="channels.length > 1 && form.mode === 'first'">
             <p class="mb-2 font-medium">{{ t('notification::admin.channels_index.order') }}</p>
             <Sortable v-model="form.order" v-slot="{ item, index, handle }" :item-label="(code) => labels[code]" :disabled="!can.manage" list-class="max-w-sm space-y-2">
                 <div class="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2">
@@ -90,5 +107,4 @@ function toggle(row: Row, channel: string, on: boolean): void {
         </div>
         <FormSaveBar v-if="can.manage" :processing="form.processing" :dirty="form.isDirty" />
     </form>
-    <p v-else class="mt-4 text-sm text-slate-500">{{ t('notification::admin.channels_index.one_channel') }}</p>
 </template>

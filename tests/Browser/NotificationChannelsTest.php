@@ -19,6 +19,8 @@ it('kênh gửi: tắt một sự kiện ở một kênh, chọn gửi lần lư
         ->assertSee(__('notification::messages.channel_toggled'))
         ->click('[data-delivery-form] input[value="first"]')
         ->assertSee(__('notification::admin.channels_index.order'))
+        ->fill('[data-marketing-hours] input >> nth=1', '21:00')
+        ->screenshot(filename: 'marketing-hours')
         ->click('[data-form-save-bar] button[type="submit"]')
         ->assertSee(__('notification::messages.delivery_saved'))
         ->click('a[href*="type=order_placed&channel=sms"]')
@@ -27,5 +29,6 @@ it('kênh gửi: tắt một sự kiện ở một kênh, chọn gửi lần lư
         ->assertNoJavaScriptErrors();
 
     expect(NotificationTemplate::query()->where('type', 'order_cancelled')->where('active', true)->exists())->toBeFalse()
-        ->and(app(DeliverySettings::class)->mode())->toBe(DeliverySettings::FIRST);
+        ->and(app(DeliverySettings::class)->mode())->toBe(DeliverySettings::FIRST)
+        ->and(app(DeliverySettings::class)->marketingHours())->toBe(['from' => '07:00', 'to' => '21:00']);
 })->group('browser');

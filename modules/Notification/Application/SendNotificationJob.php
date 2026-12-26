@@ -9,6 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Log;
+use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Data\SendResult;
@@ -50,6 +51,13 @@ final class SendNotificationJob implements ShouldQueue
             $log->update(['status' => NotificationLog::SKIPPED, 'error' => $reason]);
             $fallback->promote($log);
             $messages->forgetIfAnonymized($log);
+
+            return;
+        }
+
+        if ($log->category === NotificationRequest::MARKETING && ! app(DeliverySettings::class)->marketingAllowedNow()) {
+            // Giữ "chờ gửi", không tính là một lần thử; `MarketingWindow` xếp hàng lại khi tới giờ.
+            $log->update(['error' => MarketingWindow::WAITING]);
 
             return;
         }

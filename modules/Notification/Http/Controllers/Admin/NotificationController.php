@@ -14,6 +14,7 @@ use Modules\Notification\Application\AdminQueries;
 use Modules\Notification\Application\ChannelRegistry;
 use Modules\Notification\Application\DeliveryFallback;
 use Modules\Notification\Application\FailedNotifications;
+use Modules\Notification\Application\MarketingWindow;
 use Modules\Notification\Application\TemplateAdmin;
 use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
@@ -160,8 +161,8 @@ final class NotificationController
     /** Lý do nhường kênh khác hiện bằng chữ; lỗi của nhà cung cấp giữ nguyên. */
     private function error(?string $error): ?string
     {
-        if ($error === DeliveryFallback::NOT_NEEDED) {
-            return __('notification::labels.log_error')[DeliveryFallback::NOT_NEEDED];
+        if ($error === DeliveryFallback::NOT_NEEDED || $error === MarketingWindow::WAITING) {
+            return __('notification::labels.log_error')[$error];
         }
         if ($error !== null && str_starts_with($error, DeliveryFallback::REPLACED)) {
             return __('notification::labels.log_error')['fallback.used'].' ('.mb_substr($error, mb_strlen(DeliveryFallback::REPLACED)).')';

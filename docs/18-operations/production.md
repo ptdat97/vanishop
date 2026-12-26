@@ -571,7 +571,7 @@ Lịch của Core (giờ VN; plugin đang bật có thêm lệnh riêng — xem 
 | Tần suất | Lệnh |
 |---|---|
 | Mỗi phút | `vani:inventory:release-expired` (trả hàng giữ quá hạn), `vani:payment:expire`, `vani:payment:reconcile`, `vani:integration:dispatch`, `vani:integration:process-inbox`, `vani:page-cache:invalidate` (lô xoá cache trang, ADR-051), `vani:pricing:sync-sale-prices` (qua mốc lịch bảng giá thì tính lại giá bán cho bộ sưu tập theo khoảng giá), `vani:product-views:flush` (plugin `vani.product-views`, khi bật), `vani:metrics:snapshot` (kèm nhịp tim scheduler cho `/health`), `vani:alerts:check` (cảnh báo tự động), `vani:pulse:digest` (khi `PULSE_INGEST_DRIVER=redis`; thêm `--trim` lúc phút 50 mỗi giờ để dọn số liệu quá 7 ngày) |
-| 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:payment:authorizations`, `vani:plugin:finish-draining`, `horizon:snapshot` |
+| 5 phút | `vani:cart:detect-abandoned`, `vani:payment:refunds`, `vani:payment:authorizations`, `vani:plugin:finish-draining`, `vani:notifications:release-marketing`, `horizon:snapshot` |
 | 15 phút | `vani:plugin:health` |
 | Hằng giờ | `vani:inventory:notice-low-stock`, `vani:integration:reconcile-orders`, `vani:orders:complete-delivered`, `vani:cache:prune-durable` (dọn dòng hết hạn của bảng `cache_durable` và `cache`) |
 | Hằng ngày | 01:30 `backup:clean` · 02:00 `backup:run` · 03:10 `vani:pricing:sync-list-prices` · 03:15 `vani:pricing-campaign:sync` · 03:20 `vani:catalog:refresh-collections` · 03:25 `vani:catalog:search-index --repair` · 03:30 `vani:search-terms:prune` (plugin), `vani:inventory:verify`, `model:prune` · 03:45 `vani:returns:purge-attachments` · 03:50 `vani:orders:verify-holds` · 03:55 `vani:fulfillment:verify-shipments` · 04:00 `vani:payment:verify` · 04:05 `vani:customers:replay` · 04:10 `vani:integration:prune` · 04:25 `auth:clear-resets` (staff, staff_invites, customers, customer_email_verifications), `sanctum:prune-expired` · 04:30 `vani:audit:archive` · 04:40 `vani:product-views:flush --compact` (plugin `vani.product-views`) · 09:00 `backup:monitor` |
@@ -838,6 +838,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:fulfillment:verify-shipments` | `--grace=10` | 03:55 | Tìm vận đơn chưa rời kho của đơn đã đóng, hoặc sai hàng, sai tiền thu hộ so với đơn. In số đơn và lý do. Chỉ báo: nhân viên huỷ vận đơn rồi tạo lại |
 | `vani:customers:replay` | `--days=7` | 04:05 | Phát lại sự kiện gộp và ẩn danh hồ sơ khách: chuyển nốt điểm, voucher, lượt dùng mã còn kẹt. Chạy lại không cộng trùng. Plugin tắt lâu hơn 7 ngày thì tăng `--days` |
 | `vani:orders:complete-delivered` | | Hằng giờ | Hoàn tất đơn đã giao và đã quá hạn đổi trả |
+| `vani:notifications:release-marketing` | | 5 phút | Gửi tin quảng cáo đã giữ lại vì ngoài khung giờ. Lệnh không chạy thì các tin này nằm mãi ở "Chờ gửi" |
 | `vani:cart:detect-abandoned` | `--minutes=` | 5 phút | Phát sự kiện giỏ bị bỏ quên cho plugin nhắc giỏ |
 | `vani:returns:purge-attachments` | `--days=` | 03:45 | Xoá ảnh đổi trả của yêu cầu đã đóng quá hạn lưu (mặc định 90 ngày) |
 

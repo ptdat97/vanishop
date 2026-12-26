@@ -32,6 +32,7 @@ final class ChannelController
             'templatesUrl' => route('admin.notifications.templates.index'),
             'channels' => $this->matrix->channels(),
             'mode' => $this->delivery->mode(),
+            'marketingHours' => $this->delivery->marketingHours(),
             'rows' => $this->matrix->rows(),
             'can' => ['manage' => Gate::allows('notifications.manage')],
         ]);
@@ -44,8 +45,11 @@ final class ChannelController
             'mode' => ['required', Rule::in([DeliverySettings::ALL, DeliverySettings::FIRST])],
             'order' => ['required', 'array'],
             'order.*' => ['string', 'distinct', Rule::in($this->delivery->order())],
+            'marketing_hours' => ['sometimes', 'array'],
+            'marketing_hours.from' => ['required_with:marketing_hours', 'date_format:H:i'],
+            'marketing_hours.to' => ['required_with:marketing_hours', 'date_format:H:i', 'after:marketing_hours.from'],
         ]);
-        $this->delivery->save($data['mode'], array_values($data['order']));
+        $this->delivery->save($data['mode'], array_values($data['order']), $data['marketing_hours'] ?? null);
 
         return back()->with('success', __('notification::messages.delivery_saved'));
     }

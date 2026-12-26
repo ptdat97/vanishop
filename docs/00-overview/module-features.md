@@ -237,7 +237,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route Admin (`notifications/…`) |
 |---|---|---|
 | Mẫu tin | CRUD mẫu theo loại × kênh × ngôn ngữ | `templates*` |
-| Kênh gửi | Bảng sự kiện × kênh bật/tắt; gửi mọi kênh hoặc lần lượt theo thứ tự ưu tiên có kênh dự phòng | `channels*` |
+| Kênh gửi | Bảng sự kiện × kênh bật/tắt; gửi mọi kênh hoặc lần lượt theo thứ tự ưu tiên có kênh dự phòng; khung giờ gửi tin quảng cáo | `channels*` |
 | Nhật ký | Xem tin đã gửi/lỗi, gửi lại tin lỗi | `logs`, `logs/resend` |
 | Email | Gửi email thử theo cấu hình SMTP trong Cài đặt | `mail/test` |
 | Gửi | Bất đồng bộ, idempotent theo key; tin marketing cần consent; kênh ngoài email là plugin (`vani.zalo-zns`) | — |

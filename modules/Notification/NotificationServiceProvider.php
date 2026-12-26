@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Notification;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\MailManager;
 use Illuminate\Support\Facades\Event;
 use Modules\Customer\Events\CustomerAnonymized;
@@ -29,6 +30,7 @@ use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Notification\Application\Mail\SettingsMailTransport;
 use Modules\Notification\Application\NotificationService;
 use Modules\Notification\Application\StaffAlertSettings;
+use Modules\Notification\Console\ReleaseMarketingCommand;
 use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\NotificationChannel;
@@ -146,6 +148,13 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         StaffAlertSettings::define($this->app->make(Settings::class));
         MailSettings::define($this->app->make(Settings::class));
         $this->app->make(SettingActions::class)->add(SettingGroup::Mail, 'notification::texts.mail_settings.send_test', 'admin.notifications.mail.test');
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('vani:notifications:release-marketing')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+        });
+        if ($this->app->runningInConsole()) {
+            $this->commands([ReleaseMarketingCommand::class]);
+        }
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));
         $this->bootModuleResources();

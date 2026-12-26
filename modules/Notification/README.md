@@ -9,7 +9,7 @@ Mẫu tin theo loại × kênh × ngôn ngữ, gửi bất đồng bộ idempote
 ## Bất biến
 
 - Mỗi tin có idempotency key; gửi lại không gửi trùng.
-- Tin marketing cần consent; tin giao dịch luôn gửi.
+- Tin marketing cần consent và chỉ gửi trong khung giờ cửa hàng đặt; tin giao dịch luôn gửi.
 
 ## Bảng sở hữu
 
