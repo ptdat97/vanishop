@@ -41,7 +41,7 @@ final class ExchangeResolution
 
     /**
      * Giá trị đổi hàng (order §7.1): cùng mẫu (đổi size/màu) giữ đúng đơn giá đã mua và không tính chênh; khác mẫu tính
-     * theo giá hiện tại, bù trừ với số tiền khách đã trả cho các món trả của nhóm này — khách bù phần thiếu (COD trên đơn
+     * theo giá hiện tại của khách (gồm giá thành viên), bù trừ với số tiền khách đã trả cho các món trả của nhóm này — khách bù phần thiếu (COD trên đơn
      * thay thế) hoặc được hoàn phần thừa.
      *
      * @return array{lines: list<array{return_line_id: int, variant_id: int, sku: string, quantity: int, unit_amount: int, credit: int, same_product: bool}>, payable: int, refund: int}
@@ -53,7 +53,7 @@ final class ExchangeResolution
         $variants = $this->variants->find(array_values(array_unique([...$return->lines->pluck('variant_id')->all(), ...$return->lines->pluck('exchange_variant_id')->filter()->all()])));
 
         $other = $return->lines->filter(fn (ReturnLine $line): bool => ($variants[$line->exchange_variant_id]->productId ?? null) !== ($variants[$line->variant_id]->productId ?? -1));
-        $prices = $other->isEmpty() ? [] : $this->prices->forVariants($other->pluck('exchange_variant_id')->unique()->values()->all(), new PricingContext(now()->getTimestamp(), currencyCode: $return->currency_code));
+        $prices = $other->isEmpty() ? [] : $this->prices->forVariants($other->pluck('exchange_variant_id')->unique()->values()->all(), new PricingContext(now()->getTimestamp(), customerId: $this->orders->find($return->order_id)?->customerId, currencyCode: $return->currency_code));
 
         $values = [];
         $result = [];

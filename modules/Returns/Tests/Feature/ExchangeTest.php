@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\DB;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Application\CustomerSegmentService;
+use Modules\Customer\Persistence\Models\Customer;
+use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginDoctor;
 use Modules\Fulfillment\Application\FulfillmentService;
@@ -10,6 +13,7 @@ use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Returns\Contracts\ReturnRejected;
 use Modules\Returns\Contracts\Returns;
@@ -121,6 +125,24 @@ it('cùng mẫu đổi size: chỉ tạo đơn thay thế SAU khi nhận hàng t
         ->map(fn (array $event): array => [$event['to'], $event['note'], $event['source']])->all() === [
             ['requested', 'Sai size', 'Khách'], ['approved', null, 'Nhân viên'], ['received', null, 'Nhân viên'], ['resolved', "Đơn thay thế: {$replacement->number}", 'Nhân viên'],
         ]));
+});
+
+it('khác mẫu: khách thuộc nhóm có bảng giá thành viên bù theo giá thành viên', function () {
+    [$order, $headers] = ($this->deliveredOrder)();
+    T::seed(function () use ($order): void {
+        $vip = CustomerGroup::query()->create(['code' => 'vip', 'name' => 'VIP']);
+        app(CustomerSegmentService::class)->assign(Customer::query()->findOrFail($order->customer_id), $vip->id, []);
+        PriceList::query()->create(['code' => 'vip', 'name' => 'Giá VIP', 'currency_code' => 'VND', 'type' => 'member', 'customer_group_id' => $vip->id, 'priority' => 20, 'status' => 'active'])
+            ->prices()->create(['variant_id' => $this->premium->id, 'amount' => 400_000]);
+    });
+    ($this->requestExchange)($order, $headers, $this->premium->id)->assertCreated();
+    $return = ReturnRequest::query()->sole();
+    ($this->receive)($return);
+
+    // Giá chung 450.000, giá thành viên 400.000; đã trả 300.000.
+    $this->get("{$this->admin}/{$return->id}")->assertInertia(fn (mixed $page) => $page->where('exchangeQuote.payable', 100_000)->where('exchangeQuote.lines.0.unit_amount', 400_000));
+    $this->post("{$this->admin}/{$return->id}/resolve", [])->assertSessionHasNoErrors();
+    expect(Order::query()->where('parent_order_id', $order->id)->sole()->total_amount)->toBe(100_000);
 });
 
 it('khác mẫu đắt hơn: khách bù phần chênh qua COD trên đơn thay thế; rẻ hơn: hoàn phần thừa trên đơn gốc', function () {
