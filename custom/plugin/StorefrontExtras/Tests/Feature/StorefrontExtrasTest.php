@@ -33,6 +33,7 @@ use Modules\Storefront\Testing\StorefrontBlockContract;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerBadgeEnricher;
+use Plugin\StorefrontExtras\Infrastructure\BestsellerProductEnricher;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
@@ -62,6 +63,11 @@ function extrasMedia(string $name, string $mime = 'image/jpeg', int $width = 200
 ImageSizeProviderContract::define('vani.storefront-extras', fn () => app(ExtrasImageSizes::class));
 
 StorefrontEnricherContract::define('vani.storefront-extras card', fn () => app(BestsellerBadgeEnricher::class), items: function (): array {
+    app()->instance(OrderStatistics::class, Mockery::mock(OrderStatistics::class, fn (MockInterface $mock) => $mock->shouldReceive('topProducts')->andReturn([['product_id' => 7, 'quantity' => 3]])));
+
+    return [['id' => 7], ['id' => 8]];
+});
+StorefrontEnricherContract::define('vani.storefront-extras product', fn () => app(BestsellerProductEnricher::class), items: function (): array {
     app()->instance(OrderStatistics::class, Mockery::mock(OrderStatistics::class, fn (MockInterface $mock) => $mock->shouldReceive('topProducts')->andReturn([['product_id' => 7, 'quantity' => 3]])));
 
     return [['id' => 7], ['id' => 8]];
@@ -540,6 +546,13 @@ it('nhãn Bán chạy chỉ gắn cho N sản phẩm bán nhiều nhất và t�
 
     expect($enrich())->toBe([$this->s->product_id => ['bestseller' => true]]);
     $this->get('/tim-kiem')->assertOk()->assertSee('data-extras-bestseller', false);
+
+    // Trang sản phẩm và API chi tiết hiện cùng nhãn, dưới tên sản phẩm.
+    $detail = fn (object $product) => $this->get('/san-pham/'.$product->slug)->assertOk();
+    $api = fn (object $product) => $this->getJson('/api/storefront/v1/products/'.$product->slug)->assertOk()->json('data.extensions');
+    $detail($this->s->product)->assertSeeInOrder(['data-slot="vani.storefront.pdp.badges"', 'data-extras-bestseller', 'data-product-price'], false);
+    expect($api($this->s->product)[StorefrontExtrasServiceProvider::ID] ?? null)->toBe(['bestseller' => true])
+        ->and($api($other)[StorefrontExtrasServiceProvider::ID] ?? null)->toBeNull();
 
     app(Settings::class)->set(StorefrontExtrasServiceProvider::ID, BestsellerBadgeEnricher::SETTING, 0);
     expect($enrich())->toBe([]);

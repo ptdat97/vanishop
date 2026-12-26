@@ -17,7 +17,7 @@ return [
     ],
     'settings' => [
         'bestseller_badge_count' => 'Number of products with a "Bestseller" badge',
-        'bestseller_badge_count_help' => 'The best-selling products of the last 30 days get a badge on their card, updated hourly. 0 = no badge.',
+        'bestseller_badge_count_help' => 'The best-selling products of the last 30 days get a badge on their card and product page, updated hourly. 0 = no badge.',
     ],
     'story_grid_block' => [
         'layout_mosaic' => 'One large tile and small tiles',

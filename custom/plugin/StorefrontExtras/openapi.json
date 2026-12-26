@@ -3,7 +3,7 @@
     "info": {
         "title": "vani.storefront-extras — Storefront API",
         "version": "1.10.1",
-        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu các khối trang chủ (`GET /pages/home` của Core) — `components.schemas[\"block.<type>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontBlockContract (G15) — và `extensions[\"vani.storefront-extras\"]` của thẻ sản phẩm (`extension.product_card`)."
+        "description": "Plugin không có route Storefront API riêng; tệp này công bố schema dữ liệu các khối trang chủ (`GET /pages/home` của Core) — `components.schemas[\"block.<type>\"]`, kiểm bằng Modules\\Storefront\\Testing\\StorefrontBlockContract (G15) — và `extensions[\"vani.storefront-extras\"]` của thẻ sản phẩm (`extension.product_card`) và trang sản phẩm (`extension.product`)."
     },
     "paths": {},
     "components": {
@@ -52,6 +52,9 @@
             },
             "block.rich_text": {
                 "$ref": "schemas/blocks/rich_text.json"
+            },
+            "extension.product": {
+                "$ref": "schemas/extensions/product.json"
             },
             "extension.product_card": {
                 "$ref": "schemas/extensions/product_card.json"

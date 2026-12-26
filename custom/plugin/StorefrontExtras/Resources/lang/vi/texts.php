@@ -17,7 +17,7 @@ return [
     ],
     'settings' => [
         'bestseller_badge_count' => 'Số sản phẩm gắn nhãn "Bán chạy"',
-        'bestseller_badge_count_help' => 'Các sản phẩm bán nhiều nhất 30 ngày qua có nhãn trên thẻ, cập nhật mỗi giờ. 0 = không gắn nhãn.',
+        'bestseller_badge_count_help' => 'Các sản phẩm bán nhiều nhất 30 ngày qua có nhãn trên thẻ và trang sản phẩm, cập nhật mỗi giờ. 0 = không gắn nhãn.',
     ],
     'story_grid_block' => [
         'layout_mosaic' => 'Một ô lớn và các ô nhỏ',

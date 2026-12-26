@@ -1,0 +1,13 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+        "bestseller"
+    ],
+    "properties": {
+        "bestseller": {
+            "type": "boolean",
+            "description": "Sản phẩm nằm trong nhóm bán nhiều nhất 30 ngày qua (nhãn \"Bán chạy\")."
+        }
+    }
+}

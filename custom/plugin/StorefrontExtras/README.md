@@ -11,5 +11,5 @@ php artisan vani:plugin:install vani.storefront-extras && php artisan vani:plugi
 - Plugin đăng ký preset riêng với tiền tố `storefront-extras.*` cho trình chiếu, poster, banner, danh mục, bộ sưu tập, thẻ sản phẩm và rich text. Có thể ghi đè từng preset ở Admin → Thư viện ảnh → Kích thước ảnh. Ảnh giữ các bản resize phù hợp trong `srcset` và dùng bản lớn nhất cho `src`. Ảnh ngoài Thư viện hoặc quá nhỏ cho mọi preset bị bỏ qua.
 - Script của khối ở slot `vani.storefront.layout.body_end`.
 - CSS của khối có bố cục riêng: `public/blocks.css`, khối tự nhúng partial `styles`.
-- Cài đặt `bestseller_badge_count`: số sản phẩm gắn nhãn "Bán chạy" trên thẻ (0 = tắt); dữ liệu ở enricher `product_card`.
+- Cài đặt `bestseller_badge_count`: số sản phẩm gắn nhãn "Bán chạy" trên thẻ và trang sản phẩm (0 = tắt); dữ liệu ở enricher `product_card` và `product`.
 - **Dữ liệu**: không có bảng riêng (cấu hình nằm trong khối của Builder).

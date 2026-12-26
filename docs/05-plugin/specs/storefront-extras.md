@@ -67,7 +67,7 @@ Owner duyệt 2026-12-24. Không có dữ liệu để hiện thì khối tự �
 
 - `extras_slideshow` có bố cục `split` (chữ cạnh ảnh, mặc định) và `cover` (chữ trên ảnh, hết chiều ngang màn hình). Kiểu `cover` cần ảnh ngang rộng từ 2400 px và nên có ảnh dọc cho điện thoại.
 - `extras_features`: mỗi mục có thêm link.
-- **Nhãn "Bán chạy" trên thẻ sản phẩm:** N sản phẩm bán nhiều nhất 30 ngày, N đặt ở Admin (`bestseller_badge_count`, 0–50, mặc định 10, 0 là tắt). API trả `extensions["vani.storefront-extras"].bestseller` trên thẻ.
+- **Nhãn "Bán chạy" trên thẻ và trang sản phẩm:** N sản phẩm bán nhiều nhất 30 ngày, N đặt ở Admin (`bestseller_badge_count`, 0–50, mặc định 10, 0 là tắt). API trả `extensions["vani.storefront-extras"].bestseller` ở thẻ và chi tiết sản phẩm.
 - CSS của các khối nằm ở `public/blocks.css`, chỉ tải khi trang có khối cần. Cộng với CSS của theme, trang vẫn trong ngân sách 96 KB; thêm CSS thì phải gọt chỗ khác.
 
 ## 4. Dữ liệu
