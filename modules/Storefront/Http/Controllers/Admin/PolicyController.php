@@ -37,7 +37,7 @@ final class PolicyController
                 fn (array $document): array => ['label' => $document['label'], 'url' => $document['url'], 'has_content' => $document['html'] !== null],
                 $live[StoreLocale::default()] ?? [],
             ),
-            'current' => $current === null ? null : ['number' => $current->number, 'important' => $current->important],
+            'current' => $current === null ? null : ['number' => $current->number],
             'hasChanges' => $current === null || ! $versions->isCurrent($live),
             'versions' => array_map(fn (array $version): array => [
                 ...$version, 'published_at' => StoreClock::format($version['published_at']), 'url' => route('admin.policy-versions.show', $version['number']),
@@ -49,9 +49,9 @@ final class PolicyController
     public function publish(Request $request, PolicyDocuments $documents, PolicyVersions $versions, AuditLogger $audit): RedirectResponse
     {
         Gate::authorize('storefront.manage');
-        $data = $request->validate(['important' => ['required', 'boolean'], 'note' => ['nullable', 'string', 'max:500']]);
-        $version = $versions->publish($documents->current(), (bool) $data['important'], $data['note'] ?? null);
-        $audit->record('storefront.policies_published', 'storefront', 'policies', ['version' => $version->number, 'important' => $version->important]);
+        $data = $request->validate(['note' => ['nullable', 'string', 'max:500']]);
+        $version = $versions->publish($documents->current(), $data['note'] ?? null);
+        $audit->record('storefront.policies_published', 'storefront', 'policies', ['version' => $version->number]);
 
         return back()->with('success', __('storefront::messages.policies_published', ['number' => $version->number]));
     }

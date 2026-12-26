@@ -15,7 +15,6 @@ use Modules\Customer\Application\AuthService;
 use Modules\Customer\Application\CustomerSegmentService;
 use Modules\Customer\Contracts\AuthProvider;
 use Modules\Customer\Contracts\CustomerAccounts;
-use Modules\Customer\Contracts\PolicyVersions;
 use Modules\Customer\Persistence\Models\CustomerGroup;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as Cu;
 use Modules\Customer\Tests\Feature\Fixtures\FakeAuthProvider;
@@ -432,9 +431,6 @@ it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, 
     $call('DELETE', "/me/addresses/{$address}", '/me/addresses/{address}');
     $call('GET', '/me/consents', '/me/consents');
     $call('PUT', '/me/consents', '/me/consents', ['channel' => 'email', 'purpose' => 'marketing', 'granted' => true]);
-    $call('GET', '/me/terms', '/me/terms');
-    app(PolicyVersions::class)->publish(['vi' => [['label' => 'Điều khoản', 'url' => '/p/dieu-khoan', 'html' => '<p>Đổi trả 30 ngày</p>'], ['label' => 'Bảo mật', 'url' => 'https://example.com', 'html' => null]]], true, 'Đổi trả');
-    $call('PUT', '/me/terms', '/me/terms', ['version' => 1, 'accept_terms' => true]);
     $order = $call('GET', '/me/orders', '/me/orders')->json('data.0.id');
     $call('GET', "/me/orders/{$order}", '/me/orders/{order}');
     $call('GET', '/me/cart', '/me/cart');

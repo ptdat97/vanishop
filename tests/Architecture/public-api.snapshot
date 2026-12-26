@@ -469,9 +469,6 @@ interface Modules\Customer\Contracts\CustomerAccounts
   requestDeletionCode(int $customerId, string $ip): array
   deleteAccount(int $customerId, ?string $password = NULL, ?string $code = NULL): void
   marketingConsents(int $customerId): array
-  mustAcceptTerms(int $customerId): bool
-  terms(int $customerId, string $locale): array
-  acceptTerms(int $customerId, int $version, string $source, ?string $ip = NULL): void
   marketingConsent(int $customerId, string $channel): bool
   setMarketingConsent(int $customerId, string $channel, bool $granted, string $source, ?string $ip = NULL): void
   unsubscribeUrl(int $customerId, string $channel): string
@@ -499,7 +496,6 @@ class Modules\Customer\Contracts\CustomerRejected extends Modules\Shared\Domain\
   static phoneNotVerified(): self
   static phoneAlreadyVerified(): self
   static termsRequired(): self
-  static termsOutdated(): self
   static policyEmpty(): self
   static policyUnchanged(): self
   static invalidCredentials(): self
@@ -574,7 +570,7 @@ class Modules\Customer\Contracts\Data\PersonalDataEntry
   __construct(string $item, string $content, ?DateTimeInterface $at = NULL)
   static of(string $item, array $parts, ?DateTimeInterface $at = NULL): self
 class Modules\Customer\Contracts\Data\PolicyVersionData
-  __construct(int $number, bool $important, ?string $note, string $publishedAt, array $documents)
+  __construct(int $number, ?string $note, string $publishedAt, array $documents)
 interface Modules\Customer\Contracts\PersonalDataProvider
   const TAG = 'vani.customer.personal_data'
   code(): string
@@ -583,11 +579,8 @@ interface Modules\Customer\Contracts\PersonalDataProvider
 interface Modules\Customer\Contracts\PolicyVersions
   current(): ?Modules\Customer\Contracts\Data\PolicyVersionData
   isCurrent(array $documents): bool
-  publish(array $documents, bool $important, ?string $note = NULL): Modules\Customer\Contracts\Data\PolicyVersionData
+  publish(array $documents, ?string $note = NULL): Modules\Customer\Contracts\Data\PolicyVersionData
   history(int $page, int $perPage): array
-class Modules\Customer\Contracts\Requests\AcceptTermsRequest extends Illuminate\Foundation\Http\FormRequest
-  rules(): array
-  messages(): array
 class Modules\Customer\Contracts\Requests\AddressRequest extends Illuminate\Foundation\Http\FormRequest
   rules(): array
   partial(): bool

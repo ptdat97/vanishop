@@ -11,8 +11,6 @@ return [
     'otp_body' => 'Mã xác thực của bạn là :code (hiệu lực 5 phút). Không chia sẻ mã này với bất kỳ ai.',
     'phone_login_disabled' => 'Cửa hàng chưa bật đăng nhập bằng mã gửi tới số điện thoại.',
     'terms_required' => 'Bạn cần đồng ý với điều khoản và chính sách của cửa hàng để mở tài khoản.',
-    'terms_required_again' => 'Bạn cần đồng ý với điều khoản và chính sách mới để tiếp tục dùng tài khoản.',
-    'terms_outdated' => 'Chính sách vừa có phiên bản mới. Vui lòng đọc lại trước khi đồng ý.',
     'policy_empty' => 'Chưa có tài liệu nào có nội dung để công bố. Hãy thêm trang chính sách vào menu Chính sách.',
     'policy_unchanged' => 'Nội dung không khác phiên bản đang áp dụng.',
     'phone_not_verified' => 'Số điện thoại này thuộc một tài khoản chưa xác minh số. Hãy đăng nhập bằng email và mật khẩu, rồi xác minh số trong Hồ sơ.',

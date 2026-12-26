@@ -49,7 +49,7 @@ const props = defineProps<{
         source: string;
     }>;
     /** Các lần đồng ý điều khoản, mới nhất trước; version null = đồng ý khi chưa có phiên bản nào. */
-    terms: { must_accept: boolean; history: Array<{ version: number | null; accepted_at: string; source: string; url: string | null }> };
+    terms: { history: Array<{ version: number | null; accepted_at: string; source: string; url: string | null }> };
     /** Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau. */
     insights?: InsightData[];
     orders: Array<{
@@ -161,7 +161,6 @@ async function anonymize(): Promise<void> {
                         </li>
                     </ul>
                 </div>
-                <p v-if="terms.must_accept" class="mt-1 text-sm text-amber-700">{{ t('customer::admin.customers_show.terms_must_accept') }}</p>
                 <p v-if="!consents.length" class="text-sm text-slate-500">{{ t('customer::admin.customers_show.no_consents_yet') }}</p>
             </section>
         </div>

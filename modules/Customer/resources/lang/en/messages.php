@@ -11,8 +11,6 @@ return [
     'otp_body' => 'Your verification code is :code (valid for 5 minutes). Do not share it with anyone.',
     'phone_login_disabled' => 'This store has not enabled signing in with a code sent to your phone.',
     'terms_required' => 'You need to agree to the store’s terms and policies to open an account.',
-    'terms_required_again' => 'You need to agree to the new terms and policies to keep using your account.',
-    'terms_outdated' => 'The policies have a newer version. Please read it before you agree.',
     'policy_empty' => 'No document has content to publish. Add your policy pages to the Policies menu.',
     'policy_unchanged' => 'The content is the same as the version in effect.',
     'phone_not_verified' => 'This phone number belongs to an account that has not verified it yet. Sign in with your email and password, then verify the number in your profile.',

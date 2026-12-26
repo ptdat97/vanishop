@@ -89,23 +89,6 @@ final class ConsentService
         return $latest?->action === 'granted' && $latest->policy_version !== null ? (int) $latest->policy_version : null;
     }
 
-    /** Có thay đổi quan trọng mà khách chưa đồng ý. */
-    public function mustAcceptTerms(int $customerId): bool
-    {
-        return $this->termsState($customerId)['required'];
-    }
-
-    /**
-     * @return array{required: bool, accepted_version: ?int}
-     */
-    public function termsState(int $customerId): array
-    {
-        $accepted = $this->acceptedTermsVersion($customerId);
-        $important = $this->policies->latestImportantNumber();
-
-        return ['required' => $important !== null && ($accepted ?? 0) < $important, 'accepted_version' => $accepted];
-    }
-
     /**
      * Các lần khách đồng ý điều khoản, mới nhất trước.
      *

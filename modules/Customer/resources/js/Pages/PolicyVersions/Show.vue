@@ -1,24 +1,19 @@
 <script setup lang="ts">
 import PageHeader from '@admin/Components/PageHeader.vue';
-import StatusBadge from '@admin/Components/StatusBadge.vue';
 import { t } from '@admin/i18n';
 import { panelClass } from '@admin/styles';
 import { Head } from '@inertiajs/vue3';
 
 defineProps<{
     backUrl: string | null;
-    version: { number: number; important: boolean; note: string | null; published_at: string };
+    version: { number: number; note: string | null; published_at: string };
     documents: Array<{ locale: string; label: string; items: Array<{ label: string; url: string; html: string | null }> }>;
 }>();
 </script>
 
 <template>
     <Head :title="t('customer::admin.policy_version.title', { number: version.number })" />
-    <PageHeader :title="t('customer::admin.policy_version.title', { number: version.number })" :subtitle="t('customer::admin.policy_version.published_at', { at: version.published_at })" :back-url="backUrl ?? undefined">
-        <template #badges>
-            <StatusBadge :label="version.important ? t('customer::admin.policy_version.important') : t('customer::admin.policy_version.minor')" :tone="version.important ? 'warning' : 'neutral'" />
-        </template>
-    </PageHeader>
+    <PageHeader :title="t('customer::admin.policy_version.title', { number: version.number })" :subtitle="t('customer::admin.policy_version.published_at', { at: version.published_at })" :back-url="backUrl ?? undefined" />
 
     <p v-if="version.note" class="mb-4 text-sm text-slate-600">{{ version.note }}</p>
 

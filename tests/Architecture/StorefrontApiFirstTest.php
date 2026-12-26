@@ -48,7 +48,6 @@ const STOREFRONT_API_PAIRS = [
     'storefront.account.order.cancel' => ['api.storefront.v1.me.orders.cancel'],
     'storefront.account.profile.update' => ['api.storefront.v1.me.update'],
     'storefront.account.marketing.update' => ['api.storefront.v1.me.consents.update'],
-    'storefront.account.terms.accept' => ['api.storefront.v1.me.terms.update'],
     'storefront.account.unsubscribe.confirm' => ['api.storefront.v1.me.consents.update'],
     'storefront.account.email.resend' => ['api.storefront.v1.me.email.verification'],
     'storefront.account.password.update' => ['api.storefront.v1.me.password'],
@@ -77,7 +76,7 @@ const STOREFRONT_API_PENDING = [
 const STOREFRONT_SHARED_INPUT = [
     'storefront.cart.add', 'storefront.cart.update', 'storefront.cart.select', 'storefront.cart.voucher',
     'storefront.checkout.store', 'storefront.order.returns.store',
-    'storefront.account.profile.update', 'storefront.account.password.update', 'storefront.account.marketing.update', 'storefront.account.terms.accept',
+    'storefront.account.profile.update', 'storefront.account.password.update', 'storefront.account.marketing.update',
     'storefront.account.register.store', 'storefront.account.register.otp.verify', 'storefront.account.password.update-forgotten',
     'storefront.account.addresses.store', 'storefront.account.addresses.update',
     'storefront.order.received', 'storefront.order.returns.shipped', 'storefront.order.returns.photos',
@@ -389,7 +388,6 @@ const STOREFRONT_API_READ_PAIRS = [
     'storefront.account.order' => ['api.storefront.v1.me.orders.show'],
     'storefront.account.profile' => ['api.storefront.v1.me.show', 'api.storefront.v1.me.consents.index'],
     'storefront.account.addresses' => ['api.storefront.v1.me.addresses.index'],
-    'storefront.account.terms' => ['api.storefront.v1.me.terms.show'],
     'storefront.account.addresses.create' => ['api.storefront.v1.address.provinces', 'api.storefront.v1.address.wards'],
     'storefront.account.addresses.edit' => ['api.storefront.v1.me.addresses.index', 'api.storefront.v1.address.wards'],
     'storefront.account.export' => ['api.storefront.v1.me.export'],
@@ -561,7 +559,6 @@ const STOREFRONT_VIEW_DATA = [
         'phoneCodeSent' => 'view-only: trạng thái form (flash) sau khi gửi mã',
     ],
     'storefront.account.addresses' => ['addresses' => 'CustomerSessions'],
-    'storefront.account.terms' => ['terms' => 'CustomerAccounts'],
     'storefront.account.addresses.create' => [
         'address' => 'view-only: địa chỉ đang sửa (null khi thêm) — GET /me/addresses',
         'format' => 'AddressOptions',

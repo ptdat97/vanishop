@@ -18,7 +18,6 @@ return [
     ],
     'fields' => [
         'version' => 'Version',
-        'important' => 'Important change',
         'hours' => 'Hours',
     ],
 ];

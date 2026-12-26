@@ -47,8 +47,6 @@ return [
     'policy_version' => [
         'title' => 'Policies, version :number',
         'published_at' => 'In effect from :at',
-        'important' => 'Important change',
-        'minor' => 'Minor change',
         'link_only' => 'Link only, content could not be saved:',
     ],
     'customers_show' => [
@@ -56,7 +54,6 @@ return [
         'consent_terms' => 'Terms and policies',
         'terms_version' => 'Version :number',
         'terms_version_unknown' => 'Unknown version',
-        'terms_must_accept' => 'The policies have an important change. The customer will be asked to agree again the next time they open their account.',
         'tags_placeholder' => 'e.g. regular, kol',
         'account' => 'Account',
         'actions' => 'Actions',

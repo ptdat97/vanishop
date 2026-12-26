@@ -18,7 +18,6 @@ return [
     ],
     'fields' => [
         'version' => 'Phiên bản',
-        'important' => 'Thay đổi quan trọng',
         'hours' => 'Số giờ',
     ],
 ];

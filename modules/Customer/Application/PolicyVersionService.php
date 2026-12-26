@@ -32,35 +32,29 @@ final class PolicyVersionService implements PolicyVersions
         return self::number($this->query()->max('number'));
     }
 
-    /** Phiên bản quan trọng gần nhất: khách đồng ý bản cũ hơn phải đồng ý lại. */
-    public function latestImportantNumber(): ?int
-    {
-        return self::number($this->query()->where('important', true)->max('number'));
-    }
-
     public function isCurrent(array $documents): bool
     {
         return $this->query()->orderByDesc('number')->value('content_hash') === self::hash(self::clean($documents));
     }
 
-    public function publish(array $documents, bool $important, ?string $note = null): PolicyVersionData
+    public function publish(array $documents, ?string $note = null): PolicyVersionData
     {
         $documents = self::clean($documents);
         if (collect($documents)->flatten(1)->whereNotNull('html')->isEmpty()) {
             throw CustomerRejected::policyEmpty();
         }
 
-        return DB::transaction(function () use ($documents, $important, $note): PolicyVersionData {
-            $latest = $this->query()->orderByDesc('number')->lockForUpdate()->first(['number', 'important', 'content_hash']);
+        return DB::transaction(function () use ($documents, $note): PolicyVersionData {
+            $latest = $this->query()->orderByDesc('number')->lockForUpdate()->first(['number', 'content_hash']);
             $hash = self::hash($documents);
-            if ($latest !== null && $latest->content_hash === $hash && (! $important || $latest->important)) {
+            if ($latest !== null && $latest->content_hash === $hash) {
                 throw CustomerRejected::policyUnchanged();
             }
 
             $number = (int) ($latest->number ?? 0) + 1;
             $this->query()->insert([
                 'number' => $number, 'documents' => json_encode($documents, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'content_hash' => $hash, 'important' => $important, 'note' => $note, 'published_at' => now(),
+                'content_hash' => $hash, 'note' => $note, 'published_at' => now(),
             ]);
 
             return $this->find($number) ?? throw CustomerRejected::notFound();
@@ -69,11 +63,11 @@ final class PolicyVersionService implements PolicyVersions
 
     public function history(int $page, int $perPage): array
     {
-        $rows = $this->query()->orderByDesc('number')->forPage(max(1, $page), $perPage)->get(['number', 'important', 'note', 'published_at']);
+        $rows = $this->query()->orderByDesc('number')->forPage(max(1, $page), $perPage)->get(['number', 'note', 'published_at']);
 
         return [
             'data' => $rows->map(fn (object $row): array => [
-                'number' => (int) $row->number, 'important' => (bool) $row->important, 'note' => $row->note, 'published_at' => (string) StoreClock::iso($row->published_at),
+                'number' => (int) $row->number, 'note' => $row->note, 'published_at' => (string) StoreClock::iso($row->published_at),
             ])->values()->all(),
             'total' => $this->query()->count(),
         ];
@@ -92,7 +86,7 @@ final class PolicyVersionService implements PolicyVersions
     private static function toData(?object $row): ?PolicyVersionData
     {
         return $row === null ? null : new PolicyVersionData(
-            (int) $row->number, (bool) $row->important, $row->note, (string) StoreClock::iso($row->published_at),
+            (int) $row->number, $row->note, (string) StoreClock::iso($row->published_at),
             (array) json_decode((string) $row->documents, true, 512, JSON_THROW_ON_ERROR),
         );
     }

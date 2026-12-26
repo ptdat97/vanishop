@@ -12,7 +12,7 @@ use Modules\Storefront\Tests\Feature\Fixtures\PolicyPageLinkType;
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../modules/Customer/Tests/Feature/CustomerTestHelpers.php';
 
-it('Admin công bố thay đổi quan trọng; khách đăng nhập phải đọc và đồng ý lại; Admin mở lại đúng bản', function () {
+it('Admin công bố phiên bản chính sách; trang khách mở lại đúng bản khách đã đồng ý', function () {
     C::store();
     PolicyPageLinkType::$pages = ['doi-tra' => '<h2>Đổi trả</h2><p>Đổi trả trong 30 ngày kể từ khi nhận hàng.</p>'];
     app(Extensions::class)->tag([PolicyPageLinkType::class], LinkType::TAG);
@@ -23,28 +23,16 @@ it('Admin công bố thay đổi quan trọng; khách đăng nhập phải đọ
     $this->actingAs(T::staff(['admin.access', 'storefront.manage', 'customers.view']), 'staff');
     visit('/admin/storefront/policies')
         ->assertSeeIn('[data-policy-documents]', 'Chính sách đổi trả')
-        ->assertVisible('[data-policy-publish] button[type="submit"]:disabled')
-        ->click('[data-policy-publish] label:has-text("Thay đổi quan trọng")')
         ->fill('[data-policy-publish] textarea', 'Kéo dài thời hạn đổi trả')
         ->screenshot(filename: 'policy-admin')
         ->click('[data-policy-publish] button[type="submit"]')
         ->click('[role="dialog"] button:has-text("Công bố phiên bản"), [role="alertdialog"] button:has-text("Công bố phiên bản")')
         ->assertSee('Đã công bố chính sách phiên bản 1.')
+        ->assertVisible('[data-policy-publish] button[type="submit"]:disabled')
         ->assertNoJavaScriptErrors();
 
-    visit('/tai-khoan/dang-nhap')->on()->mobile()
-        ->fill('email', $customer->email)->fill('password', H::PASSWORD)
-        ->click('form[data-vani-login]:has(#vani-page-login-email) button[type="submit"]')
-        ->assertPathIs('/tai-khoan/chinh-sach')
-        ->assertSee('Kéo dài thời hạn đổi trả')
-        ->click('[data-policy-document] summary')
-        ->assertSee('Đổi trả trong 30 ngày')
-        ->screenshot(filename: 'policy-customer')
-        ->click('[data-vani-accept-terms] input[type="checkbox"]')
-        ->click('main button:has-text("Đồng ý và tiếp tục")')
-        ->assertPathIs('/tai-khoan')
-        ->assertNoJavaScriptErrors();
-    expect(app(ConsentService::class)->acceptedTermsVersion($customer->id))->toBe(1);
+    $consents = app(ConsentService::class);
+    $consents->acceptTerms($customer->id, 'storefront:register', '', $consents->currentTermsVersion());
 
     visit("/admin/customers/{$customer->public_id}")
         ->click('[data-terms-history] a')

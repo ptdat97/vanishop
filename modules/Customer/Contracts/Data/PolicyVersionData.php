@@ -14,7 +14,6 @@ final readonly class PolicyVersionData
      */
     public function __construct(
         public int $number,
-        public bool $important,
         public ?string $note,
         public string $publishedAt,
         public array $documents,

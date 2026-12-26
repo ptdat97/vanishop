@@ -47,8 +47,6 @@ return [
     'policy_version' => [
         'title' => 'Chính sách, phiên bản :number',
         'published_at' => 'Có hiệu lực từ :at',
-        'important' => 'Thay đổi quan trọng',
-        'minor' => 'Thay đổi nhỏ',
         'link_only' => 'Chỉ có link, không lưu được nội dung:',
     ],
     'customers_show' => [
@@ -56,7 +54,6 @@ return [
         'consent_terms' => 'Điều khoản và chính sách',
         'terms_version' => 'Phiên bản :number',
         'terms_version_unknown' => 'Chưa rõ phiên bản',
-        'terms_must_accept' => 'Chính sách đã thay đổi quan trọng. Khách sẽ được hỏi đồng ý lại ở lần vào tài khoản tiếp theo.',
         'tags_placeholder' => 'vd. khach-quen, kol',
         'account' => 'Tài khoản',
         'actions' => 'Thao tác',

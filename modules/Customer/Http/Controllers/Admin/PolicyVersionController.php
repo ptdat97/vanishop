@@ -31,7 +31,7 @@ final class PolicyVersionController
         return Inertia::render('Customer::PolicyVersions/Show', [
             'backUrl' => $backUrl,
             'version' => [
-                'number' => $version->number, 'important' => $version->important, 'note' => $version->note,
+                'number' => $version->number, 'note' => $version->note,
                 'published_at' => StoreClock::format($version->publishedAt),
             ],
             'documents' => array_map(

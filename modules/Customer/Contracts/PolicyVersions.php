@@ -23,18 +23,17 @@ interface PolicyVersions
     public function isCurrent(array $documents): bool;
 
     /**
-     * Công bố phiên bản mới, có hiệu lực ngay. `$important` = khách đã có tài khoản phải đồng ý lại.
-     * Không có tài liệu nào có nội dung → `customer.policy_empty`; giống phiên bản mới nhất → `customer.policy_unchanged`, trừ khi
-     * chuyển bản đó từ thay đổi nhỏ thành quan trọng.
+     * Công bố phiên bản mới, có hiệu lực ngay.
+     * Không có tài liệu nào có nội dung → `customer.policy_empty`; giống phiên bản mới nhất → `customer.policy_unchanged`.
      *
      * @param  array<string, list<array{label: string, url: string, html: ?string}>>  $documents
      */
-    public function publish(array $documents, bool $important, ?string $note = null): PolicyVersionData;
+    public function publish(array $documents, ?string $note = null): PolicyVersionData;
 
     /**
      * Danh sách phiên bản, mới nhất trước (không kèm nội dung).
      *
-     * @return array{data: list<array{number: int, important: bool, note: ?string, published_at: string}>, total: int}
+     * @return array{data: list<array{number: int, note: ?string, published_at: string}>, total: int}
      */
     public function history(int $page, int $perPage): array;
 }

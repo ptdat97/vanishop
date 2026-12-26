@@ -72,7 +72,6 @@ use Modules\Storefront\Http\Middleware\PublicApiCache;
 use Modules\Storefront\Http\Middleware\PublicPageCache;
 use Modules\Storefront\Http\Middleware\ReadOnlyStorefrontRequest;
 use Modules\Storefront\Http\Middleware\RejectCrossSiteRequests;
-use Modules\Storefront\Http\Middleware\RequireAcceptedTerms;
 use Modules\Storefront\Http\Middleware\RequireCheckoutSignIn;
 use Modules\Storefront\Http\Middleware\RequireVisiblePrices;
 use Modules\Storefront\Http\Middleware\StorefrontMaintenance;
@@ -147,7 +146,6 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $router->aliasMiddleware('vani.page-cache', PublicPageCache::class);
         $router->aliasMiddleware('vani.api-cache', PublicApiCache::class);
         $router->aliasMiddleware('vani.read-only', ReadOnlyStorefrontRequest::class);
-        $router->aliasMiddleware('vani.terms-accepted', RequireAcceptedTerms::class);
         // Route POST miễn kiểm token CSRF: chặn thêm request từ site khác (Fetch Metadata / Origin).
         $router->aliasMiddleware('vani.same-origin', RejectCrossSiteRequests::class);
         // Thêm vào giỏ từ trang đã cache CDN (không có token CSRF trong HTML, storefront §5), mọi ngôn ngữ. An toàn: cookie

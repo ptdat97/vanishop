@@ -34,7 +34,7 @@
 | [`customer_identities`](#customer_identities) | 7 |
 | [`customer_notes`](#customer_notes) | 7 |
 | [`customer_password_reset_tokens`](#customer_password_reset_tokens) | 3 |
-| [`customer_policy_versions`](#customer_policy_versions) | 7 |
+| [`customer_policy_versions`](#customer_policy_versions) | 6 |
 | [`customer_tags`](#customer_tags) | 4 |
 | [`customers`](#customers) | 25 |
 | [`exchange_rates`](#exchange_rates) | 6 |
@@ -632,11 +632,10 @@ Index: PK (email)
 | `number` | int unsigned |  |  |
 | `documents` | json |  |  |
 | `content_hash` | varchar(64) |  |  |
-| `important` | tinyint(1) |  |  |
 | `note` | varchar(500) | có |  |
 | `published_at` | timestamp |  |  |
 
-Index: index (important); unique (number); PK (id)
+Index: unique (number); PK (id)
 
 ## customer_tags
 

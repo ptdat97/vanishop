@@ -114,7 +114,6 @@ final class CustomerController
             ], $addresses->all($model->id)),
             'consents' => $consents->all($model->id),
             'terms' => [
-                'must_accept' => $model->isRegistered() && $consents->mustAcceptTerms($model->id),
                 'history' => array_map(fn (array $event): array => [
                     'version' => $event['version'], 'accepted_at' => StoreClock::format($event['accepted_at']), 'source' => $event['source'],
                     'url' => $event['version'] === null ? null : route('admin.policy-versions.show', $event['version']),
