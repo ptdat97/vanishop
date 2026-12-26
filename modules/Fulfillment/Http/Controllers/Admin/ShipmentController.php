@@ -123,6 +123,17 @@ final class ShipmentController
         return back()->with('success', __('fulfillment::messages.created'));
     }
 
+    /** Một kiện đã giao, kiện khác hoàn về: chốt đơn theo phần đã giao. Đổi tiền của đơn nên cần quyền huỷ đơn. */
+    public function settleReturned(Request $request, OrderReader $orders, FulfillmentService $fulfillment): RedirectResponse
+    {
+        Gate::authorize('orders.cancel');
+        $data = $request->validate(['order_id' => ['required', 'integer'], 'reason' => ['required', 'string', 'max:255']]);
+        abort_if($orders->find((int) $data['order_id']) === null, 404);
+        $fulfillment->settleReturned((int) $data['order_id'], $data['reason']);
+
+        return back()->with('success', __('fulfillment::messages.returned_settled'));
+    }
+
     /**
      * Tạo vận đơn cho các đơn đã chọn ở danh sách đơn (0.3.96): đơn chưa xác nhận hoặc đã có vận đơn được bỏ qua
      * kèm lý do.

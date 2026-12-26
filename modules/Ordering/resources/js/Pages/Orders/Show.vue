@@ -225,6 +225,7 @@ async function runAction(action: PanelAction): Promise<void> {
         if (action.fields?.length) {
             const result = await promptFields({
                 title: action.label,
+                message: action.confirm,
                 confirmLabel: action.label,
                 tone:
                     action.tone === 'danger'

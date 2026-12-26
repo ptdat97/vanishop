@@ -748,6 +748,7 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static statusActionUnavailable(): self
   static statusActionFailed(): self
   static cannotCancelLines(): self
+  static cannotCancelUndelivered(): self
   static invalidCancelQuantities(): self
   static cannotChangeVariant(): self
   static invalidVariantChange(string $why): self

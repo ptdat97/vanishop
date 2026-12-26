@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'returned_settled' => 'Order closed on the delivered items.',
+    'nothing_to_settle' => 'This order has no returned shipment to settle.',
     'bulk_status_updated' => 'Moved :count shipments to ":status"; skipped :skipped shipments that could not move.',
     'bulk_status_missing' => ':count tracking numbers not found (or shared by several carriers): :codes',
     'bulk_status_tracking_invalid' => 'Paste 1 to :max tracking numbers, one per line or separated by commas.',

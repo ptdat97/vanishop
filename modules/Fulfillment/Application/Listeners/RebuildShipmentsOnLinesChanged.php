@@ -47,7 +47,8 @@ final class RebuildShipmentsOnLinesChanged
     {
         $this->context->runAs(ContextScope::system('rebuild shipments'), function () use ($orderId, $reason, $atomic): void {
             $this->fulfillment->cancelOpenShipments($orderId, $reason, $atomic);
-            if ($this->fulfillmentSettings->autoCreate()) {
+            // Bỏ phần hoàn về của đơn đã giao xong: không còn hàng nào cần vận đơn.
+            if ($this->fulfillmentSettings->autoCreate() && $this->fulfillment->missingQuantities($orderId) !== []) {
                 $this->fulfillment->createForOrder($orderId);
             }
         });

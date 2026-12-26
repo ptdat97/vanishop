@@ -26,6 +26,7 @@ use Modules\Ordering\Contracts\OrderActions;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
+use Modules\Ordering\Contracts\UndeliveredLines;
 use Modules\Ordering\Domain\LinePromotions;
 use Modules\Ordering\Domain\OrderPolicy;
 use Modules\Ordering\Events\OrderAmountChanged;
@@ -49,7 +50,7 @@ use Modules\Shared\Support\StoreCurrency;
 /**
  * Thao tác trên đơn ngoài luồng đặt hàng: xác nhận, huỷ, đổi địa chỉ, đổi size/màu, sửa phí giao, ghi chú. Mọi thao tác ghi order_events.
  */
-final class OrderCommands implements OrderActions
+final class OrderCommands implements OrderActions, UndeliveredLines
 {
     public function __construct(
         private readonly OrderTransitions $transitions,
@@ -224,79 +225,106 @@ final class OrderCommands implements OrderActions
                 throw OrderActionRejected::cannotCancelLines();
             }
 
-            $lines = OrderLine::query()->with('components')->where('order_id', $orderId)->lockForUpdate()->get()->keyBy('id');
-            $lineFees = OrderFee::query()->where('order_id', $orderId)->whereNotNull('order_line_id')->lockForUpdate()->get()->groupBy('order_line_id');
-            $remainingUnits = $lines->sum('quantity');
-            foreach ($quantities as $lineId => $quantity) {
-                $line = $lines->get($lineId);
-                if ($line === null || $quantity > $line->quantity) {
-                    throw OrderActionRejected::invalidCancelQuantities();
-                }
-                $remainingUnits -= $quantity;
+            $this->takeOut($order, $quantities, $reason, $cause);
+        }, attempts: 3);
+    }
+
+    public function cancelUndelivered(int $orderId, array $quantities, int $collected, string $reason): void
+    {
+        DB::transaction(function () use ($orderId, $quantities, $collected, $reason): void {
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            if (! OrderPolicy::canCancelUndelivered($order->order_status, (string) $order->fulfillment_status, (string) $order->payment_status)) {
+                throw OrderActionRejected::cannotCancelUndelivered();
             }
-            if ($remainingUnits <= 0) {
+            $this->takeOut($order, $quantities, $reason, LineCancellationCause::Shop);
+
+            // Phí giao nằm trong tiền thu hộ của kiện hoàn về: không còn kiện nào thu, giữ lại thì khoản COD không bao giờ đủ.
+            $uncollected = $order->total_amount - $collected;
+            if ($order->payment_status === 'cod_pending' && $collected > 0 && $uncollected > 0 && $uncollected <= $order->shipping_amount) {
+                $this->applyShippingFee($order, $order->shipping_amount - $uncollected, $reason);
+            }
+        }, attempts: 3);
+    }
+
+    /**
+     * Phần chung của huỷ một phần; gọi trong transaction đã khoá đơn.
+     *
+     * @param  array<int, int>  $quantities  order_line_id => số lượng huỷ (> 0)
+     */
+    private function takeOut(Order $order, array $quantities, string $reason, LineCancellationCause $cause): void
+    {
+        $lines = OrderLine::query()->with('components')->where('order_id', $order->id)->lockForUpdate()->get()->keyBy('id');
+        $lineFees = OrderFee::query()->where('order_id', $order->id)->whereNotNull('order_line_id')->lockForUpdate()->get()->groupBy('order_line_id');
+        $remainingUnits = $lines->sum('quantity');
+        foreach ($quantities as $lineId => $quantity) {
+            $line = $lines->get($lineId);
+            if ($line === null || $quantity > $line->quantity) {
                 throw OrderActionRejected::invalidCancelQuantities();
             }
+            $remainingUnits -= $quantity;
+        }
+        if ($remainingUnits <= 0) {
+            throw OrderActionRejected::invalidCancelQuantities();
+        }
 
-            $cancelled = [];
-            $breakdown = [];
-            $totals = ['subtotal' => 0, 'discount' => 0, 'tax' => 0, 'total' => 0];
-            $fees = ['amount' => 0, 'tax' => 0];
-            $release = [];
-            foreach ($quantities as $lineId => $quantity) {
-                $line = $lines->get($lineId);
-                $share = fn (int $amount): int => intdiv($amount * $quantity, $line->quantity);
-                $feePart = ['amount' => 0, 'tax' => 0];
-                foreach ($lineFees->get($line->id, collect()) as $fee) {
-                    /** @var OrderFee $fee */
-                    $amount = $share($fee->amount);
-                    $tax = $share($fee->tax_amount);
-                    $fee->update(['amount' => $fee->amount - $amount, 'cancelled_amount' => $fee->cancelled_amount + $amount, 'tax_amount' => $fee->tax_amount - $tax]);
-                    $feePart = ['amount' => $feePart['amount'] + $amount, 'tax' => $feePart['tax'] + $tax];
-                }
-                $fees = ['amount' => $fees['amount'] + $feePart['amount'], 'tax' => $fees['tax'] + $feePart['tax']];
-                $part = $line->takeOut($quantity);
-                $line->save();
-                foreach ($totals as $key => $value) {
-                    $totals[$key] = $value + $part[$key];
-                }
-                $release[] = new ReservationLine($line->variant_id, $quantity, OrderLineComponent::quantities($line->componentData()));
-                $cancelled[] = ['order_line_id' => $line->id, 'variant_id' => $line->variant_id, 'quantity' => $quantity, 'amount' => $part['total'] + $feePart['amount']];
-                // Đủ để lập chứng từ điều chỉnh (hoá đơn/VAT): tạm tính, giảm giá, thuế của phần huỷ theo dòng.
-                $breakdown[] = ['order_line_id' => $line->id, 'quantity' => $quantity, 'subtotal' => $part['subtotal'], 'discount' => $part['discount'], 'tax' => $part['tax'], 'total' => $part['total'], 'unit_amount' => $line->unit_amount, 'tax_rate_bp' => $line->tax_rate_bp, 'fee' => $feePart['amount'], 'fee_tax' => $feePart['tax']];
+        $cancelled = [];
+        $breakdown = [];
+        $totals = ['subtotal' => 0, 'discount' => 0, 'tax' => 0, 'total' => 0];
+        $fees = ['amount' => 0, 'tax' => 0];
+        $release = [];
+        foreach ($quantities as $lineId => $quantity) {
+            $line = $lines->get($lineId);
+            $share = fn (int $amount): int => intdiv($amount * $quantity, $line->quantity);
+            $feePart = ['amount' => 0, 'tax' => 0];
+            foreach ($lineFees->get($line->id, collect()) as $fee) {
+                /** @var OrderFee $fee */
+                $amount = $share($fee->amount);
+                $tax = $share($fee->tax_amount);
+                $fee->update(['amount' => $fee->amount - $amount, 'cancelled_amount' => $fee->cancelled_amount + $amount, 'tax_amount' => $fee->tax_amount - $tax]);
+                $feePart = ['amount' => $feePart['amount'] + $amount, 'tax' => $feePart['tax'] + $tax];
             }
+            $fees = ['amount' => $fees['amount'] + $feePart['amount'], 'tax' => $fees['tax'] + $feePart['tax']];
+            $part = $line->takeOut($quantity);
+            $line->save();
+            foreach ($totals as $key => $value) {
+                $totals[$key] = $value + $part[$key];
+            }
+            $release[] = new ReservationLine($line->variant_id, $quantity, OrderLineComponent::quantities($line->componentData()));
+            $cancelled[] = ['order_line_id' => $line->id, 'variant_id' => $line->variant_id, 'quantity' => $quantity, 'amount' => $part['total'] + $feePart['amount']];
+            // Đủ để lập chứng từ điều chỉnh (hoá đơn/VAT): tạm tính, giảm giá, thuế của phần huỷ theo dòng.
+            $breakdown[] = ['order_line_id' => $line->id, 'quantity' => $quantity, 'subtotal' => $part['subtotal'], 'discount' => $part['discount'], 'tax' => $part['tax'], 'total' => $part['total'], 'unit_amount' => $line->unit_amount, 'tax_rate_bp' => $line->tax_rate_bp, 'fee' => $feePart['amount'], 'fee_tax' => $feePart['tax']];
+        }
 
-            $clawback = $cause === LineCancellationCause::Customer
-                ? $this->clawback->calculate($order, $lines, $totals['total'])
-                : ['total' => 0, 'lines' => [], 'promotions' => [], 'detail' => []];
-            $clawbackTax = $this->clawback->apply($order, $lines, $clawback);
-            $lines->each(fn (OrderLine $line): bool => $line->save());
-            $net = $totals['total'] + $fees['amount'] - $clawback['total'];
+        $clawback = $cause === LineCancellationCause::Customer
+            ? $this->clawback->calculate($order, $lines, $totals['total'])
+            : ['total' => 0, 'lines' => [], 'promotions' => [], 'detail' => []];
+        $clawbackTax = $this->clawback->apply($order, $lines, $clawback);
+        $lines->each(fn (OrderLine $line): bool => $line->save());
+        $net = $totals['total'] + $fees['amount'] - $clawback['total'];
 
-            $order->update([
-                'subtotal_amount' => $order->subtotal_amount - $totals['subtotal'], 'discount_amount' => $order->discount_amount - $totals['discount'] - $clawback['total'],
-                'tax_amount' => $order->tax_amount - $totals['tax'] - $fees['tax'] + $clawbackTax, 'total_amount' => $order->total_amount - $net,
-                'fee_amount' => $order->fee_amount - $fees['amount'],
-                'lock_version' => $order->lock_version + 1,
-            ]);
-            $cancellationId = (string) Str::ulid();
-            DB::table('order_adjustments')->insert([
-                'order_id' => $order->id, 'type' => 'cancellation', 'source' => 'core', 'code' => $cancellationId, 'label' => __('ordering::texts.order_commands.partial_cancellation').$reason,
-                'amount' => -($totals['total'] + $fees['amount']), 'meta' => json_encode(['lines' => $breakdown, 'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax']]], JSON_UNESCAPED_UNICODE), 'created_at' => now(), 'updated_at' => now(),
-            ]);
-            $this->clawback->record($order, $lines, $clawback, $clawbackTax, $cancellationId);
-            $this->inventory->releaseQuantities((string) $order->reservation_key, $release, "order_lines_cancelled:{$cancellationId}");
-            $this->quotas->release($order->id, array_map(fn (int $lineId, int $quantity): QuotaLine => $lines->get($lineId)->quotaLine($quantity), array_keys($quantities), $quantities));
-            $this->event($order->id, 'lines_cancelled', $reason, [
-                'cancellation_id' => $cancellationId, 'cause' => $cause->value, 'lines' => $breakdown,
-                'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax'], 'promotion_clawback' => $clawback['total'], 'net' => $net],
-            ]);
-            $this->audit->record('order.lines_cancelled', 'order', $order->id, ['reason' => $reason, 'cause' => $cause->value, 'lines' => $cancelled, 'amount' => $net, 'promotion_clawback' => $clawback['total']]);
+        $order->update([
+            'subtotal_amount' => $order->subtotal_amount - $totals['subtotal'], 'discount_amount' => $order->discount_amount - $totals['discount'] - $clawback['total'],
+            'tax_amount' => $order->tax_amount - $totals['tax'] - $fees['tax'] + $clawbackTax, 'total_amount' => $order->total_amount - $net,
+            'fee_amount' => $order->fee_amount - $fees['amount'],
+            'lock_version' => $order->lock_version + 1,
+        ]);
+        $cancellationId = (string) Str::ulid();
+        DB::table('order_adjustments')->insert([
+            'order_id' => $order->id, 'type' => 'cancellation', 'source' => 'core', 'code' => $cancellationId, 'label' => __('ordering::texts.order_commands.partial_cancellation').$reason,
+            'amount' => -($totals['total'] + $fees['amount']), 'meta' => json_encode(['lines' => $breakdown, 'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax']]], JSON_UNESCAPED_UNICODE), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->clawback->record($order, $lines, $clawback, $clawbackTax, $cancellationId);
+        $this->inventory->releaseQuantities((string) $order->reservation_key, $release, "order_lines_cancelled:{$cancellationId}");
+        $this->quotas->release($order->id, array_map(fn (int $lineId, int $quantity): QuotaLine => $lines->get($lineId)->quotaLine($quantity), array_keys($quantities), $quantities));
+        $this->event($order->id, 'lines_cancelled', $reason, [
+            'cancellation_id' => $cancellationId, 'cause' => $cause->value, 'lines' => $breakdown,
+            'totals' => [...$totals, 'fee' => $fees['amount'], 'fee_tax' => $fees['tax'], 'promotion_clawback' => $clawback['total'], 'net' => $net],
+        ]);
+        $this->audit->record('order.lines_cancelled', 'order', $order->id, ['reason' => $reason, 'cause' => $cause->value, 'lines' => $cancelled, 'amount' => $net, 'promotion_clawback' => $clawback['total']]);
 
-            $cancellation = new OrderLinesCancelled($order->id, $order->public_id, $cancellationId, $cancelled, $net, $reason, 'staff', $cause->value, $clawback['total']);
-            event(new OrderCancellationRecorded($cancellation));
-            event($cancellation);
-        }, attempts: 3);
+        $cancellation = new OrderLinesCancelled($order->id, $order->public_id, $cancellationId, $cancelled, $net, $reason, 'staff', $cause->value, $clawback['total']);
+        event(new OrderCancellationRecorded($cancellation));
+        event($cancellation);
     }
 
     /**
@@ -416,14 +444,22 @@ final class OrderCommands implements OrderActions
             };
             $this->amounts->requireAgreement($fromTotal, $toTotal, $customerAgreed);
 
-            $order->update([
-                'shipping_amount' => $amount, 'total_amount' => $toTotal, 'shipping_method' => [...$order->shipping_method, 'fee' => $amount],
-                'lock_version' => $order->lock_version + 1,
-            ]);
-            $fees = ['from' => $old, 'to' => $amount];
-            $this->amounts->record($order, (string) Str::ulid(), OrderAmountChanged::SHIPPING_FEE, 'shipping_fee_changed', $fromTotal, $reason,
-                ['type' => 'shipping_fee', 'label' => __('ordering::texts.order_commands.shipping_fee_changed'), 'amount' => $amount - $old, 'meta' => $fees], $fees);
+            $this->applyShippingFee($order, $amount, $reason);
         }, attempts: 3);
+    }
+
+    /** Ghi phí giao mới và chênh lệch tổng; gọi trong transaction đã khoá đơn. */
+    private function applyShippingFee(Order $order, int $amount, string $reason): void
+    {
+        $old = $order->shipping_amount;
+        $fromTotal = $order->total_amount;
+        $order->update([
+            'shipping_amount' => $amount, 'total_amount' => $fromTotal - $old + $amount, 'shipping_method' => [...$order->shipping_method, 'fee' => $amount],
+            'lock_version' => $order->lock_version + 1,
+        ]);
+        $fees = ['from' => $old, 'to' => $amount];
+        $this->amounts->record($order, (string) Str::ulid(), OrderAmountChanged::SHIPPING_FEE, 'shipping_fee_changed', $fromTotal, $reason,
+            ['type' => 'shipping_fee', 'label' => __('ordering::texts.order_commands.shipping_fee_changed'), 'amount' => $amount - $old, 'meta' => $fees], $fees);
     }
 
     /** Đơn còn sửa được phần tiền (L117); đơn quốc tế thì chưa. */

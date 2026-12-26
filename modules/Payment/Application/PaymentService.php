@@ -270,7 +270,7 @@ final class PaymentService implements Payments
 
     public function settlePartialCancellation(int $orderId, int $amount, string $cancellationId, string $reason): void
     {
-        $this->refunds->settlePartialCancellation($orderId, $amount, $cancellationId, $reason);
+        $this->settlement->settleAmountChange($orderId, -max(0, $amount), "order_lines_cancelled:{$reason}", "lines-cancel:{$cancellationId}");
     }
 
     /**

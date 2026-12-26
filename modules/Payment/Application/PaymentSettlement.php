@@ -204,6 +204,34 @@ final class PaymentSettlement
     }
 
     /**
+     * Tổng đơn đổi (huỷ một phần, sửa đơn, chốt theo phần đã giao). Khoản COD đã thu một phần không giảm xuống dưới số đã
+     * thu: vừa đủ thì ghi nhận đã thu, phần thu thừa thì hoàn. Trường hợp khác: {@see RefundService::settleAmountChange()}.
+     */
+    public function settleAmountChange(int $orderId, int $difference, string $reason, string $idempotencyKey): void
+    {
+        DB::transaction(function () use ($orderId, $difference, $reason, $idempotencyKey): void {
+            $due = $this->records->lockOrderPayments($orderId)->first(fn (Payment $payment): bool => $payment->status === PaymentStatus::Pending
+                && $this->records->collectsOnDelivery($payment->gateway_code));
+            $collected = $due === null || $difference >= 0 ? 0 : (int) $this->codTransactions($due)->sum('amount');
+            if ($due === null || $collected === 0) {
+                $this->refunds->settleAmountChange($orderId, $difference, $reason, $idempotencyKey);
+
+                return;
+            }
+
+            $target = $due->amount + $difference;
+            $left = max($target, $collected);
+            $this->refunds->settleAmountChange($orderId, $left - $due->amount, $reason, $idempotencyKey);
+            if ($left === $collected) {
+                $this->capture($due->refresh(), Money::of($collected, $due->currency_code), 'system', 'cod_collected');
+            }
+            if ($left > $target) {
+                $this->refunds->refundOrder($orderId, Money::of($left - $target, $due->currency_code), $reason, $idempotencyKey);
+            }
+        }, attempts: 3);
+    }
+
+    /**
      * Nhân viên ghi nhận đã thu tiền khi giao (shop tự giao, hãng không báo giao thành công, đơn hoàn tất ngoài trình tự).
      * Idempotent: đã thu thì bỏ qua; hãng báo giao sau đó không ghi nhận lần hai. Đơn đã huỷ thì từ chối.
      */

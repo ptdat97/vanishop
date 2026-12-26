@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'returned_settled' => 'Đã chốt đơn theo phần đã giao.',
+    'nothing_to_settle' => 'Đơn không có kiện hoàn về nào cần chốt.',
     'bulk_status_updated' => 'Đã chuyển :count vận đơn sang ":status"; bỏ qua :skipped vận đơn không chuyển được.',
     'bulk_status_missing' => 'Không tìm thấy :count mã vận đơn (hoặc mã trùng ở nhiều hãng): :codes',
     'bulk_status_tracking_invalid' => 'Dán từ 1 đến :max mã vận đơn, mỗi mã một dòng hoặc cách nhau bằng dấu phẩy.',

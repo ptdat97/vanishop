@@ -44,6 +44,7 @@ use Modules\Ordering\Contracts\OrderRisks;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Contracts\OrderWriter;
+use Modules\Ordering\Contracts\UndeliveredLines;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
@@ -78,6 +79,7 @@ final class OrderingServiceProvider extends ModuleServiceProvider
         $this->app->bind(OrderTransitions::class, OrderTransitionService::class);
         // EP v3 X2: lệnh của nhân viên cho plugin tự động hoá; tín hiệu rủi ro đã gộp.
         $this->app->bind(OrderActions::class, OrderCommands::class);
+        $this->app->bind(UndeliveredLines::class, OrderCommands::class);
         $this->app->bind(OrderRisks::class, OrderRiskService::class);
         $this->app->bind(CustomerOrders::class, CustomerOrderService::class);
     }

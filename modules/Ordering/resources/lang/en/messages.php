@@ -31,6 +31,7 @@ return [
     'not_found' => 'Order not found.',
     'confirmed' => 'Order confirmed.',
     'cancelled' => 'Order cancelled.',
+    'cannot_cancel_undelivered' => 'Closing on delivered items needs an order in progress with delivered and returned shipments, paid or cash on delivery.',
     'cannot_cancel_lines' => 'Partial cancellation needs a confirmed order not yet shipped, paid or cash-on-delivery pending.',
     'invalid_cancel_quantities' => 'Invalid cancel quantities (exceeds remaining, line not in order, or all lines — cancel the whole order instead).',
     'lines_cancelled' => 'Order partially cancelled.',

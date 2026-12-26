@@ -58,6 +58,8 @@ Sau khi tạo, đơn giữ **snapshot** và không phụ thuộc dữ liệu cat
 
 Nhân viên huỷ bớt số lượng một số dòng (vd. hết hàng một size): `OrderCommands::cancelLines()`, Admin → đơn → "Huỷ một phần" (`orders.cancel`).
 
+Hàng đã rời kho nhưng hoàn về trong khi kiện khác đã giao thì chốt ở thẻ Giao hàng ([fulfillment §3.1](fulfillment.md#31-luồng-kỹ-thuật)): cùng cách chia tiền, coi như lỗi phía shop.
+
 - **Điều kiện** (`OrderPolicy::staffCanCancelLines`): đơn `confirmed`/`processing`, hàng chưa rời kho (`unfulfilled`/`allocated`), thanh toán `cod_pending` hoặc đã thu (`paid`/`partially_refunded`). Online chưa trả → không (link thanh toán đã cấp mang số tiền cũ). Huỷ hết mọi dòng → dùng huỷ đơn.
 - **Dữ liệu** (đúng ADR-012: snapshot tên/SKU/đơn giá/thuế suất giữ nguyên): `quantity` và tiền dòng là phần còn hiệu lực; `cancelled_quantity` cộng dồn; tiền phần huỷ chia theo tỷ lệ q/Q (làm tròn xuống, giữ "thành tiền = tạm tính − giảm giá"); tổng đơn giảm tương ứng, **phí giao giữ nguyên**. Mỗi lần huỷ: `order_adjustments` (`cancellation`, `code` = id lần huỷ, `meta` = tạm tính/giảm/thuế/thành tiền theo dòng — đủ lập chứng từ điều chỉnh) + `order_events` `lines_cancelled` + audit. Dòng huỷ hết giữ lại với `quantity = 0` (MySQL: `CHECK (quantity >= 0 AND quantity + cancelled_quantity > 0)`).
 - **Cùng transaction**: nhả tồn giữ và suất giá của phần huỷ, ghi số lượt/giá trị ưu đãi còn hiệu lực, giảm số tiền COD cần thu hoặc lập khoản hoàn theo id lần huỷ, cập nhật vận đơn thủ công theo số còn lại. Nếu ghi nhận bắt buộc thất bại, thao tác rollback.

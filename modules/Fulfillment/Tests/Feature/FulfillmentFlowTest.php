@@ -718,3 +718,97 @@ it('cùng SKU chia hai kiện: huỷ một kiện rồi tạo lại đúng số 
         ->and(Shipment::query()->with('lines')->findOrFail($ids[0])->lines->sum('quantity'))->toBe(1)
         ->and(($this->order)()->fulfillment_status)->toBe('allocated');
 });
+
+/** Đơn hai kiện: kiện đầu giữ dòng S (và phí giao), kiện sau giữ dòng M; một kiện giao xong, kiện kia hoàn về. */
+function deliverOneReturnOther(mixed $test, bool $firstDelivered): Order
+{
+    ($test->place)([[$test->s, 1], [$test->m, 1]], 530_000);
+    $order = ($test->order)();
+    $service = app(FulfillmentService::class);
+    $first = Shipment::query()->where('order_id', $order->id)->sole();
+    T::seed(function () use ($service, $first, $order, $test, $firstDelivered): void {
+        $second = $service->split($first->id, [$order->lines()->where('variant_id', $test->m->id)->value('id') => 1]);
+        foreach ([[$first->id, $firstDelivered], [$second, ! $firstDelivered]] as [$id, $delivered]) {
+            $service->book($id, "KIEN-{$id}");
+            $service->updateStatus($id, ShipmentStatus::PickedUp, "t:{$id}:picked", 'staff');
+            $service->updateStatus($id, $delivered ? ShipmentStatus::Delivered : ShipmentStatus::Returned, "t:{$id}:end", 'staff');
+        }
+    });
+
+    return ($test->order)();
+}
+
+it('một kiện giao, một kiện hoàn về: vào hàng đợi sự cố; chốt theo phần đã giao thì COD đủ và đơn hoàn tất', function (bool $firstDelivered, int $total) {
+    $order = deliverOneReturnOther($this, $firstDelivered);
+    expect($order)->fulfillment_status->toBe('partially_shipped')->delivery_issue->toBe('returned')->payment_status->toBe('cod_pending');
+
+    $settle = fn () => $this->post("{$this->ship}/settle-returned", ['order_id' => $order->id, 'reason' => 'Khách từ chối nhận']);
+    $this->actingAs(T::staff(['admin.access', 'fulfillment.view', 'fulfillment.manage', 'orders.view']), 'staff');
+    $settle()->assertForbidden();
+
+    ($this->asStaff)();
+    $this->get("/admin/orders/orders/{$order->id}")->assertOk()->assertInertia(fn (Assert $page) => $page
+        ->where('panels', fn (mixed $panels): bool => str_contains((string) json_encode($panels, JSON_UNESCAPED_UNICODE), 'Chốt đơn theo phần đã giao')));
+    $settle()->assertSessionHasNoErrors();
+    $settle()->assertSessionHasErrors('business'); // đã chốt
+
+    $order = ($this->order)();
+    $payment = DB::table('payments')->where('order_id', $order->id)->sole();
+    expect($order)->fulfillment_status->toBe('delivered')->delivery_issue->toBeNull()->payment_status->toBe('cod_collected')->total_amount->toBe($total)
+        ->and($order->subtotal_amount - $order->discount_amount + $order->shipping_amount)->toBe($total)
+        ->and((int) $payment->amount)->toBe($total)->and($payment->status)->toBe('paid')
+        ->and(DB::table('refunds')->count())->toBe(0)
+        ->and(($this->level)($this->s))->on_hand->toEqual($firstDelivered ? 9 : 10)->reserved->toEqual(0)
+        ->and(($this->level)($this->m))->on_hand->toEqual($firstDelivered ? 10 : 9)->reserved->toEqual(0);
+
+    $this->travel(8)->days();
+    $this->artisan('vani:orders:complete-delivered')->assertSuccessful();
+    expect(($this->order)()->order_status->value)->toBe('completed');
+})->with([
+    'kiện đầu giao: 300.000 + phí giao 30.000' => [true, 330_000],
+    'kiện đầu hoàn về: chỉ còn 200.000 đã thu, bỏ phí giao' => [false, 200_000],
+]);
+
+it('chốt theo phần đã giao khi tiền thu hộ dồn ở kiện đã giao: phần thu thừa được lập khoản hoàn', function () {
+    ($this->place)([[$this->s, 1], [$this->m, 1]], 530_000);
+    $order = ($this->order)();
+    $service = app(FulfillmentService::class);
+    $first = Shipment::query()->sole();
+    T::seed(function () use ($service, $first, $order): void {
+        $second = $service->split($first->id, [$order->lines()->where('variant_id', $this->m->id)->value('id') => 1]);
+        // Như đơn giữ hàng ở nhiều kho: phần lớn tiền thu hộ ở kiện đầu.
+        Shipment::query()->whereKey($first->id)->update(['cod_amount' => 430_000]);
+        Shipment::query()->whereKey($second)->update(['cod_amount' => 100_000]);
+        foreach ([[$first->id, ShipmentStatus::Delivered], [$second, ShipmentStatus::Returned]] as [$id, $end]) {
+            $service->book($id, "KIEN-{$id}");
+            $service->updateStatus($id, ShipmentStatus::PickedUp, "t:{$id}:picked", 'staff');
+            $service->updateStatus($id, $end, "t:{$id}:end", 'staff');
+        }
+        $service->settleReturned($order->id, 'Khách từ chối nhận');
+    });
+
+    // Thu 430.000, phần đã giao trị giá 330.000 → hoàn 100.000.
+    expect(($this->order)())->total_amount->toBe(330_000)->fulfillment_status->toBe('delivered')
+        ->and((int) DB::table('payments')->value('amount'))->toBe(430_000)
+        ->and((int) DB::table('refunds')->sole()->amount)->toBe(100_000);
+});
+
+it('chưa chốt được khi còn kiện đang đi hoặc cả đơn hoàn về', function () {
+    ($this->place)([[$this->s, 1], [$this->m, 1]], 530_000);
+    $order = ($this->order)();
+    $service = app(FulfillmentService::class);
+    $first = Shipment::query()->sole();
+    $second = $service->split($first->id, [$order->lines()->where('variant_id', $this->m->id)->value('id') => 1]);
+    T::seed(function () use ($service, $first, $second): void {
+        foreach ([$first->id, $second] as $id) {
+            $service->book($id, "KIEN-{$id}");
+            $service->updateStatus($id, ShipmentStatus::PickedUp, "t:{$id}:picked", 'staff');
+        }
+        $service->updateStatus($first->id, ShipmentStatus::Returned, 't:first', 'staff');
+    });
+    expect(fn () => T::seed(fn () => $service->settleReturned($order->id, 'x')))->toThrow(FulfillmentRejected::class);
+
+    T::seed(fn () => $service->updateStatus($second, ShipmentStatus::Returned, 't:second', 'staff'));
+    expect(fn () => T::seed(fn () => $service->settleReturned($order->id, 'x')))->toThrow(FulfillmentRejected::class)
+        ->and(($this->order)())->fulfillment_status->toBe('returned_to_sender')->total_amount->toBe(530_000);
+});

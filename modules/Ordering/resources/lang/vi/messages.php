@@ -31,6 +31,7 @@ return [
     'not_found' => 'Không tìm thấy đơn hàng.',
     'confirmed' => 'Đã xác nhận đơn.',
     'cancelled' => 'Đã huỷ đơn.',
+    'cannot_cancel_undelivered' => 'Chỉ chốt theo phần đã giao được khi đơn đang xử lý, có kiện đã giao và kiện hoàn về, và khoản thanh toán là COD hoặc đã thu.',
     'cannot_cancel_lines' => 'Chỉ huỷ một phần được khi đơn đã xác nhận, hàng chưa rời kho và thanh toán là COD chờ thu hoặc đã thu.',
     'invalid_cancel_quantities' => 'Số lượng huỷ không hợp lệ (vượt số còn lại, dòng không thuộc đơn, hoặc huỷ hết — hãy huỷ cả đơn).',
     'lines_cancelled' => 'Đã huỷ một phần đơn.',

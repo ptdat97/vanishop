@@ -70,6 +70,11 @@ final class OrderActionRejected extends BusinessRuleViolation
         return new self('order.cannot_cancel_lines', 409, __('ordering::messages.cannot_cancel_lines'));
     }
 
+    public static function cannotCancelUndelivered(): self
+    {
+        return new self('order.cannot_cancel_undelivered', 409, __('ordering::messages.cannot_cancel_undelivered'));
+    }
+
     public static function invalidCancelQuantities(): self
     {
         return new self('order.invalid_cancel_quantities', 422, __('ordering::messages.invalid_cancel_quantities'));

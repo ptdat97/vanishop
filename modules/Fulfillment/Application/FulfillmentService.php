@@ -36,6 +36,7 @@ use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
+use Modules\Ordering\Contracts\UndeliveredLines;
 use Modules\Payment\Contracts\Payments;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -57,6 +58,7 @@ final class FulfillmentService implements ShipmentBooking
         private readonly CarrierRegistry $registry,
         private readonly OrderReader $orders,
         private readonly OrderTransitions $transitions,
+        private readonly UndeliveredLines $undelivered,
         private readonly InventoryReservation $inventory,
         private readonly InventoryReturns $returns,
         private readonly AuditLogger $audit,
@@ -161,8 +163,55 @@ final class FulfillmentService implements ShipmentBooking
      */
     public function missingQuantities(int $orderId): array
     {
+        return $this->quantitiesOutside($orderId, [ShipmentStatus::Cancelled]);
+    }
+
+    /** Mọi hàng của đơn đang đi hoặc đã giao: không thiếu vận đơn, không còn phần hoàn về chờ chốt. */
+    public function covered(int $orderId): bool
+    {
+        return $this->quantitiesOutside($orderId, [ShipmentStatus::Cancelled, ShipmentStatus::Returned]) === [];
+    }
+
+    /**
+     * Phần hoàn về còn trên đơn khi mọi kiện đã xong và ít nhất một kiện đã giao; rỗng = không có gì để chốt. Cả đơn hoàn về
+     * thì huỷ đơn; còn kiện đã huỷ chưa tạo lại thì tạo vận đơn trước.
+     *
+     * @return array<int, int> dòng đơn => số lượng
+     */
+    public function returnedQuantities(int $orderId): array
+    {
+        $statuses = Shipment::query()->where('order_id', $orderId)->where('status', '!=', ShipmentStatus::Cancelled)->pluck('status');
+        if (! $statuses->contains(ShipmentStatus::Delivered) || ! $statuses->contains(ShipmentStatus::Returned)
+            || $statuses->contains(fn (ShipmentStatus $status): bool => ! $status->isTerminal()) || $this->missingQuantities($orderId) !== []) {
+            return [];
+        }
+
+        return $this->quantitiesOutside($orderId, [ShipmentStatus::Cancelled, ShipmentStatus::Returned]);
+    }
+
+    /** Chốt đơn theo phần đã giao: bỏ hàng của kiện hoàn về khỏi đơn, tiền thu hộ hoặc khoản hoàn theo phần còn lại. */
+    public function settleReturned(int $orderId, string $reason): void
+    {
+        DB::transaction(function () use ($orderId, $reason): void {
+            $this->transitions->lock($orderId);
+            $quantities = $this->returnedQuantities($orderId);
+            if ($quantities === []) {
+                throw FulfillmentRejected::nothingToSettle();
+            }
+            $collected = (int) Shipment::query()->where('order_id', $orderId)->where('status', ShipmentStatus::Delivered)->sum('cod_amount');
+            $this->undelivered->cancelUndelivered($orderId, $quantities, $collected, $reason);
+            $this->syncOrder($orderId);
+        }, attempts: 3);
+    }
+
+    /**
+     * @param  list<ShipmentStatus>  $ignored  trạng thái vận đơn không tính là đã có hàng
+     * @return array<int, int> dòng đơn => số lượng không nằm trong các vận đơn còn lại
+     */
+    private function quantitiesOutside(int $orderId, array $ignored): array
+    {
         $shipped = ShipmentLine::query()->join('shipments', 'shipments.id', '=', 'shipment_lines.shipment_id')
-            ->where('shipments.order_id', $orderId)->where('shipments.status', '!=', ShipmentStatus::Cancelled->value)
+            ->where('shipments.order_id', $orderId)->whereNotIn('shipments.status', array_column($ignored, 'value'))
             ->groupBy('shipment_lines.order_line_id')->selectRaw('shipment_lines.order_line_id, sum(shipment_lines.quantity) as quantity')
             ->pluck('quantity', 'order_line_id')->map(fn (mixed $quantity): int => (int) $quantity)->all();
 
@@ -575,8 +624,8 @@ final class FulfillmentService implements ShipmentBooking
     private function syncOrder(int $orderId): void
     {
         $statuses = Shipment::query()->where('order_id', $orderId)->pluck('status')->all();
-        $this->transitions->setFulfillmentStatus($orderId, FulfillmentProgress::orderStatus($statuses, $this->missingQuantities($orderId) === []), 'shipments_changed', 'system');
-        $this->transitions->setDeliveryIssue($orderId, FulfillmentProgress::deliveryIssue($statuses), 'shipments_changed', 'system');
+        $this->transitions->setFulfillmentStatus($orderId, FulfillmentProgress::orderStatus($statuses, $this->covered($orderId)), 'shipments_changed', 'system');
+        $this->transitions->setDeliveryIssue($orderId, FulfillmentProgress::deliveryIssue($statuses, $this->returnedQuantities($orderId) !== []), 'shipments_changed', 'system');
     }
 
     /** Kiện rời kho → xuất đúng phần hàng giữ của kiện; hàng của kiện khác (kể cả kiện đã huỷ) vẫn giữ cho đơn. */

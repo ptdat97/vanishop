@@ -80,6 +80,12 @@ final class OrderShipmentPanel
             $actions[] = ['key' => 'create', 'label' => $partial ? __('fulfillment::texts.order_shipment_panel.create_missing_shipment') : __('fulfillment::texts.order_shipment_panel.create_shipment'), 'url' => $base, 'data' => ['order_id' => $order->id], 'primary' => true, 'tone' => 'primary'];
         }
 
+        if (Gate::allows('orders.cancel') && $order->orderStatus === 'processing' && $this->fulfillment->returnedQuantities($order->id) !== []) {
+            $actions[] = ['key' => 'settle-returned', 'label' => __('fulfillment::texts.order_shipment_panel.settle_returned'), 'url' => "{$base}/settle-returned", 'data' => ['order_id' => $order->id], 'primary' => true, 'tone' => 'primary',
+                'confirm' => __('fulfillment::texts.order_shipment_panel.settle_returned_confirm'),
+                'fields' => [['key' => 'reason', 'label' => __('fulfillment::texts.order_shipment_panel.settle_returned_reason'), 'required' => true]]];
+        }
+
         return [
             'title' => __('fulfillment::texts.order_shipment_panel.fulfilment'),
             'rows' => $rows === [] ? [['label' => __('fulfillment::texts.order_shipment_panel.no_shipments_yet'), 'value' => '']] : $rows,

@@ -19,5 +19,8 @@ final class DeliveryIssue
     /** Hàng đang hoàn về kho. */
     public const string RETURNING = 'returning';
 
-    public const array VALUES = [self::BOOKING_FAILED, self::FAILED_ATTEMPT, self::RETURNING];
+    /** Một kiện đã hoàn về trong khi kiện khác đã giao — nhân viên chốt đơn theo phần đã giao. */
+    public const string RETURNED = 'returned';
+
+    public const array VALUES = [self::BOOKING_FAILED, self::FAILED_ATTEMPT, self::RETURNING, self::RETURNED];
 }

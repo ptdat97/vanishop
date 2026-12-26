@@ -31,6 +31,8 @@ it('tổng hợp fulfillment_status của đơn từ các vận đơn', function
     'giao một kiện, kiện kia huỷ' => [[S::Delivered, S::Cancelled], 'partially_shipped', false],
     'xuất một kiện, kiện kia huỷ' => [[S::InTransit, S::Cancelled], 'partially_shipped', false],
     'chờ đặt, kiện kia huỷ' => [[S::PendingBooking, S::Cancelled], 'allocated', false],
+    'giao một kiện, kiện kia hoàn về, chưa chốt' => [[S::Delivered, S::Returned], 'partially_shipped', false],
+    'giao một kiện, phần hoàn về đã bỏ khỏi đơn' => [[S::Delivered, S::Returned], 'delivered'],
     'hoàn về, kiện kia huỷ: vẫn huỷ được đơn' => [[S::Returned, S::Cancelled], 'returned_to_sender', false],
 ]);
 

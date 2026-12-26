@@ -99,14 +99,6 @@ final class RefundService
     }
 
     /**
-     * Huỷ một phần đơn: tiền phần huỷ trừ vào số cần thu, phần đã thu thì hoàn (idempotent theo lần huỷ).
-     */
-    public function settlePartialCancellation(int $orderId, int $amount, string $cancellationId, string $reason): void
-    {
-        $this->settleAmountChange($orderId, -max(0, $amount), "order_lines_cancelled:{$reason}", "lines-cancel:{$cancellationId}");
-    }
-
-    /**
      * Tổng đơn đổi `$difference` trước khi giao (huỷ một phần, sửa đơn L117). Gọi trong transaction sửa đơn, một lần mỗi lần
      * sửa; vận đơn dựng lại sau đó mang số phải thu mới.
      *

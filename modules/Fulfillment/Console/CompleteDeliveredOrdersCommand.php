@@ -37,7 +37,7 @@ final class CompleteDeliveredOrdersCommand extends Command
             foreach ($orderIds as $orderId) {
                 $shipments = Shipment::query()->where('order_id', $orderId)->get();
                 $order = $orders->find((int) $orderId);
-                $allDelivered = FulfillmentProgress::orderStatus($shipments->pluck('status')->all(), $fulfillment->missingQuantities((int) $orderId) === []) === 'delivered';
+                $allDelivered = FulfillmentProgress::orderStatus($shipments->pluck('status')->all(), $fulfillment->covered((int) $orderId)) === 'delivered';
                 $latest = $shipments->where('status', ShipmentStatus::Delivered)->max('delivered_at');
 
                 if ($order !== null && $order->status === OrderStatus::Processing && in_array($order->returnStatus, ['none', 'partially_returned', 'returned'], true) && $allDelivered && $latest !== null && $latest < $cutoff) {

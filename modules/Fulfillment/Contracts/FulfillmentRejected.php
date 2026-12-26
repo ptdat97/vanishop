@@ -56,6 +56,11 @@ final class FulfillmentRejected extends BusinessRuleViolation
         return new self('shipment.tracking_taken', 422, __('fulfillment::messages.tracking_taken'));
     }
 
+    public static function nothingToSettle(): self
+    {
+        return new self('fulfillment.nothing_to_settle', 409, __('fulfillment::messages.nothing_to_settle'));
+    }
+
     /** Tách vận đơn: số lượng không hợp lệ, không chuyển gì, hoặc chuyển hết (0.5.36, L37). */
     public static function splitInvalid(): self
     {

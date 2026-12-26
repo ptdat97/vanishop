@@ -873,6 +873,7 @@ class Modules\Fulfillment\Contracts\FulfillmentRejected extends Modules\Shared\D
   static pushBlocked(array $reasons): self
   static returnPickupUnavailable(): self
   static trackingTaken(): self
+  static nothingToSettle(): self
   static splitInvalid(): self
   static bookingInProgress(): self
   static recipientAlreadyBooked(): self
@@ -1335,6 +1336,7 @@ class Modules\Ordering\Contracts\OrderActionRejected extends Modules\Shared\Doma
   static statusActionUnavailable(): self
   static statusActionFailed(): self
   static cannotCancelLines(): self
+  static cannotCancelUndelivered(): self
   static invalidCancelQuantities(): self
   static cannotChangeVariant(): self
   static invalidVariantChange(string $why): self
@@ -1426,6 +1428,8 @@ interface Modules\Ordering\Contracts\PackingSlipTemplate
   code(): string
   label(): string
   view(): string
+interface Modules\Ordering\Contracts\UndeliveredLines
+  cancelUndelivered(int $orderId, array $quantities, int $collected, string $reason): void
 class Modules\Ordering\Events\OrderAmountChangeRecorded
   __construct(Modules\Ordering\Events\OrderAmountChanged $change)
 class Modules\Ordering\Events\OrderAmountChanged

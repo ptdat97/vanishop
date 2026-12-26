@@ -59,6 +59,13 @@ final class OrderPolicy
             && in_array($paymentStatus, ['cod_pending', 'paid', 'partially_refunded'], true);
     }
 
+    /** Bỏ phần hàng hoàn về khi kiện khác đã giao: tiền phải còn điều chỉnh được (COD chờ thu, hoặc đã thu thì hoàn). */
+    public static function canCancelUndelivered(OrderStatus $status, string $fulfillmentStatus, string $paymentStatus): bool
+    {
+        return $status === OrderStatus::Processing && $fulfillmentStatus === 'partially_shipped'
+            && in_array($paymentStatus, ['cod_pending', 'cod_collected', 'paid', 'partially_refunded'], true);
+    }
+
     /**
      * Sửa phần tiền của đơn trước khi giao (L117): còn mở, hàng chưa rời kho, trong nước. COD chờ thu → sửa số thu hộ; đã thu →
      * thu thêm khi giao hoặc hoàn lại. Online chưa trả: link đã cấp mang số tiền cũ → không.
