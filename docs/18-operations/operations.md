@@ -15,6 +15,8 @@ Không bao giờ copy dữ liệu khách production xuống môi trường thấ
 
 ## 2. Kiến trúc triển khai
 
+Sơ đồ là cấu hình nhiều web node. Mở bán chạy một web node, queue và cache trên database, chưa cần Redis, Horizon và CDN ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)).
+
 ```mermaid
 flowchart TB
     U([Người dùng]) --> CDN[CDN + WAF<br/>cache trang public, ảnh]
@@ -29,38 +31,51 @@ flowchart TB
     Q1 --> EXT[[ERP / Cổng TT / Hãng VC / đối tác webhook]]
 ```
 
-- **Toàn bộ hạ tầng và dữ liệu đặt tại Việt Nam** từ slice Foundation ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)): Viettel IDC, FPT Cloud, VNG Cloud, BizFly Cloud hoặc CMC Cloud (Owner chọn trực tiếp). Ưu tiên managed MySQL + object storage S3-compatible; Redis tự vận hành nếu không có managed. Không cần Meilisearch: tìm kiếm bằng truy vấn SQL (Owner, 2026-11-12).
-- **Chạy trên máy chủ thường / VPS** (Owner, 2026-11-27, [ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)): Nginx + PHP-FPM, Horizon dưới supervisor, scheduler bằng cron. Không dùng container (Docker/Kubernetes). Cửa hàng nhỏ chạy một VPS (web + Horizon + cron; MySQL/Redis cùng máy hoặc managed); tải cao thì thêm web node sau load balancer, cron/Horizon vẫn chỉ cần một máy. Script cài đặt (Ansible…) tuỳ chọn để dựng lại máy chủ giống nhau. Cách cài: [production](production.md).
+- **Toàn bộ hạ tầng và dữ liệu đặt tại Việt Nam** từ slice Foundation ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)): máy chủ ứng dụng và MySQL managed ở Viettel Cloud (Owner, 2026-12-22), object storage S3-compatible; Redis tự vận hành nếu không có managed. Không cần Meilisearch: tìm kiếm bằng truy vấn SQL (Owner, 2026-11-12).
+- **Chạy trên máy chủ thường / VPS** (Owner, 2026-11-27, [ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)): Nginx + PHP-FPM, queue worker dưới supervisor, scheduler bằng cron. Production không dùng container; staging và dev chạy được bằng Docker ([production §13](production.md#13-staging-và-dev-bằng-docker)). Cửa hàng nhỏ chạy một VPS (web + `queue:work` + cron); tải cao thì thêm web node sau load balancer, chuyển queue sang Redis + Horizon, cron và Horizon vẫn chỉ cần một máy. Script cài đặt (Ansible…) tuỳ chọn để dựng lại máy chủ giống nhau. Cách cài: [production](production.md).
 - Backup khác vùng: 2 DC (Hà Nội ↔ TP.HCM).
-- Web node **stateless**; session/cache ở Redis; file ở object storage.
+- Khi có nhiều node, web node **stateless**: session/cache ở Redis, file ở object storage.
 - **Không dùng Laravel Octane** (Owner, 2026-11-27): web chạy Nginx + PHP-FPM, mỗi request một tiến trình sạch. Tải cao thì tăng web node, cache trang trong ứng dụng ([ADR-051](../19-adr/ADR-051-tagged-page-cache.md)) và CDN tuỳ chọn. Code vẫn giữ trạng thái theo request (scoped) đúng cho tiến trình phục vụ nhiều việc như queue worker, nhưng không thiết kế hay kiểm thử cho Octane.
 
 ## 3. Queue
 
-Theo code (`config/horizon.php`, một supervisor, ưu tiên từ trên xuống):
+Ba nhóm worker (`config/horizon.php`). Một web node dùng `queue:work`: một chương trình đọc hai nhóm đầu theo thứ tự trong bảng, một chương trình riêng cho `bulk` ([production §6](production.md#6-tiến-trình-nền)).
 
-| Queue | Công việc | Ưu tiên |
+| Nhóm Horizon | Queue | Công việc |
 |---|---|---|
-| `notifications` | Tin giao dịch (`SendNotificationJob`) | Cao nhất |
-| `fulfillment` | Đẩy vận đơn lên hãng (`BookShipmentJob`) | Cao |
-| `default` | Outbox tích hợp, việc tồn kho hàng loạt lớn (nhập file / sửa hàng loạt > 1.000 dòng — `ApplyStockChunkJob`, theo dõi ở bảng `job_batches`), việc khác | Trung bình |
-| `catalog-sync` | Cập nhật read model danh sách: giá niêm yết, còn hàng, dựng lại listing (`SyncListPrices`, `SyncListingAvailability`, `RebuildProductListingJob`) | Thấp |
-| `low` | Việc nền ưu tiên thấp của plugin (luật `vani.workflow`) | Thấp nhất |
+| `supervisor-1` | `notifications` | Tin giao dịch (`SendNotificationJob`) |
+| | `fulfillment` | Đẩy vận đơn lên hãng (`BookShipmentJob`) |
+| | `default` | Việc không khai queue: báo storefront ngoài làm mới cache, hoá đơn điện tử (`vani.einvoice`), sự kiện mua hàng gửi từ máy chủ (`vani.tracking-pixels`) |
+| `supervisor-background` | `catalog-sync` | Cập nhật read model danh sách: giá niêm yết, còn hàng, dựng lại listing (`SyncListPrices`, `SyncListPricesJob`, `SyncListingAvailability`, `RebuildProductListingJob`) |
+| | `low` | Việc nền ưu tiên thấp của plugin (luật `vani.workflow`) |
+| `supervisor-bulk` | `bulk` | Nhập file sản phẩm; nhập file hoặc sửa tồn trên 1.000 dòng (theo dõi ở bảng `job_batches`); tác vụ vận hành chạy ngầm từ Admin; phát mã giảm giá theo nhóm, báo có hàng lại, đồng bộ Zalo |
 
-IPN thanh toán xử lý ngay trong request callback; hàng giữ hết hạn và thanh toán quá hạn do lịch chạy mỗi phút (`vani:inventory:release-expired`, `vani:payment:expire`, `vani:payment:reconcile`), không qua queue. Tách queue riêng cho import/export lớn khi đo được nhu cầu.
+IPN thanh toán xử lý ngay trong request callback. Hàng giữ hết hạn, thanh toán quá hạn và gửi outbox tích hợp do lịch chạy mỗi phút, không qua queue.
 
-Job phải **idempotent**, có `tries`, `backoff`, `timeout`; job tích hợp theo cùng aggregate dùng `WithoutOverlapping`/`ShouldBeUnique`.
+Job phải **idempotent**, có `tries`, `backoff`, `timeout`; việc không được chạy trùng dùng `ShouldBeUnique` hoặc `WithoutOverlapping`.
 
 ## 4. Scheduler
 
-Giờ dưới đây là giờ Việt Nam; code đăng ký theo UTC. Danh sách đầy đủ: `php artisan schedule:list`. Trạng thái từng tác vụ, lượt chạy gần nhất và nút chạy ngay: Admin → Hệ thống → Tác vụ vận hành ([production §14](production.md#14-danh-mục-lệnh-vani)).
+Lịch từng lệnh và cách cài cron: [production §6](production.md#6-tiến-trình-nền); ý nghĩa và tham số: [production §14](production.md#14-danh-mục-lệnh-vani). Lệnh hằng ngày chạy theo múi giờ cửa hàng, `php artisan schedule:list` in giờ UTC. Trạng thái và nút chạy ngay: Admin → Hệ thống → Tác vụ vận hành.
 
-| Tần suất | Lệnh |
-|---|---|
-| Mỗi phút | Giải phóng reservation hết hạn; dispatcher outbox (bổ sung cho worker); kiểm tra thanh toán treo; ghi lượt xem sản phẩm từ cache xuống DB khi bật plugin `vani.product-views` (`vani:product-views:flush`) |
-| 5 phút | Phát hiện giỏ bỏ quên (`vani:cart:detect-abandoned`); khoản hoàn đang chờ cổng (`vani:payment:refunds`); lệnh thu/huỷ khoản giữ tiền chưa xong (`vani:payment:authorizations`); xả dần plugin bị tắt (`vani:plugin:finish-draining`); hoá đơn điện tử chờ xuất (`vani:einvoice:process`). Sức khoẻ plugin: 15 phút (`vani:plugin:health`) |
-| Hằng giờ | Hoàn tất đơn đã giao và hết hạn đổi trả (`vani:orders:complete-delivered`); đối soát đơn ↔ event feed (`vani:integration:reconcile-orders`); dọn khoá idempotency và cache `durable`. Khuyến mãi, bảng giá theo lịch không cần tác vụ: kiểm thời gian lúc tính giá |
-| Hằng đêm | Xoá ảnh đổi trả của yêu cầu đã đóng quá 90 ngày (`vani:returns:purge-attachments`, 03:45); kiểm chỉ mục tìm kiếm sản phẩm, sai thì dựng lại (`vani:catalog:search-index --repair`, 03:25); kiểm sổ tồn (`vani:inventory:verify`, 03:30), hàng còn giữ của đơn đã đóng (`vani:orders:verify-holds`, 03:50), vận đơn chưa rời kho không khớp đơn (`vani:fulfillment:verify-shipments`, 03:55) và sổ thanh toán (`vani:payment:verify`, 04:00); phát lại sự kiện gộp, ẩn danh hồ sơ khách (`vani:customers:replay`, 04:05); dọn dữ liệu quá hạn của model (`model:prune`, 03:30: giỏ bỏ quên, nhật ký gửi tin > `notification.retention_months` (mặc định 6 tháng), lịch sử tác vụ vận hành > 30 ngày, Idempotency-Key hết hạn, lượt tự động hoá của `vani.workflow` > 90 ngày); hết hạn điểm và xét hạng thành viên (`vani:loyalty:expire` 03:30, bù điểm bị sót `vani:loyalty:replay` 03:15, `vani:loyalty:tiers` 03:40 — plugin `vani.loyalty`); đồng bộ giá niêm yết (`vani:pricing:sync-list-prices`, 03:10); backup (`backup:clean` 01:30, `backup:run` 02:00); dọn log: `vani:integration:prune` (04:10, sự kiện/outbox đã gửi/inbox đã xử lý > `integration.retention_months`, mặc định 3), `vani:audit:archive` (04:30, nhật ký thao tác > 24 tháng chuyển sang `audit_logs_archive`), `vani:product-views:flush --compact` (04:40, plugin `vani.product-views`: lượt xem theo giờ > 30 ngày gộp theo ngày). Nhật ký nghiệp vụ (`order_events`, `shipment_events`, `return_events`, `customer_consent_events`) không xoá |
+Khuyến mãi và bảng giá theo lịch có hiệu lực đúng giờ mà không cần tác vụ: thời gian được kiểm lúc tính giá. `vani:pricing:sync-sale-prices` chỉ cập nhật giá dùng cho bộ sưu tập theo khoảng giá.
+
+Dữ liệu được dọn theo hạn:
+
+| Dữ liệu | Hạn giữ | Lệnh |
+|---|---|---|
+| Nhật ký gửi tin | Cài đặt `notification.retention_months`, mặc định 6 tháng | `model:prune` |
+| Giỏ không hoạt động | Cài đặt ở Admin, mặc định 30 ngày | `model:prune` |
+| Lịch sử tác vụ vận hành | 30 ngày | `model:prune` |
+| Lượt tự động hoá đã kết thúc (`vani.workflow`) | 90 ngày | `model:prune` |
+| Idempotency-Key, mã OTP | Tới khi hết hạn | `model:prune` |
+| Store cache `durable` và bảng `cache` | Tới khi hết hạn | `vani:cache:prune-durable` |
+| Sự kiện, outbox đã gửi, inbox đã xử lý | `integration.retention_months`, mặc định 3 tháng | `vani:integration:prune` |
+| Nhật ký thao tác | 24 tháng rồi chuyển sang `audit_logs_archive` | `vani:audit:archive` |
+| Ảnh đổi trả của yêu cầu đã đóng | Cài đặt ở Admin, mặc định 90 ngày | `vani:returns:purge-attachments` |
+| Lượt xem theo giờ (`vani.product-views`) | 30 ngày rồi gộp theo ngày | `vani:product-views:flush --compact` |
+
+Nhật ký nghiệp vụ (`order_events`, `shipment_events`, `return_events`, `customer_consent_events`) không xoá.
 
 ### 4.1 Bảng lớn: read replica và partition (db-refactor G3)
 
@@ -96,7 +111,7 @@ ALTER TABLE stock_movements REORGANIZE PARTITION pmax INTO (
 - **Tự xoá ngay toàn bộ cache trang (0.5.107):** bật/tắt/nâng cấp/gỡ plugin; lệnh deploy `optimize`, `optimize:clear`, `view:cache`, `view:clear`, `config:cache`, `config:clear`, `cache:clear` chạy từ CLI (deploy sửa Blade không đổi version vẫn thấy ngay). Store cache lỗi (Redis mất kết nối): trang công khai vẫn phục vụ, không cache (`X-Vani-Cache-Reason: cache_error`, log cảnh báo một lần mỗi request). Lô xoá lỗi giữa chừng (store, plugin CDN): tag chỉ gỡ khỏi hàng đợi sau khi áp dụng xong, lô sau xoá lại.
 - Có CDN và bật hơn một thị trường: đặt quy tắc ở CDN **bỏ qua cache khi request có cookie `vani_ship_to`** (khách đã đổi "Giao đến"). Thiếu quy tắc này thì khách đó vẫn nhận bản ở tiền tệ mặc định của URL.
 - Có CDN (`VANI_PAGE_CACHE=cdn`): thêm `s-maxage` ngắn (300s) + `stale-while-revalidate` và header tag; không có plugin xoá CDN theo tag.
-- **Bật/tắt bảo trì storefront hoặc đổi chế độ hiện giá** (`core`/`storefront.maintenance`, `core`/`storefront.price_visibility`, [storefront §5](../14-storefront/storefront.md)): cache trong ứng dụng xoá ngay. CDN vẫn phục vụ bản đã cache tới khi hết `s-maxage` + `stale-while-revalidate` — sau khi đổi, **xoá cache CDN** của trang storefront (chưa có plugin xoá tự động). IPN cổng thanh toán và webhook vận chuyển vẫn chạy trong lúc bảo trì.
+- **Bật/tắt bảo trì storefront hoặc đổi chế độ hiện giá** (`core`/`storefront.maintenance`, `core`/`storefront.price_visibility`, [storefront §5](../14-storefront/storefront.md)): cache trong ứng dụng xoá ngay. CDN vẫn phục vụ bản đã cache tới khi hết `s-maxage` + `stale-while-revalidate` — sau khi đổi, **xoá cache CDN** của trang storefront (không có plugin xoá tự động). IPN cổng thanh toán và webhook vận chuyển vẫn chạy trong lúc bảo trì.
 
 ### Ảnh thu nhỏ
 
@@ -115,19 +130,20 @@ Xem [observability](../16-observability/observability.md) (log, metric, tracing,
 
 ## 7. Triển khai (CI/CD)
 
-1. PR → CI theo [testing §8](../17-testing/testing.md), build asset.
-2. Merge `main` → deploy staging tự động → smoke test.
-3. Release tag → deploy production **zero-downtime** khi hai release tương thích cả schema và định dạng dữ liệu. Migration không tương thích cần [cửa sổ bảo trì và mốc rollback](production.md#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
-4. Feature flag (Laravel Pennant) cho tính năng lớn, bật theo nhóm khách/phần trăm lưu lượng.
-5. Rollback: giữ artifact 5 bản gần nhất và đối chiếu dữ liệu với release đích trước khi chuyển lại. [Quy trình rollback](production.md#8-rollback)
+1. Push lên `main` hoặc mở PR → CI chạy test, kiểm tra chất lượng và build asset ([testing §8](../17-testing/testing.md)).
+2. Staging: cập nhật bằng tay theo [production §13](production.md#13-staging-và-dev-bằng-docker), rồi smoke test. Chưa có deploy tự động.
+3. Production: chỉ deploy commit trên `main` có CI xanh (`scripts/ci/deploy-gate.sh`), theo [quy trình deploy](production.md#5-quy-trình-mỗi-lần-deploy). **Zero-downtime** khi hai release tương thích cả schema và định dạng dữ liệu; migration không tương thích cần [cửa sổ bảo trì và mốc rollback](production.md#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
+4. Rollback: giữ artifact 5 bản gần nhất và đối chiếu dữ liệu với release đích trước khi chuyển lại. [Quy trình rollback](production.md#8-rollback)
+
+Tính năng lớn bật dần bằng cách bật/tắt plugin; không có thư viện feature flag.
 
 ## 8. Sao lưu & khôi phục
 
-- **Production dùng MySQL 8.4 managed có PITR** (Owner chốt 2026-12-22, [ADR-060](../19-adr/ADR-060-launch-gates.md)); chưa chọn nhà cung cấp. `backup:run` hằng ngày vẫn chạy làm bản sao độc lập.
+- **Production dùng MySQL 8.4 managed có PITR** (Owner chốt 2026-12-22, [ADR-060](../19-adr/ADR-060-launch-gates.md)), ở Viettel Cloud ([production §4.4a](production.md#44a-mysql-managed-viettel-cloud)). `backup:run` hằng ngày vẫn chạy làm bản sao độc lập.
 - MySQL: binlog (row-based) cho PITR giữ 14 ngày + snapshot/backup hằng ngày (Percona XtraBackup hoặc snapshot dịch vụ managed) giữ 35 ngày, lưu khác vùng.
 - Object storage: versioning.
 - **RPO ≤ 5 phút, RTO ≤ 2 giờ**. Diễn tập trên hạ tầng độc lập trước lần mở bán đầu tiên và mỗi quý. RPO đo từ thời điểm sự cố về mốc commit mới nhất khôi phục được. RTO đo từ lúc gián đoạn đến khi hệ thay thế phục vụ lại một giao dịch thử đã đối soát. [Quy trình diễn tập](production.md#diễn-tập-mất-vps-trước-khi-mở-bán)
-- Diễn tập tự động hoá bằng `php artisan vani:backup:drill [--fresh] [--disk=] [--keep]`: lấy bản backup mới nhất trên disk backup → giải nén dump (có mật khẩu nếu đặt) → nạp vào DB tạm `<db>_drill_<thời gian>` (không đụng DB đang chạy) → đối chiếu bảng `migrations` và số dòng các bảng nghiệp vụ chính với DB thật → xoá DB tạm → ghi kết quả vào `backup_drills` (bằng chứng). Mã thoát 1 nếu không đạt. Cảnh báo `backup.drill_stale` (production) khi không có lần đạt nào trong `VANI_ALERT_BACKUP_DRILL_DAYS` (100) ngày. Thời gian chạy (`duration_ms`) là số đo RTO phần DB.
+- Diễn tập tự động hoá bằng `php artisan vani:backup:drill [--fresh] [--with-files] [--disk=] [--keep]`: lấy bản backup mới nhất trên disk backup → giải nén dump (có mật khẩu nếu đặt) → nạp vào DB tạm `<db>_drill_<thời gian>` (không đụng DB đang chạy) → đối chiếu bảng `migrations` và số dòng các bảng nghiệp vụ chính với DB thật → xoá DB tạm → ghi kết quả vào `backup_drills` (bằng chứng). Mã thoát 1 nếu không đạt. Cảnh báo `backup.drill_stale` (production) khi không có lần đạt nào trong `VANI_ALERT_BACKUP_DRILL_DAYS` (100) ngày. Thời gian chạy (`duration_ms`) là số đo RTO phần DB.
 - Dump dùng `--single-transaction` (snapshot InnoDB, không `LOCK TABLES`) — backup ban đêm không chặn ghi đơn hàng.
 
 ## 9. Chuẩn bị mùa cao điểm (11.11, 12.12, Tết)
@@ -135,7 +151,7 @@ Xem [observability](../16-observability/observability.md) (log, metric, tracing,
 - Load test (k6, `scripts/load/storefront.js`, overview §7) kịch bản flash sale trước 2 tuần với 3× tải dự kiến. Xoá `VANI_LOAD_TEST_IPS` khỏi staging sau khi chạy. Kịch bản gồm trang HTML và `/_vani/phien`, Storefront API đọc danh sách, chi tiết, tìm kiếm, `/store` và checkout COD. Đối chiếu số đơn theo tiền tố email của lượt chạy và chạy `vani:inventory:verify` sau bài đo.
 - Số đo tham chiếu (2026-11-12, máy dev Herd, `APP_ENV=local`, dữ liệu demo, ApacheBench 5 kết nối song song, chỉ GET): `GET /products?per_page=24` p95 98 ms; `GET /products/{slug}` p95 70 ms; `GET /store` p95 30 ms; `GET /search/suggestions` p95 58 ms; trang chủ HTML p95 239 ms; trang sản phẩm HTML p95 44 ms; 0 lỗi. Trong NFR (API p95 < 200 ms, trang p95 < 300 ms) nhưng **chưa phải số liệu production**: một máy, không có tải ghi đồng thời, chưa đo luồng đặt đơn — đo lại bằng k6 trên staging cấu hình như production (Redis, opcache, `APP_DEBUG=false`).
 - Pre-warm cache, tăng worker, tạm dừng job `bulk`.
-- Flash sale: hàng đợi phòng chờ (waiting room) ở CDN nếu cần; counter tồn Redis.
+- Flash sale: hàng đợi phòng chờ (waiting room) ở CDN nếu cần; counter tồn Redis chưa có, tồn đúng nhờ khoá dòng trong MySQL.
 - Đóng băng deploy (code freeze) 48h trước và trong sự kiện.
 - **Safe mode plugin** (`VANI_PLUGINS_SAFE_MODE=true`) khi nghi plugin gây sự cố ([plugin-system §8](../05-plugin/plugin-system.md)).
 - Runbook sự cố: cổng thanh toán lỗi (ẩn phương thức, ưu tiên COD), đối tác tích hợp/ERP chậm (outbox giữ message, không ảnh hưởng checkout), sự cố dữ liệu cá nhân.
