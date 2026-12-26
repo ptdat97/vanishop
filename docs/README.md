@@ -79,7 +79,7 @@
 | **09-order** | [order](09-order/order.md) · [fulfillment](09-order/fulfillment.md) |
 | **10-payment** | [payment](10-payment/payment.md) |
 | **11-integration** | [integration-platform](11-integration/integration-platform.md) · [erp-integration](11-integration/erp-integration.md) |
-| **14-storefront** | [storefront](14-storefront/storefront.md) · [kế hoạch nghiệm thu production](14-storefront/ke-hoach-production.md) · [flat-luxury-audit](14-storefront/flat-luxury-audit.md) (nhật ký) |
+| **14-storefront** | [storefront](14-storefront/storefront.md) · [kế hoạch nghiệm thu production](14-storefront/ke-hoach-production.md) |
 | **15-security** | [security](15-security/security.md) |
 | **16-observability** | [observability](16-observability/observability.md) |
 | **17-testing** | [testing](17-testing/testing.md) |
