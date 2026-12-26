@@ -154,7 +154,7 @@ final class LayoutComposer
      * Thông tin chủ quản website phải công khai (Điều 4 Nghị định 248/2026/NĐ-CP) và link xác nhận của Bộ Công Thương.
      *
      * @param  array<string, mixed>  $footer
-     * @return array{name: string|null, address: string|null, representative: string|null, registration: string|null, registered_on: string|null, registered_by: string|null, moit_url: string|null}|null
+     * @return array{name: string|null, address: string|null, representative: string|null, registration: string|null, registered_on: string|null, registered_by: string|null, moit_url: string|null, moit_badge: string|null}|null
      */
     private static function legal(array $footer, ?string $contactAddress): ?array
     {
@@ -163,6 +163,8 @@ final class LayoutComposer
             'name' => $value('company_name'), 'address' => $value('company_address'), 'representative' => $value('legal_representative'),
             'registration' => $value('registration_number'), 'registered_on' => $value('registration_date'), 'registered_by' => $value('registration_place'),
             'moit_url' => $value('moit_url'),
+            // Biểu tượng xác nhận chỉ có nghĩa khi kèm link tới online.gov.vn.
+            'moit_badge' => $value('moit_url') === null ? null : $value('moit_badge'),
         ];
         if (array_filter($legal) === []) {
             return null;

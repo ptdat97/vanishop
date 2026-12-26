@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Catalog\Persistence\Models\Media;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -68,6 +70,26 @@ it('storefront: thông tin chủ quản ở chân trang; trụ sở lấy địa
     $save(['company_name' => ['vi' => 'Hộ kinh doanh Lan'], 'company_address' => ['vi' => '5 Hàng Bài'], 'registration_number' => '8012345678']);
     $this->get('/')->assertOk()->assertSee('12 Lê Lợi, Quận 1')->assertSee('Địa chỉ trụ sở chính: 5 Hàng Bài')->assertSee('Mã số thuế: 8012345678')
         ->assertDontSee('Giấy chứng nhận')->assertDontSee('Bộ Công Thương');
+});
+
+it('biểu tượng xác nhận của Bộ Công Thương: ảnh chọn từ Thư viện ảnh, chỉ hiện khi có link; API trả URL; ảnh đang dùng không xoá được', function () {
+    $media = T::seed(fn () => Media::query()->create(['disk' => 'public', 'path' => 'media/bct.png', 'folder' => '', 'original_name' => 'bct.png', 'mime_type' => 'image/png', 'size_bytes' => 1, 'width' => 300, 'height' => 114, 'checksum' => hash('sha256', 'bct')]));
+    $save = fn (array $footer) => T::seed(fn () => app(ThemeSettings::class)->save(($this->settings)(['footer' => ['company_name' => ['vi' => 'Công ty TNHH Lan'], ...$footer]])));
+
+    $save(['moit_badge' => $media->id]);
+    $this->get('/')->assertOk()->assertSee('data-vani-footer-legal', false)->assertDontSee('data-vani-moit-badge', false);
+
+    $save(['moit_badge' => $media->id, 'moit_url' => 'https://online.gov.vn/abc']);
+    $url = app(ThemeSettings::class)->values('vi')['footer']['moit_badge'];
+    expect($url)->toBeString()->toContain('/cache/media/');
+    $this->get('/')->assertSeeInOrder(['href="https://online.gov.vn/abc"', 'data-vani-moit-badge', 'src="'.e($url).'"', 'alt="Đã thông báo Bộ Công Thương"'], false);
+    $this->getJson('/api/storefront/v1/store')->assertJsonPath('data.theme.settings.footer.moit_badge', $url);
+    $used = fn (): bool => DB::table('mediables')->where('media_id', $media->id)->where('mediable_type', ThemeSettings::MEDIA_OWNER)->exists();
+    expect($used())->toBeTrue();
+
+    $save(['moit_url' => 'https://online.gov.vn/abc']);
+    expect($used())->toBeFalse();
+    $this->get('/')->assertDontSee('data-vani-moit-badge', false)->assertSee('Đã thông báo Bộ Công Thương');
 });
 
 it('chưa cấu hình: bản quyền mặc định; theme không còn thanh thông báo riêng (thanh thông báo do plugin vani.store-contents)', function () {

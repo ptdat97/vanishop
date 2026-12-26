@@ -6,6 +6,8 @@ namespace Modules\Storefront\Application\Theme;
 
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Modules\Catalog\Contracts\MediaDirectory;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Contracts\Settings;
@@ -20,9 +22,17 @@ final class ThemeSettings
 {
     private const string SETTING = 'storefront.theme_settings.';
 
+    /** Chủ sở hữu ảnh trong Thư viện ảnh (id = crc32 mã theme): ảnh đang dùng ở đây thì không xoá được. */
+    public const string MEDIA_OWNER = 'storefront.theme';
+
+    /** Bề rộng ảnh trả cho layout và API. */
+    private const int IMAGE_WIDTH = 400;
+
     public function __construct(
         private readonly Themes $themes,
         private readonly Settings $settings,
+        private readonly MediaUrls $mediaUrls,
+        private readonly MediaDirectory $mediaDirectory,
     ) {}
 
     /**
@@ -47,7 +57,8 @@ final class ThemeSettings
     }
 
     /**
-     * Giá trị cho layout theo ngôn ngữ: mọi trường của schema đều có khoá (chưa nhập = null, bool = false).
+     * Giá trị cho layout theo ngôn ngữ: mọi trường của schema đều có khoá (chưa nhập = null, bool = false). Trường `media`: URL ảnh,
+     * null khi ảnh không còn.
      *
      * @return array<string, array<string, mixed>>
      */
@@ -61,7 +72,11 @@ final class ThemeSettings
                 if ($section->isTranslatable($field->key)) {
                     $value = is_array($value) ? (self::filled($value[$locale] ?? null) ? $value[$locale] : ($value[StoreLocale::default()] ?? null)) : null;
                 }
-                $values[$code][$field->key] = $field->type === 'bool' ? (bool) $value : $value;
+                $values[$code][$field->key] = match ($field->type) {
+                    'bool' => (bool) $value,
+                    'media' => $value === null ? null : $this->mediaUrls->url((int) $value, self::IMAGE_WIDTH),
+                    default => $value,
+                };
             }
         }
 
@@ -107,7 +122,9 @@ final class ThemeSettings
                 'email' => ['format' => 'email'],
                 default => [],
             },
-            'int', 'money', 'media', 'video' => ['type' => ['integer', 'null']],
+            'int', 'money', 'video' => ['type' => ['integer', 'null']],
+            // Admin lưu id của Thư viện ảnh, API trả URL ảnh.
+            'media' => ['type' => ['string', 'null']],
             'bool' => ['type' => 'boolean'],
             'select' => ['enum' => [...array_map('strval', array_keys($field->options)), null]],
             'date' => ['type' => ['string', 'null'], 'format' => 'date'],
@@ -134,6 +151,7 @@ final class ThemeSettings
         $data = [];
         $rules = [];
         $clean = [];
+        $images = [];
         foreach ($schema['sections'] as $code => $section) {
             foreach ($section->fields as $field) {
                 $raw = $input[$code][$field->key] ?? null;
@@ -141,6 +159,9 @@ final class ThemeSettings
                     $data[$code][$field->key] = $raw;
                     $rules["{$code}.{$field->key}"] = $section->rules($field);
                     $clean[$code][$field->key] = $this->cast($field, $raw);
+                    if ($field->type === 'media') {
+                        $images["{$code}.{$field->key}"] = $clean[$code][$field->key];
+                    }
 
                     continue;
                 }
@@ -160,13 +181,16 @@ final class ThemeSettings
         }
 
         $this->settings->set('core', self::SETTING.$schema['theme'], $clean);
+        foreach ($images as $role => $mediaId) {
+            $this->mediaDirectory->syncUsages(self::MEDIA_OWNER, crc32($schema['theme']), mb_substr($role, -32), $mediaId === null ? [] : [$mediaId]);
+        }
     }
 
     private function cast(FieldDefinition $field, mixed $value): mixed
     {
         return match ($field->type) {
             'bool' => filter_var($value, FILTER_VALIDATE_BOOL),
-            'int', 'money' => is_numeric($value) ? (int) $value : null,
+            'int', 'money', 'media' => is_numeric($value) ? (int) $value : null,
             'rich_text' => self::filled($value) ? RichText::sanitize(trim((string) $value)) : null,
             default => self::filled($value) ? trim((string) $value) : null,
         };

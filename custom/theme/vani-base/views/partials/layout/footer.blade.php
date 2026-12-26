@@ -72,7 +72,9 @@
                         <p>{{ __('theme::layout.legal_representative', ['name' => $legal['representative']]) }}</p>
                     @endif
                 </div>
-                @if ($legal['moit_url'])
+                @if ($legal['moit_badge'])
+                    <a href="{{ $legal['moit_url'] }}" target="_blank" rel="noopener" class="inline-flex min-h-11 w-fit shrink-0 items-center" data-vani-moit-badge><img src="{{ $legal['moit_badge'] }}" alt="{{ __('theme::layout.moit_confirmed') }}" loading="lazy" class="h-12 w-auto max-w-44 object-contain"></a>
+                @elseif ($legal['moit_url'])
                     <a href="{{ $legal['moit_url'] }}" target="_blank" rel="noopener" class="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-[var(--radius-theme)] border border-border px-3.5 text-primary"><x-theme::icon name="check" class="size-4 shrink-0" />{{ __('theme::layout.moit_confirmed') }}</a>
                 @endif
             </section>

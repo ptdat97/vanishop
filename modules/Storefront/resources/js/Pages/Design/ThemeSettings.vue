@@ -4,6 +4,7 @@ import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
 import DateInput from '@admin/Components/DateInput.vue';
 import FormField from '@admin/Components/FormField.vue';
+import MediaField from '@admin/Components/Media/MediaField.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { labelOptions } from '@admin/options';
@@ -77,6 +78,7 @@ function submit(): void {
                         <Select v-else-if="field.type === 'select'" v-model="form.settings[section.code][field.key] as string | null" :options="labelOptions(field.options)" empty-label="—" :empty-value="null" />
                         <DateInput v-else-if="field.type === 'date'" v-model="form.settings[section.code][field.key] as string | null" />
                         <input v-else-if="field.type === 'bool'" v-model="form.settings[section.code][field.key] as boolean" type="checkbox" />
+                        <MediaField v-else-if="field.type === 'media'" v-model="form.settings[section.code][field.key] as number | null" kind="image" :label="field.label.toLowerCase()" />
                         <input v-else v-model="form.settings[section.code][field.key] as string | null" :class="inputClass" :type="inputType(field)" />
                     </FormField>
                 </template>

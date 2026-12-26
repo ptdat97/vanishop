@@ -114,6 +114,12 @@
                     "help": "Link tới thông tin website trên online.gov.vn, nhận được sau khi hồ sơ thông báo được xác nhận. Chưa có thì để trống."
                 },
                 {
+                    "key": "moit_badge",
+                    "label": "Biểu tượng xác nhận của Bộ Công Thương",
+                    "type": "media",
+                    "help": "Ảnh biểu tượng lấy từ tài khoản của cửa hàng trên online.gov.vn. Chỉ hiện khi đã nhập link xác nhận; để trống thì hiện nhãn chữ."
+                },
+                {
                     "key": "facebook_url",
                     "label": "Facebook",
                     "type": "url"
