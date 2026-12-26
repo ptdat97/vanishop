@@ -82,7 +82,7 @@ final class StaffPhoneLogin
         defer(function () use ($e164): void {
             $staff = $this->staffOf($e164);
             if ($staff !== null) {
-                $this->audit->record('identity.staff.login_code_failed', 'staff_user', $staff->id);
+                $this->audit->record(RecordStaffLogin::ACTION_CODE_FAILED, 'staff_user', $staff->id);
             }
         })->always();
     }

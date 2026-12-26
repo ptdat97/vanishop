@@ -35,6 +35,38 @@ it('từ chối sai mật khẩu', function () {
     $this->assertGuest('staff');
 });
 
+it('ghi nhật ký lần đăng nhập sai và hiện ở màn mặc định: gắn nhân viên khi email có thật, không ghi mật khẩu', function () {
+    $staff = StaffUser::factory()->create(['email' => 'lan@example.com', 'password' => 'secret-password']);
+    $locked = StaffUser::factory()->inactive()->create(['password' => 'secret-password']);
+    $login = fn (string $email, string $password) => $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9'])->post('/admin/login', ['email' => $email, 'password' => $password])->assertSessionHasErrors('email');
+
+    $login($staff->email, 'doan-mat-khau');
+    $login('nguoi-la@example.com', 'doan-mat-khau');
+    $login($locked->email, 'secret-password');
+
+    $logs = AuditLog::query()->where('action', 'identity.staff.login_failed')->orderBy('id')->get();
+    expect($logs->pluck('subject_id')->all())->toBe([(string) $staff->id, null, (string) $locked->id])
+        ->and($logs->pluck('ip_address')->unique()->all())->toBe(['203.0.113.9'])
+        ->and($logs->toJson())->not->toContain('doan-mat-khau', 'secret-password');
+
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'audit.view'])->create(), 'staff');
+    $rows = $this->get('/admin/audit')->assertOk()->inertiaProps('logs');
+    expect(array_column($rows, 'action'))->toBe(['Đăng nhập Admin sai', 'Đăng nhập Admin sai', 'Đăng nhập Admin sai'])
+        ->and(array_unique(array_column($rows, 'actor')))->toBe(['Chưa đăng nhập'])
+        ->and(json_encode($rows))->not->toContain('nguoi-la@example.com');
+    expect($this->get('/admin/audit?action=identity.staff.login_failed')->inertiaProps('logs'))->toHaveCount(3)
+        ->and($this->get("/admin/audit?actor={$staff->id}")->inertiaProps('logs'))->toBe([]);
+});
+
+it('bị chặn vì sai quá nhiều lần thì không ghi thêm dòng nhật ký', function () {
+    $this->freezeTime();
+    foreach (range(1, 8) as $attempt) {
+        $this->post('/admin/login', ['email' => 'nguoi-la@example.com', 'password' => 'wrong']);
+    }
+
+    expect(AuditLog::query()->where('action', 'identity.staff.login_failed')->count())->toBe(5);
+});
+
 it('từ chối nhân viên đã bị khoá', function () {
     $staff = StaffUser::factory()->inactive()->create(['password' => 'secret-password']);
 

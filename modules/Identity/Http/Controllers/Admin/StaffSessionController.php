@@ -69,6 +69,7 @@ final class StaffSessionController
         if (! Auth::guard('staff')->attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($key);
             RateLimiter::hit($ipKey, self::IP_WINDOW_SECONDS);
+            $recordLogin->failed($credentials['email']);
 
             throw ValidationException::withMessages(['email' => __('identity::auth.failed')]);
         }

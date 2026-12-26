@@ -15,6 +15,7 @@ return [
         'identity.staff.unlocked' => 'Unlocked staff',
         'identity.staff.login' => 'Signed in to Admin',
         'identity.staff.login_new_ip' => 'Signed in from a new IP address',
+        'identity.staff.login_failed' => 'Failed Admin sign-in',
         'identity.staff.logout' => 'Signed out of Admin',
         'identity.staff.profile_updated' => 'Updated own profile',
         'identity.staff.password_changed' => 'Changed password',
@@ -94,6 +95,7 @@ return [
         'customer' => 'Customer',
         'integration' => 'Integration',
         'guest' => 'Guest',
+        'signed_out' => 'Not signed in',
     ],
     'values' => [
         'yes' => 'Yes',

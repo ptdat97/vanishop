@@ -74,6 +74,7 @@ final class AuditTrail
         $label = __("identity::audit.actors.{$log->actor_type}");
 
         return match (true) {
+            in_array($log->action, RecordStaffLogin::FAILURES, true) => __('identity::audit.actors.signed_out'),
             $log->actor_id === null => $label,
             $log->actor_type === ActorType::Staff->value && isset($names[(int) $log->actor_id]) => $names[(int) $log->actor_id],
             default => "{$label} #{$log->actor_id}",

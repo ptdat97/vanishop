@@ -14,13 +14,20 @@ use Modules\Shared\Context\CurrentContext;
 
 /**
  * Ghi nhận đăng nhập Admin: cập nhật last_login_at, audit, và cảnh báo khi đăng nhập từ IP chưa từng dùng
- * (kiểm soát bù trừ khi không có 2FA — ADR-020).
+ * (kiểm soát bù trừ khi không có 2FA — ADR-020). Lần nhập sai cũng được ghi, để chủ cửa hàng biết có người dò mật khẩu.
  */
 final class RecordStaffLogin
 {
     public const string ACTION_LOGIN = 'identity.staff.login';
 
     public const string ACTION_NEW_IP = 'identity.staff.login_new_ip';
+
+    public const string ACTION_FAILED = 'identity.staff.login_failed';
+
+    public const string ACTION_CODE_FAILED = 'identity.staff.login_code_failed';
+
+    /** Lần đăng nhập không thành công, bằng mật khẩu hoặc bằng mã: người làm chưa xác định được. */
+    public const array FAILURES = [self::ACTION_FAILED, self::ACTION_CODE_FAILED];
 
     public function __construct(
         private readonly AuditLogger $audit,
@@ -48,5 +55,17 @@ final class RecordStaffLogin
                 Log::warning('Nhân viên đăng nhập Admin từ IP mới.', ['staff_id' => $staff->id, 'ip' => $ip]);
             }
         });
+    }
+
+    /**
+     * Sai email hoặc mật khẩu, hoặc tài khoản đang bị khoá. Ghi sau khi trả lời để thời gian trả lời không cho biết email có
+     * thuộc nhân viên hay không. Số dòng bị chặn bởi giới hạn số lần sai của trang đăng nhập.
+     */
+    public function failed(string $email): void
+    {
+        defer(function () use ($email): void {
+            $staffId = StaffUser::query()->where('email', $email)->value('id');
+            $this->audit->record(self::ACTION_FAILED, $staffId === null ? null : 'staff_user', $staffId, ['email' => $email]);
+        })->always();
     }
 }

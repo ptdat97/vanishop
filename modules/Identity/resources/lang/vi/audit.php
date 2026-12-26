@@ -15,6 +15,7 @@ return [
         'identity.staff.unlocked' => 'Mở khoá nhân viên',
         'identity.staff.login' => 'Đăng nhập Admin',
         'identity.staff.login_new_ip' => 'Đăng nhập từ địa chỉ IP mới',
+        'identity.staff.login_failed' => 'Đăng nhập Admin sai',
         'identity.staff.logout' => 'Đăng xuất Admin',
         'identity.staff.profile_updated' => 'Sửa hồ sơ của mình',
         'identity.staff.password_changed' => 'Đổi mật khẩu',
@@ -94,6 +95,7 @@ return [
         'customer' => 'Khách hàng',
         'integration' => 'Hệ thống kết nối',
         'guest' => 'Khách vãng lai',
+        'signed_out' => 'Chưa đăng nhập',
     ],
     'values' => [
         'yes' => 'Có',

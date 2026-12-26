@@ -10,6 +10,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\Role;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Context\ActorType;
 use Modules\Shared\Http\ListSort;
 
 /**
@@ -52,7 +53,10 @@ final class AdminQueries
     public function auditLogs(AuditFilter $filter, array $subjectIds, int $perPage): LengthAwarePaginator
     {
         return AuditLog::query()
-            ->when($filter->actorType(), fn (Builder $query, mixed $type) => $query->where('actor_type', $type->value))
+            ->when($filter->actorType(), fn (Builder $query, ActorType $type) => $query->where(fn (Builder $query) => $query
+                ->where('actor_type', $type->value)
+                // Màn mặc định hiện cả lần đăng nhập Admin sai, dù chưa biết người làm.
+                ->when($filter->actor === '', fn (Builder $query) => $query->orWhereIn('action', RecordStaffLogin::FAILURES))))
             ->when($filter->staffId(), fn (Builder $query, int $id) => $query->where('actor_id', $id))
             ->when($filter->action !== '', fn (Builder $query) => $query->where('action', $filter->action))
             ->when($filter->subjectType !== '', fn (Builder $query) => $query->where('subject_type', $filter->subjectType))
