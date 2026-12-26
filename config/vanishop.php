@@ -293,6 +293,7 @@ return [
                 'account.export' => 'tai-khoan/tai-du-lieu',
                 'account.delete' => 'tai-khoan/xoa',
                 'account.delete.code' => 'tai-khoan/xoa/gui-ma',
+                'account.terms' => 'tai-khoan/chinh-sach',
                 'account.logout' => 'tai-khoan/dang-xuat',
             ],
             'en' => [
@@ -347,6 +348,7 @@ return [
                 'account.export' => 'account/export',
                 'account.delete' => 'account/delete',
                 'account.delete.code' => 'account/delete/code',
+                'account.terms' => 'account/policies',
                 'account.logout' => 'account/logout',
             ],
         ],

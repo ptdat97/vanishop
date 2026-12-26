@@ -146,7 +146,7 @@ final class MenuPresenter
     {
         $shown = [];
         foreach ($items as $item) {
-            if (! ($item['enabled'] ?? true) || (($item['visible_from'] ?? null) !== null && $now < $item['visible_from']) || (($item['visible_to'] ?? null) !== null && $now >= $item['visible_to'])) {
+            if (! self::isShown($item, $now)) {
                 continue;
             }
 
@@ -180,6 +180,19 @@ final class MenuPresenter
         }
 
         return $shown;
+    }
+
+    /**
+     * Mục đang bật và trong khung giờ hiển thị.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public static function isShown(array $item, ?string $now = null): bool
+    {
+        $now ??= StoreClock::now()->format('Y-m-d\TH:i');
+
+        return ($item['enabled'] ?? true) && (($item['visible_from'] ?? null) === null || $now >= $item['visible_from'])
+            && (($item['visible_to'] ?? null) === null || $now < $item['visible_to']);
     }
 
     /**

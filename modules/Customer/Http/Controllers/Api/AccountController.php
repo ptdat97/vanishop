@@ -6,11 +6,13 @@ namespace Modules\Customer\Http\Controllers\Api;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
 use Modules\Customer\Application\AccountLifecycle;
 use Modules\Customer\Application\CustomerService;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Customer\Contracts\Requests\AcceptTermsRequest;
 use Modules\Customer\Contracts\Requests\AddressRequest;
 use Modules\Customer\Contracts\Requests\ConsentRequest;
 use Modules\Customer\Contracts\Requests\DeleteAccountRequest;
@@ -107,6 +109,20 @@ final class AccountController
         $accounts->setMarketingConsent($customerId, $data['channel'], (bool) $data['granted'], 'storefront:account', (string) $request->ip());
 
         return response()->json(['data' => $accounts->marketingConsents($customerId)]);
+    }
+
+    /** Chính sách đang áp dụng và khách có phải đồng ý lại không; app gọi sau khi đăng nhập. */
+    public function terms(Request $request, CustomerAccounts $accounts): JsonResponse
+    {
+        return response()->json(['data' => $accounts->terms(AuthenticateCustomer::customer($request)->id, App::getLocale())]);
+    }
+
+    public function acceptTerms(AcceptTermsRequest $request, CustomerAccounts $accounts): JsonResponse
+    {
+        $customerId = AuthenticateCustomer::customer($request)->id;
+        $accounts->acceptTerms($customerId, (int) $request->validated('version'), 'storefront:account', $request->ip());
+
+        return response()->json(['data' => $accounts->terms($customerId, App::getLocale())]);
     }
 
     public function export(Request $request, AccountLifecycle $lifecycle): JsonResponse

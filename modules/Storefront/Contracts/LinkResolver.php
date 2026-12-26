@@ -23,6 +23,14 @@ interface LinkResolver
      */
     public function resolveMany(array $targets, string $locale): array;
 
+    /**
+     * HTML nội dung của link có loại hỗ trợ (`LinkContent`), giữ khoá đầu vào; thiếu khoá = không có nội dung chữ.
+     *
+     * @param  array<array-key, LinkTarget>  $targets
+     * @return array<array-key, string>
+     */
+    public function contents(array $targets, string $locale): array;
+
     /** Loại link còn hoạt động và giá trị hợp lệ về dạng. */
     public function accepts(LinkTarget $target): bool;
 

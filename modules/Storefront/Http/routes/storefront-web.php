@@ -105,29 +105,34 @@ foreach (InstalledLocales::codes() as $locale) {
             });
             // GET của tài khoản chỉ hiển thị: phạm vi chỉ đọc (giỏ ở đầu trang, khuyến mãi… đọc một lần); PUT/POST không bị ảnh hưởng.
             Route::middleware(['vani.customer-session:required', 'vani.read-only'])->group(function () use ($p): void {
-                Route::get($p('account'), [AccountController::class, 'dashboard'])->name('account');
+                // Chưa đồng ý chính sách mới vẫn xem được đơn, tắt nhận tin, tải dữ liệu, xoá tài khoản, đăng xuất.
                 Route::get($p('account.orders'), [AccountController::class, 'orders'])->name('account.orders');
                 Route::get($p('account.order'), [AccountController::class, 'order'])->name('account.order');
                 Route::post($p('account.order.cancel'), [AccountController::class, 'cancelOrder'])->name('account.order.cancel');
-                Route::get($p('account.addresses'), [AccountController::class, 'addresses'])->name('account.addresses');
-                Route::get($p('account.profile'), [AccountSettingsController::class, 'profile'])->name('account.profile');
-                Route::put($p('account.profile'), [AccountSettingsController::class, 'updateProfile'])->name('account.profile.update');
                 Route::put($p('account.marketing'), [AccountSettingsController::class, 'updateMarketing'])->name('account.marketing.update');
-                Route::post($p('account.email.resend'), [AccountSettingsController::class, 'resendEmailVerification'])->middleware('throttle:vani-customer-auth')->name('account.email.resend');
-                Route::post($p('account.phone.code'), [AccountSettingsController::class, 'sendPhoneCode'])->middleware('throttle:vani-customer-auth')->name('account.phone.code');
-                Route::post($p('account.phone.verify'), [AccountSettingsController::class, 'verifyPhone'])->middleware('throttle:vani-customer-auth')->name('account.phone.verify');
-                Route::put($p('account.password'), [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:vani-customer-auth')->name('account.password.update');
                 Route::get($p('account.export'), [AccountSettingsController::class, 'export'])->middleware('throttle:vani-customer-auth')->name('account.export');
                 Route::get($p('account.delete'), [AccountSettingsController::class, 'deletion'])->name('account.delete');
                 Route::post($p('account.delete'), [AccountSettingsController::class, 'destroyAccount'])->middleware('throttle:vani-customer-auth')->name('account.delete.confirm');
                 Route::post($p('account.delete.code'), [AccountSettingsController::class, 'sendDeletionCode'])->middleware('throttle:vani-customer-auth')->name('account.delete.code');
-                Route::get($p('account.addresses.create'), [AccountSettingsController::class, 'createAddress'])->name('account.addresses.create');
-                Route::post($p('account.addresses'), [AccountSettingsController::class, 'storeAddress'])->name('account.addresses.store');
-                Route::get($p('account.addresses.edit'), [AccountSettingsController::class, 'editAddress'])->whereNumber('address')->name('account.addresses.edit');
-                Route::put($p('account.addresses.item'), [AccountSettingsController::class, 'updateAddress'])->whereNumber('address')->name('account.addresses.update');
-                Route::post($p('account.addresses.default'), [AccountSettingsController::class, 'defaultAddress'])->whereNumber('address')->name('account.addresses.default');
-                Route::delete($p('account.addresses.item'), [AccountSettingsController::class, 'destroyAddress'])->whereNumber('address')->name('account.addresses.destroy');
                 Route::post($p('account.logout'), [AccountController::class, 'logout'])->name('account.logout');
+                Route::get($p('account.terms'), [AccountSettingsController::class, 'terms'])->name('account.terms');
+                Route::put($p('account.terms'), [AccountSettingsController::class, 'acceptTerms'])->name('account.terms.accept');
+                Route::middleware('vani.terms-accepted')->group(function () use ($p): void {
+                    Route::get($p('account'), [AccountController::class, 'dashboard'])->name('account');
+                    Route::get($p('account.addresses'), [AccountController::class, 'addresses'])->name('account.addresses');
+                    Route::get($p('account.profile'), [AccountSettingsController::class, 'profile'])->name('account.profile');
+                    Route::put($p('account.profile'), [AccountSettingsController::class, 'updateProfile'])->name('account.profile.update');
+                    Route::post($p('account.email.resend'), [AccountSettingsController::class, 'resendEmailVerification'])->middleware('throttle:vani-customer-auth')->name('account.email.resend');
+                    Route::post($p('account.phone.code'), [AccountSettingsController::class, 'sendPhoneCode'])->middleware('throttle:vani-customer-auth')->name('account.phone.code');
+                    Route::post($p('account.phone.verify'), [AccountSettingsController::class, 'verifyPhone'])->middleware('throttle:vani-customer-auth')->name('account.phone.verify');
+                    Route::put($p('account.password'), [AccountSettingsController::class, 'updatePassword'])->middleware('throttle:vani-customer-auth')->name('account.password.update');
+                    Route::get($p('account.addresses.create'), [AccountSettingsController::class, 'createAddress'])->name('account.addresses.create');
+                    Route::post($p('account.addresses'), [AccountSettingsController::class, 'storeAddress'])->name('account.addresses.store');
+                    Route::get($p('account.addresses.edit'), [AccountSettingsController::class, 'editAddress'])->whereNumber('address')->name('account.addresses.edit');
+                    Route::put($p('account.addresses.item'), [AccountSettingsController::class, 'updateAddress'])->whereNumber('address')->name('account.addresses.update');
+                    Route::post($p('account.addresses.default'), [AccountSettingsController::class, 'defaultAddress'])->whereNumber('address')->name('account.addresses.default');
+                    Route::delete($p('account.addresses.item'), [AccountSettingsController::class, 'destroyAddress'])->whereNumber('address')->name('account.addresses.destroy');
+                });
             });
         });
 }

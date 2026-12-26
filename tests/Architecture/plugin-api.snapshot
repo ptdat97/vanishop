@@ -1476,6 +1476,8 @@ class Modules\Storefront\Contracts\Data\LinkTarget
 class Modules\Storefront\Contracts\Data\SlotView
   __construct(string $view, array $data = array (
 ))
+interface Modules\Storefront\Contracts\LinkContent
+  contents(array $values, string $locale): array
 interface Modules\Storefront\Contracts\LinkType
   const TAG = 'vani.storefront.link_types'
   type(): string

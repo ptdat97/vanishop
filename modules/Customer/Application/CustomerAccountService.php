@@ -12,6 +12,7 @@ use Modules\Customer\Persistence\Models\Customer;
 use Modules\Extension\Facades\Hook;
 use Modules\Shared\Contracts\Data\OtpIssued;
 use Modules\Shared\Support\StorefrontOrigin;
+use Modules\Shared\Support\StoreLocale;
 
 final class CustomerAccountService implements CustomerAccounts
 {
@@ -23,6 +24,7 @@ final class CustomerAccountService implements CustomerAccounts
         private readonly PersonalDataFile $dataFile,
         private readonly ConsentService $consents,
         private readonly OtpService $otp,
+        private readonly PolicyVersionService $policies,
     ) {}
 
     public function updateProfile(int $customerId, array $attributes): CustomerData
@@ -101,6 +103,32 @@ final class CustomerAccountService implements CustomerAccounts
     public function marketingConsents(int $customerId): array
     {
         return $this->consents->marketing($customerId);
+    }
+
+    public function mustAcceptTerms(int $customerId): bool
+    {
+        return $this->consents->mustAcceptTerms($customerId);
+    }
+
+    public function terms(int $customerId, string $locale): array
+    {
+        $current = $this->policies->current();
+
+        return [
+            ...$this->consents->termsState($customerId),
+            'current' => $current === null ? null : [
+                'version' => $current->number, 'published_at' => $current->publishedAt, 'note' => $current->note,
+                'documents' => $current->documents[$locale] ?? $current->documents[StoreLocale::default()] ?? array_values($current->documents)[0] ?? [],
+            ],
+        ];
+    }
+
+    public function acceptTerms(int $customerId, int $version, string $source, ?string $ip = null): void
+    {
+        if ($version !== $this->policies->currentNumber()) {
+            throw CustomerRejected::termsOutdated();
+        }
+        $this->consents->acceptTerms($customerId, $source, (string) $ip, $version);
     }
 
     public function marketingConsent(int $customerId, string $channel): bool

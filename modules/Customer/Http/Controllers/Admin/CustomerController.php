@@ -113,6 +113,13 @@ final class CustomerController
                 'formatted' => AddressLines::inline([...$address, 'street_line' => ContactMask::HIDDEN]),
             ], $addresses->all($model->id)),
             'consents' => $consents->all($model->id),
+            'terms' => [
+                'must_accept' => $model->isRegistered() && $consents->mustAcceptTerms($model->id),
+                'history' => array_map(fn (array $event): array => [
+                    'version' => $event['version'], 'accepted_at' => StoreClock::format($event['accepted_at']), 'source' => $event['source'],
+                    'url' => $event['version'] === null ? null : route('admin.policy-versions.show', $event['version']),
+                ], $consents->termsHistory($model->id)),
+            ],
             // Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau khung trang.
             'insights' => Inertia::defer(fn (): array => array_map(fn (Metric|Series $insight): array => $insight->toArray(), $insights($model))),
             'orders' => array_map(fn (OrderDetail $order): array => [

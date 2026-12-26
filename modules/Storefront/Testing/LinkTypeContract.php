@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Testing;
 
 use Closure;
+use Modules\Storefront\Contracts\LinkContent;
 use Modules\Storefront\Contracts\LinkType;
 
 /**
@@ -44,11 +45,28 @@ final class LinkTypeContract
                     ->and($resolved[$value]['label'])->not->toBe('');
             });
 
+            it('nội dung chữ (loại có LinkContent): chỉ trả cho đối tượng tồn tại', function () use ($type, $visible, $missing): void {
+                $instance = $type();
+                $value = $visible();
+                if (! $instance instanceof LinkContent) {
+                    expect($instance)->not->toBeInstanceOf(LinkContent::class);
+
+                    return;
+                }
+                $contents = $instance->contents([$value, $missing], 'vi');
+
+                expect($contents)->toHaveKey($value)->and($contents[$value])->toBeString()->not->toBe('')
+                    ->and(array_key_exists($missing, $contents))->toBeFalse();
+            });
+
             if ($hidden !== null) {
                 it('đối tượng không hiển thị thì không phân giải được', function () use ($type, $hidden): void {
                     $value = $hidden();
 
                     expect($type()->resolve([$value], 'vi'))->not->toHaveKey($value);
+                    if ($type() instanceof LinkContent) {
+                        expect($type()->contents([$value], 'vi'))->not->toHaveKey($value);
+                    }
                 });
             }
 

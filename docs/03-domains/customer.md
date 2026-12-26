@@ -63,7 +63,9 @@ Mã một lần dùng khung chung `Shared\Contracts\OneTimeCodes` (cùng khung v
 - **Đồng ý điều khoản khi mở tài khoản** (khoản 4 Điều 11 Luật Thương mại điện tử 2025): bắt buộc, không tích sẵn, kèm link của menu vị trí `checkout`. Ghi `account` + `terms` cùng IP lúc tài khoản được tạo; không thuộc phần Nhận tin nên khách không bật/tắt ở `/me/consents`, nhưng có trong file dữ liệu cá nhân.
   - Đăng ký: `accept_terms` bắt buộc (`RegisterRequest`), nguồn `storefront:register`.
   - Mã gửi tới SĐT, mạng xã hội: chỉ hỏi khi phải mở tài khoản mới. Thiếu `accept_terms` → `customer.terms_required`, chưa tạo gì; client hỏi khách rồi gọi lại trong 10 phút với cùng mã (`challenge_id` + `code`) hoặc cùng `state` + `params`. Nguồn `storefront:phone_login`, `social:{mã nhà cung cấp}`.
-  - Chưa có: lưu phiên bản chính sách khách đã đồng ý và hỏi lại khi chính sách đổi.
+- **Phiên bản chính sách:** Admin → Giao diện → Chính sách chụp nội dung các trang trong menu vị trí `checkout` (mọi ngôn ngữ đang bật) thành một phiên bản đánh số, có hiệu lực ngay, chỉ insert (`customer_policy_versions`). Nội dung lấy qua `LinkContent`; link ngoài chỉ lưu được tên và đường dẫn.
+  - Mỗi lần đồng ý ghi `customer_consent_events.policy_version`: bản đang áp dụng lúc khách gửi form, kể cả khi bấm link xác minh sau đó. Null = đồng ý khi chưa có phiên bản. Trang khách trong Admin mở lại đúng nội dung từng bản.
+  - Công bố "thay đổi nhỏ" không hỏi lại. "Thay đổi quan trọng": khách có bản đã đồng ý cũ hơn phải đồng ý lại (`CustomerAccounts::mustAcceptTerms`). Blade chuyển trang tài khoản sang `/tai-khoan/chinh-sach`; đơn hàng, tắt nhận tin, tải dữ liệu, xoá tài khoản, đăng xuất, giỏ và thanh toán vẫn mở. Storefront API không chặn: client đọc `required` ở `GET /me/terms` rồi gọi `PUT /me/terms` với `version` khách vừa đọc.
 - **Link huỷ nhận tin:** `CustomerAccounts::unsubscribeUrl()` — `/tai-khoan/huy-nhan-tin/{mã khách}/{kênh}` có chữ ký, không hết hạn, không cần đăng nhập. Mở link chỉ hỏi lại; bấm nút mới huỷ (nguồn `unsubscribe_link`), để trình quét link của hộp thư không vô tình huỷ.
 
 ## 6. Kiểm thử

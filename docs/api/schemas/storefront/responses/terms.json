@@ -1,0 +1,88 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Chính sách đang áp dụng và đồng ý của khách",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "required",
+                "accepted_version",
+                "current"
+            ],
+            "properties": {
+                "required": {
+                    "type": "boolean",
+                    "description": "true = có thay đổi quan trọng khách chưa đồng ý."
+                },
+                "accepted_version": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "description": "null = chưa đồng ý, hoặc đồng ý khi cửa hàng chưa công bố phiên bản nào."
+                },
+                "current": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "description": "Phiên bản mới nhất; null = chưa công bố phiên bản nào.",
+                    "required": [
+                        "version",
+                        "published_at",
+                        "note",
+                        "documents"
+                    ],
+                    "properties": {
+                        "version": {
+                            "type": "integer"
+                        },
+                        "published_at": {
+                            "type": "string",
+                            "format": "date-time",
+                            "description": "Có hiệu lực từ, ISO-8601 theo múi giờ cửa hàng."
+                        },
+                        "note": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "description": "Nội dung thay đổi."
+                        },
+                        "documents": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "required": [
+                                    "label",
+                                    "url",
+                                    "html"
+                                ],
+                                "properties": {
+                                    "label": {
+                                        "type": "string"
+                                    },
+                                    "url": {
+                                        "type": "string"
+                                    },
+                                    "html": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "HTML đã lọc; null = tài liệu chỉ có link."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "$id": "https://vanishop.dev/schemas/storefront/responses/terms.json"
+}

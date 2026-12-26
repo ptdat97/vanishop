@@ -31,6 +31,7 @@ use Modules\Customer\Application\Listeners\RememberPreferredLocale;
 use Modules\Customer\Application\OtpSenders\EmailOtpSender;
 use Modules\Customer\Application\OtpSenders\LogOtpSender;
 use Modules\Customer\Application\OtpService;
+use Modules\Customer\Application\PolicyVersionService;
 use Modules\Customer\Console\ReplayProfileEventsCommand;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerApiSignIn;
@@ -39,6 +40,7 @@ use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Contracts\Customers;
 use Modules\Customer\Contracts\CustomerSegments;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Customer\Contracts\PolicyVersions;
 use Modules\Customer\Http\Middleware\AuthenticateCustomer;
 use Modules\Customer\Http\Middleware\CustomerSession;
 use Modules\Customer\Persistence\Models\Customer;
@@ -92,6 +94,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $this->app->bind(CustomerNotes::class, CustomerNoteService::class);
         $this->app->bind(CustomerGroupDirectory::class, fn (Application $app): CustomerGroupDirectory => $app->make(CustomerSegmentService::class));
         $this->app->bind(CustomerSessions::class, CustomerSessionService::class);
+        $this->app->bind(PolicyVersions::class, PolicyVersionService::class);
         $this->app->bind(CustomerAccounts::class, CustomerAccountService::class);
         $this->app->bind(AuthService::class, fn (Application $app): AuthService => new AuthService(
             $app->make(OtpService::class), $app->make(CustomerService::class), $app->make(AccountEmails::class), $app->make(ConsentService::class),

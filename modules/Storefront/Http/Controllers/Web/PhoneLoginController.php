@@ -15,6 +15,7 @@ use Modules\Customer\Contracts\Requests\PhoneLoginRequest;
 use Modules\Shared\Http\PendingCode;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\Menus\MenuPresenter;
+use Modules\Storefront\Application\PolicyDocuments;
 use Modules\Storefront\Application\SignedInCustomer;
 use Modules\Storefront\Contracts\CustomerSignIn;
 
@@ -49,7 +50,7 @@ final class PhoneLoginController
 
         return view('theme::pages.account.login-phone', [
             'askTerms' => $askTerms,
-            'policies' => $askTerms ? $this->menus->items('checkout', App::getLocale()) ?? [] : [],
+            'policies' => $askTerms ? $this->menus->items(PolicyDocuments::LOCATION, App::getLocale()) ?? [] : [],
             'phone' => $pending?->phone,
             'resendIn' => $pending?->resendIn() ?? 0,
         ]);

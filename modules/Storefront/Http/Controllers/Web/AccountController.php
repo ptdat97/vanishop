@@ -24,6 +24,7 @@ use Modules\Shared\Support\StoreClock;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\OrderPresenter;
+use Modules\Storefront\Application\PolicyDocuments;
 use Modules\Storefront\Application\ReturnFormPresenter;
 use Modules\Storefront\Application\SignedInCustomer;
 use Modules\Storefront\Contracts\CustomerSignIn;
@@ -85,7 +86,7 @@ final class AccountController
         }
 
         return view('theme::pages.account.register', [
-            'policies' => $this->menus->items('checkout', App::getLocale()) ?? [],
+            'policies' => $this->menus->items(PolicyDocuments::LOCATION, App::getLocale()) ?? [],
             'sentTo' => $request->session()->get('vani.register_sent_to'),
             'existingCustomer' => $request->session()->get(self::REGISTER_REASON) === CustomerSessions::REGISTRATION_REASON_EXISTING_CUSTOMER,
         ]);

@@ -20,6 +20,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `customer_addresses`
 - `customer_consents`
 - `customer_consent_events`
+- `customer_policy_versions` (chỉ insert)
 - `personal_access_tokens` (token phiên Sanctum, ADR-057; thay `customer_tokens` — migration cũ còn tạo, migration `move_customer_tokens_to_sanctum` gỡ)
 - `customer_password_reset_tokens`
 - `customer_email_verification_tokens`
@@ -44,6 +45,7 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `customer_otps
 | `CustomerSegments` | interface | plugin |
 | `CustomerSessions` | interface | giữa module |
 | `Customers` | interface | plugin |
+| `PolicyVersions` | interface | giữa module |
 
 ## Event
 

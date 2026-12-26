@@ -106,7 +106,8 @@ final class AuthService
         $pending = [
             'email' => $email, 'phone' => $e164, 'password' => Hash::make($password), 'full_name' => trim($fullName),
             'locale' => App::getLocale(), 'marketing_email' => $marketingEmail,
-            'accept_terms' => true, 'ip' => $ip,
+            // Link xác minh có thể được bấm sau khi chính sách đổi: giữ phiên bản khách đã đồng ý lúc gửi form.
+            'accept_terms' => true, 'policy_version' => $this->consents->currentTermsVersion(), 'ip' => $ip,
         ];
         $mode = $this->verificationMode();
         $existing = $byEmail !== null || $byPhone !== null;
@@ -246,7 +247,7 @@ final class AuthService
                     $this->consents->set($customer->id, 'email', 'marketing', true, 'storefront:register');
                 }
                 if (($pending['accept_terms'] ?? false) === true) {
-                    $this->consents->acceptTerms($customer->id, 'storefront:register', (string) ($pending['ip'] ?? ''));
+                    $this->consents->acceptTerms($customer->id, 'storefront:register', (string) ($pending['ip'] ?? ''), $pending['policy_version'] ?? null);
                 }
                 event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $target !== null));
 
@@ -296,7 +297,7 @@ final class AuthService
                 if (! $acceptTerms) {
                     throw CustomerRejected::termsRequired();
                 }
-                $this->consents->acceptTerms($customer->id, "social:{$identity->provider}", $ip);
+                $this->consents->acceptTerms($customer->id, "social:{$identity->provider}", $ip, $this->consents->currentTermsVersion());
                 $customer->update(['registered_at' => now()] + ($customer->phone !== null && $identity->phoneVerified ? ['phone_verified_at' => now()] : []));
                 event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $customer->orders_count > 0));
             }
@@ -570,7 +571,7 @@ final class AuthService
                     'public_id' => (string) Str::ulid(), 'phone' => $phone, 'status' => CustomerStatus::Active, 'preferred_locale' => App::getLocale(),
                 ]);
             }
-            $this->consents->acceptTerms($customer->id, 'storefront:phone_login', $ip);
+            $this->consents->acceptTerms($customer->id, 'storefront:phone_login', $ip, $this->consents->currentTermsVersion());
             event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $claimed));
 
             return $this->startSession($customer, $device);

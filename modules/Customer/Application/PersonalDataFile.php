@@ -58,7 +58,7 @@ final class PersonalDataFile
             $add('consents', $this->consentName($consent), $this->text($consent['granted'] ? 'consent_on' : 'consent_off'));
         }
         foreach ($data['consent_history'] as $event) {
-            $add('consent_history', $this->consentName($event), $this->text('consent_actions.'.$event['action']).' · '.StoreClock::format($event['created_at']));
+            $add('consent_history', $this->consentName($event), $this->text('consent_actions.'.$event['action']).($event['policy_version'] === null ? '' : ' · '.$this->text('policy_version', ['number' => $event['policy_version']])).' · '.StoreClock::format($event['created_at']));
         }
         foreach ($data['linked_accounts'] as $account) {
             $add('linked_accounts', $account['provider'], StoreClock::format($account['linked_at']));

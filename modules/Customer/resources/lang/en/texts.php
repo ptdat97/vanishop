@@ -57,6 +57,7 @@ return [
         'consent_terms' => 'Store terms and policies',
         'consent_on' => 'Consented',
         'consent_off' => 'Not consented',
+        'policy_version' => 'version :number',
         'consent_history' => 'Consent history',
         'consent_actions' => ['granted' => 'Consented', 'revoked' => 'Consent withdrawn'],
         'linked_accounts' => 'Linked accounts',

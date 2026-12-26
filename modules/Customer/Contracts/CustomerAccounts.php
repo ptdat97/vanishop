@@ -92,6 +92,20 @@ interface CustomerAccounts
      */
     public function marketingConsents(int $customerId): array;
 
+    /** Cửa hàng đã đổi chính sách quan trọng mà khách chưa đồng ý. Không chặn xem đơn, xuất dữ liệu, xoá tài khoản, mua hàng. */
+    public function mustAcceptTerms(int $customerId): bool;
+
+    /**
+     * Điều khoản và chính sách của cửa hàng với khách này, nội dung theo ngôn ngữ. `current` null = chưa công bố phiên bản nào;
+     * `accepted_version` null = chưa đồng ý hoặc đồng ý khi chưa có phiên bản.
+     *
+     * @return array{required: bool, accepted_version: ?int, current: array{version: int, published_at: string, note: ?string, documents: list<array{label: string, url: string, html: ?string}>}|null}
+     */
+    public function terms(int $customerId, string $locale): array;
+
+    /** Khách đồng ý phiên bản vừa đọc; không còn là bản mới nhất → `customer.terms_outdated`. */
+    public function acceptTerms(int $customerId, int $version, string $source, ?string $ip = null): void;
+
     /** Khách đang đồng ý nhận tin marketing qua kênh (`email`, `sms`…). */
     public function marketingConsent(int $customerId, string $channel): bool;
 

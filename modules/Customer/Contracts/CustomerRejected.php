@@ -62,6 +62,24 @@ final class CustomerRejected extends BusinessRuleViolation
         return new self(__('customer::messages.terms_required'), self::TERMS_REQUIRED, 422);
     }
 
+    /** Khách đồng ý một phiên bản chính sách không còn là bản đang áp dụng: tải lại rồi đọc bản mới. */
+    public static function termsOutdated(): self
+    {
+        return new self(__('customer::messages.terms_outdated'), 'customer.terms_outdated', 409);
+    }
+
+    /** Công bố chính sách mà không tài liệu nào có nội dung. */
+    public static function policyEmpty(): self
+    {
+        return new self(__('customer::messages.policy_empty'), 'customer.policy_empty', 422);
+    }
+
+    /** Công bố lại đúng nội dung của phiên bản mới nhất. */
+    public static function policyUnchanged(): self
+    {
+        return new self(__('customer::messages.policy_unchanged'), 'customer.policy_unchanged', 409);
+    }
+
     public static function invalidCredentials(): self
     {
         return new self(__('customer::messages.invalid_credentials'), 'customer.invalid_credentials', 401);

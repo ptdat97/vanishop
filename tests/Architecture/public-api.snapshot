@@ -469,6 +469,9 @@ interface Modules\Customer\Contracts\CustomerAccounts
   requestDeletionCode(int $customerId, string $ip): array
   deleteAccount(int $customerId, ?string $password = NULL, ?string $code = NULL): void
   marketingConsents(int $customerId): array
+  mustAcceptTerms(int $customerId): bool
+  terms(int $customerId, string $locale): array
+  acceptTerms(int $customerId, int $version, string $source, ?string $ip = NULL): void
   marketingConsent(int $customerId, string $channel): bool
   setMarketingConsent(int $customerId, string $channel, bool $granted, string $source, ?string $ip = NULL): void
   unsubscribeUrl(int $customerId, string $channel): string
@@ -496,6 +499,9 @@ class Modules\Customer\Contracts\CustomerRejected extends Modules\Shared\Domain\
   static phoneNotVerified(): self
   static phoneAlreadyVerified(): self
   static termsRequired(): self
+  static termsOutdated(): self
+  static policyEmpty(): self
+  static policyUnchanged(): self
   static invalidCredentials(): self
   static socialUnknown(): self
   static socialState(): self
@@ -564,6 +570,16 @@ class Modules\Customer\Contracts\Data\CustomerSummary
   __construct(int $id, ?string $fullName, ?string $phone, ?string $email)
 class Modules\Customer\Contracts\Data\ExternalIdentity
   __construct(string $provider, string $subject, ?string $phone = NULL, bool $phoneVerified = false, ?string $email = NULL, bool $emailVerified = false, ?string $fullName = NULL)
+class Modules\Customer\Contracts\Data\PolicyVersionData
+  __construct(int $number, bool $important, ?string $note, string $publishedAt, array $documents)
+interface Modules\Customer\Contracts\PolicyVersions
+  current(): ?Modules\Customer\Contracts\Data\PolicyVersionData
+  isCurrent(array $documents): bool
+  publish(array $documents, bool $important, ?string $note = NULL): Modules\Customer\Contracts\Data\PolicyVersionData
+  history(int $page, int $perPage): array
+class Modules\Customer\Contracts\Requests\AcceptTermsRequest extends Illuminate\Foundation\Http\FormRequest
+  rules(): array
+  messages(): array
 class Modules\Customer\Contracts\Requests\AddressRequest extends Illuminate\Foundation\Http\FormRequest
   rules(): array
   partial(): bool
@@ -2314,9 +2330,12 @@ class Modules\Storefront\Contracts\Data\ResolvedLink
 class Modules\Storefront\Contracts\Data\SlotView
   __construct(string $view, array $data = array (
 ))
+interface Modules\Storefront\Contracts\LinkContent
+  contents(array $values, string $locale): array
 interface Modules\Storefront\Contracts\LinkResolver
   resolve(Modules\Storefront\Contracts\Data\LinkTarget $target, string $locale): Modules\Storefront\Contracts\Data\ResolvedLink
   resolveMany(array $targets, string $locale): array
+  contents(array $targets, string $locale): array
   accepts(Modules\Storefront\Contracts\Data\LinkTarget $target): bool
   types(): array
   search(string $type, string $query, string $locale, int $limit = 20): array

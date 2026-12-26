@@ -72,6 +72,7 @@ use Modules\Storefront\Http\Middleware\PublicApiCache;
 use Modules\Storefront\Http\Middleware\PublicPageCache;
 use Modules\Storefront\Http\Middleware\ReadOnlyStorefrontRequest;
 use Modules\Storefront\Http\Middleware\RejectCrossSiteRequests;
+use Modules\Storefront\Http\Middleware\RequireAcceptedTerms;
 use Modules\Storefront\Http\Middleware\RequireCheckoutSignIn;
 use Modules\Storefront\Http\Middleware\RequireVisiblePrices;
 use Modules\Storefront\Http\Middleware\StorefrontMaintenance;
@@ -140,11 +141,13 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $navigation->tab('storefront', 'builder', 'storefront::texts.tabs.storefront_builder', 'admin.storefront.builder.edit', 'storefront.manage', 10, routes: ['admin.storefront.builder.*', 'admin.storefront.home']);
         $navigation->tab('storefront', 'menus', 'storefront::texts.tabs.storefront_menus', 'admin.storefront.menus.edit', 'storefront.manage', 20, routes: ['admin.storefront.menus.*']);
         $navigation->tab('storefront', 'theme-settings', 'storefront::texts.tabs.storefront_theme_settings', 'admin.storefront.theme-settings.edit', 'storefront.manage', 30, routes: ['admin.storefront.theme-settings.*']);
+        $navigation->tab('storefront', 'policies', 'storefront::texts.tabs.storefront_policies', 'admin.storefront.policies.index', 'storefront.manage', 40, routes: ['admin.storefront.policies.*']);
 
         $router->aliasMiddleware('vani.theme', UseActiveTheme::class);
         $router->aliasMiddleware('vani.page-cache', PublicPageCache::class);
         $router->aliasMiddleware('vani.api-cache', PublicApiCache::class);
         $router->aliasMiddleware('vani.read-only', ReadOnlyStorefrontRequest::class);
+        $router->aliasMiddleware('vani.terms-accepted', RequireAcceptedTerms::class);
         // Route POST miễn kiểm token CSRF: chặn thêm request từ site khác (Fetch Metadata / Origin).
         $router->aliasMiddleware('vani.same-origin', RejectCrossSiteRequests::class);
         // Thêm vào giỏ từ trang đã cache CDN (không có token CSRF trong HTML, storefront §5), mọi ngôn ngữ. An toàn: cookie

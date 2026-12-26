@@ -57,6 +57,7 @@ return [
         'consent_terms' => 'Điều khoản và chính sách của cửa hàng',
         'consent_on' => 'Đang đồng ý',
         'consent_off' => 'Không đồng ý',
+        'policy_version' => 'phiên bản :number',
         'consent_history' => 'Lịch sử đồng ý',
         'consent_actions' => ['granted' => 'Đồng ý', 'revoked' => 'Rút đồng ý'],
         'linked_accounts' => 'Tài khoản liên kết',

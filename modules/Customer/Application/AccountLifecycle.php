@@ -117,11 +117,7 @@ final class AccountLifecycle
             CustomerAddress::query()->where('customer_id', $sourceId)->update(['customer_id' => $targetId, 'is_default' => false]);
             CustomerIdentity::query()->where('customer_id', $sourceId)->update(['customer_id' => $targetId]);
 
-            foreach ($this->consents->all($sourceId) as $consent) {
-                if ($consent['granted'] && ! $this->consents->allows($targetId, $consent['channel'], $consent['purpose'])) {
-                    $this->consents->set($targetId, $consent['channel'], $consent['purpose'], true, "merge:{$source->public_id}");
-                }
-            }
+            $this->consents->copyGranted($sourceId, $targetId, "merge:{$source->public_id}");
 
             $source->update(['status' => CustomerStatus::Merged, 'merged_into_id' => $targetId]);
             $target->update(array_filter([
@@ -188,7 +184,7 @@ final class AccountLifecycle
             'linked_accounts' => CustomerIdentity::query()->where('customer_id', $customerId)->orderBy('id')->get()
                 ->map(fn (CustomerIdentity $identity): array => ['provider' => $identity->provider, 'linked_at' => StoreClock::iso($identity->created_at)])->all(),
             'consent_history' => DB::table('customer_consent_events')->where('customer_id', $customerId)->orderBy('id')
-                ->get(['channel', 'purpose', 'action', 'source', 'created_at'])->map(fn (object $row): array => [...(array) $row, 'created_at' => StoreClock::iso($row->created_at)])->all(),
+                ->get(['channel', 'purpose', 'action', 'policy_version', 'source', 'created_at'])->map(fn (object $row): array => [...(array) $row, 'created_at' => StoreClock::iso($row->created_at)])->all(),
             'orders' => array_map(fn (mixed $order): array => [
                 'number' => $order->number, 'placed_at' => $order->placedAt, 'status' => $order->customerStatus['label'],
                 'total' => $order->amounts['total'], 'currency' => $order->currencyCode,

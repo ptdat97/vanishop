@@ -411,6 +411,13 @@
                             "action": {
                                 "type": "string"
                             },
+                            "policy_version": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "description": "Phiên bản chính sách, chỉ có ở đồng ý điều khoản; null khi chưa có phiên bản."
+                            },
                             "source": {
                                 "type": [
                                     "string",

@@ -114,6 +114,7 @@ return [
     'tabs' => [
         'storefront_builder' => 'Home page',
         'storefront_menus' => 'Menus',
+        'storefront_policies' => 'Policies',
         'storefront_theme_settings' => 'Header & footer',
     ],
 ];

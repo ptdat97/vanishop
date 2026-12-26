@@ -39,4 +39,6 @@ Route::middleware('vani.customer')->group(function () {
     Route::delete('me/addresses/{address}', [AccountController::class, 'destroyAddress'])->whereNumber('address')->name('me.addresses.destroy');
     Route::get('me/consents', [AccountController::class, 'consents'])->name('me.consents.index');
     Route::put('me/consents', [AccountController::class, 'updateConsent'])->name('me.consents.update');
+    Route::get('me/terms', [AccountController::class, 'terms'])->name('me.terms.show');
+    Route::put('me/terms', [AccountController::class, 'acceptTerms'])->name('me.terms.update');
 });

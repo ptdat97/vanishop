@@ -6,6 +6,7 @@ use Modules\Storefront\Http\Controllers\Admin\BuilderDraftController;
 use Modules\Storefront\Http\Controllers\Admin\MaintenancePreviewController;
 use Modules\Storefront\Http\Controllers\Admin\MenuController;
 use Modules\Storefront\Http\Controllers\Admin\PageCacheController;
+use Modules\Storefront\Http\Controllers\Admin\PolicyController;
 use Modules\Storefront\Http\Controllers\Admin\ThemeSettingsController;
 
 // Builder chỉ cho trang chủ; trang khác thêm nội dung bằng code tại slot.
@@ -22,6 +23,9 @@ Route::put('menus/{location}', [MenuController::class, 'update'])->where('locati
 Route::post('menus/{location}/publish', [MenuController::class, 'publish'])->where('location', '[a-z][a-z0-9_]*')->name('menus.publish');
 Route::post('menus/{location}/discard', [MenuController::class, 'discard'])->where('location', '[a-z][a-z0-9_]*')->name('menus.discard');
 Route::post('menus/{location}/restore/{version}', [MenuController::class, 'restore'])->where(['location' => '[a-z][a-z0-9_]*', 'version' => '[0-9]+'])->name('menus.restore');
+
+Route::get('policies', [PolicyController::class, 'index'])->name('policies.index');
+Route::post('policies', [PolicyController::class, 'publish'])->name('policies.publish');
 
 Route::get('theme-settings', [ThemeSettingsController::class, 'edit'])->name('theme-settings.edit');
 Route::put('theme-settings', [ThemeSettingsController::class, 'update'])->name('theme-settings.update');

@@ -69,6 +69,8 @@ return [
         'cancelled' => 'Đã huỷ',
     ],
     'account_deleted' => 'Tài khoản đã được xoá. Thông tin cá nhân của bạn đã được gỡ khỏi cửa hàng.',
+    'policies_published' => 'Đã công bố chính sách phiên bản :number.',
+    'terms_accepted' => 'Cảm ơn bạn đã đồng ý với chính sách mới.',
     'theme_settings_saved' => 'Đã lưu đầu & chân trang.',
     'theme_settings_none' => 'Giao diện đang dùng không khai báo cấu hình đầu/chân trang.',
     'menu_saved' => 'Đã lưu nháp menu.',

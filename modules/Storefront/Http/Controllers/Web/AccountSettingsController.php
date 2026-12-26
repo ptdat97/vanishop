@@ -12,6 +12,7 @@ use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Customer\Contracts\Data\CustomerData;
+use Modules\Customer\Contracts\Requests\AcceptTermsRequest;
 use Modules\Customer\Contracts\Requests\AddressRequest;
 use Modules\Customer\Contracts\Requests\ConsentRequest;
 use Modules\Customer\Contracts\Requests\DeleteAccountRequest;
@@ -54,6 +55,24 @@ final class AccountSettingsController
             'canVerifyPhone' => $this->accounts->canVerifyPhone($customer),
             'phoneCodeSent' => (bool) $request->session()->get(self::PHONE_CODE_SENT, false),
         ]);
+    }
+
+    /** Đọc và đồng ý chính sách mới (middleware `vani.terms-accepted` đưa tới đây). */
+    public function terms(Request $request): View|RedirectResponse
+    {
+        $terms = $this->accounts->terms($this->required($request)->id, App::getLocale());
+        if (! $terms['required']) {
+            return redirect()->to(LocalizedUrls::route('storefront.account'));
+        }
+
+        return view('theme::pages.account.terms', ['terms' => $terms['current']]);
+    }
+
+    public function acceptTerms(AcceptTermsRequest $request): RedirectResponse
+    {
+        $this->accounts->acceptTerms($this->required($request)->id, (int) $request->validated('version'), 'storefront:account', $request->ip());
+
+        return redirect()->intended(LocalizedUrls::route('storefront.account'))->with('status', __('storefront::messages.terms_accepted'));
     }
 
     /** Bật/tắt nhận ưu đãi qua email trong trang hồ sơ. */

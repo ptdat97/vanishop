@@ -7,6 +7,7 @@ namespace Modules\Storefront\Application\Links;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Storefront\Contracts\Data\LinkTarget;
 use Modules\Storefront\Contracts\Data\ResolvedLink;
+use Modules\Storefront\Contracts\LinkContent;
 use Modules\Storefront\Contracts\LinkResolver;
 use Modules\Storefront\Contracts\LinkType;
 
@@ -60,6 +61,29 @@ final class LinkRegistry implements LinkResolver
         $type = $this->all()[$target->type] ?? null;
 
         return $type !== null && $type->accepts($target->value);
+    }
+
+    public function contents(array $targets, string $locale): array
+    {
+        $values = [];
+        foreach ($targets as $target) {
+            $values[$target->type][] = $target->value;
+        }
+        $found = [];
+        foreach ($values as $type => $ofType) {
+            $linkType = $this->all()[$type] ?? null;
+            $found[$type] = $linkType instanceof LinkContent ? $linkType->contents(array_values(array_unique($ofType)), $locale) : [];
+        }
+
+        $contents = [];
+        foreach ($targets as $index => $target) {
+            $html = $found[$target->type][$target->value] ?? '';
+            if (trim($html) !== '') {
+                $contents[$index] = $html;
+            }
+        }
+
+        return $contents;
     }
 
     public function types(): array

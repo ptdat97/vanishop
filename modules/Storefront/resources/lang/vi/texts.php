@@ -114,6 +114,7 @@ return [
     'tabs' => [
         'storefront_builder' => 'Trang chủ',
         'storefront_menus' => 'Menu',
+        'storefront_policies' => 'Chính sách',
         'storefront_theme_settings' => 'Đầu & chân trang',
     ],
 ];

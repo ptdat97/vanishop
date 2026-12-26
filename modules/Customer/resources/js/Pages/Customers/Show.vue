@@ -48,6 +48,8 @@ const props = defineProps<{
         revoked_at: string | null;
         source: string;
     }>;
+    /** Các lần đồng ý điều khoản, mới nhất trước; version null = đồng ý khi chưa có phiên bản nào. */
+    terms: { must_accept: boolean; history: Array<{ version: number | null; accepted_at: string; source: string; url: string | null }> };
     /** Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau. */
     insights?: InsightData[];
     orders: Array<{
@@ -150,7 +152,15 @@ async function anonymize(): Promise<void> {
                     {{ consent.purpose === 'terms' ? t('customer::admin.customers_show.consent_terms') : `${consent.channel} · ${consent.purpose}` }}:
                     <strong :class="consent.granted ? 'text-green-700' : 'text-slate-500'">{{ consent.granted ? t('customer::admin.customers_show.consented') : t('customer::admin.customers_show.withdrawn') }}</strong>
                     <span class="text-xs text-slate-400"> ({{ consent.source }})</span>
+                    <ul v-if="consent.purpose === 'terms'" class="mb-2 ml-4 text-xs text-slate-500" data-terms-history>
+                        <li v-for="(event, index) in terms.history" :key="index">
+                            <Link v-if="event.url !== null" :href="event.url" class="text-indigo-700 hover:underline">{{ t('customer::admin.customers_show.terms_version', { number: event.version ?? '' }) }}</Link>
+                            <template v-else>{{ t('customer::admin.customers_show.terms_version_unknown') }}</template>
+                            · {{ event.accepted_at }}
+                        </li>
+                    </ul>
                 </div>
+                <p v-if="terms.must_accept" class="mt-1 text-sm text-amber-700">{{ t('customer::admin.customers_show.terms_must_accept') }}</p>
                 <p v-if="!consents.length" class="text-sm text-slate-500">{{ t('customer::admin.customers_show.no_consents_yet') }}</p>
             </section>
         </div>

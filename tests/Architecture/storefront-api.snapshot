@@ -2514,6 +2514,7 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.consent_history[].action: string
     $.data.consent_history[].channel: string
     $.data.consent_history[].created_at: string|null (date-time) optional
+    $.data.consent_history[].policy_version: integer|null optional
     $.data.consent_history[].purpose: string
     $.data.consent_history[].source: string|null optional
     $.data.consents: array optional
@@ -3498,6 +3499,78 @@ GET /me/prices security[customerBearer,firstPartySession]
     $.data.products{}.price_list_codes: array optional
     $.data.products{}.price_list_codes[]: string
   401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /me/terms security[customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: object
+    $.data.accepted_version: integer|null
+    $.data.current: object|null
+    $.data.current.documents: array
+    $.data.current.documents[]: object
+    $.data.current.documents[].html: string|null
+    $.data.current.documents[].label: string
+    $.data.current.documents[].url: string
+    $.data.current.note: string|null
+    $.data.current.published_at: string (date-time)
+    $.data.current.version: integer
+    $.data.required: boolean
+  401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+PUT /me/terms security[customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: object
+    $.data.accepted_version: integer|null
+    $.data.current: object|null
+    $.data.current.documents: array
+    $.data.current.documents[]: object
+    $.data.current.documents[].html: string|null
+    $.data.current.documents[].label: string
+    $.data.current.documents[].url: string
+    $.data.current.note: string|null
+    $.data.current.published_at: string (date-time)
+    $.data.current.version: integer
+    $.data.required: boolean
+  401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  409
     $: object closed
     $.error: object closed
     $.error.code: string
