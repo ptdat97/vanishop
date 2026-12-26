@@ -63,18 +63,28 @@ it('từ chối nước không giao tới và giỏ khác tiền tệ với nư�
     'nước không giao tới' => ['VND', ['country_code' => 'FR', 'city' => 'Paris', 'postal_code' => '75001'], ['country_unavailable:shipping_address.country_code']],
     'giỏ VND giao tới Mỹ' => ['VND', ['country_code' => 'US', 'city' => 'Oakland', 'region' => 'CA', 'postal_code' => '94601'], ['country_currency_mismatch:shipping_address.country_code']],
     'giỏ USD giao trong nước' => ['USD', [], ['country_currency_mismatch:shipping_address.country_code']],
-    'thiếu bang và mã bưu chính' => ['USD', ['country_code' => 'US', 'city' => 'Oakland'], ['required:shipping_address.region', 'required:shipping_address.postal_code']],
+    'thiếu bang và mã bưu chính' => ['USD', ['country_code' => 'US', 'city' => 'Oakland', 'region' => ''], ['required:shipping_address.region', 'required:shipping_address.postal_code']],
 ]);
 
-it('đơn lưu mã nước; đơn cũ chưa có mã nước đọc ra nước của cửa hàng', function () {
+it('đơn lưu địa chỉ theo khuôn chung; migration đổi đơn cũ (tỉnh/phường, chưa có mã nước) sang khuôn này', function () {
     [$cart, $headers] = ($this->cart)('VND');
     $this->postJson("/api/storefront/v1/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertSuccessful();
     $this->postJson("/api/storefront/v1/checkout/{$cart}/orders", C::orderPayload(['expected_total' => 330_000]), [...$headers, 'Idempotency-Key' => 'country-old-0001'])->assertCreated();
     $order = Order::query()->sole();
     $stored = json_decode((string) $order->getRawOriginal('shipping_address'), true);
-    expect($stored['country_code'])->toBe('VN');
+    $vn = ['country_code' => 'VN', 'region_code' => '29', 'region' => 'Thành phố Hồ Chí Minh', 'city_code' => '70101065', 'city' => 'Phường Bến Thành', 'postal_code' => '', 'street_line' => '12 Lê Lợi'];
+    expect($stored)->toEqual($vn);
 
-    unset($stored['country_code']);
-    DB::table('orders')->where('id', $order->id)->update(['shipping_address' => json_encode($stored)]);
-    expect($order->fresh()->shipping_address)->toEqual([...$stored, 'country_code' => 'VN']);
+    $old = ['province_code' => '29', 'province_name' => 'Thành phố Hồ Chí Minh', 'ward_code' => '70101065', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'];
+    $oldUs = ['country_code' => 'US', 'province_code' => '', 'province_name' => '', 'ward_code' => '', 'ward_name' => '', 'city' => 'Austin', 'region' => 'TX', 'postal_code' => '78701', 'street_line' => '1 Main St'];
+    DB::table('orders')->where('id', $order->id)->update(['shipping_address' => json_encode($old)]);
+    $event = DB::table('order_events')->insertGetId(['order_id' => $order->id, 'type' => 'address_changed', 'data' => json_encode(['from' => $old, 'to' => $oldUs]), 'source' => 'staff', 'created_at' => now()]);
+    $migration = require base_path('modules/Ordering/Persistence/Database/migrations/2026_12_26_001200_use_neutral_keys_in_order_addresses.php');
+    $change = fn (): array => json_decode((string) DB::table('order_events')->where('id', $event)->value('data'), true);
+
+    $migration->up();
+    expect($order->fresh()->shipping_address)->toEqual($vn)
+        ->and($change())->toEqual(['from' => $vn, 'to' => ['country_code' => 'US', 'region_code' => '', 'region' => 'TX', 'city_code' => '', 'city' => 'Austin', 'postal_code' => '78701', 'street_line' => '1 Main St']]);
+    $migration->down();
+    expect($change())->toEqual(['from' => [...$old, 'country_code' => 'VN'], 'to' => $oldUs]);
 });

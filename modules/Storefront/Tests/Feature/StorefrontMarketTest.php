@@ -109,10 +109,10 @@ it('`market.options` nói rõ bộ ô địa chỉ và ô bắt buộc của t�
     app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
     app(MarketSetup::class)->save('intl', ['US', 'HK', 'DE'], true);
     $options = collect($this->getJson('/api/storefront/v1/store')->assertOk()->json('data.market.options'))->keyBy('country')
-        ->map(fn (array $option): array => [$option['international'], $option['region_required'], $option['postal_code_required']]);
+        ->map(fn (array $option): array => [$option['directory'], $option['region_required'], $option['postal_code'], $option['postal_code_required']]);
 
     expect($options->all())->toEqualCanonicalizing([
-        'VN' => [false, false, false], 'US' => [true, true, true], 'HK' => [true, false, false], 'DE' => [true, false, true],
+        'VN' => [true, true, false, false], 'US' => [false, true, true, true], 'HK' => [false, false, true, false], 'DE' => [false, false, true, true],
     ]);
 });
 

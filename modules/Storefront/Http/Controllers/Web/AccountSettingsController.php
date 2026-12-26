@@ -252,11 +252,13 @@ final class AccountSettingsController
      */
     private function addressForm(Request $request, ?array $address): View
     {
-        $country = (string) $request->old('country_code', $address['country_code'] ?? $this->shipTo->country($request));
+        // `?country_code=`: js/address-form.js tải lại form khi khách chọn nước có danh mục địa giới khác danh mục đang in.
+        $country = strtoupper((string) $request->old('country_code', $request->string('country_code')->toString() ?: ($address['country_code'] ?? $this->shipTo->country($request))));
+        $region = $country === ($address['country_code'] ?? null) ? (string) $address['region_code'] : '';
 
         return view('theme::pages.account.address-form', [
             'address' => $address,
-            'format' => $this->addressOptions->form($country, (string) $request->old('province_code', $address['province_code'] ?? ''), App::getLocale()),
+            'format' => $this->addressOptions->form($country, (string) $request->old('region_code', $region), App::getLocale()),
         ]);
     }
 

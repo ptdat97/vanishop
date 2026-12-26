@@ -20,7 +20,7 @@ return [
     'registration_expired' => 'Your sign-up has expired — please sign up again.',
     'phone_invalid' => 'Invalid phone number.',
     'country_unavailable' => 'We do not ship to this country yet.',
-    'address_invalid' => 'Invalid province or ward. Please choose again from the current administrative list.',
+    'address_invalid' => 'The address is incomplete or invalid. Please check the selected area.',
     'address_limit' => 'The address book holds at most :max addresses.',
     'not_found' => 'Customer not found.',
     'password_mismatch' => 'Current password is incorrect.',

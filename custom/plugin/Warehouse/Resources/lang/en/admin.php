@@ -16,7 +16,7 @@ return [
         'higher_priority_reserves_stock_first' => 'Higher priority reserves stock first.',
         'manages_physical_stock' => 'Manages physical stock',
         'name' => 'Name',
-        'province_city_code' => 'Province/city code',
+        'region_code' => 'State/province/region code',
         'receives_returns' => 'Receives returns',
         'ships_online_orders' => 'Ships online orders',
         'status' => 'Status',

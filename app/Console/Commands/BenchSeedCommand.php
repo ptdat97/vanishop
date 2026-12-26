@@ -297,7 +297,7 @@ final class BenchSeedCommand extends Command
                     SELECT {$id}, CONCAT('01BENCHO', LPAD({$id}, 18, '0')), CONCAT('BN', LPAD({$id}, 9, '0')), 'web', 'vi', {$customer}, 'VND', {$status}, {$payment}, {$fulfillment}, 'none', 'cod',
                         {$subtotal}, 0, 30000, 0, {$subtotal} + 30000,
                         JSON_OBJECT('full_name', CONCAT('Khách ', {$id}), 'phone', {$phone}, 'email', NULL), {$phone},
-                        JSON_OBJECT('province_code', '29', 'province_name', 'Thành phố Hồ Chí Minh', 'ward_code', '70101065', 'ward_name', 'Phường Bến Thành', 'street_line', '12 Lê Lợi'),
+                        JSON_OBJECT('country_code', 'VN', 'region_code', '29', 'region', 'Thành phố Hồ Chí Minh', 'city_code', '70101065', 'city', 'Phường Bến Thành', 'street_line', '12 Lê Lợi'),
                         JSON_OBJECT('code', 'standard', 'label', 'Giao hàng tiêu chuẩn', 'fee', 30000, 'source', 'vani.shipping-flat-rate'),
                         CONCAT('order:01BENCHO', LPAD({$id}, 18, '0')), 0, {$placed}, {$placed}, TIMESTAMPADD(HOUR, 30, {$placed})
                     FROM bench_seq WHERE n >= {$from} AND n < {$to}");

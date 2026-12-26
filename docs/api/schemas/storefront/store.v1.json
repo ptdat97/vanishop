@@ -113,8 +113,9 @@
                             "label",
                             "market",
                             "currency",
-                            "international",
+                            "directory",
                             "region_required",
+                            "postal_code",
                             "postal_code_required"
                         ],
                         "properties": {
@@ -130,13 +131,17 @@
                             "currency": {
                                 "type": "string"
                             },
-                            "international": {
+                            "directory": {
                                 "type": "boolean",
-                                "description": "Bộ ô địa chỉ của nước này: `false` = tỉnh/phường (nước cửa hàng), `true` = `city`, `region`, `postal_code`."
+                                "description": "Có danh mục địa giới: gửi `region_code`, `city_code` chọn từ `/address/{country}/regions`. Không có: `region`, `city` nhập tay, `city` bắt buộc."
                             },
                             "region_required": {
                                 "type": "boolean",
                                 "description": "`region` bắt buộc khi giao tới nước này."
+                            },
+                            "postal_code": {
+                                "type": "boolean",
+                                "description": "Địa chỉ nước này có ô `postal_code`."
                             },
                             "postal_code_required": {
                                 "type": "boolean",

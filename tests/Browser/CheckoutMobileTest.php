@@ -42,10 +42,10 @@ it('khách vãng lai đặt COD trên điện thoại: tìm phường không d�
     $page->script("() => { document.querySelector('[data-checkout-summary]').dataset.stale = '1'; }");
     $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')
         ->fill('#contact\\.phone', '0912345678')
-        ->select('#province_code', '29')
-        ->assertVisible('[data-ward-filter]')
-        ->type('[data-ward-filter]', 'phuong ben thanh')
-        ->assertValue('#ward_code', '70101065')
+        ->select('#region_code', '29')
+        ->assertVisible('[data-city-filter]')
+        ->type('[data-city-filter]', 'phuong ben thanh')
+        ->assertValue('#city_code', '70101065')
         ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
         ->wait(0.5)
         // Chọn phường → tính lại: khung tóm tắt là bản server vừa render (không còn đánh dấu cũ).
@@ -55,7 +55,7 @@ it('khách vãng lai đặt COD trên điện thoại: tìm phường không d�
         ->assertNoJavaScriptErrors();
 
     expect(Order::query()->count())->toBe(1)
-        ->and(Order::query()->value('shipping_address'))->toMatchArray(['ward_code' => '70101065']);
+        ->and(Order::query()->value('shipping_address'))->toMatchArray(['city_code' => '70101065']);
 });
 
 it('còn ô bắt buộc trống: báo đúng từng ô, đưa tới ô đầu tiên, không tải lại trang; điền xong thì lỗi tắt', function () {
@@ -76,9 +76,9 @@ it('còn ô bắt buộc trống: báo đúng từng ô, đưa tới ô đầu t
 
     $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')
         ->fill('#contact\\.phone', '0912345678')
-        ->select('#province_code', '29')
-        ->type('[data-ward-filter]', 'phuong ben thanh')
-        ->assertValue('#ward_code', '70101065')
+        ->select('#region_code', '29')
+        ->type('[data-city-filter]', 'phuong ben thanh')
+        ->assertValue('#city_code', '70101065')
         ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
         ->wait(0.5)
         ->assertNotPresent('[data-checkout-form] [aria-invalid="true"], [data-checkout-form] .vani-field-error')
@@ -98,8 +98,8 @@ it('trường của plugin theo ô tích: ẩn khi chưa tích, tích thì hiệ
     $page = ($this->buyNow)();
     $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')
         ->fill('#contact\\.phone', '0912345678')
-        ->select('#province_code', '29')
-        ->type('[data-ward-filter]', 'phuong ben thanh')
+        ->select('#region_code', '29')
+        ->type('[data-city-filter]', 'phuong ben thanh')
         ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
         ->wait(0.5)
         ->assertMissing("{$id}gift_from")
@@ -125,8 +125,8 @@ it('server từ chối: tóm tắt lỗi đầu trang nhận focus, sửa ô nà
     $page = ($this->buyNow)();
     $page->fill('#contact\\.full_name', 'Nguyễn Thị Lan')
         ->fill('#contact\\.phone', '12345')
-        ->select('#province_code', '29')
-        ->type('[data-ward-filter]', 'phuong ben thanh')
+        ->select('#region_code', '29')
+        ->type('[data-city-filter]', 'phuong ben thanh')
         ->fill('#shipping_address\\.street_line', '12 Lê Lợi')
         ->wait(0.5)
         ->click('[data-checkout-bar] button[type="submit"]')
@@ -182,35 +182,35 @@ it('chỉ áp dụng báo giá mới nhất và giữ nút đặt hàng chờ b�
 it('khách chọn tỉnh trước khi JS của trang chạy: phường vẫn được tải', function () {
     // Script thường ở cuối trang chạy trước module của theme: đúng lúc khách mạng chậm chọn tỉnh.
     Event::listen(RequestHandled::class, function (RequestHandled $handled): void {
-        if ($handled->request->is('thanh-toan') && str_contains((string) $handled->response->getContent(), 'id="province_code"')) {
-            $handled->response->setContent(str_replace('</body>', "<script>document.getElementById('province_code').value = '29'</script></body>", (string) $handled->response->getContent()));
+        if ($handled->request->is('thanh-toan') && str_contains((string) $handled->response->getContent(), 'id="region_code"')) {
+            $handled->response->setContent(str_replace('</body>', "<script>document.getElementById('region_code').value = '29'</script></body>", (string) $handled->response->getContent()));
         }
     });
 
     ($this->buyNow)()
-        ->assertValue('#province_code', '29')
-        ->type('[data-ward-filter]', 'ben thanh')
-        ->assertValue('#ward_code', '70101065')
+        ->assertValue('#region_code', '29')
+        ->type('[data-city-filter]', 'ben thanh')
+        ->assertValue('#city_code', '70101065')
         ->assertNoJavaScriptErrors();
 });
 
 it('cho phép tải lại phường khi mạng lỗi và giữ mã đang nhập khi cập nhật báo giá', function () {
     $page = ($this->buyNow)();
-    $provinceForFailedRequest = $page->value('#province_code') === '29' ? '01' : '29';
+    $provinceForFailedRequest = $page->value('#region_code') === '29' ? '01' : '29';
     $page->offline()
-        ->select('#province_code', $provinceForFailedRequest)
-        ->assertVisible('[data-ward-retry]')
+        ->select('#region_code', $provinceForFailedRequest)
+        ->assertVisible('[data-city-retry]')
         ->online()
-        ->click('[data-ward-retry]')
-        ->assertVisible('[data-ward-filter]')
-        ->select('#province_code', '29')
+        ->click('[data-city-retry]')
+        ->assertVisible('[data-city-filter]')
+        ->select('#region_code', '29')
         ->click('[data-checkout-bar] a')
         ->assertScript("document.activeElement?.id === 'checkout-summary'", true)
         // Ô mã nằm trong popup (0.5.196): mở popup, gõ, đóng; báo giá thay khối tóm tắt (cả popup) vẫn phải giữ chữ đang gõ.
         ->click('[data-checkout-vouchers] [data-voucher-trigger]')
         ->fill('#voucher_code', 'MA-DANG-NHAP')
         ->click('#voucher-dialog-checkout [data-vani-modal-close]')
-        ->select('#ward_code', '70101065')
+        ->select('#city_code', '70101065')
         ->assertSeeIn('[data-checkout-quote-status]', 'Đã cập nhật')
         ->assertValue('#voucher_code', 'MA-DANG-NHAP')
         ->assertNoJavaScriptErrors();
@@ -226,8 +226,8 @@ it('điện thoại: tóm tắt đơn thu gọn sau nút kèm tổng, bấm mở
         ->click($toggle)
         ->assertVisible('#checkout-summary')
         ->assertSeeIn($toggle, 'Ẩn tóm tắt đơn hàng')
-        ->select('#province_code', '29')
-        ->type('[data-ward-filter]', 'phuong ben thanh')
+        ->select('#region_code', '29')
+        ->type('[data-city-filter]', 'phuong ben thanh')
         ->assertSeeIn('[data-checkout-quote-status]', 'Đã cập nhật')
         ->assertVisible('#checkout-summary')
         ->assertSeeIn($toggle, 'Ẩn tóm tắt đơn hàng')
@@ -288,7 +288,7 @@ it('khách đăng nhập chọn địa chỉ đã lưu: điền người nhận,
     foreach ([['Nhà', '01', 'Thành phố Hà Nội', '10101003', 'Phường Ba Đình', true], ['Công ty', '29', 'Thành phố Hồ Chí Minh', '70101065', 'Phường Bến Thành', false]] as [$label, $province, $provinceName, $ward, $wardName, $default]) {
         CustomerAddress::query()->create([
             'customer_id' => $customer->id, 'label' => $label, 'full_name' => "Người nhận {$label}", 'phone' => '+84987654321',
-            'province_code' => $province, 'province_name' => $provinceName, 'ward_code' => $ward, 'ward_name' => $wardName,
+            'region_code' => $province, 'region' => $provinceName, 'city_code' => $ward, 'city' => $wardName,
             'street_line' => "Số 1 {$label}", 'is_default' => $default,
         ]);
     }
@@ -300,12 +300,12 @@ it('khách đăng nhập chọn địa chỉ đã lưu: điền người nhận,
         ->click('Mua ngay')
         ->assertPathIs('/thanh-toan');
     $page->assertValue('#contact\\.full_name', 'Người nhận Nhà')
-        ->assertValue('#ward_code', '10101003')
+        ->assertValue('#city_code', '10101003')
         ->select('[data-checkout-saved-address]', (string) CustomerAddress::query()->where('label', 'Công ty')->value('id'))
         ->wait(1)
         ->assertValue('#contact\\.full_name', 'Người nhận Công ty')
         ->assertValue('#shipping_address\\.street_line', 'Số 1 Công ty')
-        ->assertValue('#province_code', '29')
-        ->assertValue('#ward_code', '70101065')
+        ->assertValue('#region_code', '29')
+        ->assertValue('#city_code', '70101065')
         ->assertNoJavaScriptErrors();
 });

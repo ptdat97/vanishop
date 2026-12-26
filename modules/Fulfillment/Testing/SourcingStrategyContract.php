@@ -37,7 +37,7 @@ final class SourcingStrategyContract
                 new ReservedLine(101, 1, 2), new ReservedLine(101, 2, 1), new ReservedLine(102, 2, 1),
                 new ReservedLine(101, 1, 1, 200), new ReservedLine(103, 1, 2, 200), new ReservedLine(101, 2, 1, 200), new ReservedLine(103, 2, 2, 200),
             ],
-            ['province_code' => '79'],
+            ['region_code' => '79'],
         );
 
         describe("SourcingStrategy contract: {$label}", function () use ($strategy, $request): void {

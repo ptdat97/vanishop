@@ -35,8 +35,8 @@ beforeEach(function () {
 });
 
 CarrierAssignmentContract::define('mẫu cho plugin', fn () => new FakeCarrierAssignment, fn () => [
-    new CarrierAssignmentContext(1, 'CT000001', ['province_code' => '01'], 330_000, 330_000, 1, []),
-    new CarrierAssignmentContext(2, 'CT000002', ['province_code' => '79'], 0, 200_000, 1, []),
+    new CarrierAssignmentContext(1, 'CT000001', ['region_code' => '01'], 330_000, 330_000, 1, []),
+    new CarrierAssignmentContext(2, 'CT000002', ['region_code' => '79'], 0, 200_000, 1, []),
 ]);
 
 it('quy tắc của plugin chọn hãng + dịch vụ, lý do vào lịch sử vận đơn', function () {

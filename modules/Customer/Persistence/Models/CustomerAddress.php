@@ -13,20 +13,18 @@ use Modules\Shared\Support\AddressLines;
  * @property string|null $label
  * @property string $full_name
  * @property string $phone
- * @property string $province_code
- * @property string $province_name
- * @property string $ward_code
- * @property string $ward_name
+ * @property string|null $region_code
+ * @property string|null $region
+ * @property string|null $city_code
+ * @property string|null $city
  * @property string $street_line
  * @property string $country_code
- * @property string|null $city
- * @property string|null $region
  * @property string|null $postal_code
  * @property bool $is_default
  */
 final class CustomerAddress extends Model
 {
-    protected $fillable = ['customer_id', 'label', 'full_name', 'phone', 'province_code', 'province_name', 'ward_code', 'ward_name', 'street_line', 'country_code', 'city', 'region', 'postal_code', 'is_default'];
+    protected $fillable = ['customer_id', 'label', 'full_name', 'phone', 'country_code', 'region_code', 'region', 'city_code', 'city', 'postal_code', 'street_line', 'is_default'];
 
     protected function casts(): array
     {
@@ -40,9 +38,8 @@ final class CustomerAddress extends Model
     {
         $address = [
             'id' => $this->id, 'label' => $this->label, 'full_name' => $this->full_name, 'phone' => $this->phone,
-            'province_code' => $this->province_code, 'province_name' => $this->province_name,
-            'ward_code' => $this->ward_code, 'ward_name' => $this->ward_name, 'street_line' => $this->street_line,
-            'country_code' => $this->country_code, 'city' => $this->city, 'region' => $this->region, 'postal_code' => $this->postal_code,
+            'country_code' => $this->country_code, 'region_code' => $this->region_code, 'region' => $this->region,
+            'city_code' => $this->city_code, 'city' => $this->city, 'postal_code' => $this->postal_code, 'street_line' => $this->street_line,
             'is_default' => $this->is_default,
         ];
 

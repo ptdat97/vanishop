@@ -7,14 +7,13 @@ namespace Modules\Customer\Contracts\Requests;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Modules\Shared\Contracts\ShippingAddresses;
-use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\Phones;
 
 /**
  * Hợp đồng đầu vào DUY NHẤT của sổ địa chỉ khách cho mọi kênh (ADR-044 §2): Storefront API `POST/PATCH /me/addresses` và
- * form địa chỉ của Blade. `country_code` trống = nước của cửa hàng. Cửa hàng có
- * danh mục địa giới (vd. `vani.provinces-vn`) → bắt buộc mã tỉnh/phường, tên lấy theo danh mục; không có → bắt buộc tên (nhập tự do). `PATCH` của API là sửa một phần (trường không gửi giữ nguyên); form Blade
- * luôn gửi đủ.
+ * form địa chỉ của Blade. `country_code` trống = nước của cửa hàng. Nước có danh mục địa giới (vd. `vani.provinces-vn`) → bắt buộc mã
+ * vùng, mã thành phố, tên lấy theo danh mục; không có → nhập tay, trường bắt buộc theo nước. `PATCH` của API là sửa một phần (trường
+ * không gửi giữ nguyên); form Blade luôn gửi đủ.
  */
 final class AddressRequest extends FormRequest
 {
@@ -28,24 +27,20 @@ final class AddressRequest extends FormRequest
         $savedCountry = $this->partial() && ! $this->filled('country_code');
         $addresses = $this->container->make(ShippingAddresses::class);
         $country = $addresses->country(['country_code' => is_string($this->input('country_code')) ? $this->input('country_code') : '']);
-        $directory = $addresses->directory($country) !== null;
-        $divisions = $directory || $country === Countries::store();
-        $names = $divisions && ! $directory;
+        $format = $addresses->format($country);
+        $code = $format['directory'] ? $required : 'nullable';
 
         return [
             'label' => ['nullable', 'string', 'max:32'],
             'full_name' => [$required, 'string', 'max:120'],
             'phone' => [$required, 'string', 'max:20', fn (string $attribute, mixed $value, Closure $fail) => ($savedCountry ? Phones::recognize((string) $value) : Phones::parse((string) $value, $country)) === null ? $fail(__('customer::messages.phone_invalid')) : null],
             'country_code' => ['nullable', 'string', 'size:2'],
-            // Nước không dùng tỉnh/phường: bang, mã bưu chính bắt buộc theo nước (AddressBook kiểm).
-            'city' => [$divisions ? 'nullable' : $required, 'string', 'max:120'],
-            'region' => ['nullable', 'string', 'max:120'],
-            'postal_code' => ['nullable', 'string', 'max:16'],
-            // Có danh mục: mã bắt buộc, tên lấy theo mã. Không có: tên bắt buộc, mã để trống.
-            'province_code' => [$directory ? $required : 'nullable', 'string', 'max:8'],
-            'province_name' => [$names ? $required : 'nullable', 'string', 'max:64'],
-            'ward_code' => [$directory ? $required : 'nullable', 'string', 'max:8'],
-            'ward_name' => [$names ? $required : 'nullable', 'string', 'max:64'],
+            // Có danh mục: mã bắt buộc, tên lấy theo mã. Sửa một phần không gửi nước: AddressBook kiểm theo nước đã lưu.
+            'region_code' => [$code, 'string', 'max:16'],
+            'region' => [! $format['directory'] && $format['region_required'] && ! $savedCountry ? $required : 'nullable', 'string', 'max:120'],
+            'city_code' => [$code, 'string', 'max:16'],
+            'city' => [$format['directory'] || $savedCountry ? 'nullable' : $required, 'string', 'max:120'],
+            'postal_code' => [$format['postal_code_required'] && ! $savedCountry ? $required : 'nullable', 'string', 'max:16'],
             'street_line' => [$required, 'string', 'max:255'],
             'is_default' => ['sometimes', 'boolean'],
         ];
@@ -58,8 +53,8 @@ final class AddressRequest extends FormRequest
     }
 
     /**
-     * Dữ liệu cho `CustomerAccounts::addAddress()/updateAddress()`. Sửa một phần chỉ gồm trường đã gửi; còn lại đủ trường
-     * (mã rỗng khi nhập tự do, `is_default` theo ô chọn).
+     * Dữ liệu cho `CustomerAccounts::addAddress()/updateAddress()`. Sửa một phần chỉ gồm trường đã gửi; còn lại đủ trường (`is_default` theo
+     * ô chọn).
      *
      * @return array<string, mixed>
      */
@@ -70,6 +65,6 @@ final class AddressRequest extends FormRequest
             $data['is_default'] = $this->boolean('is_default');
         }
 
-        return $this->partial() ? $data : [...$data, 'province_code' => $data['province_code'] ?? '', 'ward_code' => $data['ward_code'] ?? ''];
+        return $data;
     }
 }

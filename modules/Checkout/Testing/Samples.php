@@ -26,7 +26,7 @@ final class Samples
         return new TotalsContext(
             customerId: null, currencyCode: 'VND', lines: [$line(1, 2, 150_000, 400), $line(2, 1, 99_000, 300)], adjustments: [],
             voucherCodes: [], shippingMethod: 'standard',
-            shippingAddress: ['province_code' => '79', 'province_name' => 'TP. Hồ Chí Minh', 'ward_code' => '26734', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'],
+            shippingAddress: ['region_code' => '79', 'region' => 'TP. Hồ Chí Minh', 'city_code' => '26734', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'],
             now: 1_760_000_000,
         );
     }

@@ -156,7 +156,7 @@ it('trang giỏ ↔ GET /carts/{id}; trang thanh toán ↔ POST /checkout/{cart}
 
     $placed = $this->post('/thanh-toan', [
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => ''],
-        'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
+        'shipping_address' => ['region_code' => '29', 'city_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => $quote['total']['amount'], 'idempotency_key' => 'parity-order-0001',
     ])->assertRedirect();
     $orderId = basename((string) parse_url((string) $placed->headers->get('Location'), PHP_URL_PATH));

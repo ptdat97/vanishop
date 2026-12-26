@@ -47,7 +47,7 @@ it('đăng ký có tích "Nhận ưu đãi qua email": đồng ý chỉ ghi khi 
 it('checkout có tích → ghi đồng ý cho khách của đơn; không tích thì giữ nguyên', function () {
     $payload = [
         'contact' => ['full_name' => 'Lan', 'phone' => '0912345678', 'email' => 'lan@example.com'],
-        'shipping_address' => ['province_code' => '01', 'ward_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
+        'shipping_address' => ['region_code' => '01', 'city_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 330_000,
     ];
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);

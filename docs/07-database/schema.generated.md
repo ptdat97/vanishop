@@ -26,7 +26,7 @@
 | [`collection_product`](#collection_product) | 3 |
 | [`collection_translations`](#collection_translations) | 8 |
 | [`collections`](#collections) | 10 |
-| [`customer_addresses`](#customer_addresses) | 17 |
+| [`customer_addresses`](#customer_addresses) | 15 |
 | [`customer_consent_events`](#customer_consent_events) | 10 |
 | [`customer_consents`](#customer_consents) | 9 |
 | [`customer_email_verification_tokens`](#customer_email_verification_tokens) | 3 |
@@ -505,17 +505,15 @@ Index: unique (slug); PK (id)
 | `label` | varchar(32) | có |  |
 | `full_name` | varchar(255) |  |  |
 | `phone` | varchar(16) |  |  |
-| `province_code` | varchar(8) |  |  |
-| `province_name` | varchar(64) |  |  |
-| `ward_code` | varchar(8) |  |  |
-| `ward_name` | varchar(64) |  |  |
 | `street_line` | varchar(255) |  |  |
 | `is_default` | tinyint(1) |  | `0` |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 | `country_code` | char(2) |  | `VN` |
+| `region_code` | varchar(16) | có |  |
 | `city` | varchar(120) | có |  |
 | `region` | varchar(120) | có |  |
+| `city_code` | varchar(16) | có |  |
 | `postal_code` | varchar(16) | có |  |
 
 Index: index (customer_id); PK (id)
@@ -995,7 +993,7 @@ Index: unique (code); PK (id)
 | `name` | varchar(255) |  |  |
 | `type` | varchar(16) |  |  |
 | `address` | varchar(255) | có |  |
-| `province_code` | varchar(16) | có |  |
+| `region_code` | varchar(16) | có |  |
 | `ships_online_orders` | tinyint(1) |  | `1` |
 | `allows_pickup` | tinyint(1) |  | `0` |
 | `accepts_returns` | tinyint(1) |  | `0` |

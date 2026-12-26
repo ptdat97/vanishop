@@ -94,7 +94,7 @@ final class BenchMeasureCommand extends Command
         };
         $payload = fn (int $i, int $total): array => [
             'contact' => ['full_name' => 'Khách đo', 'phone' => sprintf('09%08d', 30_000_000 + $i), 'email' => "bench{$i}@bench.test"],
-            'shipping_address' => ['province_code' => '29', 'province_name' => 'Thành phố Hồ Chí Minh', 'ward_code' => '70101065', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'],
+            'shipping_address' => ['region_code' => '29', 'region' => 'Thành phố Hồ Chí Minh', 'city_code' => '70101065', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'],
             'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => $total,
         ];
 

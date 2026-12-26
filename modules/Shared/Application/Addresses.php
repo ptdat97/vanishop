@@ -15,9 +15,7 @@ use Modules\Shared\Support\Countries;
  */
 final class Addresses implements ShippingAddresses
 {
-    private const array DIVISIONS = ['province_code', 'province_name', 'ward_code', 'ward_name'];
-
-    private const array INTERNATIONAL = ['city', 'region', 'postal_code'];
+    private const array FIELDS = ['region_code', 'region', 'city_code', 'city', 'postal_code', 'street_line'];
 
     /**
      * @param  Closure(): iterable<mixed>  $directories
@@ -43,14 +41,26 @@ final class Addresses implements ShippingAddresses
         return null;
     }
 
+    public function format(string $countryCode): array
+    {
+        $directory = $this->directory($countryCode);
+        $postalCode = $directory?->usesPostalCode() ?? true;
+
+        return [
+            'directory' => $directory !== null,
+            'region_required' => $directory !== null || Countries::requiresRegion($countryCode),
+            'postal_code' => $postalCode,
+            'postal_code_required' => $postalCode && Countries::requiresPostalCode($countryCode),
+        ];
+    }
+
     public function missing(array $address): array
     {
-        $country = $this->country($address);
-        $required = match (true) {
-            $this->directory($country) !== null => ['province_code', 'ward_code', 'street_line'],
-            $country === Countries::store() => ['province_name', 'ward_name', 'street_line'],
-            default => ['street_line', 'city', ...(Countries::requiresRegion($country) ? ['region'] : []), ...(Countries::requiresPostalCode($country) ? ['postal_code'] : [])],
-        };
+        $format = $this->format($this->country($address));
+        $required = [
+            ...($format['directory'] ? ['region_code', 'city_code', 'street_line'] : ['street_line', 'city', ...($format['region_required'] ? ['region'] : [])]),
+            ...($format['postal_code_required'] ? ['postal_code'] : []),
+        ];
 
         return array_values(array_filter($required, fn (string $field): bool => trim((string) ($address[$field] ?? '')) === ''));
     }
@@ -62,22 +72,23 @@ final class Addresses implements ShippingAddresses
             return null;
         }
         $address['country_code'] = $country;
-        $directory = $this->directory($country);
-        if ($directory === null && $country !== Countries::store()) {
-            // Nước không dùng tỉnh/phường: để trống bốn trường này thay vì bỏ, nơi đọc cũ không phải kiểm tra thiếu khoá.
-            return [...$address, ...array_fill_keys(self::DIVISIONS, ''), ...array_map(fn (string $field): string => trim((string) ($address[$field] ?? '')), array_combine(self::INTERNATIONAL, self::INTERNATIONAL))];
+        foreach (self::FIELDS as $field) {
+            $address[$field] = trim((string) ($address[$field] ?? ''));
         }
-        $address = array_diff_key($address, array_flip(self::INTERNATIONAL));
+        $directory = $this->directory($country);
         if ($directory === null) {
-            return $address;
+            return [...$address, 'region_code' => '', 'city_code' => ''];
         }
 
-        $province = $directory->province((string) ($address['province_code'] ?? ''));
-        $ward = $province === null ? null : $directory->ward($province['code'], (string) ($address['ward_code'] ?? ''));
-        if ($province === null || $ward === null) {
+        $region = $directory->region($address['region_code']);
+        $city = $region === null ? null : $directory->city($region['code'], $address['city_code']);
+        if ($region === null || $city === null) {
             return null;
         }
 
-        return [...$address, 'province_code' => $province['code'], 'province_name' => $province['name'], 'ward_code' => $ward['code'], 'ward_name' => $ward['name']];
+        return [
+            ...$address, 'region_code' => $region['code'], 'region' => $region['name'], 'city_code' => $city['code'], 'city' => $city['name'],
+            'postal_code' => $directory->usesPostalCode() ? $address['postal_code'] : '',
+        ];
     }
 }

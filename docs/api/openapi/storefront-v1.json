@@ -970,10 +970,10 @@
                 ]
             }
         },
-        "/address/provinces": {
+        "/address/{country}/regions": {
             "get": {
                 "tags": ["Địa chỉ"],
-                "summary": "Tỉnh/thành theo danh mục địa giới",
+                "summary": "Vùng (tỉnh, bang) của một nước theo danh mục địa giới",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -983,11 +983,21 @@
                     },
                     {
                         "$ref": "#/components/parameters/Market"
+                    },
+                    {
+                        "name": "country",
+                        "in": "path",
+                        "required": true,
+                        "description": "Mã nước ISO 3166-1 alpha-2.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]{2}$"
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
-                        "description": "Không có danh mục → data rỗng.",
+                        "description": "Không có danh mục → data rỗng, `meta.directory` null: cho khách nhập tay.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1002,10 +1012,10 @@
                 }
             }
         },
-        "/address/provinces/{province}/wards": {
+        "/address/{country}/regions/{region}/cities": {
             "get": {
                 "tags": ["Địa chỉ"],
-                "summary": "Phường/xã của một tỉnh",
+                "summary": "Thành phố (phường/xã) của một vùng",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -1017,10 +1027,20 @@
                         "$ref": "#/components/parameters/Market"
                     },
                     {
-                        "name": "province",
+                        "name": "country",
                         "in": "path",
                         "required": true,
-                        "description": "Mã tỉnh/thành (`/address/provinces`).",
+                        "description": "Mã nước ISO 3166-1 alpha-2.",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z]{2}$"
+                        }
+                    },
+                    {
+                        "name": "region",
+                        "in": "path",
+                        "required": true,
+                        "description": "Mã vùng (`/address/{country}/regions`).",
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Za-z_-]{1,16}$"
@@ -1029,7 +1049,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Phường/xã.",
+                        "description": "Các thành phố (phường/xã) của vùng.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4946,31 +4966,23 @@
                                     "type": "string",
                                     "maxLength": 20
                                 },
-                                "province_code": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 8
-                                },
-                                "province_name": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 64
-                                },
-                                "ward_code": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 8
-                                },
-                                "ward_name": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 64
-                                },
                                 "country_code": {
                                     "type": ["string", "null"],
                                     "maxLength": 2
                                 },
-                                "city": {
+                                "region_code": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 16
+                                },
+                                "region": {
                                     "type": ["string", "null"],
                                     "maxLength": 120
                                 },
-                                "region": {
+                                "city_code": {
+                                    "type": ["string", "null"],
+                                    "maxLength": 16
+                                },
+                                "city": {
                                     "type": ["string", "null"],
                                     "maxLength": 120
                                 },
@@ -4986,7 +4998,7 @@
                                     "type": "boolean"
                                 }
                             },
-                            "description": "Có danh mục địa giới (`/address/provinces`): `province_code`, `ward_code` bắt buộc, tên lấy theo mã. Không có: `province_name`, `ward_name` bắt buộc. Tạo mới: `full_name`, `phone`, `street_line` bắt buộc; sửa (PATCH): chỉ gửi trường cần đổi. `country_code` trống = nước của cửa hàng; nước khác (phải thuộc một thị trường đang bật) dùng `city`, `region`, `postal_code` thay cho tỉnh/phường."
+                            "description": "`country_code` trống = nước của cửa hàng; nước khác phải thuộc một thị trường đang bật. Nước có danh mục địa giới (`/address/{country}/regions`): `region_code`, `city_code` bắt buộc, tên lấy theo mã. Không có: `city` bắt buộc, `region` và `postal_code` theo nước (`GET /store` → `market.options`). Tạo mới: `full_name`, `phone`, `street_line` bắt buộc; sửa (PATCH): chỉ gửi trường cần đổi."
                         }
                     }
                 }
@@ -5174,31 +5186,23 @@
                     "shipping_address": {
                         "type": "object",
                         "properties": {
-                            "province_code": {
-                                "type": ["string", "null"],
-                                "maxLength": 16
-                            },
-                            "province_name": {
-                                "type": ["string", "null"],
-                                "maxLength": 120
-                            },
-                            "ward_code": {
-                                "type": ["string", "null"],
-                                "maxLength": 16
-                            },
-                            "ward_name": {
-                                "type": ["string", "null"],
-                                "maxLength": 120
-                            },
                             "country_code": {
                                 "type": ["string", "null"],
                                 "maxLength": 2
                             },
-                            "city": {
+                            "region_code": {
+                                "type": ["string", "null"],
+                                "maxLength": 16
+                            },
+                            "region": {
                                 "type": ["string", "null"],
                                 "maxLength": 120
                             },
-                            "region": {
+                            "city_code": {
+                                "type": ["string", "null"],
+                                "maxLength": 16
+                            },
+                            "city": {
                                 "type": ["string", "null"],
                                 "maxLength": 120
                             },

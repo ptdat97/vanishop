@@ -41,9 +41,9 @@ interface CustomerAccounts
     public function address(int $customerId, int $addressId): ?array;
 
     /**
-     * Có danh mục địa giới: mã tỉnh/phường phải hợp lệ (tên lấy theo danh mục), sai → `customer.address_invalid`.
+     * Có danh mục địa giới: mã vùng, thành phố phải hợp lệ (tên lấy theo danh mục), sai → `customer.address_invalid`.
      *
-     * @param  array<string, mixed>  $data  label, full_name, phone, province_code, province_name?, ward_code, ward_name?, street_line, country_code?, city?, region?, postal_code?, is_default?
+     * @param  array<string, mixed>  $data  label, full_name, phone, region_code, region?, city_code, city?, street_line, country_code?, city?, region?, postal_code?, is_default?
      * @return array<string, mixed>
      */
     public function addAddress(int $customerId, array $data): array;

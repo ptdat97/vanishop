@@ -20,7 +20,7 @@ return [
     'registration_expired' => 'Phiên đăng ký đã hết hạn — vui lòng đăng ký lại.',
     'phone_invalid' => 'Số điện thoại không hợp lệ.',
     'country_unavailable' => 'Cửa hàng chưa giao tới nước này.',
-    'address_invalid' => 'Tỉnh/thành hoặc phường/xã không hợp lệ. Vui lòng chọn lại theo danh mục hành chính hiện hành.',
+    'address_invalid' => 'Địa chỉ chưa đúng hoặc còn thiếu. Vui lòng kiểm tra lại khu vực đã chọn.',
     'address_limit' => 'Sổ địa chỉ tối đa :max địa chỉ.',
     'not_found' => 'Không tìm thấy khách hàng.',
     'password_mismatch' => 'Mật khẩu hiện tại không đúng.',

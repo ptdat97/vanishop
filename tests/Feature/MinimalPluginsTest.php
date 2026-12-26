@@ -23,7 +23,7 @@ uses(OnlyShippingAndCodPlugins::class);
 
 beforeEach(function () {
     ['s' => $this->s] = C::store(stock: 5);
-    $this->address = ['province_name' => 'Thành phố Hồ Chí Minh', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'];
+    $this->address = ['region' => 'Thành phố Hồ Chí Minh', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'];
     $this->buy = function (array $overrides = []) {
         $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1])->assertSessionHasNoErrors();
 
@@ -61,14 +61,14 @@ it('API: địa chỉ chỉ có tên tỉnh/phường đặt được đơn; thi
         [...C::orderPayload(['expected_total' => 330_000]), 'shipping_address' => $address], [...$headers, 'Idempotency-Key' => $key]);
 
     $missing = $place(['street_line' => '12 Lê Lợi'], 'toi-thieu-api-1')->assertStatus(422);
-    expect(array_column($missing->json('error.details.issues'), 'field'))->toBe(['shipping_address.province_name', 'shipping_address.ward_name']);
+    expect(array_column($missing->json('error.details.issues'), 'field'))->toBe(['shipping_address.city', 'shipping_address.region']);
     $place($this->address, 'toi-thieu-api-2')->assertCreated();
 });
 
 it('khách có tài khoản lưu địa chỉ tự nhập và địa chỉ đó điền sẵn ở thanh toán', function () {
     H::webLogin($this);
     $this->post('/tai-khoan/dia-chi', ['full_name' => 'Lan', 'phone' => '0912345678', ...$this->address])->assertSessionHasNoErrors();
-    expect(CustomerAddress::query()->sole())->phone->toBe('+84912345678')->ward_name->toBe('Phường Bến Thành');
+    expect(CustomerAddress::query()->sole())->phone->toBe('+84912345678')->city->toBe('Phường Bến Thành');
 
     $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
     $this->get('/thanh-toan')->assertOk()->assertSee('value="0912345678"', false)->assertSee('value="Phường Bến Thành"', false);
@@ -84,10 +84,10 @@ it('nhân viên xử lý đơn tới lúc thu tiền: xác nhận, đổi địa
     $this->get('/admin/orders/orders')->assertOk();
     $this->get($admin)->assertOk();
 
-    $change = [...$this->address, 'ward_name' => 'Phường Sài Gòn', 'reason' => 'Khách gọi đổi', 'lock_version' => $order->lock_version];
-    $this->put("{$admin}/shipping-address", [...$change, 'ward_name' => ''])->assertSessionHasErrors('ward_name');
+    $change = [...$this->address, 'city' => 'Phường Sài Gòn', 'reason' => 'Khách gọi đổi', 'lock_version' => $order->lock_version];
+    $this->put("{$admin}/shipping-address", [...$change, 'city' => ''])->assertSessionHasErrors('city');
     $this->put("{$admin}/shipping-address", $change)->assertSessionHasNoErrors();
-    expect($order->fresh()->shipping_address['ward_name'])->toBe('Phường Sài Gòn');
+    expect($order->fresh()->shipping_address['city'])->toBe('Phường Sài Gòn');
 
     $this->post("{$admin}/confirm")->assertSessionHasNoErrors();
     $shipment = Shipment::query()->sole();

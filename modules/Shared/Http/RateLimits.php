@@ -32,8 +32,8 @@ final class RateLimits
 
     private const array PUBLIC_READS = [
         'api.storefront.v1.search.suggestions',
-        'api.storefront.v1.address.provinces',
-        'api.storefront.v1.address.wards',
+        'api.storefront.v1.address.regions',
+        'api.storefront.v1.address.cities',
         'api.storefront.v1.auth.social.index',
     ];
 

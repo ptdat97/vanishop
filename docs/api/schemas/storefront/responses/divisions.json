@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "GET /address/provinces, …/wards",
+    "title": "GET /address/{country}/regions, …/cities",
     "type": "object",
     "required": [
         "data",
@@ -28,7 +28,8 @@
         "meta": {
             "type": "object",
             "required": [
-                "directory"
+                "directory",
+                "labels"
             ],
             "properties": {
                 "directory": {
@@ -36,6 +37,25 @@
                         "string",
                         "null"
                     ]
+                },
+                "labels": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "description": "Tên hai cấp theo ngôn ngữ đang dùng, để ghi nhãn ô (Việt Nam: \"Tỉnh/Thành phố\", \"Phường/Xã\").",
+                    "required": [
+                        "region",
+                        "city"
+                    ],
+                    "properties": {
+                        "region": {
+                            "type": "string"
+                        },
+                        "city": {
+                            "type": "string"
+                        }
+                    }
                 }
             }
         }

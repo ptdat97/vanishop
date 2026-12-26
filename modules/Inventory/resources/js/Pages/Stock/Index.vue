@@ -37,8 +37,8 @@ type OptionFilter = { code: string; name: string; values: string[] };
 const props = defineProps<{
     labels: InventoryLabels;
     bulkRun: { url: string } | null;
-    urls: { base: string; batch: string; bulk: string; change: string; export: string; import: string; movements: string; provinces: string; locations: string | null; default_location: string | null; main_location: string | null };
-    mainLocation: { id: number; name: string; address: string | null; province_code: string | null; lock_version: number } | null;
+    urls: { base: string; batch: string; bulk: string; change: string; export: string; import: string; movements: string; regions: string; locations: string | null; default_location: string | null; main_location: string | null };
+    mainLocation: { id: number; name: string; address: string | null; region_code: string | null; lock_version: number } | null;
     query: Criteria;
     optionFilters: OptionFilter[];
     pagination: ListPageProps;
@@ -277,20 +277,22 @@ function submitAdvanced(): void {
 /* ---------- Kho chính (cửa hàng một kho) ---------- */
 const editingLocation = ref(false);
 const { form: locationForm, save: saveLocationForm } = useAdminForm({
-    name: props.mainLocation?.name ?? '', address: props.mainLocation?.address ?? '', province_code: props.mainLocation?.province_code ?? '', lock_version: props.mainLocation?.lock_version ?? 0,
+    name: props.mainLocation?.name ?? '', address: props.mainLocation?.address ?? '', region_code: props.mainLocation?.region_code ?? '', lock_version: props.mainLocation?.lock_version ?? 0,
 }, { lockVersion: () => props.mainLocation?.lock_version });
 
-// Tỉnh/thành chọn từ danh mục địa giới của cửa hàng (plugin, vd. vani.provinces-vn); không có danh mục → nhập mã tay.
-const provinces = ref<Array<{ value: string; label: string }>>([]);
+// Vùng (tỉnh, bang) chọn từ danh mục địa giới của cửa hàng (plugin, vd. vani.provinces-vn); không có danh mục → nhập mã tay.
+const regions = ref<Array<{ value: string; label: string }>>([]);
+const regionLabel = ref('');
 watch(editingLocation, async (open) => {
     // Đóng khung mà không lưu → bỏ thay đổi (không còn "dữ liệu chưa lưu" ẩn khi rời trang).
     if (!open) locationForm.resetAndClearErrors();
-    if (!open || provinces.value.length) return;
+    if (!open || regions.value.length) return;
     try {
-        const response = await getJson<{ data: Array<{ code: string; name: string }> }>(props.urls.provinces);
-        provinces.value = response.data.map((province) => ({ value: province.code, label: province.name }));
+        const response = await getJson<{ data: Array<{ code: string; name: string }>; meta: { labels: { region: string } | null } }>(props.urls.regions);
+        regionLabel.value = response.meta.labels?.region ?? '';
+        regions.value = response.data.map((region) => ({ value: region.code, label: region.name }));
     } catch {
-        provinces.value = [];
+        regions.value = [];
     }
 });
 
@@ -354,8 +356,8 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
         <p>{{ t('inventory::admin.stock_index.store_s_main_warehouse_need') }} <strong>{{ t('inventory::admin.stock_index.warehouse_operations') }}</strong>.</p>
         <input v-model="locationForm.name" :class="inputClass" :placeholder="t('inventory::admin.stock_index.warehouse_name')" :aria-label="t('inventory::admin.stock_index.warehouse_name')" />
         <input v-model="locationForm.address" :class="inputClass" :placeholder="t('inventory::admin.stock_index.address')" :aria-label="t('inventory::admin.stock_index.address')" />
-        <Select v-if="provinces.length" v-model="locationForm.province_code" :options="provinces" :empty-label="t('inventory::admin.stock_index.province_city')" empty-value="" :aria-label="t('inventory::admin.stock_index.province_city_2')" data-province-select />
-        <input v-else v-model="locationForm.province_code" :class="inputClass" :placeholder="t('inventory::admin.stock_index.province_city_code')" :aria-label="t('inventory::admin.stock_index.province_city_code')" />
+        <Select v-if="regions.length" v-model="locationForm.region_code" :options="regions" :empty-label="`— ${regionLabel} —`" empty-value="" :aria-label="regionLabel" data-region-select />
+        <input v-else v-model="locationForm.region_code" :class="inputClass" :placeholder="t('inventory::admin.stock_index.region_code')" :aria-label="t('inventory::admin.stock_index.region_code')" />
         <p v-for="(error, key) in locationForm.errors" :key="key" class="text-red-600">{{ error }}</p>
     </form>
         <template #footer>

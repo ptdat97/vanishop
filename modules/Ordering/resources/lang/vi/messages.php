@@ -35,7 +35,7 @@ return [
     'cannot_cancel_lines' => 'Chỉ huỷ một phần được khi đơn đã xác nhận, hàng chưa rời kho và thanh toán là COD chờ thu hoặc đã thu.',
     'invalid_cancel_quantities' => 'Số lượng huỷ không hợp lệ (vượt số còn lại, dòng không thuộc đơn, hoặc huỷ hết — hãy huỷ cả đơn).',
     'lines_cancelled' => 'Đã huỷ một phần đơn.',
-    'address_invalid' => 'Tỉnh/thành hoặc phường/xã không hợp lệ theo danh mục hành chính hiện hành.',
+    'address_invalid' => 'Địa chỉ còn thiếu hoặc không khớp danh mục địa giới.',
     'address_changed' => 'Đã đổi địa chỉ giao hàng.',
     'street_line_hidden' => 'Hãy nhập lại số nhà, đường.',
     'cannot_change_phone' => 'Đơn đã bắt đầu giao hoặc đã đóng, không thể sửa số điện thoại.',

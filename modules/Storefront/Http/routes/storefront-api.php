@@ -45,8 +45,8 @@ Route::middleware(['vani.customer:optional', 'vani.api-cache'])->group(function 
     Route::get('menus/{location}', [StoreController::class, 'menu'])->where('location', '[a-z0-9_]{1,32}')->name('menus.show');
     Route::get('pages/home', [StoreController::class, 'home'])->name('pages.home');
 });
-Route::get('address/provinces', [AddressController::class, 'provinces'])->name('address.provinces');
-Route::get('address/provinces/{province}/wards', [AddressController::class, 'wards'])->where('province', '[0-9A-Za-z_-]{1,16}')->name('address.wards');
+Route::get('address/{country}/regions', [AddressController::class, 'regions'])->where('country', '[A-Za-z]{2}')->name('address.regions');
+Route::get('address/{country}/regions/{region}/cities', [AddressController::class, 'cities'])->where(['country' => '[A-Za-z]{2}', 'region' => '[0-9A-Za-z_-]{1,16}'])->name('address.cities');
 
 // Giỏ & checkout: dùng được khi chưa đăng nhập (token giỏ) hoặc đã đăng nhập (Bearer, giỏ của khách).
 Route::middleware('vani.customer:optional')->group(function () {

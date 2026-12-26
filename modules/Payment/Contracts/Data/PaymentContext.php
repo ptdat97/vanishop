@@ -17,8 +17,8 @@ final readonly class PaymentContext
 {
     public function __construct(
         public Money $amount,
-        public ?string $provinceCode = null,
-        public ?string $wardCode = null,
+        public ?string $regionCode = null,
+        public ?string $cityCode = null,
         public ?string $shippingMethod = null,
         public ?string $shippingSource = null,
         public int $itemCount = 0,

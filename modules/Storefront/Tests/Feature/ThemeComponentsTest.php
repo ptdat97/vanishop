@@ -39,21 +39,21 @@ it('<x-theme::button> chọn kích thước và chiều rộng độc lập, blo
 it('<x-theme::field>: nhãn, gợi ý, lỗi theo khoá; ô bên trong tự gắn aria-invalid và aria-describedby', function () {
     view()->replaceNamespace('theme', [base_path('custom/theme/vani-base/views')]);
     view()->share('errors', (new ViewErrorBag)->put('default', new MessageBag([
-        'shipping_address.province_code' => ['Chọn tỉnh.'],
+        'shipping_address.region_code' => ['Chọn tỉnh.'],
         'photos.0' => ['Ảnh quá lớn.'],
     ])));
 
     $field = Blade::render(<<<'BLADE'
-        <x-theme::field for="province_code" error="shipping_address.province_code" label="Tỉnh" hint="Theo địa chỉ mới" variant="checkout">
-            <x-theme::select id="province_code" name="shipping_address[province_code]"><option value="">—</option></x-theme::select>
+        <x-theme::field for="region_code" error="shipping_address.region_code" label="Tỉnh" hint="Theo địa chỉ mới" variant="checkout">
+            <x-theme::select id="region_code" name="shipping_address[region_code]"><option value="">—</option></x-theme::select>
         </x-theme::field>
         BLADE);
     expect($field)
-        ->toContain('<label for="province_code" class="vani-field-label-checkout">Tỉnh</label>')
-        ->toContain('aria-invalid="true" aria-describedby="province_code-hint province_code-error"')
+        ->toContain('<label for="region_code" class="vani-field-label-checkout">Tỉnh</label>')
+        ->toContain('aria-invalid="true" aria-describedby="region_code-hint region_code-error"')
         ->toContain('class="vani-select vani-checkout-input mt-2"')
-        ->toContain('<p class="vani-field-hint" id="province_code-hint">Theo địa chỉ mới</p>')
-        ->toContain('<p class="vani-field-error" role="alert" id="province_code-error">Chọn tỉnh.</p>');
+        ->toContain('<p class="vani-field-hint" id="region_code-hint">Theo địa chỉ mới</p>')
+        ->toContain('<p class="vani-field-error" role="alert" id="region_code-error">Chọn tỉnh.</p>');
 
     $valid = Blade::render('<x-theme::field for="email" label="Email"><x-theme::input id="email" name="email" type="email" /></x-theme::field>');
     expect($valid)->toContain('<input type="email" class="vani-input mt-1" id="email" name="email">')

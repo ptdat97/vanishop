@@ -5,9 +5,9 @@ import FormField from '@admin/Components/FormField.vue';
 import { useAdminForm, useLeaveGuard } from '@admin/forms';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import type { AddressDirectory, Division } from './types';
+import type { AddressDirectory, AddressFormat, Division } from './types';
 
-/** Thẻ Giao hàng: địa chỉ nhận và form đổi địa chỉ (chọn tỉnh/phường khi có danh mục địa giới). */
+/** Thẻ Giao hàng: địa chỉ nhận và form đổi địa chỉ theo nước của đơn (chọn vùng, thành phố khi có danh mục địa giới). */
 const props = defineProps<{
     /** URL của đơn (`…/orders/{id}`). */
     url: string;
@@ -17,8 +17,7 @@ const props = defineProps<{
     canEdit: boolean;
     /** Người xem không có `customers.pii`: số nhà là bản che, ô nhập phải để trống. */
     streetHidden: boolean;
-    /** Nước không dùng tỉnh/phường: nhập thành phố, bang, mã bưu chính. */
-    international: boolean;
+    addressFormat: AddressFormat;
     addressDirectory: AddressDirectory | null;
 }>();
 
@@ -28,16 +27,10 @@ function addressData() {
     return {
         street_line:
             props.streetHidden ? '' : (props.address.street_line ?? ''),
-        ward_name:
-            props.address.ward_name ?? '',
-        ward_code:
-            props.address.ward_code ?? '',
-        province_name:
-            props.address.province_name ?? '',
-        province_code:
-            props.address.province_code ?? '',
         city: props.address.city ?? '',
+        city_code: props.address.city_code ?? '',
         region: props.address.region ?? '',
+        region_code: props.address.region_code ?? '',
         postal_code: props.address.postal_code ?? '',
         reason: '',
         lock_version: props.lockVersion,
@@ -52,42 +45,42 @@ const {
     lockVersion: () => props.lockVersion,
 });
 
-const wards = ref<Division[]>(
-    props.addressDirectory?.wards ?? [],
+const cities = ref<Division[]>(
+    props.addressDirectory?.cities ?? [],
 );
 
-const wardsError = ref(false);
-const wardsLoading = ref(false);
+const citiesError = ref(false);
+const citiesLoading = ref(false);
 
-let wardsController: AbortController | null = null;
-let wardsRequestId = 0;
+let citiesController: AbortController | null = null;
+let citiesRequestId = 0;
 
-const provinceOptions = computed(() =>
-    (props.addressDirectory?.provinces ?? []).map(
-        (province) => ({
-            value: province.code,
-            label: province.name,
+const regionOptions = computed(() =>
+    (props.addressDirectory?.regions ?? []).map(
+        (region) => ({
+            value: region.code,
+            label: region.name,
         }),
     ),
 );
 
-const wardOptions = computed(() =>
-    wards.value.map((ward) => ({
-        value: ward.code,
-        label: ward.name,
+const cityOptions = computed(() =>
+    cities.value.map((city) => ({
+        value: city.code,
+        label: city.name,
     })),
 );
 
-function abortWardsRequest(): void {
-    wardsController?.abort();
-    wardsController = null;
-    wardsRequestId++;
-    wardsLoading.value = false;
+function abortCitiesRequest(): void {
+    citiesController?.abort();
+    citiesController = null;
+    citiesRequestId++;
+    citiesLoading.value = false;
 }
 
 watch(editingAddress, (open) => {
     if (!open) {
-        abortWardsRequest();
+        abortCitiesRequest();
         return;
     }
 
@@ -95,34 +88,34 @@ watch(editingAddress, (open) => {
     addressForm.reset();
     addressForm.clearErrors();
 
-    wards.value = props.addressDirectory?.wards ?? [];
-    wardsError.value = false;
+    cities.value = props.addressDirectory?.cities ?? [];
+    citiesError.value = false;
 });
 
-async function loadWards(): Promise<void> {
-    abortWardsRequest();
+async function loadCities(): Promise<void> {
+    abortCitiesRequest();
 
-    addressForm.ward_code = '';
-    addressForm.ward_name = '';
-    wards.value = [];
-    wardsError.value = false;
+    addressForm.city_code = '';
+    addressForm.city = '';
+    cities.value = [];
+    citiesError.value = false;
 
     const directory = props.addressDirectory;
-    const provinceCode = addressForm.province_code;
+    const regionCode = addressForm.region_code;
 
-    if (!directory || !provinceCode) return;
+    if (!directory || !regionCode) return;
 
     const controller = new AbortController();
-    const requestId = ++wardsRequestId;
+    const requestId = ++citiesRequestId;
 
-    wardsController = controller;
-    wardsLoading.value = true;
+    citiesController = controller;
+    citiesLoading.value = true;
 
     try {
         const response = await fetch(
-            `${directory.wards_url}/${encodeURIComponent(
-                provinceCode,
-            )}/wards`,
+            `${directory.url}/${encodeURIComponent(
+                regionCode,
+            )}/cities`,
             {
                 headers: {
                     Accept: 'application/json',
@@ -143,33 +136,33 @@ async function loadWards(): Promise<void> {
 
         if (
             controller.signal.aborted ||
-            requestId !== wardsRequestId
+            requestId !== citiesRequestId
         ) {
             return;
         }
 
         if (!Array.isArray(result.data)) {
-            throw new Error('Invalid wards response');
+            throw new Error('Invalid cities response');
         }
 
-        wards.value = result.data;
+        cities.value = result.data;
     } catch {
         if (
             !controller.signal.aborted &&
-            requestId === wardsRequestId
+            requestId === citiesRequestId
         ) {
-            wardsError.value = true;
+            citiesError.value = true;
         }
     } finally {
-        if (requestId === wardsRequestId) {
-            wardsLoading.value = false;
-            wardsController = null;
+        if (requestId === citiesRequestId) {
+            citiesLoading.value = false;
+            citiesController = null;
         }
     }
 }
 
 function saveAddress(): void {
-    if (addressForm.processing || wardsLoading.value) {
+    if (addressForm.processing || citiesLoading.value) {
         return;
     }
 
@@ -196,7 +189,7 @@ function closeAddress(): void {
 useLeaveGuard(() => editingAddress.value && addressForm.isDirty);
 
 onBeforeUnmount(() => {
-    abortWardsRequest();
+    abortCitiesRequest();
 });
 </script>
 
@@ -241,65 +234,28 @@ onBeforeUnmount(() => {
                     " :class="inputClass" />
             </FormField>
 
-            <template v-if="international">
-                <FormField :label="t('ordering::admin.orders_show.city')" :error="addressForm.errors.city" required>
-                    <input v-model="addressForm.city" :class="inputClass" />
+            <template v-if="addressDirectory">
+                <FormField for="order-region" :label="addressDirectory.labels.region" :error="addressForm.errors.region_code" required>
+                    <Combobox id="order-region" v-model="addressForm.region_code" :options="regionOptions" :placeholder="t('ordering::admin.orders_show.type_to_search')" @select="loadCities" />
                 </FormField>
-                <FormField :label="t('ordering::admin.orders_show.region')" :error="addressForm.errors.region">
-                    <input v-model="addressForm.region" :class="inputClass" />
+                <FormField for="order-city" :label="addressDirectory.labels.city" :error="addressForm.errors.city_code || (citiesError ? t('ordering::admin.orders_show.could_not_load_list') : undefined)" required>
+                    <Combobox id="order-city" v-model="addressForm.city_code" :options="cityOptions" :placeholder="t('ordering::admin.orders_show.type_to_search')" :disabled="!addressForm.region_code || citiesLoading" />
                 </FormField>
-                <FormField :label="t('ordering::admin.orders_show.postal_code')" :error="addressForm.errors.postal_code">
-                    <input v-model="addressForm.postal_code" :class="inputClass" />
-                </FormField>
-            </template>
-
-            <template v-else-if="addressDirectory">
-                <FormField for="order-province" :label="t(
-                    'ordering::admin.orders_show.province_city',
-                )
-                    " :error="addressForm.errors.province_code
-                        " required>
-                    <Combobox id="order-province" v-model="addressForm.province_code
-                        " :options="provinceOptions
-                            " :placeholder="t(
-                            'ordering::admin.orders_show.type_search_provinces_cities',
-                        )
-                            " @select="loadWards" />
-                </FormField>
-
-                <FormField for="order-ward" :label="t(
-                    'ordering::admin.orders_show.ward',
-                )
-                    " :error="addressForm.errors.ward_code ||
-                        (wardsError
-                            ? t(
-                                'ordering::admin.orders_show.could_not_load_list_wards',
-                            )
-                            : undefined)
-                        " required>
-                    <Combobox id="order-ward" v-model="addressForm.ward_code
-                        " :options="wardOptions" :placeholder="t(
-                            'ordering::admin.orders_show.type_search_wards',
-                        )
-                            " :disabled="!addressForm.province_code ||
-                            wardsLoading
-                            " />
-                </FormField>
-
-                <p v-if="wardsLoading" class="text-xs text-slate-500" role="status">
-                    {{ t('ordering::admin.orders_show.loading_wards') }}
+                <p v-if="citiesLoading" class="text-xs text-slate-500" role="status">
+                    {{ t('ordering::admin.orders_show.loading_list') }}
                 </p>
             </template>
-
-            <!-- Không có danh mục địa giới: nhập tên; mã cũ không còn đúng với tên mới. -->
             <template v-else>
-                <FormField :label="t('ordering::admin.orders_show.ward')" :error="addressForm.errors.ward_name" required>
-                    <input v-model="addressForm.ward_name" :class="inputClass" maxlength="120" data-ward-name @input="addressForm.ward_code = ''" />
+                <FormField :label="t('ordering::admin.orders_show.city')" :error="addressForm.errors.city" required>
+                    <input v-model="addressForm.city" :class="inputClass" maxlength="120" data-address-city />
                 </FormField>
-                <FormField :label="t('ordering::admin.orders_show.province_city')" :error="addressForm.errors.province_name" required>
-                    <input v-model="addressForm.province_name" :class="inputClass" maxlength="120" data-province-name @input="addressForm.province_code = ''" />
+                <FormField :label="t('ordering::admin.orders_show.region')" :error="addressForm.errors.region" :required="addressFormat.region_required">
+                    <input v-model="addressForm.region" :class="inputClass" maxlength="120" data-address-region />
                 </FormField>
             </template>
+            <FormField v-if="addressFormat.postal_code" :label="t('ordering::admin.orders_show.postal_code')" :error="addressForm.errors.postal_code" :required="addressFormat.postal_code_required">
+                <input v-model="addressForm.postal_code" :class="inputClass" maxlength="16" />
+            </FormField>
 
             <FormField :label="t(
                 'ordering::admin.orders_show.reason',
@@ -312,7 +268,7 @@ onBeforeUnmount(() => {
 
             <div class="flex gap-2">
                 <button type="submit" :class="primaryButton" :disabled="addressForm.processing ||
-                    wardsLoading
+                    citiesLoading
                     ">
                     {{
                         t(

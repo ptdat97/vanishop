@@ -73,7 +73,7 @@ return [
         'payment' => 'Thanh toán',
         'phone_number' => 'Số điện thoại',
         'products' => 'Sản phẩm',
-        'province_city' => 'Tỉnh/thành',
+        'region' => 'Tỉnh/bang/vùng',
         'quantity' => 'Số lượng',
         'shipping_fee' => 'Phí giao',
         'source' => 'Nguồn',
@@ -81,7 +81,7 @@ return [
         'subtotal' => 'Tạm tính',
         'total' => 'Tổng',
         'unit_price' => 'Đơn giá',
-        'ward' => 'Phường/xã',
+        'city' => 'Thành phố, phường/xã',
     ],
     'ordering_service_provider' => [
         'cancel_order' => 'Huỷ đơn',

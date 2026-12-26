@@ -104,9 +104,17 @@ export type StatusCardData = {
 };
 
 export type AddressDirectory = {
-    provinces: Division[];
-    wards: Division[];
-    wards_url: string;
+    labels: { region: string; city: string };
+    regions: Division[];
+    cities: Division[];
+    url: string;
+};
+
+export type AddressFormat = {
+    directory: boolean;
+    region_required: boolean;
+    postal_code: boolean;
+    postal_code_required: boolean;
 };
 
 /** order_line_id → variant cùng sản phẩm đang bán (`available` null = không theo dõi tồn). */

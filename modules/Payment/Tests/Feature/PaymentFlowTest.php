@@ -620,7 +620,7 @@ it('cổng nhận đủ ngữ cảnh: tỉnh/phường giao, phương thức gia
     ($this->order)('fake_online')->assertCreated();
 
     $context = FakeOnlineGateway::$lastContext;
-    expect([$context->amount->amount, $context->provinceCode, $context->wardCode, $context->shippingMethod, $context->itemCount, $context->channel])
+    expect([$context->amount->amount, $context->regionCode, $context->cityCode, $context->shippingMethod, $context->itemCount, $context->channel])
         ->toBe([330_000, '29', '70101065', 'standard', 1, 'web']);
 
     $data = FakeOnlineGateway::$lastInitiated;

@@ -35,7 +35,7 @@ return [
     'cannot_cancel_lines' => 'Partial cancellation needs a confirmed order not yet shipped, paid or cash-on-delivery pending.',
     'invalid_cancel_quantities' => 'Invalid cancel quantities (exceeds remaining, line not in order, or all lines — cancel the whole order instead).',
     'lines_cancelled' => 'Order partially cancelled.',
-    'address_invalid' => 'Invalid province or ward for the current administrative list.',
+    'address_invalid' => 'The address is incomplete or does not match the address directory.',
     'address_changed' => 'Shipping address changed.',
     'street_line_hidden' => 'Enter the house number and street again.',
     'cannot_change_phone' => 'The order is already shipping or closed; the phone number cannot be changed.',

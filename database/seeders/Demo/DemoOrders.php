@@ -157,7 +157,7 @@ final class DemoOrders
     /**
      * Phường đầu tiên của TP. Hồ Chí Minh (hoặc tỉnh đầu tiên) trong danh mục địa chỉ; null khi chưa có danh mục.
      *
-     * @return array{province_code: string, province_name: string, ward_code: string, ward_name: string}|null
+     * @return array{region_code: string, region: string, city_code: string, city: string}|null
      */
     public function address(): ?array
     {
@@ -165,11 +165,11 @@ final class DemoOrders
         if ($addresses === null) {
             return null;
         }
-        $provinces = $addresses->provinces();
-        $province = collect($provinces)->first(fn (array $item): bool => str_contains($item['name'], 'Hồ Chí Minh')) ?? ($provinces[0] ?? null);
-        $ward = $province === null ? null : ($addresses->wards($province['code'])[0] ?? null);
+        $regions = $addresses->regions();
+        $region = collect($regions)->first(fn (array $item): bool => str_contains($item['name'], 'Hồ Chí Minh')) ?? ($regions[0] ?? null);
+        $city = $region === null ? null : ($addresses->cities($region['code'])[0] ?? null);
 
-        return $province === null || $ward === null ? null
-            : ['province_code' => $province['code'], 'province_name' => $province['name'], 'ward_code' => $ward['code'], 'ward_name' => $ward['name']];
+        return $region === null || $city === null ? null
+            : ['region_code' => $region['code'], 'region' => $region['name'], 'city_code' => $city['code'], 'city' => $city['name']];
     }
 }

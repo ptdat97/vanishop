@@ -51,17 +51,15 @@
         },
         "shipping_address": {
             "type": "object",
-            "description": "Nước không dùng tỉnh/phường: tỉnh/phường là chuỗi rỗng, có `city`, `region`, `postal_code`.",
-            "required": ["country_code", "province_code", "province_name", "ward_code", "ward_name", "street_line"],
+            "description": "Khuôn chung mọi nước. `region`: tỉnh, bang, vùng; `city`: thành phố (Việt Nam: phường/xã). `region_code`, `city_code` là chuỗi rỗng khi nước đó không có danh mục địa giới.",
+            "required": ["country_code", "region_code", "region", "city_code", "city", "postal_code", "street_line"],
             "properties": {
                 "country_code": { "type": "string", "pattern": "^[A-Z]{2}$" },
-                "city": { "type": "string" },
+                "region_code": { "type": "string" },
                 "region": { "type": "string" },
+                "city_code": { "type": "string" },
+                "city": { "type": "string" },
                 "postal_code": { "type": "string" },
-                "province_code": { "type": "string" },
-                "province_name": { "type": "string" },
-                "ward_code": { "type": "string" },
-                "ward_name": { "type": "string" },
                 "street_line": { "type": "string" }
             }
         },

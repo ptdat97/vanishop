@@ -11,7 +11,6 @@ return [
     'request_failed' => 'Có lỗi xảy ra, vui lòng thử lại.',
     'suggest_none' => 'Không tìm thấy gợi ý cho “:query”.',
     'suggest_all' => 'Xem tất cả kết quả',
-    'wards_failed' => '— Không tải được, thử lại —',
-    'wards_loading' => '— Đang tải… —',
-    'wards_no_match' => '— Không có phường/xã khớp —',
+    'divisions_failed' => '— Không tải được, thử lại —',
+    'divisions_loading' => '— Đang tải… —',
 ];

@@ -70,7 +70,7 @@ final class OrderQueries
         $lines = $mode === 'lines';
         $rows = [$lines
             ? [__('ordering::texts.order_queries.orders'), __('ordering::texts.order_queries.order_date'), __('ordering::texts.order_queries.status'), 'SKU', __('ordering::texts.order_queries.products'), __('ordering::texts.order_queries.custom'), __('ordering::texts.order_queries.quantity'), __('ordering::texts.order_queries.cancelled'), __('ordering::texts.order_queries.unit_price'), __('ordering::texts.order_queries.discount'), __('ordering::texts.order_queries.amount')]
-            : [__('ordering::texts.order_queries.orders'), __('ordering::texts.order_queries.order_date'), __('ordering::texts.order_queries.status'), __('ordering::texts.order_queries.payment'), __('ordering::texts.order_queries.method'), __('ordering::texts.order_queries.source'), __('ordering::texts.order_queries.customers'), __('ordering::texts.order_queries.phone_number'), 'Email', __('ordering::texts.order_queries.province_city'), __('ordering::texts.order_queries.ward'), __('ordering::texts.order_queries.address'), __('ordering::texts.order_queries.subtotal'), __('ordering::texts.order_queries.discount'), __('ordering::texts.order_queries.shipping_fee'), __('ordering::texts.order_queries.total'), __('ordering::texts.order_queries.note')]];
+            : [__('ordering::texts.order_queries.orders'), __('ordering::texts.order_queries.order_date'), __('ordering::texts.order_queries.status'), __('ordering::texts.order_queries.payment'), __('ordering::texts.order_queries.method'), __('ordering::texts.order_queries.source'), __('ordering::texts.order_queries.customers'), __('ordering::texts.order_queries.phone_number'), 'Email', __('ordering::texts.order_queries.region'), __('ordering::texts.order_queries.city'), __('ordering::texts.order_queries.address'), __('ordering::texts.order_queries.subtotal'), __('ordering::texts.order_queries.discount'), __('ordering::texts.order_queries.shipping_fee'), __('ordering::texts.order_queries.total'), __('ordering::texts.order_queries.note')]];
         $this->filtered($filters)->select('orders.*')->with($lines ? 'lines' : [])->orderByDesc('placed_at')->orderByDesc('id')
             ->limit(self::EXPORT_MAX)->get()
             ->each(function (Order $order) use (&$rows, $lines, $orderStatus, $paymentStatus, $maskContacts): void {
@@ -221,8 +221,7 @@ final class OrderQueries
         }
         if ($masked) {
             $customer = ['full_name' => ContactMask::name((string) ($customer['full_name'] ?? '')), 'phone' => ContactMask::phone((string) ($customer['phone'] ?? '')), 'email' => null];
-            $address = ['province_name' => $address['province_name'] ?? '', 'ward_name' => $address['ward_name'] ?? '', 'street_line' => '***',
-                ...array_intersect_key($address, array_flip(['country_code', 'city', 'region']))];
+            $address = [...array_intersect_key($address, array_flip(['country_code', 'region', 'city'])), 'street_line' => '***'];
         }
 
         return new OrderDetail(

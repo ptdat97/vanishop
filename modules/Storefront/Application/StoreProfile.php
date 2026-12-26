@@ -10,6 +10,7 @@ use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\StoreLocale;
@@ -34,6 +35,7 @@ final class StoreProfile
         private readonly CurrentContext $context,
         private readonly Markets $markets,
         private readonly CustomerSessions $customers,
+        private readonly ShippingAddresses $addresses,
     ) {}
 
     /**
@@ -95,7 +97,7 @@ final class StoreProfile
     /**
      * Các nước cửa hàng đang giao tới, thị trường mặc định đứng đầu, kèm bộ ô địa chỉ và ô bắt buộc của từng nước.
      *
-     * @return list<array{country: string, label: string, market: string, currency: string, international: bool, region_required: bool, postal_code_required: bool}>
+     * @return list<array{country: string, label: string, market: string, currency: string, directory: bool, region_required: bool, postal_code: bool, postal_code_required: bool}>
      */
     public function shipTo(string $locale): array
     {
@@ -104,7 +106,7 @@ final class StoreProfile
             foreach ($market->countries as $country) {
                 $options[] = [
                     'country' => $country, 'label' => Countries::name($country, $locale), 'market' => $market->code, 'currency' => $market->currencyCode,
-                    ...Countries::addressFormat($country),
+                    ...$this->addresses->format($country),
                 ];
             }
         }

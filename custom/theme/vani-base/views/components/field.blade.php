@@ -5,7 +5,7 @@
       </x-theme::field>
     for: id của ô nhập (nhãn trỏ vào; lỗi có id "{for}-error", gợi ý "{for}-hint").
     error: khoá lỗi (chuỗi hoặc mảng, nhận `photos.*`), mặc định = for — khác khi id khác tên trường
-    (vd. id `province_code`, khoá `shipping_address.province_code`).
+    (vd. id `region_code`, khoá `shipping_address.region_code`).
     hint: dòng gợi ý dưới ô. required: thêm dấu * sau nhãn. variant: default | checkout (nhãn chữ hoa nhỏ, ô checkout).
     Slot `aside`: nằm cùng hàng bên phải nhãn (vd. link "Quên mật khẩu?").
     <x-theme::input|select|textarea> trong slot tự nhận for / error / variant (@aware) để gắn aria-invalid, aria-describedby.

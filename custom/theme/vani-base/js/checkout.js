@@ -25,7 +25,7 @@ function mountCheckout({ toast }) {
         if (wide.matches) openSummary();
         wide.addEventListener('change', () => wide.matches && openSummary());
     }
-    const ward = form.querySelector('[data-ward-select]');
+    const city = form.querySelector('[data-city-select]');
     mountFieldErrors(form);
     mountConditionalFields(form);
     let pending = null;
@@ -36,7 +36,7 @@ function mountCheckout({ toast }) {
         if (pending) summary?.setAttribute('aria-busy', 'true');
         else summary?.removeAttribute('aria-busy');
         form.querySelectorAll('[data-checkout-submit]').forEach((button) => {
-            if (pending || placing || ward?.getAttribute('aria-busy') === 'true') button.setAttribute('aria-disabled', 'true');
+            if (pending || placing || city?.getAttribute('aria-busy') === 'true') button.setAttribute('aria-disabled', 'true');
             else button.removeAttribute('aria-disabled');
         });
     }
@@ -145,7 +145,7 @@ function mountCheckout({ toast }) {
         placing = false;
         syncBusyState();
     });
-    ward?.addEventListener('vani:wards-state', syncBusyState);
+    city?.addEventListener('vani:cities-state', syncBusyState);
     // Đổi nước giao: gửi form như nút "Áp dụng" để trang dựng lại theo thị trường của nước đó, giữ thông tin liên hệ đã gõ.
     const country = form.querySelector('[data-checkout-country]');
     const changeCountry = () => {
@@ -158,9 +158,9 @@ function mountCheckout({ toast }) {
     country?.addEventListener('change', changeCountry);
     if (country && changedBeforeMount(country)) changeCountry();
     form.addEventListener('change', (event) => {
-        if (event.target.matches('[data-ward-select], input[name="shipping_address[postal_code]"], input[name="contact[phone]"], input[name="shipping_method"], input[name="payment_method"]')) {
+        if (event.target.matches('[data-city-select], input[name="shipping_address[postal_code]"], input[name="contact[phone]"], input[name="shipping_method"], input[name="payment_method"]')) {
             void requote();
-        } else if (event.target.matches('[data-province-select]') && pending) {
+        } else if (event.target.matches('[data-region-select]') && pending) {
             pending.abort();
             pending = null;
             syncBusyState();
@@ -177,15 +177,15 @@ function mountCheckout({ toast }) {
         if (!option?.dataset.fields) return;
         void requote(async () => {
             const fields = JSON.parse(option.dataset.fields);
-            ['contact.full_name', 'contact.phone', 'shipping_address.street_line', 'shipping_address.province_name', 'shipping_address.ward_name', 'shipping_address.city', 'shipping_address.region', 'shipping_address.postal_code'].forEach((key) => {
+            ['contact.full_name', 'contact.phone', 'shipping_address.street_line', 'shipping_address.city', 'shipping_address.region', 'shipping_address.postal_code'].forEach((key) => {
                 const input = form.elements.namedItem(key.replace(/^(\w+)\.(\w+)$/, '$1[$2]'));
-                // Bang, mã bưu chính không phải địa chỉ nào cũng có: xoá giá trị của địa chỉ trước.
+                // Vùng, mã bưu chính không phải địa chỉ nào cũng có: xoá giá trị của địa chỉ trước.
                 if (input && (fields[key] !== undefined || /region|postal_code/.test(key))) input.value = fields[key] ?? '';
             });
-            const province = form.querySelector('[data-province-select]');
-            if (province && fields['shipping_address.province_code']) {
-                province.value = fields['shipping_address.province_code'];
-                await province.vaniLoadWards?.(fields['shipping_address.ward_code'] ?? '');
+            const region = form.querySelector('[data-region-select]');
+            if (region && fields['shipping_address.region_code']) {
+                region.value = fields['shipping_address.region_code'];
+                await region.vaniLoadCities?.(fields['shipping_address.city_code'] ?? '');
             }
             form.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
         });

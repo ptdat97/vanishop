@@ -27,8 +27,7 @@ Mỗi nước có luật riêng và thay đổi theo thời gian. Để luật c
 5. **Thêm một nước** là thêm plugin và cấu hình, không sửa Core. Thiếu điểm mở rộng thì theo [plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core).
 6. Theme `vani-base` cũng trung lập: phần do luật yêu cầu hiện qua slot của plugin.
 7. `tests/Architecture/MarketNeutralTest.php` chặn tên luật và cơ quan nhà nước xuất hiện lại trong `modules/` và theme.
-
-**Chưa thuộc quyết định này:** Core còn dùng khuôn địa chỉ tỉnh/phường (`province_*`, `ward_*`) cho nước của cửa hàng. Thiết kế trình riêng vì đụng checkout, đơn và Storefront API ([§6b L166](../20-roadmap/reference-parity-refactor.md)).
+8. **Địa chỉ dùng một khuôn cho mọi nước:** `country_code`, `region_code`, `region`, `city_code`, `city`, `postal_code`, `street_line`. `region` là tỉnh, bang, vùng; `city` là thành phố, hoặc cấp dưới của vùng trong danh mục (Việt Nam: phường/xã). Plugin địa giới của từng nước (`AddressDirectory`) đặt tên hai cấp, danh sách và việc có dùng mã bưu chính; nước không có danh mục thì nhập tay. Bộ ô theo nước giao, không theo nước của cửa hàng. Dữ liệu cũ đổi bằng migration, không giữ tên trường cũ.
 
 ## Alternatives
 
@@ -42,4 +41,5 @@ Mỗi nước có luật riêng và thay đổi theo thời gian. Để luật c
 
 - Core bỏ `PolicyVersions`, `LinkContent`, `LinkResolver::contents()`, màn Admin → Giao diện → Chính sách và bảng `customer_policy_versions`.
 - Tắt `vani.compliance-vn` thì cửa hàng ở Việt Nam mất thông tin chủ quản ở chân trang, trần giảm 50% và giờ gửi tin 7–22 giờ. Plugin này và `vani.cms` là plugin hệ thống (`bundled`), cài sẵn khi chạy `vani:install`; `vani:plugin:doctor` báo phần còn thiếu.
+- Storefront API đổi trường địa chỉ và đường dẫn danh mục (`/address/{country}/regions`); storefront ngoài phải cập nhật cùng lúc. Địa chỉ Việt Nam khi tắt `vani.provinces-vn` nhập tay với nhãn chung "Thành phố", "Tỉnh/Bang/Vùng".
 - Cửa hàng phải đánh dấu trang chính sách trong `vani.cms` thì form mở tài khoản mới hỏi đồng ý.

@@ -38,7 +38,7 @@ final class EloquentLocationRegistry implements LocationRegistry
     {
         return new LocationData(
             id: $location->id, code: $location->code, name: $location->name, type: $location->type->value,
-            address: $location->address, provinceCode: $location->province_code,
+            address: $location->address, regionCode: $location->region_code,
             shipsOnlineOrders: $location->ships_online_orders, allowsPickup: $location->allows_pickup, acceptsReturns: $location->accepts_returns,
             stockAuthority: $location->stock_authority, priority: $location->priority, status: $location->status, lockVersion: $location->lock_version,
         );

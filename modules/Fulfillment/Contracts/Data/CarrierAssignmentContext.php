@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\PluginApi;
 final readonly class CarrierAssignmentContext
 {
     /**
-     * @param  array<string, string>  $address  province_code, province_name, ward_code, ward_name, street_line, country_code; nước khác nước cửa hàng: city, region, postal_code
+     * @param  array<string, string>  $address  country_code, region_code, region, city_code, city, postal_code, street_line (khuôn chung mọi nước: `Shared\Contracts\ShippingAddresses`)
      * @param  array<string, mixed>  $shippingMethod  code, label, source, fee
      */
     public function __construct(

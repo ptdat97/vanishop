@@ -99,7 +99,7 @@ it('mã giảm giá ở giỏ: mã sai báo lý do; mã đúng hiện mức gi�
     $this->post('/gio-hang/ma-giam-gia', ['code' => 'GIAM10'])->assertRedirect('/gio-hang')->assertSessionHas('status', 'Đã áp dụng mã GIAM10.');
     $this->post('/thanh-toan', [
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => 'lan@example.com'],
-        'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
+        'shipping_address' => ['region_code' => '29', 'city_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'voucher_code' => 'GIAM10',
         'expected_total' => 570_000, 'idempotency_key' => 'json-cart-voucher-01',
     ])->assertSessionHasNoErrors();
@@ -196,7 +196,7 @@ it('mã giảm giá hết hợp lệ: giỏ tự bỏ (0.3.104); checkout giữ 
 
     $form = [
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => 'lan@example.com'],
-        'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
+        'shipping_address' => ['region_code' => '29', 'city_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 630_000, 'idempotency_key' => 'voucher-dropped-01',
     ];
     $this->post('/thanh-toan', $form)->assertSessionHasErrors(['voucher_code' => 'Mã GIAM10 chưa được kích hoạt.']);

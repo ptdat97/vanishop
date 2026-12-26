@@ -96,7 +96,7 @@ it('đặt hàng COD thành công: snapshot, số đơn, giữ hàng không hế
     expect($response->json('data.number'))->toBe($order->number)
         ->and($order->number)->toMatch('/^VN\d{4}-000001$/')
         ->and($order->customer_snapshot)->toEqual(['full_name' => 'Nguyễn Thị Lan', 'phone' => '+84912345678', 'email' => 'lan@example.com'])
-        ->and($order->shipping_address['ward_name'])->toBe('Phường Bến Thành')
+        ->and($order->shipping_address['city'])->toBe('Phường Bến Thành')
         ->and($order->note)->toBe('Giao giờ hành chính')
         ->and([$order->subtotal_amount, $order->discount_amount, $order->shipping_amount, $order->tax_amount, $order->total_amount])->toBe([700_000, 70_000, 0, 24_545 + 32_727, 630_000])
         ->and($order->lines->pluck('total_amount')->all())->toBe([270_000, 360_000])
@@ -213,9 +213,9 @@ it('voucher hết lượt sau khi khách xem tổng → 422 checkout.voucher_rej
 it('validate liên hệ, địa chỉ, thanh toán; plugin chặn qua hook', function () {
     ($this->add)($this->s, 1);
 
-    $response = ($this->place)(C::orderPayload(['contact' => ['phone' => '123'], 'shipping_address' => ['ward_code' => ''], 'payment_method' => 'bitcoin', 'expected_total' => 330_000]))
+    $response = ($this->place)(C::orderPayload(['contact' => ['phone' => '123'], 'shipping_address' => ['city_code' => ''], 'payment_method' => 'bitcoin', 'expected_total' => 330_000]))
         ->assertStatus(422)->assertJsonPath('error.code', 'checkout.invalid');
-    expect(collect($response->json('error.details.issues'))->pluck('field')->all())->toContain('contact.phone', 'shipping_address.ward_code', 'payment_method');
+    expect(collect($response->json('error.details.issues'))->pluck('field')->all())->toContain('contact.phone', 'shipping_address.city_code', 'payment_method');
 
     Hook::onValidate('vani.checkout.after_validate', fn (mixed $request, mixed $totals) => $totals->grandTotal->amount < 500_000 ? ['Đơn COD tối thiểu 500.000 ₫.'] : []);
     ($this->place)(C::orderPayload(['expected_total' => 330_000]), 'order-key-0003')

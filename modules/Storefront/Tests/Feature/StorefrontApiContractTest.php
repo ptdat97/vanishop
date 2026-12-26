@@ -341,8 +341,8 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     expect($linkedDetail['links'][0]['products'][0]['slug'])->toBe('goi-y')
         ->and($linkedDetail['attributes'][0]['value'])->toBeFalse();
     $get('/search/suggestions?q=đầm', '/search/suggestions');
-    $get('/address/provinces', '/address/provinces');
-    $get('/address/provinces/29/wards', '/address/provinces/{province}/wards');
+    $get('/address/VN/regions', '/address/{country}/regions');
+    $get('/address/VN/regions/29/cities', '/address/{country}/regions/{region}/cities');
     assertStorefrontContract($this->post("{$this->api}/products/views", ['product_id' => $productId], ['Sec-Fetch-Site' => 'same-origin'])->assertNoContent(), '/products/views', 'POST');
     assertStorefrontContract($this->post("{$this->api}/search/terms", ['q' => 'đầm'], ['Sec-Fetch-Site' => 'same-origin'])->assertNoContent(), '/search/terms', 'POST');
 
@@ -423,8 +423,8 @@ it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, 
     $this->patchJson("{$this->api}/me", ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987100003'], $auth)->assertOk();
     $call('PUT', '/me/password', '/me/password', ['current_password' => 'mat-khau-123', 'password' => 'mat-khau-moi-123', 'password_confirmation' => 'mat-khau-moi-123']);
     $address = $call('POST', '/me/addresses', '/me/addresses', [
-        'full_name' => 'Lan', 'phone' => '0912345678', 'province_code' => '29', 'province_name' => 'Thành phố Hồ Chí Minh',
-        'ward_code' => '70101065', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi',
+        'full_name' => 'Lan', 'phone' => '0912345678', 'region_code' => '29', 'region' => 'Thành phố Hồ Chí Minh',
+        'city_code' => '70101065', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi',
     ])->json('data.id');
     $call('PATCH', "/me/addresses/{$address}", '/me/addresses/{address}', ['label' => 'Nhà']);
     $call('GET', '/me/addresses', '/me/addresses');

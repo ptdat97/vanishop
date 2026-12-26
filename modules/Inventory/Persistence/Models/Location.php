@@ -14,7 +14,7 @@ use Modules\Inventory\Domain\LocationType;
  * @property string $code
  * @property string $name
  * @property string|null $address
- * @property string|null $province_code
+ * @property string|null $region_code
  * @property LocationType $type
  * @property bool $ships_online_orders
  * @property bool $allows_pickup
@@ -28,7 +28,7 @@ final class Location extends Model
 {
     public const string AUTHORITY_VANISHOP = 'vanishop';
 
-    protected $fillable = ['code', 'name', 'type', 'address', 'province_code', 'ships_online_orders', 'allows_pickup', 'accepts_returns', 'stock_authority', 'priority', 'status', 'lock_version'];
+    protected $fillable = ['code', 'name', 'type', 'address', 'region_code', 'ships_online_orders', 'allows_pickup', 'accepts_returns', 'stock_authority', 'priority', 'status', 'lock_version'];
 
     protected function casts(): array
     {

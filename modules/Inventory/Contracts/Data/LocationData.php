@@ -23,7 +23,7 @@ final readonly class LocationData
         /** warehouse | store | virtual */
         public string $type,
         public ?string $address,
-        public ?string $provinceCode,
+        public ?string $regionCode,
         public bool $shipsOnlineOrders,
         public bool $allowsPickup,
         public bool $acceptsReturns,
@@ -47,7 +47,7 @@ final readonly class LocationData
     {
         return [
             'id' => $this->id, 'code' => $this->code, 'name' => $this->name, 'type' => $this->type, 'address' => $this->address,
-            'province_code' => $this->provinceCode, 'ships_online_orders' => $this->shipsOnlineOrders, 'allows_pickup' => $this->allowsPickup,
+            'region_code' => $this->regionCode, 'ships_online_orders' => $this->shipsOnlineOrders, 'allows_pickup' => $this->allowsPickup,
             'accepts_returns' => $this->acceptsReturns, 'stock_authority' => $this->stockAuthority, 'priority' => $this->priority,
             'status' => $this->status, 'lock_version' => $this->lockVersion,
         ];

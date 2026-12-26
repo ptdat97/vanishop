@@ -25,12 +25,12 @@ beforeEach(function () {
     };
     $this->address = fn (Customer $customer, array $attributes): CustomerAddress => CustomerAddress::query()->create([
         'customer_id' => $customer->id, 'label' => 'Nhà', 'full_name' => 'Trần Văn Bình', 'phone' => '+84987654321',
-        'province_code' => '01', 'province_name' => 'Thành phố Hà Nội', 'ward_code' => '10101003', 'ward_name' => 'Phường Ba Đình',
+        'region_code' => '01', 'region' => 'Thành phố Hà Nội', 'city_code' => '10101003', 'city' => 'Phường Ba Đình',
         'street_line' => '1 Hoàng Diệu', 'is_default' => false, ...$attributes,
     ]);
     $this->form = fn (array $overrides = []): array => array_replace_recursive([
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => ''],
-        'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
+        'shipping_address' => ['region_code' => '29', 'city_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod',
         'expected_total' => 330_000, 'idempotency_key' => 'checkout-form-0001',
     ], $overrides);

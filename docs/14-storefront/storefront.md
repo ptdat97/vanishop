@@ -13,7 +13,7 @@
 > | Cache trang công khai (§5): mặc định `app` — trang không phiên, HTML cache trong ứng dụng, phần riêng của khách qua `/_vani/phien`; `cdn` thêm header cho CDN; `off` chạy có phiên — hiển thị như nhau | Implemented |
 > | Chọn dòng giỏ (ô chọn + "Chọn tất cả", `POST /gio-hang/chon`), nút "Mua ngay" ở PDP (`buy_now` → `/thanh-toan`), giỏ mini ở header (0.3.64) | Implemented |
 > | Purge CDN theo event | Không làm ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8) |
-> | Địa chỉ checkout | Có `vani.provinces-vn`: chọn tỉnh/phường (JS tải phường theo tỉnh). Nếu chưa cấu hình danh mục địa giới, form cho nhập địa chỉ tự do. |
+> | Địa chỉ checkout | Nước có danh mục địa giới (Việt Nam: `vani.provinces-vn`): chọn vùng rồi thành phố (tỉnh, phường), JS tải cấp dưới theo vùng. Nước khác nhập tay thành phố, vùng, mã bưu chính. |
 
 Quyết định: [ADR-009](../19-adr/ADR-009-storefront-architecture.md), [ADR-021](../19-adr/ADR-021-storefront-composition-module.md), [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md), [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md) (một website, một giao diện).
 
@@ -123,7 +123,7 @@ GET /thuong-hieu/{slug}
 - Theme: `$shell['ship_to']` (`null` khi chỉ có một thị trường) và `$seo['switcher']`, in ở `partials/layout/preferences`. `js/ship-to.js` ghi cookie rồi tải lại trang; đổi tiền tệ thì bỏ khoảng giá đang lọc.
 - Checkout có ô quốc gia khi cửa hàng giao hơn một nước. Đổi nước thì `js/checkout.js` ghi cookie rồi gửi form với `action=quote`: trang dựng lại theo thị trường mới, giữ thông tin liên hệ, bỏ địa chỉ của nước cũ. Địa chỉ đã lưu chỉ gợi ý địa chỉ của nước đang giao.
 - Khách đổi "Giao đến" hoặc nước ở checkout trước khi JS tải xong: lúc gắn, script so ô chọn với lựa chọn server in sẵn (`changedBeforeMount` trong `js/ship-to.js`), khác thì áp luôn. Vì vậy hai ô phải in `selected` cho lựa chọn hiện tại.
-- Ô địa chỉ của checkout và sổ địa chỉ lấy từ `AddressOptions::form()`: nước cửa hàng dùng tỉnh/phường, nước khác dùng `partials/international-address`. Sổ địa chỉ nhận mọi nước đang giao, `js/address-form.js` đổi bộ ô tại chỗ.
+- Ô địa chỉ của checkout và sổ địa chỉ lấy từ `AddressOptions::form()`: nước có danh mục địa giới dùng `partials/address-divisions` (chọn từ danh sách), nước khác dùng `partials/address-inputs` (nhập tay). Sổ địa chỉ nhận mọi nước đang giao, `js/address-form.js` đổi bộ ô tại chỗ.
 - `price_min`, `price_max` trong URL và API theo đơn vị nhỏ nhất của tiền tệ. Ô nhập trên trang theo đơn vị chính, `listing.js` nhân `data-price-scale` khi gửi.
 - `GET /store` trả `market.current`, `market.options[]` (kèm bộ ô địa chỉ và ô bắt buộc của từng nước) để storefront ngoài tự làm ô chọn và form địa chỉ.
 - SKU chưa có giá ở thị trường đang xem mang `availability = not_in_market`: trang ghi "Chưa bán ở nơi giao đang chọn", không ghi "Hết hàng". Thẻ sản phẩm mang `availability_status = not_in_market` khi chưa SKU nào có giá ở đó.

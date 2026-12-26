@@ -29,7 +29,7 @@ beforeEach(function () {
         $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 2]);
         $this->post('/thanh-toan', [
             'contact' => ['full_name' => 'Lan', 'phone' => '0912345678'],
-            'shipping_address' => ['province_code' => '01', 'ward_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
+            'shipping_address' => ['region_code' => '01', 'city_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
             'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 600_000, 'idempotency_key' => $key,
         ])->assertRedirect();
         $order = Order::query()->latest('id')->first();
@@ -112,7 +112,7 @@ it('đơn chưa giao: không có form đổi/trả', function () {
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);
     $this->post('/thanh-toan', [
         'contact' => ['full_name' => 'Lan', 'phone' => '0912345678'],
-        'shipping_address' => ['province_code' => '01', 'ward_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
+        'shipping_address' => ['region_code' => '01', 'city_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 300_000, 'idempotency_key' => 'native-return-0004',
     ]);
     $this->get('/don-hang/'.Order::query()->sole()->public_id)->assertOk()->assertDontSee('Gửi yêu cầu đổi/trả');

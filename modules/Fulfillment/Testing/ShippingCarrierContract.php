@@ -37,7 +37,7 @@ final class ShippingCarrierContract
             publicId: '01JCONTRACTTESTSHIPMENT001', orderNumber: 'VN2610-000001', locationId: 1, serviceCode: null,
             items: [['sku' => 'LM-DR01-BLK-S', 'name' => 'Đầm lụa', 'quantity' => 1]],
             recipient: ['full_name' => 'Nguyễn Thị Lan', 'phone' => '+84912345678'],
-            address: ['province_code' => '79', 'province_name' => 'TP. Hồ Chí Minh', 'ward_code' => '26734', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'],
+            address: ['region_code' => '79', 'region' => 'TP. Hồ Chí Minh', 'city_code' => '26734', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'],
             codAmount: Money::vnd(330_000),
         );
 

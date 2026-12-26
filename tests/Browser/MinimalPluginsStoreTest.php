@@ -45,8 +45,8 @@ it('mở các trang bán hàng rồi mua COD với số trong nước, địa ch
         ->assertPathIs('/thanh-toan')
         ->fill('#contact\\.full_name', 'Trần Minh Anh')
         ->fill('#contact\\.phone', '0987654321')
-        ->fill('[name="shipping_address[province_name]"]', 'Thành phố Hồ Chí Minh')
-        ->fill('[name="shipping_address[ward_name]"]', 'Phường Bến Thành')
+        ->fill('[name="shipping_address[region]"]', 'Thành phố Hồ Chí Minh')
+        ->fill('[name="shipping_address[city]"]', 'Phường Bến Thành')
         ->fill('#shipping_address\\.street_line', '45 Nguyễn Huệ')
         ->wait(0.8);
     $before = Order::query()->count();
@@ -55,7 +55,7 @@ it('mở các trang bán hàng rồi mua COD với số trong nước, địa ch
     $order = Order::query()->where('public_id', basename($page->script('() => location.pathname')))->sole();
     expect(Order::query()->count())->toBe($before + 1)
         ->and($order)->payment_method->toBe('cod')->customer_phone->toBe('+84987654321')
-        ->and($order->shipping_address['ward_name'])->toBe('Phường Bến Thành');
+        ->and($order->shipping_address['city'])->toBe('Phường Bến Thành');
     $page->navigate('/tra-cuu-don')
         ->fill('#number', $order->number)->fill('#track-phone', '0987654321')->press('Tra cứu')
         ->assertSee($order->number)
@@ -81,10 +81,10 @@ it('Admin: các màn vận hành mở được, đổi địa chỉ đơn bằng
     $order = Order::query()->where('order_status', 'pending')->where('fulfillment_status', 'unfulfilled')->latest('id')->firstOrFail();
     visit("/admin/orders/orders/{$order->id}")
         ->click('#order-edit-address')
-        ->fill('[data-ward-name]', 'Phường Sài Gòn')
-        ->fill('form:has([data-ward-name]) input[maxlength="255"]', 'Khách gọi đổi')
-        ->click('form:has([data-ward-name]) button[type="submit"]')
+        ->fill('[data-address-city]', 'Phường Sài Gòn')
+        ->fill('form:has([data-address-city]) input[maxlength="255"]', 'Khách gọi đổi')
+        ->click('form:has([data-address-city]) button[type="submit"]')
         ->assertSee('Phường Sài Gòn')
         ->assertNoJavaScriptErrors();
-    expect($order->fresh()->shipping_address)->toMatchArray(['ward_name' => 'Phường Sài Gòn', 'ward_code' => '']);
+    expect($order->fresh()->shipping_address)->toMatchArray(['city' => 'Phường Sài Gòn', 'city_code' => '']);
 });

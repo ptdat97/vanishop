@@ -30,6 +30,7 @@ final class ProvincesVnServiceProvider extends PluginServiceProvider
 
     public function boot(): void
     {
+        $this->translations($this->pluginPath('Resources/lang'), 'vani-provinces-vn');
         $this->contribute(AddressDirectory::TAG, VnDivisions::class);
         $this->contribute(PluginHealthCheck::TAG, DivisionsHealthCheck::class);
     }

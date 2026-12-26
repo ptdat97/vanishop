@@ -47,7 +47,7 @@ it('khách thuộc nhóm có bảng giá thành viên: giỏ + đơn tính giá 
     $this->get('/gio-hang')->assertSee('250.000');
     $this->post('/thanh-toan', [
         'contact' => ['full_name' => 'Lan', 'phone' => '0912345678'],
-        'shipping_address' => ['province_code' => '01', 'ward_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
+        'shipping_address' => ['region_code' => '01', 'city_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 280_000, 'idempotency_key' => 'member-order-0001',
     ])->assertRedirect();
 

@@ -167,7 +167,7 @@ function placeOrder(data) {
     }
     const order = {
         contact: { full_name: 'Khách Load Test', phone: `09${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`, email: `load-${data.runId}-${__VU}-${__ITER}@example.test` },
-        shipping_address: { province_code: '29', province_name: 'Thành phố Hồ Chí Minh', ward_code: '70101065', ward_name: 'Phường Bến Thành', street_line: '12 Lê Lợi' },
+        shipping_address: { region_code: '29', region: 'Thành phố Hồ Chí Minh', city_code: '70101065', city: 'Phường Bến Thành', street_line: '12 Lê Lợi' },
         shipping_method: 'standard',
         payment_method: 'cod',
     };

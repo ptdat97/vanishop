@@ -120,7 +120,7 @@ flowchart TD
 | `ShippingRateProvider` | ≥ 1 | `standard` (phí cố định) | **Plugin hệ thống** `vani.shipping-flat-rate` | ✅ `custom/plugin/ShippingFlatRate` |
 | `TaxCalculator` | đúng 1 | `vn_vat_inclusive` (cấu hình cửa hàng `vanishop.tax.calculator`) | **Plugin hệ thống** `vani.tax-vn-vat`; Core giữ `none` (không thuế) làm dự phòng và không nhắc mã của plugin | ✅ `custom/plugin/TaxVnVat`; `NoTax` ở `modules/Checkout/Application/Tax` |
 | `PhoneNumberPolicy` (Shared) | đúng 1 | `vn` (cấu hình cửa hàng `vanishop.locale.phone_policy`) | **Plugin hệ thống** `vani.phone-vn`; Core giữ `international` (nhận `+…`; luật đã chọn không bật thì ghép `vanishop.locale.calling_code` cho số bắt đầu bằng `0`) | ✅ `custom/plugin/PhoneVn` (0.3.42); `modules/Shared/Application/Phone` |
-| `AddressDirectory` (Shared) | không | — (không có danh mục: bắt buộc tên tỉnh, tên phường nhập tay, mã để trống; storefront, API, sổ địa chỉ và Admin cùng quy tắc) | **Plugin hệ thống** `vani.provinces-vn` (tỉnh/thành, phường/xã) | ✅ `custom/plugin/ProvincesVn` |
+| `AddressDirectory` (Shared) | không | — (không có danh mục: nhập tay thành phố, vùng, mã bưu chính, trường bắt buộc theo nước; storefront, API, sổ địa chỉ và Admin cùng quy tắc) | **Plugin hệ thống** `vani.provinces-vn` (tỉnh/thành, phường/xã) | ✅ `custom/plugin/ProvincesVn` |
 | `ShippingCarrier` | ≥ 1 | `manual` (nhập mã vận đơn) | Core (trung lập) | `modules/Fulfillment/Application/Carriers` |
 | `NotificationChannel` | ≥ 1 | `mail` | Core (trung lập) | `modules/Notification/Application/Channels` |
 | `OtpSender` | ≥ 1 | `email` (`log` chỉ dev) | Core (trung lập) | `modules/Customer/Application/OtpSenders` (contract ở Shared, dùng chung cho nhân viên) |
@@ -210,7 +210,7 @@ Giá trị **thị trường và vận hành** (múi giờ, ngôn ngữ, tiền 
 
 Ngoại lệ có chủ đích (giai đoạn SME, [vision §2.1](../00-overview/vision.md#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên) — giữ đơn giản, không trừu tượng hoá trước nhu cầu; ghi ở backlog [§6b L27](../20-roadmap/reference-parity-refactor.md)):
 
-- **Địa chỉ hai cấp** (`province_*`, `ward_*`) là hình dạng địa chỉ trong schema và contract của Core; dữ liệu địa giới do plugin `vani.provinces-vn` cung cấp qua `AddressDirectory`.
+- **Địa chỉ một khuôn cho mọi nước**: `country_code`, `region_code`, `region`, `city_code`, `city`, `postal_code`, `street_line`. Danh mục địa giới và tên hai cấp của từng nước do plugin cung cấp qua `AddressDirectory` (Việt Nam: `vani.provinces-vn`).
 - **Middleware storefront** do Storefront khai báo qua `StorefrontRouteMiddleware` để Shared và Extension dùng khi đăng ký route. Khoá request `order_source` dùng hằng số `ResolveStorefrontContext::SOURCE_ATTRIBUTE`.
 - **`Shared\Domain\Text\VietnameseText`** (bỏ dấu để tìm kiếm, SMS) ở vòng 0.
 

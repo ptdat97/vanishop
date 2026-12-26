@@ -254,7 +254,7 @@ it('trang checkout và lượt tính lại báo giá: giỏ và khuyến mãi đ
     expect($count(fn () => $this->get('/thanh-toan')->assertOk()))->toBe(['carts' => 1, 'promotions' => 1])
         ->and($count(fn () => $this->post('/thanh-toan', [
             'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678'],
-            'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
+            'shipping_address' => ['region_code' => '29', 'city_code' => '70101065', 'street_line' => '12 Lê Lợi'],
             'shipping_method' => 'standard', 'payment_method' => 'cod', 'action' => 'quote',
         ], ['X-Vani-Checkout-View' => 'quote'])->assertOk()))->toBe(['carts' => 1, 'promotions' => 1]);
 });
@@ -267,7 +267,7 @@ it('đặt hàng: giỏ dựng một lần (trong khoá), ô mã trống không 
     DB::enableQueryLog();
     $this->post('/thanh-toan', [
         'contact' => ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'email' => 'lan@example.com'],
-        'shipping_address' => ['province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi'],
+        'shipping_address' => ['region_code' => '29', 'city_code' => '70101065', 'street_line' => '12 Lê Lợi'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 330_000, 'idempotency_key' => 'native-order-0001',
     ])->assertRedirectContains('/don-hang/');
     $built = count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_starts_with($sql, 'select * from "cart_lines"')));

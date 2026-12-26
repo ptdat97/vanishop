@@ -195,9 +195,9 @@ it('một lượt mua từ trang chủ: dải trượt, thêm nhanh, đọc đá
         ->assertPathIs('/thanh-toan')
         ->fill('#contact\\.full_name', 'Trần Minh Anh')
         ->fill('#contact\\.phone', '0987654321')
-        ->select('#province_code', '29')
-        ->type('[data-ward-filter]', 'ben thanh')
-        ->assertValue('#ward_code', '70101065')
+        ->select('#region_code', '29')
+        ->type('[data-city-filter]', 'ben thanh')
+        ->assertValue('#city_code', '70101065')
         ->fill('#shipping_address\\.street_line', '45 Nguyễn Huệ')
         ->click('label:has(input[name="payment_method"][value="cod"])')
         ->wait(0.8);

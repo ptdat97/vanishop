@@ -128,42 +128,36 @@
         "shipping_address": {
             "type": "object",
             "required": [
-                "province_name",
-                "ward_name",
-                "street_line",
-                "country_code"
+                "country_code",
+                "region",
+                "city",
+                "street_line"
             ],
             "properties": {
-                "province_name": {
-                    "type": "string"
-                },
-                "ward_name": {
-                    "type": "string"
-                },
-                "street_line": {
-                    "type": "string"
-                },
-                "province_code": {
-                    "type": "string"
-                },
-                "ward_code": {
-                    "type": "string"
-                },
-                "country_code": {
-                    "type": "string",
-                    "pattern": "^[A-Z]{2}$"
-                },
-                "city": {
+                "region_code": {
                     "type": "string"
                 },
                 "region": {
                     "type": "string"
                 },
+                "city_code": {
+                    "type": "string"
+                },
+                "city": {
+                    "type": "string"
+                },
                 "postal_code": {
                     "type": "string"
+                },
+                "street_line": {
+                    "type": "string"
+                },
+                "country_code": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$"
                 }
             },
-            "description": "Nước không dùng tỉnh/phường: tỉnh/phường là chuỗi rỗng, có `city`, `region`, `postal_code`."
+            "description": "Khuôn chung mọi nước. `region`: tỉnh, bang, vùng; `city`: thành phố (Việt Nam: phường/xã). Trường không dùng là chuỗi rỗng; xem bằng tra cứu đơn thì không có mã và mã bưu chính."
         },
         "shipping_method": {
             "type": [

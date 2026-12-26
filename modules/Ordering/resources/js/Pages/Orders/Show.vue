@@ -26,6 +26,7 @@ import StatusCard from '../../Components/OrderShow/StatusCard.vue';
 import {
     actionClass,
     type AddressDirectory,
+    type AddressFormat,
     type OrderView,
     type PanelAction,
     type StatusCardData,
@@ -116,7 +117,7 @@ const props = defineProps<{
 
     streetHidden: boolean;
     addressLines: string[];
-    addressInternational: boolean;
+    addressFormat: AddressFormat;
     addressDirectory: AddressDirectory | null;
 }>();
 
@@ -423,7 +424,7 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
 
             <!-- Shipping address -->
             <ShippingAddressCard :url="url" :address="order.shippingAddress" :lock-version="order.lockVersion"
-                :can-edit="can.change_address" :street-hidden="streetHidden" :international="addressInternational" :address-lines="addressLines" :address-directory="addressDirectory" />
+                :can-edit="can.change_address" :street-hidden="streetHidden" :address-format="addressFormat" :address-lines="addressLines" :address-directory="addressDirectory" />
 
             <!-- Extension panels -->
             <section v-for="(panel, index) in panels" :key="index"

@@ -45,8 +45,8 @@ final class PaymentMethods
 
         return new PaymentContext(
             amount: $totals->grandTotal,
-            provinceCode: $text('province_code'),
-            wardCode: $text('ward_code'),
+            regionCode: $text('region_code'),
+            cityCode: $text('city_code'),
             shippingMethod: $totals->shipping?->code,
             shippingSource: $totals->shipping?->source,
             itemCount: array_sum(array_map(fn (TotalsLine $line): int => $line->quantity, $totals->lines)),

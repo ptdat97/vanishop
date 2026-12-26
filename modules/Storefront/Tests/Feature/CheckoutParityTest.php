@@ -36,7 +36,7 @@ dataset('checkout scenarios', [
     'mã giảm giá hợp lệ' => [[], 'GIAM10', 300_000],
     'mã không tồn tại: bỏ mã, vẫn đặt đơn' => [[], 'KHONGCO', 330_000],
     'SĐT sai' => [['contact' => ['phone' => '123']], null, 330_000],
-    'thiếu phường' => [['shipping_address' => ['ward_code' => '']], null, 330_000],
+    'thiếu phường' => [['shipping_address' => ['city_code' => '']], null, 330_000],
     'tổng khách thấy đã cũ' => [[], null, 1],
 ]);
 
@@ -76,19 +76,13 @@ it('kết quả song kênh đúng như mong đợi (không phải cùng sai)', f
 });
 
 /**
- * Trường lỗi của phản hồi API theo cùng quy ước với form Blade: lỗi có trường → tên trường (tỉnh/phường quy về `*_code` khi
- * có danh mục địa giới); lỗi không gắn trường (tổng đã đổi…) → `business`.
+ * Trường lỗi của phản hồi API theo cùng quy ước với form Blade: lỗi có trường → tên trường; lỗi không gắn trường (tổng đã đổi…) → `business`.
  *
  * @return list<string>
  */
 function apiErrorFields(TestResponse $response): array
 {
     $fields = array_values(array_filter(array_map(fn (array $issue): ?string => $issue['field'] ?? null, (array) $response->json('error.details.issues'))));
-    $fields = array_map(fn (string $field): string => match (true) {
-        str_starts_with($field, 'shipping_address.province') => 'shipping_address.province_code',
-        str_starts_with($field, 'shipping_address.ward') => 'shipping_address.ward_code',
-        default => $field,
-    }, $fields);
 
     return $fields === [] ? ['business'] : $fields;
 }

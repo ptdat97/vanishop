@@ -32,6 +32,7 @@ use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Http\Requests\StockChangeRequest;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Shared\Http\ListPage;
+use Modules\Shared\Support\Countries;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class StockController
@@ -78,7 +79,7 @@ final class StockController
                 'import' => route('admin.inventory.stock.import'),
                 'movements' => route('admin.inventory.movements.index'),
                 // Danh mục tỉnh/thành cho form Kho chính (AddressDirectory của plugin, qua Storefront API); không có → nhập mã tay.
-                'provinces' => url('/api/storefront/v1/address/provinces'),
+                'regions' => url('/api/storefront/v1/address/'.Countries::store().'/regions'),
                 'locations' => array_values(array_filter(array_map(fn (StockPageLink $link): ?string => $link->url(), $managed)))[0] ?? null,
                 'main_location' => $managed === [] && $canManageLocations && count($result['locations']) === 1 ? route('admin.inventory.stock.location', $result['locations'][0]->id) : null,
                 'default_location' => $canManageLocations && $result['locations'] === [] ? route('admin.inventory.stock.default-location') : null,
@@ -89,7 +90,7 @@ final class StockController
             'variantTotal' => $result['total_variants'],
             'threshold' => $lowStock->value(),
             'warnings' => ['no_location' => $result['locations'] === [], 'no_online_location' => $result['locations'] !== [] && $online === []],
-            'mainLocation' => count($result['locations']) === 1 ? $result['locations'][0]->only(['id', 'name', 'address', 'province_code', 'lock_version']) : null,
+            'mainLocation' => count($result['locations']) === 1 ? $result['locations'][0]->only(['id', 'name', 'address', 'region_code', 'lock_version']) : null,
             'locations' => array_map(fn (Location $location): array => [
                 'id' => $location->id, 'code' => $location->code, 'name' => $location->name,
                 'external' => ! $location->managesOnHand(), 'online' => $location->status === 'active' && $location->ships_online_orders,
@@ -209,7 +210,7 @@ final class StockController
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'address' => ['nullable', 'string', 'max:255'],
-            'province_code' => ['nullable', 'string', 'max:16'],
+            'region_code' => ['nullable', 'string', 'max:16'],
             'lock_version' => ['required', 'integer', 'min:0'],
         ]);
         $locations->save(Arr::except($data, 'lock_version'), $record, (int) $data['lock_version']);

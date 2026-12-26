@@ -29,7 +29,7 @@ final class LocationRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::in(LocationData::TYPES)],
             'address' => ['nullable', 'string', 'max:255'],
-            'province_code' => ['nullable', 'string', 'max:16'],
+            'region_code' => ['nullable', 'string', 'max:16'],
             'ships_online_orders' => ['required', 'boolean'],
             'allows_pickup' => ['required', 'boolean'],
             'accepts_returns' => ['required', 'boolean'],

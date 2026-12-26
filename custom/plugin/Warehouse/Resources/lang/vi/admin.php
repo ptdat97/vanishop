@@ -16,7 +16,7 @@ return [
         'higher_priority_reserves_stock_first' => 'Cao hơn được giữ hàng trước.',
         'manages_physical_stock' => 'Quản lý tồn vật lý',
         'name' => 'Tên',
-        'province_city_code' => 'Mã tỉnh/thành',
+        'region_code' => 'Mã tỉnh/bang/vùng',
         'receives_returns' => 'Nhận hàng trả',
         'ships_online_orders' => 'Giao đơn online',
         'status' => 'Trạng thái',

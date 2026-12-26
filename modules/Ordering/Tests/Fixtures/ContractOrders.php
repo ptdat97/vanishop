@@ -29,7 +29,7 @@ final class ContractOrders
             'currency_code' => 'VND', 'order_status' => 'pending', 'payment_status' => 'cod_pending', 'fulfillment_status' => 'unfulfilled',
             'payment_method' => 'cod', 'subtotal_amount' => 300_000, 'discount_amount' => 0, 'shipping_amount' => 30_000, 'tax_amount' => 0,
             'total_amount' => 330_000, 'customer_snapshot' => json_encode(['full_name' => 'Khách thử', 'phone' => $phone]),
-            'shipping_address' => json_encode(['full_name' => 'Khách thử', 'phone' => $phone, 'province_code' => '01', 'street_line' => '1 Phố Huế']),
+            'shipping_address' => json_encode(['full_name' => 'Khách thử', 'phone' => $phone, 'country_code' => 'VN', 'region_code' => '01', 'street_line' => '1 Phố Huế']),
             'shipping_method' => '{}', 'reservation_key' => 'ct-'.$n, 'placed_at' => $now, 'created_at' => $now, 'updated_at' => $now,
             ...$overrides,
         ]);

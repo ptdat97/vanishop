@@ -19,8 +19,8 @@ beforeEach(function () {
     ['brand' => $this->brand, 's' => $this->s] = C::store();
     $this->token = H::login($this);
     $this->address = fn (array $overrides = []): array => [
-        'full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'province_code' => '29', 'province_name' => 'Thành phố Hồ Chí Minh',
-        'ward_code' => '70101065', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi', ...$overrides,
+        'full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'region_code' => '29', 'region' => 'Thành phố Hồ Chí Minh',
+        'city_code' => '70101065', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi', ...$overrides,
     ];
 });
 
@@ -139,27 +139,27 @@ it('xoá tài khoản chưa có mật khẩu (đăng nhập OTP/mạng xã hội
 });
 
 it('sổ địa chỉ theo danh mục địa giới: mã sai/không khớp → 422, tên lấy theo danh mục; địa chỉ cũ vẫn đổi mặc định được', function () {
-    $this->postJson(H::API.'/me/addresses', ($this->address)(['ward_code' => '10101003']), H::auth($this->token))
+    $this->postJson(H::API.'/me/addresses', ($this->address)(['city_code' => '10101003']), H::auth($this->token))
         ->assertStatus(422)->assertJsonPath('error.code', 'customer.address_invalid');
 
-    $id = $this->postJson(H::API.'/me/addresses', ($this->address)(['province_name' => null, 'ward_name' => 'sai tên']), H::auth($this->token))->assertCreated()
-        ->assertJsonPath('data.province_name', 'Thành phố Hồ Chí Minh')->assertJsonPath('data.ward_name', 'Phường Bến Thành')->json('data.id');
+    $id = $this->postJson(H::API.'/me/addresses', ($this->address)(['region' => null, 'city' => 'sai tên']), H::auth($this->token))->assertCreated()
+        ->assertJsonPath('data.region', 'Thành phố Hồ Chí Minh')->assertJsonPath('data.city', 'Phường Bến Thành')->json('data.id');
 
     // Địa chỉ lưu trước sắp xếp 07/2025 (mã cũ): đổi nhãn/mặc định không bị chặn; đổi tỉnh/phường thì phải hợp lệ.
-    CustomerAddress::query()->whereKey($id)->update(['province_code' => '79', 'ward_code' => '26734']);
+    CustomerAddress::query()->whereKey($id)->update(['region_code' => '79', 'city_code' => '26734']);
     $this->patchJson(H::API."/me/addresses/{$id}", ['label' => 'Nhà cũ', 'is_default' => true], H::auth($this->token))->assertOk()->assertJsonPath('data.label', 'Nhà cũ');
-    $this->patchJson(H::API."/me/addresses/{$id}", ['ward_code' => '26735'], H::auth($this->token))->assertStatus(422);
+    $this->patchJson(H::API."/me/addresses/{$id}", ['city_code' => '26735'], H::auth($this->token))->assertStatus(422);
 });
 
 it('cửa hàng không có danh mục địa giới: API lưu địa chỉ bằng tên tỉnh/phường (cùng luật với form Blade, ADR-044)', function () {
     app()->instance(ShippingAddresses::class, new Addresses(fn (): array => []));
-    $free = ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'province_name' => 'Hà Nội', 'ward_name' => 'Phường Tràng Tiền', 'street_line' => '1 Tràng Tiền'];
+    $free = ['full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'region' => 'Hà Nội', 'city' => 'Phường Tràng Tiền', 'street_line' => '1 Tràng Tiền'];
 
     $this->postJson(H::API.'/me/addresses', $free, H::auth($this->token))->assertCreated()
-        ->assertJsonPath('data.province_name', 'Hà Nội')->assertJsonPath('data.ward_name', 'Phường Tràng Tiền');
+        ->assertJsonPath('data.region', 'Hà Nội')->assertJsonPath('data.city', 'Phường Tràng Tiền');
     // Không danh mục thì tên là bắt buộc.
-    $this->postJson(H::API.'/me/addresses', [...$free, 'province_name' => ''], H::auth($this->token))
-        ->assertStatus(422)->assertJsonPath('error.details.0.field', 'province_name');
+    $this->postJson(H::API.'/me/addresses', [...$free, 'region' => ''], H::auth($this->token))
+        ->assertStatus(422)->assertJsonPath('error.details.0.field', 'region');
 });
 
 it('sổ địa chỉ nhận nước đang giao tới, trường bắt buộc và số điện thoại theo nước (ADR-061 §6)', function () {
@@ -170,19 +170,24 @@ it('sổ địa chỉ nhận nước đang giao tới, trường bắt buộc v�
 
     app(MarketSetup::class)->addRate(ExchangeRate::perUnit('USD', Money::vnd(25_000)));
     app(MarketSetup::class)->save('intl', ['US'], true);
-    $this->postJson(H::API.'/me/addresses', [...$us, 'region' => ''], H::auth($this->token))->assertStatus(422)->assertJsonPath('error.code', 'customer.address_invalid');
+    $this->postJson(H::API.'/me/addresses', [...$us, 'region' => ''], H::auth($this->token))->assertStatus(422)->assertJsonPath('error.details.0.field', 'region');
     $this->postJson(H::API.'/me/addresses', [...$us, 'phone' => '0912345678'], H::auth($this->token))->assertStatus(422)->assertJsonPath('error.details.0.field', 'phone');
 
     $id = $this->postJson(H::API.'/me/addresses', $us, H::auth($this->token))->assertCreated()
-        ->assertJsonPath('data.country_code', 'US')->assertJsonPath('data.province_code', '')
+        ->assertJsonPath('data.country_code', 'US')->assertJsonPath('data.region_code', null)
         ->assertJsonPath('data.formatted', '1 Market St, San Francisco, CA 94105, Hoa Kỳ')->json('data.id');
     // Sửa một phần không gửi nước: giữ nước đã lưu.
     $this->patchJson(H::API."/me/addresses/{$id}", ['phone' => '+14155550199', 'city' => 'Oakland'], H::auth($this->token))->assertOk()
         ->assertJsonPath('data.country_code', 'US')->assertJsonPath('data.city', 'Oakland')->assertJsonPath('data.phone', '+14155550199');
+    // Đổi nước: vùng của nước cũ không theo sang.
+    app(MarketSetup::class)->save('intl', ['US', 'FR'], true);
+    $this->patchJson(H::API."/me/addresses/{$id}", ['country_code' => 'FR', 'phone' => '+33612345678', 'city' => 'Paris', 'postal_code' => '75001'], H::auth($this->token))->assertOk()
+        ->assertJsonPath('data.formatted', '1 Market St, Paris, 75001, Pháp')->assertJsonPath('data.region', null);
+    $this->patchJson(H::API."/me/addresses/{$id}", ['country_code' => 'US', 'phone' => '+14155550199', 'city' => 'Oakland', 'region' => 'CA', 'postal_code' => '94601'], H::auth($this->token))->assertOk();
     $this->patchJson(H::API."/me/addresses/{$id}", ['phone' => '0912345678'], H::auth($this->token))->assertStatus(422);
 });
 
 it('địa chỉ không gửi nước thuộc nước của cửa hàng', function () {
     $this->postJson(H::API.'/me/addresses', ($this->address)(), H::auth($this->token))->assertCreated()
-        ->assertJsonPath('data.country_code', 'VN')->assertJsonPath('data.city', null);
+        ->assertJsonPath('data.country_code', 'VN')->assertJsonPath('data.city', 'Phường Bến Thành');
 });

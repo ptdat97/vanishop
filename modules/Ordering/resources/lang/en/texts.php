@@ -73,7 +73,7 @@ return [
         'payment' => 'Payment',
         'phone_number' => 'Phone number',
         'products' => 'Products',
-        'province_city' => 'Province/city',
+        'region' => 'State/province/region',
         'quantity' => 'Quantity',
         'shipping_fee' => 'Shipping fee',
         'source' => 'Source',
@@ -81,7 +81,7 @@ return [
         'subtotal' => 'Subtotal',
         'total' => 'Total',
         'unit_price' => 'Unit price',
-        'ward' => 'Ward',
+        'city' => 'City/ward',
     ],
     'ordering_service_provider' => [
         'cancel_order' => 'Cancel order',

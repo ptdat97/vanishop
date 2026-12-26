@@ -1070,7 +1070,7 @@ class Modules\Inventory\Contracts\Data\LocationData
   1 => 'store',
   2 => 'virtual',
 )
-  __construct(int $id, string $code, string $name, string $type, ?string $address, ?string $provinceCode, bool $shipsOnlineOrders, bool $allowsPickup, bool $acceptsReturns, string $stockAuthority, int $priority, string $status, int $lockVersion)
+  __construct(int $id, string $code, string $name, string $type, ?string $address, ?string $regionCode, bool $shipsOnlineOrders, bool $allowsPickup, bool $acceptsReturns, string $stockAuthority, int $priority, string $status, int $lockVersion)
   managesOnHand(): bool
   toArray(): array
 class Modules\Inventory\Contracts\Data\ReservationLine
@@ -1582,7 +1582,7 @@ enum Modules\Payment\Contracts\Data\InitiationType
   static from(string|int $value): static
   static tryFrom(string|int $value): ?static
 class Modules\Payment\Contracts\Data\PaymentContext
-  __construct(Modules\Shared\Domain\Money\Money $amount, ?string $provinceCode = NULL, ?string $wardCode = NULL, ?string $shippingMethod = NULL, ?string $shippingSource = NULL, int $itemCount = 0, string $channel = 'web', ?string $countryCode = NULL)
+  __construct(Modules\Shared\Domain\Money\Money $amount, ?string $regionCode = NULL, ?string $cityCode = NULL, ?string $shippingMethod = NULL, ?string $shippingSource = NULL, int $itemCount = 0, string $channel = 'web', ?string $countryCode = NULL)
 class Modules\Payment\Contracts\Data\PaymentData
   __construct(string $publicId, string $gatewayCode, string $orderNumber, Modules\Shared\Domain\Money\Money $amount, string $status, ?string $gatewayReference, ?DateTimeImmutable $expiresAt, ?string $returnUrl = NULL, array $customer = array (
   'full_name' => '',
@@ -2036,10 +2036,12 @@ interface Modules\Shared\Contracts\AddressDirectory
   const TAG = 'vani.address.directories'
   code(): string
   countryCode(): string
-  provinces(): array
-  wards(string $provinceCode): array
-  province(string $provinceCode): ?array
-  ward(string $provinceCode, string $wardCode): ?array
+  labels(): array
+  usesPostalCode(): bool
+  regions(): array
+  cities(string $regionCode): array
+  region(string $regionCode): ?array
+  city(string $regionCode, string $cityCode): ?array
 interface Modules\Shared\Contracts\AlertChannel
   const TAG = 'vani.alert-channels'
   code(): string
@@ -2228,6 +2230,7 @@ interface Modules\Shared\Contracts\Settings
 interface Modules\Shared\Contracts\ShippingAddresses
   country(array $address): string
   directory(?string $countryCode = NULL): ?Modules\Shared\Contracts\AddressDirectory
+  format(string $countryCode): array
   missing(array $address): array
   normalize(array $address): ?array
 interface Modules\Shared\Contracts\StoreCountries

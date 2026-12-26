@@ -9,8 +9,8 @@ use Modules\Shared\Contracts\AddressDirectory;
 use Modules\Shared\Support\Countries;
 
 /**
- * Contract test cho AddressDirectory. Kiểm tra: mã; danh sách tỉnh không rỗng, {code, name} chuỗi, mã không trùng; tra
- * tỉnh/phường khớp danh sách; phường sai tỉnh hoặc mã lạ → null. Dữ liệu tĩnh — không I/O mạng.
+ * Contract test cho AddressDirectory. Kiểm tra: mã; danh sách vùng không rỗng, {code, name} chuỗi, mã không trùng; tên
+ * hai cấp có chữ; tra mã khớp danh sách; thành phố sai vùng hoặc mã lạ → null. Dữ liệu tĩnh — không I/O mạng.
  */
 final class AddressDirectoryContract
 {
@@ -20,30 +20,31 @@ final class AddressDirectoryContract
     public static function define(string $label, Closure $directory): void
     {
         describe("AddressDirectory contract: {$label}", function () use ($directory): void {
-            it('có mã, mã nước ISO; tỉnh {code, name}, không trùng mã', function () use ($directory): void {
+            it('có mã, mã nước ISO, tên hai cấp; vùng {code, name}, không trùng mã', function () use ($directory): void {
                 expect($directory()->code())->toMatch('/^[a-z][a-z0-9_-]*$/');
                 expect(Countries::exists($directory()->countryCode()))->toBeTrue();
-                $provinces = $directory()->provinces();
-                expect($provinces)->not->toBe([]);
-                foreach ($provinces as $province) {
-                    expect($province['code'])->toBeString()->and($province['code'])->not->toBe('')
-                        ->and($province['name'])->toBeString()->and($province['name'])->not->toBe('');
+                expect(trim($directory()->labels()['region']))->not->toBe('')->and(trim($directory()->labels()['city']))->not->toBe('');
+                $regions = $directory()->regions();
+                expect($regions)->not->toBe([]);
+                foreach ($regions as $region) {
+                    expect($region['code'])->toBeString()->and($region['code'])->not->toBe('')
+                        ->and($region['name'])->toBeString()->and($region['name'])->not->toBe('');
                 }
-                expect(count(array_unique(array_column($provinces, 'code'))))->toBe(count($provinces));
+                expect(count(array_unique(array_column($regions, 'code'))))->toBe(count($regions));
             });
 
-            it('tra tỉnh/phường khớp danh sách; sai tỉnh, mã lạ → null', function () use ($directory): void {
-                [$first, $second] = array_slice($directory()->provinces(), 0, 2) + [1 => null];
-                expect($directory()->province($first['code']))->toBe($first)
-                    ->and($directory()->province('ZZZ-KHONG-CO'))->toBeNull();
-                $wards = $directory()->wards($first['code']);
-                expect($wards)->not->toBe([])
-                    ->and($directory()->ward($first['code'], $wards[0]['code']))->toBe($wards[0])
-                    ->and($directory()->ward($first['code'], 'ZZZ-KHONG-CO'))->toBeNull();
+            it('tra vùng, thành phố khớp danh sách; sai vùng, mã lạ → null', function () use ($directory): void {
+                [$first, $second] = array_slice($directory()->regions(), 0, 2) + [1 => null];
+                expect($directory()->region($first['code']))->toBe($first)
+                    ->and($directory()->region('ZZZ-KHONG-CO'))->toBeNull();
+                $cities = $directory()->cities($first['code']);
+                expect($cities)->not->toBe([])
+                    ->and($directory()->city($first['code'], $cities[0]['code']))->toBe($cities[0])
+                    ->and($directory()->city($first['code'], 'ZZZ-KHONG-CO'))->toBeNull();
                 if ($second !== null) {
-                    expect($directory()->ward($second['code'], $wards[0]['code']))->toBeNull();
+                    expect($directory()->city($second['code'], $cities[0]['code']))->toBeNull();
                 }
-                expect($directory()->wards('ZZZ-KHONG-CO'))->toBe([]);
+                expect($directory()->cities('ZZZ-KHONG-CO'))->toBe([]);
             });
         });
     }

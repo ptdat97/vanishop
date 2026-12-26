@@ -73,7 +73,7 @@ final class CheckoutController
             'voucherNotice' => $voucherNotice,
             'idempotencyKey' => (string) Str::ulid(),
             // Ô địa chỉ theo nước giao — AddressOptions::form().
-            'address' => $this->addresses->form($form['country'], $form['values']['shipping_address.province_code'] ?? '', App::getLocale()),
+            'address' => $this->addresses->form($form['country'], $form['values']['shipping_address.region_code'] ?? '', App::getLocale()),
         ]);
     }
 
@@ -227,14 +227,7 @@ final class CheckoutController
         }
         $errors = [];
         foreach ((array) ($exception->details()['issues'] ?? []) as $issue) {
-            $field = $issue['field'] ?? null;
-            $field = match (true) {
-                $field === null => 'business',
-                str_starts_with($field, 'shipping_address.province') => $this->addresses->directory() !== null ? 'shipping_address.province_code' : 'shipping_address.province_name',
-                str_starts_with($field, 'shipping_address.ward') => $this->addresses->directory() !== null ? 'shipping_address.ward_code' : 'shipping_address.ward_name',
-                default => $field,
-            };
-            $errors[$field] ??= (string) $issue['message'];
+            $errors[$issue['field'] ?? 'business'] ??= (string) $issue['message'];
         }
 
         return $errors === [] ? ['business' => $exception->getMessage()] : $errors;

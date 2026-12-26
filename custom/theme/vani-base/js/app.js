@@ -227,95 +227,95 @@ mountCartPage();
 const LETTER_D_STROKE = new RegExp(String.fromCharCode(0x111), 'gi'); // đ/Đ
 const foldVietnamese = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(LETTER_D_STROKE, 'd').toLowerCase().trim();
 
-/** Ô tìm phường/xã (`[data-ward-filter]`) lọc danh sách đang có của select; hiện khi danh sách dài. */
-function mountWardFilter(filter, ward) {
+/** Ô tìm cấp địa giới dưới vùng (`[data-city-filter]`, vd. phường/xã) lọc danh sách đang có của select; hiện khi danh sách dài. */
+function mountCityFilter(filter, city) {
     let all = [];
     const remember = () => {
-        all = [...ward.options].filter((option) => option.value !== '').map((option) => ({ value: option.value, label: option.textContent, key: foldVietnamese(option.textContent) }));
+        all = [...city.options].filter((option) => option.value !== '').map((option) => ({ value: option.value, label: option.textContent, key: foldVietnamese(option.textContent) }));
         filter.value = '';
         filter.hidden = all.length < 15;
     };
     filter.addEventListener('input', () => {
         const query = foldVietnamese(filter.value);
-        const selected = ward.value;
+        const selected = city.value;
         const matches = all.filter((item) => item.key.includes(query));
         const current = all.find((item) => item.value === selected);
         const options = current && !matches.includes(current) && matches.length !== 1 ? [current, ...matches] : matches;
-        ward.replaceChildren(
-            new Option(matches.length ? t('choose_ward') : t('wards_no_match'), ''),
+        city.replaceChildren(
+            new Option(matches.length ? city.dataset.choose : city.dataset.noMatch, ''),
             ...options.map((item) => new Option(item.label, item.value, false, item.value === selected)),
         );
         if (matches.length === 1 && matches[0].value !== selected) {
-            ward.value = matches[0].value;
-            ward.dispatchEvent(new Event('change', { bubbles: true }));
+            city.value = matches[0].value;
+            city.dispatchEvent(new Event('change', { bubbles: true }));
         }
     });
     // Enter trong ô tìm không gửi form.
     filter.addEventListener('keydown', (event) => {
         if (event.key === 'Enter') {
             event.preventDefault();
-            ward.focus();
+            city.focus();
         }
     });
     remember();
     return remember;
 }
 
-// Checkout / sổ địa chỉ: chọn tỉnh → tải phường/xã từ Storefront API.
-document.querySelectorAll('[data-province-select]').forEach((province) => {
-    const ward = province.form?.querySelector('[data-ward-select]');
-    if (!ward) {
+// Checkout / sổ địa chỉ: chọn vùng (tỉnh) → tải cấp dưới (phường/xã) từ Storefront API.
+document.querySelectorAll('[data-region-select]').forEach((region) => {
+    const city = region.form?.querySelector('[data-city-select]');
+    if (!city) {
         return;
     }
-    const filter = province.form.querySelector('[data-ward-filter]');
-    const retry = province.form.querySelector('[data-ward-retry]');
-    const rememberWards = filter ? mountWardFilter(filter, ward) : () => {};
-    let wardRequest;
+    const filter = region.form.querySelector('[data-city-filter]');
+    const retry = region.form.querySelector('[data-city-retry]');
+    const rememberCities = filter ? mountCityFilter(filter, city) : () => {};
+    let cityRequest;
 
     const setLoading = (loading) => {
-        ward.disabled = loading;
-        if (loading) ward.setAttribute('aria-busy', 'true');
-        else ward.removeAttribute('aria-busy');
+        city.disabled = loading;
+        if (loading) city.setAttribute('aria-busy', 'true');
+        else city.removeAttribute('aria-busy');
         if (retry) retry.disabled = loading;
-        ward.dispatchEvent(new Event('vani:wards-state'));
+        city.dispatchEvent(new Event('vani:cities-state'));
     };
-    province.vaniLoadWards = async (selected = '') => {
-        wardRequest?.abort();
+    region.vaniLoadCities = async (selected = '') => {
+        cityRequest?.abort();
         const controller = new AbortController();
-        wardRequest = controller;
-        if (!province.value) {
+        cityRequest = controller;
+        if (!region.value) {
             if (retry) retry.hidden = true;
-            ward.replaceChildren(new Option(t('province_first'), ''));
-            rememberWards();
+            city.replaceChildren(new Option(city.dataset.regionFirst, ''));
+            rememberCities();
             setLoading(false);
             return;
         }
-        ward.replaceChildren(new Option(t('wards_loading'), ''));
+        city.replaceChildren(new Option(t('divisions_loading'), ''));
         if (filter) filter.hidden = true;
         setLoading(true);
         try {
-            const { data } = await request('GET', `${province.dataset.wardsUrl}/${encodeURIComponent(province.value)}/wards`, null, { signal: controller.signal });
+            const { data } = await request('GET', `${region.dataset.regionsUrl}/${encodeURIComponent(region.value)}/cities`, null, { signal: controller.signal });
             if (controller.signal.aborted) return;
-            ward.replaceChildren(new Option(t('choose_ward'), ''), ...data.map((item) => new Option(item.name, item.code, false, item.code === selected)));
+            city.replaceChildren(new Option(city.dataset.choose, ''), ...data.map((item) => new Option(item.name, item.code, false, item.code === selected)));
             if (retry) retry.hidden = true;
         } catch {
             if (controller.signal.aborted) return;
-            ward.replaceChildren(new Option(t('wards_failed'), ''));
+            city.replaceChildren(new Option(t('divisions_failed'), ''));
             if (retry) retry.hidden = false;
         } finally {
             if (!controller.signal.aborted) {
-                rememberWards();
+                rememberCities();
                 setLoading(false);
             }
         }
     };
-    province.addEventListener('change', () => province.vaniLoadWards());
-    // Khách chọn tỉnh trước khi script chạy (mạng chậm): sự kiện `change` đã qua, danh sách phường còn của tỉnh server in ra.
-    const rendered = [...province.options].find((option) => option.defaultSelected)?.value ?? '';
-    if (province.value !== rendered) province.vaniLoadWards();
+    region.addEventListener('change', () => region.vaniLoadCities());
+    // Khách chọn vùng trước khi script chạy (mạng chậm): sự kiện `change` đã qua, danh sách cấp dưới còn của vùng server in ra.
+    const rendered = [...region.options].find((option) => option.defaultSelected)?.value ?? '';
+    if (region.value !== rendered) region.vaniLoadCities();
     retry?.addEventListener('click', async () => {
-        await province.vaniLoadWards();
-        if (retry.hidden && !ward.disabled) ward.focus();
+        await region.vaniLoadCities();
+        if (retry.hidden && !city.disabled) city.focus();
     });
 });
 

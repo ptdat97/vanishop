@@ -7,16 +7,14 @@
         "label",
         "full_name",
         "phone",
-        "province_code",
-        "province_name",
-        "ward_code",
-        "ward_name",
+        "country_code",
+        "region_code",
+        "region",
+        "city_code",
+        "city",
+        "postal_code",
         "street_line",
         "is_default",
-        "country_code",
-        "city",
-        "region",
-        "postal_code",
         "formatted"
     ],
     "properties": {
@@ -35,18 +33,6 @@
         "phone": {
             "type": "string"
         },
-        "province_code": {
-            "type": "string"
-        },
-        "province_name": {
-            "type": "string"
-        },
-        "ward_code": {
-            "type": "string"
-        },
-        "ward_name": {
-            "type": "string"
-        },
         "street_line": {
             "type": "string"
         },
@@ -56,19 +42,35 @@
         "country_code": {
             "type": "string",
             "pattern": "^[A-Z]{2}$",
-            "description": "ISO 3166-1. Nước không dùng tỉnh/phường: bốn trường tỉnh/phường là chuỗi rỗng, dùng `city`, `region`, `postal_code`."
+            "description": "ISO 3166-1."
         },
-        "city": {
+        "region_code": {
             "type": [
                 "string",
                 "null"
-            ]
+            ],
+            "description": "Mã theo danh mục địa giới (`/address/{country}/regions`); null khi nước đó nhập tay."
         },
         "region": {
             "type": [
                 "string",
                 "null"
-            ]
+            ],
+            "description": "Tỉnh, bang, vùng."
+        },
+        "city_code": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Mã theo danh mục địa giới; null khi nước đó nhập tay."
+        },
+        "city": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Thành phố; cấp dưới của vùng trong danh mục (Việt Nam: phường/xã)."
         },
         "postal_code": {
             "type": [

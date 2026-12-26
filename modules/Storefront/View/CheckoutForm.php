@@ -31,13 +31,11 @@ final class CheckoutForm
         'contact.phone' => 'contact.phone',
         'contact.email' => 'contact.email',
         'shipping_address.country_code' => 'country_code',
-        'shipping_address.city' => 'shipping_address.city',
+        'shipping_address.region_code' => 'region_code',
+        'shipping_address.city_code' => 'city_code',
         'shipping_address.region' => 'shipping_address.region',
+        'shipping_address.city' => 'shipping_address.city',
         'shipping_address.postal_code' => 'shipping_address.postal_code',
-        'shipping_address.province_code' => 'province_code',
-        'shipping_address.ward_code' => 'ward_code',
-        'shipping_address.province_name' => 'shipping_address.province_name',
-        'shipping_address.ward_name' => 'shipping_address.ward_name',
         'shipping_address.street_line' => 'shipping_address.street_line',
         'shipping_method' => 'checkout-shipping',
         'payment_method' => 'checkout-payment',
@@ -114,7 +112,7 @@ final class CheckoutForm
     private function addressFields(array $address): array
     {
         $fields = ['contact.full_name' => $address['full_name'] ?? null, 'contact.phone' => Phones::display(isset($address['phone']) ? (string) $address['phone'] : null)];
-        foreach (['province_code', 'province_name', 'ward_code', 'ward_name', 'city', 'region', 'postal_code', 'street_line'] as $key) {
+        foreach (['region_code', 'region', 'city_code', 'city', 'postal_code', 'street_line'] as $key) {
             $fields["shipping_address.{$key}"] = $address[$key] ?? null;
         }
 

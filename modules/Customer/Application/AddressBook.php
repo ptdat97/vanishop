@@ -13,13 +13,13 @@ use Modules\Shared\Support\Phones;
 
 /**
  * Sổ địa chỉ: tối đa 20, luôn đúng một địa chỉ mặc định khi sổ không rỗng. Có danh mục địa giới (plugin
- * `vani.provinces-vn`) → mã tỉnh/phường phải hợp lệ, tên lấy theo danh mục (cùng quy tắc checkout).
+ * `vani.provinces-vn`) → mã vùng, thành phố phải hợp lệ, tên lấy theo danh mục (cùng quy tắc checkout).
  */
 final class AddressBook
 {
     public const int MAX = 20;
 
-    private const array LOCATION_FIELDS = ['country_code', 'province_code', 'province_name', 'ward_code', 'ward_name', 'city', 'region', 'postal_code'];
+    private const array LOCATION_FIELDS = ['country_code', 'region_code', 'region', 'city_code', 'city', 'postal_code'];
 
     public function __construct(private readonly ShippingAddresses $addresses, private readonly Markets $markets) {}
 
@@ -61,8 +61,13 @@ final class AddressBook
     {
         return DB::transaction(function () use ($customerId, $addressId, $data): array {
             $address = $this->owned($customerId, $addressId);
-            // Chỉ kiểm tra lại theo danh mục khi đổi tỉnh/phường: địa chỉ cũ (mã trước 07/2025) vẫn đổi nhãn/mặc định được.
-            $address->update($this->normalize([...$address->toView(), ...$data], array_intersect_key($data, array_flip(self::LOCATION_FIELDS)) !== []));
+            $saved = $address->toView();
+            // Đổi nước: vùng, thành phố của nước cũ không còn đúng.
+            if (($data['country_code'] ?? $saved['country_code']) !== $saved['country_code']) {
+                $saved = array_diff_key($saved, array_flip(self::LOCATION_FIELDS));
+            }
+            // Chỉ kiểm tra lại theo danh mục khi đổi vùng, thành phố: địa chỉ cũ (mã trước 07/2025) vẫn đổi nhãn/mặc định được.
+            $address->update($this->normalize([...$saved, ...$data], array_intersect_key($data, array_flip(self::LOCATION_FIELDS)) !== []));
             if ($data['is_default'] ?? false) {
                 $this->makeDefault($customerId, $address->id);
             }
@@ -122,22 +127,9 @@ final class AddressBook
             'label' => isset($data['label']) && trim((string) $data['label']) !== '' ? trim((string) $data['label']) : null,
             'full_name' => trim((string) $data['full_name']),
             'phone' => (Phones::parse((string) $data['phone'], $country) ?? throw CustomerRejected::phoneInvalid())->e164,
-            ...$this->columns($location, $country),
+            ...array_map(fn (string $value): ?string => $value === '' ? null : $value, array_intersect_key($location, array_flip(self::LOCATION_FIELDS))),
+            'country_code' => $country,
             'street_line' => trim((string) $data['street_line']),
-        ];
-    }
-
-    /**
-     * @param  array<string, string>  $location
-     * @return array<string, string|null>
-     */
-    private function columns(array $location, string $country): array
-    {
-        $optional = fn (string $field): ?string => ($location[$field] ?? '') === '' ? null : $location[$field];
-
-        return [
-            ...array_intersect_key($location, array_flip(['province_code', 'province_name', 'ward_code', 'ward_name'])),
-            'country_code' => $country, 'city' => $optional('city'), 'region' => $optional('region'), 'postal_code' => $optional('postal_code'),
         ];
     }
 }

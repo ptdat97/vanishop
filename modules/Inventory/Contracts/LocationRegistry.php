@@ -24,7 +24,7 @@ interface LocationRegistry
     /**
      * Tạo (`$id` null) hoặc sửa kho. Dữ liệu đã validate dạng ở nơi gọi; mã trùng / lock_version cũ → ValidationException.
      *
-     * @param  array{code: string, name: string, type: string, address?: ?string, province_code?: ?string, ships_online_orders: bool, allows_pickup: bool, accepts_returns: bool, stock_authority: string, priority: int, status: string}  $data
+     * @param  array{code: string, name: string, type: string, address?: ?string, region_code?: ?string, ships_online_orders: bool, allows_pickup: bool, accepts_returns: bool, stock_authority: string, priority: int, status: string}  $data
      */
     public function save(array $data, ?int $id = null, ?int $expectedLockVersion = null): LocationData;
 }

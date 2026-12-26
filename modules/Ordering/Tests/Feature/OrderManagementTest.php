@@ -146,16 +146,16 @@ it('Admin: đổi địa chỉ trước khi giao (lưu địa chỉ cũ trong l�
     $order = ($this->order)();
     ($this->staff)();
     // Tên gửi lên bị thay bằng tên theo danh mục (vani.provinces-vn); mã sai/không khớp tỉnh → từ chối.
-    $address = ['province_code' => '01', 'province_name' => 'Hà Nội', 'ward_code' => '10101003', 'ward_name' => 'Ba Đình', 'street_line' => '1 Hoàng Diệu', 'reason' => 'Khách gọi đổi'];
+    $address = ['region_code' => '01', 'region' => 'Hà Nội', 'city_code' => '10101003', 'city' => 'Ba Đình', 'street_line' => '1 Hoàng Diệu', 'reason' => 'Khách gọi đổi'];
 
-    $this->put("{$this->admin}/{$order->id}/shipping-address", [...$address, 'ward_code' => '70101065', 'lock_version' => $order->lock_version])->assertSessionHasErrors('business');
+    $this->put("{$this->admin}/{$order->id}/shipping-address", [...$address, 'city_code' => '70101065', 'lock_version' => $order->lock_version])->assertSessionHasErrors('business');
     $this->put("{$this->admin}/{$order->id}/shipping-address", [...$address, 'lock_version' => $order->lock_version])->assertSessionHasNoErrors();
     $this->put("{$this->admin}/{$order->id}/shipping-address", [...$address, 'lock_version' => $order->lock_version])->assertSessionHasErrors('business');
     $this->post("{$this->admin}/{$order->id}/notes", ['note' => 'Giao sau 17h'])->assertSessionHasNoErrors();
 
     $event = DB::table('order_events')->where('order_id', $order->id)->where('type', 'address_changed')->first();
-    expect($order->fresh()->shipping_address)->toEqual(['province_code' => '01', 'province_name' => 'Thành phố Hà Nội', 'ward_code' => '10101003', 'ward_name' => 'Phường Ba Đình', 'street_line' => '1 Hoàng Diệu', 'country_code' => 'VN'])
-        ->and(json_decode($event->data, true)['from']['province_name'])->toBe('Thành phố Hồ Chí Minh')
+    expect($order->fresh()->shipping_address)->toEqual(['region_code' => '01', 'region' => 'Thành phố Hà Nội', 'city_code' => '10101003', 'city' => 'Phường Ba Đình', 'postal_code' => '', 'street_line' => '1 Hoàng Diệu', 'country_code' => 'VN'])
+        ->and(json_decode($event->data, true)['from']['region'])->toBe('Thành phố Hồ Chí Minh')
         ->and(DB::table('order_events')->where('type', 'note')->exists())->toBeTrue();
 
     DB::table('orders')->where('id', $order->id)->update(['fulfillment_status' => 'shipped']);
@@ -165,16 +165,15 @@ it('Admin: đổi địa chỉ trước khi giao (lưu địa chỉ cũ trong l�
 it('Admin: đổi địa chỉ của đơn giao nước ngoài giữ nguyên nước, bắt buộc trường theo nước đó', function () {
     ($this->place)();
     $order = ($this->order)();
-    $order->update(['shipping_address' => ['country_code' => 'US', 'street_line' => '1 Main St', 'city' => 'Austin', 'region' => 'TX', 'postal_code' => '78701',
-        'province_code' => '', 'province_name' => '', 'ward_code' => '', 'ward_name' => '']]);
+    $order->update(['shipping_address' => ['country_code' => 'US', 'street_line' => '1 Main St', 'city' => 'Austin', 'region' => 'TX', 'postal_code' => '78701', 'region_code' => '', 'city_code' => '']]);
     ($this->staff)();
     $change = fn (array $address) => $this->put("{$this->admin}/{$order->id}/shipping-address", ['street_line' => '9 Oak St', 'reason' => 'Khách đổi', 'lock_version' => $order->fresh()->lock_version, ...$address]);
 
     $change(['region' => 'TX', 'postal_code' => '75001'])->assertSessionHasErrors('city');
-    $change(['city' => 'Dallas', 'postal_code' => '75001'])->assertSessionHasErrors('business'); // Mỹ cần bang
+    $change(['city' => 'Dallas', 'postal_code' => '75001'])->assertSessionHasErrors('region'); // Mỹ cần bang
     $change(['city' => 'Dallas', 'region' => 'TX', 'postal_code' => '75001'])->assertSessionHasNoErrors();
 
-    expect($order->fresh()->shipping_address)->toMatchArray(['country_code' => 'US', 'city' => 'Dallas', 'postal_code' => '75001', 'street_line' => '9 Oak St', 'province_name' => '']);
+    expect($order->fresh()->shipping_address)->toMatchArray(['country_code' => 'US', 'city' => 'Dallas', 'postal_code' => '75001', 'street_line' => '9 Oak St', 'region' => 'TX', 'region_code' => '']);
 });
 
 it('lưu nguồn đơn từ X-Vani-Source và snapshot thương hiệu trên dòng đơn', function () {

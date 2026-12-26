@@ -61,7 +61,6 @@ use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\Code128;
 use Modules\Shared\Support\ContactMask;
-use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\ExternalCalls;
 use Modules\Shared\Support\MoneyFormatter;
 use Modules\Shared\Support\Phones;
@@ -192,7 +191,7 @@ final class OrderController
                 'age_hours' => (int) floor($order->placed_at->diffInMinutes(now()) / 60),
                 'customer' => (string) ($order->customer_snapshot['full_name'] ?? ''),
                 'phone' => Phones::display($order->customer_phone),
-                'province' => AddressLines::levels($order->shipping_address)[1],
+                'region' => AddressLines::levels($order->shipping_address)[1],
                 'items' => $order->lines->map(fn (OrderLine $line): array => ['sku' => $line->sku, 'quantity' => $line->quantity])->filter(fn (array $line): bool => $line['quantity'] > 0)->values()->all(),
                 'total' => $order->total_amount,
                 'currency' => $order->currency_code,
@@ -287,15 +286,15 @@ final class OrderController
             'extensions' => ['actions' => $screen->actions('order', 'detail'), 'tabs' => $screen->tabs('order', $order->id)],
             // Đổi size/màu (L41): tải khi mở hộp đổi (`only: ['variantChoices']`).
             'variantChoices' => Inertia::optional(fn (): array => app(LineVariantChoices::class)->forOrder($order->id)),
-            // Có danh mục địa giới: form đổi địa chỉ chọn tỉnh/phường (phường tải qua Storefront API).
             'streetHidden' => ! $contacts,
             'addressLines' => AddressLines::of($detail->shippingAddress),
-            // Nước không dùng tỉnh/phường (ADR-061): form đổi địa chỉ nhập thành phố, bang, mã bưu chính.
-            'addressInternational' => $addresses->country($detail->shippingAddress) !== Countries::store(),
-            'addressDirectory' => ($directory = $addresses->directory()) === null ? null : [
-                'provinces' => $directory->provinces(),
-                'wards' => ($code = (string) ($detail->shippingAddress['province_code'] ?? '')) === '' ? [] : $directory->wards($code),
-                'wards_url' => url('/api/storefront/v1/address/provinces'),
+            // Form đổi địa chỉ theo nước của đơn; có danh mục địa giới thì chọn vùng, thành phố (tải qua Storefront API).
+            'addressFormat' => $addresses->format($country = $addresses->country($detail->shippingAddress)),
+            'addressDirectory' => ($directory = $addresses->directory($country)) === null ? null : [
+                'labels' => $directory->labels(),
+                'regions' => $directory->regions(),
+                'cities' => $directory->cities((string) ($detail->shippingAddress['region_code'] ?? '')),
+                'url' => url("/api/storefront/v1/address/{$country}/regions"),
             ],
         ]);
     }
@@ -589,7 +588,7 @@ final class OrderController
 
     public function updateAddress(Order $order, ShippingAddressRequest $request, OrderCommands $commands): RedirectResponse
     {
-        $address = $request->safe()->only(['province_code', 'province_name', 'ward_code', 'ward_name', 'city', 'region', 'postal_code', 'street_line']);
+        $address = $request->safe()->only(['region_code', 'region', 'city_code', 'city', 'postal_code', 'street_line']);
         $commands->changeShippingAddress($order->id, $address, (string) $request->validated('reason'), (int) $request->validated('lock_version'));
 
         return back()->with('success', __('ordering::messages.address_changed'));

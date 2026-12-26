@@ -21,7 +21,7 @@ beforeEach(function () {
         return Customer::query()->where('phone', Phones::fromString($phone)->e164)->sole();
     };
     $this->address = fn (array $overrides = []): array => [
-        'label' => 'Nhà', 'full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'province_code' => '01', 'ward_code' => '10101003',
+        'label' => 'Nhà', 'full_name' => 'Nguyễn Thị Lan', 'phone' => '0912345678', 'region_code' => '01', 'city_code' => '10101003',
         'street_line' => '1 Hoàng Diệu', ...$overrides,
     ];
 });
@@ -76,25 +76,25 @@ it('đổi mật khẩu trên web: phiên trên thiết bị khác bị đăng x
 it('sổ địa chỉ: thêm theo danh mục (tên chuẩn), mã sai bị từ chối, sửa, đặt mặc định, xoá', function () {
     $customer = ($this->signIn)();
 
-    $this->get('/tai-khoan/dia-chi/them')->assertOk()->assertSee('Thành phố Hà Nội')->assertSee('data-province-select', false);
+    $this->get('/tai-khoan/dia-chi/them')->assertOk()->assertSee('Thành phố Hà Nội')->assertSee('data-region-select', false);
     // Lỗi validate: quay lại form, giữ tỉnh đã chọn và danh sách phường của tỉnh đó.
-    $this->from('/tai-khoan/dia-chi/them')->post('/tai-khoan/dia-chi', ['province_code' => '01'])->assertSessionHasErrors('full_name');
+    $this->from('/tai-khoan/dia-chi/them')->post('/tai-khoan/dia-chi', ['region_code' => '01'])->assertSessionHasErrors('full_name');
     $this->get('/tai-khoan/dia-chi/them')->assertSee('Phường Ba Đình');
     expect(CustomerAddress::query()->count())->toBe(0);
 
-    $this->from('/tai-khoan/dia-chi/them')->post('/tai-khoan/dia-chi', ($this->address)(['ward_code' => '70101065']))->assertSessionHasErrors('business');
+    $this->from('/tai-khoan/dia-chi/them')->post('/tai-khoan/dia-chi', ($this->address)(['city_code' => '70101065']))->assertSessionHasErrors('business');
     // SĐT sai: lỗi ở đúng trường, như Storefront API (một AddressRequest cho hai kênh, ADR-044).
     $this->from('/tai-khoan/dia-chi/them')->post('/tai-khoan/dia-chi', ($this->address)(['phone' => '123']))->assertSessionHasErrors('phone');
     $this->post('/tai-khoan/dia-chi', ($this->address)())->assertRedirect('/tai-khoan/dia-chi');
-    $this->post('/tai-khoan/dia-chi', ($this->address)(['label' => 'Công ty', 'province_code' => '29', 'ward_code' => '70101065', 'street_line' => '12 Lê Lợi']))->assertRedirect('/tai-khoan/dia-chi');
+    $this->post('/tai-khoan/dia-chi', ($this->address)(['label' => 'Công ty', 'region_code' => '29', 'city_code' => '70101065', 'street_line' => '12 Lê Lợi']))->assertRedirect('/tai-khoan/dia-chi');
 
     [$home, $office] = CustomerAddress::query()->where('customer_id', $customer->id)->orderBy('id')->get()->all();
-    expect($home)->province_name->toBe('Thành phố Hà Nội')->ward_name->toBe('Phường Ba Đình')->is_default->toBeTrue()
+    expect($home)->region->toBe('Thành phố Hà Nội')->city->toBe('Phường Ba Đình')->is_default->toBeTrue()
         ->and($office->is_default)->toBeFalse();
 
     $this->get('/tai-khoan/dia-chi')->assertOk()->assertSee('Phường Bến Thành')->assertSee('Đặt mặc định');
     $this->get("/tai-khoan/dia-chi/{$office->id}/sua")->assertOk()->assertSee('12 Lê Lợi');
-    $this->put("/tai-khoan/dia-chi/{$office->id}", ($this->address)(['label' => 'Công ty', 'province_code' => '29', 'ward_code' => '70101065', 'street_line' => '99 Lê Lợi']))->assertRedirect('/tai-khoan/dia-chi');
+    $this->put("/tai-khoan/dia-chi/{$office->id}", ($this->address)(['label' => 'Công ty', 'region_code' => '29', 'city_code' => '70101065', 'street_line' => '99 Lê Lợi']))->assertRedirect('/tai-khoan/dia-chi');
     expect($office->fresh()->street_line)->toBe('99 Lê Lợi');
 
     $this->post("/tai-khoan/dia-chi/{$office->id}/mac-dinh")->assertRedirect('/tai-khoan/dia-chi');
@@ -121,8 +121,8 @@ it('số điện thoại hiện dạng trong nước (0912345678) ở hồ sơ, 
 it('không sửa/xoá được địa chỉ của khách khác', function () {
     $other = Customer::query()->create(['public_id' => (string) Str::ulid(), 'phone' => '+84987654321', 'status' => 'active']);
     $foreign = CustomerAddress::query()->create([
-        'customer_id' => $other->id, 'full_name' => 'Khác', 'phone' => '+84987654321', 'province_code' => '01', 'province_name' => 'Thành phố Hà Nội',
-        'ward_code' => '10101003', 'ward_name' => 'Phường Ba Đình', 'street_line' => 'x', 'is_default' => true,
+        'customer_id' => $other->id, 'full_name' => 'Khác', 'phone' => '+84987654321', 'region_code' => '01', 'region' => 'Thành phố Hà Nội',
+        'city_code' => '10101003', 'city' => 'Phường Ba Đình', 'street_line' => 'x', 'is_default' => true,
     ]);
     ($this->signIn)();
 

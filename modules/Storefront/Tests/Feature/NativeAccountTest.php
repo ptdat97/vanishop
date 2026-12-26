@@ -21,7 +21,7 @@ beforeEach(function () {
     };
     $this->checkoutPayload = [
         'contact' => ['full_name' => 'Lan', 'phone' => '0912345678'],
-        'shipping_address' => ['province_code' => '01', 'ward_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
+        'shipping_address' => ['region_code' => '01', 'city_code' => '10105001', 'street_line' => '1 Tràng Tiền'],
         'shipping_method' => 'standard', 'payment_method' => 'cod', 'expected_total' => 330_000, 'idempotency_key' => 'account-order-0001',
     ];
 });

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Shared\Support;
 
 /**
- * Địa chỉ giao hàng thành các dòng để hiển thị, in và gửi hãng: nước có tỉnh/phường in "phường, tỉnh", nước khác in "thành
- * phố, bang/vùng mã bưu chính". Tên nước chỉ in khi giao ra ngoài nước của cửa hàng.
+ * Địa chỉ giao hàng thành các dòng để hiển thị, in và gửi hãng: "thành phố, vùng mã
+ * bưu chính" (Việt Nam: "phường, tỉnh"). Tên nước chỉ in khi giao ra ngoài nước của cửa hàng.
  */
 final class AddressLines
 {
@@ -35,17 +35,14 @@ final class AddressLines
     }
 
     /**
-     * Hai cấp dưới quốc gia cho bảng có cột riêng: [phường hoặc thành phố, tỉnh hoặc bang/vùng].
+     * Hai cấp dưới quốc gia cho bảng có cột riêng: [thành phố (phường/xã), vùng (tỉnh, bang)].
      *
      * @param  array<string, mixed>  $address
      * @return array{string, string}
      */
     public static function levels(array $address): array
     {
-        return [
-            self::field($address, 'ward_name') ?: self::field($address, 'city'),
-            self::field($address, 'province_name') ?: self::field($address, 'region'),
-        ];
+        return [self::field($address, 'city'), self::field($address, 'region')];
     }
 
     /**

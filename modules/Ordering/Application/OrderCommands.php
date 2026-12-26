@@ -135,10 +135,10 @@ final class OrderCommands implements OrderActions, UndeliveredLines
     }
 
     /**
-     * Có danh mục địa giới: mã tỉnh/phường phải hợp lệ, tên lấy theo danh mục (cùng quy tắc checkout). Vận đơn đã đặt ở hãng:
+     * Có danh mục địa giới: mã vùng, thành phố phải hợp lệ, tên lấy theo danh mục (cùng quy tắc checkout). Vận đơn đã đặt ở hãng:
      * Fulfillment từ chối (L148).
      *
-     * @param  array{province_code?: string|null, province_name?: string|null, ward_code?: string|null, ward_name?: string|null, city?: string|null, region?: string|null, postal_code?: string|null, street_line: string}  $address
+     * @param  array{region_code?: string|null, region?: string|null, city_code?: string|null, city?: string|null, postal_code?: string|null, street_line: string}  $address
      */
     public function changeShippingAddress(int $orderId, array $address, string $reason, int $expectedLockVersion): void
     {

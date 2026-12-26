@@ -58,8 +58,8 @@ function enforceCsrf(): void
 
 it('ghi bằng phiên cùng nguồn: Sec-Fetch-Site same-origin là bằng chứng chống CSRF; chỉ có Origin (trình duyệt cũ) thì phải kèm token', function () {
     enforceCsrf();
-    $address = fn (string $label): array => ['label' => $label, 'full_name' => 'Lan', 'phone' => '0912345678', 'province_code' => '29', 'province_name' => 'Thành phố Hồ Chí Minh',
-        'ward_code' => '70101065', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'];
+    $address = fn (string $label): array => ['label' => $label, 'full_name' => 'Lan', 'phone' => '0912345678', 'region_code' => '29', 'region' => 'Thành phố Hồ Chí Minh',
+        'city_code' => '70101065', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi'];
     $oldBrowser = ['Origin' => config('app.url')];
     $refererOnly = ['Referer' => config('app.url').'/tai-khoan/yeu-thich'];
 

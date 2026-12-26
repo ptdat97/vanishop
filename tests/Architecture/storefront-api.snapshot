@@ -1,5 +1,5 @@
 Storefront API v1 — VaniShop 0.5.248
-GET /address/provinces security[]
+GET /address/{country}/regions security[]
   200
     $: object
     $.data: array
@@ -8,6 +8,9 @@ GET /address/provinces security[]
     $.data[].name: string
     $.meta: object
     $.meta.directory: string|null
+    $.meta.labels: object|null
+    $.meta.labels.city: string
+    $.meta.labels.region: string
   429
     $: object closed
     $.error: object closed
@@ -15,7 +18,7 @@ GET /address/provinces security[]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
-GET /address/provinces/{province}/wards security[]
+GET /address/{country}/regions/{region}/cities security[]
   200
     $: object
     $.data: array
@@ -24,6 +27,9 @@ GET /address/provinces/{province}/wards security[]
     $.data[].name: string
     $.meta: object
     $.meta.directory: string|null
+    $.meta.labels: object|null
+    $.meta.labels.city: string
+    $.meta.labels.region: string
   404
     $: object closed
     $.error: object closed
@@ -2067,6 +2073,7 @@ GET /me/addresses security[customerBearer,firstPartySession]
     $.data: array
     $.data[]: object
     $.data[].city: string|null
+    $.data[].city_code: string|null
     $.data[].country_code: string
     $.data[].formatted: string
     $.data[].full_name: string
@@ -2075,12 +2082,9 @@ GET /me/addresses security[customerBearer,firstPartySession]
     $.data[].label: string|null
     $.data[].phone: string
     $.data[].postal_code: string|null
-    $.data[].province_code: string
-    $.data[].province_name: string
     $.data[].region: string|null
+    $.data[].region_code: string|null
     $.data[].street_line: string
-    $.data[].ward_code: string
-    $.data[].ward_name: string
   401
     $: object closed
     $.error: object closed
@@ -2100,6 +2104,7 @@ POST /me/addresses security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.city: string|null
+    $.data.city_code: string|null
     $.data.country_code: string
     $.data.formatted: string
     $.data.full_name: string
@@ -2108,12 +2113,9 @@ POST /me/addresses security[customerBearer,firstPartySession]
     $.data.label: string|null
     $.data.phone: string
     $.data.postal_code: string|null
-    $.data.province_code: string
-    $.data.province_name: string
     $.data.region: string|null
+    $.data.region_code: string|null
     $.data.street_line: string
-    $.data.ward_code: string
-    $.data.ward_name: string
   401
     $: object closed
     $.error: object closed
@@ -2163,6 +2165,7 @@ PATCH /me/addresses/{address} security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.city: string|null
+    $.data.city_code: string|null
     $.data.country_code: string
     $.data.formatted: string
     $.data.full_name: string
@@ -2171,12 +2174,9 @@ PATCH /me/addresses/{address} security[customerBearer,firstPartySession]
     $.data.label: string|null
     $.data.phone: string
     $.data.postal_code: string|null
-    $.data.province_code: string
-    $.data.province_name: string
     $.data.region: string|null
+    $.data.region_code: string|null
     $.data.street_line: string
-    $.data.ward_code: string
-    $.data.ward_name: string
   401
     $: object closed
     $.error: object closed
@@ -2495,6 +2495,7 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.addresses: array
     $.data.addresses[]: object
     $.data.addresses[].city: string|null
+    $.data.addresses[].city_code: string|null
     $.data.addresses[].country_code: string
     $.data.addresses[].formatted: string
     $.data.addresses[].full_name: string
@@ -2503,12 +2504,9 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.addresses[].label: string|null
     $.data.addresses[].phone: string
     $.data.addresses[].postal_code: string|null
-    $.data.addresses[].province_code: string
-    $.data.addresses[].province_name: string
     $.data.addresses[].region: string|null
+    $.data.addresses[].region_code: string|null
     $.data.addresses[].street_line: string
-    $.data.addresses[].ward_code: string
-    $.data.addresses[].ward_name: string
     $.data.consent_history: array optional
     $.data.consent_history[]: object
     $.data.consent_history[].action: string
@@ -2804,15 +2802,13 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].shipments[].status: string
     $.data[].shipments[].tracking_number: string|null optional
     $.data[].shipping_address: object
-    $.data[].shipping_address.city: string optional
+    $.data[].shipping_address.city: string
+    $.data[].shipping_address.city_code: string optional
     $.data[].shipping_address.country_code: string
     $.data[].shipping_address.postal_code: string optional
-    $.data[].shipping_address.province_code: string optional
-    $.data[].shipping_address.province_name: string
-    $.data[].shipping_address.region: string optional
+    $.data[].shipping_address.region: string
+    $.data[].shipping_address.region_code: string optional
     $.data[].shipping_address.street_line: string
-    $.data[].shipping_address.ward_code: string optional
-    $.data[].shipping_address.ward_name: string
     $.data[].shipping_fee: object
     $.data[].shipping_fee.amount: integer
     $.data[].shipping_fee.currency: string
@@ -3056,15 +3052,13 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -3304,15 +3298,13 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -3757,15 +3749,13 @@ GET /orders/track security[]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -4005,15 +3995,13 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -4253,15 +4241,13 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -4576,15 +4562,13 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -4838,15 +4822,13 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -5143,15 +5125,13 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -5398,15 +5378,13 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -5660,15 +5638,13 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.shipments[].status: string
     $.data.shipments[].tracking_number: string|null optional
     $.data.shipping_address: object
-    $.data.shipping_address.city: string optional
+    $.data.shipping_address.city: string
+    $.data.shipping_address.city_code: string optional
     $.data.shipping_address.country_code: string
     $.data.shipping_address.postal_code: string optional
-    $.data.shipping_address.province_code: string optional
-    $.data.shipping_address.province_name: string
-    $.data.shipping_address.region: string optional
+    $.data.shipping_address.region: string
+    $.data.shipping_address.region_code: string optional
     $.data.shipping_address.street_line: string
-    $.data.shipping_address.ward_code: string optional
-    $.data.shipping_address.ward_name: string
     $.data.shipping_fee: object
     $.data.shipping_fee.amount: integer
     $.data.shipping_fee.currency: string
@@ -6323,9 +6299,10 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.market.options[]: object
     $.data.market.options[].country: string
     $.data.market.options[].currency: string
-    $.data.market.options[].international: boolean
+    $.data.market.options[].directory: boolean
     $.data.market.options[].label: string
     $.data.market.options[].market: string
+    $.data.market.options[].postal_code: boolean
     $.data.market.options[].postal_code_required: boolean
     $.data.market.options[].region_required: boolean
     $.data.menu_locations: array

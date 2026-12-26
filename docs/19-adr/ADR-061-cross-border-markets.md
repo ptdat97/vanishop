@@ -84,7 +84,7 @@ Ví dụ hai thị trường có sẵn khi cài; thêm, sửa, xoá ở Admin:
 
 ### 6. Địa chỉ, số điện thoại, định dạng
 
-- Địa chỉ có mã nước ISO 3166-1. Việt Nam giữ tỉnh và phường từ `vani.provinces-vn`; nước khác dùng dòng địa chỉ, thành phố, bang/vùng, mã bưu chính. Trường bắt buộc theo từng nước.
+- Địa chỉ có mã nước ISO 3166-1. Mọi nước dùng một khuôn: vùng, thành phố, mã bưu chính, dòng địa chỉ. Việt Nam chọn tỉnh và phường từ `vani.provinces-vn` ([ADR-062](ADR-062-market-neutral-core.md) mục 8). Trường bắt buộc theo từng nước.
 - Địa chỉ và đơn đã có được gán `VN`.
 - Luật số điện thoại chọn theo nước giao; nước không có luật riêng nhận số dạng `+…`.
 - Định dạng số và ngày trên storefront theo ngôn ngữ. Admin giữ định dạng Việt Nam nhưng luôn hiện ký hiệu tiền tệ.

@@ -39,7 +39,7 @@ it('không có customers.pii: đơn (danh sách, chi tiết) và khách (danh s�
         ->where('orders.0.customer', 'N. T. Lan')->where('orders.0.phone', '091****678')->where('exportUrl', null));
     $this->get("/admin/orders/orders/{$this->order->id}")->assertInertia(fn (Assert $page) => $page
         ->where('order.customer.full_name', 'N. T. Lan')->where('order.customer.phone', '091****678')->where('order.customer.email', 'l***@example.com')
-        ->where('order.shippingAddress.street_line', '***')->where('order.shippingAddress.ward_name', 'Phường Bến Thành')
+        ->where('order.shippingAddress.street_line', '***')->where('order.shippingAddress.city', 'Phường Bến Thành')
         ->where('customerHistory.orders_url', null));
     $this->get('/admin/customers')->assertInertia(fn (Assert $page) => $page
         ->where('customers.0.phone', '091****678')->where('customers.0.full_name', 'N. T. Lan'));
@@ -59,7 +59,7 @@ it('lịch sử đổi địa chỉ: không có customers.pii thì số nhà cũ
     expect($data())->from->street_line->toBe('12 Lê Lợi')->to->street_line->toBe('99 Lê Lai');
 
     ($this->as)(['orders.view', 'orders.manage']);
-    expect($data())->from->street_line->toBe('***')->to->street_line->toBe('***')->to->ward_name->toBe('Phường Bến Thành');
+    expect($data())->from->street_line->toBe('***')->to->street_line->toBe('***')->to->city->toBe('Phường Bến Thành');
     $this->get("/admin/orders/orders/{$this->order->id}")->assertDontSee('99 Lê Lai')->assertDontSee('12 Lê Lợi');
 });
 
@@ -80,7 +80,7 @@ it('có customers.pii: thấy đủ liên hệ; SĐT dạng trong nước (09123
     ($this->as)(['orders.view', 'customers.view', 'customers.pii']);
     CustomerAddress::query()->create([
         'customer_id' => $this->customer->id, 'label' => 'Nhà', 'full_name' => 'Nguyễn Thị Lan', 'phone' => '+84987654321',
-        'province_code' => '29', 'province_name' => 'Thành phố Hồ Chí Minh', 'ward_code' => '70101065', 'ward_name' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi',
+        'region_code' => '29', 'region' => 'Thành phố Hồ Chí Minh', 'city_code' => '70101065', 'city' => 'Phường Bến Thành', 'street_line' => '12 Lê Lợi',
     ]);
 
     $this->get('/admin/orders/orders')->assertInertia(fn (Assert $page) => $page->where('orders.0.phone', '0912345678'));

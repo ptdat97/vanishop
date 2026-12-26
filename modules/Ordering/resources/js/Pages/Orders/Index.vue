@@ -65,7 +65,7 @@ type Order = {
     age_hours: number | null;
     customer: string;
     phone: string;
-    province: string;
+    region: string;
     items: OrderItem[];
     total: number;
     currency: string;
@@ -937,8 +937,8 @@ function submitBulkStatus(): void {
             <div class="text-xs text-slate-400">
                 {{ row.phone }}
 
-                <template v-if="row.province">
-                    · {{ row.province }}
+                <template v-if="row.region">
+                    · {{ row.region }}
                 </template>
             </div>
 

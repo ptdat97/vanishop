@@ -56,12 +56,13 @@ final class CoreCheckoutValidator implements CheckoutValidator
             $issues[] = new CheckoutIssue('country_currency_mismatch', __('checkout::messages.country_currency_mismatch', ['currency' => $totals->currencyCode]), 'shipping_address.country_code');
         }
         $missing = $this->addresses->missing($address);
+        $labels = array_map(mb_strtolower(...), $this->addresses->directory($country)?->labels() ?? []);
         foreach ($missing as $field) {
-            $issues[] = new CheckoutIssue('required', __("checkout::messages.address_missing.{$field}"), "shipping_address.{$field}");
+            $issues[] = new CheckoutIssue('required', __("checkout::messages.address_missing.{$field}", $labels), "shipping_address.{$field}");
         }
-        // Danh mục địa giới: mã tỉnh/phường phải hợp lệ, khớp nhau (tên lấy theo danh mục).
+        // Danh mục địa giới: mã vùng, thành phố phải hợp lệ, khớp nhau (tên lấy theo danh mục).
         if ($market !== null && $missing === [] && $this->addresses->normalize($address) === null) {
-            $issues[] = new CheckoutIssue('address_invalid', __('checkout::messages.address_invalid'), 'shipping_address.ward_code');
+            $issues[] = new CheckoutIssue('address_invalid', __('checkout::messages.address_invalid', $labels), 'shipping_address.city_code');
         }
 
         if ($totals->shipping === null) {

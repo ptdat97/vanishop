@@ -30,7 +30,7 @@ it('checkout giao tới Mỹ: ô thành phố, bang, mã bưu chính; tổng b�
     $html = $this->get('/thanh-toan')->assertOk()->getContent();
 
     expect($html)->toContain('name="shipping_address[city]"')->toContain('name="shipping_address[region]"')->toContain('name="shipping_address[postal_code]"')
-        ->not->toContain('name="shipping_address[province_code]"')->not->toContain('name="shipping_address[province_name]"')
+        ->not->toContain('name="shipping_address[region_code]"')->not->toContain('name="shipping_address[city_code]"')
         ->toMatch('/<option value="US" selected[^>]*>/')->toContain('19,99 $');
 });
 
@@ -41,7 +41,7 @@ it('đổi nước ở checkout: giữ thông tin liên hệ, bỏ địa chỉ 
 
     // Trình duyệt ghi cookie nước mới rồi gửi form với action=quote.
     ($this->shipTo)('US')->post('/thanh-toan', ['action' => 'quote', 'contact' => ['full_name' => 'Lan Trần', 'phone' => '0901234567'],
-        'shipping_address' => ['country_code' => 'VN', 'province_name' => 'Hà Nội', 'ward_name' => 'Ba Đình', 'street_line' => '1 Điện Biên Phủ']])->assertRedirect('/thanh-toan');
+        'shipping_address' => ['country_code' => 'VN', 'region' => 'Hà Nội', 'city' => 'Ba Đình', 'street_line' => '1 Điện Biên Phủ']])->assertRedirect('/thanh-toan');
     $html = $this->get('/thanh-toan')->assertOk()->getContent();
 
     expect($html)->toContain('value="Lan Trần"')->not->toContain('1 Điện Biên Phủ')->toContain('19,99 $')->toContain('name="shipping_address[city]"');
@@ -63,7 +63,7 @@ it('sổ địa chỉ: lưu địa chỉ ở Mỹ; checkout chỉ điền và g�
     $this->post('/tai-khoan/dang-nhap', ['email' => H::account('0912345678')->email, 'password' => H::PASSWORD]);
     $us = ['full_name' => 'Lan', 'phone' => '+14155550100', 'country_code' => 'US', 'city' => 'Austin', 'region' => 'TX', 'postal_code' => '78701', 'street_line' => '1 Congress Ave'];
 
-    $this->post('/tai-khoan/dia-chi', [...$us, 'postal_code' => ''])->assertSessionHasErrors('business');
+    $this->post('/tai-khoan/dia-chi', [...$us, 'postal_code' => ''])->assertSessionHasErrors('postal_code');
     $this->post('/tai-khoan/dia-chi', $us)->assertRedirect('/tai-khoan/dia-chi');
     $address = CustomerAddress::query()->sole();
     expect($address)->country_code->toBe('US')->region->toBe('TX')->postal_code->toBe('78701');
@@ -71,7 +71,7 @@ it('sổ địa chỉ: lưu địa chỉ ở Mỹ; checkout chỉ điền và g�
 
     ($this->shipTo)('US')->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
     $this->get('/thanh-toan')->assertOk()->assertSee('value="78701"', false);
-    ($this->shipTo)('VN')->get('/thanh-toan')->assertOk()->assertDontSee('1 Congress Ave')->assertSee('data-province-select', false);
+    ($this->shipTo)('VN')->get('/thanh-toan')->assertOk()->assertDontSee('1 Congress Ave')->assertSee('data-region-select', false);
 });
 
 it('chỉ bán trong nước: checkout và sổ địa chỉ không hiện ô quốc gia', function () {

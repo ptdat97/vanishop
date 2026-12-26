@@ -20,7 +20,7 @@ const props = defineProps<{
         name: string;
         type: string;
         address: string | null;
-        province_code: string | null;
+        region_code: string | null;
         ships_online_orders: boolean;
         allows_pickup: boolean;
         accepts_returns: boolean;
@@ -39,7 +39,7 @@ const { form, save } = useAdminForm({
     name: props.location?.name ?? '',
     type: props.location?.type ?? 'warehouse',
     address: props.location?.address ?? '',
-    province_code: props.location?.province_code ?? '',
+    region_code: props.location?.region_code ?? '',
     ships_online_orders: props.location?.ships_online_orders ?? true,
     allows_pickup: props.location?.allows_pickup ?? false,
     accepts_returns: props.location?.accepts_returns ?? true,
@@ -87,7 +87,7 @@ function submit(): void {
             <Select v-model="form.type" :options="codeOptions(types, labels.location_type)" />
         </FormField>
         <FormField :label="t('vani-warehouse::admin.locations_form.address')" :error="form.errors.address"><input v-model="form.address" :class="inputClass" /></FormField>
-        <FormField :label="t('vani-warehouse::admin.locations_form.province_city_code')" :error="form.errors.province_code"><input v-model="form.province_code" :class="inputClass" /></FormField>
+        <FormField :label="t('vani-warehouse::admin.locations_form.region_code')" :error="form.errors.region_code"><input v-model="form.region_code" :class="inputClass" /></FormField>
         <FormField for="warehouse-priority" :label="t('vani-warehouse::admin.locations_form.priority')" :hint="t('vani-warehouse::admin.locations_form.higher_priority_reserves_stock_first')" :error="customPriority ? undefined : form.errors.priority">
             <Select id="warehouse-priority" v-model="priority" :options="priorities.map((value) => ({ value, label: String(value) }))" :empty-label="t('vani-warehouse::admin.locations_form.custom_priority')" :empty-value="null" />
         </FormField>
