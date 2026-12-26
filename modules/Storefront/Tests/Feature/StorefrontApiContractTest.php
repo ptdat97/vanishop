@@ -344,6 +344,7 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     $get('/address/provinces', '/address/provinces');
     $get('/address/provinces/29/wards', '/address/provinces/{province}/wards');
     assertStorefrontContract($this->post("{$this->api}/products/views", ['product_id' => $productId], ['Sec-Fetch-Site' => 'same-origin'])->assertNoContent(), '/products/views', 'POST');
+    assertStorefrontContract($this->post("{$this->api}/search/terms", ['q' => 'đầm'], ['Sec-Fetch-Site' => 'same-origin'])->assertNoContent(), '/search/terms', 'POST');
 
     $created = assertStorefrontContract($this->postJson("{$this->api}/carts")->assertCreated(), '/carts', 'POST');
     $cart = $created->json('data.id');

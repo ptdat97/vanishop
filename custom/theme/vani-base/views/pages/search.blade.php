@@ -13,5 +13,8 @@
             @endforeach
         </nav>
     @endif
+    @if ($query !== '')
+        <span hidden data-vani-search-term="{{ $query }}" data-url="{{ route('api.storefront.v1.search.terms') }}"></span>
+    @endif
     @include('theme::partials.listing')
 @endsection

@@ -849,6 +849,62 @@
                 ]
             }
         },
+        "/search/terms": {
+            "post": {
+                "tags": ["Catalog"],
+                "summary": "Ghi từ khoá khách tìm (beacon)",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": ["q"],
+                                "properties": {
+                                    "q": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 200
+                                    },
+                                    "viewer_id": {
+                                        "type": "string",
+                                        "pattern": "^[a-f0-9]{32}$"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Không có nội dung."
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "description": "Miễn CSRF. Gửi sau khi trang kết quả tìm kiếm hiện. Máy chủ tự đếm số sản phẩm tìm thấy; cùng người xem và cùng từ khoá trong 30 phút chỉ tính một lượt. Từ khoá có email hoặc số điện thoại bị bỏ. viewer_id theo cùng quy tắc với POST /products/views.",
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
         "/search/suggestions": {
             "get": {
                 "tags": ["Catalog"],

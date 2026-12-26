@@ -13,6 +13,7 @@ use Modules\Storefront\Http\Controllers\Api\PaymentController;
 use Modules\Storefront\Http\Controllers\Api\PaymentReturnController;
 use Modules\Storefront\Http\Controllers\Api\ProductController;
 use Modules\Storefront\Http\Controllers\Api\ProductViewController;
+use Modules\Storefront\Http\Controllers\Api\SearchTermController;
 use Modules\Storefront\Http\Controllers\Api\SeoController;
 use Modules\Storefront\Http\Controllers\Api\StoreController;
 
@@ -33,6 +34,7 @@ Route::middleware('vani.customer:optional')->group(function () {
     Route::get('products', [ProductController::class, 'index'])->middleware('vani.api-cache')->name('products.index');
     // Beacon lượt xem PDP (miễn CSRF — chỉ cộng lượt xem, đã lọc trùng; StorefrontServiceProvider).
     Route::post('products/views', ProductViewController::class)->middleware('throttle:120,1,product-views')->name('products.views');
+    Route::post('search/terms', SearchTermController::class)->middleware('throttle:30,1,search-terms')->name('search.terms');
     Route::get('search/suggestions', [ProductController::class, 'suggestions'])->name('search.suggestions');
     Route::get('products/{slug}', [ProductController::class, 'show'])->middleware('vani.api-cache')->name('products.show');
 });

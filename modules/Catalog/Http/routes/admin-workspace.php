@@ -13,6 +13,7 @@ use Modules\Catalog\Http\Controllers\Admin\ProductLinkController;
 use Modules\Catalog\Http\Controllers\Admin\ProductSetController;
 use Modules\Catalog\Http\Controllers\Admin\ProductVariantImageController;
 use Modules\Catalog\Http\Controllers\Admin\ProductVideoController;
+use Modules\Catalog\Http\Controllers\Admin\SearchController;
 
 // Prefix: /{admin}/catalog — tên route: admin.catalog.*
 Route::resource('categories', CategoryController::class)->except('show');
@@ -26,6 +27,8 @@ Route::put('option-types/{optionType}/values/{value}', [OptionTypeController::cl
 Route::delete('option-types/{optionType}/values/{value}', [OptionTypeController::class, 'destroyValue'])->name('option-types.values.destroy');
 Route::get('filters', [FacetController::class, 'index'])->name('filters.index');
 Route::put('filters', [FacetController::class, 'update'])->name('filters.update');
+Route::get('search', [SearchController::class, 'index'])->name('search.index');
+Route::put('search/synonyms', [SearchController::class, 'updateSynonyms'])->name('search.synonyms.update');
 Route::resource('link-types', LinkTypeController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['link-types' => 'linkType']);
 
 Route::post('products/bulk-status', [ProductController::class, 'bulkStatus'])->name('products.bulk-status');

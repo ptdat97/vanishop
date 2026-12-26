@@ -14,13 +14,13 @@ use Modules\Catalog\Contracts\Data\ProductSearchResult;
 use Modules\Catalog\Contracts\PublicationSchedule;
 use Modules\Catalog\Domain\ProductStatus;
 use Modules\Shared\Context\CurrentContext;
-use Modules\Shared\Domain\Text\VietnameseText;
 
 /**
  * Tìm kiếm sản phẩm cho storefront bằng SQL (dự án chỉ tìm bằng SQL — không có chỉ mục ngoài), trên read model
  * `product_listing` + `product_facet_values` (db-refactor §4.3, ProductListingProjector ghi): lọc danh mục (gồm danh mục con),
  * bộ sưu tập, thuộc tính, tuỳ chọn, thương hiệu, giá; facet đếm theo `(facet, token)`; sắp xếp theo index của
- * `product_listing`. Tìm chữ qua `products.search_text` (FULLTEXT ngram trên MySQL, SearchTextMatch).
+ * `product_listing`. Tìm chữ qua `products.search_text` (FULLTEXT ngram trên MySQL, SearchTextMatch), gồm từ đồng nghĩa của cửa hàng
+ * (SearchSynonyms).
  */
 final class ProductSearch
 {
@@ -32,6 +32,7 @@ final class ProductSearch
         private readonly ListingCacheVersion $version,
         private readonly PublicationSchedule $publication,
         private readonly CurrentContext $context,
+        private readonly SearchSynonyms $synonyms,
     ) {}
 
     public function search(ProductSearchQuery $query): ProductSearchResult
@@ -121,11 +122,11 @@ final class ProductSearch
             ->where(fn (Builder $q) => $q->whereNull('pl.published_from')->orWhere('pl.published_from', '<=', $now))
             ->where(fn (Builder $q) => $q->whereNull('pl.published_to')->orWhere('pl.published_to', '>', $now));
 
-        $tokens = VietnameseText::tokens($query->text);
-        if ($tokens !== []) {
-            $builder->whereIn('pl.product_id', function (Builder $products) use ($tokens): void {
+        $clauses = $this->synonyms->expand($query->text);
+        if ($clauses !== []) {
+            $builder->whereIn('pl.product_id', function (Builder $products) use ($clauses): void {
                 $products->select('products.id')->from('products');
-                SearchTextMatch::apply($products, $tokens);
+                SearchTextMatch::applyClauses($products, $clauses);
             });
         }
         if ($query->categoryId !== null) {

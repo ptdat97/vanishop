@@ -7,9 +7,9 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 737 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 554 | nhóm theo namespace `Modules\<Tên>\` của `action` |
-| Job theo lịch | 56 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
+| Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 740 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 557 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Job theo lịch | 57 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin/` | 37 | `php artisan vani:plugin:list` |
 
 - "Admin" = trang Inertia dưới `/{đường dẫn Admin}` (mặc định `admin`, đổi được — [ADR-020](../19-adr/ADR-020-admin-path-no-2fa.md)). Đường dẫn ghi tương đối, bỏ tiền tố `admin/`.
@@ -24,7 +24,7 @@
 | 0 | Shared | Tiền, idempotency, số thứ tự, page cache; cửa hàng, thị trường và tỷ giá, cấu hình namespace (gộp Tenancy, [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) | (qua Extension → Cài đặt) | `GET /store` | [money](../02-architecture/money.md) |
 | 0 | Identity | Nhân viên, vai trò, đăng nhập Admin, bộ lọc lưu sẵn, nhật ký thao tác | 38 route | — | [security](../15-security/security.md) |
 | 0 | Extension | Plugin, hook, cài đặt, thị trường, báo cáo, widget | 34 route | — | [extension-model](../04-extension/extension-model.md) |
-| 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 84 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
+| 1 | Catalog | Sản phẩm, biến thể, danh mục, bộ sưu tập, media | 86 route | sản phẩm, danh mục, thương hiệu, tìm kiếm | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Pricing | Bảng giá, giá hàng loạt, hạn mức giá | 24 route | giá thành viên | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Inventory | Tồn kho, giữ hàng, phiếu nhập, kiểm kê | 30 route | tồn bán được trên PDP | [inventory](../08-inventory/inventory.md) |
 | 1 | Promotion | Khuyến mãi, mã giảm giá, chiến dịch | 17 route | áp mã vào giỏ | [promotion](../03-domains/promotion.md) |
@@ -98,6 +98,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Liên kết sản phẩm | Loại liên kết (mua kèm, tương tự…), nhóm sản phẩm liên kết | `link-types`, `products/{product}/links` |
 | Phân loại | Danh mục (cây, đa ngôn ngữ), thương hiệu, thuộc tính + giá trị, bộ sưu tập thủ công/tự động theo điều kiện (xem trước) | `categories`, `brands`, `attributes`, `collections`, `collections/preview` |
 | Bộ lọc storefront | Chọn thuộc tính/tuỳ chọn làm facet | `filters` |
+| Tìm kiếm | Từ khoá khách tìm theo khoảng ngày, lọc từ khoá không ra sản phẩm; từ đồng nghĩa | `search`, `search/synonyms`, `vani:catalog:prune-search-terms` |
 | Dữ liệu hải quan | Mã HS, nước xuất xứ, mô tả hàng cho đơn quốc tế; điền hàng loạt hoặc bằng file sản phẩm | `products/bulk-customs` |
 | Nhập/xuất | Xuất file sản phẩm (gồm các món của set); nhập file lớn chạy nền theo lô, xem tiến độ lần chạy | `products/export`, `products/import`, `products/import/runs/{run}` |
 | Thư viện media | Thư mục, tải lên, đổi tên, di chuyển, xoá, điểm lấy nét, ảnh poster video, kích thước ảnh + xoá cache | `media`, `media/folders*`, `media/items*`, `media/sizes*` |
@@ -105,6 +106,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Ảnh động | Sinh ảnh theo kích thước khi được gọi, cache trên đĩa | `GET cache/media/{shard}/{checksum}-{size}.{ext}`, `vani:media:cache` |
 | Read model | `product_listing` + `product_facet_values` cho listing/facet; dựng lại toàn bộ | `vani:catalog:rebuild-listing` |
 | Beacon lượt xem | Lọc trùng cùng người xem 30 phút, chỉ mẫu đang bán → event `ProductViewed`; đếm và thống kê ở plugin `vani.product-views` (0.5.183) | `POST /api/storefront/v1/products/views` |
+| Beacon từ khoá | Đếm lượt tìm theo ngày, lọc trùng 30 phút, bỏ email và số điện thoại, không lưu người tìm | `POST /api/storefront/v1/search/terms` |
 | Phản ứng event | `ProductUpdated`/`ProductArchived`/`PriceChanged`/`AvailabilityChanged` → xếp hàng xoá page cache | — |
 
 ### Pricing

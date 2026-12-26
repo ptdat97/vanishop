@@ -239,6 +239,8 @@ interface Modules\Catalog\Contracts\ProductViewRecorder
   record(int $productId, string $viewer, ?int $customerId): bool
 interface Modules\Catalog\Contracts\PublicationSchedule
   nextChangeAfter(int $now): ?int
+interface Modules\Catalog\Contracts\SearchTermRecorder
+  record(string $text, string $viewer): bool
 interface Modules\Catalog\Contracts\VariantComponents
   of(array $variantIds): array
   setsContaining(array $componentVariantIds): array

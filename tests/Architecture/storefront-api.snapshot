@@ -6228,6 +6228,15 @@ GET /search/suggestions security[none,customerBearer,firstPartySession]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+POST /search/terms security[none,customerBearer,firstPartySession]
+  204 (không nội dung)
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
 GET /sitemap security[]
   200 (không nội dung)
   404

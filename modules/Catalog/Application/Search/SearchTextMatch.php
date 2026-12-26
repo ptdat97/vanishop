@@ -21,17 +21,44 @@ final class SearchTextMatch
      */
     public static function apply(Builder $query, array $tokens, string $column = 'products.search_text'): void
     {
+        self::applyClauses($query, array_map(fn (string $token): array => [[$token]], $tokens), $column);
+    }
+
+    /**
+     * Mọi điều kiện phải đúng; mỗi điều kiện đúng khi một cách viết có đủ các từ ({@see SearchSynonyms::expand()}).
+     *
+     * @param  list<list<list<string>>>  $clauses
+     */
+    public static function applyClauses(Builder $query, array $clauses, string $column = 'products.search_text'): void
+    {
         $fullText = [];
-        foreach ($tokens as $token) {
-            $clean = (string) preg_replace('/[^\p{L}\p{N}]+/u', '', $token);
-            if ($clean === '') {
+        foreach ($clauses as $clause) {
+            $alternatives = [];
+            foreach ($clause as $words) {
+                $words = array_values(array_filter(array_map(fn (string $word): string => (string) preg_replace('/[^\p{L}\p{N}]+/u', '', $word), $words), fn (string $word): bool => $word !== ''));
+                if ($words !== []) {
+                    $alternatives[] = $words;
+                }
+            }
+            if ($alternatives === []) {
                 continue;
             }
-            if (DB::connection()->getDriverName() === 'mysql' && mb_strlen($clean) >= 2) {
-                $fullText[] = '+"'.$clean.'"';
-            } else {
-                $query->where($column, 'like', '%'.addcslashes($clean, '%_\\').'%');
+            $indexed = DB::connection()->getDriverName() === 'mysql' && min(array_map(mb_strlen(...), array_merge(...$alternatives))) >= 2;
+            if ($indexed) {
+                $expressions = array_map(fn (array $words): string => implode(' ', array_map(fn (string $word): string => '+"'.$word.'"', $words)), $alternatives);
+                $fullText[] = count($expressions) === 1 ? $expressions[0] : '+('.implode(' ', array_map(fn (string $expression): string => "({$expression})", $expressions)).')';
+
+                continue;
             }
+            $query->where(function (Builder $any) use ($alternatives, $column): void {
+                foreach ($alternatives as $words) {
+                    $any->orWhere(function (Builder $all) use ($words, $column): void {
+                        foreach ($words as $word) {
+                            $all->where($column, 'like', '%'.$word.'%');
+                        }
+                    });
+                }
+            });
         }
         if ($fullText !== []) {
             $query->whereRaw("match({$column}) against (? in boolean mode)", [implode(' ', $fullText)]);

@@ -360,6 +360,14 @@ session.mountLoginForm(firstError);
 
 mountListingNavigation();
 
+// Đếm từ khoá khách tìm cho Admin; trang tự nó không ghi gì lúc dựng.
+const searchTerm = document.querySelector('[data-vani-search-term]');
+if (searchTerm) {
+    const body = new FormData();
+    body.append('q', searchTerm.dataset.vaniSearchTerm);
+    navigator.sendBeacon?.(searchTerm.dataset.url, body);
+}
+
 /* ── Thông báo dùng chung: bấm nút đóng → ẩn thông báo ───────────────────────── */
 document.addEventListener('click', (event) => {
     const close = event.target.closest('button[data-vani-notification-close]');

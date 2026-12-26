@@ -10,6 +10,7 @@ use Illuminate\Support\Str;
 use Modules\Catalog\Application\Categories\CategoryTreeQuery;
 use Modules\Catalog\Application\Products\StorefrontProductQuery;
 use Modules\Catalog\Application\Search\FacetSettings;
+use Modules\Catalog\Application\Search\SearchSynonyms;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\ProductFilters;
 use Modules\Catalog\Contracts\Data\ProductSearchQuery;
@@ -42,6 +43,7 @@ final class StorefrontCatalog implements CatalogReader
         private readonly StorefrontProductQuery $products,
         private readonly FacetSettings $facetSettings,
         private readonly PageCacheTags $pageTags,
+        private readonly SearchSynonyms $synonyms,
     ) {}
 
     public function categoryTree(string $locale): array
@@ -95,7 +97,8 @@ final class StorefrontCatalog implements CatalogReader
 
         // Tên danh mục/thương hiệu so khớp bằng PHP (bỏ dấu tiếng Việt), nên đọc cả danh sách nhưng chỉ các cột cần (L139).
         $query = $this->toSearchQuery(new ProductFilters(now: $now, text: $text, perPage: max(1, min(10, $products))), $locale);
-        $matches = fn (?string $name): bool => str_contains(self::fold((string) $name), $needle);
+        $needles = [$needle, ...$this->synonyms->alternatives($text)];
+        $matches = fn (?string $name): bool => array_any($needles, fn (string $needle): bool => str_contains(self::fold((string) $name), $needle));
         $brands = Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get(['id', 'slug', 'name', 'logo_media_id'])
             ->filter(fn (Brand $brand): bool => $matches($brand->name))->take(3)->values();
         $logos = $this->logoUrls($brands);

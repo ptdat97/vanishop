@@ -149,8 +149,8 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $router->aliasMiddleware('vani.same-origin', RejectCrossSiteRequests::class);
         // Thêm vào giỏ từ trang đã cache CDN (không có token CSRF trong HTML, storefront §5), mọi ngôn ngữ. An toàn: cookie
         // phiên SameSite=Lax nên form chéo trang không mang phiên theo — không đụng được giỏ của nạn nhân.
-        // Beacon lượt xem PDP (§3.5-2): navigator.sendBeacon không gửi được header CSRF.
-        PreventRequestForgery::except(['api/storefront/v1/products/views']);
+        // Beacon lượt xem PDP (§3.5-2) và từ khoá tìm kiếm: navigator.sendBeacon không gửi được header CSRF.
+        PreventRequestForgery::except(['api/storefront/v1/products/views', 'api/storefront/v1/search/terms']);
         PreventRequestForgery::except(array_map(
             fn (string $locale): string => trim(LocalizedPaths::prefix($locale).'/'.LocalizedPaths::path('cart', $locale), '/'),
             InstalledLocales::codes(),

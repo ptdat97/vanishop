@@ -43,6 +43,7 @@ return [
         'catalog.variants.matrix_saved' => 'Saved variant matrix',
         'catalog.variant.components_changed' => 'Changed set components',
         'catalog.facets_updated' => 'Updated listing filters',
+        'catalog.search_synonyms_updated' => 'Edited search synonyms',
         'catalog.media.uploaded' => 'Uploaded media',
         'catalog.media.deleted' => 'Deleted media',
         'catalog.media.renamed' => 'Renamed media',
@@ -70,6 +71,7 @@ return [
         'product_file' => 'Product import file',
     ],
     'fields' => [
+        'synonyms' => 'Synonyms',
         'product_code' => 'Product code',
         'sku' => 'SKU',
         'parent_id' => 'Parent category',

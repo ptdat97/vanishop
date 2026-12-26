@@ -43,6 +43,7 @@ return [
         'catalog.variants.matrix_saved' => 'Lưu ma trận biến thể',
         'catalog.variant.components_changed' => 'Sửa thành phần của set',
         'catalog.facets_updated' => 'Sửa bộ lọc trang danh sách',
+        'catalog.search_synonyms_updated' => 'Sửa từ đồng nghĩa khi tìm kiếm',
         'catalog.media.uploaded' => 'Tải ảnh lên',
         'catalog.media.deleted' => 'Xoá ảnh',
         'catalog.media.renamed' => 'Đổi tên ảnh',
@@ -70,6 +71,7 @@ return [
         'product_file' => 'Tệp nhập sản phẩm',
     ],
     'fields' => [
+        'synonyms' => 'Từ đồng nghĩa',
         'product_code' => 'Mã sản phẩm',
         'sku' => 'SKU',
         'parent_id' => 'Danh mục cha',

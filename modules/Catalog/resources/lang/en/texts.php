@@ -63,6 +63,7 @@ return [
         'catalog_option_types' => 'Variant options',
         'catalog_attributes' => 'Attributes',
         'catalog_filters' => 'Filters',
+        'catalog_search' => 'Search',
         'catalog_link_types' => 'Link types',
     ],
     'operations' => [

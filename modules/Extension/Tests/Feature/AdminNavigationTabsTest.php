@@ -47,5 +47,5 @@ it('tab thiếu quyền bị ẩn; trang không thuộc tab nào không có tab'
 
 it('tab Catalog: dùng hằng ngày trước, cấu hình sau', function () use ($tabs) {
     expect(array_column($tabs('/admin/catalog/products', ['catalog.view'])['tabs'], 'key'))
-        ->toBe(['products', 'categories', 'collections', 'brands', 'option-types', 'attributes', 'filters', 'link-types']);
+        ->toBe(['products', 'categories', 'collections', 'brands', 'option-types', 'attributes', 'filters', 'search', 'link-types']);
 });
