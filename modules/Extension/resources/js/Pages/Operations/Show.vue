@@ -12,7 +12,7 @@ import type { ListPageProps } from '@admin/types';
 import { Head, router, usePoll } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import QueueStalledWarning from '../../Components/QueueStalledWarning.vue';
-import { type OperationTaskRow, operationRunTone, operationStatusTone } from '../../operationTasks';
+import { type OperationTaskRow, operationRunDetails, operationRunTone, operationStatusTone } from '../../operationTasks';
 
 const props = defineProps<{
     baseUrl: string;
@@ -54,7 +54,7 @@ async function runNow(): Promise<void> {
     const confirmed = await confirmAction({
         title: t('extension::admin.operations_index.run_now'),
         message: t('extension::admin.operations_index.run_confirm', { count: 1 }),
-        details: [props.task.manual_command],
+        details: [...operationRunDetails([props.task]), props.task.manual_command],
         confirmLabel: t('extension::admin.operations_index.run_now'),
     });
     if (confirmed === false) {

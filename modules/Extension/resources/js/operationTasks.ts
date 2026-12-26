@@ -1,3 +1,5 @@
+import { t } from '@admin/i18n';
+
 export type OperationTaskRow = {
     key: string;
     label: string;
@@ -21,6 +23,15 @@ export type OperationTaskRow = {
     failed: boolean;
     waiting_long: boolean;
 };
+
+/** Dòng chi tiết của hộp xác nhận "Chạy ngay": tác vụ nào chạy luôn, tác vụ nào chạy ngầm. */
+export function operationRunDetails(tasks: OperationTaskRow[]): string[] {
+    return (['now', 'background'] as const).flatMap((run) => {
+        const names = tasks.filter((task) => task.run === run).map((task) => task.label);
+
+        return names.length === 0 ? [] : [t(`extension::admin.operations_index.run_confirm_${run}`, { tasks: names.join(', ') })];
+    });
+}
 
 export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 

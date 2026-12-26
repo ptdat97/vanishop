@@ -11,4 +11,5 @@ return [
     'operation_run_status' => ['succeeded' => 'Thành công', 'failed' => 'Lỗi', 'skipped' => 'Bỏ qua', 'running' => 'Đang chạy'],
     'operation_group' => ['orders' => 'Đơn hàng & thanh toán', 'inventory' => 'Kho', 'catalog' => 'Sản phẩm & giá', 'customers' => 'Khách hàng', 'integration' => 'Tích hợp & tự động hoá', 'cleanup' => 'Dọn dữ liệu', 'monitoring' => 'Giám sát & sao lưu'],
     'operation_trigger' => ['schedule' => 'Lịch / dòng lệnh', 'manual' => 'Nhân viên'],
+    'operation_run_type' => ['now' => 'Chạy luôn', 'background' => 'Chạy ngầm'],
 ];

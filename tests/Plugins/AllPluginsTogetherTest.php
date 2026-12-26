@@ -1,14 +1,18 @@
 <?php
 
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as Catalog;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Application\Operations\OperationSchedules;
+use Modules\Extension\Application\Operations\OperationTaskRegistry;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
+use Modules\Shared\Contracts\Data\OperationTask;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -36,6 +40,25 @@ it('mọi plugin cài và bật được cùng nhau; doctor và vani:flows khôn
     expect(array_values(array_filter(array_keys($manifests), fn (string $id): bool => ! app(PluginActivation::class)->isActive($id))))->toBe([])
         ->and($issues)->toBe([])
         ->and(Artisan::call('vani:flows'))->toBe(0, Artisan::output());
+});
+
+it('tác vụ vận hành của Core và mọi plugin: lệnh có thật, đủ nhãn vi + en, tác vụ không giới hạn thời gian không có lịch', function () {
+    $registry = app(OperationTaskRegistry::class);
+    $schedules = app(OperationSchedules::class);
+    app(Kernel::class)->setArtisan(null); // console dựng trước khi provider của plugin đăng ký lệnh
+    $commands = array_keys(Artisan::all());
+
+    expect(array_filter($registry->all(), fn (OperationTask $task): bool => $registry->pluginOf($task->key) !== null))->not->toBeEmpty();
+    foreach ($registry->all() as $task) {
+        expect($commands)->toContain($task->commandName(), explode(' ', $task->manualCommand)[0]);
+        foreach (['vi', 'en'] as $locale) {
+            expect(trans($task->label, [], $locale))->not->toBe($task->label, "{$task->key} thiếu nhãn {$locale}")
+                ->and(trans($task->description, [], $locale))->not->toBe($task->description, "{$task->key} thiếu mô tả {$locale}");
+        }
+        if ($task->unlimited) {
+            expect($schedules->event($task->command))->toBeNull("{$task->key} có lịch: tiến trình không giới hạn thời gian không giữ khoá của lịch");
+        }
+    }
 });
 
 it('khách đặt được đơn COD qua Storefront API khi mọi plugin cùng bật', function () {

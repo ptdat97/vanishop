@@ -11,7 +11,7 @@ import { inputClass } from '@admin/styles';
 import { Head, router, usePoll } from '@inertiajs/vue3';
 import { computed, ref, watch } from 'vue';
 import QueueStalledWarning from '../../Components/QueueStalledWarning.vue';
-import { type OperationTaskRow, operationStatusTone } from '../../operationTasks';
+import { type OperationTaskRow, operationRunDetails, operationStatusTone } from '../../operationTasks';
 
 const props = defineProps<{
     baseUrl: string;
@@ -23,6 +23,7 @@ const props = defineProps<{
         operation_status: Record<string, string>;
         operation_group: Record<string, string>;
         operation_trigger: Record<string, string>;
+        operation_run_type: Record<string, string>;
     };
     groups: string[];
     tasks: OperationTaskRow[];
@@ -31,6 +32,7 @@ const props = defineProps<{
 const q = ref('');
 const group = ref('');
 const status = ref('');
+const runType = ref('');
 const selected = ref<string[]>([]);
 const processing = ref(false);
 
@@ -41,7 +43,8 @@ const shown = computed(() => {
         (task) =>
             (!term || [task.label, task.description, task.command].some((text) => text.toLowerCase().includes(term))) &&
             (!group.value || task.group === group.value) &&
-            (!status.value || task.status === status.value),
+            (!status.value || task.status === status.value) &&
+            (!runType.value || (task.runnable && task.run === runType.value)),
     );
 });
 
@@ -55,17 +58,17 @@ const busy = computed(() => props.tasks.some((task) => task.status === 'queued' 
 const poll = usePoll(5000, { only: ['tasks'] }, { autoStart: false });
 watch(busy, (value) => (value ? poll.start() : poll.stop()), { immediate: true });
 
-const runnableKeys = computed(() => new Set(props.tasks.filter((task) => task.runnable).map((task) => task.key)));
-const selectedRunnable = computed(() => selected.value.filter((key) => runnableKeys.value.has(key)));
+const selectedRunnable = computed(() => props.tasks.filter((task) => task.runnable && selected.value.includes(task.key)));
 
 async function runSelected(): Promise<void> {
-    const keys = selectedRunnable.value;
-    if (processing.value || keys.length === 0 || keys.length > props.runLimit) {
+    const tasks = selectedRunnable.value;
+    if (processing.value || tasks.length === 0 || tasks.length > props.runLimit) {
         return;
     }
     const confirmed = await confirmAction({
         title: t('extension::admin.operations_index.run_now'),
-        message: t('extension::admin.operations_index.run_confirm', { count: keys.length }),
+        message: t('extension::admin.operations_index.run_confirm', { count: tasks.length }),
+        details: operationRunDetails(tasks),
         confirmLabel: t('extension::admin.operations_index.run_now'),
     });
     if (confirmed === false) {
@@ -74,7 +77,7 @@ async function runSelected(): Promise<void> {
     processing.value = true;
     router.post(
         props.runUrl,
-        { keys },
+        { keys: tasks.map((task) => task.key) },
         {
             preserveScroll: true,
             onSuccess: () => (selected.value = []),
@@ -86,6 +89,7 @@ async function runSelected(): Promise<void> {
 const columns = [
     { key: 'label', label: t('extension::admin.operations_index.task') },
     { key: 'group', label: t('extension::admin.operations_index.group'), class: 'whitespace-nowrap text-xs text-slate-600' },
+    { key: 'run', label: t('extension::admin.operations_index.run_type'), class: 'whitespace-nowrap' },
     { key: 'schedule', label: t('extension::admin.operations_index.schedule'), class: 'whitespace-nowrap text-xs' },
     { key: 'status', label: t('extension::admin.operations_index.status') },
     { key: 'started_at', label: t('extension::admin.operations_index.last_run'), class: 'whitespace-nowrap text-xs' },
@@ -106,6 +110,9 @@ const columns = [
             </div>
             <div class="w-44">
                 <Select v-model="status" :options="labelOptions(labels.operation_status)" :empty-label="t('extension::admin.operations_index.all_statuses')" :aria-label="t('extension::admin.operations_index.status')" />
+            </div>
+            <div class="w-44">
+                <Select v-model="runType" :options="labelOptions(labels.operation_run_type)" :empty-label="t('extension::admin.operations_index.all_run_types')" :aria-label="t('extension::admin.operations_index.run_type')" />
             </div>
             <span v-if="attention" class="text-sm text-red-700" data-operations-attention>{{ t('extension::admin.operations_index.attention', { count: attention }) }}</span>
             <span v-if="busy" class="ml-auto text-xs text-indigo-700" aria-live="polite">{{ t('extension::admin.operations_index.auto_refresh') }}</span>
@@ -137,6 +144,10 @@ const columns = [
                 <code class="mt-1 block text-[11px] text-slate-400">{{ row.command }}</code>
             </template>
             <template #cell-group="{ row }">{{ labels.operation_group[row.group] ?? row.group }}</template>
+            <template #cell-run="{ row }">
+                <StatusBadge v-if="row.runnable" :label="labels.operation_run_type[row.run] ?? row.run" :tone="row.run === 'now' ? 'info' : 'neutral'" data-operation-run-type />
+                <template v-else>—</template>
+            </template>
             <template #cell-status="{ row }">
                 <StatusBadge :label="labels.operation_status[row.status] ?? row.status" :tone="operationStatusTone(row.status)" />
             </template>

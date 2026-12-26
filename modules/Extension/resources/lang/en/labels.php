@@ -11,4 +11,5 @@ return [
     'operation_run_status' => ['succeeded' => 'Succeeded', 'failed' => 'Failed', 'skipped' => 'Skipped', 'running' => 'Running'],
     'operation_group' => ['orders' => 'Orders & payments', 'inventory' => 'Inventory', 'catalog' => 'Products & pricing', 'customers' => 'Customers', 'integration' => 'Integrations & automation', 'cleanup' => 'Data cleanup', 'monitoring' => 'Monitoring & backup'],
     'operation_trigger' => ['schedule' => 'Schedule / command line', 'manual' => 'Staff'],
+    'operation_run_type' => ['now' => 'Runs now', 'background' => 'Background'],
 ];
