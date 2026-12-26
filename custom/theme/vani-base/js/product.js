@@ -47,7 +47,7 @@ export function mountProduct({ loadVendor, mountLightbox }) {
             thumbs.forEach((thumb) => {
                 const active = Number(thumb.dataset.index) === activeIndex;
                 thumb.classList.toggle('border-primary', active);
-                thumb.classList.toggle('border-slate-200', !active);
+                thumb.classList.toggle('border-border', !active);
                 thumb.setAttribute('aria-current', active ? 'true' : 'false');
                 if (!active || !keepThumbVisible) return;
                 const rail = thumb.parentElement;

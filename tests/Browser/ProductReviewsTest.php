@@ -64,6 +64,8 @@ it('trang sản phẩm: xem thêm và lọc đánh giá không tải lại trang
 
     visit('/san-pham/'.$this->s->product->slug)->on()->mobile()
         ->assertSee('Đánh giá (8)')
+        ->assertCount('[data-reviews-list] > li', 3)
+        ->click('Xem thêm đánh giá')
         ->assertCount('[data-reviews-list] > li', 6)
         ->click('Xem thêm đánh giá')
         ->assertSee('Nhận xét số 7')

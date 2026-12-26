@@ -41,7 +41,7 @@ Ngoài phạm vi ban đầu: mã giảm **phí vận chuyển** (đã thêm ở 
 ### 4.2 Storefront
 
 - **Ví voucher** trong popup mã giảm giá của giỏ và checkout (slot `voucher.picker`, từ 0.1.14 / Core 0.5.196; trước đó `cart.after_summary`, `checkout.order_summary`; giỏ mini không có ví): mã công khai đang chạy + mã riêng của khách đăng nhập. Mỗi mã: ưu đãi, HSD, còn bao nhiêu lượt, trạng thái từ `VoucherPreview::forCart` — "Dùng được (−45.000đ)", "Mua thêm 120.000đ để dùng" (`ExplainsIneligibility`), "Không áp cho sản phẩm trong giỏ", "Bạn đã dùng hết lượt". Nút **Dùng** / **Bỏ** gọi API giỏ của Core (`PUT carts/{cart}/vouchers`). Nút **Chọn mã tốt nhất** = mã dùng được có mức giảm lớn nhất (bằng nhau → hết hạn sớm hơn). Mã cùng loại với mã đang dùng: nút "Đổi sang mã này" (`replaces`, Core 0.5.194).
-- **Trang sản phẩm** (`pdp.before_add_to_cart`): "Mã giảm giá cho sản phẩm này" — mã công khai có phạm vi chứa sản phẩm; sao chép / lưu vào giỏ.
+- **Trang sản phẩm** (`pdp.before_add_to_cart`): "Mã giảm giá cho sản phẩm này" — mã công khai có phạm vi chứa sản phẩm, thu gọn sẵn (tiêu đề kèm số mã); sao chép / lưu vào giỏ.
 - **Tài khoản → Voucher của tôi** (`accountRoutes` + `accountPage`): mã riêng còn hạn, đã dùng, hết hạn.
 - Trang sản phẩm chỉ hiện mã áp được cho tiền tệ đang xem (`StoreCurrencies::current()`); ví bỏ mã khác tiền tệ của giỏ, trừ mã đang gắn (hiện lý do). Trang tài khoản hiện mọi mã riêng, số tiền theo tiền tệ của mã.
 - Modal "Điều kiện": thời gian, ưu đãi, đơn tối thiểu, giảm tối đa, phạm vi, lượt tổng/mỗi khách, nhóm khách.

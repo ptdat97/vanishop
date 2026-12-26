@@ -22,7 +22,7 @@ use Plugin\ProductReviews\Persistence\Review;
  */
 final class ReviewReader
 {
-    public const int PER_PAGE = 6;
+    public const int PER_PAGE = 3;
 
     public const array SORTS = ['newest', 'highest', 'lowest'];
 

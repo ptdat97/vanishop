@@ -48,7 +48,7 @@
             </ul>
             <template data-reviews-template>@include('vani-product-reviews::review', ['review' => null])</template>
             <p class="text-sm text-muted" role="status" data-reviews-empty="{{ __('vani-product-reviews::storefront.no_match') }}"></p>
-            <x-theme::button variant="outline" block data-reviews-more :hidden="! $hasMore">{{ __('vani-product-reviews::storefront.more') }}</x-theme::button>
+            <x-theme::button variant="outline" block class="mt-2" data-reviews-more :hidden="! $hasMore">{{ __('vani-product-reviews::storefront.more') }}</x-theme::button>
         </div>
     </div>
 </section>

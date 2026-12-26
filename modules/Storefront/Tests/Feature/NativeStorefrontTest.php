@@ -501,6 +501,19 @@ it('trang sản phẩm hết hàng có badge trong cột thông tin trước gi�
         ->assertSeeInOrder(['data-vani-product-details', 'data-vani-stock-label="out-of-stock"', 'Hết hàng', 'data-product-price'], false);
 });
 
+it('trang sản phẩm: trường plugin nằm ngay dưới bộ chọn, trước nút mua; thông tin chi tiết sau khối mua và thu gọn sẵn', function () {
+    app(HookManager::class)->onSlot('vani.storefront.pdp.add_to_cart_fields', fn () => new HtmlString('<p>PDP-FIELDS</p>'));
+    app(HookManager::class)->onSlot('vani.storefront.pdp.after_details', fn () => new HtmlString('<p>PDP-AFTER-DETAILS</p>'));
+    $this->product->syncTranslations(['vi' => ['name' => 'Đầm lụa', 'description' => '<p>Mô tả chi tiết</p>']]);
+
+    $html = $this->get(route('storefront.product', $this->product->slug))->assertOk()
+        ->assertSeeInOrder(['data-product-gallery', 'data-vani-product-details', 'data-variant-picker', 'PDP-FIELDS', 'id="quantity"', 'data-pdp-purchase', 'data-vani-product-info', 'Mô tả chi tiết', 'PDP-AFTER-DETAILS'], false)
+        ->getContent();
+    $info = substr($html, (int) strpos($html, 'data-vani-product-info'));
+
+    expect($info)->toContain('<details')->not->toContain('<details open');
+});
+
 it('theme slots xuất hiện đúng vị trí trên PDP, danh sách rỗng, danh sách thương hiệu và giỏ rỗng', function () {
     $hooks = app(HookManager::class);
     $hooks->onSlot('vani.storefront.brands.before_list', fn (array $groups) => new HtmlString('<p>BRANDS-BEFORE:'.count($groups).'</p>'));

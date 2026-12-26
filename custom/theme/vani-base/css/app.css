@@ -900,6 +900,11 @@ html:not(.js) [data-js-only] {
     font-size: clamp(2rem, 4vw, 3.75rem);
 }
 
+/* Tên sản phẩm nhỏ hơn tiêu đề trang: nhường chỗ cho giá, bộ chọn và nút mua trong màn hình đầu. */
+#main-content .vani-product-title {
+    font-size: clamp(1.625rem, 2.6vw, 2.5rem);
+}
+
 .vani-editorial-title,
 .vani-slide-title {
     font-size: clamp(2rem, 5vw, 4.75rem);
@@ -1656,6 +1661,15 @@ html:not(.js) [data-js-only] {
     flex-direction: column; 
     &.flex-row {
         flex-direction: row;
+    }
+}
+
+/* Cột mua trang sản phẩm: khoảng cách giữa các khối plugin do slot quyết định, không cộng dồn với lề riêng của từng khối. */
+[data-vani-product-details] .vani-slot:not(.contents) {
+    margin-top: calc(var(--spacing) * 3);
+
+    > * {
+        margin-block: 0;
     }
 }
 

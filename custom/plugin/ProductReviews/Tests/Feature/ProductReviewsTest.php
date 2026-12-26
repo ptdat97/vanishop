@@ -244,8 +244,8 @@ it('API công khai: lọc theo sao, có ảnh, sắp xếp, phân trang', functi
     }
     $ratings = fn (string $query): array => array_column($this->getJson("{$this->api}/products/{$this->product->id}/reviews?{$query}")->assertOk()->json('data'), 'rating');
 
-    expect($ratings('sort=highest'))->toBe([5, 5, 5, 4, 3, 2])->and($ratings('sort=highest&page=2'))->toBe([1])
-        ->and($ratings('sort=lowest'))->toBe([1, 2, 3, 4, 5, 5])->and($ratings('rating=5'))->toHaveCount(3)->and($ratings('with_photos=1'))->toBe([]);
+    expect($ratings('sort=highest'))->toBe([5, 5, 5])->and($ratings('sort=highest&page=2'))->toBe([4, 3, 2])->and($ratings('sort=highest&page=3'))->toBe([1])
+        ->and($ratings('sort=lowest'))->toBe([1, 2, 3])->and($ratings('sort=lowest&page=2'))->toBe([4, 5, 5])->and($ratings('rating=5'))->toHaveCount(3)->and($ratings('with_photos=1'))->toBe([]);
     Api::assertResponse($this->getJson("{$this->api}/products/{$this->product->id}/reviews?rating=9"), $this->plugin, '/products/{product}/reviews', 'GET')->assertUnprocessable();
 });
 

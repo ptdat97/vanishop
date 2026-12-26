@@ -86,7 +86,7 @@ Không kiểm tra trực tiếp trong `OrderReader` mỗi lần, vì không đ�
 - **Trang sản phẩm:**
   - Dưới tên: sao trung bình + số lượt (slot `vani.storefront.pdp.after_title`).
   - Khối đánh giá: phân bố 5–1 sao, tỷ lệ size (vd. "78% khách thấy vừa size"), ảnh của khách, danh sách đánh giá (section riêng hết chiều ngang dưới phần mua hàng, slot `vani.storefront.pdp.after_videos`).
-  - Danh sách lọc được theo sao và "có ảnh", sắp xếp mới nhất / sao cao / sao thấp.
+  - Danh sách lọc được theo sao và "có ảnh", sắp xếp mới nhất / sao cao / sao thấp. Mặc định hiện 3 đánh giá, nút "Xem thêm đánh giá" tải thêm 3 mỗi lần (`ReviewReader::PER_PAGE`, Storefront API dùng chung).
   - Mỗi đánh giá: tên hiển thị, ngày, nhãn "Đã mua: Đỏ / M", sao, nội dung, ảnh, trả lời của cửa hàng.
 - **Thẻ sản phẩm:** sao + số lượt (slot `vani.storefront.plp.card.actions`; dữ liệu từ enricher `product_card`). Sản phẩm chưa có đánh giá thì không hiện gì.
 - **JSON-LD:** hook `vani.storefront.structured_data.product` (Core R1) thêm `aggregateRating` (`ratingValue` làm tròn 1 chữ số, `reviewCount`) và tối đa 5 `review` mới nhất. Chỉ thêm khi có ít nhất 1 đánh giá công khai.
