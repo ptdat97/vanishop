@@ -25,8 +25,8 @@ final class CmsDemoContent implements DemoContent
     public function links(): array
     {
         $slugs = [
-            'about' => 'gioi-thieu', 'returns' => 'chinh-sach-doi-tra',
-            'size_guide' => 'huong-dan-chon-size', 'privacy' => 'chinh-sach-bao-mat',
+            'about' => 'gioi-thieu', 'size_guide' => 'huong-dan-chon-size', 'terms' => 'dieu-khoan-giao-dich', 'payment' => 'chinh-sach-gia-thanh-toan',
+            'shipping' => 'chinh-sach-giao-hang', 'returns' => 'chinh-sach-doi-tra', 'privacy' => 'chinh-sach-bao-mat', 'complaints' => 'giai-quyet-khieu-nai',
         ];
         $pages = Page::query()->whereIn('slug', array_values($slugs))->pluck('id', 'slug');
         $links = ['news' => ['type' => 'url', 'value' => '/tin-tuc']];
@@ -43,16 +43,19 @@ final class CmsDemoContent implements DemoContent
     {
         $pages = [
             'gioi-thieu' => ['Giới thiệu Vani Studio', "Vani Studio là thương hiệu thời trang nữ thiết kế tại Việt Nam.\n\n## Chúng tôi làm gì\n\n- Thiết kế **tối giản, dễ phối**, mặc được nhiều mùa.\n- Chất liệu chọn kỹ: lụa, linen, cotton, dệt kim.\n- May tại xưởng ở TP. Hồ Chí Minh.", false],
-            'chinh-sach-doi-tra' => ['Chính sách đổi trả', "## Đổi trả trong 7 ngày\n\n1. Sản phẩm còn tem mác, chưa giặt.\n2. Yêu cầu đổi trả trong **Tài khoản → Đơn hàng**, kèm ảnh nếu hàng lỗi.\n3. Hàng lỗi do sản xuất: Vani chịu phí vận chuyển hai chiều.", true],
-            'huong-dan-chon-size' => ['Hướng dẫn chọn size', "Xem **Bảng size** ở trang từng sản phẩm, hoặc nhập chiều cao/cân nặng để được gợi ý size.\n\n| Size | Ngực | Eo |\n|---|---|---|\n| S | 80–84 | 62–66 |\n| M | 84–88 | 66–70 |\n| L | 88–92 | 70–74 |", true],
-            'chinh-sach-bao-mat' => ['Chính sách bảo mật', 'Vani chỉ dùng số điện thoại, email, địa chỉ của bạn để giao hàng và hỗ trợ đơn. Bạn có thể xoá tài khoản bất cứ lúc nào trong **Tài khoản → Cài đặt**.', true],
+            'huong-dan-chon-size' => ['Hướng dẫn chọn size', "Xem **Bảng size** ở trang từng sản phẩm, hoặc nhập chiều cao/cân nặng để được gợi ý size.\n\n| Size | Ngực | Eo |\n|---|---|---|\n| S | 80–84 | 62–66 |\n| M | 84–88 | 66–70 |\n| L | 88–92 | 70–74 |", false],
         ];
+        foreach (CmsDemoPolicies::pages() as $slug => [$title, $body]) {
+            $pages[$slug] = [$title, $body, true];
+        }
         $position = 0;
         foreach ($pages as $slug => [$title, $body, $footer]) {
-            Page::query()->firstOrCreate(['slug' => $slug], [
-                'title' => $title, 'body' => $body, 'status' => 'published', 'published_at' => now()->subDays(30),
-                'show_in_header' => false, 'show_in_footer' => $footer, 'sort_order' => $position++,
-            ]);
+            $content = ['title' => $title, 'body' => $body, 'show_in_footer' => $footer, 'sort_order' => $position++];
+            $page = Page::query()->firstOrCreate(['slug' => $slug], [...$content, 'status' => 'published', 'published_at' => now()->subDays(30), 'show_in_header' => false]);
+            // Chạy lại seed: trang chưa ai sửa thì theo bản mẫu mới; giữ mốc thời gian để lần sau vẫn nhận ra. Trang đã sửa giữ nguyên.
+            if (! $page->wasRecentlyCreated && $page->updated_at?->equalTo($page->getAttribute('created_at'))) {
+                Page::withoutTimestamps(fn () => $page->update($content));
+            }
         }
     }
 

@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Chân trang có thông tin chủ quản website** (Điều 4 Nghị định 248/2026/NĐ-CP): theme `vani-base` thêm cấu hình `company_name`, `company_address`, `legal_representative`, `registration_number`, `registration_date`, `registration_place`, `moit_url`; Storefront API trả ở `GET /store` → `theme.settings.footer`. Layout nhận `$shell['legal']`.
+- **`DemoContent::links()`** thêm khoá quy ước `terms`, `payment`, `shipping`, `complaints`. Plugin không cần sửa.
 - **`vani.storefront-extras`:** API chi tiết sản phẩm có thêm `extensions["vani.storefront-extras"].bestseller` như ở thẻ; trang sản phẩm hiện nhãn "Bán chạy" ở slot `vani.storefront.pdp.badges`.
 - **Mới — event `Catalog\Events\ProductsSearched`** (`#[PluginApi]`: `term`, `results`): khách mở trang kết quả tìm kiếm, đã lọc trùng, không kèm người tìm. Thống kê từ khoá rời Core sang plugin mới `vani.search-terms` 0.1.0 (Admin → Sản phẩm → Từ khoá khách tìm); Core xoá bảng `search_term_daily` và lệnh `vani:catalog:prune-search-terms`. `POST /search/terms` không đổi.
 - **Mới — file dữ liệu cá nhân của khách:** contract giữa module `CustomerAccounts::personalDataFile($customerId)`; `GET /me/export` thêm `contact` và `note` ở mỗi đơn. Quyền mới `customers.export`. Plugin không cần sửa.

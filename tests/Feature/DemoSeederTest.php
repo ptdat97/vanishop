@@ -189,7 +189,7 @@ it('DemoSeeder dựng cả cửa hàng, in danh sách xem ở đâu; chạy lạ
     $this->assertDatabaseHas('promotions', ['action_type' => 'free_shipping', 'requires_voucher' => false]);
 
     // Nội dung và giao diện.
-    expect(DB::table('plg_cms_pages')->where('status', 'published')->count())->toBe(4)
+    expect(DB::table('plg_cms_pages')->where('status', 'published')->count())->toBe(9)
         ->and(DB::table('plg_cms_posts')->count())->toBe(3)
         ->and(DB::table('plg_lookbooks')->count())->toBe(6)
         ->and(DB::table('plg_bundles')->count())->toBe(2)

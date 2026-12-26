@@ -20,7 +20,7 @@ use Modules\Shared\Context\CurrentContext;
  */
 final class DemoContentContract
 {
-    public const array LINK_KEYS = ['news', 'lookbook', 'about', 'returns', 'size_guide', 'privacy'];
+    public const array LINK_KEYS = ['news', 'lookbook', 'about', 'returns', 'size_guide', 'privacy', 'terms', 'payment', 'shipping', 'complaints'];
 
     /**
      * @param  Closure(): DemoContent  $content

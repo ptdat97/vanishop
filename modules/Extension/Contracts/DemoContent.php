@@ -21,7 +21,7 @@ interface DemoContent
 
     /**
      * Liên kết để seed menu và chân trang gắn vào, theo khoá quy ước: `news`, `lookbook`, `about`, `returns`,
-     * `size_guide`, `privacy`.
+     * `size_guide`, `privacy`, `terms`, `payment`, `shipping`, `complaints`.
      *
      * @return array<string, array{type: string, value: string}>
      */

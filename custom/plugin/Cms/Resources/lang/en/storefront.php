@@ -3,7 +3,7 @@
 return [
     'all' => 'All',
     'categories' => 'Categories',
-    'information' => 'Information',
+    'information' => 'Information & policies',
     'latest_posts' => 'Latest posts',
     'newer' => 'Newer',
     'news' => 'News',

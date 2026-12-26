@@ -56,8 +56,22 @@ it('storefront: liên hệ, mạng xã hội, thanh toán, bản quyền theo ng
     $this->get('/en')->assertOk()->assertSee('© Lan Store')->assertSee('12 Lê Lợi, Quận 1');
 });
 
+it('storefront: thông tin chủ quản ở chân trang; trụ sở lấy địa chỉ liên hệ khi để trống và không in hai lần; hộ kinh doanh chỉ có mã số thuế', function () {
+    $save = fn (array $footer) => T::seed(fn () => app(ThemeSettings::class)->save(($this->settings)(['footer' => $footer])));
+
+    $save(['company_name' => ['vi' => 'Công ty TNHH Lan'], 'legal_representative' => 'Trần Thị Lan', 'registration_number' => '0312345678', 'registration_date' => '2025-03-09', 'registration_place' => ['vi' => 'Sở Tài chính Hà Nội'], 'moit_url' => 'https://online.gov.vn/abc']);
+    $html = $this->get('/')->assertOk()
+        ->assertSeeInOrder(['data-vani-footer-legal', 'Công ty TNHH Lan', 'Địa chỉ trụ sở chính: 12 Lê Lợi, Quận 1', 'Giấy chứng nhận đăng ký doanh nghiệp số 0312345678, cấp ngày 09/03/2025, nơi cấp Sở Tài chính Hà Nội', 'Trần Thị Lan', 'href="https://online.gov.vn/abc"', 'Đã thông báo Bộ Công Thương'], false)
+        ->getContent();
+    expect(substr_count($html, '12 Lê Lợi, Quận 1'))->toBe(1);
+
+    $save(['company_name' => ['vi' => 'Hộ kinh doanh Lan'], 'company_address' => ['vi' => '5 Hàng Bài'], 'registration_number' => '8012345678']);
+    $this->get('/')->assertOk()->assertSee('12 Lê Lợi, Quận 1')->assertSee('Địa chỉ trụ sở chính: 5 Hàng Bài')->assertSee('Mã số thuế: 8012345678')
+        ->assertDontSee('Giấy chứng nhận')->assertDontSee('Bộ Công Thương');
+});
+
 it('chưa cấu hình: bản quyền mặc định; theme không còn thanh thông báo riêng (thanh thông báo do plugin vani.store-contents)', function () {
-    $this->get('/')->assertOk()->assertDontSee('data-vani-announcement', false)->assertSee('© '.date('Y').' '.config('app.name'));
+    $this->get('/')->assertOk()->assertDontSee('data-vani-announcement', false)->assertDontSee('data-vani-footer-legal', false)->assertSee('© '.date('Y').' '.config('app.name'));
 });
 
 describe('theme con', function () {

@@ -37,16 +37,19 @@ use RuntimeException;
  */
 final class MenuSeeder extends Seeder
 {
-    /** @param  bool  $missingOnly  chỉ dựng vị trí chưa có menu xuất bản (DemoSeeder chạy lại không ghi đè) */
-    public function run(CurrentContext $context, MenuRepository $menus, bool $missingOnly = false): void
+    /**
+     * @param  bool  $missingOnly  chỉ dựng vị trí chưa có menu xuất bản (DemoSeeder chạy lại không ghi đè)
+     * @param  list<string>  $only  chỉ dựng các vị trí này; rỗng = mọi vị trí
+     */
+    public function run(CurrentContext $context, MenuRepository $menus, bool $missingOnly = false, array $only = []): void
     {
         if (app()->isProduction()) {
             throw new RuntimeException('MenuSeeder không chạy ở production.');
         }
 
-        $context->runAs(ContextScope::system('demo menu seeder'), function () use ($menus, $missingOnly): void {
+        $context->runAs(ContextScope::system('demo menu seeder'), function () use ($menus, $missingOnly, $only): void {
             foreach ($this->menus() as $location => $menu) {
-                if (! isset($menus->locations()[$location]) || $menu['items'] === [] || ($missingOnly && $menus->published($location) !== null)) {
+                if (($only !== [] && ! in_array($location, $only, true)) || ! isset($menus->locations()[$location]) || $menu['items'] === [] || ($missingOnly && $menus->published($location) !== null)) {
                     continue;
                 }
                 $title = isset($menu['title']) ? [StoreLocale::default() => $menu['title']] : null;
@@ -145,8 +148,8 @@ final class MenuSeeder extends Seeder
             'header' => ['items' => $this->headerMenu($content), 'previous' => $this->simpleHeaderMenu()],
             'mobile' => ['items' => $this->mobileMenu()],
             'footer_1' => ['title' => 'Hỗ trợ khách hàng', 'items' => $this->present([
-                $this->item($route('storefront.track'), 'Tra cứu đơn hàng'),
-                $page('returns', 'Đổi trả'), $page('size_guide', 'Chọn size'), $page('privacy', 'Bảo mật'),
+                // Trang chính sách nằm ở cột của plugin nội dung, không lặp ở đây.
+                $this->item($route('storefront.track'), 'Tra cứu đơn hàng'), $page('size_guide', 'Hướng dẫn chọn size'),
             ])],
             'footer_2' => ['title' => 'Về Vani Studio', 'items' => $this->present([
                 $page('about', 'Giới thiệu'), $page('news', 'Tin tức'),
@@ -158,7 +161,7 @@ final class MenuSeeder extends Seeder
             ]],
             // Bản nháp khác bản đang hiển thị: Admin báo "Có thay đổi chưa xuất bản", có nút bỏ thay đổi.
             'footer_4' => ['title' => 'Tư vấn nhanh', 'items' => $footerContact, 'draft' => [...$footerContact, $this->item($url('https://facebook.com/vanistudio'), 'Nhắn Facebook')]],
-            'checkout' => ['items' => $this->present([$page('returns', 'Đổi trả'), $page('privacy', 'Bảo mật')])],
+            'checkout' => ['items' => $this->present([$page('terms', 'Điều khoản'), $page('payment', 'Thanh toán'), $page('shipping', 'Giao hàng'), $page('returns', 'Đổi trả'), $page('privacy', 'Bảo mật'), $page('complaints', 'Khiếu nại')])],
         ];
     }
 

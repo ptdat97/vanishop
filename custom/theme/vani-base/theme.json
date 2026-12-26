@@ -66,6 +66,54 @@
                     "translatable": true
                 },
                 {
+                    "key": "company_name",
+                    "label": "Tên chủ quản website",
+                    "type": "string",
+                    "max": 200,
+                    "translatable": true,
+                    "help": "Tên doanh nghiệp, hộ kinh doanh hoặc cá nhân như trên giấy đăng ký. Bắt buộc công khai (Điều 4 Nghị định 248/2026/NĐ-CP)."
+                },
+                {
+                    "key": "company_address",
+                    "label": "Địa chỉ trụ sở chính",
+                    "type": "text",
+                    "max": 500,
+                    "translatable": true,
+                    "help": "Cá nhân: địa chỉ cư trú. Để trống = dùng Địa chỉ ở trên."
+                },
+                {
+                    "key": "legal_representative",
+                    "label": "Người đại diện theo pháp luật",
+                    "type": "string",
+                    "max": 120,
+                    "help": "Chỉ cần với doanh nghiệp, tổ chức."
+                },
+                {
+                    "key": "registration_number",
+                    "label": "Số đăng ký doanh nghiệp hoặc mã số thuế",
+                    "type": "string",
+                    "max": 40,
+                    "help": "Doanh nghiệp: số giấy chứng nhận, kèm ngày cấp và nơi cấp. Hộ kinh doanh, cá nhân: chỉ nhập mã số thuế."
+                },
+                {
+                    "key": "registration_date",
+                    "label": "Ngày cấp",
+                    "type": "date"
+                },
+                {
+                    "key": "registration_place",
+                    "label": "Nơi cấp",
+                    "type": "string",
+                    "max": 200,
+                    "translatable": true
+                },
+                {
+                    "key": "moit_url",
+                    "label": "Link xác nhận của Bộ Công Thương",
+                    "type": "url",
+                    "help": "Link tới thông tin website trên online.gov.vn, nhận được sau khi hồ sơ thông báo được xác nhận. Chưa có thì để trống."
+                },
+                {
                     "key": "facebook_url",
                     "label": "Facebook",
                     "type": "url"

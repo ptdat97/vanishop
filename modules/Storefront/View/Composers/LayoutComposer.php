@@ -92,6 +92,9 @@ final class LayoutComposer
         $phone = ($footer['contact_phone'] ?? null) ?: null;
         $email = ($footer['contact_email'] ?? null) ?: null;
         $address = ($footer['contact_address'] ?? null) ?: null;
+        $legal = self::legal($footer, $address);
+        // Trụ sở đã in ở phần thông tin chủ quản thì không lặp ở phần liên hệ.
+        $address = $address !== null && $address === ($legal['address'] ?? null) ? null : $address;
         $flash = $pageCache ? null : $this->session->get(CartController::CHANGE_FLASH);
 
         return [
@@ -116,6 +119,7 @@ final class LayoutComposer
                 'phone' => $phone, 'phone_href' => $phone === null ? null : 'tel:'.preg_replace('/[^\d+]/', '', (string) $phone),
                 'email' => $email, 'address' => $address, 'socials' => $socials,
             ] : null,
+            'legal' => $legal,
             'copyright' => ($footer['copyright'] ?? null) ?: '© '.date('Y').' '.config('app.name'),
             // "Giao đến" (ADR-061): chỉ hiện khi có hơn một thị trường. HTML dùng chung cho cả thị trường, JS chọn đúng nước của khách.
             'ship_to' => $this->shipTo->selector($locale),
@@ -144,6 +148,27 @@ final class LayoutComposer
                 'session' => LocalizedUrls::route('storefront.session', ['locale' => $locale]),
             ],
         ];
+    }
+
+    /**
+     * Thông tin chủ quản website phải công khai (Điều 4 Nghị định 248/2026/NĐ-CP) và link xác nhận của Bộ Công Thương.
+     *
+     * @param  array<string, mixed>  $footer
+     * @return array{name: string|null, address: string|null, representative: string|null, registration: string|null, registered_on: string|null, registered_by: string|null, moit_url: string|null}|null
+     */
+    private static function legal(array $footer, ?string $contactAddress): ?array
+    {
+        $value = fn (string $key): ?string => ($footer[$key] ?? null) ? (string) $footer[$key] : null;
+        $legal = [
+            'name' => $value('company_name'), 'address' => $value('company_address'), 'representative' => $value('legal_representative'),
+            'registration' => $value('registration_number'), 'registered_on' => $value('registration_date'), 'registered_by' => $value('registration_place'),
+            'moit_url' => $value('moit_url'),
+        ];
+        if (array_filter($legal) === []) {
+            return null;
+        }
+
+        return [...$legal, 'address' => $legal['address'] ?? ($legal['name'] === null ? null : $contactAddress)];
     }
 
     /**

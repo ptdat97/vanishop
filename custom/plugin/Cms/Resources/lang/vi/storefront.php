@@ -3,7 +3,7 @@
 return [
     'all' => 'Tất cả',
     'categories' => 'Chuyên mục',
-    'information' => 'Thông tin',
+    'information' => 'Thông tin & chính sách',
     'latest_posts' => 'Bài viết mới',
     'newer' => 'Mới hơn',
     'news' => 'Tin tức',
