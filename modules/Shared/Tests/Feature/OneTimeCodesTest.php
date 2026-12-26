@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Cache\RateLimiter;
 use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter as RateLimiterFacade;
 use Modules\Shared\Contracts\Data\OtpAudience;
 use Modules\Shared\Contracts\Data\OtpIssued;
 use Modules\Shared\Contracts\Data\OtpPurpose;
@@ -106,6 +108,7 @@ it('chép băm sang dòng của số khác cũng không dùng được mã', fun
 });
 
 it('phải đợi 60 giây mới xin được mã mới; mã mới làm mã cũ hết dùng được', function () {
+    $this->useArrayCache(); // travel() vượt TTL: Redis tính TTL theo đồng hồ thật
     $first = ($this->issue)();
     $oldCode = $this->sender->code;
     expect($first->resendIn)->toBe(60)
@@ -119,6 +122,9 @@ it('phải đợi 60 giây mới xin được mã mới; mã mới làm mã cũ 
 });
 
 it('giới hạn theo IP dù đổi số; nhân viên bị giới hạn chặt hơn khách', function () {
+    $this->useArrayCache(); // travel() vượt TTL: Redis tính TTL theo đồng hồ thật
+    app()->forgetInstance(RateLimiter::class); // dựng lúc boot nên còn giữ store cũ
+    RateLimiterFacade::clearResolvedInstance(RateLimiter::class);
     foreach (range(1, 10) as $n) {
         ($this->issue)('+8491234560'.$n % 10);
     }

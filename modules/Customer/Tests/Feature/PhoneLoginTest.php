@@ -49,6 +49,7 @@ it('xin mã không tạo tài khoản và trả lời như nhau dù số có tà
 });
 
 it('số chưa có tài khoản: đúng mã mới tạo, đăng nhập lại vào đúng tài khoản đó', function () {
+    $this->useArrayCache(); // travel() vượt TTL: Redis tính TTL theo đồng hồ thật
     Event::fake([CustomerRegistered::class]);
     $challenge = ($this->ask)()->json('data.challenge_id');
     ($this->enter)($challenge, ($this->codeOf)() === '000000' ? '111111' : '000000')->assertStatus(422)->assertJsonPath('error.code', 'customer.otp_invalid');
@@ -86,6 +87,7 @@ it('số từng đặt hàng: nhận lịch sử đơn, bỏ email chưa ai ch�
 });
 
 it('số thuộc tài khoản chưa xác minh số: từ chối; đăng nhập email, xác minh ở hồ sơ rồi dùng mã được', function () {
+    $this->useArrayCache(); // travel() vượt TTL: Redis tính TTL theo đồng hồ thật
     $token = H::login($this);
     ($this->enter)(($this->ask)()->json('data.challenge_id'), ($this->codeOf)())->assertStatus(409)->assertJsonPath('error.code', 'customer.phone_not_verified');
 

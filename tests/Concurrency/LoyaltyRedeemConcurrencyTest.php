@@ -76,7 +76,7 @@ it('4 đơn song song của một khách cùng dùng 800/1.000 điểm → đún
     app(PluginActivation::class)->flush();
     app(Kernel::class)->registerCommand(app(VerifyLedgerCommand::class));
     ['s' => $s] = C::store('lumiere', stock: 10);
-    $customerId = app(CustomerService::class)->findOrCreateByPhone('+84912345678')->id;
+    $customerId = app(CustomerService::class)->resolveForCheckout('+84912345678', 'Khách', null);
     app(Ledger::class)->adjust($customerId, 1_000, 'Tặng', 'staff:1');
 
     app(CurrentContext::class)->set(new ContextScope(new Actor(ActorType::Customer, $customerId), 'vi'));

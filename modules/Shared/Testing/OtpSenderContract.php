@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Shared\Testing;
 
 use Closure;
-use Modules\Shared\Contracts\Data\OtpRecipient;
 use Modules\Shared\Contracts\Data\OtpPurpose;
+use Modules\Shared\Contracts\Data\OtpRecipient;
 use Modules\Shared\Contracts\OtpDeliveryFailed;
 use Modules\Shared\Contracts\OtpSender;
 use Throwable;

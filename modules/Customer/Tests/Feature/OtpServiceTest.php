@@ -34,6 +34,7 @@ beforeEach(function () {
 });
 
 it('nhập sai 5 lần thì mã bị huỷ (chống dò mã); mã đúng chỉ dùng một lần', function () {
+    $this->useArrayCache(); // travel() vượt TTL: Redis tính TTL theo đồng hồ thật
     ($this->request)();
     $code = FakeOtpSender::$codes[$this->phone.'|register'];
     foreach (range(1, 5) as $ignored) {
@@ -49,6 +50,7 @@ it('nhập sai 5 lần thì mã bị huỷ (chống dò mã); mã đúng chỉ d
 });
 
 it('xin mã mới quá sớm hoặc quá 3 lần cho một SĐT → otp_rate_limited; không có kênh gửi → otp_unavailable', function () {
+    $this->useArrayCache(); // travel() vượt TTL: Redis tính TTL theo đồng hồ thật
     ($this->request)();
     expect(($this->errorOf)($this->request))->toBe('customer.otp_rate_limited');
     foreach (range(1, 2) as $ignored) {

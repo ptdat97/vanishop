@@ -279,6 +279,7 @@ it('job bỏ lượt chạy tay khi tác vụ đang chạy theo lịch (cùng kh
 });
 
 it('khoá của lượt chạy tay hết hạn theo giới hạn của lượt đó, không giữ 24 giờ làm lịch ngừng chạy', function () {
+    $this->useArrayCache(); // travel() vượt TTL: Redis tính TTL theo đồng hồ thật
     $task = app(OperationTaskRegistry::class)->find('payment.reconcile');
     $event = app(OperationSchedules::class)->event($task->command);
 
@@ -336,6 +337,7 @@ it('hai lượt chạy tay cùng lúc chỉ một lượt chạy, kể cả tác
     expect(OperationTaskRun::query()->where('task_key', $listing->key)->sole()->status)->toBe(OperationRunRecorder::SKIPPED);
     $locks->release($listing);
     expect($locks->acquire($listing, 60))->toBeTrue();
+    $locks->release($listing);
 
     Process::fake();
     app()->call([new RunOperationTaskJob('media.warm', null), 'handle']);
