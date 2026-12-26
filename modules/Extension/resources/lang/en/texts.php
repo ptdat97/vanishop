@@ -186,7 +186,9 @@ return [
     'operations' => [
         'nav' => 'Operation tasks',
         'run_permission' => 'Run operation tasks now (System → Operation tasks)',
-        'skipped_overlapping' => 'Skipped: the task is already running on schedule.',
+        'skipped_overlapping' => 'Skipped: the task is already running.',
+        'skipped_plugin_inactive' => 'Skipped: the plugin of this task is disabled.',
+        'queue_timed_out' => 'Stopped by the queue after :seconds seconds without finishing.',
         'timed_out' => 'Stopped after :seconds seconds without finishing. This task needs to run on the queue.',
         'not_started' => 'Could not start the php artisan process (exit code :code). Check the server PHP binary (PHP_BINARY variable).',
         'schedule' => [

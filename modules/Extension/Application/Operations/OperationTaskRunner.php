@@ -41,6 +41,11 @@ final class OperationTaskRunner
 
                 continue;
             }
+            if ($task->run !== OperationTask::RUN_NOW && ! $this->recorder->claimQueued($task, $staffId)) {
+                $result['skipped'][] = (string) __($task->label);
+
+                continue;
+            }
             $this->audit->record('operations.task_run', 'operation_task', $task->key, ['command' => $task->manualCommand, 'run' => $task->run]);
             if ($task->run === OperationTask::RUN_NOW) {
                 $outcome = $this->executor->execute($task, $staffId);
@@ -48,7 +53,6 @@ final class OperationTaskRunner
 
                 continue;
             }
-            $this->recorder->markQueued($task, $staffId);
             RunOperationTaskJob::dispatch($task->key, $staffId);
             $result['queued'][] = (string) __($task->label);
         }

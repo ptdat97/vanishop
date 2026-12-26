@@ -29,7 +29,7 @@ final class OperationTaskOverview
     private const int BACKGROUND_START_MINUTES = 2;
 
     /** Lượt chờ queue quá ngưỡng này (phút) thì cho bấm chạy lại (worker từng dừng, job đã mất). */
-    private const int STALE_QUEUED_MINUTES = 30;
+    public const int STALE_QUEUED_MINUTES = 30;
 
     /** Lượt chạy tay chờ quá ngưỡng này (phút) mà worker chưa nhận: trang cảnh báo chưa có worker cho queue `bulk`. */
     public const int QUEUE_WAIT_WARNING_MINUTES = 2;
@@ -166,6 +166,14 @@ final class OperationTaskOverview
         $due = $this->schedules->lastDueBefore($task->command, CarbonImmutable::now(), self::OVERDUE_GRACE_MINUTES);
 
         return $due !== null && $state->started_at->lt($due->subMinute()) ? 'overdue' : 'ok';
+    }
+
+    /** Tác vụ có lượt đang chạy thật (không tính lượt đã bị ngắt). */
+    public function isRunning(OperationTask $task): bool
+    {
+        $state = OperationTaskState::query()->find($task->key);
+
+        return $state?->status === OperationRunRecorder::RUNNING && ! $this->interrupted($task, $state);
     }
 
     /**

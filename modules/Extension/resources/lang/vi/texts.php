@@ -186,7 +186,9 @@ return [
     'operations' => [
         'nav' => 'Tác vụ vận hành',
         'run_permission' => 'Chạy ngay tác vụ vận hành (Hệ thống → Tác vụ vận hành)',
-        'skipped_overlapping' => 'Bỏ qua: tác vụ đang chạy theo lịch.',
+        'skipped_overlapping' => 'Bỏ qua: tác vụ đang chạy.',
+        'skipped_plugin_inactive' => 'Bỏ qua: plugin của tác vụ đã tắt.',
+        'queue_timed_out' => 'Quá :seconds giây chưa xong nên hàng đợi đã dừng tác vụ.',
         'timed_out' => 'Quá :seconds giây chưa xong nên đã dừng. Tác vụ này cần chạy qua hàng đợi.',
         'not_started' => 'Không mở được tiến trình php artisan (mã thoát :code). Kiểm tra binary PHP của máy chủ (biến PHP_BINARY).',
         'schedule' => [

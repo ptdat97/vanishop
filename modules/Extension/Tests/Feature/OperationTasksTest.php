@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Extension\Application\Operations\ArtisanProcess;
+use Modules\Extension\Application\Operations\OperationLocks;
 use Modules\Extension\Application\Operations\OperationRunRecorder;
 use Modules\Extension\Application\Operations\OperationSchedules;
 use Modules\Extension\Application\Operations\OperationTaskExecutor;
@@ -238,6 +239,71 @@ it('job bỏ lượt chạy tay khi tác vụ đang chạy theo lịch (cùng kh
     expect(OperationTaskRun::query()->where('task_key', 'inventory.verify')->sole()->status)->toBe(OperationRunRecorder::SKIPPED)
         ->and(OperationTaskState::query()->find('inventory.verify')->status)->toBeNull();
     $event->mutex->forget($event);
+});
+
+it('khoá của lượt chạy tay hết hạn theo giới hạn của lượt đó, không giữ 24 giờ làm lịch ngừng chạy', function () {
+    $task = app(OperationTaskRegistry::class)->find('payment.reconcile');
+    $event = app(OperationSchedules::class)->event($task->command);
+
+    expect(app(OperationLocks::class)->acquire($task, RunOperationTaskJob::TIMEOUT_SECONDS))->toBeTrue()
+        ->and($event->mutex->exists($event))->toBeTrue()
+        ->and($event->expiresAt)->toBe(1440);
+
+    expect($event->mutex->create($event))->toBeFalse();
+    $this->travel(12)->minutes(); // worker bị kill, không ai nhả khoá
+    expect($event->mutex->create($event))->toBeTrue();
+});
+
+it('job quá giờ: ghi lượt lỗi và nhả khoá để lịch chạy tiếp; lượt của tiến trình khác thì không đụng tới', function () {
+    $task = app(OperationTaskRegistry::class)->find('payment.reconcile');
+    $event = app(OperationSchedules::class)->event($task->command);
+    $staff = StaffUser::factory()->create();
+    app(OperationLocks::class)->acquire($task, RunOperationTaskJob::TIMEOUT_SECONDS);
+    $state = OperationTaskState::query()->create(['task_key' => $task->key, 'status' => OperationRunRecorder::RUNNING, 'trigger' => OperationRunRecorder::TRIGGER_MANUAL, 'started_at' => now()->subMinutes(10), 'pid' => getmypid() + 1, 'host' => gethostname()]);
+
+    (new RunOperationTaskJob($task->key, $staff->id))->failed(null);
+    expect($event->mutex->exists($event))->toBeTrue()->and($state->refresh()->status)->toBe(OperationRunRecorder::RUNNING);
+
+    $state->update(['pid' => getmypid()]);
+    (new RunOperationTaskJob($task->key, $staff->id))->failed(null);
+    expect($event->mutex->exists($event))->toBeFalse()
+        ->and($state->refresh()->status)->toBe(OperationRunRecorder::FAILED)
+        ->and(OperationTaskRun::query()->where('task_key', $task->key)->sole())->staff_id->toBe($staff->id)->error->toBe(__('extension::texts.operations.queue_timed_out', ['seconds' => 600]));
+});
+
+it('plugin bị tắt trong lúc job chờ thì không chạy', function () {
+    $ran = false;
+    Artisan::command('vani:test:ghost', function () use (&$ran) {
+        $ran = true;
+    });
+    app(OperationTasks::class)->define(new OperationTask('ghost.queued', 'vani:test:ghost', 'test.label', 'test.description', OperationTask::CLEANUP), 'vani.khong-ton-tai');
+    OperationTaskState::query()->create(['task_key' => 'ghost.queued', 'queued_at' => now()]);
+
+    app()->call([new RunOperationTaskJob('ghost.queued', null), 'handle']);
+
+    expect($ran)->toBeFalse()
+        ->and(OperationTaskRun::query()->where('task_key', 'ghost.queued')->sole())->status->toBe(OperationRunRecorder::SKIPPED)->error->toBe('extension::texts.operations.skipped_plugin_inactive')
+        ->and(OperationTaskState::query()->find('ghost.queued')->queued_at)->toBeNull();
+});
+
+it('hai lượt chạy tay cùng lúc chỉ một lượt chạy, kể cả tác vụ không có lịch', function () {
+    $tasks = app(OperationTaskRegistry::class);
+    $recorder = app(OperationRunRecorder::class);
+    $listing = $tasks->find('catalog.rebuild-listing');
+    expect($recorder->claimQueued($listing, 1))->toBeTrue()->and($recorder->claimQueued($listing, 2))->toBeFalse()
+        ->and(OperationTaskState::query()->find($listing->key)->queued_by)->toBe(1);
+
+    $locks = app(OperationLocks::class);
+    expect($locks->acquire($listing, 60))->toBeTrue();
+    app()->call([new RunOperationTaskJob($listing->key, null), 'handle']);
+    expect(OperationTaskRun::query()->where('task_key', $listing->key)->sole()->status)->toBe(OperationRunRecorder::SKIPPED);
+    $locks->release($listing);
+    expect($locks->acquire($listing, 60))->toBeTrue();
+
+    Process::fake();
+    app()->call([new RunOperationTaskJob('media.warm', null), 'handle']);
+    app()->call([new RunOperationTaskJob('media.warm', null), 'handle']);
+    Process::assertRanTimes(fn (): bool => true, 1);
 });
 
 it('báo trễ lịch khi tác vụ theo lịch lâu không chạy, bị ngắt khi đang chạy quá lâu', function () {

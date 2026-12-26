@@ -11,7 +11,7 @@ use Modules\Shared\Contracts\Data\OperationTask;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
- * Chạy một lượt "Chạy ngay". Dùng chung khoá `withoutOverlapping` với lịch — tác vụ đang chạy theo lịch thì bỏ lượt này.
+ * Chạy một lượt "Chạy ngay". Giữ khoá chống chạy trùng (OperationLocks, chung với lịch) — tác vụ đang chạy thì bỏ lượt này.
  * - `RUN_NOW` (gọi trong request Admin): tiến trình `php artisan …` riêng, chờ xong tối đa NOW_TIMEOUT_SECONDS giây — request
  *   web không có lệnh console của module/plugin (chỉ đăng ký khi chạy dòng lệnh). Tiến trình con tự ghi nhận lượt chạy.
  * - `RUN_QUEUE` (trong RunOperationTaskJob): chạy lệnh ngay trong job.
@@ -23,7 +23,8 @@ final class OperationTaskExecutor
     public const int NOW_TIMEOUT_SECONDS = 120;
 
     public function __construct(
-        private readonly OperationSchedules $schedules,
+        private readonly OperationLocks $locks,
+        private readonly OperationTaskOverview $overview,
         private readonly OperationRunRecorder $recorder,
         private readonly Kernel $artisan,
         private readonly ArtisanProcess $process,
@@ -34,20 +35,24 @@ final class OperationTaskExecutor
      */
     public function execute(OperationTask $task, ?int $staffId): string
     {
-        $event = $this->schedules->event($task->command);
-        $locked = $event !== null && $event->withoutOverlapping;
-        if ($locked && ! $event->mutex->create($event)) {
+        if (! $this->locks->acquire($task, $task->run === OperationTask::RUN_NOW ? self::NOW_TIMEOUT_SECONDS : RunOperationTaskJob::TIMEOUT_SECONDS)) {
             $this->recorder->skipped($task, $staffId, 'extension::texts.operations.skipped_overlapping');
 
             return OperationRunRecorder::SKIPPED;
         }
         if ($task->runsInBackground()) {
-            // Tiến trình nền tự ghi nhận lượt chạy; không giữ khoá của lịch (khoá hết hạn theo lịch, tiến trình có thể chạy lâu hơn).
-            if ($locked) {
-                $event->mutex->forget($event);
+            // Tiến trình nền có thể chạy lâu hơn mọi hạn khoá nên không giữ khoá; trạng thái "đang chạy" chặn lượt thứ hai.
+            try {
+                if ($this->overview->isRunning($task)) {
+                    $this->recorder->skipped($task, $staffId, 'extension::texts.operations.skipped_overlapping');
+
+                    return OperationRunRecorder::SKIPPED;
+                }
+                $this->recorder->startedInBackground($task);
+                $this->process->start($task, $staffId);
+            } finally {
+                $this->locks->release($task);
             }
-            $this->recorder->startedInBackground($task);
-            $this->process->start($task, $staffId);
 
             return OperationRunRecorder::RUNNING;
         }
@@ -56,12 +61,25 @@ final class OperationTaskExecutor
                 ? $this->runInProcess($task, $staffId)
                 : $this->recorder->runManually($task, $staffId, fn (BufferedOutput $output): int => $this->artisan->call($task->manualCommand, [], $output));
         } finally {
-            if ($locked) {
-                $event->mutex->forget($event);
-            }
+            $this->locks->release($task);
         }
 
         return $exitCode === 0 ? OperationRunRecorder::SUCCEEDED : OperationRunRecorder::FAILED;
+    }
+
+    /**
+     * Job bị worker dừng vì quá giờ (gọi ngay trước khi worker tự kill): ghi lượt lỗi và nhả khoá. Chỉ làm khi lượt đang chạy là
+     * của chính tiến trình này; worker chết kiểu khác thì khoá tự hết hạn. Lệnh đang mở transaction thì phần ghi này có thể mất
+     * theo — khi đó cũng dựa vào hạn khoá, trang báo "bị ngắt".
+     */
+    public function timedOut(OperationTask $task, ?int $staffId): void
+    {
+        $startedAt = $this->recorder->runningHereSince($task);
+        if ($startedAt === null) {
+            return;
+        }
+        $this->recorder->failedOutside($task, $staffId, $startedAt, __('extension::texts.operations.queue_timed_out', ['seconds' => RunOperationTaskJob::TIMEOUT_SECONDS]), null);
+        $this->locks->release($task);
     }
 
     private function runInProcess(OperationTask $task, ?int $staffId): int

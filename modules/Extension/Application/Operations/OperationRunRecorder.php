@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Context;
 use Modules\Extension\Persistence\Models\OperationTaskRun;
 use Modules\Extension\Persistence\Models\OperationTaskState;
@@ -123,10 +124,27 @@ final class OperationRunRecorder
         }
     }
 
-    /** Nhân viên bấm "Chạy ngay": lượt chờ queue xử lý. */
-    public function markQueued(OperationTask $task, ?int $staffId): void
+    /**
+     * Nhân viên bấm "Chạy ngay": giành lượt chờ queue xử lý. Hai người bấm cùng lúc chỉ một người giành được.
+     */
+    public function claimQueued(OperationTask $task, ?int $staffId): bool
     {
-        $this->write(fn () => OperationTaskState::query()->updateOrCreate(['task_key' => $task->key], ['queued_at' => CarbonImmutable::now(), 'queued_by' => $staffId]));
+        OperationTaskState::query()->insertOrIgnore(['task_key' => $task->key]);
+        $now = CarbonImmutable::now();
+
+        return OperationTaskState::query()->whereKey($task->key)
+            ->where(fn (Builder $query) => $query->whereNull('queued_at')->orWhere('queued_at', '<', $now->subMinutes(OperationTaskOverview::STALE_QUEUED_MINUTES)))
+            ->update(['queued_at' => $now, 'queued_by' => $staffId]) === 1;
+    }
+
+    /** Lúc bắt đầu của lượt chạy tay đang chạy trong chính tiến trình này; null khi không có. */
+    public function runningHereSince(OperationTask $task): ?CarbonImmutable
+    {
+        $process = OperationProcess::current();
+        $state = OperationTaskState::query()->whereKey($task->key)->where('status', self::RUNNING)->where('trigger', self::TRIGGER_MANUAL)
+            ->where('pid', $process['pid'])->where('host', $process['host'])->first();
+
+        return $state?->started_at?->toImmutable();
     }
 
     /**
