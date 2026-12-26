@@ -37,5 +37,5 @@ return [
     'stage' => ['to_confirm' => 'To confirm', 'awaiting_payment' => 'Awaiting payment', 'to_ship' => 'To pack', 'shipping' => 'Shipping', 'issue' => 'Delivery issue', 'returns' => 'Returns', 'delivered' => 'Delivered', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
     'source' => ['web' => 'Website', 'app' => 'App', 'zalo' => 'Zalo', 'admin' => 'Admin', 'pos' => 'Store', 'exchange' => 'Exchange'],
     // Trạng thái hiển thị cho khách (tính từ 4 chiều của đơn — CustomerStatus).
-    'customer_status' => ['cancelled' => 'Cancelled', 'returning' => 'Return in progress', 'returned' => 'Returned', 'completed' => 'Completed', 'delivered' => 'Delivered', 'shipping' => 'Shipping', 'delivery_failed' => 'Delivery failed', 'awaiting_payment' => 'Awaiting payment', 'awaiting_confirmation' => 'Awaiting confirmation', 'preparing' => 'Preparing'],
+    'customer_status' => ['cancelled' => 'Cancelled', 'returning' => 'Return in progress', 'returned' => 'Returned', 'partially_returned' => 'Partly returned', 'completed' => 'Completed', 'delivered' => 'Delivered', 'shipping' => 'Shipping', 'delivery_failed' => 'Delivery failed', 'awaiting_payment' => 'Awaiting payment', 'awaiting_confirmation' => 'Awaiting confirmation', 'preparing' => 'Preparing'],
 ];

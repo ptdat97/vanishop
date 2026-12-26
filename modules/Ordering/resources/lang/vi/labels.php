@@ -38,5 +38,5 @@ return [
     'stage' => ['to_confirm' => 'Cần xác nhận', 'awaiting_payment' => 'Chờ thanh toán', 'to_ship' => 'Chờ đóng gói', 'shipping' => 'Đang giao', 'issue' => 'Sự cố giao hàng', 'returns' => 'Đổi/trả', 'delivered' => 'Đã giao', 'completed' => 'Hoàn tất', 'cancelled' => 'Đã huỷ'],
     'source' => ['web' => 'Website', 'app' => 'App', 'zalo' => 'Zalo', 'admin' => 'Admin', 'pos' => 'Cửa hàng', 'exchange' => 'Đổi hàng'],
     // Trạng thái hiển thị cho khách (tính từ 4 chiều của đơn — CustomerStatus).
-    'customer_status' => ['cancelled' => 'Đã huỷ', 'returning' => 'Đang đổi/trả', 'returned' => 'Đã trả hàng', 'completed' => 'Hoàn tất', 'delivered' => 'Đã giao', 'shipping' => 'Đang giao', 'delivery_failed' => 'Giao không thành công', 'awaiting_payment' => 'Chờ thanh toán', 'awaiting_confirmation' => 'Chờ xác nhận', 'preparing' => 'Đang chuẩn bị hàng'],
+    'customer_status' => ['cancelled' => 'Đã huỷ', 'returning' => 'Đang đổi/trả', 'returned' => 'Đã trả hàng', 'partially_returned' => 'Đã đổi/trả một phần', 'completed' => 'Hoàn tất', 'delivered' => 'Đã giao', 'shipping' => 'Đang giao', 'delivery_failed' => 'Giao không thành công', 'awaiting_payment' => 'Chờ thanh toán', 'awaiting_confirmation' => 'Chờ xác nhận', 'preparing' => 'Đang chuẩn bị hàng'],
 ];

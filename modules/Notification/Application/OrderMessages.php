@@ -185,7 +185,9 @@ final class OrderMessages
     /** Tin theo trạng thái hiện tại của yêu cầu đổi/trả; null khi trạng thái không báo khách. */
     public function returned(OrderData $order, ReturnView $return): ?NotificationRequest
     {
-        if (! in_array($return->status, ['requested', 'approved', 'received', 'rejected'], true)) {
+        // Hoàn tất có tiền hoàn thì khách nhận tin lúc tiền chuyển xong, đổi hàng thì nhận tin của đơn thay thế.
+        $closedWithoutRefund = $return->status === 'resolved' && $return->resolution !== 'exchange' && $return->refundedAmount === 0;
+        if (! $closedWithoutRefund && ! in_array($return->status, ['requested', 'approved', 'received', 'rejected'], true)) {
             return null;
         }
         $text = fn (string $key, string $value): string => $value === '' ? '' : __("notification::messages.return_updated.{$key}", ['value' => $value], $this->locale($order));

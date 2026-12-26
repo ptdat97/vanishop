@@ -78,7 +78,7 @@
                         ['contact.phone', 'contact[phone]', __('theme::common.phone_number'), 'tel', 'tel', 'tel', '', __('checkout::messages.phone_required')],
                         ['contact.email', 'contact[email]', __('theme::checkout.email_optional'), 'email', 'email', 'email', 'sm:col-span-2', null],
                     ] as [$key, $name, $label, $type, $autocomplete, $inputmode, $span, $missing])
-                        <x-theme::field :for="$key" :label="$label" :hint="$key === 'contact.phone' && $address['international'] ? __('theme::common.international_phone_hint') : null" variant="checkout" @class(['min-w-0', $span])>
+                        <x-theme::field :for="$key" :label="$label" :hint="match (true) { $key === 'contact.email' => __('theme::checkout.email_hint'), $key === 'contact.phone' && $address['international'] => __('theme::common.international_phone_hint'), default => null }" variant="checkout" @class(['min-w-0', $span])>
                             <x-theme::input :id="$key" :name="$name" :type="$type" :autocomplete="$autocomplete" :inputmode="$inputmode" :value="$values[$key] ?? ''" :data-required="$missing" />
                         </x-theme::field>
                     @endforeach

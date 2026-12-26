@@ -13,5 +13,7 @@ it('tính nhãn cho khách từ 4 chiều trạng thái', function (array $dimen
     'đã giao' => [['processing', 'cod_collected', 'delivered', 'none'], 'delivered'],
     'hoàn tất' => [['completed', 'paid', 'delivered', 'none'], 'completed'],
     'đang trả' => [['completed', 'paid', 'delivered', 'requested'], 'returning'],
+    'trả một phần' => [['completed', 'paid', 'delivered', 'partially_returned'], 'partially_returned'],
+    'trả hết' => [['completed', 'paid', 'delivered', 'returned'], 'returned'],
     'huỷ thắng mọi chiều' => [['cancelled', 'refunded', 'unfulfilled', 'none'], 'cancelled'],
 ]);

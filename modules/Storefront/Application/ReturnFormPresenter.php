@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\App;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
@@ -31,12 +32,14 @@ final class ReturnFormPresenter
 
     /**
      * @param  array<string, mixed>  $order  OrderPresenter::present()
-     * @return array{lines: list<array<string, mixed>>, exchangeable: bool, reasons: array<string, string>, deadline: ?string, deadline_label: ?string, refund_account_needed: bool}|null null = không còn gì trả được
+     * @return array{lines: list<array<string, mixed>>, exchangeable: bool, reasons: array<string, string>, deadline: ?string, deadline_label: ?string, refund_account_needed: bool}|null null = không còn gì trả được hoặc đã quá hạn
      */
     public function present(array $order): ?array
     {
         $returnable = array_filter((array) ($order['returnable']['lines'] ?? []), fn (int $quantity): bool => $quantity > 0);
-        if ($returnable === []) {
+        $deadline = $order['returnable']['deadline'] ?? null;
+        // Quá hạn thì gửi lên cũng bị từ chối: không mời khách điền form. Nhân viên vẫn tạo yêu cầu hộ được ở Admin.
+        if ($returnable === [] || ($deadline !== null && Carbon::parse($deadline)->isPast())) {
             return null;
         }
 
@@ -76,8 +79,6 @@ final class ReturnFormPresenter
 
         // Danh mục lý do do Admin quản lý (§3.13-1), theo ngôn ngữ trang.
         $reasons = array_column($this->returns->reasons(App::getLocale()), 'label', 'code');
-
-        $deadline = $order['returnable']['deadline'] ?? null;
 
         // `deadline_label`: ngày theo giờ cửa hàng, theme in thẳng.
         return ['lines' => $lines, 'exchangeable' => array_filter(array_column($lines, 'exchange_options')) !== [], 'reasons' => $reasons, 'deadline' => $deadline, 'deadline_label' => StoreClock::format($deadline, 'date'),

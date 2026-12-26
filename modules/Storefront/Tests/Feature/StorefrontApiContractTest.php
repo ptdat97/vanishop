@@ -531,6 +531,10 @@ it('sau khi giao: xác nhận đã nhận, đổi trả (gửi, huỷ, báo đã
     expect($form['lines'][0]['id'])->toBe($order->lines()->value('id'))
         ->and($form['lines'][0]['returnable'])->toBe(2)
         ->and(array_column($form['reasons'], 'code'))->toContain('wrong_size');
+    // Quá hạn đổi trả: không còn form, thay vì để khách điền xong mới từ chối.
+    $this->travel(30)->days();
+    expect($this->getJson("{$base}/returns/form", $headers)->assertOk()->json('data'))->toBeNull();
+    $this->travelBack();
 
     $first = assertStorefrontContract($request()->assertCreated(), '/orders/{order}/returns', 'POST')->json('data.returns.0.id');
     $cancelled = assertStorefrontContract($this->postJson("{$base}/returns/{$first}/cancel", [], $headers)->assertOk(), '/orders/{order}/returns/{return}/cancel', 'POST');

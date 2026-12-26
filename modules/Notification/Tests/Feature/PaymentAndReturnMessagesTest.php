@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Mail;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Notification\Persistence\Models\NotificationLog;
+use Modules\Ordering\Application\CustomerStatusLabel;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Ordering\Persistence\Models\Order;
@@ -113,6 +114,21 @@ it('trả hàng: báo khách từng bước, hoàn tiền thì chỉ báo khi ti
     expect(($this->mailed)())->toContain('đã hoàn 300.000')->not->toContain('FT123')
         ->and(($this->messages)($order)['Chép tin đã hoàn tiền'])->toBe(($this->mailed)())
         ->and(array_slice(($this->types)(), 3))->toBe(['return_requested', 'return_approved', 'return_received', 'refund_completed']);
+});
+
+it('trả hàng hoàn tất với 0đ: báo khách đã xử lý xong; đơn trả một món không hiện là đã trả cả đơn', function () {
+    $order = ($this->place)([], 2);
+    ($this->deliver)($order);
+    $return = ($this->requestReturn)($order);
+    ($this->move)($return, 'approved');
+    $line = (int) DB::table('return_lines')->where('return_request_id', $return->id)->value('id');
+    $this->post("/admin/returns/returns/{$return->id}/receive", ['conditions' => [$line => 'damaged'], 'lock_version' => $return->fresh()->lock_version])->assertSessionHasNoErrors();
+    $this->post("/admin/returns/returns/{$return->id}/resolve", ['amount' => 0, 'note' => 'rách do khách', 'lock_version' => $return->fresh()->lock_version])->assertSessionHasNoErrors();
+
+    expect(array_last(($this->types)()))->toBe('return_resolved')
+        ->and(($this->mailed)())->toContain("yêu cầu trả hàng {$return->number}")->toContain('không có tiền hoàn')->not->toContain('rách do khách')
+        ->and(($this->messages)($order)['Chép tin đã xử lý xong đổi/trả'])->toBe(($this->mailed)())
+        ->and(CustomerStatusLabel::of('processing', 'paid', 'delivered', (string) $order->fresh()->return_status))->toBe(['code' => 'partially_returned', 'label' => 'Đã đổi/trả một phần']);
 });
 
 it('từ chối đổi/trả: khách nhận lý do nhân viên ghi; không có địa chỉ nhận hàng trả thì tin duyệt bỏ dòng địa chỉ', function () {

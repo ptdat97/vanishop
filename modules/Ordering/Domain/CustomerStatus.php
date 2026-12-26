@@ -16,7 +16,8 @@ final class CustomerStatus
     {
         $code = match (true) {
             $orderStatus === 'cancelled' => 'cancelled',
-            ! in_array($returnStatus, ['none', ''], true) => in_array($returnStatus, ['returned', 'partially_returned'], true) ? 'returned' : 'returning',
+            in_array($returnStatus, ['returned', 'partially_returned'], true) => $returnStatus,
+            ! in_array($returnStatus, ['none', ''], true) => 'returning',
             $orderStatus === 'completed' => 'completed',
             $fulfillmentStatus === 'delivered' => 'delivered',
             in_array($fulfillmentStatus, ['shipped', 'partially_shipped'], true) => 'shipping',
@@ -34,6 +35,7 @@ final class CustomerStatus
         'cancelled' => 'Đã huỷ',
         'returning' => 'Đang đổi/trả',
         'returned' => 'Đã trả hàng',
+        'partially_returned' => 'Đã đổi/trả một phần',
         'completed' => 'Hoàn tất',
         'delivered' => 'Đã giao',
         'shipping' => 'Đang giao',

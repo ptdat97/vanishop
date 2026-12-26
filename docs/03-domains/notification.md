@@ -53,10 +53,11 @@ flowchart LR
 | `return_requested` | `ReturnRequested`; chính sách tự duyệt thì chỉ gửi tin đã duyệt | + `return_number`, `return_items` |
 | `return_approved` | `ReturnStatusChanged` sang `approved` | + `return_address`: địa chỉ kho đã giao đơn nếu kho đó nhận hàng trả, không thì kho nhận hàng trả ưu tiên cao nhất; chưa kho nào có địa chỉ thì bỏ dòng này |
 | `return_received` | sang `received` | như `return_requested` |
+| `return_resolved` | sang `resolved` mà không có tiền hoàn (trừ đổi hàng). Có tiền hoàn thì khách nhận `refund_completed` lúc tiền chuyển xong | như `return_requested` |
 | `return_rejected` | sang `rejected` | + `reject_reason`: lý do nhân viên ghi, **khách đọc được** |
 | `staff_order_placed` (L153) | `OrderPlaced`, trừ đơn đổi hàng. **Gửi nhân viên**: mỗi địa chỉ ở Admin → Cài đặt → Đơn hàng & đổi trả → Email nhận báo đơn mới một tin; để trống thì không báo | `store_name`, `customer_name`, `order_number`, `total`, `items`, `payment_note` (thu khi giao, đã trả hoặc chờ trả), `order_url` (trang đơn trong Admin, cần đăng nhập). Không có số điện thoại, địa chỉ của khách. Theo ngôn ngữ mặc định của cửa hàng |
 
-Loại tin được khai báo qua `NotificationCatalog` (Core: 16 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 16 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu cho kênh khác tạo trong Admin → Thông báo khi bật plugin của kênh đó.
+Loại tin được khai báo qua `NotificationCatalog` (Core: 17 loại trên; plugin: loại riêng kèm mẫu mặc định theo kênh — dùng khi DB chưa có mẫu của kênh đó ở ngôn ngữ người nhận lẫn ngôn ngữ mặc định; gửi theo ngôn ngữ người nhận khi đủ bản dịch, thiếu thì theo ngôn ngữ mặc định). Đã tự viết mẫu cho một loại tin thì cần viết cho từng ngôn ngữ đang bán: mẫu tự viết ở ngôn ngữ mặc định thắng bản dịch của mẫu mặc định. Migration tạo sẵn mẫu **email tiếng Việt và tiếng Anh** cho 17 loại; bản mặc định mới (danh sách món, link tra cứu) chỉ thay mẫu nhân viên chưa sửa. Mẫu cho kênh khác tạo trong Admin → Thông báo khi bật plugin của kênh đó.
 
 ## 4. Contract
 

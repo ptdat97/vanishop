@@ -100,6 +100,7 @@ final class NotificationServiceProvider extends ModuleServiceProvider
         $catalog->define(new NotificationType('return_requested', 'notification::texts.notification_service_provider.return_requested', [...$order, 'return_number', 'return_items']));
         $catalog->define(new NotificationType('return_approved', 'notification::texts.notification_service_provider.return_approved', [...$order, 'return_number', 'return_items', 'return_address']));
         $catalog->define(new NotificationType('return_received', 'notification::texts.notification_service_provider.return_received', [...$order, 'return_number', 'return_items']));
+        $catalog->define(new NotificationType('return_resolved', 'notification::texts.notification_service_provider.return_resolved', [...$order, 'return_number', 'return_items']));
         $catalog->define(new NotificationType('return_rejected', 'notification::texts.notification_service_provider.return_rejected', [...$order, 'return_number', 'return_items', 'reject_reason']));
         $catalog->define(new NotificationType(AlertStaffOfNewOrder::TYPE, 'notification::texts.notification_service_provider.staff_order_placed', [...$order, 'items', 'payment_note']));
 
