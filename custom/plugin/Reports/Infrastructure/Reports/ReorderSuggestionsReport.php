@@ -11,6 +11,7 @@ use Modules\Extension\Contracts\Data\ReportResult;
 use Modules\Extension\Contracts\Data\Table;
 use Modules\Extension\Contracts\ReportProvider;
 use Modules\Inventory\Contracts\AvailabilityReader;
+use Modules\Inventory\Contracts\Backorders;
 use Modules\Inventory\Contracts\IncomingStock;
 use Plugin\Reports\Infrastructure\StockVelocity;
 use Plugin\Reports\ReportsServiceProvider;
@@ -27,6 +28,7 @@ final class ReorderSuggestionsReport implements ReportProvider
         private readonly StockVelocity $velocity,
         private readonly AvailabilityReader $availability,
         private readonly IncomingStock $incoming,
+        private readonly Backorders $backorders,
     ) {}
 
     public function key(): string
@@ -58,10 +60,17 @@ final class ReorderSuggestionsReport implements ReportProvider
         foreach (array_chunk(array_keys($sold), 500) as $chunk) {
             $ats = $this->availability->forVariants($chunk);
             $incoming = $this->incoming->forVariants($chunk);
+            $backorders = $this->backorders->status($chunk);
             foreach ($chunk as $variantId) {
                 $sellable = (int) ($ats[$variantId] ?? 0);
                 if ($sellable >= AvailabilityReader::UNLIMITED) {
                     continue; // không theo dõi tồn
+                }
+                // Số bán được gồm hạn mức đặt trước (thường chính là hàng đang về): bỏ ra để không trừ hàng đang về hai lần.
+                // Còn đơn chờ hàng thì tồn là số âm: hàng về phải lấp cho các đơn đó trước.
+                $backorder = $backorders[$variantId] ?? null;
+                if ($backorder !== null) {
+                    $sellable = max(-$backorder['waiting'], $sellable - max($backorder['limit'], $backorder['waiting']));
                 }
                 $coming = (int) ($incoming[$variantId]->quantity ?? 0);
                 // Đủ bán thêm một kỳ bằng kỳ đang xem với tốc độ hiện tại = đúng số đã bán trong kỳ.

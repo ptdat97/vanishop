@@ -5,7 +5,13 @@ use Illuminate\Support\Str;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Contracts\Data\ReportPeriod;
+use Modules\Extension\Contracts\Extensions;
+use Modules\Inventory\Contracts\BackorderPolicy;
+use Modules\Inventory\Contracts\Data\BackorderAllowance;
+use Modules\Inventory\Contracts\Data\ReservationLine;
+use Modules\Inventory\Contracts\Data\ReservationRequest;
 use Modules\Inventory\Contracts\IncomingStock;
+use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\ContextScope;
@@ -17,6 +23,17 @@ use Plugin\Reports\ReportsServiceProvider;
 
 require_once __DIR__.'/../../../../../modules/Inventory/Tests/Feature/InventoryTestHelpers.php';
 require_once __DIR__.'/../../../../../modules/Pricing/Tests/Feature/PricingTestHelpers.php';
+
+final class ReorderBackorderPolicy implements BackorderPolicy
+{
+    /** @var array<int, int> */
+    public static array $limits = [];
+
+    public function allowances(array $variantIds): array
+    {
+        return array_map(fn (int $limit): BackorderAllowance => new BackorderAllowance($limit), self::$limits);
+    }
+}
 
 /*
 | Gợi ý nhập lại và hàng bán chậm (reference-parity L41): tốc độ bán = số bán trong kỳ / số ngày của kỳ.
@@ -54,6 +71,21 @@ it('gợi ý nhập lại: đủ bán thêm một kỳ — trừ tồn bán đư
     expect($result->table->rows)->toHaveCount(1)
         ->and($result->table->rows[0])->toMatchArray(['sku' => $this->a->sku, 'sold' => 10, 'per_day' => 1.0, 'sellable' => 3, 'incoming' => 2, 'suggested' => 5])
         ->and($result->summary[1]->value)->toBe(5);
+});
+
+it('gợi ý nhập lại khi mở đặt trước hàng đang về: hàng đang về chỉ trừ một lần; đơn chờ hàng được tính', function () {
+    app(Extensions::class)->tag([ReorderBackorderPolicy::class], BackorderPolicy::TAG);
+    $row = function (int $limit): array {
+        ReorderBackorderPolicy::$limits = [$this->a->id => $limit];
+
+        return app(ReorderSuggestionsReport::class)->run($this->period)->table->rows[0];
+    };
+    // Bán 10, tồn 3, đang về 2: vẫn thiếu 5 dù mở bán trước cả 2.
+    expect($row(2))->toMatchArray(['sku' => $this->a->sku, 'sellable' => 3, 'incoming' => 2, 'suggested' => 5]);
+
+    // Đã nhận 4 đơn (3 lấy hàng có sẵn, 1 chờ hàng về): thiếu 9.
+    app(InventoryReservation::class)->reserve(new ReservationRequest('order:cho-hang', [new ReservationLine($this->a->id, 4)]));
+    expect($row(2))->toMatchArray(['sellable' => -1, 'incoming' => 2, 'suggested' => 9]);
 });
 
 it('hàng bán chậm: không bán được xếp đầu, rồi số ngày đủ bán; SKU bán đủ nhanh không có mặt', function () {
