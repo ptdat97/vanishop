@@ -27,7 +27,7 @@ const modes = ['all', 'first'] as const;
 const labels = computed(() => Object.fromEntries(props.channels.map((channel) => [channel.code, channel.label])));
 const columns = computed(() => [
     { key: 'label', label: t('notification::admin.channels_index.event') },
-    ...props.channels.map((channel) => ({ key: channel.code, label: channel.label, align: 'center' as const })),
+    ...props.channels.map((channel) => ({ key: channel.code, label: channel.label })),
 ]);
 const pending = ref(false);
 
