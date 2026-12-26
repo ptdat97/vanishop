@@ -56,22 +56,10 @@ final class CustomerRejected extends BusinessRuleViolation
         return new self(__('customer::messages.phone_already_verified'), 'customer.phone_already_verified', 409);
     }
 
-    /** Mở tài khoản mà khách chưa đồng ý với điều khoản và chính sách của cửa hàng (khoản 4 Điều 11 Luật Thương mại điện tử). */
+    /** Mở tài khoản mà khách chưa đồng ý với điều khoản và chính sách của cửa hàng. */
     public static function termsRequired(): self
     {
         return new self(__('customer::messages.terms_required'), self::TERMS_REQUIRED, 422);
-    }
-
-    /** Công bố chính sách mà không tài liệu nào có nội dung. */
-    public static function policyEmpty(): self
-    {
-        return new self(__('customer::messages.policy_empty'), 'customer.policy_empty', 422);
-    }
-
-    /** Công bố lại đúng nội dung của phiên bản mới nhất. */
-    public static function policyUnchanged(): self
-    {
-        return new self(__('customer::messages.policy_unchanged'), 'customer.policy_unchanged', 409);
     }
 
     public static function invalidCredentials(): self

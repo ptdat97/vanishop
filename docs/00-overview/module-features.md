@@ -179,7 +179,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Hồ sơ | Xem/sửa hồ sơ, đổi mật khẩu, gửi lại email xác minh | `GET/PATCH /me`, `PUT /me/password`, `POST /me/email/verification` |
 | Sổ địa chỉ | CRUD, đặt mặc định | `/me/addresses*`; Blade `tai-khoan/dia-chi*` |
 | Consent | Bật/tắt nhận tin theo kênh × mục đích, huỷ nhận tin bằng link | `/me/consents`; Blade `tai-khoan/nhan-tin`, `huy-nhan-tin/{customer}/{channel}` |
-| Phiên bản chính sách | Công bố bản chụp điều khoản và chính sách, ghi phiên bản khách đồng ý | Admin Giao diện → Chính sách, `policy-versions/{number}` |
+| Điều khoản khi mở tài khoản | Hỏi khách đồng ý tài liệu do plugin khai, ghi phiên bản khách đồng ý | `RegistrationConsent`; `vani.cms`: Admin → Nội dung → Chính sách |
 | Quyền dữ liệu | Xuất dữ liệu cá nhân gồm cả phần của module và plugin đang bật (khách tải ở trang hồ sơ, nhân viên xuất ở trang khách), tự xoá tài khoản (mật khẩu hoặc mã một lần; kiểm tra đơn đang mở) | `GET /me/export`, `/me/delete*`; Blade `tai-khoan/tai-du-lieu`, `tai-khoan/xoa*`; Admin `customers/{customer}/export` |
 | Admin | Danh sách, chi tiết, gộp tài khoản, ẩn danh, ghi chú CSKH, gán nhóm/nhãn, CRUD nhóm khách | `customers*`, `customer-groups*` |
 | Phản ứng event | `OrderPlaced`/`OrderCancelled`/`OrderLinesCancelled` → tính lại số liệu khách; `OrderPlaced` → nhớ ngôn ngữ ưa dùng | — |

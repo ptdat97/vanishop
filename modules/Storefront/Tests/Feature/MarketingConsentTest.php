@@ -17,7 +17,7 @@ require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 
 /*
-| Đồng ý nhận tin marketing qua email (Nghị định 91/2020): khách tự tích ở đăng ký, checkout, hồ sơ; mọi email marketing có
+| Đồng ý nhận tin marketing qua email: khách tự tích ở đăng ký, checkout, hồ sơ; mọi email marketing có
 | link huỷ có chữ ký. Tin nhắc giỏ bỏ quên của plugin dựa vào các điểm này.
 */
 

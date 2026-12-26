@@ -41,10 +41,15 @@ return [
     'page_link_type' => [
         'content_page' => 'Trang nội dung',
     ],
+    'policy_controller' => [
+        'nothing_to_publish' => 'Không có gì để công bố: chưa đánh dấu trang nào, hoặc nội dung không khác phiên bản đang áp dụng.',
+        'published' => 'Đã công bố chính sách phiên bản :number.',
+    ],
     'tabs' => [
         'pages' => 'Trang',
         'posts' => 'Bài viết',
         'categories' => 'Chuyên mục',
+        'policies' => 'Chính sách',
     ],
     'translations' => [
         'title_required' => 'Nhập tiêu đề, hoặc xoá hết các ô của ngôn ngữ này nếu không dịch.',

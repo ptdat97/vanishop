@@ -10,6 +10,9 @@ namespace Plugin\Cms\Database;
  */
 final class CmsDemoPolicies
 {
+    /** Trang khách phải đồng ý khi mở tài khoản, cùng danh sách với menu Chính sách của cửa hàng demo. */
+    public const array REQUIRES_CONSENT = ['dieu-khoan-giao-dich', 'chinh-sach-gia-thanh-toan', 'chinh-sach-giao-hang', 'chinh-sach-doi-tra', 'chinh-sach-bao-mat', 'giai-quyet-khieu-nai'];
+
     private const string NOTICE = "\n\n> Nội dung mẫu của cửa hàng demo. Cửa hàng thật cần sửa theo cách vận hành của mình và nhờ pháp chế duyệt trước khi mở bán.";
 
     /**

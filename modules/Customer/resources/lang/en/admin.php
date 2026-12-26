@@ -44,11 +44,6 @@ return [
         'total_customers' => ':total customers',
         'type' => 'Type',
     ],
-    'policy_version' => [
-        'title' => 'Policies, version :number',
-        'published_at' => 'In effect from :at',
-        'link_only' => 'Link only, content could not be saved:',
-    ],
     'customers_show' => [
         'consent' => 'Customer consents',
         'consent_terms' => 'Terms and policies',

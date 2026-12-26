@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Customer\Application;
 
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Customer\Contracts\Data\ConsentRequirement;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Shared\Contracts\Data\OtpIssued;
 
@@ -13,7 +14,13 @@ final class CustomerSessionService implements CustomerSessions
     public function __construct(
         private readonly AuthService $auth,
         private readonly AddressBook $addresses,
+        private readonly RegistrationConsents $registrationConsents,
     ) {}
+
+    public function registrationConsent(string $locale): ?ConsentRequirement
+    {
+        return $this->registrationConsents->current($locale);
+    }
 
     public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null, bool $acceptTerms = false): array
     {

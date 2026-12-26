@@ -219,7 +219,7 @@ final class NotificationService implements Notifier
     }
 
     /**
-     * Biến của mẫu. Tin marketing gửi qua email có thêm `unsubscribe_url` (link huỷ nhận tin, Nghị định 91/2020); mẫu không
+     * Biến của mẫu. Tin marketing gửi qua email có thêm `unsubscribe_url` (link huỷ nhận tin); mẫu không
      * đặt biến này thì Core tự thêm một dòng cuối email — tin marketing không bao giờ thiếu cách huỷ.
      *
      * @return array<string, scalar|null>

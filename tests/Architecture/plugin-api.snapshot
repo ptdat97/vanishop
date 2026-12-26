@@ -264,6 +264,8 @@ interface Modules\Customer\Contracts\Customers
   idByPhone(string $e164): ?int
   resolveForCheckout(string $phone, string $fullName, ?string $email): int
   hasConsent(int $customerId, string $channel, string $purpose): bool
+class Modules\Customer\Contracts\Data\ConsentRequirement
+  __construct(array $documents, ?string $version = NULL)
 class Modules\Customer\Contracts\Data\CustomerData
   __construct(int $id, string $publicId, ?string $phone, ?string $email, ?string $fullName, string $status, bool $registered, ?string $birthDate = NULL, ?string $gender = NULL, bool $hasPassword = false, ?string $preferredLocale = NULL, bool $emailVerified = false, bool $phoneVerified = false)
   toArray(): array
@@ -281,6 +283,11 @@ interface Modules\Customer\Contracts\PersonalDataProvider
   code(): string
   label(): string
   entries(int $customerId): array
+interface Modules\Customer\Contracts\RegistrationConsent
+  const TAG = 'vani.customer.registration_consent'
+  code(): string
+  requirement(string $locale): ?Modules\Customer\Contracts\Data\ConsentRequirement
+  versionUrl(string $version): ?string
 class Modules\Customer\Events\CustomerAnonymized
   __construct(int $customerId)
   static dispatch(...$arguments)
@@ -1382,6 +1389,10 @@ class Modules\Shared\Contracts\RichText
   static description(?string $value): array
   static plain(string $value): string
   static mediaIds(string $value): array
+interface Modules\Shared\Contracts\SettingDefaults
+  const TAG = 'vani.settings.defaults'
+  countryCode(): string
+  defaults(): array
 interface Modules\Shared\Contracts\Settings
   get(string $namespace, string $key, mixed $default = NULL): mixed
   set(string $namespace, string $key, mixed $value): void
@@ -1484,8 +1495,6 @@ class Modules\Storefront\Contracts\Data\LinkTarget
 class Modules\Storefront\Contracts\Data\SlotView
   __construct(string $view, array $data = array (
 ))
-interface Modules\Storefront\Contracts\LinkContent
-  contents(array $values, string $locale): array
 interface Modules\Storefront\Contracts\LinkType
   const TAG = 'vani.storefront.link_types'
   type(): string

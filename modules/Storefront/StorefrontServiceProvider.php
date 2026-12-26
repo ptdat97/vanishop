@@ -140,7 +140,6 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $navigation->tab('storefront', 'builder', 'storefront::texts.tabs.storefront_builder', 'admin.storefront.builder.edit', 'storefront.manage', 10, routes: ['admin.storefront.builder.*', 'admin.storefront.home']);
         $navigation->tab('storefront', 'menus', 'storefront::texts.tabs.storefront_menus', 'admin.storefront.menus.edit', 'storefront.manage', 20, routes: ['admin.storefront.menus.*']);
         $navigation->tab('storefront', 'theme-settings', 'storefront::texts.tabs.storefront_theme_settings', 'admin.storefront.theme-settings.edit', 'storefront.manage', 30, routes: ['admin.storefront.theme-settings.*']);
-        $navigation->tab('storefront', 'policies', 'storefront::texts.tabs.storefront_policies', 'admin.storefront.policies.index', 'storefront.manage', 40, routes: ['admin.storefront.policies.*']);
 
         $router->aliasMiddleware('vani.theme', UseActiveTheme::class);
         $router->aliasMiddleware('vani.page-cache', PublicPageCache::class);

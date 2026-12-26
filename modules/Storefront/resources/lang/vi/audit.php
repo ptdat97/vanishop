@@ -5,7 +5,6 @@ return [
     'actions' => [
         'storefront.theme_settings_updated' => 'Sửa cài đặt giao diện',
         'storefront.maintenance_preview' => 'Cấp quyền xem trước khi bảo trì',
-        'storefront.policies_published' => 'Công bố chính sách',
         'storefront.menu_published' => 'Xuất bản menu',
         'storefront.menu_restored' => 'Khôi phục menu',
         'storefront.page_cache_cleared' => 'Xoá cache trang',

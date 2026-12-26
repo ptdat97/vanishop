@@ -34,7 +34,6 @@
 | [`customer_identities`](#customer_identities) | 7 |
 | [`customer_notes`](#customer_notes) | 7 |
 | [`customer_password_reset_tokens`](#customer_password_reset_tokens) | 3 |
-| [`customer_policy_versions`](#customer_policy_versions) | 6 |
 | [`customer_tags`](#customer_tags) | 4 |
 | [`customers`](#customers) | 25 |
 | [`exchange_rates`](#exchange_rates) | 6 |
@@ -532,7 +531,7 @@ Khoá ngoại: customer_id → customers(id) on delete cascade
 | `channel` | varchar(16) |  |  |
 | `purpose` | varchar(32) |  |  |
 | `action` | varchar(16) |  |  |
-| `policy_version` | int unsigned | có |  |
+| `policy_version` | varchar(40) | có |  |
 | `source` | varchar(64) |  |  |
 | `ip` | varchar(45) | có |  |
 | `correlation_id` | varchar(64) | có |  |
@@ -623,19 +622,6 @@ Khoá ngoại: customer_id → customers(id) on delete cascade
 | `created_at` | timestamp | có |  |
 
 Index: PK (email)
-
-## customer_policy_versions
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `number` | int unsigned |  |  |
-| `documents` | json |  |  |
-| `content_hash` | varchar(64) |  |  |
-| `note` | varchar(500) | có |  |
-| `published_at` | timestamp |  |  |
-
-Index: unique (number); PK (id)
 
 ## customer_tags
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Storefront\Contracts\LinkContent;
 use Modules\Storefront\Contracts\LinkType;
 use Plugin\Cms\Persistence\Content;
 
@@ -13,7 +12,7 @@ use Plugin\Cms\Persistence\Content;
  * Link tới trang/bài viết của `vani.cms` theo id cho menu storefront. Chỉ nội dung đang công khai mới phân giải được
  * (nháp, hẹn giờ chưa tới → mục menu bị ẩn).
  */
-abstract class ContentLinkType implements LinkContent, LinkType
+abstract class ContentLinkType implements LinkType
 {
     /** @return Builder<covariant Content> */
     abstract protected function query(): Builder;
@@ -57,18 +56,5 @@ abstract class ContentLinkType implements LinkContent, LinkType
         return $this->query()->published()->withTexts($locale)->whereIn('id', $ids)->get()
             ->mapWithKeys(fn (Content $content): array => [(string) $content->id => ['url' => $this->url($content->slugIn($locale), $locale), 'label' => (string) $content->text('title', $locale)]])
             ->all();
-    }
-
-    public function contents(array $values, string $locale): array
-    {
-        $ids = array_map('intval', array_filter($values, $this->accepts(...)));
-        if ($ids === []) {
-            return [];
-        }
-        $markdown = app(Markdown::class);
-
-        return $this->query()->published()->withTexts($locale)->whereIn('id', $ids)->get()
-            ->mapWithKeys(fn (Content $content): array => [(string) $content->id => $markdown->html((string) $content->text('body', $locale))])
-            ->filter(fn (string $html): bool => trim($html) !== '')->all();
     }
 }

@@ -6,6 +6,7 @@
     },
     "version": "1.10.5",
     "kind": "content",
+    "bundled": true,
     "provider": "Plugin\\Cms\\CmsServiceProvider",
     "requires": {
         "extension_api": "^1.108",
@@ -16,7 +17,7 @@
     "author": "VaniShop Team",
     "assets": "public",
     "data": {
-        "owned": ["plg_cms_pages", "plg_cms_posts", "plg_cms_categories"],
+        "owned": ["plg_cms_pages", "plg_cms_posts", "plg_cms_categories", "plg_cms_policy_versions"],
         "references": {
             "plg_cms_posts.cover_media_id": "media.id", "plg_cms_posts.cover_mobile_media_id": "media.id"
         }

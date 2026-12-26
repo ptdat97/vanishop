@@ -2793,7 +2793,7 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["full_name", "email", "phone", "password", "password_confirmation", "accept_terms"],
+                                "required": ["full_name", "email", "phone", "password", "password_confirmation"],
                                 "properties": {
                                     "full_name": {
                                         "type": "string",
@@ -2818,8 +2818,7 @@
                                     },
                                     "accept_terms": {
                                         "type": "boolean",
-                                        "const": true,
-                                        "description": "Khách đã tích đồng ý với điều khoản và chính sách (link: `GET /menus/checkout`). Không tích sẵn. Thiếu hoặc `false` → 422."
+                                        "description": "Khách đã tích đồng ý với các tài liệu ở `GET /store` → `registration_consent`. Bắt buộc `true` khi trường đó khác null; thiếu hoặc `false` → 422. Không tích sẵn."
                                     },
                                     "marketing_email": {
                                         "type": "boolean"

@@ -217,7 +217,7 @@ final class AdminQueries
                 ->whereNotExists(DB::table('variant_components')->whereColumn('variant_components.variant_id', 'variants.id'))),
             'description' => $query->whereNotExists(DB::table('product_translations')->whereColumn('product_translations.product_id', 'products.id')
                 ->where('product_translations.locale', StoreLocale::default())->whereNotNull('description')->where('description', '!=', '')),
-            // Nhãn hàng hoá (NĐ 43/2017, 111/2021): xuất xứ; chất liệu, cách giặt là thuộc tính khách xem được.
+            // Nhãn hàng hoá: xuất xứ; chất liệu, cách giặt là thuộc tính khách xem được.
             'origin' => $query->whereNull('origin_country'),
             'attributes' => $query->whereNotExists(DB::table('product_attribute_values')->join('attributes', 'attributes.id', '=', 'product_attribute_values.attribute_id')
                 ->whereColumn('product_attribute_values.product_id', 'products.id')->where('attributes.kind', '!=', AttributeKind::Internal->value)),

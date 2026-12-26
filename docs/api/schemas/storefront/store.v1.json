@@ -10,6 +10,7 @@
         "prices",
         "guest_checkout",
         "phone_login",
+        "registration_consent",
         "popular_searches",
         "menu_locations",
         "theme",
@@ -168,6 +169,37 @@
         "phone_login": {
             "type": "boolean",
             "description": "Khách đăng nhập được bằng mã gửi tới số điện thoại (POST /auth/phone/code)."
+        },
+        "registration_consent": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "description": "Điều khoản khách phải tích đồng ý khi mở tài khoản: hiện ô chưa tích sẵn kèm link, gửi `accept_terms` = true. null = không hỏi.",
+            "required": [
+                "documents"
+            ],
+            "properties": {
+                "documents": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": [
+                            "label",
+                            "url"
+                        ],
+                        "properties": {
+                            "label": {
+                                "type": "string"
+                            },
+                            "url": {
+                                "type": "string",
+                                "format": "uri"
+                            }
+                        }
+                    }
+                }
+            }
         },
         "guest_checkout": {
             "type": "boolean"

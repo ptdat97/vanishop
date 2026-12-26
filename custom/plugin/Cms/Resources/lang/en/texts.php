@@ -41,10 +41,15 @@ return [
     'page_link_type' => [
         'content_page' => 'Content page',
     ],
+    'policy_controller' => [
+        'nothing_to_publish' => 'Nothing to publish: no page is marked, or the content is the same as the version in effect.',
+        'published' => 'Policies version :number published.',
+    ],
     'tabs' => [
         'pages' => 'Pages',
         'posts' => 'Posts',
         'categories' => 'Categories',
+        'policies' => 'Policies',
     ],
     'translations' => [
         'title_required' => 'Enter the title, or clear every field of this language if it is not translated.',

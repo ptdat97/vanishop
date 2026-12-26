@@ -18,6 +18,7 @@ use Modules\Customer\Application\CustomerInsights;
 use Modules\Customer\Application\CustomerQueries;
 use Modules\Customer\Application\CustomerSegmentService;
 use Modules\Customer\Application\PersonalDataFile;
+use Modules\Customer\Application\RegistrationConsents;
 use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Persistence\Models\Customer;
@@ -116,7 +117,7 @@ final class CustomerController
             'terms' => [
                 'history' => array_map(fn (array $event): array => [
                     'version' => $event['version'], 'accepted_at' => StoreClock::format($event['accepted_at']), 'source' => $event['source'],
-                    'url' => $event['version'] === null ? null : route('admin.policy-versions.show', $event['version']),
+                    'url' => $event['version'] === null ? null : app(RegistrationConsents::class)->versionUrl($event['version']),
                 ], $consents->termsHistory($model->id)),
             ],
             // Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau khung trang.

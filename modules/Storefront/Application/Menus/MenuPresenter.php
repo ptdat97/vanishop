@@ -187,10 +187,8 @@ final class MenuPresenter
      *
      * @param  array<string, mixed>  $item
      */
-    public static function isShown(array $item, ?string $now = null): bool
+    private static function isShown(array $item, string $now): bool
     {
-        $now ??= StoreClock::now()->format('Y-m-d\TH:i');
-
         return ($item['enabled'] ?? true) && (($item['visible_from'] ?? null) === null || $now >= $item['visible_from'])
             && (($item['visible_to'] ?? null) === null || $now < $item['visible_to']);
     }

@@ -30,8 +30,6 @@ final class ConsentService
 
     public const string TERMS_PURPOSE = 'terms';
 
-    public function __construct(private readonly PolicyVersionService $policies) {}
-
     /**
      * @return list<array{channel: string, purpose: string, granted: bool, granted_at: ?string, revoked_at: ?string, source: string}>
      */
@@ -55,16 +53,10 @@ final class ConsentService
         return array_values(array_filter($this->all($customerId), fn (array $consent): bool => $consent['purpose'] !== self::TERMS_PURPOSE));
     }
 
-    /** Phiên bản chính sách đang áp dụng, ghi kèm đồng ý của khách; null = cửa hàng chưa công bố phiên bản nào. */
-    public function currentTermsVersion(): ?int
-    {
-        return $this->policies->currentNumber();
-    }
-
     /**
-     * Khách đồng ý điều khoản ở phiên bản `$version`. Đã đồng ý bản đó hoặc bản mới hơn thì không ghi thêm.
+     * Khách đồng ý điều khoản ở phiên bản `$version`. Đang đồng ý đúng bản đó thì không ghi thêm.
      */
-    public function acceptTerms(int $customerId, string $source, string $ip, ?int $version): void
+    public function acceptTerms(int $customerId, string $source, string $ip, ?string $version): void
     {
         $ip = $ip === '' ? null : $ip;
         DB::transaction(function () use ($customerId, $source, $ip, $version): void {
@@ -73,7 +65,7 @@ final class ConsentService
                 return;
             }
             DB::table('customer_consents')->where($key)->lockForUpdate()->first();
-            if ($version === null || $version <= ($this->acceptedTermsVersion($customerId) ?? 0)) {
+            if ($version === null || $version === $this->acceptedTermsVersion($customerId)) {
                 return;
             }
             DB::table('customer_consents')->where($key)->update(['granted_at' => now(), 'source' => $source, 'updated_at' => now()]);
@@ -82,28 +74,28 @@ final class ConsentService
     }
 
     /** Phiên bản khách đang đồng ý; null = chưa đồng ý, đã rút, hoặc đồng ý khi chưa có phiên bản nào. */
-    public function acceptedTermsVersion(int $customerId): ?int
+    public function acceptedTermsVersion(int $customerId): ?string
     {
         $latest = $this->termsEvents($customerId)->orderByDesc('id')->first(['action', 'policy_version']);
 
-        return $latest?->action === 'granted' && $latest->policy_version !== null ? (int) $latest->policy_version : null;
+        return $latest?->action === 'granted' && $latest->policy_version !== null ? (string) $latest->policy_version : null;
     }
 
     /**
      * Các lần khách đồng ý điều khoản, mới nhất trước.
      *
-     * @return list<array{version: ?int, accepted_at: ?string, source: string}>
+     * @return list<array{version: ?string, accepted_at: ?string, source: string}>
      */
     public function termsHistory(int $customerId): array
     {
         return $this->termsEvents($customerId)->where('action', 'granted')->orderByDesc('id')->get(['policy_version', 'created_at', 'source'])
             ->map(fn (object $row): array => [
-                'version' => $row->policy_version === null ? null : (int) $row->policy_version,
+                'version' => $row->policy_version === null ? null : (string) $row->policy_version,
                 'accepted_at' => StoreClock::iso($row->created_at), 'source' => (string) $row->source,
             ])->values()->all();
     }
 
-    /** Hợp nhất khách: chuyển đồng ý đang có của khách nguồn mà khách đích chưa có (điều khoản: giữ phiên bản mới hơn). */
+    /** Hợp nhất khách: chuyển đồng ý đang có của khách nguồn mà khách đích chưa có (điều khoản: giữ lần đồng ý sau cùng). */
     public function copyGranted(int $sourceId, int $targetId, string $source): void
     {
         foreach ($this->all($sourceId) as $consent) {
@@ -111,7 +103,9 @@ final class ConsentService
                 continue;
             }
             if ($consent['purpose'] === self::TERMS_PURPOSE) {
-                $this->acceptTerms($targetId, $source, '', $this->acceptedTermsVersion($sourceId));
+                if ((int) $this->termsEvents($sourceId)->max('id') > (int) $this->termsEvents($targetId)->max('id')) {
+                    $this->acceptTerms($targetId, $source, '', $this->acceptedTermsVersion($sourceId));
+                }
             } else {
                 $this->set($targetId, $consent['channel'], $consent['purpose'], true, $source);
             }
@@ -127,7 +121,7 @@ final class ConsentService
     /**
      * @return bool true = trạng thái thay đổi
      */
-    public function set(int $customerId, string $channel, string $purpose, bool $granted, string $source, ?string $ip = null, ?int $policyVersion = null): bool
+    public function set(int $customerId, string $channel, string $purpose, bool $granted, string $source, ?string $ip = null, ?string $policyVersion = null): bool
     {
         return DB::transaction(function () use ($customerId, $channel, $purpose, $granted, $source, $ip, $policyVersion): bool {
             $key = ['customer_id' => $customerId, 'channel' => $channel, 'purpose' => $purpose];
@@ -170,7 +164,7 @@ final class ConsentService
     /**
      * @param  array{customer_id: int, channel: string, purpose: string}  $key
      */
-    private function record(array $key, bool $granted, string $source, ?string $ip, ?int $policyVersion): void
+    private function record(array $key, bool $granted, string $source, ?string $ip, ?string $policyVersion): void
     {
         DB::table('customer_consent_events')->insert([
             ...$key, 'action' => $granted ? 'granted' : 'revoked', 'policy_version' => $policyVersion, 'source' => $source, 'ip' => $ip,

@@ -38,7 +38,7 @@ final class DatabaseSettings implements Settings
     /** Phiên bản cache đã đọc trong request/job này: nạp nhiều namespace chỉ đọc khoá phiên bản một lần. */
     private ?string $version = null;
 
-    public function __construct(private readonly SettingDefinitions $definitions, private readonly Cache $cache, private readonly PageCacheTags $pageTags) {}
+    public function __construct(private readonly SettingDefinitions $definitions, private readonly MarketSettingDefaults $marketDefaults, private readonly Cache $cache, private readonly PageCacheTags $pageTags) {}
 
     /**
      * Bỏ mọi namespace đang cache (đổi phiên bản). Gọi sau khi dữ liệu bảng `settings` đổi ngoài lớp này (migration).
@@ -60,7 +60,8 @@ final class DatabaseSettings implements Settings
             return $values[$key];
         }
 
-        return $this->definitions->find($namespace, $key)->default ?? $default;
+        // Mặc định theo nước của cửa hàng (plugin) đứng trước mặc định trung lập của Core (ADR-062).
+        return ($namespace === 'core' ? $this->marketDefaults->find($key) : null) ?? $this->definitions->find($namespace, $key)->default ?? $default;
     }
 
     public function set(string $namespace, string $key, mixed $value): void

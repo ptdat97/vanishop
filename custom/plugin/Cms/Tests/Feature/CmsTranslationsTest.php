@@ -3,12 +3,8 @@
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia as Assert;
-use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
-use Modules\Shared\Context\ContextScope;
-use Modules\Shared\Context\CurrentContext;
-use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Infrastructure\ArticleCategoryLinkType;
 use Plugin\Cms\Infrastructure\CmsSitemap;
 use Plugin\Cms\Infrastructure\PageLinkType;
@@ -21,11 +17,6 @@ use Plugin\Cms\Persistence\Translation;
 | Bản dịch nội dung (backlog L1, ADR-038 §4–6): test chạy với `vi` mặc định và `en`.
 */
 beforeEach(function () {
-    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
-        app(PluginManager::class)->install(CmsServiceProvider::ID);
-        app(PluginManager::class)->enable(CmsServiceProvider::ID);
-    });
-    app()->register(CmsServiceProvider::class);
     Cache::flush();
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage'])->create(), 'staff');
     $this->admin = '/admin/plugins/vani-cms';

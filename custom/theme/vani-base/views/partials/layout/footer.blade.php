@@ -53,34 +53,6 @@
         </div>
     </div>
 
-    {{-- Thông tin chủ quản website: bắt buộc công khai (Điều 4 Nghị định 248/2026/NĐ-CP); nhập ở Admin → Giao diện → Đầu & chân trang. --}}
-    @if ($legal = $shell['legal'])
-        <div class="container">
-            <section class="flex flex-col gap-3 border-t border-border py-5 text-xs leading-5 md:flex-row md:items-center md:justify-between md:gap-8" aria-label="{{ __('theme::layout.legal_information') }}" data-vani-footer-legal>
-                <div class="min-w-0 space-y-1 wrap-anywhere">
-                    @if ($legal['name'])
-                        <p class="text-sm font-semibold text-primary">{{ $legal['name'] }}</p>
-                    @endif
-                    @if ($legal['address'])
-                        <p>{{ __('theme::layout.company_address', ['address' => $legal['address']]) }}</p>
-                    @endif
-                    @if ($legal['registration'])
-                        {{-- Có ngày cấp hoặc nơi cấp = giấy chứng nhận của doanh nghiệp; không có = mã số thuế của hộ, cá nhân kinh doanh. --}}
-                        <p>{{ $legal['registered_on'] || $legal['registered_by'] ? __('theme::layout.registration_certificate', ['number' => $legal['registration']]) : __('theme::layout.tax_code', ['number' => $legal['registration']]) }}@if ($legal['registered_on']), {{ __('theme::layout.registered_on', ['date' => vani_date($legal['registered_on'])]) }}@endif@if ($legal['registered_by']), {{ __('theme::layout.registered_by', ['place' => $legal['registered_by']]) }}@endif</p>
-                    @endif
-                    @if ($legal['representative'])
-                        <p>{{ __('theme::layout.legal_representative', ['name' => $legal['representative']]) }}</p>
-                    @endif
-                </div>
-                @if ($legal['moit_badge'])
-                    <a href="{{ $legal['moit_url'] }}" target="_blank" rel="noopener" class="inline-flex min-h-11 w-fit shrink-0 items-center" data-vani-moit-badge><img src="{{ $legal['moit_badge'] }}" alt="{{ __('theme::layout.moit_confirmed') }}" loading="lazy" class="h-12 w-auto max-w-44 object-contain"></a>
-                @elseif ($legal['moit_url'])
-                    <a href="{{ $legal['moit_url'] }}" target="_blank" rel="noopener" class="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-[var(--radius-theme)] border border-border px-3.5 text-primary"><x-theme::icon name="check" class="size-4 shrink-0" />{{ __('theme::layout.moit_confirmed') }}</a>
-                @endif
-            </section>
-        </div>
-    @endif
-
     {{-- Footer bottom --}}
     <div class="container">
         <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border py-4 text-xs leading-5">

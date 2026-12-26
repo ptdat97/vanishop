@@ -3,10 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Customer\Http\Controllers\Admin\CustomerController;
 use Modules\Customer\Http\Controllers\Admin\CustomerGroupController;
-use Modules\Customer\Http\Controllers\Admin\PolicyVersionController;
 
 Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
-Route::get('policy-versions/{number}', [PolicyVersionController::class, 'show'])->whereNumber('number')->name('policy-versions.show');
 Route::get('customer-groups', [CustomerGroupController::class, 'index'])->name('customer-groups.index');
 Route::post('customer-groups', [CustomerGroupController::class, 'store'])->name('customer-groups.store');
 Route::put('customer-groups/{group}', [CustomerGroupController::class, 'update'])->whereNumber('group')->name('customer-groups.update');

@@ -5,7 +5,6 @@ return [
     'actions' => [
         'storefront.theme_settings_updated' => 'Updated theme settings',
         'storefront.maintenance_preview' => 'Granted maintenance preview',
-        'storefront.policies_published' => 'Published policies',
         'storefront.menu_published' => 'Published menu',
         'storefront.menu_restored' => 'Restored menu',
         'storefront.page_cache_cleared' => 'Cleared page cache',

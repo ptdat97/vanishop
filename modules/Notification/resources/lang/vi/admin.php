@@ -8,7 +8,7 @@ return [
         'event' => 'Sự kiện',
         'marketing_from' => 'Từ',
         'marketing_hours' => 'Giờ được gửi tin quảng cáo',
-        'marketing_hours_help' => 'Áp dụng cho mọi kênh, theo giờ cửa hàng. Tin ngoài giờ được giữ lại và gửi khi tới giờ. Tin về đơn hàng vẫn gửi ngay. Luật hiện chỉ cho gửi tin nhắn quảng cáo từ 7:00 đến 22:00.',
+        'marketing_hours_help' => 'Áp dụng cho mọi kênh, theo giờ cửa hàng. Tin ngoài giờ được giữ lại và gửi khi tới giờ. Tin về đơn hàng vẫn gửi ngay. Để trống cả hai ô = theo quy định của nước cửa hàng, không có quy định thì gửi mọi lúc.',
         'marketing_to' => 'Đến',
         'mode' => 'Khi một tin gửi được qua nhiều kênh',
         'modes' => [

@@ -101,7 +101,7 @@ interface CustomerAccounts
     public function setMarketingConsent(int $customerId, string $channel, bool $granted, string $source, ?string $ip = null): void;
 
     /**
-     * Link huỷ nhận tin marketing của kênh, đặt trong mọi tin marketing (Nghị định 91/2020). Không hết hạn, không cần đăng
+     * Link huỷ nhận tin marketing của kênh, đặt trong mọi tin marketing. Không hết hạn, không cần đăng
      * nhập. `vanishop.customer.email_auth.unsubscribe_url` có `{token}` → link về storefront ngoài, client gọi
      * `POST /auth/unsubscribe` (0.5.163, G34); trống → trang Blade có chữ ký (GET hỏi lại, POST mới huỷ).
      */

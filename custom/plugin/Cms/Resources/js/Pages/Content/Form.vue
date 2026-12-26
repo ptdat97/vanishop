@@ -42,6 +42,7 @@ type Item = {
     products: Array<{ id: number; name: string; visible: boolean }>;
     show_in_header: boolean;
     show_in_footer: boolean;
+    requires_consent: boolean;
     sort_order: number;
     public_url: string | null;
     preview_url: string;
@@ -81,6 +82,7 @@ const { form, save } = useAdminForm({
     product_ids: (props.item?.products ?? []).map((product) => product.id),
     show_in_header: props.item?.show_in_header ?? false,
     show_in_footer: props.item?.show_in_footer ?? false,
+    requires_consent: props.item?.requires_consent ?? false,
     sort_order: props.item?.sort_order ?? 0,
     translations: cloneTranslations(props.translations),
 });
@@ -279,6 +281,13 @@ function removeCover(): void {
                     ><input v-model="form.show_in_header" type="checkbox" :disabled="!can.manage" /> {{ t('vani-cms::admin.content_form.link_header_menu') }}</label
                 >
                 <label class="flex items-center gap-2"><input v-model="form.show_in_footer" type="checkbox" :disabled="!can.manage" /> {{ t('vani-cms::admin.content_form.link_footer') }}</label>
+                <label class="flex items-start gap-2">
+                    <input v-model="form.requires_consent" name="requires_consent" type="checkbox" class="mt-0.5" :disabled="!can.manage" />
+                    <span>
+                        {{ t('vani-cms::admin.content_form.requires_consent') }}
+                        <span class="block text-xs text-slate-500">{{ t('vani-cms::admin.content_form.requires_consent_hint') }}</span>
+                    </span>
+                </label>
                 <FormField :label="t('vani-cms::admin.content_form.order')" :error="form.errors.sort_order">
                     <input v-model.number="form.sort_order" type="number" min="0" :class="inputClass" :disabled="!can.manage" />
                 </FormField>

@@ -8,9 +8,11 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\CustomerService;
+use Modules\Customer\Contracts\RegistrationConsent;
 use Modules\Customer\Domain\CustomerStatus;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Tests\Feature\Fixtures\FakeOtpSender;
+use Modules\Customer\Tests\Feature\Fixtures\FakeRegistrationConsent;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Shared\Contracts\OtpSender;
 use Modules\Shared\Support\Phones;
@@ -31,6 +33,14 @@ final class CustomerTestHelpers
         FakeOtpSender::$codes = [];
         FakeOtpSender::$available = true;
         app(Extensions::class)->tag([FakeOtpSender::class], OtpSender::TAG);
+    }
+
+    /** Có plugin yêu cầu khách đồng ý điều khoản khi mở tài khoản. */
+    public static function requireTerms(?string $version = null): void
+    {
+        FakeRegistrationConsent::$required = true;
+        FakeRegistrationConsent::$version = $version;
+        app(Extensions::class)->tag([FakeRegistrationConsent::class], RegistrationConsent::TAG);
     }
 
     public const string PASSWORD = 'mat-khau-123';

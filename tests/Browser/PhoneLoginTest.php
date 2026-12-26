@@ -13,6 +13,7 @@ require_once __DIR__.'/../../modules/Customer/Tests/Feature/CustomerTestHelpers.
 
 it('điện thoại: từ trang đăng nhập tới tài khoản mới bằng mã gửi tới số điện thoại', function () {
     H::fakeOtp();
+    H::requireTerms();
     app(Settings::class)->set('core', AuthService::PHONE_LOGIN_SETTING, true);
 
     $page = visit('/tai-khoan/dang-nhap')->on()->mobile();

@@ -67,6 +67,7 @@ it('số chưa có tài khoản: đúng mã mới tạo, đăng nhập lại và
 });
 
 it('số chưa có tài khoản mà chưa đồng ý điều khoản: không tạo gì; đồng ý rồi gửi lại cùng mã thì vào, mã khác thì không', function () {
+    H::requireTerms();
     $challenge = ($this->ask)()->json('data.challenge_id');
     $code = ($this->codeOf)();
     ($this->enter)($challenge, $code)->assertStatus(422)->assertJsonPath('error.code', 'customer.terms_required');
@@ -118,6 +119,7 @@ it('số thuộc tài khoản chưa xác minh số: từ chối; đăng nhập e
 });
 
 it('trang web: nhập số, nhập mã, vào tài khoản với phiên mới; xin lại quá sớm thì báo số giây', function () {
+    H::requireTerms();
     $this->get('/tai-khoan/dang-nhap')->assertOk()->assertSee('data-vani-phone-login', false);
     $page = '/tai-khoan/dang-nhap/so-dien-thoai';
     $this->get($page)->assertOk()->assertSee('name="phone"', false);

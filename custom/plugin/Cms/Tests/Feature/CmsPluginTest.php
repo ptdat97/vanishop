@@ -39,15 +39,6 @@ use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
 
-function installCms(): void
-{
-    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
-        app(PluginManager::class)->install(CmsServiceProvider::ID);
-        app(PluginManager::class)->enable(CmsServiceProvider::ID);
-    });
-    app()->register(CmsServiceProvider::class);
-}
-
 function cmsPage(array $attributes = []): Page
 {
     return Page::query()->create([
@@ -72,7 +63,6 @@ LinkTypeContract::define('vani.cms article', fn () => app(ArticleLinkType::class
     hidden: fn () => (string) cmsPost(['slug' => 'hen-gio', 'published_at' => now()->addDay()])->id);
 
 beforeEach(function () {
-    installCms();
     Cache::flush();
     $this->editor = StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage'])->create();
     $this->admin = '/admin/plugins/vani-cms';

@@ -1,18 +1,9 @@
 <?php
 
-use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Identity\Persistence\Models\StaffUser;
-use Modules\Shared\Context\ContextScope;
-use Modules\Shared\Context\CurrentContext;
-use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Persistence\Page;
 
 it('Admin nhập bản tiếng Anh của trang nội dung rồi khách xem được', function () {
-    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
-        app(PluginManager::class)->install(CmsServiceProvider::ID);
-        app(PluginManager::class)->enable(CmsServiceProvider::ID);
-    });
-    app()->register(CmsServiceProvider::class);
     $page = Page::query()->create(['slug' => 'giao-hang', 'title' => 'Giao hàng', 'body' => 'Giao toàn quốc.', 'status' => 'published', 'published_at' => now()->subHour()]);
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage'])->create(), 'staff');
 

@@ -81,7 +81,7 @@ compare-at',
     ],
     'settings' => [
         'max_discount_percent' => 'Maximum discount (%)',
-        'max_discount_percent_help' => 'Sale prices and promotions cannot go below the list price by more than this (Vietnam: 50%, Decree 81/2018). 100 = no limit.',
+        'max_discount_percent_help' => 'Sale prices and promotions cannot go below the list price by more than this. 100 = no limit. Leave empty = follow the rules of the store’s country, if any.',
     ],
     'tabs' => [
         'pricing_price_lists' => 'Price lists',

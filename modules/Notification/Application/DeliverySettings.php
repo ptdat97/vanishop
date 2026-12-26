@@ -18,8 +18,8 @@ final class DeliverySettings
 
     public const string FIRST = 'first';
 
-    /** Khung giờ mặc định của tin quảng cáo (khoản 6 Điều 13 Nghị định 91/2020: tin nhắn từ 07 đến 22 giờ). */
-    public const array DEFAULT_MARKETING_HOURS = ['from' => '07:00', 'to' => '22:00'];
+    /** Khoá riêng để plugin đặt được mặc định theo thị trường (`SettingDefaults`): `{from, to}` dạng `H:i`. */
+    public const string MARKETING_HOURS_KEY = 'notification.marketing_hours';
 
     private const string KEY = 'notification.delivery';
 
@@ -48,15 +48,15 @@ final class DeliverySettings
     }
 
     /**
-     * Khung giờ được gửi tin quảng cáo, theo giờ cửa hàng (`H:i`).
+     * Khung giờ được gửi tin quảng cáo, theo giờ cửa hàng (`H:i`); null = không giới hạn giờ.
      *
-     * @return array{from: string, to: string}
+     * @return array{from: string, to: string}|null
      */
-    public function marketingHours(): array
+    public function marketingHours(): ?array
     {
-        $hours = (array) ($this->state()['marketing_hours'] ?? []);
+        $hours = (array) $this->settings->get('core', self::MARKETING_HOURS_KEY, []);
 
-        return isset($hours['from'], $hours['to']) ? ['from' => (string) $hours['from'], 'to' => (string) $hours['to']] : self::DEFAULT_MARKETING_HOURS;
+        return isset($hours['from'], $hours['to']) ? ['from' => (string) $hours['from'], 'to' => (string) $hours['to']] : null;
     }
 
     public function marketingAllowedNow(): bool
@@ -64,20 +64,33 @@ final class DeliverySettings
         $now = StoreClock::now();
         $hours = $this->marketingHours();
 
-        return $now >= $now->modify($hours['from']) && $now < $now->modify($hours['to']);
+        return $hours === null || ($now >= $now->modify($hours['from']) && $now < $now->modify($hours['to']));
     }
 
     /**
      * @param  list<string>  $order
-     * @param  array{from: string, to: string}|null  $marketingHours  null = giữ khung giờ đang lưu
      */
-    public function save(string $mode, array $order, ?array $marketingHours = null): void
+    public function save(string $mode, array $order): void
     {
         // Kênh của plugin đang tắt không có trong form: giữ vị trí cũ của nó ở cuối để bật lại không mất.
         $previous = array_map(strval(...), (array) ($this->state()['order'] ?? []));
-        $state = ['mode' => $mode, 'order' => array_values(array_unique([...$order, ...$previous])), 'marketing_hours' => $marketingHours ?? $this->marketingHours()];
+        $state = ['mode' => $mode, 'order' => array_values(array_unique([...$order, ...$previous]))];
         $this->settings->set('core', self::KEY, $state);
         $this->audit->record('notification.delivery.updated', 'setting', null, $state);
+    }
+
+    /**
+     * Khung giờ giống khung đang có hiệu lực thì không ghi, để mặc định theo thị trường vẫn theo được khi quy định đổi.
+     *
+     * @param  array{from: string, to: string}|null  $hours  null = bỏ khung giờ riêng của cửa hàng, về mặc định
+     */
+    public function saveMarketingHours(?array $hours): void
+    {
+        if ($hours === $this->marketingHours()) {
+            return;
+        }
+        $hours === null ? $this->settings->forget('core', self::MARKETING_HOURS_KEY) : $this->settings->set('core', self::MARKETING_HOURS_KEY, $hours);
+        $this->audit->record('notification.delivery.updated', 'setting', null, ['marketing_hours' => $hours]);
     }
 
     /**

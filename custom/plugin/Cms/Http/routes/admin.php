@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Plugin\Cms\Http\Controllers\Admin\CategoryController;
 use Plugin\Cms\Http\Controllers\Admin\ContentController;
+use Plugin\Cms\Http\Controllers\Admin\PolicyController;
 
 Route::redirect('/', 'pages')->name('index');
 foreach (['pages', 'posts'] as $kind) {
@@ -20,3 +21,7 @@ Route::get('categories', [CategoryController::class, 'index'])->name('categories
 Route::post('categories', [CategoryController::class, 'store'])->name('categories.store');
 Route::put('categories/{category}', [CategoryController::class, 'update'])->whereNumber('category')->name('categories.update');
 Route::delete('categories/{category}', [CategoryController::class, 'destroy'])->whereNumber('category')->name('categories.destroy');
+// Trang khách phải đồng ý khi mở tài khoản (ADR-062).
+Route::get('policies', [PolicyController::class, 'index'])->name('policies.index');
+Route::post('policies', [PolicyController::class, 'publish'])->name('policies.publish');
+Route::get('policies/{number}', [PolicyController::class, 'show'])->whereNumber('number')->name('policies.show');

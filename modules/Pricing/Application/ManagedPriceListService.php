@@ -103,7 +103,7 @@ final class ManagedPriceListService implements ManagedPriceLists
     }
 
     /**
-     * Giá không thấp hơn mức trần giảm so với giá niêm yết (Cài đặt → Bán hàng & thuế, VN 50%).
+     * Giá không thấp hơn mức trần giảm so với giá niêm yết (Cài đặt → Bán hàng & thuế).
      *
      * @param  array<int, int>  $prices
      */

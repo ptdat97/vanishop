@@ -1,0 +1,22 @@
+{
+    "id": "vani.compliance-vn",
+    "name": {
+        "vi": "Tuân thủ pháp luật Việt Nam",
+        "en": "Vietnam compliance"
+    },
+    "description": {
+        "vi": "Thông tin chủ quản website và xác nhận của Bộ Công Thương ở chân trang; mức giảm giá tối đa và giờ gửi tin quảng cáo mặc định.",
+        "en": "Website owner details and the Ministry of Industry and Trade confirmation in the footer; default discount cap and marketing message hours."
+    },
+    "version": "1.0.0",
+    "kind": "feature",
+    "provider": "Plugin\\ComplianceVn\\ComplianceVnServiceProvider",
+    "bundled": true,
+    "requires": {
+        "extension_api": "^1.0",
+        "plugins": {}
+    },
+    "conflicts": [],
+    "permissions": [],
+    "author": "VaniShop Team"
+}

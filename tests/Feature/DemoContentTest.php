@@ -13,13 +13,14 @@ use Plugin\Cms\Persistence\Page;
 require_once __DIR__.'/../../modules/Catalog/Tests/Feature/CatalogTestHelpers.php';
 
 it('demo seed hoạt động khi thiếu CMS, và giữ menu theo id trang khi CMS được bật', function () {
-    T::seed(fn () => $this->seed(ContentSeeder::class));
+    T::seed(function () {
+        app(PluginManager::class)->disable(CmsServiceProvider::ID);
+        $this->seed(ContentSeeder::class);
+    });
     expect(array_column(app(MenuSeeder::class)->mobileMenu(), 'link'))->not->toContain(['type' => 'url', 'value' => '/tin-tuc']);
 
     T::seed(function () {
-        app(PluginManager::class)->install(CmsServiceProvider::ID);
         app(PluginManager::class)->enable(CmsServiceProvider::ID);
-        app()->register(CmsServiceProvider::class);
         $this->seed(ContentSeeder::class);
         $this->seed(ContentSeeder::class);
         $this->seed(StorefrontSeeder::class);
@@ -33,9 +34,6 @@ it('demo seed hoạt động khi thiếu CMS, và giữ menu theo id trang khi C
 
 it('chân trang demo có đủ thông tin chủ quản và link chính sách bắt buộc; chạy lại giữ trang đã sửa, cập nhật trang chưa sửa', function () {
     T::seed(function () {
-        app(PluginManager::class)->install(CmsServiceProvider::ID);
-        app(PluginManager::class)->enable(CmsServiceProvider::ID);
-        app()->register(CmsServiceProvider::class);
         $this->seed(ContentSeeder::class);
         $this->seed(StorefrontSeeder::class);
     });

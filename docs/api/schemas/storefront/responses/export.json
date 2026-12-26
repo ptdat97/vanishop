@@ -414,7 +414,7 @@
                             },
                             "policy_version": {
                                 "type": [
-                                    "integer",
+                                    "string",
                                     "null"
                                 ],
                                 "description": "Phiên bản chính sách, chỉ có ở đồng ý điều khoản; null khi chưa có phiên bản."

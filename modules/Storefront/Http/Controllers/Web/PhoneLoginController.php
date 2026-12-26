@@ -14,8 +14,6 @@ use Modules\Customer\Contracts\Requests\PhoneCodeRequest;
 use Modules\Customer\Contracts\Requests\PhoneLoginRequest;
 use Modules\Shared\Http\PendingCode;
 use Modules\Shared\Support\LocalizedUrls;
-use Modules\Storefront\Application\Menus\MenuPresenter;
-use Modules\Storefront\Application\PolicyDocuments;
 use Modules\Storefront\Application\SignedInCustomer;
 use Modules\Storefront\Contracts\CustomerSignIn;
 
@@ -33,7 +31,6 @@ final class PhoneLoginController
         private readonly CustomerSessions $sessions,
         private readonly CustomerSignIn $signIn,
         private readonly SignedInCustomer $signedIn,
-        private readonly MenuPresenter $menus,
     ) {}
 
     public function show(Request $request): View|RedirectResponse
@@ -49,8 +46,7 @@ final class PhoneLoginController
         $askTerms = $pending !== null && $request->session()->get(self::ASK_TERMS) === true;
 
         return view('theme::pages.account.login-phone', [
-            'askTerms' => $askTerms,
-            'policies' => $askTerms ? $this->menus->items(PolicyDocuments::LOCATION, App::getLocale()) ?? [] : [],
+            'terms' => $askTerms ? $this->sessions->registrationConsent(App::getLocale())?->documents : null,
             'phone' => $pending?->phone,
             'resendIn' => $pending?->resendIn() ?? 0,
         ]);

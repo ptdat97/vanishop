@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Customer\Contracts\Data\ConsentRequirement;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Contracts\Data\ExternalIdentity;
 use Modules\Customer\Domain\CustomerStatus;
@@ -73,6 +74,7 @@ final class AuthService
         private readonly ConsentService $consents,
         private readonly Settings $settings,
         private readonly PasswordBrokerFactory $brokers,
+        private readonly RegistrationConsents $registrationConsents,
         private readonly int $tokenTtlDays = 90,
         private readonly int $verifyTtlHours = 24,
     ) {}
@@ -89,9 +91,7 @@ final class AuthService
      */
     public function register(string $email, string $password, string $fullName, string $phone, bool $marketingEmail = false, string $ip = '', ?string $device = null, bool $acceptTerms = false): array
     {
-        if (! $acceptTerms) {
-            throw CustomerRejected::termsRequired();
-        }
+        $terms = $this->requiredTerms($acceptTerms);
         $email = self::normalizeEmail($email);
         $e164 = Phones::parse($phone)->e164 ?? throw CustomerRejected::phoneInvalid();
         $byEmail = $this->activeByEmail($email);
@@ -107,7 +107,7 @@ final class AuthService
             'email' => $email, 'phone' => $e164, 'password' => Hash::make($password), 'full_name' => trim($fullName),
             'locale' => App::getLocale(), 'marketing_email' => $marketingEmail,
             // Link xác minh có thể được bấm sau khi chính sách đổi: giữ phiên bản khách đã đồng ý lúc gửi form.
-            'accept_terms' => true, 'policy_version' => $this->consents->currentTermsVersion(), 'ip' => $ip,
+            'accept_terms' => $terms !== null, 'policy_version' => $terms?->version, 'ip' => $ip,
         ];
         $mode = $this->verificationMode();
         $existing = $byEmail !== null || $byPhone !== null;
@@ -294,10 +294,10 @@ final class AuthService
                 $customer->update(['email_verified_at' => now()]);
             }
             if (! $customer->isRegistered()) {
-                if (! $acceptTerms) {
-                    throw CustomerRejected::termsRequired();
+                $terms = $this->requiredTerms($acceptTerms);
+                if ($terms !== null) {
+                    $this->consents->acceptTerms($customer->id, "social:{$identity->provider}", $ip, $terms->version);
                 }
-                $this->consents->acceptTerms($customer->id, "social:{$identity->provider}", $ip, $this->consents->currentTermsVersion());
                 $customer->update(['registered_at' => now()] + ($customer->phone !== null && $identity->phoneVerified ? ['phone_verified_at' => now()] : []));
                 event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $customer->orders_count > 0));
             }
@@ -557,9 +557,7 @@ final class AuthService
             if ($customer?->isRegistered() === true) {
                 return $customer->phone_verified_at === null ? throw CustomerRejected::phoneNotVerified() : $this->startSession($customer, $device);
             }
-            if (! $acceptTerms) {
-                throw CustomerRejected::termsRequired();
-            }
+            $terms = $this->requiredTerms($acceptTerms);
 
             $proven = ['registered_at' => now(), 'phone_verified_at' => now()];
             $claimed = $customer !== null;
@@ -571,11 +569,21 @@ final class AuthService
                     'public_id' => (string) Str::ulid(), 'phone' => $phone, 'status' => CustomerStatus::Active, 'preferred_locale' => App::getLocale(),
                 ]);
             }
-            $this->consents->acceptTerms($customer->id, 'storefront:phone_login', $ip, $this->consents->currentTermsVersion());
+            if ($terms !== null) {
+                $this->consents->acceptTerms($customer->id, 'storefront:phone_login', $ip, $terms->version);
+            }
             event(new CustomerRegistered($customer->id, $customer->public_id, claimedGuestProfile: $claimed));
 
             return $this->startSession($customer, $device);
         });
+    }
+
+    /** Điều khoản phải ghi đồng ý cho tài khoản sắp mở; null = cửa hàng không yêu cầu. Yêu cầu mà khách chưa đồng ý → từ chối. */
+    private function requiredTerms(bool $accepted): ?ConsentRequirement
+    {
+        $terms = $this->registrationConsents->current(App::getLocale());
+
+        return $terms === null || $accepted ? $terms : throw CustomerRejected::termsRequired();
     }
 
     private function broker(string $name): PasswordBroker

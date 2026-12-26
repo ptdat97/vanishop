@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms;
 
 use Modules\Catalog\Contracts\ImageSizeProvider;
+use Modules\Customer\Contracts\RegistrationConsent;
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
@@ -22,6 +23,7 @@ use Plugin\Cms\Infrastructure\LatestPostsBlock;
 use Plugin\Cms\Infrastructure\Markdown;
 use Plugin\Cms\Infrastructure\Navigation;
 use Plugin\Cms\Infrastructure\PageLinkType;
+use Plugin\Cms\Infrastructure\PolicyConsent;
 use Plugin\Cms\Infrastructure\PublishSchedule;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
@@ -73,7 +75,7 @@ final class CmsServiceProvider extends PluginServiceProvider
         });
         $this->pageCacheModels([Page::class], function (Page $page): array {
             $tags = [self::TAG_PAGE.$page->id];
-            if (! $page->exists || $page->wasChanged(['title', 'slug', 'status', 'published_at', 'show_in_header', 'show_in_footer', 'sort_order'])) {
+            if (! $page->exists || $page->wasChanged(['title', 'slug', 'status', 'published_at', 'show_in_header', 'show_in_footer', 'requires_consent', 'sort_order'])) {
                 $tags[] = self::TAG_NAVIGATION;
             }
             if (! $page->exists || $page->wasChanged(['slug', 'status', 'published_at'])) {
@@ -125,6 +127,7 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->contribute(StorefrontBlock::TAG, LatestPostsBlock::class);
         $this->contribute(ImageSizeProvider::TAG, CmsImageSizes::class);
         $this->contribute(SitemapProvider::TAG, CmsSitemap::class);
+        $this->contribute(RegistrationConsent::TAG, PolicyConsent::class);
         $this->contribute(LinkType::TAG, PageLinkType::class);
         $this->contribute(LinkType::TAG, ArticleLinkType::class);
         $this->contribute(LinkType::TAG, ArticleCategoryLinkType::class);
@@ -135,6 +138,7 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->adminMenuTab('cms', 'pages', 'vani-cms::texts.tabs.pages', 'admin.plugins.vani-cms.pages.index', 'cms.view', 10);
         $this->adminMenuTab('cms', 'posts', 'vani-cms::texts.tabs.posts', 'admin.plugins.vani-cms.posts.index', 'cms.view', 20);
         $this->adminMenuTab('cms', 'categories', 'vani-cms::texts.tabs.categories', 'admin.plugins.vani-cms.categories.index', 'cms.view', 30);
+        $this->adminMenuTab('cms', 'policies', 'vani-cms::texts.tabs.policies', 'admin.plugins.vani-cms.policies.index', 'cms.view', 40);
         $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
         $this->adminPages('Cms', $this->pluginPath('Resources/js/Pages'));
     }

@@ -19,7 +19,7 @@ use Modules\Notification\Tests\Feature\Fixtures\FakeSmsChannel;
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 
 /*
-| Tin quảng cáo chỉ gửi trong khung giờ của cửa hàng (mặc định 07:00–22:00, giờ cửa hàng); ngoài giờ nằm chờ rồi tự gửi. Tin giao
+| Tin quảng cáo chỉ gửi trong khung giờ của cửa hàng (giờ cửa hàng; mặc định theo quy định của nước cửa hàng); ngoài giờ nằm chờ rồi tự gửi. Tin giao
 | dịch không bị giữ.
 */
 beforeEach(function () {
@@ -86,6 +86,21 @@ it('Admin đổi khung giờ: có tác dụng ngay với tin đang chờ; giờ 
     $save(['marketing_hours' => ['from' => '8h', 'to' => '20:00']])->assertSessionHasErrors('marketing_hours.from');
     $save(['marketing_hours' => ['from' => '08:00', 'to' => '23:00']])->assertSessionHasNoErrors();
     $save([])->assertSessionHasNoErrors();
+    $save(['marketing_hours' => ['from' => '08:00', 'to' => '']])->assertSessionHasErrors('marketing_hours.to');
     expect(app(DeliverySettings::class)->marketingHours())->toBe(['from' => '08:00', 'to' => '23:00'])
         ->and(app(MarketingWindow::class)->release())->toBe(1)->and(FakeSmsChannel::$sent)->toHaveCount(1);
+});
+
+it('không quy định nào và Admin để trống: gửi mọi lúc; để trống cả hai ô thì bỏ khung giờ riêng', function () {
+    config(['vanishop.locale.country' => 'US']);
+    ($this->at)('2026-12-26 23:00');
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'notifications.view', 'notifications.manage'])->create(), 'staff');
+    $save = fn (string $from, string $to) => $this->put('/admin/notifications/channels', ['mode' => 'all', 'order' => ['mail', 'sms'], 'marketing_hours' => ['from' => $from, 'to' => $to]])->assertSessionHasNoErrors();
+
+    $save('08:00', '20:00');
+    expect(app(DeliverySettings::class)->marketingAllowedNow())->toBeFalse();
+    $save('', '');
+    expect(app(DeliverySettings::class)->marketingHours())->toBeNull();
+    ($this->send)();
+    expect(FakeSmsChannel::$sent)->toHaveCount(1);
 });

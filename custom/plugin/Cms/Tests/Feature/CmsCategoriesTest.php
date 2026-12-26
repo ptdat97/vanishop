@@ -4,13 +4,9 @@ use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
-use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
-use Modules\Shared\Context\ContextScope;
-use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Testing\LinkTypeContract;
-use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Infrastructure\ArticleCategoryLinkType;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Post;
@@ -21,11 +17,6 @@ LinkTypeContract::define('vani.cms article_category', fn () => app(ArticleCatego
     visible: fn () => (string) Category::query()->create(['slug' => 'xu-huong', 'name' => 'Xu hướng'])->id, missing: '999999');
 
 beforeEach(function () {
-    app(CurrentContext::class)->runAs(ContextScope::system('test'), function () {
-        app(PluginManager::class)->install(CmsServiceProvider::ID);
-        app(PluginManager::class)->enable(CmsServiceProvider::ID);
-    });
-    app()->register(CmsServiceProvider::class);
     Cache::flush();
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'cms.view', 'cms.manage'])->create(), 'staff');
     $this->admin = '/admin/plugins/vani-cms';

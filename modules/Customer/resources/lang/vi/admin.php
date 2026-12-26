@@ -44,11 +44,6 @@ return [
         'total_customers' => ':total khách',
         'type' => 'Loại',
     ],
-    'policy_version' => [
-        'title' => 'Chính sách, phiên bản :number',
-        'published_at' => 'Có hiệu lực từ :at',
-        'link_only' => 'Chỉ có link, không lưu được nội dung:',
-    ],
     'customers_show' => [
         'consent' => 'Đồng ý của khách',
         'consent_terms' => 'Điều khoản và chính sách',

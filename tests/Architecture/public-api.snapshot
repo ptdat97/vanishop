@@ -496,8 +496,6 @@ class Modules\Customer\Contracts\CustomerRejected extends Modules\Shared\Domain\
   static phoneNotVerified(): self
   static phoneAlreadyVerified(): self
   static termsRequired(): self
-  static policyEmpty(): self
-  static policyUnchanged(): self
   static invalidCredentials(): self
   static socialUnknown(): self
   static socialState(): self
@@ -542,6 +540,7 @@ interface Modules\Customer\Contracts\CustomerSessions
   verifyRegistration(string $token, ?string $device = NULL): array
   verifyRegistrationOtp(string $phone, string $code, ?string $device = NULL): array
   loginWithPassword(string $email, string $password, string $ip, ?string $device = NULL): array
+  registrationConsent(string $locale): ?Modules\Customer\Contracts\Data\ConsentRequirement
   phoneLoginEnabled(): bool
   requestLoginCode(string $phone, string $ip): Modules\Shared\Contracts\Data\OtpIssued
   loginWithCode(string $challengeId, string $code, ?string $device = NULL, bool $acceptTerms = false, string $ip = ''): array
@@ -557,6 +556,8 @@ interface Modules\Customer\Contracts\Customers
   idByPhone(string $e164): ?int
   resolveForCheckout(string $phone, string $fullName, ?string $email): int
   hasConsent(int $customerId, string $channel, string $purpose): bool
+class Modules\Customer\Contracts\Data\ConsentRequirement
+  __construct(array $documents, ?string $version = NULL)
 class Modules\Customer\Contracts\Data\CustomerData
   __construct(int $id, string $publicId, ?string $phone, ?string $email, ?string $fullName, string $status, bool $registered, ?string $birthDate = NULL, ?string $gender = NULL, bool $hasPassword = false, ?string $preferredLocale = NULL, bool $emailVerified = false, bool $phoneVerified = false)
   toArray(): array
@@ -569,18 +570,16 @@ class Modules\Customer\Contracts\Data\ExternalIdentity
 class Modules\Customer\Contracts\Data\PersonalDataEntry
   __construct(string $item, string $content, ?DateTimeInterface $at = NULL)
   static of(string $item, array $parts, ?DateTimeInterface $at = NULL): self
-class Modules\Customer\Contracts\Data\PolicyVersionData
-  __construct(int $number, ?string $note, string $publishedAt, array $documents)
 interface Modules\Customer\Contracts\PersonalDataProvider
   const TAG = 'vani.customer.personal_data'
   code(): string
   label(): string
   entries(int $customerId): array
-interface Modules\Customer\Contracts\PolicyVersions
-  current(): ?Modules\Customer\Contracts\Data\PolicyVersionData
-  isCurrent(array $documents): bool
-  publish(array $documents, ?string $note = NULL): Modules\Customer\Contracts\Data\PolicyVersionData
-  history(int $page, int $perPage): array
+interface Modules\Customer\Contracts\RegistrationConsent
+  const TAG = 'vani.customer.registration_consent'
+  code(): string
+  requirement(string $locale): ?Modules\Customer\Contracts\Data\ConsentRequirement
+  versionUrl(string $version): ?string
 class Modules\Customer\Contracts\Requests\AddressRequest extends Illuminate\Foundation\Http\FormRequest
   rules(): array
   partial(): bool
@@ -1758,7 +1757,7 @@ interface Modules\Pricing\Contracts\CustomerGroupDirectory
   groups(): array
 class Modules\Pricing\Contracts\Data\DiscountCap
   const SETTING = 'pricing.max_discount_percent'
-  const DEFAULT_PERCENT = 50
+  const DEFAULT_PERCENT = 100
   static basisPoints(Modules\Shared\Contracts\Settings $settings): int
 class Modules\Pricing\Contracts\Data\ManagedPriceList
   const TYPE_SALE = 'sale'
@@ -2215,6 +2214,10 @@ class Modules\Shared\Contracts\RichText
   static description(?string $value): array
   static plain(string $value): string
   static mediaIds(string $value): array
+interface Modules\Shared\Contracts\SettingDefaults
+  const TAG = 'vani.settings.defaults'
+  countryCode(): string
+  defaults(): array
 interface Modules\Shared\Contracts\Settings
   get(string $namespace, string $key, mixed $default = NULL): mixed
   set(string $namespace, string $key, mixed $value): void
@@ -2331,12 +2334,9 @@ class Modules\Storefront\Contracts\Data\ResolvedLink
 class Modules\Storefront\Contracts\Data\SlotView
   __construct(string $view, array $data = array (
 ))
-interface Modules\Storefront\Contracts\LinkContent
-  contents(array $values, string $locale): array
 interface Modules\Storefront\Contracts\LinkResolver
   resolve(Modules\Storefront\Contracts\Data\LinkTarget $target, string $locale): Modules\Storefront\Contracts\Data\ResolvedLink
   resolveMany(array $targets, string $locale): array
-  contents(array $targets, string $locale): array
   accepts(Modules\Storefront\Contracts\Data\LinkTarget $target): bool
   types(): array
   search(string $type, string $query, string $locale, int $limit = 20): array

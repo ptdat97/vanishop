@@ -45,6 +45,7 @@ final class StoreProfile
      *     prices: array{visibility: string, hidden: bool},
      *     guest_checkout: bool,
      *     phone_login: bool,
+     *     registration_consent: array{documents: list<array{label: string, url: string}>}|null,
      *     popular_searches: list<string>,
      *     menu_locations: list<array{code: string, label: string, depth: int}>,
      *     theme: array{settings: array<string, array<string, mixed>>},
@@ -56,6 +57,7 @@ final class StoreProfile
     public function present(string $locale): array
     {
         $market = $this->context->market() ?? $this->markets->default();
+        $terms = $this->customers->registrationConsent($locale);
 
         $profile = [
             'name' => (string) config('app.name'),
@@ -72,6 +74,8 @@ final class StoreProfile
             'guest_checkout' => (bool) $this->settings->get('core', 'storefront.guest_checkout', true),
             // Hiện lựa chọn đăng nhập bằng mã gửi tới SĐT không.
             'phone_login' => $this->customers->phoneLoginEnabled(),
+            // Điều khoản khách phải tích đồng ý (`accept_terms`) khi mở tài khoản; null = không hỏi.
+            'registration_consent' => $terms === null ? null : ['documents' => $terms->documents],
             'popular_searches' => $this->popularSearches(),
             'menu_locations' => array_map(fn (string $code, array $location): array => ['code' => $code, 'label' => (string) $location['label'], 'depth' => (int) $location['depth']], array_keys($this->themes->menuLocations()), $this->themes->menuLocations()),
             // Cài đặt đầu/chân trang của theme (Admin → Giao diện → Đầu & chân trang), đã chọn theo ngôn ngữ.

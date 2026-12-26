@@ -14,7 +14,7 @@ use Modules\Shared\Contracts\Data\SettingDefinition;
 interface Settings
 {
     /**
-     * Giá trị đã đặt; chưa đặt → default của định nghĩa → $default.
+     * Giá trị đã đặt; chưa đặt → mặc định theo thị trường (`core`, `SettingDefaults`) → default của định nghĩa → $default.
      */
     public function get(string $namespace, string $key, mixed $default = null): mixed;
 

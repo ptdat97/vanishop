@@ -46,10 +46,14 @@ final class ChannelController
             'order' => ['required', 'array'],
             'order.*' => ['string', 'distinct', Rule::in($this->delivery->order())],
             'marketing_hours' => ['sometimes', 'array'],
-            'marketing_hours.from' => ['required_with:marketing_hours', 'date_format:H:i'],
-            'marketing_hours.to' => ['required_with:marketing_hours', 'date_format:H:i', 'after:marketing_hours.from'],
+            'marketing_hours.from' => ['nullable', 'required_with:marketing_hours.to', 'date_format:H:i'],
+            'marketing_hours.to' => ['nullable', 'required_with:marketing_hours.from', 'date_format:H:i', 'after:marketing_hours.from'],
         ]);
-        $this->delivery->save($data['mode'], array_values($data['order']), $data['marketing_hours'] ?? null);
+        $this->delivery->save($data['mode'], array_values($data['order']));
+        if (isset($data['marketing_hours'])) {
+            ['from' => $from, 'to' => $to] = [...['from' => null, 'to' => null], ...$data['marketing_hours']];
+            $this->delivery->saveMarketingHours($from === null || $to === null ? null : ['from' => $from, 'to' => $to]);
+        }
 
         return back()->with('success', __('notification::messages.delivery_saved'));
     }

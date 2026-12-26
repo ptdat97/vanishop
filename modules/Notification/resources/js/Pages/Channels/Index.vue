@@ -20,12 +20,13 @@ const props = defineProps<{
     /** Theo thứ tự ưu tiên đang lưu. */
     channels: Array<{ code: string; label: string }>;
     mode: 'all' | 'first';
-    marketingHours: { from: string; to: string };
+    /** null = không giới hạn giờ. */
+    marketingHours: { from: string; to: string } | null;
     rows: Row[];
     can: { manage: boolean };
 }>();
 
-const { form, save } = useAdminForm({ mode: props.mode, order: props.channels.map((channel) => channel.code), marketing_hours: { ...props.marketingHours } });
+const { form, save } = useAdminForm({ mode: props.mode, order: props.channels.map((channel) => channel.code), marketing_hours: { from: props.marketingHours?.from ?? '', to: props.marketingHours?.to ?? '' } });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
 const modes = ['all', 'first'] as const;
 const labels = computed(() => Object.fromEntries(props.channels.map((channel) => [channel.code, channel.label])));
@@ -76,10 +77,10 @@ function toggle(row: Row, channel: string, on: boolean): void {
             <legend class="mb-1 font-medium">{{ t('notification::admin.channels_index.marketing_hours') }}</legend>
             <p class="mb-3 text-xs text-slate-500">{{ t('notification::admin.channels_index.marketing_hours_help') }}</p>
             <div class="flex flex-wrap gap-4">
-                <FormField :label="t('notification::admin.channels_index.marketing_from')" :error="errors['marketing_hours.from']" required>
+                <FormField :label="t('notification::admin.channels_index.marketing_from')" :error="errors['marketing_hours.from']">
                     <input v-model="form.marketing_hours.from" type="time" :class="[inputClass, 'w-32']" />
                 </FormField>
-                <FormField :label="t('notification::admin.channels_index.marketing_to')" :error="errors['marketing_hours.to']" required>
+                <FormField :label="t('notification::admin.channels_index.marketing_to')" :error="errors['marketing_hours.to']">
                     <input v-model="form.marketing_hours.to" type="time" :class="[inputClass, 'w-32']" />
                 </FormField>
             </div>

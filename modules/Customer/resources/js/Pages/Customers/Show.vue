@@ -49,7 +49,7 @@ const props = defineProps<{
         source: string;
     }>;
     /** Các lần đồng ý điều khoản, mới nhất trước; version null = đồng ý khi chưa có phiên bản nào. */
-    terms: { history: Array<{ version: number | null; accepted_at: string; source: string; url: string | null }> };
+    terms: { history: Array<{ version: string | null; accepted_at: string; source: string; url: string | null }> };
     /** Tổng chi tiêu, số đơn, giá trị TB, chi tiêu theo tháng — tải sau. */
     insights?: InsightData[];
     orders: Array<{

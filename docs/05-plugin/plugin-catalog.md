@@ -15,6 +15,8 @@ Theo [ADR-029](../19-adr/ADR-029-commerce-microkernel.md), Core chỉ giữ mặ
 | Thuế | `none` (dự phòng) | `vani.tax-vn-vat` (VAT giá đã gồm thuế) |
 | Địa chỉ | Nhập tự do | `vani.provinces-vn` (34 tỉnh/thành, 3.321 phường/xã — 07/2025) |
 | Số điện thoại | `international` (số dạng `+…`, và số trong nước ghép mã gọi nước của cửa hàng, không kiểm đầu số) | `vani.phone-vn` (0912…, 84…, +84…, số bàn 02…) |
+| Quy định của từng nước | Không có (giảm giá và giờ gửi tin không giới hạn) | `vani.compliance-vn` (chủ quản website và Bộ Công Thương ở chân trang, trần giảm 50%, giờ gửi tin 7–22 — [ADR-062](../19-adr/ADR-062-market-neutral-core.md)) |
+| Trang nội dung, chính sách | — | `vani.cms` (kèm trang khách phải đồng ý khi mở tài khoản và các phiên bản đã công bố) |
 | Khối trang chủ | `product_grid`, `brand_grid` | `vani.storefront-extras` (banner `hero`, văn bản `rich_text` và các khối nội dung — 0.5.184) |
 | Trình soạn thảo | `textarea` | `vani.tiptap-editor` (soạn thảo định dạng của Admin) |
 | Phân bổ kho | `reserved_locations` | |

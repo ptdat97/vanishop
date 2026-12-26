@@ -43,9 +43,6 @@ final class StorefrontSeeder extends Seeder
 
         return [
             'contact_phone' => '1900 6868', 'contact_email' => self::EMAIL, 'contact_address' => $text('12 Lê Lợi, Phường Bến Thành, TP. Hồ Chí Minh'),
-            'company_name' => $text('Công ty TNHH Vani Studio (demo)'), 'legal_representative' => 'Nguyễn Văn Demo',
-            'registration_number' => '0100000000', 'registration_date' => '2024-01-15', 'registration_place' => $text('Sở Tài chính TP. Hồ Chí Minh'),
-            'moit_url' => 'https://online.gov.vn',
             'facebook_url' => 'https://facebook.com/vanistudio', 'instagram_url' => 'https://instagram.com/vanistudio', 'tiktok_url' => null, 'youtube_url' => null,
             'zalo_url' => 'https://zalo.me/19006868', 'payment_methods' => "COD\nChuyển khoản", 'copyright' => $text('© Vani Studio — dữ liệu demo'),
         ];

@@ -1,6 +1,6 @@
 # vani.cms
 
-Plugin nội dung (`kind: content`). Đây là implementation tham chiếu cho `storefrontPages(..., prefix:)` và `SitemapProvider` (Core 0.3.14).
+Plugin nội dung, plugin hệ thống (`kind: content`, `"bundled": true`). Đây là implementation tham chiếu cho `storefrontPages(..., prefix:)` và `SitemapProvider` (Core 0.3.14).
 
 - **Trang** `/trang/{slug}`: giới thiệu, chính sách đổi trả, bảo mật… Mỗi trang có thể hiện link ở menu đầu trang và/hoặc chân trang, kèm thứ tự sắp xếp.
 - **Tin tức** `/tin-tuc`, `/tin-tuc/{slug}`: bài viết có ảnh bìa, tóm tắt và phân trang. Thêm link đến trang tin tức trong Admin → Giao diện → Menu nếu muốn hiển thị ở header.
@@ -19,13 +19,14 @@ Plugin nội dung (`kind: content`). Đây là implementation tham chiếu cho `
 - **Sitemap:** các trang, bài và chuyên mục có bài đã đăng được đưa vào `/sitemap.xml`. Cache sitemap vẫn dùng TTL stale-while-revalidate làm giới hạn an toàn; URL từ catalog/plugin và nội dung CMS tự đến giờ xuất bản vẫn dựa vào TTL.
 - **Link cho menu** (từ 1.3.0, Core 0.3.58): loại link `page` (Trang nội dung) và `article` (Bài viết) cho Admin → Giao diện → Menu. Chỉ nội dung đang công khai mới hiện; nháp/hẹn giờ chưa tới thì mục menu tự ẩn.
 - **Chuyên mục tin tức** (từ 1.4.0): Admin → Nội dung → Bài viết → Chuyên mục. Một cấp, URL `/tin-tuc/{chuyên-mục}` dùng chung không gian đường dẫn với bài viết (lưu bị từ chối nếu trùng). Trang tin tức có thanh chuyên mục (chỉ chuyên mục có bài công khai); xoá chuyên mục thì bài của nó thành "không chuyên mục". Link menu `article_category`; chuyên mục vào sitemap.
+- **Trang khách phải đồng ý khi mở tài khoản** ([ADR-062](../../../docs/19-adr/ADR-062-market-neutral-core.md)): đánh dấu ở form trang; form mở tài khoản hiện ô đồng ý kèm link các trang đang công khai (`RegistrationConsent`). Không đánh dấu trang nào thì không hỏi. Tab **Chính sách** công bố bản chụp nội dung mọi ngôn ngữ thành phiên bản đánh số, không sửa hay xoá được; trang khách trong Admin mở lại đúng bản khách đã đồng ý (quyền `cms.view` hoặc `customers.view`).
 - **Sản phẩm trong bài** (từ 1.4.0): gắn tối đa 12 mẫu (tìm theo tên/mã, sắp thứ tự), hiện bằng thẻ sản phẩm của theme ở cuối bài; mẫu bị ẩn/ngừng bán tự bỏ khi hiển thị. Nâng từ bản trước: `php artisan vani:plugin:upgrade vani.cms`.
 - **Storefront API** (headless): `GET /api/storefront/v1/x/vani-cms/pages/{slug}`, `GET …/categories`, `GET …/posts?per_page=&category=`, `GET …/posts/{slug}` (có `category`, `products`). Trang, chuyên mục và chi tiết bài viết có `slugs`, `locales` để dựng hreflang.
 - **Bản dịch:** cửa hàng chạy nhiều ngôn ngữ thì form trang, bài viết, chuyên mục có thêm một khối cho mỗi ngôn ngữ khác ngôn ngữ mặc định ([ADR-038 §4–6](../../../docs/19-adr/ADR-038-localized-storefront-urls.md)):
   - Đường dẫn riêng để trống thì dùng đường dẫn gốc; có đường dẫn riêng thì URL gốc dưới `/en` chuyển hướng 301.
   - Đã dịch thì phải có tiêu đề và nội dung. Tóm tắt, SEO để trống thì lấy từ nội dung bản dịch, không lấy chữ của ngôn ngữ mặc định.
   - Chưa dịch thì khách thấy bản gốc, trang `noindex`, không vào sitemap. Trạng thái đăng, giờ đăng, ảnh bìa, sản phẩm dùng chung mọi ngôn ngữ.
-- **Dữ liệu:** bảng `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`, `plg_cms_translations`. Tắt plugin thì URL, menu, khối và API đều biến mất; dữ liệu vẫn giữ.
+- **Dữ liệu:** bảng `plg_cms_pages`, `plg_cms_posts`, `plg_cms_categories`, `plg_cms_translations`, `plg_cms_policy_versions`. Tắt plugin thì URL, menu, khối và API đều biến mất; dữ liệu vẫn giữ.
 
 > Tính năng "Nội dung thêm" (thanh thông báo, hộp ưu đãi, điểm nổi bật sản phẩm, banner đầu trang danh mục) đã chuyển sang plugin `vani.store-contents` từ 1.10.0.
 

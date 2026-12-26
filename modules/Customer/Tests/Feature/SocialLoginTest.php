@@ -78,6 +78,7 @@ it('state chỉ dùng một lần và gắn với nhà cung cấp; nhà cung c�
 });
 
 it('tài khoản mới mà chưa đồng ý điều khoản: không tạo gì; gửi lại cùng state + params kèm đồng ý thì xong, params khác thì không', function () {
+    H::requireTerms();
     $start = fn (): string => $this->postJson(H::API.'/auth/social/fake_id/start', ['redirect_uri' => 'https://shop.example/auth/callback'])->json('data.state');
     $complete = fn (string $state, array $extra = [], string $code = 'email') => $this->postJson(H::API.'/auth/social/fake_id/complete', ['state' => $state, 'params' => ['code' => $code], ...$extra]);
 

@@ -24,12 +24,14 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Application\Addresses;
+use Modules\Shared\Application\MarketSettingDefaults;
 use Modules\Shared\Application\Phone\InternationalPhonePolicy;
 use Modules\Shared\Contracts\AddressDirectory;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Metrics;
 use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
+use Modules\Shared\Contracts\SettingDefaults;
 use Modules\Shared\Contracts\ShippingAddresses;
 use Modules\Shared\Support\Countries;
 
@@ -43,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(Metrics::class, PulseMetrics::class);
         // Danh mục địa giới (vòng 0, cùng mẫu PhoneNumberPolicy): AddressDirectory đầu tiên đang bật; không có → địa chỉ tự do.
         $this->app->bind(ShippingAddresses::class, fn (Application $app): ShippingAddresses => new Addresses(fn (): iterable => $app->make(Extensions::class)->tagged(AddressDirectory::TAG)));
+        // Mặc định của cài đặt Core theo nước của cửa hàng, do plugin cung cấp (ADR-062).
+        $this->app->bind(MarketSettingDefaults::class, fn (Application $app): MarketSettingDefaults => new MarketSettingDefaults(fn (): iterable => $app->make(Extensions::class)->tagged(SettingDefaults::TAG)));
         $this->app->bind(PhoneNumberPolicy::class, function (Application $app, array $parameters): PhoneNumberPolicy {
             $extensions = $app->make(Extensions::class);
             // Giao tới nước khác (ADR-061 §6): policy mang mã nước đó, không có thì chỉ nhận số dạng quốc tế.

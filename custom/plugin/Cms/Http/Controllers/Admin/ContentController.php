@@ -137,6 +137,7 @@ final class ContentController
                 'products' => $item instanceof Post ? $this->productOptions(array_map('intval', (array) $item->product_ids)) : [],
                 'show_in_header' => $item instanceof Page && $item->show_in_header,
                 'show_in_footer' => $item instanceof Page && $item->show_in_footer,
+                'requires_consent' => $item instanceof Page && $item->requires_consent,
                 'sort_order' => $item instanceof Page ? $item->sort_order : 0,
                 'public_url' => $item->isPublic() ? $this->publicUrl($kind, $item->slug) : null,
                 // Xem trước bản nháp trên storefront: link ký, hết hạn sau 30 phút.
@@ -209,7 +210,7 @@ final class ContentController
                     'category_id' => ['nullable', 'integer', Rule::exists('plg_cms_categories', 'id')],
                     'product_ids' => ['nullable', 'array', 'max:'.Post::MAX_PRODUCTS], 'product_ids.*' => ['integer', 'min:1', 'distinct'],
                 ]
-                : ['show_in_header' => ['boolean'], 'show_in_footer' => ['boolean'], 'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535']]),
+                : ['show_in_header' => ['boolean'], 'show_in_footer' => ['boolean'], 'requires_consent' => ['boolean'], 'sort_order' => ['nullable', 'integer', 'min:0', 'max:65535']]),
         ]);
 
         // /tin-tuc/{slug} dùng chung cho chuyên mục và bài viết (1.4.0).
@@ -250,7 +251,7 @@ final class ContentController
             'cover_media_id' => $removeCover ? null : $cover,
             'cover_mobile_media_id' => $removeCover ? null : $mobile,
         ] : []), ...($kind === 'pages' ? [
-            'show_in_header' => $request->boolean('show_in_header'), 'show_in_footer' => $request->boolean('show_in_footer'),
+            'show_in_header' => $request->boolean('show_in_header'), 'show_in_footer' => $request->boolean('show_in_footer'), 'requires_consent' => $request->boolean('requires_consent'),
             'sort_order' => (int) ($data['sort_order'] ?? 0),
         ] : [])], $translations);
     }

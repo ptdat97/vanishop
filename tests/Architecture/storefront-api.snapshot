@@ -2514,7 +2514,7 @@ GET /me/export security[customerBearer,firstPartySession]
     $.data.consent_history[].action: string
     $.data.consent_history[].channel: string
     $.data.consent_history[].created_at: string|null (date-time) optional
-    $.data.consent_history[].policy_version: integer|null optional
+    $.data.consent_history[].policy_version: string|null optional
     $.data.consent_history[].purpose: string
     $.data.consent_history[].source: string|null optional
     $.data.consents: array optional
@@ -6342,6 +6342,11 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.prices: object
     $.data.prices.hidden: boolean
     $.data.prices.visibility: string enum[public,members]
+    $.data.registration_consent: object|null
+    $.data.registration_consent.documents: array
+    $.data.registration_consent.documents[]: object
+    $.data.registration_consent.documents[].label: string
+    $.data.registration_consent.documents[].url: string (uri)
     $.data.theme: object
     $.data.theme.settings: object
   429

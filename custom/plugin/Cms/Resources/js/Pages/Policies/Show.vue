@@ -7,13 +7,13 @@ import { Head } from '@inertiajs/vue3';
 defineProps<{
     backUrl: string | null;
     version: { number: number; note: string | null; published_at: string };
-    documents: Array<{ locale: string; label: string; items: Array<{ label: string; url: string; html: string | null }> }>;
+    documents: Array<{ locale: string; label: string; items: Array<{ label: string; url: string; html: string }> }>;
 }>();
 </script>
 
 <template>
-    <Head :title="t('customer::admin.policy_version.title', { number: version.number })" />
-    <PageHeader :title="t('customer::admin.policy_version.title', { number: version.number })" :subtitle="t('customer::admin.policy_version.published_at', { at: version.published_at })" :back-url="backUrl ?? undefined" />
+    <Head :title="t('vani-cms::admin.policies_show.title', { number: version.number })" />
+    <PageHeader :title="t('vani-cms::admin.policies_show.title', { number: version.number })" :subtitle="t('vani-cms::admin.policies_show.published_at', { at: version.published_at })" :back-url="backUrl ?? undefined" />
 
     <p v-if="version.note" class="mb-4 text-sm text-slate-600">{{ version.note }}</p>
 
@@ -22,8 +22,7 @@ defineProps<{
         <details v-for="(item, index) in group.items" :key="index" :class="panelClass" :open="group.items.length === 1">
             <summary class="cursor-pointer px-4 py-3 text-sm font-medium">{{ item.label }}</summary>
             <!-- HTML đã lọc lúc công bố (RichText). -->
-            <div v-if="item.html !== null" class="vani-admin-prose border-t border-slate-200 p-4 text-sm" v-html="item.html" />
-            <p v-else class="border-t border-slate-200 p-4 text-sm text-slate-500">{{ t('customer::admin.policy_version.link_only') }} <span class="break-all">{{ item.url }}</span></p>
+            <div class="vani-admin-prose border-t border-slate-200 p-4 text-sm" v-html="item.html" />
         </details>
     </section>
 </template>

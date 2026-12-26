@@ -260,6 +260,7 @@ it('model:prune xoá mã OTP hết hạn, mã còn hạn vẫn dùng được (L
 });
 
 it('đăng ký phải đồng ý điều khoản và chính sách; đồng ý ghi khi tài khoản được tạo và không nằm trong phần Nhận tin', function () {
+    H::requireTerms();
     $form = ['full_name' => 'Lan', 'email' => 'lan@example.com', 'phone' => '0987000009', 'password' => H::PASSWORD, 'password_confirmation' => H::PASSWORD];
     $this->postJson(H::API.'/auth/register', $form)->assertStatus(422)->assertJsonPath('error.details.0.field', 'accept_terms');
     $this->postJson(H::API.'/auth/register', [...$form, 'accept_terms' => false])->assertStatus(422);

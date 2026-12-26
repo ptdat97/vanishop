@@ -7,6 +7,7 @@ namespace Plugin\Cms\Database;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\Contracts\DemoStore;
+use Plugin\Cms\Application\PolicyVersions;
 use Plugin\Cms\Infrastructure\CmsMedia;
 use Plugin\Cms\Persistence\Category as NewsCategory;
 use Plugin\Cms\Persistence\Page;
@@ -14,11 +15,14 @@ use Plugin\Cms\Persistence\Post;
 
 final class CmsDemoContent implements DemoContent
 {
-    public function __construct(private readonly MediaDirectory $media) {}
+    public function __construct(private readonly MediaDirectory $media, private readonly PolicyVersions $policies) {}
 
     public function seed(DemoStore $store): void
     {
         $this->pages();
+        if ($this->policies->currentNumber() === null) {
+            $this->policies->publish(null);
+        }
         $this->posts($this->media, $store);
     }
 
@@ -50,7 +54,7 @@ final class CmsDemoContent implements DemoContent
         }
         $position = 0;
         foreach ($pages as $slug => [$title, $body, $footer]) {
-            $content = ['title' => $title, 'body' => $body, 'show_in_footer' => $footer, 'sort_order' => $position++];
+            $content = ['title' => $title, 'body' => $body, 'show_in_footer' => $footer, 'requires_consent' => in_array($slug, CmsDemoPolicies::REQUIRES_CONSENT, true), 'sort_order' => $position++];
             $page = Page::query()->firstOrCreate(['slug' => $slug], [...$content, 'status' => 'published', 'published_at' => now()->subDays(30), 'show_in_header' => false]);
             // Chạy lại seed: trang chưa ai sửa thì theo bản mẫu mới; giữ mốc thời gian để lần sau vẫn nhận ra. Trang đã sửa giữ nguyên.
             if (! $page->wasRecentlyCreated && $page->updated_at?->equalTo($page->getAttribute('created_at'))) {

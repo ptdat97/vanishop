@@ -10,7 +10,7 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 
-const BUNDLED = ['vani.bank-transfer', 'vani.cod', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tax-vn-vat', 'vani.tiptap-editor'];
+const BUNDLED = ['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.compliance-vn', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tax-vn-vat', 'vani.tiptap-editor'];
 
 beforeEach(function () {
     app(CurrentContext::class)->set(ContextScope::system('test'));
@@ -47,7 +47,7 @@ it('vani:install dừng trước khi cài plugin nếu migrate trả lỗi', fun
 
 it('vani:install cài + bật plugin hệ thống, chạy lại không đổi gì; plugin đã tắt có chủ đích giữ nguyên', function () {
     $this->artisan('vani:install', ['--no-migrate' => true])
-        ->expectsOutputToContain('Đã cài + bật: vani.bank-transfer, vani.cod, vani.phone-vn, vani.provinces-vn, vani.shipping-flat-rate, vani.storefront-extras, vani.tax-vn-vat, vani.tiptap-editor.')
+        ->expectsOutputToContain('Đã cài + bật: vani.bank-transfer, vani.cms, vani.cod, vani.compliance-vn, vani.phone-vn, vani.provinces-vn, vani.shipping-flat-rate, vani.storefront-extras, vani.tax-vn-vat, vani.tiptap-editor.')
         ->assertSuccessful();
 
     expect(PluginRecord::query()->where('status', PluginStatus::Enabled)->orderBy('id')->pluck('id')->all())->toBe(BUNDLED)

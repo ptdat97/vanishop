@@ -254,7 +254,7 @@ it('chuyển phần giảm cấp đơn vượt giá sàn sang dòng còn dư đ�
     expect($this->engine->evaluate($context)->discountByLine())->toBe([2 => 100_000]);
 });
 
-it('trần giảm chỉ lấy từ Admin → Cài đặt: đổi có hiệu lực ngay, để trống về 50%, giá trị ngoài 1–100 bị từ chối', function () {
+it('trần giảm chỉ lấy từ Admin → Cài đặt: đổi có hiệu lực ngay, để trống về mặc định của nước cửa hàng (VN 50%), giá trị ngoài 1–100 bị từ chối', function () {
     C::promotion(['requires_voucher' => false, 'action_config' => ['basis_points' => 8000]]); // 80% của 700.000đ
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.manage'])->create(), 'staff');
     $save = fn (mixed $percent) => $this->put('/admin/settings', ['namespace' => 'core', 'values' => [DiscountCap::SETTING => $percent]]);
@@ -269,7 +269,7 @@ it('trần giảm chỉ lấy từ Admin → Cài đặt: đổi có hiệu lự
     $save(null)->assertSessionHasNoErrors();
     expect($discount())->toBe(350_000);
 
-    // Ghi thẳng giá trị hỏng (không qua form): về mặc định, không thành trần 1%.
+    // Ghi thẳng giá trị hỏng (không qua form): về mặc định của Core (không giới hạn), không thành trần 1%.
     app(Settings::class)->set('core', DiscountCap::SETTING, 0);
-    expect($discount())->toBe(350_000);
+    expect($discount())->toBe(560_000);
 });

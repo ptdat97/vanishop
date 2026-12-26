@@ -8,7 +8,7 @@ return [
         'event' => 'Event',
         'marketing_from' => 'From',
         'marketing_hours' => 'Marketing message hours',
-        'marketing_hours_help' => 'Applies to every channel, in store time. Messages outside these hours are held and sent once the window opens. Order messages are still sent right away. Vietnamese law currently allows marketing texts from 7:00 to 22:00 only.',
+        'marketing_hours_help' => 'Applies to every channel, in store time. Messages outside these hours are held and sent once the window opens. Order messages are still sent right away. Leave both empty = follow the rules of the store’s country, or send at any time if there are none.',
         'marketing_to' => 'To',
         'mode' => 'When a message can go through several channels',
         'modes' => [

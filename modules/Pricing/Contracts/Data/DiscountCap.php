@@ -14,8 +14,8 @@ final class DiscountCap
 {
     public const string SETTING = 'pricing.max_discount_percent';
 
-    /** Khi Admin để trống (VN: 50%, NĐ 81/2018). */
-    public const int DEFAULT_PERCENT = 50;
+    /** Khi Admin để trống và không plugin nào đặt mặc định theo thị trường (`SettingDefaults`): không giới hạn. */
+    public const int DEFAULT_PERCENT = 100;
 
     /** Trần đang có hiệu lực, theo basis point (10 000 = không giới hạn). Giá trị lưu ngoài 1–100 → mặc định. */
     public static function basisPoints(Settings $settings): int

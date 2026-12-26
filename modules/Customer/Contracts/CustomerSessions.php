@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Customer\Contracts;
 
+use Modules\Customer\Contracts\Data\ConsentRequirement;
 use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Shared\Contracts\Data\OtpIssued;
 
@@ -35,7 +36,7 @@ interface CustomerSessions
      * SĐT, gọi `verifyRegistrationOtp`). Email/SĐT trùng hồ sơ khách vãng lai đã đặt hàng luôn phải xác minh trước khi nhận lịch sử
      * đơn. `$marketingEmail` = khách tích "Nhận ưu đãi qua email"; đồng ý chỉ ghi khi tài khoản được tạo. `reason` (0.5.197) khi phải
      * xác minh: `existing_customer` (email/SĐT trùng hồ sơ khách đã có — kể cả khi cài đặt là "không xác minh") hoặc `setting`;
-     * `registered` → null. `$acceptTerms` = khách tích đồng ý với điều khoản và chính sách; thiếu → `customer.terms_required`. Đồng ý
+     * `registered` → null. `$acceptTerms` = khách tích đồng ý với điều khoản và chính sách; `registrationConsent()` có yêu cầu mà thiếu → `customer.terms_required`. Đồng ý
      * được ghi (kèm `$ip`) khi tài khoản được tạo.
      *
      * @return array{status: 'registered'|'verify_email'|'verify_otp', reason: 'setting'|'existing_customer'|null, email: string, phone: string, expires_in: int|null, channel: string|null, session: array{customer: CustomerData, token: string}|null}
@@ -60,6 +61,9 @@ interface CustomerSessions
      * @return array{customer: CustomerData, token: string}
      */
     public function loginWithPassword(string $email, string $password, string $ip, ?string $device = null): array;
+
+    /** Điều khoản khách phải đồng ý khi mở tài khoản (extension point `RegistrationConsent`); null = không hỏi. */
+    public function registrationConsent(string $locale): ?ConsentRequirement;
 
     /** Khách đăng nhập được bằng mã gửi tới SĐT không (cài đặt `customer.phone_login` và có kênh gửi). */
     public function phoneLoginEnabled(): bool;

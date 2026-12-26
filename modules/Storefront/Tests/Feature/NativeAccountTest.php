@@ -7,7 +7,6 @@ use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Persistence\Models\Customer;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Hooks\HookManager;
-use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Contracts\Payments;
 
@@ -121,7 +120,7 @@ it('đặt hàng khi đã đăng nhập → đơn gắn khách, xem trong tài k
     $this->post('/thanh-toan', $this->checkoutPayload);
     $order = Order::query()->withoutGlobalScopes()->sole();
 
-    // Nội dung đã xác nhận lúc đặt phải xem lại được trong tài khoản (Điều 12 Luật Thương mại điện tử 2025).
+    // Nội dung đã xác nhận lúc đặt phải xem lại được trong tài khoản.
     $order->update(['tax_amount' => 30_000]);
     $this->get("/tai-khoan/don-hang/{$order->public_id}")->assertOk()->assertSeeInOrder(['data-vani-value="order.tax_included"', 'Đã gồm thuế 30.000', 'data-order-payment-method', app(Payments::class)->methodLabel('cod')], false);
 
@@ -180,13 +179,8 @@ it('email đặt lại mật khẩu từ Storefront API mở đúng origin Headl
     expect(H::mailedLink($customer->email))->toStartWith('https://shop.example.test/tai-khoan/dat-lai-mat-khau/');
 });
 
-it('form đăng ký: ô đồng ý điều khoản chưa tích sẵn, kèm link chính sách của cửa hàng; không tích thì không đăng ký được', function () {
-    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
-    $this->put('/admin/storefront/menus/checkout', ['items' => [
-        ['link' => ['type' => 'url', 'value' => '/chinh-sach-bao-mat'], 'label' => ['vi' => 'Chính sách bảo mật'], 'badge' => null, 'enabled' => true, 'children' => []],
-    ]])->assertSessionHasNoErrors();
-    $this->post('/admin/storefront/menus/checkout/publish')->assertSessionHasNoErrors();
-
+it('form đăng ký: ô đồng ý điều khoản chưa tích sẵn, kèm link tài liệu; không tích thì không đăng ký được', function () {
+    H::requireTerms();
     $html = $this->get('/tai-khoan/dang-ky')->assertOk()->assertSee('/chinh-sach-bao-mat"', false)->assertSee('Chính sách bảo mật')->getContent();
     preg_match('/<input[^>]*name="accept_terms"[^>]*>/', (string) $html, $input);
     expect($input[0])->toContain('required')->not->toContain('checked');
