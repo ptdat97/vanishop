@@ -5,12 +5,14 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Persistence\Models\AuditLog;
+use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Application\PromotionRegistry;
 use Modules\Promotion\Contracts\Data\Eligibility;
 use Modules\Promotion\Contracts\Data\PromotionContext;
 use Modules\Promotion\Contracts\PromotionRule;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\Voucher;
+use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../../../Catalog/Tests/Feature/CatalogTestHelpers.php';
 
@@ -73,6 +75,14 @@ it('tạo, sửa khuyến mãi với optimistic lock và audit', function () {
     expect($promotion->fresh()->action_config)->toBe(['amount' => 50_000])
         ->and(AuditLog::query()->where('action', 'like', 'promotion.%')->count())->toBe(2);
 });
+
+it('form nhận trần giảm của cửa hàng để cảnh báo mức giảm vượt trần', function (?int $setting, int $cap) {
+    if ($setting !== null) {
+        app(Settings::class)->set('core', DiscountCap::SETTING, $setting);
+    }
+
+    $this->get("{$this->base}/create")->assertInertia(fn (Assert $page) => $page->where('discountCapPercent', $cap)->where('actions.0.shipping', false));
+})->with(['mặc định' => [null, 50], 'Admin đặt 70%' => [70, 70]]);
 
 it('từ chối cấu hình giảm giá sai và loại chưa đăng ký', function () {
     $this->post($this->base, promotionPayload(['action_config' => ['basis_points' => 0]]))->assertSessionHasErrors('action_config');

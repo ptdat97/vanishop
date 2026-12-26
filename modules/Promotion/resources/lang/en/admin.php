@@ -39,6 +39,7 @@ return [
         'status' => 'Status',
     ],
     'promotions_form' => [
+        'over_discount_cap' => 'The :percent% discount is above the store’s maximum discount (:cap%). Customers get at most :cap% off each item’s list price, free gifts included. To allow more, change the maximum discount under Settings → Sales & tax.',
         'vouchers_count' => 'Vouchers (:count)',
         'priority' => 'Priority',
         'action_config' => 'Discount configuration (JSON)',

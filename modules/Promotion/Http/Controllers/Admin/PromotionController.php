@@ -13,6 +13,7 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Extension\Contracts\AdminScreen;
+use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Application\AdminQueries;
 use Modules\Promotion\Application\PromotionCurrencies;
 use Modules\Promotion\Application\PromotionRegistry;
@@ -20,18 +21,20 @@ use Modules\Promotion\Application\PromotionService;
 use Modules\Promotion\Contracts\ContextualPromotionAction;
 use Modules\Promotion\Contracts\DescribesPromotionActionConfig;
 use Modules\Promotion\Contracts\PromotionAction;
+use Modules\Promotion\Contracts\ShippingPromotionAction;
 use Modules\Promotion\Domain\Stacking;
 use Modules\Promotion\Http\Requests\PromotionRequest;
 use Modules\Promotion\Http\Requests\VoucherRequest;
 use Modules\Promotion\Persistence\Models\Promotion;
 use Modules\Promotion\Persistence\Models\Voucher;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Http\ListSort;
 use Modules\Shared\Support\StoreClock;
 
 final class PromotionController
 {
-    public function __construct(private readonly AdminQueries $queries) {}
+    public function __construct(private readonly AdminQueries $queries, private readonly Settings $settings) {}
 
     public function home(): RedirectResponse
     {
@@ -206,8 +209,11 @@ final class PromotionController
             'actions' => array_map(fn (PromotionAction $action): array => [
                 'type' => $action->type(),
                 'label' => $action->label(),
+                'shipping' => $action instanceof ShippingPromotionAction,
                 'config_example' => $action instanceof DescribesPromotionActionConfig ? $action->configExample() : null,
             ], array_values($actions)),
+            // Form cảnh báo khi mức giảm đặt cao hơn trần: engine sẽ cắt từng dòng về trần.
+            'discountCapPercent' => intdiv(DiscountCap::basisPoints($this->settings), 100),
             'ruleTypes' => array_map(fn (mixed $rule): array => ['type' => $rule->type(), 'label' => $rule->label()], array_values($registry->rules())),
             'currencies' => $currencies->options($promotion?->currency_code),
             'stackings' => array_column(Stacking::cases(), 'value'),

@@ -59,7 +59,9 @@ const props = defineProps<{
     vouchersTotal: number;
     voucherFilters: { q: string };
     voucherPagination: { page: number; last_page: number; from: number | null; to: number | null; total: number; per_page: number } | null;
-    actions: Array<{ type: string; label: string; config_example: Record<string, RuleValue> | null }>;
+    actions: Array<{ type: string; label: string; shipping: boolean; config_example: Record<string, RuleValue> | null }>;
+    /** Trần giảm của cửa hàng (%), so với giá niêm yết. */
+    discountCapPercent: number;
     ruleTypes: Array<{ type: string; label: string }>;
     /** Tiền tệ cửa hàng đứng đầu. */
     currencies: Array<{ code: string; money: MoneyRules }>;
@@ -176,6 +178,22 @@ function collectActionConfig(): boolean {
     }
 }
 
+/** Mức giảm (%) đang nhập khi cao hơn trần của cửa hàng; null = không vượt. Ưu đãi phí giao không chịu trần này. */
+const percentOverCap = computed<number | null>(() => {
+    if (props.actions.find((action) => action.type === form.action_type)?.shipping) {
+        return null;
+    }
+    let value = Number(percent.value);
+    if (!percentageAction.value) {
+        try {
+            value = Number((JSON.parse(actionConfig.value[form.action_type] || '{}') as { basis_points?: unknown } | null)?.basis_points) / 100;
+        } catch {
+            return null;
+        }
+    }
+    return value > props.discountCapPercent ? value : null;
+});
+
 const voucherForm = useForm({ code: '', prefix: '', count: null as number | null, usage_limit: 1 as number | null, expires_at: null as string | null });
 
 function submit(): void {
@@ -246,6 +264,7 @@ function toggleVoucher(voucher: { id: number; status: string }): void {
         <FormField v-else :label="t('promotion::admin.promotions_form.action_config')" :error="actionError ?? form.errors.action_config">
             <textarea v-model="actionConfig[form.action_type]" :class="[inputClass, 'font-mono text-xs']" :placeholder="actionExample" rows="5" />
         </FormField>
+        <p v-if="percentOverCap !== null" class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 sm:col-span-2" role="status" data-discount-cap-warning>{{ t('promotion::admin.promotions_form.over_discount_cap', { percent: percentOverCap, cap: discountCapPercent }) }}</p>
         <FormField :label="t('promotion::admin.promotions_form.valid_from')" :error="form.errors.starts_at"><DateInput v-model="form.starts_at" with-time /></FormField>
         <FormField :label="t('promotion::admin.promotions_form.valid_until')" :error="form.errors.ends_at"><DateInput v-model="form.ends_at" with-time /></FormField>
         <div class="sm:col-span-2"><WeeklyScheduleInput v-model="form.recurrence" :error="form.errors.recurrence" /></div>

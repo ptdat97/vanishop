@@ -31,3 +31,13 @@ it('ô tiền: gõ số → hiện nhóm nghìn và ký hiệu tiền; dán kèm
         ->clear($input)->type($input, '250.000 đ')->assertValue($input, '250.000')
         ->assertNoJavaScriptErrors();
 });
+
+it('khuyến mãi: mức giảm cao hơn trần của cửa hàng hiện cảnh báo, trong trần thì không', function () {
+    $percent = 'role=spinbutton[name="Phần trăm giảm"]';
+
+    visit('/admin/promotion/promotions/create')
+        ->assertMissing('[data-discount-cap-warning]')
+        ->clear($percent)->type($percent, '100')->assertSeeIn('[data-discount-cap-warning]', 'tối đa của cửa hàng (50%)')
+        ->clear($percent)->type($percent, '50')->assertMissing('[data-discount-cap-warning]')
+        ->assertNoJavaScriptErrors();
+});

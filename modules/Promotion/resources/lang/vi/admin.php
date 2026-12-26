@@ -39,6 +39,7 @@ return [
         'status' => 'Trạng thái',
     ],
     'promotions_form' => [
+        'over_discount_cap' => 'Mức giảm :percent% cao hơn mức giảm tối đa của cửa hàng (:cap%). Khách chỉ được giảm tối đa :cap% giá niêm yết của mỗi món, kể cả món tặng. Muốn giảm nhiều hơn thì đổi “Mức giảm tối đa” ở Cài đặt → Bán hàng & thuế.',
         'vouchers_count' => 'Mã giảm giá (:count)',
         'priority' => 'Độ ưu tiên',
         'action_config' => 'Cấu hình giảm giá (JSON)',
