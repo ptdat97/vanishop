@@ -1,6 +1,6 @@
 {{-- Block Builder "Chiến dịch giá": khung màu, đồng hồ dạng ô, dải sản phẩm. Không có chiến dịch phù hợp thì không hiện gì. --}}
 @if ($campaign !== null)
-    <section class="vani-panel mb-16 md:mb-24" data-tone="dark" @if ($band_color !== null) style="--panel: {{ $band_color }}" @endif data-block="pricing_campaign" data-vani-campaign="{{ $campaign['id'] }}">
+    <section class="vani-panel mb-16 md:mb-24 extras-bleed rounded-none" data-tone="dark" @if ($band_color !== null) style="--panel: {{ $band_color }}" @endif data-block="pricing_campaign" data-vani-campaign="{{ $campaign['id'] }}">
         @if ($campaign['banner_url'])
             @include('theme::partials.image', [
                 'src' => $campaign['banner_url'], 'srcset' => $campaign['responsive_image']['desktop']['srcset'] ?? null,
