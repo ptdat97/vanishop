@@ -10,7 +10,7 @@ use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 
 require_once __DIR__.'/../../modules/Catalog/Tests/Feature/CatalogTestHelpers.php';
 
-it('sửa repeater, xem trước trên viewport desktop và nhập bố cục vào bản nháp', function () {
+it('sửa repeater và nhập cấu hình vào bản nháp', function () {
     $this->actingAs(Catalog::staff(['admin.access', 'storefront.manage']), 'staff');
     Catalog::seed(function () {
         app()->register(StorefrontExtrasServiceProvider::class);
@@ -25,13 +25,7 @@ it('sửa repeater, xem trước trên viewport desktop và nhập bố cục v�
         ->type('[data-builder-repeater] input[type="text"] >> nth=3', 'Cam kết trong bản nháp')
         ->click('Nhân bản')
         ->assertPresent('[data-block-toggle="1"]')
-        ->click('Xem trước responsive')
-        ->assertVisible('[data-builder-preview-frame]')
-        ->assertScript('document.querySelector("[data-builder-preview-frame]").style.width', '390px')
-        ->assertScript('document.querySelector("[data-builder-preview-frame]").srcdoc.includes("Cam kết trong bản nháp")')
-        ->click('Desktop')
-        ->assertScript('document.querySelector("[data-builder-preview-frame]").style.width', '1280px')
-        ->keys('[role="dialog"]', 'Escape');
+        ->assertMissing('button:has-text("Xem trước responsive")');
 
     $disk = Storage::fake('local');
     $disk->put('layout.json', json_encode(['version' => 1, 'blocks' => [

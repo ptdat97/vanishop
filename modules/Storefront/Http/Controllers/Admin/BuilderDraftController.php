@@ -9,17 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Modules\Storefront\Application\Builder\BuilderDrafts;
 
-/** Xem trước bản nháp và nhập JSON trong Builder trang chủ. */
+/** Nhập JSON vào bản nháp Builder trang chủ. */
 final class BuilderDraftController
 {
-    public function __invoke(Request $request, string $operation, BuilderDrafts $drafts): JsonResponse
+    public function __invoke(Request $request, BuilderDrafts $drafts): JsonResponse
     {
         Gate::authorize('storefront.manage');
 
-        return match ($operation) {
-            'preview' => $drafts->preview($request),
-            'import' => $drafts->import($request),
-            default => abort(404),
-        };
+        return $drafts->import($request);
     }
 }

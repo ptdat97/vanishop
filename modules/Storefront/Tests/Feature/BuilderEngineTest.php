@@ -51,14 +51,11 @@ it('trang khác thêm nội dung bằng code tại slot; đầu trang danh sách
     $this->get(route('storefront.categories'))->assertOk()->assertSee('BANNER-DANH-MUC', false)->assertDontSee('data-page-header', false);
 });
 
-it('xem trước block nháp bằng theme và nhập bố cục trước khi lưu', function () {
+it('nhập JSON vào bản nháp sau khi kiểm tra phiên bản và loại block', function () {
     $block = ['type' => 'rich_text', 'config' => ['body' => '<p>Nội dung nháp độc lập</p>']];
-    $preview = route('admin.storefront.builder.draft', 'preview');
-    $html = $this->postJson($preview, ['blocks' => [$block]])->assertOk()->assertHeader('Cache-Control', 'no-store, private')->json('html');
-    expect($html)->toContain('name="viewport"', 'Nội dung nháp độc lập');
-    $this->get(route('storefront.home'))->assertDontSee('Nội dung nháp độc lập');
+    $import = route('admin.storefront.builder.import');
 
-    $import = route('admin.storefront.builder.draft', 'import');
+    $this->postJson(route('admin.storefront.builder.edit').'/preview', ['blocks' => [$block]])->assertNotFound();
     $this->postJson($import, ['version' => 1, 'blocks' => [[...$block, 'zone' => 'main']]])
         ->assertOk()->assertJsonPath('blocks.0.type', 'rich_text')->assertJsonMissingPath('blocks.0.zone');
     $this->postJson($import, ['version' => 2, 'blocks' => [$block]])->assertUnprocessable()->assertJsonValidationErrors('version');
@@ -66,9 +63,7 @@ it('xem trước block nháp bằng theme và nhập bố cục trước khi lư
     $this->get(route('admin.storefront.builder.edit'))->assertInertia(fn (Assert $page) => $page->where('configured', false));
 });
 
-it('yêu cầu quyền quản lý giao diện khi xem trước hoặc nhập bản nháp', function () {
+it('yêu cầu quyền quản lý giao diện khi nhập bản nháp', function () {
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access'])->create(), 'staff');
-    foreach (['preview', 'import'] as $operation) {
-        $this->postJson(route('admin.storefront.builder.draft', $operation), ['blocks' => []])->assertForbidden();
-    }
+    $this->postJson(route('admin.storefront.builder.import'), ['version' => 1, 'blocks' => []])->assertForbidden();
 });

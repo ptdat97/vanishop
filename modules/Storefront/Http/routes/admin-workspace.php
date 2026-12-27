@@ -12,7 +12,7 @@ use Modules\Storefront\Http\Controllers\Admin\ThemeSettingsController;
 Route::get('builder/home', [BuilderController::class, 'edit'])->name('builder.edit');
 Route::put('builder/home', [BuilderController::class, 'update'])->name('builder.update');
 Route::delete('builder/home', [BuilderController::class, 'reset'])->name('builder.reset');
-Route::post('builder/home/{operation}', BuilderDraftController::class)->whereIn('operation', ['preview', 'import'])->middleware('vani.theme')->name('builder.draft');
+Route::post('builder/home/import', BuilderDraftController::class)->middleware('vani.theme')->name('builder.import');
 Route::get('maintenance-preview', MaintenancePreviewController::class)->name('maintenance.preview');
 Route::post('page-cache/clear', PageCacheController::class)->name('page-cache.clear');
 

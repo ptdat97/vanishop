@@ -9,19 +9,10 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Modules\Storefront\Application\PageBlocks;
 
-/** Bản nháp của Builder trang chủ: xem trước chưa lưu và nhập JSON đã xuất. */
+/** Nhập cấu hình JSON đã xuất vào bản nháp Builder trang chủ. */
 final class BuilderDrafts
 {
     public function __construct(private readonly PageBlocks $blocks) {}
-
-    public function preview(Request $request): JsonResponse
-    {
-        $input = $request->validate($this->blocks->inputRules());
-        $clean = $this->blocks->validate($input['blocks'])['blocks'];
-
-        return response()->json(['html' => view('storefront::builder-preview', ['blocks' => $this->blocks->render($clean)])->render()])
-            ->header('Cache-Control', 'private, no-store');
-    }
 
     public function import(Request $request): JsonResponse
     {

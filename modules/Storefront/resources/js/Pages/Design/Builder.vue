@@ -18,7 +18,6 @@ import { computed, ref, watch } from 'vue';
 
 import ClearPageCacheButton from '../../Components/ClearPageCacheButton.vue';
 import BuilderField from '../../Components/BuilderField.vue';
-import BuilderPreview from '../../Components/BuilderPreview.vue';
 import {
     emptyBuilderValue,
     type BuilderBlock as Block,
@@ -44,10 +43,7 @@ const props = defineProps<{
     blocks: Block[];
     configured: boolean;
     previewUrl: string | null;
-    draftUrls: {
-        preview: string;
-        import: string;
-    };
+    importUrl: string;
 }>();
 
 // --------------------------------------------------
@@ -76,7 +72,6 @@ const errors = computed(
 );
 
 const importing = ref(false);
-const previewOpen = ref(false);
 
 const busy = computed(
     () => importing.value || form.processing,
@@ -391,7 +386,7 @@ async function importLayout([file]: File[]): Promise<void> {
         }
 
         const result = await postJson<{ blocks: Block[] }>(
-            props.draftUrls.import,
+            props.importUrl,
             data,
         );
 
@@ -469,10 +464,6 @@ async function reset(): Promise<void> {
                     )
                 }}
             </a>
-
-            <button type="button" :class="secondaryButton" :disabled="busy" @click="previewOpen = true">
-                {{ t('storefront::admin.builder.responsive_preview') }}
-            </button>
 
             <button v-if="configured" type="button" :class="dangerButton" :disabled="busy"
                 @click="reset">
@@ -664,7 +655,5 @@ async function reset(): Promise<void> {
             </div>
         </div>
 
-        <!-- Responsive preview -->
-        <BuilderPreview v-model:open="previewOpen" :blocks="form.blocks" :url="draftUrls.preview" />
     </div>
 </template>

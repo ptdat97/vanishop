@@ -34,10 +34,7 @@ final class BuilderController
         return Inertia::render('Storefront::Design/Builder', [
             'types' => $types,
             'blocks' => $blocks->editorBlocks($stored ?? [], $types),
-            'draftUrls' => [
-                'preview' => route('admin.storefront.builder.draft', 'preview'),
-                'import' => route('admin.storefront.builder.draft', 'import'),
-            ],
+            'importUrl' => route('admin.storefront.builder.import'),
             'configured' => $stored !== null,
             // Đang bảo trì: đi qua route phát cookie xem trước, không thì nhân viên chỉ thấy trang 503.
             'previewUrl' => $maintenance->enabled() ? route('admin.storefront.maintenance.preview') : route('storefront.home'),
