@@ -108,6 +108,24 @@ it('trừ tồn phải chọn loại lý do; số giảm cộng theo loại, đ�
         === ['Hàng mẫu, quà tặng', 'Đếm lại', 'Nhập hàng', 'Khác: Chuyển xưởng', 'Hỏng', 'Hỏng: Rách vai']));
 });
 
+it('thẻ kho lọc theo kho, loại biến động và phân trang hết sổ', function () {
+    $other = I::location(['code' => 'WH-SG']);
+    $write = fn (Location $location, string $type, int $after) => StockMovement::query()->create(['location_id' => $location->id, 'variant_id' => $this->s->id, 'type' => $type,
+        'on_hand_delta' => 1, 'reserved_delta' => 0, 'on_hand_after' => $after, 'reserved_after' => 0]);
+    foreach (range(1, 105) as $after) {
+        $write($this->hn, 'receive', $after);
+    }
+    $write($this->hn, 'adjust', 106);
+    $write($other, 'receive', 1);
+    $this->actingAs(T::staff(['admin.access', 'inventory.view']), 'staff');
+    $url = "/admin/inventory/movements?variant={$this->s->id}&per_page=100";
+
+    $this->get("{$url}&page=2")->assertInertia(fn (Assert $page) => $page->where('pagination.total', 107)->has('movements', 7)->where('movements.6.on_hand_after', 1));
+    $this->get("{$url}&location={$other->id}")->assertInertia(fn (Assert $page) => $page->where('filters.location', $other->id)->has('movements', 1)->where('movements.0.location', 'WH-SG'));
+    $this->get("{$url}&location={$this->hn->id}&type=adjust")->assertInertia(fn (Assert $page) => $page->has('movements', 1)->where('movements.0.on_hand_after', 106));
+    $this->get("{$url}&type=khong-co")->assertSessionHasErrors('type');
+});
+
 it('lịch sử tồn hiện số đơn và lý do bằng chữ, không hiện mã nội bộ', function () {
     I::stock($this->hn, $this->s->id, 5);
     $order = 'order:01MAF7TMNN24AJMEX5QCRSYB2C';

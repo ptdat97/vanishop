@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Modules\Inventory\Application;
 
+use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Identity\Contracts\StaffNames;
 use Modules\Inventory\Contracts\ReservationOwner;
+use Modules\Inventory\Domain\MovementType;
 use Modules\Inventory\Domain\ReductionCause;
 use Modules\Shared\Support\ActorLabel;
 
@@ -21,11 +23,21 @@ final readonly class MovementHistory
     ) {}
 
     /**
+     * @return LengthAwarePaginator<int, array<string, mixed>>
+     */
+    public function page(int $variantId, ?int $locationId, ?MovementType $type, int $perPage): LengthAwarePaginator
+    {
+        $page = $this->queries->movementPage($variantId, $locationId, $type, $perPage);
+
+        return $page->setCollection(collect($this->describe($page->getCollection()->all())));
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $movements
      * @return list<array<string, mixed>>
      */
-    public function forVariant(int $variantId): array
+    private function describe(array $movements): array
     {
-        $movements = $this->queries->movements($variantId);
         $owners = $this->owners->describe(array_values(array_unique(array_filter(array_column($movements, 'reference')))));
         $names = $this->staff->names(ActorLabel::staffIds(array_column($movements, 'actor')));
         $types = (array) __('inventory::labels.movement_type');

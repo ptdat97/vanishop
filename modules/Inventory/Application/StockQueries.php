@@ -7,6 +7,9 @@ namespace Modules\Inventory\Application;
 use Carbon\CarbonImmutable;
 use DateTimeInterface;
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Inventory\Contracts\StockJournal;
 use Modules\Inventory\Domain\MovementType;
@@ -74,11 +77,39 @@ final class StockQueries implements StockJournal
 
     public function movements(int $variantId, int $limit = 100, ?int $locationId = null): array
     {
+        return $this->movementRows($this->movementsOf($variantId, $locationId)->limit(max(1, min($limit, self::MAX_ENTRIES)))->get());
+    }
+
+    /**
+     * Thẻ kho của SKU cho Admin: mới nhất trước, phân trang, lọc theo kho và loại biến động.
+     *
+     * @return LengthAwarePaginator<int, array<string, mixed>> dòng như `movements()`
+     */
+    public function movementPage(int $variantId, ?int $locationId, ?MovementType $type, int $perPage): LengthAwarePaginator
+    {
+        $page = $this->movementsOf($variantId, $locationId)->when($type !== null, fn (Builder $query) => $query->where('type', $type))->paginate($perPage)->withQueryString();
+
+        return $page->setCollection(collect($this->movementRows($page->getCollection())));
+    }
+
+    /**
+     * @return EloquentBuilder<StockMovement>
+     */
+    private function movementsOf(int $variantId, ?int $locationId): EloquentBuilder
+    {
+        return StockMovement::query()->where('variant_id', $variantId)
+            ->when($locationId !== null, fn (Builder $query) => $query->where('location_id', $locationId))->orderByDesc('id');
+    }
+
+    /**
+     * @param  Collection<int, StockMovement>  $movements
+     * @return list<array{id: int, at: ?string, location: string, type: string, on_hand_delta: int, reserved_delta: int, on_hand_after: int, reserved_after: int, cause: ?string, reason: ?string, reference: ?string, actor: ?string}>
+     */
+    private function movementRows(Collection $movements): array
+    {
         $codes = Location::query()->pluck('code', 'id');
 
-        return StockMovement::query()->where('variant_id', $variantId)
-            ->when($locationId !== null, fn (Builder $query) => $query->where('location_id', $locationId))
-            ->orderByDesc('id')->limit(max(1, min($limit, self::MAX_ENTRIES)))->get()
+        return $movements
             ->map(fn (StockMovement $movement): array => [
                 'id' => $movement->id,
                 'at' => StoreClock::format($movement->created_at, 'datetime_seconds'),
@@ -92,7 +123,7 @@ final class StockQueries implements StockJournal
                 'reason' => $movement->reason,
                 'reference' => $movement->reference,
                 'actor' => $movement->actor_type === null ? null : $movement->actor_type.($movement->actor_id !== null ? '#'.$movement->actor_id : ''),
-            ])->all();
+            ])->values()->all();
     }
 
     public function reductions(DateTimeInterface $from, DateTimeInterface $to): array

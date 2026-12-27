@@ -245,7 +245,9 @@ return [
     ],
     'stock_movements' => [
         'warehouse' => 'Kho',
-        'append_only_ledger_latest_100' => 'Sổ cái chỉ ghi thêm; 100 dòng gần nhất.',
+        'all_types' => 'Mọi loại',
+        'all_warehouses' => 'Mọi kho',
+        'append_only_ledger' => 'Sổ chỉ ghi thêm, mới nhất trước. Mỗi dòng ghi số thay đổi và số còn lại sau đó.',
         'no_movements_yet' => 'Chưa có biến động nào.',
         'performed' => 'Người thực hiện',
         'reason_reference' => 'Lý do / tham chiếu',

@@ -912,7 +912,7 @@ Lịch của các lệnh Laravel/gói ngoài không có tiền tố `vani:`: `ba
 | `vani:product-reviews:invite` | `vani.product-reviews` | | Hằng giờ (phút 20) | Gửi tin mời đánh giá cho đơn đã giao |
 | `vani:product-reviews:backfill` | `vani.product-reviews` | `--days=` | 03:50 (`--days=3`) | Nạp đơn đã giao để khách đánh giá được. Không ghi `--days` thì xét theo hạn đánh giá |
 | `vani:zalo-zns:sync` | `vani.zalo-zns` | | 04:20 | Đồng bộ mẫu tin và hạn mức gửi từ Zalo |
-| `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động |
+| `vani:warehouse:stock-card` | `vani.warehouse` | `{sku}`, `--location=`, `--limit=100` | | Xem thẻ kho của SKU từ sổ biến động. Nhân viên xem ở Admin → Kho → Tồn kho → **Lịch sử** trên dòng SKU |
 | `vani:warehouse:reconcile` | `vani.warehouse` | `--source=`, `--file=`, `--json=`, `--dry-run` | | Đối soát tồn với nguồn ngoài theo snapshot JSON. `--dry-run` chỉ ghi bảng đối soát, không áp số |
 
 ### 14.8 Chỉ dùng cho dev / đo hiệu năng — không chạy ở production

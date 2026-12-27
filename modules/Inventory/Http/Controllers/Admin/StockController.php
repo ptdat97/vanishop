@@ -28,6 +28,7 @@ use Modules\Inventory\Application\StockCsv;
 use Modules\Inventory\Application\StockGrid;
 use Modules\Inventory\Application\StockQueries;
 use Modules\Inventory\Contracts\StockPageLink;
+use Modules\Inventory\Domain\MovementType;
 use Modules\Inventory\Domain\ReductionCause;
 use Modules\Inventory\Http\Requests\StockChangeRequest;
 use Modules\Inventory\Persistence\Models\Location;
@@ -305,18 +306,31 @@ final class StockController
         return back()->with('success', __('inventory::messages.adjusted'));
     }
 
-    public function movements(Request $request, VariantDirectory $variants, MovementHistory $history): Response
+    public function movements(Request $request, VariantDirectory $variants, MovementHistory $history, StockQueries $queries): Response
     {
         Gate::authorize('inventory.view');
 
+        $data = $request->validate([
+            'location' => ['nullable', 'integer', 'min:1'],
+            'type' => ['nullable', Rule::enum(MovementType::class)],
+        ]);
         $variantId = (int) $request->query('variant');
         $variant = $variants->find([$variantId])[$variantId] ?? null;
         abort_if($variant === null, 404);
 
+        $locationId = isset($data['location']) ? (int) $data['location'] : null;
+        $type = isset($data['type']) ? MovementType::from($data['type']) : null;
+        $page = $history->page($variantId, $locationId, $type, ListPage::perPage($request));
+
         return Inertia::render('Inventory::Stock/Movements', [
+            'baseUrl' => route('admin.inventory.movements.index'),
             'backUrl' => route('admin.inventory.stock.index', ['product' => $variant->productCode]),
-            'variant' => ['sku' => $variant->sku, 'product_code' => $variant->productCode],
-            'movements' => $history->forVariant($variantId),
+            'variant' => ['id' => $variantId, 'sku' => $variant->sku, 'product_code' => $variant->productCode],
+            'filters' => ['location' => $locationId, 'type' => $type?->value],
+            'locations' => array_map(fn (Location $location): array => ['id' => $location->id, 'label' => "{$location->code} · {$location->name}"], $queries->locations()),
+            'types' => __('inventory::labels.movement_type'),
+            'pagination' => ListPage::props($page),
+            'movements' => $page->items(),
         ]);
     }
 }

@@ -131,7 +131,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Nhập/xuất tồn | Xuất file, nhập file chạy nền, xem lần chạy | `stock/export`, `stock/import(/{token})`, `stock/runs/{run}` |
 | Phiếu nhập | Tạo nháp (dán dữ liệu để phân tích), sửa, huỷ, nhập kho — cộng tồn đúng một lần | `receipts*`, `receipts/parse`, `receipts/{id}/receive|cancel` |
 | Kiểm kê | Phiên kiểm, ghi số đếm theo dòng, áp chênh lệch (giữ hàng bán trong lúc đếm), huỷ | `counts*`, `counts/{id}/lines`, `counts/{id}/apply|cancel` |
-| Sổ biến động | Xem `stock_movements` (chỉ thêm) | `movements` |
+| Thẻ kho | Sổ biến động `stock_movements` (chỉ thêm) của một SKU: lọc theo kho, loại biến động, phân trang | `movements` |
 | Đối soát | Xem kết quả đối soát tồn nội bộ | `reconciliations*`, `vani:inventory:verify` (20:30) |
 | Giữ hàng | Giữ atomic khi đặt hàng, nhả khi hết hạn, chốt khi rời kho | `vani:inventory:release-expired` (mỗi phút) |
 | Báo hàng sắp hết | Mỗi giờ gửi nhân viên một email gộp SKU vừa sắp hết hoặc hết hàng | `vani:inventory:notice-low-stock` |

@@ -245,7 +245,9 @@ return [
     ],
     'stock_movements' => [
         'warehouse' => 'Warehouse',
-        'append_only_ledger_latest_100' => 'Append-only ledger; latest 100 lines.',
+        'all_types' => 'All types',
+        'all_warehouses' => 'All warehouses',
+        'append_only_ledger' => 'Append-only ledger, newest first. Each line shows the change and the quantity after it.',
         'no_movements_yet' => 'No movements yet.',
         'performed' => 'Performed by',
         'reason_reference' => 'Reason / reference',
