@@ -5,7 +5,7 @@
 ## 1. Nguồn và nguyên tắc
 
 - Nguồn: 43 plugin trong `~/Ecommerce/VaniCommerce/plugins/`, Owner xác nhận thuộc quyền Owner (2026-10-14).
-- Đích: `vanishop/custom/plugin/<Tên>`, id `vani.<tên>`, chỉ dùng API public của Core (R5).
+- Đích: repo `vanishop-plugins`, thư mục `<Tên>` (`custom/plugin/<Tên>` khi chạy), id `vani.<tên>`, chỉ dùng API public của Core (R5).
 - Không chép code, tên hook/bảng/class, cấu trúc file, header bản quyền hay comment. Được dùng lại: dữ liệu, nội dung và chuỗi hiển thị do Owner viết, ý tưởng nghiệp vụ.
 - Plugin trùng thứ VaniShop đã có: không chuyển, chỉ đối chiếu tính năng còn thiếu (§3, nhóm A).
 
@@ -29,7 +29,7 @@ flowchart LR
 | 2. Đặc tả | Viết bằng lời: hành vi, quy tắc nghiệp vụ, dữ liệu (thiết kế bảng `plg_*` mới, không theo bảng cũ — [ADR-027](../19-adr/ADR-027-plugin-data-no-core-columns.md)), cấu hình, quyền, trường hợp lỗi, tiêu chí chấp nhận. Đối chiếu ADR-033, ADR-029 (Core hay plugin), luật VN | `custom/plugin/<Tên>/SPEC.md` (plugin tuỳ chọn) hoặc `docs/05-plugin/specs/` (plugin hệ thống, plugin chưa có mã) |
 | 3. Gap EP | So đặc tả với [extension-point-catalog](../04-extension/extension-point-catalog.md). Thiếu thì thêm EP vào Core trước (contract + contract test + CHANGELOG), plugin là implementation tham chiếu (R26) | PR Core (nếu cần) |
 | 4. Viết lại | Code mới từ đặc tả, theo [plugin-system](plugin-system.md) và [contracts](contracts/README.md); test feature + contract test | `custom/plugin/<Tên>` |
-| 5. Kiểm tra | (a) Clean-room checklist; (b) grep chuỗi đặc trưng ([clean-room §6](../01-principles/clean-room-license.md)) và tên hook/bảng của plugin cũ trên plugin mới = 0; (c) so độ tương đồng plugin mới với plugin cũ (`jscpd`, ngưỡng 10 dòng) = 0; (d) suite + pint + phpstan xanh; (e) cập nhật [plugin-catalog](plugin-catalog.md), [status](../00-overview/status.md) | Commit trên `main` |
+| 5. Kiểm tra | (a) Clean-room checklist; (b) grep chuỗi đặc trưng ([clean-room §6](../01-principles/clean-room-license.md)) và tên hook/bảng của plugin cũ trên plugin mới = 0; (c) so độ tương đồng plugin mới với plugin cũ (`jscpd`, ngưỡng 10 dòng) = 0; (d) test, pint, phpstan của repo plugin xanh (lệnh ở `README.md` của `vanishop-plugins`); (e) cập nhật [plugin-catalog](plugin-catalog.md), [status](../00-overview/status.md) | Commit trên `main` của `vanishop-plugins`; catalog, status commit ở Core |
 
 Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một lần merge.
 
@@ -47,8 +47,8 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 | ProvincesVN | `vani.provinces-vn` (dữ liệu đã dùng lại) | — |
 | MediaOptimizer | Core: ảnh thu nhỏ `public/cache`; `vani.media-webp` | Tạo sẵn thumbnail qua queue |
 | FileManagerPro | Core: Thư viện ảnh dùng chung | Thao tác thư mục |
-| CouponCode | Core: voucher (Promotion) → plugin `vani.coupon-code` ✅ 0.1.0 ([đặc tả](../../custom/plugin/CouponCode/SPEC.md), 2026-11-27) | Gán mã cho khách, mã một lần, lượt/khách, giảm tối đa, ví voucher |
-| PricingCampaign | Core: bảng giá + campaign (0.3.36), giá thành viên (0.3.35) → plugin `vani.pricing-campaign` ✅ 0.1.0 ([đặc tả](../../custom/plugin/PricingCampaign/SPEC.md), 2026-11-28) | Weekend sale, hot deal (lịch lặp), suất flash sale, giới hạn/khách |
+| CouponCode | Core: voucher (Promotion) → plugin `vani.coupon-code` ✅ 0.1.0 (đặc tả `vanishop-plugins/CouponCode/SPEC.md`, 2026-11-27) | Gán mã cho khách, mã một lần, lượt/khách, giảm tối đa, ví voucher |
+| PricingCampaign | Core: bảng giá + campaign (0.3.36), giá thành viên (0.3.35) → plugin `vani.pricing-campaign` ✅ 0.1.0 (đặc tả `vanishop-plugins/PricingCampaign/SPEC.md`, 2026-11-28) | Weekend sale, hot deal (lịch lặp), suất flash sale, giới hạn/khách |
 | PromotionInsight | Core: tầng giá trên đơn (0.3.37) + `vani.reports` | Báo cáo đơn bị giá sàn kẹp |
 | ReturnExchange | Core: Returns (nhập lại tồn, thông báo, đổi hàng) | — |
 | ProductSlug | Core: slug sản phẩm (Catalog) | Tự sinh slug không dấu từ tên |
@@ -60,17 +60,17 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 
 | Đợt | Plugin cũ | Plugin VaniShop | Extension point chính |
 |---|---|---|---|
-| **M1** (go-live) | PixelTracking | `vani.tracking-pixels` ✅ 2026-10-14 ([đặc tả](../../custom/plugin/TrackingPixels/SPEC.md)) | Slot storefront, events đơn |
-| M1 | SizeChart | `vani.size-chart` ✅ 2026-10-14 ([đặc tả](../../custom/plugin/SizeChart/SPEC.md)) | `adminFormSection` (product), slot PDP |
-| M1 | FreeShippingProgress | gộp vào `vani.shipping-flat-rate` 1.1 ✅ 2026-10-14 ([đặc tả](../../custom/plugin/PromotionRules/SPEC.md)) | Slot giỏ/checkout, `StorefrontEnricher` (cart) |
-| M1 | Lookbook | `vani.lookbook` ✅ 2026-11-05 ([đặc tả](../../custom/plugin/Lookbook/SPEC.md)) | `storefrontPages`, `StorefrontBlock`, Thư viện ảnh |
-| M1 | ExtraContent | gộp vào `vani.cms` ✅ 1.5.0, 2026-11-05 ([đặc tả](../../custom/plugin/StoreContents/SPEC.md)) | `StorefrontBlock`, slot danh mục/brand |
+| **M1** (go-live) | PixelTracking | `vani.tracking-pixels` ✅ 2026-10-14 (đặc tả `vanishop-plugins/TrackingPixels/SPEC.md`) | Slot storefront, events đơn |
+| M1 | SizeChart | `vani.size-chart` ✅ 2026-10-14 (đặc tả `vanishop-plugins/SizeChart/SPEC.md`) | `adminFormSection` (product), slot PDP |
+| M1 | FreeShippingProgress | gộp vào `vani.shipping-flat-rate` 1.1 ✅ 2026-10-14 (đặc tả `vanishop-plugins/PromotionRules/SPEC.md`) | Slot giỏ/checkout, `StorefrontEnricher` (cart) |
+| M1 | Lookbook | `vani.lookbook` ✅ 2026-11-05 (đặc tả `vanishop-plugins/Lookbook/SPEC.md`) | `storefrontPages`, `StorefrontBlock`, Thư viện ảnh |
+| M1 | ExtraContent | gộp vào `vani.cms` ✅ 1.5.0, 2026-11-05 (đặc tả `vanishop-plugins/StoreContents/SPEC.md`) | `StorefrontBlock`, slot danh mục/brand |
 | M1 | Bestseller | khối "Bán chạy" trong `vani.storefront-extras` ✅ 2026-11-05 ([đặc tả](specs/storefront-extras.md)) | `StorefrontBlock`, `OrderStatistics` |
 | M1 | StorefrontBlocks (Core đã có khung `StorefrontBlock` + page builder; chuyển khối đã xem, video hero; trang hàng mới đã có) | `vani.storefront-extras` ([đặc tả](specs/storefront-extras.md))  ✅ 2026-11-05| `StorefrontBlock`, Storefront API |
 | M2 | ProductQna | `vani.product-qna` | `storefrontRoutes`, slot PDP, `adminPages` |
-| M2 | ReviewsPro | `vani.reviews` → `vani.product-reviews` ([đặc tả](../../custom/plugin/ProductReviews/SPEC.md)) | `storefrontRoutes`, slot PDP, `OrderCompleted` (xác minh mua), Thư viện ảnh |
+| M2 | ReviewsPro | `vani.reviews` → `vani.product-reviews` (đặc tả `vanishop-plugins/ProductReviews/SPEC.md`) | `storefrontRoutes`, slot PDP, `OrderCompleted` (xác minh mua), Thư viện ảnh |
 | M2 | ProductCompare | `vani.product-compare` | `storefrontPages`, slot thẻ sản phẩm |
-| M2 | ScarcitySignals | `vani.scarcity-signals` ✅ 2026-11-05 ([đặc tả](../../custom/plugin/ScarcitySignals/SPEC.md)) | `StorefrontEnricher` (product, product_card), `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByProduct` (0.3.85) |
+| M2 | ScarcitySignals | `vani.scarcity-signals` ✅ 2026-11-05 (đặc tả `vanishop-plugins/ScarcitySignals/SPEC.md`) | `StorefrontEnricher` (product, product_card), `AvailabilityReader`, `OrderStatistics::confirmedQuantitiesByProduct` (0.3.85) |
 
 > ⛔ **Không chuyển (Owner, 2026-12-25):** VnShipping, OrderTracking, CodReconcile, Social, TwilioVerifyLogin, VnPay — kết nối dịch vụ ngoài, [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8. Đối soát COD làm bằng bảng kê nhập từ file.
 
@@ -78,11 +78,11 @@ Mỗi plugin là một lát độc lập; không gộp nhiều plugin vào một
 
 | Đợt | Plugin cũ | Plugin VaniShop | Cần gì trước |
 |---|---|---|---|
-| **M3** | LoyaltyPoints | `vani.loyalty` 1.0.1 ([spec](../../custom/plugin/Loyalty/SPEC.md) — Implemented 2026-12-10) | Core K1, K2 đã làm ở 0.5.203; K3 (`TotalsLine` cho plugin), K4 (`RuleViolation`) ở 0.5.204 |
+| **M3** | LoyaltyPoints | `vani.loyalty` 1.0.1 (spec `vanishop-plugins/Loyalty/SPEC.md` — Implemented 2026-12-10) | Core K1, K2 đã làm ở 0.5.203; K3 (`TotalsLine` cho plugin), K4 (`RuleViolation`) ở 0.5.204 |
 | M3 | BuyXGetY | `vani.promotion-advanced` | Action tặng sản phẩm (dòng quà 0đ) trong engine Promotion |
 | M3 | OutfitBundle | `vani.product-bundle` + gắn sản phẩm lên ảnh `vani.lookbook` | Như BuyXGetY (giảm theo combo), giữ hàng cả bộ |
 | M3 | PreOrder | `vani.pre-order` | **Quyết định thiết kế**: đặt trước không được phá bất biến "không bán vượt ATS" (R6) — cần chiều tồn "đặt trước" riêng hoặc đơn chưa giữ hàng |
-| M3 | Workflow | `vani.workflow` 1.1.0 ([spec](../../custom/plugin/Workflow/SPEC.md) — Implemented 2026-12-10) | Core C1, C2 đã làm ở 0.5.200 |
+| M3 | Workflow | `vani.workflow` 1.1.0 (spec `vanishop-plugins/Workflow/SPEC.md` — Implemented 2026-12-10) | Core C1, C2 đã làm ở 0.5.200 |
 | M3 | MarketingAutomation | `vani.marketing-automation` (dựng trên `vani.workflow`) | Consent marketing (Core có), phân khúc khách (0.3.35), `vani.workflow` |
 
 ### D. Chờ quyết định của Owner (5)

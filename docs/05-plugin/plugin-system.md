@@ -14,7 +14,7 @@ Plugin  ──►  Plugin khác        (chỉ qua Contracts/Events của plugin 
 
 ## 2. Cấu trúc plugin
 
-Plugin tuỳ chọn đặt tại `custom/plugin/<Name>/`, plugin hệ thống (`bundled`) tại `custom/plugin-base/<Name>/` ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)); cùng namespace `Plugin\<Name>\`. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
+Plugin tuỳ chọn đặt tại `custom/plugin/<Name>/`, plugin hệ thống (`bundled`) tại `custom/plugin-base/<Name>/` ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)); cùng namespace `Plugin\<Name>\`. `custom/plugin` là repo riêng `vanishop-plugins`: commit và chạy test ở đó, theo `README.md` của repo. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
 
 ```
 custom/plugin/SamplePay/
@@ -247,7 +247,7 @@ API đã có (**Implemented**, `modules/Extension/PluginServiceProvider.php`). M
 | `adminFormSection` / `adminColumn` / `adminFilter` / `adminAction` / `adminTool` / `adminTab` | Implemented | Phần mở rộng trên màn hình Admin của Core — nơi duy nhất cho plugin thêm cột, thao tác, công cụ ([extension-point-catalog §5](../04-extension/extension-point-catalog.md)); slot danh sách Admin của module là internal |
 | `publishHooks($file)` | Implemented | Công bố hook cho plugin khác (§9b) |
 
-`{slug}` là plugin id với dấu `.` đổi thành `-` (ví dụ `vani.promotion-rules` → `vani-promotion-rules`). Plugin mẫu `HelloWorld` đã bị xoá; không dùng nó làm implementation tham chiếu. Xem plugin đang được duy trì tại [`custom/plugin/PromotionRules/README.md`](../../custom/plugin/PromotionRules/README.md) và contract test mẫu trong `modules/*/Tests`.
+`{slug}` là plugin id với dấu `.` đổi thành `-` (ví dụ `vani.promotion-rules` → `vani-promotion-rules`). Plugin mẫu `HelloWorld` đã bị xoá; không dùng nó làm implementation tham chiếu. Xem plugin đang được duy trì tại `vanishop-plugins/PromotionRules/README.md` và contract test mẫu trong `modules/*/Tests`.
 
 ## 9b. Plugin công bố extension point cho plugin khác
 
@@ -258,7 +258,7 @@ Implemented ([commerce-kernel §7](../02-architecture/commerce-kernel.md)), tham
 1. Chỉ dùng extension point public ([catalog](../04-extension/extension-point-catalog.md)).
 2. Bảng riêng `plg_<plugin>_*`; không sửa bảng hay migration của Core.
 3. Gọi HTTP ra ngoài phải có timeout, retry, circuit breaker, log qua `integration_logs`, và mang correlation id.
-4. Có test: unit + feature + **contract test của contract mình implement**. CI chạy test của mọi plugin.
+4. Có test: unit + feature + **contract test của contract mình implement**. Test nằm trong `Tests/` của plugin: CI của Core chạy plugin hệ thống, CI của `vanishop-plugins` chạy plugin tuỳ chọn ([testing §1](../17-testing/testing.md)).
 5. Có README đặc tả (phạm vi, cấu hình, bảng dữ liệu, event nghe/phát).
 6. Tuân thủ [clean-room](../01-principles/clean-room-license.md) và [architecture rules](../01-principles/architecture-rules.md).
 7. **Thiếu extension point thì đề xuất sửa Core** và chờ duyệt, không vòng qua hay vá Core từ trong plugin (rule R1, [§10a](#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)).
@@ -295,8 +295,8 @@ Các rule trên là **ranh giới kiến trúc, không phải sandbox bảo mậ
 1. Tra [extension-point-catalog](../04-extension/extension-point-catalog.md) và `modules/*/Contracts/` để chắc chắn điểm mở rộng thật sự chưa có.
 2. Viết đề xuất trước khi viết code (mẫu bên dưới) và **chờ Owner duyệt**. Có thể đề xuất nhiều mục; Owner duyệt từng mục.
 3. Thiết kế điểm mở rộng **tổng quát**, dùng được cho plugin khác (rule R1), không đặt tên hay hành vi theo riêng plugin đang làm. Ưu tiên mở rộng tương thích: interface tuỳ chọn kế thừa contract cũ, tham số tuỳ chọn, contract mới.
-4. Làm Core trước, commit riêng: contract `#[PluginApi]`, implementation của Core, bộ contract test trong `Modules\<Ctx>\Testing` nếu là extension point có TAG (rule R26), test, cập nhật snapshot (giai đoạn `stable`: tăng `vanishop.extension_api` đúng mức — [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)), ghi [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md) và [extension-point-catalog](../04-extension/extension-point-catalog.md).
-5. Sau đó làm plugin trên điểm mở rộng mới; plugin khai báo `requires.extension_api` tương ứng.
+4. Làm Core trước, commit ở repo Core: contract `#[PluginApi]`, implementation của Core, bộ contract test trong `Modules\<Ctx>\Testing` nếu là extension point có TAG (rule R26), test, cập nhật snapshot (giai đoạn `stable`: tăng `vanishop.extension_api` đúng mức — [ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)), ghi [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md) và [extension-point-catalog](../04-extension/extension-point-catalog.md).
+5. Sau đó làm plugin trên điểm mở rộng mới; plugin khai báo `requires.extension_api` tương ứng. Plugin tuỳ chọn commit ở `vanishop-plugins`, cùng `CORE_REF` trỏ tới commit Core ở bước 4. Điểm mở rộng mà Core và plugin hệ thống không dùng thì thêm vào `tests/Architecture/external-extension-points.php`.
 
 **Mẫu đề xuất** (một dòng cho mỗi chỗ thiếu):
 

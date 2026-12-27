@@ -34,6 +34,15 @@
                 └───────────────────────────────────────┘
 ```
 
+## Hai repo
+
+| Repo | Vị trí khi chạy | Có gì | Tài liệu |
+|---|---|---|---|
+| `vanishop` (Core) | Thư mục gốc | `modules/`, theme, plugin hệ thống (`custom/plugin-base`) | `docs/` này |
+| `vanishop-plugins` | `custom/plugin` | Plugin tuỳ chọn, `CORE_REF` (bản Core đã test cùng) | `README.md` của repo (cài đặt, commit, kiểm thử, danh sách plugin); `README.md`, `SPEC.md` của từng plugin |
+
+Core chạy và kiểm thử được khi không có `custom/plugin`; phụ thuộc chỉ đi một chiều, từ plugin tới Core. Quyết định: [ADR-063](19-adr/ADR-063-optional-plugins-separate.md). Test của mỗi bên: [testing §1](17-testing/testing.md). Deploy cặp Core + plugin: [production §4.6, §5](18-operations/production.md).
+
 ## Đọc gì trước
 
 1. [ADR-028](19-adr/ADR-028-single-store-brand-as-catalog.md): **định hướng hiện hành và đã phản ánh trong code** — một cửa hàng, một website, một giao diện; brand là thuộc tính của catalog, không phải tenant hay phạm vi dữ liệu.
@@ -51,6 +60,7 @@
 | Module nào làm tính năng gì: màn hình Admin, trang/endpoint storefront, lệnh, lịch chạy, event giữa module | [module-features](00-overview/module-features.md) |
 | Mô hình một cửa hàng; brand là dữ liệu Catalog | [ADR-028](19-adr/ADR-028-single-store-brand-as-catalog.md) |
 | Muốn biết **vì sao** làm thế này | [19-adr](19-adr/README.md) |
+| Cài, sửa, commit hoặc chạy test plugin tuỳ chọn | `README.md` của repo `vanishop-plugins` |
 | Đang viết plugin, cần **chữ ký chính xác + checklist** | [05-plugin/contracts](05-plugin/contracts/README.md) |
 | Tra extension point / hook public | [extension-point-catalog](04-extension/extension-point-catalog.md), `php artisan vani:plugin:hooks` |
 | So với hệ tham chiếu VaniCommerce: học gì, giữ gì | [reference-comparison](02-architecture/reference-comparison.md) (đọc lưu ý clean-room trước) |
@@ -72,7 +82,7 @@
 | **02-architecture** | [overview](02-architecture/overview.md) · [system-map](02-architecture/system-map.md) · [request-lifecycle](02-architecture/request-lifecycle.md) · [bounded-contexts](02-architecture/bounded-contexts.md) · [commerce-kernel](02-architecture/commerce-kernel.md) · [money](02-architecture/money.md) · [consistency](02-architecture/consistency.md) · [reference-comparison](02-architecture/reference-comparison.md) |
 | **03-domains** | [catalog-pricing](03-domains/catalog-pricing.md) · [customer](03-domains/customer.md) · [cart-checkout](03-domains/cart-checkout.md) · [variant-matrix](03-domains/variant-matrix.md) · [promotion](03-domains/promotion.md) · [notification](03-domains/notification.md) · [vietnam-localization](03-domains/vietnam-localization.md) |
 | **04-extension** | [extension-model](04-extension/extension-model.md) · [extension-point-catalog](04-extension/extension-point-catalog.md) · [CHANGELOG-extension](04-extension/CHANGELOG-extension.md) |
-| **05-plugin** | [plugin-system](05-plugin/plugin-system.md) · [plugin-catalog](05-plugin/plugin-catalog.md) · contracts: [lifecycle](05-plugin/contracts/plugin-lifecycle.md), [hook](05-plugin/contracts/hook-signatures.md), [payment-gateway](05-plugin/contracts/payment-gateway.md), [shipping-carrier](05-plugin/contracts/shipping-carrier.md) · specs: [back-in-stock](../custom/plugin/BackInStock/SPEC.md), [coupon-code](../custom/plugin/CouponCode/SPEC.md), [einvoice](../custom/plugin/EInvoice/SPEC.md), [free-shipping-progress](../custom/plugin/PromotionRules/SPEC.md), [lookbook](../custom/plugin/Lookbook/SPEC.md), [loyalty](../custom/plugin/Loyalty/SPEC.md), [pricing-campaign](../custom/plugin/PricingCampaign/SPEC.md), [product-reviews](../custom/plugin/ProductReviews/SPEC.md), [purchasing](05-plugin/specs/purchasing.md), [scarcity-signals](../custom/plugin/ScarcitySignals/SPEC.md), [size-chart](../custom/plugin/SizeChart/SPEC.md), [store-content](../custom/plugin/StoreContents/SPEC.md), [store-omnichannel](05-plugin/specs/store-omnichannel.md), [storefront-extras](05-plugin/specs/storefront-extras.md), [tracking-pixels](../custom/plugin/TrackingPixels/SPEC.md), [wishlist](../custom/plugin/Wishlist/SPEC.md), [workflow](../custom/plugin/Workflow/SPEC.md) · [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) |
+| **05-plugin** | [plugin-system](05-plugin/plugin-system.md) · [plugin-catalog](05-plugin/plugin-catalog.md) · contracts: [lifecycle](05-plugin/contracts/plugin-lifecycle.md), [hook](05-plugin/contracts/hook-signatures.md), [payment-gateway](05-plugin/contracts/payment-gateway.md), [shipping-carrier](05-plugin/contracts/shipping-carrier.md) · specs: [purchasing](05-plugin/specs/purchasing.md), [store-omnichannel](05-plugin/specs/store-omnichannel.md), [storefront-extras](05-plugin/specs/storefront-extras.md) · [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) |
 | **06-api**, **api** | [api](06-api/api.md) · [JSON Schema](api/schemas/README.md) · OpenAPI `docs/api/openapi/` |
 | **07-database** | [database](07-database/database.md) · [schema.generated](07-database/schema.generated.md) |
 | **08-inventory** | [inventory](08-inventory/inventory.md) |
@@ -92,6 +102,7 @@
 - Mỗi tài liệu mở đầu bằng dòng **Trạng thái**, lấy một trong bốn giá trị: `Implemented` · `Partially Implemented` · `Designed` · `Planned`. Trạng thái tổng hợp nằm ở [status.md](00-overview/status.md). **Không ghi `Implemented` khi code chưa tồn tại.**
 - Mỗi chủ đề chỉ có **một tài liệu gốc**, các nơi khác dẫn link đến đó, không chép lại.
 - Tài liệu mô tả code (system-map, request-lifecycle, contracts) ghi **theo code**: số liệu kèm lệnh đếm lại, chữ ký chép từ `Contracts/`. Chỗ code còn thiếu ghi ở mục *Giới hạn hiện tại*, không giấu.
+- Tài liệu của plugin tuỳ chọn nằm trong repo `vanishop-plugins`. Tài liệu ở đây gọi plugin bằng id (`vani.loyalty`); cần chỉ tới file thì ghi `vanishop-plugins/<Plugin>/<file>`, không dùng link tương đối vì link hỏng khi chỉ có Core.
 - Quyết định kiến trúc được ghi bằng ADR ([19-adr](19-adr/README.md)). Thay đổi quyết định thì tạo ADR mới, ADR cũ đánh dấu *Superseded*.
 - Tài liệu được cập nhật **trong cùng PR** với code làm thay đổi hành vi.
 - Chỉ mở rộng tài liệu khi code cần.

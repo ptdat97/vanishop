@@ -12,7 +12,7 @@
 
 - **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 147 test, 146 pass và 1 skip (2026-12-26). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
 - **DDD thực dụng:** bounded context và contract tách theo nghiệp vụ; `PlaceOrder` là điều phối đồng bộ qua nhiều module trên cùng database. Không có căn cứ từ bộ architecture test hiện tại để kết luận cần viết lại ranh giới module.
-- **Microkernel và plugin:** 39 plugin (10 hệ thống trong `custom/plugin-base/`, 29 tuỳ chọn trong `custom/plugin/`) đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
+- **Microkernel và plugin:** 39 plugin (10 hệ thống trong `custom/plugin-base/`, 29 tuỳ chọn trong `custom/plugin/`, repo `vanishop-plugins`) đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
 - **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 còn ở mức Designed. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
 - **Database, transaction và concurrency:** MySQL/InnoDB là mục tiêu production; checkout và tồn kho dùng transaction/row locks, còn worker outbox dùng `FOR UPDATE SKIP LOCKED`. Cache và queue mặc định là database; Redis/Horizon dùng khi có nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)); không có Redis counter cho flash sale. Các cơ chế này có test concurrency, nhưng tải production chưa được đo.
 - **Ranh giới event/outbox:** event nghiệp vụ được dispatch sau commit; listener Integration sau đó ghi event feed và fan-out outbox trong transaction riêng. Đây không phải transactional outbox nguyên tử với transaction đặt đơn. Nếu process dừng giữa hai bước, reconciliation định kỳ bù các event thuộc phạm vi hỗ trợ; xem [consistency](../02-architecture/consistency.md) và [integration-platform](../11-integration/integration-platform.md).
@@ -101,7 +101,7 @@ Bảng và cột thật: [schema.generated](../07-database/schema.generated.md) 
 
 ## Plugin
 
-> 39 plugin (10 hệ thống trong `custom/plugin-base/`, 29 tuỳ chọn trong `custom/plugin/`) (2026-12-25). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
+> 39 plugin (10 hệ thống trong `custom/plugin-base/`, 29 tuỳ chọn trong `custom/plugin/`, repo `vanishop-plugins`) (2026-12-25). Phân loại dưới đây đánh giá implementation trong source, không khẳng định plugin đã cấu hình hoặc kiểm thử với nhà cung cấp production. Phạm vi, extension point và plugin dự kiến: [plugin-catalog](../05-plugin/plugin-catalog.md).
 
 | Phân loại | Plugin |
 |---|---|

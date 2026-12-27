@@ -47,7 +47,10 @@
 | System of Record (SoR) | Hệ thống lưu gốc | Nơi lưu bản gốc đầy đủ và lâu dài của dữ liệu |
 | System of Authority (SoA) | Hệ thống có quyền ghi | Hệ thống duy nhất được ghi một loại dữ liệu trong một scope |
 | Correlation ID | Mã truy vết | Mã đi xuyên request → command → event → outbox → hệ thống ngoài |
-| Plugin chính thức | Official plugin | Plugin nghiệp vụ do đội VaniShop phát triển trong `custom/plugin/` ([plugin-catalog](../05-plugin/plugin-catalog.md)) |
+| Plugin chính thức | Official plugin | Plugin nghiệp vụ do đội VaniShop phát triển, ở repo `vanishop-plugins` (`custom/plugin/`) ([plugin-catalog](../05-plugin/plugin-catalog.md)) |
+| Plugin hệ thống | Bundled plugin | Plugin đi cùng Core trong `custom/plugin-base/`, `vani:install` tự bật |
+| Plugin tuỳ chọn | Optional plugin | Plugin ở repo `vanishop-plugins`, clone vào `custom/plugin/`; Core chạy được khi thiếu ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)) |
+| `CORE_REF` | — | File trong `vanishop-plugins` ghi SHA Core đã test cùng; chọn bản Core khi deploy |
 | Điểm mở rộng | Extension point | Contract, domain event, hook, registry mà Core cam kết cho plugin; có loại public và internal ([extension-point-catalog](../04-extension/extension-point-catalog.md)) |
 | Hook | Điểm mở rộng | Filter, kiểm tra (`validate`) và slot giao diện công khai cho plugin, khai báo ở `hooks.php` của module; hook loại action đã gỡ ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)), thay bằng domain event |
 | HĐĐT | Hoá đơn điện tử | Hoá đơn theo NĐ 123/2020 (sửa đổi NĐ 70/2025) |

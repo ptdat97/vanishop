@@ -166,13 +166,13 @@ Không đặt hằng trên interface: một class có thể implement nhiều co
 | 5 | Reporting làm plugin `vani.reports`; Admin dashboard chỉ còn slot | ✅ 0.3.12: Core có `DashboardWidget`/`ReportProvider` + `OrderStatistics` (đọc); báo cáo nằm trong plugin `vani.reports` |
 | 6 ✅ | Arch test: `modules/` không chứa class implement `PaymentGateway`/`ShippingRateProvider`/`TaxCalculator` ngoài danh sách trung lập | R28 |
 
-Done khi: cài mới → plugin hệ thống tự bật (hiện có 8: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras` — danh sách khoá bằng `MicrokernelTest`), E2E COD chạy; tắt `vani.cod` khi còn `vani.bank-transfer` được, tắt cả hai bị từ chối; chỉ còn `vani.shipping-flat-rate` và `vani.cod` thì khách và nhân viên vẫn đặt, xử lý được đơn (`MinimalPluginsTest`, `MinimalPluginsStoreTest`); contract test của plugin hệ thống pass; arch test R28 pass. Mọi plugin trong repo phải khai `requires.vanishop` tương thích phiên bản Core hiện tại (`PluginDependencyTest`) — nâng số giữa của Core mà quên manifest thì `vani:install` từ chối cài.
+Done khi: cài mới → plugin hệ thống tự bật (hiện có 10: `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.tiptap-editor`, `vani.storefront-extras`, `vani.cms`, `vani.compliance-vn` — danh sách khoá bằng `MicrokernelTest`), E2E COD chạy; tắt `vani.cod` khi còn `vani.bank-transfer` được, tắt cả hai bị từ chối; chỉ còn `vani.shipping-flat-rate` và `vani.cod` thì khách và nhân viên vẫn đặt, xử lý được đơn (`MinimalPluginsTest`, `MinimalPluginsStoreTest`); contract test của plugin hệ thống pass; arch test R28 pass. Mọi plugin, ở cả hai repo, phải khai `requires.vanishop` tương thích phiên bản Core hiện tại (`PluginDependencyTest`) — nâng số giữa của Core mà quên manifest thì `vani:install` từ chối cài.
 
 ## 7. Plugin công bố extension point
 
 Plugin có thể là "lõi" cho plugin khác (ví dụ `vani.einvoice` công bố `EInvoiceProvider` cho plugin nhà cung cấp hoá đơn; `vani.bundles` công bố hook):
 
-- Contract/event đặt trong `Plugin\<Name>\Contracts`, `Plugin\<Name>\Events`; hook khai báo trong file của plugin, đăng ký bằng `PluginServiceProvider::publishHooks($file)` với tên `<plugin-id>.<…>` (Implemented 0.3.6). Tham chiếu: `custom/plugin/Bundles/hooks.php`.
+- Contract/event đặt trong `Plugin\<Name>\Contracts`, `Plugin\<Name>\Events`; hook khai báo trong file của plugin, đăng ký bằng `PluginServiceProvider::publishHooks($file)` với tên `<plugin-id>.<…>` (Implemented 0.3.6). Tham chiếu: `vanishop-plugins/Bundles/hooks.php`.
 - Plugin dùng khai báo `requires.plugins`; resolver sắp thứ tự nạp và chặn tắt plugin đang được phụ thuộc (đã có).
 - Theo cùng compatibility policy (SemVer của plugin cung cấp) và có contract test nếu là extension contract.
 

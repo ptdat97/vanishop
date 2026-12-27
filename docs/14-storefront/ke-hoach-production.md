@@ -15,7 +15,7 @@ Một cửa hàng dùng một theme hoạt động. Phát triển trong `custom/
 | Chi tiết sản phẩm | Trang PDP, ảnh theo biến thể, bộ chọn, giá, mua ngay, slot plugin | Kiểm tra ma trận size/màu thật trên mobile, SKU hết hàng và tồn thay đổi sau khi mở trang. Khớp biến thể, giá và số lượng từ PDP đến dòng giỏ. Bật SizeChart nếu cửa hàng có dữ liệu. |
 | Giỏ và checkout | Mini-cart, giỏ trang riêng, chọn dòng, voucher, báo giá, địa chỉ, đặt hàng | Nghiệm thu với khách vãng lai và thành viên, địa chỉ đã lưu và nhập mới. Thử voucher hết hiệu lực, tổng thay đổi, hết tồn, gửi lại sau mất mạng. Đúng tổng đã xác nhận và mỗi lần mua thành công sinh đúng một đơn. |
 | Sau mua | Trang đơn, tra cứu, lịch sử, huỷ, đổi/trả | Dùng hai tài khoản và một phiên khách độc lập để kiểm tra phạm vi truy cập. Diễn tập tạo đơn → xác nhận → giao → đổi/trả, gồm trường hợp yêu cầu chưa đủ điều kiện. |
-| Nội dung mở rộng | CMS, Wishlist, Lookbook, StorefrontExtras, TrackingPixels và các plugin bán hàng đã có trong repo | Chọn plugin theo nhu cầu và dữ liệu có thật. Xác nhận trạng thái cài/bật ở staging. Kiểm tra layout, checkout và trang tài khoản khi plugin tuỳ chọn tắt. |
+| Nội dung mở rộng | CMS, Wishlist, Lookbook, StorefrontExtras, TrackingPixels và các plugin bán hàng đã có mã (CMS, StorefrontExtras đi cùng Core; còn lại ở `vanishop-plugins`) | Chọn plugin theo nhu cầu và dữ liệu có thật. Xác nhận trạng thái cài/bật ở staging. Kiểm tra layout, checkout và trang tài khoản khi plugin tuỳ chọn tắt. |
 
 ## Việc sản phẩm còn lại
 

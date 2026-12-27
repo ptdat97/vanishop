@@ -64,7 +64,7 @@ Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm th
 6. SĐT danh sách đen bị chặn xác nhận.
 7. Test concurrency trên MySQL (tranh SKU cuối, gửi lặp đơn, callback trùng).
 
-**Diễn tập trước trên local (2026-12-03)** — mỗi kịch bản đã có test tự động; trên staging chỉ còn phần nhân viên thật thao tác và đối chiếu sổ:
+**Diễn tập trước trên local (2026-12-03)** — mỗi kịch bản đã có test tự động (test trong `custom/plugin` chạy bằng `custom/plugin/pest`); trên staging chỉ còn phần nhân viên thật thao tác và đối chiếu sổ:
 
 | Kịch bản | Test tự động |
 |---|---|

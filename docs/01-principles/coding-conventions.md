@@ -48,7 +48,8 @@ Xem [testing](../17-testing/testing.md). Khi phát triển thì chạy test hẹ
 - Nhánh: `feat/<module>-<mô-tả>`, `fix/...`, `docs/...`; commit theo Conventional Commits (`feat(inventory): add reservation TTL`).
 - PR nhỏ (< 400 dòng thay đổi logic nếu có thể), mô tả: mục đích, tài liệu docs liên quan, ảnh chụp UI, **checklist clean-room**.
 - Tối thiểu 1 reviewer; thay đổi Checkout/Payment/Inventory cần 2.
-- Thay đổi hành vi → cập nhật `docs/` trong cùng PR.
+- Thay đổi hành vi → cập nhật `docs/` trong cùng PR; plugin tuỳ chọn → `README.md`, `SPEC.md` của plugin trong PR ở `vanishop-plugins`.
+- Việc đụng cả hai repo: cùng tên nhánh, commit và push Core trước, rồi plugin với `CORE_REF` mới.
 
 ## 5. Definition of Done
 

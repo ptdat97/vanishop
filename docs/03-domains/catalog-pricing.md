@@ -177,7 +177,7 @@ Core dùng strategy được cấu hình cho cửa hàng; giá trả về vẫn 
 - Facet: thương hiệu, loại tuỳ chọn lọc được (màu theo nhóm màu, size…), thuộc tính, khoảng giá.
 - Đồng bộ: projector cập nhật read model theo event của Catalog, Pricing, Inventory (queue `catalog-sync`); dựng lại toàn bộ bằng `vani:catalog:rebuild-listing`.
 - **Từ đồng nghĩa** (Admin → Sản phẩm → Từ đồng nghĩa, `core`/`catalog.search_synonyms`): mỗi dòng một nhóm ("đầm, váy liền"). Khách gõ từ nào trong nhóm cũng ra sản phẩm của cả nhóm, ở trang kết quả, gợi ý và Storefront API. So khớp không phân biệt dấu, theo trọn từ, cụm dài trước. Ô tìm trong Admin không dùng từ đồng nghĩa.
-- **Từ khoá khách tìm**: trang kết quả gửi `POST /search/terms` sau khi tải. Core tính cùng người và cùng từ khoá trong 30 phút là một lượt, bỏ từ khoá có email hay số điện thoại, tự đếm số sản phẩm rồi phát event `ProductsSearched` (không kèm người tìm). Core không lưu; plugin [`vani.search-terms`](../../custom/plugin/SearchTerms/README.md) cộng theo ngày và hiện trong Admin. Khách bấm thẳng gợi ý mà không mở trang kết quả thì không được đếm.
+- **Từ khoá khách tìm**: trang kết quả gửi `POST /search/terms` sau khi tải. Core tính cùng người và cùng từ khoá trong 30 phút là một lượt, bỏ từ khoá có email hay số điện thoại, tự đếm số sản phẩm rồi phát event `ProductsSearched` (không kèm người tìm). Core không lưu; plugin `vani.search-terms` (`vanishop-plugins/SearchTerms/README.md`) cộng theo ngày và hiện trong Admin. Khách bấm thẳng gợi ý mà không mở trang kết quả thì không được đếm.
 
 ## 8. Import / Export
 

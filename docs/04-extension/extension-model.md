@@ -168,7 +168,7 @@ Extension point public được đánh version theo **SemVer của API cho plugi
 
   Bảng trên chỉ áp khi `vanishop.contract_stage = stable`; hiện là `dev` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
   - Thay đổi phá vỡ phần `stable` (đổi constructor DTO, đổi/xoá method, tách interface, đổi kiểu) không cần tăng version: ghi vào mục "Chưa phát hành" của CHANGELOG-extension (mục phá vỡ + mục **"Plugin cần cập nhật"**) và cập nhật snapshot. Không `@deprecated` trước, không giữ API cũ song song, không adapter cho plugin cũ.
-  - Commit Core giữ xanh bộ test Core; plugin trong `custom/plugin` cập nhật ở commit/đợt sau (suite `Plugins` được phép đỏ ở plugin chờ cập nhật). Plugin hệ thống mà test Core phụ thuộc (`vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`) phải còn chạy được.
+  - Commit Core giữ xanh bộ test Core; plugin tuỳ chọn cập nhật sau ở repo `vanishop-plugins`, kèm `CORE_REF` mới (`custom/plugin/pest` được phép đỏ trong lúc chờ). Plugin hệ thống mà test Core phụ thuộc (`vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`) phải còn chạy được.
   - Khi cập nhật plugin: xoá mục tương ứng khỏi "Plugin cần cập nhật"; version plugin chỉ tăng khi phát hành.
   - Ví dụ: Payment abstraction 0.5.60–0.5.62 (Core trước) → plugin cổng thanh toán cập nhật ở commit sau.
 - [`CHANGELOG-extension.md`](CHANGELOG-extension.md) ghi mọi thay đổi extension point. **Implemented** (0.2.0).
