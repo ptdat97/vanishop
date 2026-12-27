@@ -1,6 +1,6 @@
 # VaniShop — Tài liệu kiến trúc
 
-> **Nền tảng để từng thương hiệu sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng.** Một bản cài đặt là một cửa hàng của một chủ sở hữu; không định hướng multi-vendor hay multi-tenant ([vision §2](00-overview/vision.md#2-tầm-nhìn)).
+> **Nền tảng để từng công ty sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng.** Một bản cài đặt là một cửa hàng của một chủ sở hữu; không định hướng multi-vendor hay multi-tenant ([vision §2](00-overview/vision.md#2-tầm-nhìn)).
 >
 > **VaniShop** là một **microkernel thương mại** trên Laravel (Modular Monolith + DDD + API-first): lõi nhỏ giữ primitive, bất biến và extension point; **nghiệp vụ thêm bằng plugin** ([ADR-029](19-adr/ADR-029-commerce-microkernel.md)). Một bản cài đặt là **một cửa hàng thời trang**: một website, một giao diện, nhiều thương hiệu được xếp như nhóm sản phẩm trong catalog ([ADR-028](19-adr/ADR-028-single-store-brand-as-catalog.md)). Hỗ trợ storefront SSR và headless, ERP integration, và thêm nghiệp vụ mới (loyalty, hoá đơn điện tử, báo cáo…) **bằng plugin, không fork Core**. Những gì dự án không làm: [ADR-033](19-adr/ADR-033-out-of-scope.md).
 >

@@ -14,18 +14,18 @@ Hệ quả: khách hàng bị tách, tồn kho không nhìn được toàn cục
 
 ## 2. Tầm nhìn
 
-> **VaniShop là nền tảng để từng thương hiệu sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng. Một cửa hàng, một chủ sở hữu; không định hướng multi-vendor hay multi-tenant.** (Owner, 2026-12-27 — [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md#bổ-sung-2026-12-27--nền-tảng-cho-từng-thương-hiệu-owner))
+> **VaniShop là nền tảng để từng công ty sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng. Một cửa hàng, một chủ sở hữu; không định hướng multi-vendor hay multi-tenant.** (Owner, 2026-12-27 — [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md#bổ-sung-2026-12-27--nền-tảng-cho-từng-công-ty-owner))
 
-| Thương hiệu sở hữu | Nghĩa là |
+| Công ty sở hữu | Nghĩa là |
 |---|---|
-| Cửa hàng | Một bản cài đặt riêng: tên miền, cơ sở dữ liệu, cấu hình và pháp nhân bán hàng của chính thương hiệu |
+| Cửa hàng | Một bản cài đặt riêng: tên miền, cơ sở dữ liệu, cấu hình và pháp nhân bán hàng của chính công ty |
 | Khách hàng | Tài khoản, lịch sử mua và consent nằm trong cơ sở dữ liệu của cửa hàng, không dùng chung với cửa hàng khác |
 | Sản phẩm | Catalog, giá, tồn kho và khuyến mãi do chủ cửa hàng quyết định |
 | Trải nghiệm | Giao diện, nội dung và luồng mua hàng của riêng cửa hàng; thêm nghiệp vụ bằng plugin, không sửa Core |
 
-"Nền tảng" ở đây là bộ mã nguồn để dựng cửa hàng, không phải một hệ thống chung cho nhiều chủ cùng thuê hay cùng bán. Hai thương hiệu cần khách hàng và trải nghiệm tách nhau thì dùng **hai bản cài đặt**.
+"Nền tảng" ở đây là bộ mã nguồn để dựng cửa hàng, không phải một hệ thống chung cho nhiều chủ cùng thuê hay cùng bán. Hai công ty thì dùng **hai bản cài đặt**.
 
-**"Thương hiệu" có hai nghĩa.** Trong câu trên là *thương hiệu chủ cửa hàng*, tức Owner của bản cài đặt. Ở mọi chỗ khác trong tài liệu và code, **brand** là *nhãn hàng trong catalog* (`products.brand_id`); một cửa hàng có thể bán một hoặc nhiều nhãn.
+**Công ty** là Owner của bản cài đặt. **Thương hiệu (brand)** chỉ là nhãn hàng trong catalog (`products.brand_id`), không phải chủ sở hữu; một cửa hàng có thể bán một hoặc nhiều nhãn.
 
 Bên trong một cửa hàng:
 

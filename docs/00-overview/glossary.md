@@ -2,7 +2,7 @@
 
 | Thuật ngữ | Tiếng Việt | Định nghĩa trong VaniShop |
 |---|---|---|
-| Owner | Chủ sở hữu | Thương hiệu hoặc doanh nghiệp là chủ duy nhất của bản cài đặt, cửa hàng và dữ liệu khách hàng. Khác **Brand** bên dưới |
+| Owner | Chủ sở hữu | Công ty là chủ duy nhất của bản cài đặt, cửa hàng và dữ liệu khách hàng. Khác **Brand** bên dưới |
 | Store | Cửa hàng | Toàn bộ bản cài đặt: một website, một giao diện, một bộ cấu hình ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Legal Entity | Pháp nhân vận hành | Công ty có MST đứng tên bán hàng trên website; xuất hoá đơn, nhận tiền. Không có bảng riêng: mã số thuế nằm ở cài đặt của plugin hoá đơn |
 | Brand | Thương hiệu (nhãn hàng) | Nhóm sản phẩm trong Catalog (trang brand, bộ lọc, điều kiện khuyến mãi, báo cáo). **Không** phải phạm vi dữ liệu |

@@ -24,10 +24,10 @@ Mô hình đa brand tốn kém ở mọi tầng (scope dữ liệu, test cô l�
 7. **Plugin bật/tắt toàn cửa hàng.** Cấu hình (`Settings`) một cấp: cửa hàng.
 8. Giữ nguyên mọi bất biến thương mại: reservation, state machine, snapshot, `Money`, idempotency, outbox; giữ kiến trúc modular monolith + plugin + extension point.
 
-### Bổ sung 2026-12-27 — Nền tảng cho từng thương hiệu (Owner)
+### Bổ sung 2026-12-27 — Nền tảng cho từng công ty (Owner)
 
-9. **VaniShop là nền tảng để từng thương hiệu sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng.** Mỗi thương hiệu chủ cửa hàng có một bản cài đặt với cơ sở dữ liệu riêng: một cửa hàng, một chủ sở hữu (mục 1). Các bản cài đặt không dùng chung khách hàng, catalog, tồn kho hay cấu hình.
-   - *Thương hiệu chủ cửa hàng* là Owner của bản cài đặt; `brands` (mục 3) là *nhãn hàng trong catalog* của cửa hàng đó. Mục 1–8 không đổi.
+9. **VaniShop là nền tảng để từng công ty sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng.** Mỗi công ty có một bản cài đặt với cơ sở dữ liệu riêng: một cửa hàng, một chủ sở hữu (mục 1). Các bản cài đặt không dùng chung khách hàng, catalog, tồn kho hay cấu hình.
+   - *Công ty* là Owner của bản cài đặt; *thương hiệu* (`brands`, mục 3) là nhãn hàng trong catalog của cửa hàng đó, không phải chủ sở hữu. Mục 1–8 không đổi.
    - Nhiều nhãn hàng dùng chung khách hàng và tồn kho thì nằm trong một cửa hàng. Thương hiệu cần khách hàng hoặc trải nghiệm riêng thì có bản cài đặt riêng, không thêm phạm vi dữ liệu theo brand vào Core.
    - Không định hướng multi-vendor hay multi-tenant: [ADR-033 mục 10](ADR-033-out-of-scope.md#bổ-sung-2026-12-27--không-multi-vendor-không-multi-tenant-owner).
 
