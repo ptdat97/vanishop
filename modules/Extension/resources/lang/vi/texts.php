@@ -109,6 +109,7 @@ return [
         'cannot_verb_plugin_id_used' => 'Không thể :verb [:plugin_id]: đang được dùng bởi ',
         'depend' => ' phụ thuộc vào nó.',
         'dependency_unavailable_dependency_plugin_dependency' => 'dependency_unavailable: plugin phụ thuộc [:dependency] không được nạp.',
+        'directory_not_writable' => 'Máy chủ web không ghi được :directory nên chưa đổi gì. Cấp quyền ghi cho user chạy PHP-FPM, hoặc chạy lệnh vani:plugin:* bằng user deploy.',
         'disable' => 'tắt',
         'disable_plugin_id_before_uninstalling' => 'Hãy tắt [:plugin_id] trước khi gỡ.',
         'enable_providing_plugin_first' => ' — bật plugin cung cấp trước.',

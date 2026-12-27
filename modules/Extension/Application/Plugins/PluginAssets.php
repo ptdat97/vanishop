@@ -31,6 +31,11 @@ final class PluginAssets
         private readonly ?string $baseUrl = null,
     ) {}
 
+    public function root(): string
+    {
+        return $this->publicPath;
+    }
+
     /**
      * @return int số file đã publish
      */

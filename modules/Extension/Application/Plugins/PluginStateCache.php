@@ -34,6 +34,11 @@ final class PluginStateCache
         return is_array($data) ? $data : [];
     }
 
+    public function directory(): string
+    {
+        return dirname($this->path);
+    }
+
     /**
      * @param  list<CachedPlugin>  $plugins
      */

@@ -109,6 +109,7 @@ return [
         'cannot_verb_plugin_id_used' => 'Cannot :verb [:plugin_id]: it is used by',
         'depend' => ' depend on it.',
         'dependency_unavailable_dependency_plugin_dependency' => 'dependency_unavailable: dependency plugin [:dependency] is not loaded.',
+        'directory_not_writable' => 'The web server cannot write to :directory, so nothing was changed. Grant write access to the PHP-FPM user, or run the vani:plugin:* command as the deploy user.',
         'disable' => 'disable',
         'disable_plugin_id_before_uninstalling' => 'Disable [:plugin_id] before uninstalling.',
         'enable_providing_plugin_first' => ' — enable a providing plugin first.',

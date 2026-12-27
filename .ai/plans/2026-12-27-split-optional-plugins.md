@@ -1,7 +1,7 @@
 # Tách plugin tuỳ chọn khỏi Core
 
 - Ngày: 2026-12-27 · Yêu cầu: tách `vanishop` thành hai git (Core, plugin) để phát triển Core độc lập · Quyết định: [ADR-063](../../docs/19-adr/ADR-063-optional-plugins-separate.md)
-- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong; giai đoạn 3 xong mục 1–4, còn mục 5; giai đoạn 4 xong (Owner duyệt 2026-12-27)
+- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong; giai đoạn 3 xong mục 1–5, còn mục 6; giai đoạn 4 xong (Owner duyệt 2026-12-27)
 
 ## Giai đoạn 1 — tách ranh giới, vẫn một repo
 
@@ -33,9 +33,12 @@
 | 2 | `deploy-gate.sh` kiểm CI của cả hai repo và thay đổi chưa commit trong `custom/plugin`; `CORE_REF` phải khớp | ✅ |
 | 3 | Chặn deploy khi plugin đang bật trong DB mà thiếu mã nguồn (`vani:install`, trước migrate) hoặc bản build thiếu trang của plugin (`vani:production:check`) | ✅ |
 | 4 | Diễn tập trên máy dev theo production §4.6, §5, §8: thư mục release, database riêng, 39 plugin, dữ liệu mẫu; nâng từ bản trước khi tách (`54d509d23`), thử thiếu `custom/plugin`, rollback | ✅ |
-| 5 | Diễn tập trên máy staging Linux (Nginx, PHP-FPM, queue, cron, Docker §13) và cổng deploy với CI xanh thật | ⬜ |
+| 5 | Diễn tập trên Linux trong Docker, cổng deploy với CI xanh thật: staging theo §13 và bố cục VPS theo §4.6, §5, §8 (Nginx HTTPS, PHP-FPM, queue, cron, user `deploy` tách `www-data`) | ✅ |
+| 6 | Diễn tập trên hạ tầng thật: VPS, MySQL managed, bucket backup S3, tên miền và chứng chỉ | ⬜ |
 
 Mục 4 tìm ra và đã sửa: `vani:install`, `vani:plugin:doctor` trả mã 1 ở thư mục release mới vì chưa có cache nạp plugin; `deploy-gate.sh` từ chối khi `storage` đã thay bằng link.
+
+Mục 5 tìm ra và đã sửa: cài plugin từ Admin lỗi 500 và lệch trạng thái vì `www-data` không ghi được `bootstrap/cache` (thêm `setfacl` vào quy trình, Core từ chối trước khi đổi DB); reload PHP-FPM cắt request đang chạy, khách nhận 502 (`process_control_timeout = 30s`).
 
 ## Giai đoạn 4 — test của mỗi bên độc lập
 

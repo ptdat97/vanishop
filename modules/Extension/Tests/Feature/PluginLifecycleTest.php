@@ -46,6 +46,25 @@ it('cài plugin, ghi audit và cache nạp theo thứ tự phụ thuộc', funct
         ->and(array_column(app(PluginStateCache::class)->read(), 'id'))->toBe(['fixture.base', 'fixture.greeting']);
 });
 
+it('không ghi được thư mục cache: từ chối trước khi đổi DB, không để plugin ở trạng thái dở dang', function () {
+    $this->plugins->install('fixture.base');
+    $directory = app(PluginStateCache::class)->directory();
+    $locked = $directory.'/locked-'.bin2hex(random_bytes(4));
+    mkdir($locked, 0555);
+    config(['vanishop.plugins.cache' => $locked.'/plugins.php']);
+    app()->forgetInstance(PluginStateCache::class);
+    app()->forgetInstance(PluginManager::class);
+    $plugins = app(PluginManager::class);
+
+    try {
+        expect(fn () => $plugins->install('fixture.greeting'))->toThrow(PluginOperationFailed::class, $locked)
+            ->and(fn () => $plugins->enable('fixture.base'))->toThrow(PluginOperationFailed::class, $locked)
+            ->and(PluginRecord::query()->pluck('status', 'id')->all())->toBe(['fixture.base' => PluginStatus::Installed]);
+    } finally {
+        rmdir($locked);
+    }
+})->skip(fn (): bool => function_exists('posix_geteuid') && posix_geteuid() === 0, 'root ghi được mọi thư mục');
+
 it('cài/gỡ plugin: dựng lại route cache (nếu đang cache) và khởi động lại worker queue; bật/tắt thì không (route plugin luôn đăng ký, chặn bằng middleware)', function () {
     app()->instance('routes.cached', true);
     Artisan::spy();

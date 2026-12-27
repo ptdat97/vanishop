@@ -136,7 +136,7 @@ Deploy theo thư mục release + symlink (Deployer/Envoyer/script tương đươ
 
 - `storage/` dùng chung giữa các release: log, file tạm, ảnh khi `VANI_MEDIA_DISK=public`, backup local.
 - `public/cache` (ảnh thu nhỏ) nên dùng chung; nếu để riêng từng release thì mỗi lần deploy cache trống và ảnh được resize lại dần (chạy `vani:media:cache --warm` để tạo trước).
-- `bootstrap/cache/` **không** dùng chung: mỗi release tự sinh bằng `php artisan optimize` (§5).
+- `bootstrap/cache/` **không** dùng chung: mỗi release tự sinh bằng `php artisan optimize` (§5). `www-data` cần quyền ghi (§4.6).
 
 ## 4. Cài đặt lần đầu: từ VPS trắng đến mở bán
 
@@ -228,6 +228,8 @@ pm.min_spare_servers = 2
 pm.max_spare_servers = 8
 pm.max_requests = 1000
 ```
+
+Trong `/etc/php/8.4/fpm/php-fpm.conf`, mục `[global]`, đặt `process_control_timeout = 30s`. Mặc định là `0`: mỗi lần `systemctl reload` khi deploy cắt ngang request đang chạy và khách nhận lỗi 502.
 
 Chạy `systemctl restart php8.4-fpm`. Cấu hình mẫu tương ứng nằm ở `docker/php.ini` và `docker/php-fpm.conf`.
 
@@ -365,7 +367,10 @@ ln -sfn ../../shared/.env .env
 rm -rf storage && ln -s ../../shared/storage storage
 rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
 mkdir -p storage/{app/public,framework/{cache,sessions,views},logs}
+mkdir -p public/plugins && setfacl -R -m u:www-data:rwX,u:deploy:rwX,d:u:www-data:rwX,d:u:deploy:rwX bootstrap/cache public/plugins
 ```
+
+Lệnh `setfacl` phải chạy cho **mỗi release**: mã nguồn thuộc user `deploy`, còn PHP-FPM, worker và cron (`www-data`) ghi lại `bootstrap/cache` và `public/plugins` khi cài, bật, tắt plugin hoặc đổi đường dẫn Admin. Thiếu quyền này thì các thao tác đó trong Admin bị từ chối.
 
 Sửa `/var/www/vanishop/shared/.env` theo bảng §2. Tối thiểu cần các biến sau cho một node:
 
@@ -472,6 +477,7 @@ composer install --no-dev --optimize-autoloader --no-interaction
 ln -sfn ../../shared/.env .env
 rm -rf storage && ln -s ../../shared/storage storage
 rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
+mkdir -p public/plugins && setfacl -R -m u:www-data:rwX,u:deploy:rwX,d:u:www-data:rwX,d:u:deploy:rwX bootstrap/cache public/plugins
 
 php artisan vani:install                # dừng trước migrate nếu thiếu mã của plugin đang bật; dừng nếu migrate lỗi; sau đó mới cài plugin hệ thống còn thiếu
 php artisan vani:plugin:doctor          # báo plugin cần nâng version / lỗi tương thích

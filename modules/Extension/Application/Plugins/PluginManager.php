@@ -41,6 +41,7 @@ final class PluginManager
 
     public function install(string $pluginId): PluginRecord
     {
+        $this->assertWritable();
         $manifest = $this->manifestOrFail($pluginId);
 
         if (PluginRecord::query()->whereKey($pluginId)->exists()) {
@@ -86,6 +87,7 @@ final class PluginManager
 
     public function enable(string $pluginId): void
     {
+        $this->assertWritable();
         $record = $this->recordOrFail($pluginId);
 
         if ($record->status === PluginStatus::Failed) {
@@ -134,6 +136,7 @@ final class PluginManager
      */
     public function disable(string $pluginId, bool $force = false): void
     {
+        $this->assertWritable();
         $record = $this->recordOrFail($pluginId);
 
         $this->assertCanStop($pluginId, __('extension::texts.plugin_manager.disable'));
@@ -157,6 +160,7 @@ final class PluginManager
      */
     public function drain(string $pluginId): bool
     {
+        $this->assertWritable();
         $record = $this->recordOrFail($pluginId);
         if ($record->status !== PluginStatus::Enabled) {
             throw new PluginOperationFailed(__('extension::texts.plugin_manager.only_enabled_plugin_stopped_plugin', ['plugin_id' => $pluginId, 'status' => $record->status->value]));
@@ -216,6 +220,7 @@ final class PluginManager
      */
     public function uninstall(string $pluginId, bool $purge = false, bool $dropRetained = false): void
     {
+        $this->assertWritable();
         $record = $this->recordOrFail($pluginId);
 
         if (in_array($record->status, [PluginStatus::Enabled, PluginStatus::Draining], true)) {
@@ -259,6 +264,7 @@ final class PluginManager
      */
     public function upgrade(string $pluginId): PluginRecord
     {
+        $this->assertWritable();
         $record = $this->recordOrFail($pluginId);
         $manifest = $this->manifestOrFail($pluginId);
         $from = $record->version;
@@ -475,6 +481,23 @@ final class PluginManager
         } while ($changed);
 
         return $excluded;
+    }
+
+    /**
+     * Kiểm quyền ghi trước khi đổi DB. Release do user deploy tạo mà PHP-FPM chạy bằng user khác thì thiếu quyền (production.md §4.6):
+     * không chặn ở đây, lệnh sẽ lỗi giữa chừng, DB và cache nạp plugin lệch nhau.
+     */
+    private function assertWritable(): void
+    {
+        foreach (array_filter([$this->cache->directory(), $this->assets?->root()]) as $directory) {
+            $existing = $directory;
+            while (! is_dir($existing) && dirname($existing) !== $existing) {
+                $existing = dirname($existing);
+            }
+            if (! is_writable($existing)) {
+                throw new PluginOperationFailed(__('extension::texts.plugin_manager.directory_not_writable', ['directory' => $directory]));
+            }
+        }
     }
 
     private function afterStateChange(): void
