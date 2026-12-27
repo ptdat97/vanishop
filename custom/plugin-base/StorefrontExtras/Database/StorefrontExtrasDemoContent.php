@@ -10,7 +10,7 @@ use Modules\Extension\Contracts\DemoStore;
 use Modules\Shared\Support\StoreLocale;
 
 /**
- * Khối trang chủ demo của plugin: trình chiếu hết chiều ngang, cam kết có link, ô danh mục lớn, dải bộ sưu tập, tab sản phẩm,
+ * Khối trang chủ demo của plugin: trình chiếu hết chiều ngang, cam kết có link, hàng mới về, ô danh mục lớn, dải bộ sưu tập, tab sản phẩm,
  * dải bán chạy, lưới chất liệu nền tối, dải câu chuyện phối đồ.
  */
 final class StorefrontExtrasDemoContent implements DemoContent
@@ -44,6 +44,7 @@ final class StorefrontExtrasDemoContent implements DemoContent
                 ['icon' => 'shield', 'title' => 'Thanh toán an toàn', 'text' => 'COD, chuyển khoản'],
                 ['icon' => 'support', 'title' => 'Tư vấn chọn size', 'text' => 'Hotline 1900 6868', 'link' => 'https://zalo.me/19006868'],
             ]]],
+            ['type' => 'extras_product_rail', 'position' => 30, 'config' => ['title' => 'Hàng mới về', 'source' => 'category', 'value' => 'hang-moi-ve', 'limit' => 8, 'layout' => 'grid']],
             ['type' => 'extras_category_tiles', 'position' => 40, 'config' => ['title' => 'Mua theo danh mục', 'tiles' => [
                 ['category' => $category('nu'), 'media' => $image('VS-D04')],
                 ['category' => $category('set-do'), 'media' => $image('VS-S01')],

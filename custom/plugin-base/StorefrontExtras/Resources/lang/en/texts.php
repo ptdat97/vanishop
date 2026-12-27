@@ -3,6 +3,10 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'brand_grid_block' => [
+        'brand_grid' => 'Brand group',
+        'title' => 'Title',
+    ],
     'category_tiles_block' => [
         'category_tiles' => 'Category group',
         'image' => 'Tile image',
@@ -25,12 +29,6 @@ return [
     'settings' => [
         'bestseller_badge_count' => 'Number of products with a "Bestseller" badge',
         'bestseller_badge_count_help' => 'The best-selling products of the last 30 days get a badge on their card and product page, updated hourly. 0 = no badge.',
-    ],
-    'layout' => [
-        'grid' => 'Even grid',
-        'label' => 'Layout',
-        'mosaic' => 'One large tile and small tiles',
-        'rail' => 'Horizontal rail',
     ],
     'story_grid_block' => [
         'story_grid' => 'Story grid',

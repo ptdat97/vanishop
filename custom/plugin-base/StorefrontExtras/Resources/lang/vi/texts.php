@@ -3,6 +3,10 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
+    'brand_grid_block' => [
+        'brand_grid' => 'Nhóm thương hiệu',
+        'title' => 'Tiêu đề',
+    ],
     'category_tiles_block' => [
         'category_tiles' => 'Nhóm danh mục',
         'image' => 'Ảnh của ô',
@@ -25,12 +29,6 @@ return [
     'settings' => [
         'bestseller_badge_count' => 'Số sản phẩm gắn nhãn "Bán chạy"',
         'bestseller_badge_count_help' => 'Các sản phẩm bán nhiều nhất 30 ngày qua có nhãn trên thẻ và trang sản phẩm, cập nhật mỗi giờ. 0 = không gắn nhãn.',
-    ],
-    'layout' => [
-        'grid' => 'Lưới đều',
-        'label' => 'Bố cục',
-        'mosaic' => 'Một ô lớn và các ô nhỏ',
-        'rail' => 'Dải trượt ngang',
     ],
     'story_grid_block' => [
         'story_grid' => 'Lưới câu chuyện',

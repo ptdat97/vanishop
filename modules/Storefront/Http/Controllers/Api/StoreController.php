@@ -55,15 +55,18 @@ final class StoreController
     /**
      * Trang chủ dựng bằng khối (Admin → Giao diện → Trang chủ): `[{type, data}]` — `data` là dữ liệu khối đã dựng, giống
      * dữ liệu view của khối trên Blade (HTML đã làm sạch ở dạng chuỗi, vd. `bodyHtml`). Chưa cấu hình → `data: null`,
-     * `meta.configured: false` (client dùng trang chủ mặc định của mình).
+     * `meta.configured: false` (client dùng trang chủ mặc định của mình). Không khối nào đã lưu còn dùng được thì trả như
+     * chưa cấu hình, giống trang Blade.
      */
     public function home(BuilderEngine $builder, PageBlocks $blocks): JsonResponse
     {
-        $configured = $builder->blocks();
+        $saved = $builder->blocks();
+        $resolved = $blocks->resolve($saved ?? []);
+        $configured = $saved !== null && ($resolved !== [] || $saved === []);
 
         return response()->json([
-            'data' => $configured === null ? null : array_map(fn (array $block): array => ['type' => $block['type'], 'data' => BlockJson::of($block['data'])], $blocks->resolve($configured)),
-            'meta' => ['configured' => $configured !== null],
+            'data' => $configured ? array_map(fn (array $block): array => ['type' => $block['type'], 'data' => BlockJson::of($block['data'])], $resolved) : null,
+            'meta' => ['configured' => $configured],
         ]);
     }
 }

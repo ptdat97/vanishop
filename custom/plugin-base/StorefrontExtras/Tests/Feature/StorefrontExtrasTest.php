@@ -33,6 +33,7 @@ use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerBadgeEnricher;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerProductEnricher;
+use Plugin\StorefrontExtras\Infrastructure\Blocks\BrandGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryTilesBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CollectionRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
@@ -91,6 +92,7 @@ StorefrontBlockContract::define('vani.storefront-extras collection rail', fn () 
 
     return ['collections' => [['collection' => (string) $collection->id]]];
 });
+StorefrontBlockContract::define('vani.storefront-extras brand grid', fn () => app(BrandGridBlock::class), config: ['title' => 'Thương hiệu']);
 StorefrontBlockContract::define('vani.storefront-extras story grid', fn () => app(StoryGridBlock::class), config: fn (): array => ['title' => 'Chất liệu', 'tone' => 'dark', 'stories' => [['media' => extrasMedia('lua.jpg')->id, 'title' => 'Lụa', 'link' => '/lua']]]);
 
 beforeEach(function () {
@@ -481,7 +483,7 @@ it('nhãn Bán chạy chỉ gắn cho N sản phẩm bán nhiều nhất và t�
     expect($enrich())->toBe([]);
 });
 
-it('bố cục dải trượt, lưới đều, một ô lớn: bốn khối cùng nhận, giá trị lạ về mặc định của khối', function (string $layout, array $expected, array $absent) {
+it('bố cục dải trượt, lưới đều, một ô lớn: mọi khối nhiều mục cùng nhận, giá trị lạ về mặc định của khối', function (string $layout, array $expected, array $absent) {
     [$parent, $collection] = T::seed(function (): array {
         $parent = Category::factory()->create(['slug' => 'nu']);
         Category::factory()->create(['slug' => 'dam-nu', 'parent_id' => $parent->id]);
@@ -491,6 +493,7 @@ it('bố cục dải trượt, lưới đều, một ô lớn: bốn khối cùn
     });
     $blocks = [
         [app(ProductRailBlock::class), ['source' => 'newest']],
+        [app(ProductTabsBlock::class), ['tabs' => [['label' => 'Mới', 'source' => 'newest']]]],
         [app(CategoryTilesBlock::class), ['tiles' => [['category' => (string) $parent->id]]]],
         [app(CollectionRailBlock::class), ['collections' => [['collection' => (string) $collection->id]]]],
         [app(StoryGridBlock::class), ['stories' => [['media' => extrasMedia('lua.jpg')->id, 'title' => 'Lụa']]]],
@@ -504,9 +507,9 @@ it('bố cục dải trượt, lưới đều, một ô lớn: bốn khối cùn
             expect($html)->not->toContain($class);
         }
     }
-    expect(array_map(fn (array $entry): string => $entry[0]->resolve([...$entry[1], 'layout' => 'lạ'], 'vi')['layout'], $blocks))->toBe(['rail', 'grid', 'rail', 'mosaic']);
+    expect(array_map(fn (array $entry): string => $entry[0]->resolve([...$entry[1], 'layout' => 'lạ'], 'vi')['layout'], $blocks))->toBe(['rail', 'grid', 'grid', 'rail', 'mosaic']);
 })->with([
-    'dải trượt' => ['rail', ['data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail'], ['vani-mosaic', 'vani-product-mosaic', 'vani-tile-grid', 'extras-tiles']],
-    'lưới đều' => ['grid', ['md:grid-cols-4', 'extras-tiles', 'vani-tile-grid', 'vani-tile-grid'], ['data-vani-rail', 'vani-mosaic', 'vani-product-mosaic']],
-    'một ô lớn' => ['mosaic', ['vani-product-mosaic', 'vani-mosaic', 'vani-mosaic', 'vani-mosaic'], ['data-vani-rail']],
+    'dải trượt' => ['rail', ['data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail'], ['vani-mosaic', 'vani-product-mosaic', 'vani-tile-grid', 'extras-tiles']],
+    'lưới đều' => ['grid', ['md:grid-cols-4', 'md:grid-cols-4', 'extras-tiles', 'vani-tile-grid', 'vani-tile-grid'], ['data-vani-rail', 'vani-mosaic', 'vani-product-mosaic']],
+    'một ô lớn' => ['mosaic', ['vani-product-mosaic', 'vani-product-mosaic', 'vani-mosaic', 'vani-mosaic', 'vani-mosaic'], ['data-vani-rail']],
 ]);

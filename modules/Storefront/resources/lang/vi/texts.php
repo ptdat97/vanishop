@@ -3,9 +3,11 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
-    'brand_grid_block' => [
-        'brand_grid' => 'Lưới thương hiệu',
-        'title' => 'Tiêu đề',
+    'block_layout' => [
+        'grid' => 'Lưới đều',
+        'label' => 'Bố cục',
+        'mosaic' => 'Một ô lớn và các ô nhỏ',
+        'rail' => 'Dải trượt ngang',
     ],
     'brand_link_type' => [
         'brand' => 'Thương hiệu',
@@ -42,18 +44,6 @@ return [
         'block_type_does_not_exist' => 'Loại khối không có hoặc plugin đã tắt.',
         'blocks' => ' khối.',
         'most' => 'Tối đa ',
-    ],
-    'product_grid_block' => [
-        'brand' => 'Thương hiệu',
-        'category' => 'Danh mục',
-        'category_collection_brand_slug' => 'Slug danh mục/bộ sưu tập/thương hiệu',
-        'collections' => 'Bộ sưu tập',
-        'leave_empty_when_source_newest' => 'Bỏ trống khi nguồn là "Mới nhất".',
-        'newest' => 'Mới nhất',
-        'number_products_1_24' => 'Số sản phẩm (1–24)',
-        'product_grid' => 'Lưới sản phẩm',
-        'source' => 'Nguồn',
-        'title' => 'Tiêu đề',
     ],
     'product_link_type' => [
         'products' => 'Sản phẩm',

@@ -10,18 +10,12 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Contracts\Settings;
-use Modules\Storefront\Application\Blocks\BrandGridBlock;
-use Modules\Storefront\Application\Blocks\ProductGridBlock;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Contracts\StorefrontBlock;
-use Modules\Storefront\Testing\StorefrontBlockContract;
 use Tests\Support\QueryLog;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
-
-StorefrontBlockContract::define('core product_grid', fn () => app(ProductGridBlock::class), ['source' => 'newest', 'limit' => 4]);
-StorefrontBlockContract::define('core brand_grid', fn () => app(BrandGridBlock::class), ['title' => 'Thương hiệu']);
 
 beforeEach(function () {
     ['brand' => $this->brand, 's' => $this->s] = C::store();
@@ -35,18 +29,18 @@ it('chưa cấu hình → trang chủ mặc định; cấu hình khối → tran
     $this->put($this->url, ['blocks' => [
         ['type' => 'hero', 'config' => ['title' => 'Bộ sưu tập Hè', 'link_label' => 'Mua ngay', 'link_url' => 'javascript:alert(1)']],
         ['type' => 'rich_text', 'config' => ['body' => '<script>alert(1)</script>Miễn phí giao']],
-        ['type' => 'product_grid', 'config' => ['title' => 'Bán chạy', 'source' => 'brand', 'slug' => $this->brand->slug, 'limit' => 4]],
+        ['type' => 'extras_product_rail', 'config' => ['title' => 'Bán chạy', 'source' => 'brand', 'value' => $this->brand->slug, 'limit' => 4]],
     ]])->assertSessionHasNoErrors();
 
     $html = $this->get('/')->assertOk()->assertDontSee('Sản phẩm mới')->getContent();
     expect($html)->toContain('Bộ sưu tập Hè')->toContain('Đầm lụa')->toContain('Miễn phí giao')->not->toContain('<script>alert(1)</script>')
         ->not->toContain('javascript:alert')
-        ->and(strpos($html, 'data-block="hero"'))->toBeLessThan(strpos($html, 'data-block="product_grid"'))
+        ->and(strpos($html, 'data-block="hero"'))->toBeLessThan(strpos($html, 'data-block="extras_product_rail"'))
         ->and(AuditLog::query()->where('action', 'storefront.builder_updated')->exists())->toBeTrue();
 });
 
 it('trang chủ nhiều khối sản phẩm: khối chỉ tìm id rồi dựng thẻ (không đếm/facet); thẻ của mọi khối dựng một lần cả trang (L66)', function () {
-    $grid = fn (string $title, string $source, string $slug = ''): array => ['type' => 'product_grid', 'config' => ['title' => $title, 'source' => $source, 'slug' => $slug, 'limit' => 4]];
+    $grid = fn (string $title, string $source, string $slug = ''): array => ['type' => 'extras_product_rail', 'config' => ['title' => $title, 'source' => $source, 'value' => $slug, 'limit' => 4]];
     $this->put($this->url, ['blocks' => [$grid('Mới', 'newest'), $grid('Thương hiệu', 'brand', $this->brand->slug), $grid('Mới nữa', 'newest')]])->assertSessionHasNoErrors();
     $this->get('/')->assertOk();
     app()->forgetScopedInstances();
@@ -76,6 +70,19 @@ it('validate theo fields của từng loại; loại không có bị từ chối
 
     $this->delete($this->url)->assertSessionHasNoErrors();
     $this->get('/')->assertSee('Sản phẩm mới');
+});
+
+it('không khối nào đã lưu còn dùng được thì hiện trang chủ mặc định; còn một khối thì giữ trang đã dựng', function () {
+    $save = fn (array $blocks) => app(Settings::class)->set(BuilderEngine::SETTING, $blocks);
+    $gone = ['type' => 'plugin_da_tat', 'config' => []];
+
+    $save([$gone]);
+    $this->get('/')->assertOk()->assertSee('Sản phẩm mới');
+    $this->getJson('/api/storefront/v1/pages/home')->assertOk()->assertJsonPath('data', null)->assertJsonPath('meta.configured', false);
+
+    $save([$gone, ['type' => 'hero', 'config' => ['title' => 'Bộ sưu tập Hè']]]);
+    $this->get('/')->assertOk()->assertSee('Bộ sưu tập Hè')->assertDontSee('Sản phẩm mới');
+    $this->getJson('/api/storefront/v1/pages/home')->assertJsonPath('data.0.type', 'hero')->assertJsonPath('meta.configured', true);
 });
 
 it('khối lỗi khi render bị bỏ, khối khác vẫn hiện; không có quyền → 403', function () {

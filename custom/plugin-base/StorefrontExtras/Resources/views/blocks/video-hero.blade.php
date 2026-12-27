@@ -1,5 +1,5 @@
 {{-- Video hero: tự phát luôn tắt tiếng; JS tôn trọng "giảm chuyển động" (dừng + hiện nút phát). --}}
-<section class="relative mb-12 overflow-hidden rounded-[var(--radius-theme)] bg-primary text-surface" data-block="extras_video_hero">
+<section class="relative mb-16 overflow-hidden rounded-[var(--radius-theme)] bg-primary text-surface md:mb-24" data-block="extras_video_hero">
     <video class="aspect-4/5 h-auto w-full object-cover md:aspect-video" playsinline muted preload="none" data-extras-video
            @if ($poster !== '' && ! ($responsive_image['mobile'] ?? null)) poster="{{ $poster }}" @endif @if ($autoplay) autoplay @endif @if ($loop) loop @endif>
         @if ($videoMobile)<source src="{{ $videoMobile['src'] }}" media="(max-width: 767px)" type="{{ $videoMobile['type'] }}">@endif

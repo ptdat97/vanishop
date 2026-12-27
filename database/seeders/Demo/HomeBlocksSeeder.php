@@ -14,8 +14,7 @@ use Modules\Storefront\Application\PageBlocks;
 use RuntimeException;
 
 /**
- * Bố cục trang chủ demo: khối "Hàng mới về" của Core cộng khối demo mà plugin đang bật khai báo
- * (`DemoContent::homeBlocks()`), xếp theo `position`. Ghi đè bố cục đã lưu.
+ * Bố cục trang chủ demo: khối demo mà plugin đang bật khai báo (`DemoContent::homeBlocks()`), xếp theo `position`. Ghi đè bố cục đã lưu.
  */
 final class HomeBlocksSeeder extends Seeder
 {
@@ -31,7 +30,7 @@ final class HomeBlocksSeeder extends Seeder
     /** @return list<array{type: string, config: array<string, mixed>}> */
     private function homeBlocks(PageBlocks $blocks, Extensions $extensions, SeededDemoStore $store): array
     {
-        $candidates = [['type' => 'product_grid', 'config' => ['title' => 'Hàng mới về', 'source' => 'category', 'slug' => CatalogSeeder::NEW_ARRIVALS, 'limit' => 8], 'position' => 30]];
+        $candidates = [];
         foreach ($extensions->tagged(DemoContent::TAG) as $content) {
             if ($content instanceof DemoContent) {
                 array_push($candidates, ...$content->homeBlocks($store));

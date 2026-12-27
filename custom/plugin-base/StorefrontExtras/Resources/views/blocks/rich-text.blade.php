@@ -1,4 +1,4 @@
-<section class="mb-10 max-w-3xl" data-block="rich_text">
-    @if ($title !== '')<h2 class="vani-section-title mb-6">{{ $title }}</h2>@endif
+<section class="mb-16 max-w-3xl md:mb-24" data-block="rich_text">
+    @include('theme::partials.section-heading', ['title' => $title])
     <div class="vani-prose text-foreground">{!! $bodyHtml !!}</div>
 </section>

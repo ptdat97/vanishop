@@ -11,7 +11,7 @@ use Modules\Shared\Contracts\PluginApi;
  * Extension point (tag `vani.storefront.blocks`, storefront §4, ADR-030 W6): khối của page builder (trang chủ).
  * Quản trị chọn khối + cấu hình theo `fields()` (Core validate); khi render Core gọi `resolve()` rồi render `view()`
  * với dữ liệu trả về. Lỗi ở `resolve()` hoặc lúc render → bỏ khối đó, trang vẫn hiển thị.
- * View: core `theme::blocks.<type>`; plugin dùng namespace view riêng (theme override được).
+ * View: plugin dùng namespace view riêng (theme override được). Core không có khối sẵn.
  */
 #[PluginApi]
 interface StorefrontBlock

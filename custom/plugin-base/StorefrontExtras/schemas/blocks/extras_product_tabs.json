@@ -5,7 +5,8 @@
     "type": "object",
     "required": [
         "title",
-        "tabs"
+        "tabs",
+        "layout"
     ],
     "properties": {
         "title": {
@@ -31,6 +32,15 @@
                     }
                 }
             }
+        },
+        "layout": {
+            "type": "string",
+            "enum": [
+                "rail",
+                "grid",
+                "mosaic"
+            ],
+            "description": "Bố cục: dải trượt ngang, lưới đều, hoặc một ô lớn và các ô nhỏ."
         }
     }
 }

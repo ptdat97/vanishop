@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Storefront\Contracts\BlockLayout;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\Products;
@@ -37,6 +38,7 @@ final class ProductTabsBlock implements PrefetchesProductCards, StorefrontBlock
             FieldDefinition::select('source', 'vani-storefront-extras::texts.repeater.source', Products::SOURCES),
             FieldDefinition::string('value', 'vani-storefront-extras::texts.repeater.source_value', max: 300),
         ], max: self::TABS);
+        $fields[] = BlockLayout::field();
 
         return $fields;
     }
@@ -63,7 +65,7 @@ final class ProductTabsBlock implements PrefetchesProductCards, StorefrontBlock
             }
         }
 
-        return ['title' => (string) ($config['title'] ?? ''), 'tabs' => $tabs];
+        return ['title' => (string) ($config['title'] ?? ''), 'layout' => BlockLayout::of($config, BlockLayout::GRID), 'tabs' => $tabs];
     }
 
     /**

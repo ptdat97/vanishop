@@ -1,8 +1,7 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://vanishop.dev/schemas/storefront/blocks/brand_grid.v1.json",
-    "title": "Khối brand_grid",
-    "description": "Lưới thương hiệu đang hiện, theo thứ tự hiển thị (Core).",
+    "title": "Khối trang chủ brand_grid",
+    "description": "Nhóm thương hiệu đang hiện, theo thứ tự hiển thị.",
     "type": "object",
     "required": [
         "title",

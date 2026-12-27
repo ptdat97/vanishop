@@ -37,8 +37,8 @@
         @endif
 
         @if ($brands !== [])
-            <section class="mb-10">
-                <h2 class="vani-section-title mb-5">{{ __('theme::common.brands') }}</h2>
+            <section class="mb-16 md:mb-24">
+                @include('theme::partials.section-heading', ['title' => __('theme::common.brands')])
                 @include('theme::partials.brand-grid', ['brands' => $brands])
             </section>
         @endif

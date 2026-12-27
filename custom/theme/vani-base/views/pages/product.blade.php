@@ -199,8 +199,8 @@
 
     @foreach ($product['links'] ?? [] as $link)
         <section class="mt-12">
-            <h2 class="vani-section-title mb-6">{{ $link['name'] ?? $link['code'] }}</h2>
-            @include('theme::partials.product-grid', ['products' => array_slice($link['products'], 0, 8), 'stagger' => true])
+            @include('theme::partials.section-heading', ['title' => $link['name'] ?? $link['code']])
+            @include('theme::partials.product-rail', ['products' => array_slice($link['products'], 0, 8), 'label' => $link['name'] ?? $link['code']])
         </section>
     @endforeach
     <x-vani::hook-slot name="vani.storefront.pdp.after_related_products" :args="[$product]" />

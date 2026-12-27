@@ -13,64 +13,24 @@
                 "null"
             ],
             "items": {
-                "oneOf": [
-                    {
-                        "type": "object",
-                        "required": [
-                            "type",
-                            "data"
-                        ],
-                        "properties": {
-                            "type": {
-                                "const": "product_grid"
-                            },
-                            "data": {
-                                "$ref": "../blocks/product_grid.v1.json"
-                            }
-                        }
+                "type": "object",
+                "required": [
+                    "type",
+                    "data"
+                ],
+                "description": "Mọi khối do plugin khai: schema trong `components.schemas[\"block.<type>\"]` của `openapi.json` plugin. Client gặp loại không biết thì bỏ qua.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*$"
                     },
-                    {
+                    "data": {
                         "type": "object",
-                        "required": [
-                            "type",
-                            "data"
-                        ],
-                        "properties": {
-                            "type": {
-                                "const": "brand_grid"
-                            },
-                            "data": {
-                                "$ref": "../blocks/brand_grid.v1.json"
-                            }
-                        }
-                    },
-                    {
-                        "type": "object",
-                        "required": [
-                            "type",
-                            "data"
-                        ],
-                        "description": "Khối của plugin (hoặc loại Core mới hơn client): schema trong `components.schemas[\"block.<type>\"]` của `openapi.json` plugin. Client gặp loại không biết thì bỏ qua.",
-                        "properties": {
-                            "type": {
-                                "type": "string",
-                                "pattern": "^[a-z][a-z0-9_]*$",
-                                "not": {
-                                    "enum": [
-                                        "product_grid",
-                                        "brand_grid"
-                                    ]
-                                }
-                            },
-                            "data": {
-                                "type": "object",
-                                "additionalProperties": true
-                            }
-                        }
+                        "additionalProperties": true
                     }
-                ]
+                }
             },
-            "description": "null khi chưa cấu hình trang chủ. Mỗi phần tử khớp đúng một nhánh theo `type`: khối Core có schema `schemas/storefront/blocks/<type>.v1.json`; khối plugin theo nhánh mặc định (G15)."
+            "description": "null khi chưa cấu hình trang chủ, hoặc không khối nào đã lưu còn dùng được."
         },
         "meta": {
             "type": "object",

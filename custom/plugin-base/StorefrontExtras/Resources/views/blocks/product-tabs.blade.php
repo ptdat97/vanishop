@@ -1,6 +1,6 @@
 {{-- HTML render sẵn các tab xếp dọc (mỗi tab có tiêu đề); JS (extras.js) chuyển thành tab. --}}
 @if ($tabs !== [])
-    <section class="mb-16 md:mb-24" data-block="extras_product_tabs" data-extras-tabs>
+    <section class="mb-16 md:mb-24" data-layout="{{ $layout }}" data-block="extras_product_tabs" data-extras-tabs>
         @include('theme::partials.section-heading', ['title' => $title])
         <div role="tablist" class="mb-6 hidden flex-wrap gap-2" data-extras-tablist>
             @foreach ($tabs as $tab)
@@ -10,7 +10,7 @@
         @foreach ($tabs as $tab)
             <div role="tabpanel" class="mb-6" data-extras-panel="{{ $loop->index }}">
                 <h3 class="vani-panel-title mb-4 text-primary" data-extras-panel-title>{{ $tab['label'] }}</h3>
-                @include('theme::partials.product-grid', ['products' => $tab['products'], 'stagger' => false])
+                @include('theme::partials.product-set', ['products' => $tab['products'], 'layout' => $layout, 'label' => $tab['label']])
             </div>
         @endforeach
     </section>

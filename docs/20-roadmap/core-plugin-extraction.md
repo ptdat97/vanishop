@@ -86,7 +86,7 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 - Không làm test snapshot HTML trên `DemoSeeder`: test HTTP của Builder/Storefront API dùng lại mã `hero`/`rich_text` với plugin bundled bật sẵn, contract test khối chuyển sang plugin.
 
 
-**Vì sao.** Banner và nội dung chữ là content; [commerce-kernel §1.1](../02-architecture/commerce-kernel.md) giao nội dung cho plugin, và `vani.storefront-extras` đã có video hero, slideshow, lưới banner, nội dung Markdown. Core giữ `product_grid`, `brand_grid` (dữ liệu catalog).
+**Vì sao.** Banner và nội dung chữ là content; [commerce-kernel §1.1](../02-architecture/commerce-kernel.md) giao nội dung cho plugin, và `vani.storefront-extras` đã có video hero, slideshow, lưới banner, nội dung Markdown. Core khi đó giữ `product_grid`, `brand_grid`; 2026-12-27 Owner duyệt dồn nốt về `vani.storefront-extras` vì plugin luôn có sẵn và `product_grid` trùng Nhóm sản phẩm.
 
 **Rào cản đã kiểm tra.**
 - [PageBlocks.php:140-147](../../modules/Storefront/Application/PageBlocks.php) xử lý riêng `RichTextBlock` (giới hạn độ dài, chuẩn hoá HTML) — Core đang biết một block cụ thể.

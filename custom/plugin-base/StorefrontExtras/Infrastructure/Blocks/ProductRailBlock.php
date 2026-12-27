@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Storefront\Contracts\BlockLayout;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\Bestsellers;
-use Plugin\StorefrontExtras\Infrastructure\Layout;
 use Plugin\StorefrontExtras\Infrastructure\Links;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 use Plugin\StorefrontExtras\Infrastructure\Tone;
@@ -50,7 +50,7 @@ final class ProductRailBlock implements PrefetchesProductCards, StorefrontBlock
             ], help: 'vani-storefront-extras::texts.product_rail_block.calculated_over_help'),
             FieldDefinition::string('value', 'vani-storefront-extras::texts.repeater.source_value', max: 300),
             FieldDefinition::int('limit', 'vani-storefront-extras::texts.product_rail_block.number_products_1_24', help: 'vani-storefront-extras::texts.product_rail_block.default_12'),
-            Layout::field(),
+            BlockLayout::field(),
             Tone::field(),
             Links::field(),
         ];
@@ -72,7 +72,7 @@ final class ProductRailBlock implements PrefetchesProductCards, StorefrontBlock
         return [
             'overline' => trim((string) ($config['overline'] ?? '')),
             'title' => trim((string) ($config['title'] ?? '')),
-            'layout' => Layout::of($config, Layout::RAIL),
+            'layout' => BlockLayout::of($config, BlockLayout::RAIL),
             'tone' => Tone::of($config),
             'links' => Links::of($config),
             'products' => $source === self::BESTSELLERS

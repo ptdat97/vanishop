@@ -17,7 +17,7 @@ Theo [ADR-029](../19-adr/ADR-029-commerce-microkernel.md), Core chỉ giữ mặ
 | Số điện thoại | `international` (số dạng `+…`, và số trong nước ghép mã gọi nước của cửa hàng, không kiểm đầu số) | `vani.phone-vn` (0912…, 84…, +84…, số bàn 02…) |
 | Quy định của từng nước | Không có (giảm giá và giờ gửi tin không giới hạn) | `vani.compliance-vn` (chủ quản website và Bộ Công Thương ở chân trang, trần giảm 50%, giờ gửi tin 7–22 — [ADR-062](../19-adr/ADR-062-market-neutral-core.md)) |
 | Trang nội dung, chính sách | — | `vani.cms` (kèm trang khách phải đồng ý khi mở tài khoản và các phiên bản đã công bố) |
-| Khối trang chủ | `product_grid`, `brand_grid` | `vani.storefront-extras` (banner `hero`, văn bản `rich_text` và các khối nội dung — 0.5.184) |
+| Khối trang chủ | Cơ chế khối, trang chủ mặc định | `vani.storefront-extras` (nhóm sản phẩm, danh mục, bộ sưu tập, thương hiệu và các khối nội dung) |
 | Trình soạn thảo | `textarea` | `vani.tiptap-editor` (soạn thảo định dạng của Admin) |
 | Phân bổ kho | `reserved_locations` | |
 | Khuyến mãi | Engine + action `percent_off_product`, `percent_off_order`, `amount_off_product`, `amount_off_order` + voucher. **Không có rule điều kiện** trong Core — rule đến từ plugin (`vani.promotion-rules`) | |

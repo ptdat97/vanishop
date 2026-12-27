@@ -3,9 +3,11 @@
 // Chuỗi hiển thị từ server (ADR-049): nhãn định nghĩa, thông báo, lỗi — đọc bằng __('<namespace>::texts.<mục>.<khoá>').
 
 return [
-    'brand_grid_block' => [
-        'brand_grid' => 'Brand grid',
-        'title' => 'Title',
+    'block_layout' => [
+        'grid' => 'Even grid',
+        'label' => 'Layout',
+        'mosaic' => 'One large tile and small tiles',
+        'rail' => 'Horizontal rail',
     ],
     'brand_link_type' => [
         'brand' => 'Brand',
@@ -42,18 +44,6 @@ return [
         'block_type_does_not_exist' => 'The block type does not exist or its plugin is disabled.',
         'blocks' => ' blocks.',
         'most' => 'At most',
-    ],
-    'product_grid_block' => [
-        'brand' => 'Brand',
-        'category' => 'Category',
-        'category_collection_brand_slug' => 'Category/collection/brand slug',
-        'collections' => 'Collections',
-        'leave_empty_when_source_newest' => 'Leave empty when the source is "Newest".',
-        'newest' => 'Newest',
-        'number_products_1_24' => 'Number of products (1–24)',
-        'product_grid' => 'Product grid',
-        'source' => 'Source',
-        'title' => 'Title',
     ],
     'product_link_type' => [
         'products' => 'Products',

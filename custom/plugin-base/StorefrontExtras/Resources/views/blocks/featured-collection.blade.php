@@ -1,5 +1,5 @@
 @if ($url !== null && $products !== [])
-    <section @class(['mb-10 grid gap-6 lg:gap-10', 'md:grid-cols-2 md:items-start' => $image !== null]) data-block="extras_featured_collection">
+    <section @class(['mb-16 grid gap-6 md:mb-24 lg:gap-10', 'md:grid-cols-2 md:items-start' => $image !== null]) data-block="extras_featured_collection">
         @if ($image !== null)
             <div class="aspect-[4/5] overflow-hidden bg-subtle">
                 @include('theme::partials.image', [

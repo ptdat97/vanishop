@@ -7,11 +7,11 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 use Modules\Catalog\Contracts\ContentImages;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Storefront\Contracts\BlockLayout;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Modules\Storefront\Contracts\StorefrontBlockConfig;
 use Plugin\StorefrontExtras\Infrastructure\Categories;
 use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
-use Plugin\StorefrontExtras\Infrastructure\Layout;
 
 /**
  * Nhóm danh mục: mỗi ô một danh mục, danh mục con lấy từ cây danh mục. Ảnh của ô ghi đè ảnh danh mục; danh mục ẩn bị bỏ.
@@ -53,7 +53,7 @@ final class CategoryTilesBlock implements StorefrontBlock, StorefrontBlockConfig
                 FieldDefinition::media('media', 'vani-storefront-extras::texts.category_tiles_block.image', help: 'vani-storefront-extras::texts.category_tiles_block.image_help'),
                 FieldDefinition::media('media_mobile', 'vani-storefront-extras::texts.repeater.mobile_image'),
             ], max: self::TILES),
-            Layout::field(),
+            BlockLayout::field(),
         ];
     }
 
@@ -86,7 +86,7 @@ final class CategoryTilesBlock implements StorefrontBlock, StorefrontBlockConfig
             ];
         }
 
-        return ['title' => trim((string) ($config['title'] ?? '')), 'layout' => Layout::of($config, Layout::GRID), 'tiles' => $tiles];
+        return ['title' => trim((string) ($config['title'] ?? '')), 'layout' => BlockLayout::of($config, BlockLayout::GRID), 'tiles' => $tiles];
     }
 
     public function view(): string
