@@ -21,7 +21,6 @@ use Modules\Ordering\Contracts\CustomerOrders;
 use Modules\Shared\Support\AddressLines;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
-use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\OrderPresenter;
 use Modules\Storefront\Application\ReturnFormPresenter;
@@ -49,7 +48,6 @@ final class AccountController
         private readonly OrderPresenter $presenter,
         private readonly CustomerSignIn $signIn,
         private readonly SignedInCustomer $signedIn,
-        private readonly MenuPresenter $menus,
     ) {}
 
     public function login(Request $request): View|RedirectResponse

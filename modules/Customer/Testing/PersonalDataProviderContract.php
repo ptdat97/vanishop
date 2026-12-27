@@ -26,9 +26,13 @@ final class PersonalDataProviderContract
                 $customerId = $customer->call($this);
                 $entries = $provider()->entries($customerId);
 
+                $label = trim($provider()->label());
+
                 expect($provider()->code())->toMatch('/^[a-z0-9][a-z0-9_.-]*$/')
-                    ->and(trim($provider()->label()))->not->toBe('')->not->toContain('::')
-                    ->and($entries)->not->toBeEmpty()->each->toBeInstanceOf(PersonalDataEntry::class)
+                    ->and($label)->not->toBe('')
+                    ->and($label)->not->toContain('::')
+                    ->and($entries)->not->toBe([])
+                    ->and($entries)->toContainOnlyInstancesOf(PersonalDataEntry::class)
                     ->and($provider()->entries($customerId + 1_000_000))->toBe([]);
                 foreach ($entries as $entry) {
                     expect(trim($entry->item))->not->toBe('')->and($entry->item.$entry->content)->not->toContain('::');

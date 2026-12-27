@@ -1,5 +1,6 @@
 <?php
 
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Testing\RegistrationConsentContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
@@ -50,15 +51,16 @@ it('Admin công bố: giữ nguyên văn bản cũ, bỏ script, báo khi nội 
     $this->post($url)->assertSessionHas('error');
 
     $page = policyPage(['body' => '<p>Đổi trả 7 ngày</p><script>alert(1)</script>']);
-    $this->get($url)->assertInertia(fn ($inertia) => $inertia->component('Cms::Policies/Index')->where('current', null)->where('hasChanges', true)->where('documents.0.label', 'Điều khoản'));
+    $this->get($url)->assertInertia(fn (Assert $inertia) => $inertia->component('Cms::Policies/Index')->where('current', null)->where('hasChanges', true)->where('documents.0.label', 'Điều khoản'));
     $this->post($url, ['note' => 'Bản đầu'])->assertSessionHas('success');
     $this->post($url)->assertSessionHas('error');
-    $this->get($url)->assertInertia(fn ($inertia) => $inertia->where('current', 1)->where('hasChanges', false)->where('versions.0.note', 'Bản đầu')->has('versions', 1));
+    $this->get($url)->assertInertia(fn (Assert $inertia) => $inertia->where('current', 1)->where('hasChanges', false)->where('versions.0.note', 'Bản đầu')->has('versions', 1));
 
     $page->update(['body' => '<p>Đổi trả 30 ngày</p>']);
-    $this->get($url)->assertInertia(fn ($inertia) => $inertia->where('hasChanges', true));
+    $this->get($url)->assertInertia(fn (Assert $inertia) => $inertia->where('hasChanges', true));
     $this->post($url)->assertSessionHas('success');
-    expect(app(PolicyVersions::class)->find(1)['documents']['vi'][0])->toBe(['label' => 'Điều khoản', 'url' => url('/trang/dieu-khoan'), 'html' => '<p>Đổi trả 7 ngày</p>'])
+    // toEqual: cột JSON của MySQL không giữ thứ tự khoá.
+    expect(app(PolicyVersions::class)->find(1)['documents']['vi'][0])->toEqual(['label' => 'Điều khoản', 'url' => url('/trang/dieu-khoan'), 'html' => '<p>Đổi trả 7 ngày</p>'])
         ->and(app(PolicyVersions::class)->currentNumber())->toBe(2);
 });
 
@@ -69,7 +71,7 @@ it('xem lại một phiên bản: người xem nội dung hoặc xem khách; cô
     $url = '/admin/plugins/vani-cms/policies';
 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'customers.view'])->create(), 'staff');
-    $this->get("{$url}/1")->assertInertia(fn ($page) => $page->component('Cms::Policies/Show')->where('documents.0.items.0.html', '<p>Đổi trả 7 ngày</p>'));
+    $this->get("{$url}/1")->assertInertia(fn (Assert $page) => $page->component('Cms::Policies/Show')->where('documents.0.items.0.html', '<p>Đổi trả 7 ngày</p>'));
     $this->get("{$url}/9")->assertNotFound();
     $this->get($url)->assertForbidden();
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Pricing\Application;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Pricing\Contracts\Data\PriceDecision;
@@ -40,16 +41,24 @@ final readonly class PriceExplanations
         $prices = $this->prices->forVariants($ids, new PricingContext(time(), customerGroupId: $customerGroupId));
         $names = $this->lists->names($this->codes($prices));
 
-        return $page->setCollection(collect($ids)->map(function (int $id) use ($found, $prices, $names): array {
-            $variant = $found[$id] ?? null;
+        return $page->setCollection(collect(array_values(array_map(
+            fn (int $id): array => $this->row($id, $found[$id] ?? null, $prices[$id] ?? null, $names),
+            $ids,
+        ))));
+    }
 
-            return [
-                'id' => $id,
-                'sku' => $variant->sku ?? "#{$id}",
-                'product' => $variant === null ? null : trim($variant->productName.' '.VariantOptionsText::label($variant->options)),
-                ...$this->explain($prices[$id] ?? null, $names),
-            ];
-        }));
+    /**
+     * @param  array<string, string>  $names
+     * @return array<string, mixed>
+     */
+    private function row(int $id, ?VariantData $variant, ?ResolvedPrice $price, array $names): array
+    {
+        return [
+            'id' => $id,
+            'sku' => $variant->sku ?? "#{$id}",
+            'product' => $variant === null ? null : trim($variant->productName.' '.VariantOptionsText::label($variant->options)),
+            ...$this->explain($price, $names),
+        ];
     }
 
     /**

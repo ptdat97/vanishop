@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Application\AccountLifecycle;
 use Modules\Customer\Application\AuthService;
@@ -86,7 +87,7 @@ it('Admin: trang khách có lịch sử phiên bản kèm link của plugin; phi
     H::requireTerms('1');
 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'customers.view'])->create(), 'staff');
-    $this->get("/admin/customers/{$customer->public_id}")->assertInertia(fn ($page) => $page
+    $this->get("/admin/customers/{$customer->public_id}")->assertInertia(fn (Assert $page) => $page
         ->where('terms.history.0.version', '1')->where('terms.history.0.url', 'https://shop.test/admin/terms/1')
         ->where('terms.history.1.version', 'cu')->where('terms.history.1.url', null));
 });

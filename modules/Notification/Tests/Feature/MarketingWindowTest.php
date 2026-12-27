@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Carbon;
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Customer\Application\ConsentService;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Contracts\Extensions;
@@ -80,8 +81,8 @@ it('Admin đổi khung giờ: có tác dụng ngay với tin đang chờ; giờ 
     $url = '/admin/notifications/channels';
     $save = fn (array $hours) => $this->put($url, ['mode' => 'all', 'order' => ['mail', 'sms'], ...$hours]);
 
-    $this->get($url)->assertInertia(fn ($page) => $page->where('marketingHours', ['from' => '07:00', 'to' => '22:00']));
-    $this->get('/admin/notifications/logs')->assertInertia(fn ($page) => $page->where('logs.0.error', __('notification::labels.log_error')[MarketingWindow::WAITING]));
+    $this->get($url)->assertInertia(fn (Assert $page) => $page->where('marketingHours', ['from' => '07:00', 'to' => '22:00']));
+    $this->get('/admin/notifications/logs')->assertInertia(fn (Assert $page) => $page->where('logs.0.error', __('notification::labels.log_error')[MarketingWindow::WAITING]));
     $save(['marketing_hours' => ['from' => '22:00', 'to' => '07:00']])->assertSessionHasErrors('marketing_hours.to');
     $save(['marketing_hours' => ['from' => '8h', 'to' => '20:00']])->assertSessionHasErrors('marketing_hours.from');
     $save(['marketing_hours' => ['from' => '08:00', 'to' => '23:00']])->assertSessionHasNoErrors();

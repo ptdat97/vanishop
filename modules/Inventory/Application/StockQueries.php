@@ -83,7 +83,7 @@ final class StockQueries implements StockJournal
     /**
      * Thẻ kho của SKU cho Admin: mới nhất trước, phân trang, lọc theo kho và loại biến động.
      *
-     * @return LengthAwarePaginator<int, array<string, mixed>> dòng như `movements()`
+     * @return LengthAwarePaginator<int, array{id: int, at: ?string, location: string, type: string, on_hand_delta: int, reserved_delta: int, on_hand_after: int, reserved_after: int, cause: ?string, reason: ?string, reference: ?string, actor: ?string}> dòng như `movements()`
      */
     public function movementPage(int $variantId, ?int $locationId, ?MovementType $type, int $perPage): LengthAwarePaginator
     {

@@ -1,19 +1,25 @@
 <?php
 
-use Illuminate\Support\Env;
 use Spatie\Backup\Tasks\Backup\DbDumperFactory;
 
 /** Đọc lại file config với biến môi trường cho trước, rồi trả môi trường như cũ. */
 function configWithEnv(string $file, array $variables): array
 {
-    $repository = Env::getRepository();
-    foreach ($variables as $name => $value) {
-        $repository->set($name, $value);
-    }
+    // Ghi thẳng, không qua Env::getRepository(): kho đó không ghi đè biến có sẵn của tiến trình (pest --parallel, biến của shell).
+    $write = function (string $name, ?string $value): void {
+        putenv($value === null ? $name : "{$name}={$value}");
+        if ($value === null) {
+            unset($_ENV[$name], $_SERVER[$name]);
+        } else {
+            $_ENV[$name] = $_SERVER[$name] = $value;
+        }
+    };
+    $before = array_map(fn (string $name): ?string => $_SERVER[$name] ?? $_ENV[$name] ?? (getenv($name) === false ? null : getenv($name)), array_combine(array_keys($variables), array_keys($variables)));
+    array_walk($variables, fn (string $value, string $name) => $write($name, $value));
     try {
         return require config_path("{$file}.php");
     } finally {
-        array_map($repository->clear(...), array_keys($variables));
+        array_walk($before, fn (?string $value, string $name) => $write($name, $value));
     }
 }
 

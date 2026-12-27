@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redis;
 use Modules\Notification\Application\Mail\MailSettings;
 use Modules\Shared\Contracts\Settings;
@@ -129,6 +131,8 @@ it('vani:security:check: cache Redis trùng DB với queue/phiên → cảnh bá
         'queue.default' => 'database', 'session.driver' => 'database', 'cache.default' => 'redis',
         'database.redis.default.database' => '0', 'database.redis.cache.database' => '1',
     ]);
+    // Kiểm cấu hình, không cần máy chủ Redis: store `redis` ghi vào bộ nhớ.
+    Cache::extend('redis', fn () => Cache::repository(new ArrayStore));
     $this->artisan('vani:security:check')->doesntExpectOutputToContain('Cache Redis')->assertSuccessful();
 
     config(['database.redis.cache.database' => '0']);
