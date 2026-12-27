@@ -73,7 +73,10 @@ it('validate theo fields của từng loại; loại không có bị từ chối
 });
 
 it('không khối nào đã lưu còn dùng được thì hiện trang chủ mặc định; còn một khối thì giữ trang đã dựng', function () {
-    $save = fn (array $blocks) => app(Settings::class)->set(BuilderEngine::SETTING, $blocks);
+    $save = function (array $blocks): void {
+        app(Settings::class)->set('core', 'storefront.builder.home', $blocks);
+        app()->forgetInstance(BuilderEngine::class);
+    };
     $gone = ['type' => 'plugin_da_tat', 'config' => []];
 
     $save([$gone]);
