@@ -70,7 +70,7 @@ it('modules/ không gắn mã implementation hay id của plugin (Core không bi
         if ($file->getExtension() !== 'php' || preg_match('#/(Tests|[Rr]esources|[Dd]atabase)/#', $path) === 1) {
             continue;
         }
-        $class = 'Plugin\\'.str_replace('/', '\\', substr(preg_replace('#^.*/custom/(?:plugin|extra)/#', '', $path), 0, -4));
+        $class = 'Plugin\\'.str_replace('/', '\\', substr(preg_replace('#^.*/custom/(?:plugin-base|plugin)/#', '', $path), 0, -4));
         if (! class_exists($class) || (new ReflectionClass($class))->isAbstract()) {
             continue;
         }
@@ -116,7 +116,7 @@ it('giao diện Core (Vue, TS, Blade) không gắn mã implementation hay id c�
         if ($file->getExtension() !== 'php' || preg_match('#/(Tests|[Rr]esources|[Dd]atabase)/#', $path) === 1) {
             continue;
         }
-        $class = 'Plugin\\'.str_replace('/', '\\', substr(preg_replace('#^.*/custom/(?:plugin|extra)/#', '', $path), 0, -4));
+        $class = 'Plugin\\'.str_replace('/', '\\', substr(preg_replace('#^.*/custom/(?:plugin-base|plugin)/#', '', $path), 0, -4));
         if (! class_exists($class) || (new ReflectionClass($class))->isAbstract()) {
             continue;
         }
@@ -193,7 +193,7 @@ it('R35: plugin không thay binding, không kế thừa class nội bộ của C
         if ($file->getExtension() !== 'php' || preg_match('#/Tests/#', $path) === 1) {
             continue;
         }
-        $relative = preg_replace('#^.*/custom/(?:plugin|extra)/#', '', $path);
+        $relative = preg_replace('#^.*/custom/(?:plugin-base|plugin)/#', '', $path);
         $source = (string) file_get_contents($path);
         $line = fn (int $offset): int => substr_count($source, "\n", 0, $offset) + 1;
 

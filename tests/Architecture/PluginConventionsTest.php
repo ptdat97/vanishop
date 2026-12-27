@@ -87,11 +87,12 @@ it('ADR-063: build quét cả hai thư mục plugin (thiếu một thì trang ho
         base_path('tsconfig.json'), ...(glob(base_path('custom/theme/*/css/app.css')) ?: [])];
     $missing = [];
     foreach ($files as $file) {
-        preg_match_all('#[\'"]([^\'"\n]*/)?plugin(/\*/[^\'"\n]*)[\'"]#', $source = (string) file_get_contents($file), $patterns, PREG_SET_ORDER);
+        preg_match_all('#[\'"]([^\'"\n]*/)?(plugin|plugin-base)(/\*/[^\'"\n]*)[\'"]#', $source = (string) file_get_contents($file), $patterns, PREG_SET_ORDER);
         expect($patterns)->not->toBeEmpty(basename($file).' không quét plugin nào?');
-        foreach ($patterns as [, $prefix, $rest]) {
-            if (! str_contains($source, "{$prefix}extra{$rest}")) {
-                $missing[] = str_replace(base_path().'/', '', $file).": {$prefix}extra{$rest}";
+        foreach ($patterns as [, $prefix, $directory, $rest]) {
+            $other = $prefix.($directory === 'plugin' ? 'plugin-base' : 'plugin').$rest;
+            if (! str_contains($source, $other)) {
+                $missing[] = str_replace(base_path().'/', '', $file).": {$other}";
             }
         }
     }

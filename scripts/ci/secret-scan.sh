@@ -8,7 +8,8 @@ set -euo pipefail
 version='8.30.1'
 sha256='551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+# SECRET_SCAN_ROOT: quét repo khác, vd. vanishop-plugins ở custom/plugin (có .gitleaks.toml riêng).
+root="${SECRET_SCAN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
 
 # Clone nông chỉ thấy commit cuối: quét vẫn "đạt" nhưng bỏ sót lịch sử.
 if [[ "$(git -C "$root" rev-parse --is-shallow-repository)" != 'false' ]]; then

@@ -242,10 +242,12 @@ vanishop/
 │   └── Storefront/
 │
 ├── custom/
-│   ├── plugin/
+│   ├── plugin-base/        # plugin hệ thống, đi cùng Core
 │   │   ├── Cod/
 │   │   ├── BankTransfer/
 │   │   └── ...
+│   │
+│   ├── plugin/             # plugin tuỳ chọn, repo vanishop-plugins (có thể vắng mặt)
 │   │
 │   └── theme/
 │       └── vani-base/
@@ -348,6 +350,14 @@ git clone https://github.com/ptdat97/vanishop.git
 
 cd vanishop
 ```
+
+Repo này gồm Core và 10 plugin hệ thống, chạy được một mình. 29 plugin tuỳ chọn (báo cáo, khuyến mãi, nhiều kho…) nằm ở repo `vanishop-plugins` ([ADR-063](docs/19-adr/ADR-063-optional-plugins-separate.md)). Cần chúng thì clone vào `custom/plugin` trước khi cài dependencies:
+
+```bash
+git clone https://github.com/ptdat97/vanishop-plugins.git custom/plugin
+```
+
+Cách làm việc với hai repo: `custom/plugin/README.md` sau khi clone.
 
 ### 2. Cài đặt dependencies
 

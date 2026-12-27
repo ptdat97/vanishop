@@ -1,7 +1,7 @@
 # Tách plugin tuỳ chọn khỏi Core
 
 - Ngày: 2026-12-27 · Yêu cầu: tách `vanishop` thành hai git (Core, plugin) để phát triển Core độc lập · Quyết định: [ADR-063](../../docs/19-adr/ADR-063-optional-plugins-separate.md)
-- Trạng thái: giai đoạn 1 xong; giai đoạn 2, 3 chờ Owner duyệt
+- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong trừ mục 4, 5; giai đoạn 3 chờ Owner duyệt
 
 ## Giai đoạn 1 — tách ranh giới, vẫn một repo
 
@@ -12,18 +12,18 @@
 | 3 | Test kiến trúc lấy danh sách plugin từ `tests/plugins.php` | ✅ |
 | 4 | 10 plugin hệ thống sang `custom/plugin-base`; 29 plugin tuỳ chọn ở lại `custom/plugin` (Owner chọn 2026-12-27, thay phương án `custom/extra`) | ✅ |
 | 5 | Test Core không dùng plugin tuỳ chọn; test phối hợp sang `custom/plugin/tests` | ✅ |
-| 6 | Job CI `core-only` | ✅ |
+| 6 | Job CI `core-only` (bỏ ở giai đoạn 2: mọi job của Core đều chạy khi không có `custom/plugin`) | ✅ |
 
 ## Giai đoạn 2 — tách repo
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| 1 | `git filter-repo` trên một bản clone → `vanishop-plugins`. Giữ cả đường dẫn cũ `custom/plugin/<Tên>` của 29 plugin để không mất lịch sử. Không viết lại lịch sử `vanishop` | ⬜ |
-| 2 | Bỏ `custom/plugin` khỏi Core, thêm `/custom/plugin` vào `.gitignore` | ⬜ |
-| 3 | CI plugin: checkout Core theo `CORE_REF`, chạy suite Plugins, Architecture, Browser, Concurrency; lượt hằng đêm với Core `main` | ⬜ |
+| 1 | `git filter-repo` trên một bản clone → `vanishop-plugins`. Giữ cả đường dẫn cũ `custom/plugin/<Tên>` của 29 plugin để không mất lịch sử. Không viết lại lịch sử `vanishop` | ✅ |
+| 2 | Bỏ `custom/plugin` khỏi Core, thêm `/custom/plugin` vào `.gitignore` | ✅ |
+| 3 | CI plugin: checkout Core theo `CORE_REF`, chạy suite Plugins, Architecture, Browser, Concurrency; lượt hằng đêm với Core `main` | ✅ |
 | 4 | `plugin-versions.snapshot`: tách phần của plugin tuỳ chọn sang repo plugin (hiện bỏ qua ở giai đoạn `dev`) | ⬜ |
 | 5 | Chuyển đặc tả plugin tuỳ chọn trong `docs/05-plugin/specs`; `CHANGELOG-extension` ở lại Core | ⬜ |
-| 6 | Quét khoá lộ, clean-room, Pint cho repo plugin | ⬜ |
+| 6 | Quét khoá lộ, clean-room, Pint cho repo plugin | ✅ |
 
 ## Giai đoạn 3 — deploy
 
@@ -32,9 +32,9 @@
 | 1 | Bản phát hành = SHA plugin + `CORE_REF` của nó | ⬜ |
 | 2 | `deploy-gate.sh` kiểm CI của cả hai repo và thay đổi chưa commit trong `custom/plugin` | ⬜ |
 | 3 | Chặn deploy khi plugin đang bật trong DB mà thiếu mã nguồn | ⬜ |
-| 4 | Diễn tập ở `vanishop-staging` | ⬜ |
+| 4 | Diễn tập ở staging (thư mục `vanishop-staging` không còn trên máy dev 2026-12-27) | ⬜ |
 
 ## Lưu ý
 
 - Sau khi gộp giai đoạn 1 vào máy đang chạy: `composer dump-autoload`, `npm run build`, `php artisan optimize` (hoặc `vani:plugin:cache`). Cache plugin cũ giữ đường dẫn cũ của plugin hệ thống.
-- Quyết định có tách repo hay không dựa vào tỷ lệ commit chạm cả Core lẫn plugin tuỳ chọn: 72% (93/130) từ 2026-12-15 tới 2026-12-27.
+- Owner duyệt tách repo 2026-12-27, khi 72% (93/130) commit chạm plugin tuỳ chọn từ 2026-12-15 cũng sửa Core: những việc đó giờ cần hai commit.

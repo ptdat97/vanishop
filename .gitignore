@@ -24,6 +24,9 @@
 /storage/pail
 _ide_helper.php
 
+# Plugin tuỳ chọn: repo vanishop-plugins, clone vào đây (ADR-063)
+/custom/plugin
+
 # Log, cache công cụ, kết quả test
 *.log
 .php-cs-fixer.cache

@@ -344,6 +344,8 @@ chmod -R 2775 /var/www/vanishop/shared
 setfacl -R -m u:www-data:rwX -m d:u:www-data:rwX /var/www/vanishop/shared   # PHP-FPM, worker, cron đều ghi được
 ```
 
+> **Chưa hỗ trợ hai repo ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md), giai đoạn 3).** Repo Core không còn chứa plugin tuỳ chọn. Làm đúng các bước dưới sẽ ra bản thiếu mã của plugin đang bật, và `deploy-gate.sh` chưa phát hiện được. Chưa deploy bản sau 2026-12-27 cho tới khi xong giai đoạn 3.
+
 Tạo release đầu tiên với user `deploy`. Asset Vite build ở CI hoặc máy dev (`npm ci && npm run build`) rồi chép `public/build` lên. Máy chủ không cần Node.js (§1).
 
 ```bash

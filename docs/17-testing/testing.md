@@ -27,7 +27,7 @@
 | **Trình duyệt** | Admin Form Standard (lưu liên tiếp, xung đột, lỗi tại ô, cảnh báo rời trang), Toaster, Dialog (focus trap, trả focus, khoá cuộn); màn hình vận hành; storefront (chọn biến thể, giỏ, header, ngân sách JS/CSS) | SQLite in-memory | `tests/Browser` (Pest Browser, group `browser`) |
 | **End-to-End** | Trình duyệt: tìm → sản phẩm → giỏ → thanh toán COD → trang đơn → tra cứu. API: giỏ → COD → giao → hoàn tất. Chưa có: đi hết tới giao hàng trên trình duyệt | SQLite in-memory | `tests/Browser/OrderJourneyTest.php`, `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php` |
 
-`phpunit.xml`/`Pest.php` khai báo testsuite bao gồm `modules/*/Tests` và `custom/{plugin,plugin-base}/*/Tests`. CI chạy thêm một lượt không có `custom/plugin` (job `core-only`): test trong `modules/` và `tests/` không được dùng plugin tuỳ chọn.
+`phpunit.xml`/`Pest.php` khai báo testsuite bao gồm `modules/*/Tests` và `custom/{plugin,plugin-base}/*/Tests`. CI của Core chạy khi không có `custom/plugin`; CI của `vanishop-plugins` chạy Core và plugin cùng nhau ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)): test trong `modules/` và `tests/` không được dùng plugin tuỳ chọn.
 
 ## 2. Test bắt buộc theo capability
 

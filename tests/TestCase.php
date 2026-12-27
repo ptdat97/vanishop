@@ -169,6 +169,6 @@ abstract class TestCase extends BaseTestCase
     /** Test trình duyệt thật (tests/Browser, custom/plugin/tests/Browser): trang tải tài nguyên plugin qua HTTP. */
     private static function servesPluginAssets(): bool
     {
-        return preg_match('/^P\\\\(Custom\\\\extra\\\\)?tests\\\\Browser\\\\/i', static::class) === 1;
+        return preg_match('/^P\\\\(Custom\\\\plugin\\\\)?tests\\\\Browser\\\\/i', static::class) === 1;
     }
 }

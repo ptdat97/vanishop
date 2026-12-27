@@ -1,0 +1,2 @@
+# Tìm kiếm (ripgrep, VS Code) vẫn thấy plugin tuỳ chọn dù .gitignore bỏ qua thư mục này (ADR-063)
+!/custom/plugin
