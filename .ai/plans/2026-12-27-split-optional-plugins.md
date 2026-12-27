@@ -1,7 +1,7 @@
 # Tách plugin tuỳ chọn khỏi Core
 
 - Ngày: 2026-12-27 · Yêu cầu: tách `vanishop` thành hai git (Core, plugin) để phát triển Core độc lập · Quyết định: [ADR-063](../../docs/19-adr/ADR-063-optional-plugins-separate.md)
-- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong; giai đoạn 3 xong mục 1–3 (Owner duyệt 2026-12-27)
+- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong; giai đoạn 3 xong mục 1–4, còn mục 5 (Owner duyệt 2026-12-27)
 
 ## Giai đoạn 1 — tách ranh giới, vẫn một repo
 
@@ -32,7 +32,10 @@
 | 1 | Bản phát hành = SHA plugin + `CORE_REF` của nó ([production §4.6, §5](../../docs/18-operations/production.md)) | ✅ |
 | 2 | `deploy-gate.sh` kiểm CI của cả hai repo và thay đổi chưa commit trong `custom/plugin`; `CORE_REF` phải khớp | ✅ |
 | 3 | Chặn deploy khi plugin đang bật trong DB mà thiếu mã nguồn (`vani:install`, trước migrate) hoặc bản build thiếu trang của plugin (`vani:production:check`) | ✅ |
-| 4 | Diễn tập ở staging (thư mục `vanishop-staging` không còn trên máy dev 2026-12-27) | ⬜ |
+| 4 | Diễn tập trên máy dev theo production §4.6, §5, §8: thư mục release, database riêng, 39 plugin, dữ liệu mẫu; nâng từ bản trước khi tách (`54d509d23`), thử thiếu `custom/plugin`, rollback | ✅ |
+| 5 | Diễn tập trên máy staging Linux (Nginx, PHP-FPM, queue, cron, Docker §13) và cổng deploy với CI xanh thật | ⬜ |
+
+Mục 4 tìm ra và đã sửa: `vani:install`, `vani:plugin:doctor` trả mã 1 ở thư mục release mới vì chưa có cache nạp plugin; `deploy-gate.sh` từ chối khi `storage` đã thay bằng link.
 
 ## Lưu ý
 
