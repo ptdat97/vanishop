@@ -7,6 +7,7 @@
 return [
     'price_list_type' => ['base' => 'Giá niêm yết (base)', 'sale' => 'Khuyến mãi (sale)', 'member' => 'Thành viên (member)'],
     'price_list_status' => ['active' => 'Đang dùng', 'inactive' => 'Tắt'],
+    'explain' => ['no_price' => 'Chưa có giá: không bảng giá nào đang hiệu lực có SKU này, hoặc các bảng có giá đều đang ngoài khung giờ hay hết suất.'],
     'history' => ['system' => 'Hệ thống', 'staff_removed' => 'Nhân viên đã xoá'],
     'matrix' => ['label' => 'Giá', 'price' => 'Giá bán (niêm yết)', 'compare_at' => 'Giá so sánh', 'compare_at_help' => 'Giá gạch ngang; để trống nếu không giảm.'],
     'import_status' => ['change' => 'Đổi giá', 'new' => 'Thêm vào bảng giá', 'same' => 'Không đổi', 'invalid' => 'Giá không đọc được', 'compare' => 'Giá gạch phải lớn hơn giá', 'unknown_sku' => 'Không có SKU', 'duplicate' => 'Trùng SKU, dùng dòng sau'],

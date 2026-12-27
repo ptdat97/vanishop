@@ -84,6 +84,7 @@ compare-at',
         'max_discount_percent_help' => 'Sale prices and promotions cannot go below the list price by more than this. 100 = no limit. Leave empty = follow the rules of the store’s country, if any.',
     ],
     'tabs' => [
+        'pricing_explain' => 'Explain price',
         'pricing_price_lists' => 'Price lists',
         'pricing_history' => 'Price history',
     ],

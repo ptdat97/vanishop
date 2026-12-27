@@ -242,6 +242,7 @@ return [
         'image' => 'Image',
         'inactive_discontinued' => '· :inactive discontinued',
         'internal' => ' (internal)',
+        'explain_price' => 'Explain price',
         'inventory' => 'Inventory',
         'keep_one_sku_drops_colour' => 'Keep one SKU (drops colour/size, keeps id, orders, stock, price, images); the other SKUs are deleted.',
         'leave_empty_save_product_without' => 'Leave empty to save the product without a SKU.',

@@ -113,6 +113,7 @@ final class PricingServiceProvider extends ModuleServiceProvider
         $navigation->add('pricing', 'pricing::texts.pricing_service_provider.selling_price', 'admin.pricing.home', 'pricing.view', 120, group: 'catalog');
         $navigation->tab('pricing', 'price-lists', 'pricing::texts.tabs.pricing_price_lists', 'admin.pricing.price-lists.index', 'pricing.view', 10);
         $navigation->tab('pricing', 'history', 'pricing::texts.tabs.pricing_history', 'admin.pricing.history', 'pricing.view', 20);
+        $navigation->tab('pricing', 'explain', 'pricing::texts.tabs.pricing_explain', 'admin.pricing.explain', 'pricing.view', 30);
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-home.php'));
         $this->loadAdminSectionRoutes('pricing', $this->modulePath('Http/routes/admin-workspace.php'));

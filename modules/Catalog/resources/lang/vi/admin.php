@@ -242,6 +242,7 @@ return [
         'image' => 'Ảnh',
         'inactive_discontinued' => '· :inactive ngừng bán',
         'internal' => ' (nội bộ)',
+        'explain_price' => 'Giải thích giá',
         'inventory' => 'Tồn kho',
         'keep_one_sku_drops_colour' => 'Giữ một SKU (bỏ màu/size, giữ id, đơn, tồn, giá, ảnh); các SKU còn lại bị xoá.',
         'leave_empty_save_product_without' => 'Để trống thì lưu sản phẩm chưa có SKU.',

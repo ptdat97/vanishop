@@ -3,6 +3,17 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'explain_index' => [
+        'title' => 'Explain price',
+        'subtitle' => 'Why a SKU has its current price. Discount codes and cart promotions are not included; for placed orders see the order page.',
+        'group' => 'Customer group',
+        'everyone' => 'Regular customers',
+        'selling' => 'Selling price',
+        'reason' => 'Reason',
+        'considered' => 'Price lists considered',
+        'priority' => 'priority :priority',
+        'empty' => 'No SKUs.',
+    ],
     'history_index' => [
         'all_price_lists' => 'All price lists',
         'changed' => 'Changed by',

@@ -861,7 +861,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | `vani:catalog:search-index` | `--repair` | 03:25 | So kết quả tìm kiếm với dữ liệu sản phẩm. `--repair` dựng lại khi sai (vài giây, lưu sản phẩm phải chờ). *Mã thoát 1* khi còn sai. Bắt buộc chạy sau khi nạp bản sao lưu (§9) |
 | `vani:pricing:sync-list-prices` | | 03:10 | Tính lại giá set theo giá các món, rồi ghi giá niêm yết thấp nhất sang Catalog để lọc/sắp xếp theo giá. Chạy lại an toàn |
 | `vani:pricing:sync-sale-prices` | | Mỗi phút | Tính lại giá bán thấp nhất khi đã qua mốc lịch bảng giá |
-| `vani:pricing:explain` | `{sku}`, `--customer=` | | Giải thích giá hiện tại của SKU: bảng giá đã xét, lý do thắng, bảng bị loại, plugin đổi giá. Dùng khi khách hoặc nhân viên hỏi "sao giá này" |
+| `vani:pricing:explain` | `{sku}`, `--customer=` | | Giải thích giá hiện tại của SKU: bảng giá đã xét, lý do thắng, bảng bị loại, plugin đổi giá. Dùng khi khách hoặc nhân viên hỏi "sao giá này". Nhân viên xem ở Admin → Giá bán → Giải thích giá; lệnh xét thêm được một khách cụ thể |
 | `vani:media:cache` | `--clear`, `--warm` | | Xoá và/hoặc tạo trước ảnh thu nhỏ (`public/cache`). Chạy sau khi đổi kích thước, chất lượng, bật/tắt `vani.media-webp` (operations §5). Nhiều máy: chạy trên từng máy |
 | `vani:page-cache:invalidate` | `--all` | Mỗi phút | Xoá cache trang theo tag đang chờ. `--all` xoá ngay toàn bộ, tương đương nút Admin → Giao diện → Xoá cache trang |
 | `vani:page-cache:tags` | `{url}` | | Xem trạng thái cache và tag của một trang công khai. Dùng khi trang không cập nhật |

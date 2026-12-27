@@ -646,6 +646,7 @@ final class ProductController
             'insights' => $product === null ? [] : Inertia::defer(fn (): array => app(AdminScreen::class)->insights('product', $product->id)),
             // Lưới tồn kho lọc theo sản phẩm (module Inventory — link theo tên route, Catalog không phụ thuộc Inventory).
             'stockUrl' => $product !== null && Route::has('admin.inventory.stock.index') && Gate::allows('inventory.view') ? route('admin.inventory.stock.index', ['product' => $product->product_code]) : null,
+            'priceExplainUrl' => $product !== null && Route::has('admin.pricing.explain') && Gate::allows('pricing.view') ? route('admin.pricing.explain', ['q' => $product->product_code]) : null,
             'categories' => $tree->options(),
             'brands' => $this->queries->brands()->map(fn (Brand $brand): array => ['id' => $brand->id, 'label' => $brand->name])->all(),
             // Khối Thuộc tính luôn hiện (kể cả khi chưa có thuộc tính): tạo nhanh tại form, link tới trang quản lý.

@@ -3,6 +3,17 @@
 // Chuỗi giao diện Vue của Admin (ADR-049) — đọc bằng t('<namespace>::admin.<trang>.<khoá>').
 
 return [
+    'explain_index' => [
+        'title' => 'Giải thích giá',
+        'subtitle' => 'Vì sao SKU đang có giá này. Chưa tính mã giảm giá và khuyến mãi áp ở giỏ hàng; giá của đơn đã đặt xem ở trang đơn.',
+        'group' => 'Nhóm khách',
+        'everyone' => 'Khách thường',
+        'selling' => 'Giá bán',
+        'reason' => 'Lý do',
+        'considered' => 'Bảng giá đã xét',
+        'priority' => 'ưu tiên :priority',
+        'empty' => 'Không có SKU nào.',
+    ],
     'history_index' => [
         'all_price_lists' => 'Mọi bảng giá',
         'changed' => 'Người đổi',

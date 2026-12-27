@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Pricing\Http\Controllers\Admin\PriceExplanationController;
 use Modules\Pricing\Http\Controllers\Admin\PriceHistoryController;
 use Modules\Pricing\Http\Controllers\Admin\PriceListController;
 
@@ -20,6 +21,7 @@ Route::post('price-lists/{priceList}/import/{token}', [PriceListController::clas
 Route::post('price-lists/{priceList}/remove', [PriceListController::class, 'removePrices'])->name('price-lists.remove');
 Route::post('price-lists/{priceList}/deactivate', [PriceListController::class, 'deactivate'])->name('price-lists.deactivate');
 Route::get('history', [PriceHistoryController::class, 'index'])->name('history');
+Route::get('explain', [PriceExplanationController::class, 'index'])->name('explain');
 Route::post('base-prices/bulk', [PriceListController::class, 'bulkBasePrice'])->name('base-prices.bulk');
 Route::post('base-prices/bulk/preview', [PriceListController::class, 'previewBulkBasePrice'])->name('base-prices.bulk.preview');
 Route::put('base-prices/{productId}', [PriceListController::class, 'setProductBasePrice'])->whereNumber('productId')->name('base-prices.product');

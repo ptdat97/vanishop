@@ -119,6 +119,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Lịch sử | Nhật ký đổi giá (`price_history`) | `history` |
 | Hạn mức giá | Giới hạn số lượng mua theo giá (`PriceQuotas`), trả lượt khi huỷ đơn/huỷ dòng | — |
 | Storefront | Giá thành viên cho khách đăng nhập | `GET /me/prices` |
+| Giải thích giá | Vì sao SKU đang có giá này: bảng giá thắng, các bảng đã xét, bảng bị loại; theo khách thường hoặc nhóm khách. Nút ở trang sản phẩm | `pricing/explain` |
 | Lịch | Tính lại giá set, đồng bộ giá niêm yết và giá bán vào chỉ mục (03:10); tính lại giá bán khi qua mốc lịch bảng giá (mỗi phút) | `vani:pricing:sync-list-prices`, `vani:pricing:sync-sale-prices` |
 | Phản ứng event | `PriceChanged` → đồng bộ giá niêm yết và giá bán; `ProductDuplicated` → chép giá; `PriceChanged`/`ProductUpdated` → tính lại giá set; `ProductListingProjected` → chỉ mục giá, giá bán. Hạn mức do Ordering trả trong transaction huỷ đơn | — |
 

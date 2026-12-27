@@ -38,6 +38,7 @@ const props = defineProps<{
     baseUrl: string;
     linkTypesUrl: string;
     stockUrl?: string | null;
+    priceExplainUrl?: string | null;
     labels: CatalogLabels;
     defaultWeightGram: number;
     /** Dữ liệu còn thiếu của sản phẩm (nhãn đã dịch) — rỗng khi đủ hoặc khi thêm mới. */
@@ -293,6 +294,7 @@ async function destroy(): Promise<void> {
         <Head :title="product ? t('catalog::admin.products_form.edit_product') : t('catalog::admin.products_form.add_product')" />
         <PageHeader :back-url="listUrl" :title="product ? t('catalog::admin.products_form.edit_product_code', { product_code: product.product_code }) : t('catalog::admin.products_form.add_product')">
             <Link v-if="stockUrl" :href="stockUrl" :class="secondaryButton" data-stock-link>{{ t('catalog::admin.products_form.inventory') }}</Link>
+            <Link v-if="priceExplainUrl" :href="priceExplainUrl" :class="secondaryButton" data-price-explain-link>{{ t('catalog::admin.products_form.explain_price') }}</Link>
             <button v-if="product" type="button" :class="secondaryButton" data-duplicate @click="duplicate">{{ t('catalog::admin.products_form.duplicate') }}</button>
         </PageHeader>
 

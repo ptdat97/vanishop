@@ -84,6 +84,7 @@ gạch ',
         'max_discount_percent_help' => 'Giá sale và khuyến mãi không giảm quá % này so với giá niêm yết. 100 = không giới hạn. Để trống = theo quy định của nước cửa hàng, nếu có.',
     ],
     'tabs' => [
+        'pricing_explain' => 'Giải thích giá',
         'pricing_price_lists' => 'Bảng giá',
         'pricing_history' => 'Lịch sử giá',
     ],
