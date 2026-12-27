@@ -329,6 +329,8 @@ Api::assertRoutesDocumented(dirname(__DIR__, 2));                       // route
 Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks'), dirname(__DIR__, 2), '/lookbooks', 'GET')->assertOk();
 ```
 
+Thao tác `PATCH`/`PUT` nhận ảnh: khai thêm `post` cùng path, multipart, `_method` bắt buộc với `const` là method thật (vd. `vani.product-reviews`). PHP chỉ đọc multipart của `POST`; không cần route riêng, và client sinh từ OpenAPI gọi được có kiểu.
+
 **Schema khối trang chủ (0.5.172, G15).** Plugin có `StorefrontBlock` công bố hình dạng `data` của khối trong `GET /pages/home`: `openapi.json` của plugin khai `components.schemas["block.<type>"]` với `$ref` tới file trong `schemas/` (vd. `schemas/blocks/<type>.json`); plugin không có route API vẫn đặt `openapi.json` với `paths: {}` (vd. `vani.storefront-extras`). `Modules\Storefront\Testing\StorefrontBlockContract::define()` kiểm dữ liệu `resolve()` (đã chuyển như API) khớp schema đó ở chế độ đóng.
 
 **Schema dữ liệu `extensions` (G47).** Plugin có `StorefrontEnricher` công bố hình dạng `extensions.<plugin id>` của từng tài nguyên: `openapi.json` khai `components.schemas["extension.<resource>"]` (`product`, `product_card`, `cart`, `order`, `brand`, `category`, `collection`, `store`) với `$ref` tới file trong `schemas/extensions/`; plugin không có route API đặt `paths: {}`. `StorefrontEnricherContract::define()` đối chiếu dữ liệu thật với schema ở chế độ đóng, nên phần tử mẫu phải làm enricher trả dữ liệu (tạo cài đặt, bản ghi trong closure `items`). Map theo id (vd. `low_stock`) khai bằng `additionalProperties`. Arch test `StorefrontApiFirstTest` đỏ khi enricher thiếu schema, schema thừa, hoặc enricher chưa chạy bộ contract test.

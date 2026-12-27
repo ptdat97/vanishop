@@ -10,9 +10,11 @@ use Modules\Extension\PluginServiceProvider;
 use Modules\Shared\Contracts\SettingDefaults;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\Data\SlotView;
+use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\ComplianceVn\Application\ComplianceChecks;
 use Plugin\ComplianceVn\Application\WebsiteOwner;
 use Plugin\ComplianceVn\Database\ComplianceDemoContent;
+use Plugin\ComplianceVn\Infrastructure\MoitBadgeEnricher;
 use Plugin\ComplianceVn\Infrastructure\VietnamSettingDefaults;
 
 /**
@@ -36,6 +38,7 @@ final class ComplianceVnServiceProvider extends PluginServiceProvider
         $this->storefrontSettings(array_values(array_diff(array_column($settings, 'key'), [WebsiteOwner::BADGE])));
 
         $this->contribute(SettingDefaults::TAG, VietnamSettingDefaults::class);
+        $this->contribute(StorefrontEnricher::TAG, MoitBadgeEnricher::class);
         $this->onSlot('vani.storefront.layout.footer.after', $this->footer(...));
 
         $extensions = $this->app->make(Extensions::class);

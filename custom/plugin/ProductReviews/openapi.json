@@ -67,7 +67,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "6 đánh giá mỗi trang.",
+                        "description": "Số đánh giá mỗi trang ở `meta.per_page`.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -468,7 +468,7 @@
         "/reviews/{review}": {
             "patch": {
                 "summary": "Sửa đánh giá trong hạn; chỉ gửi trường cần đổi",
-                "description": "Kèm ảnh: gửi `POST` multipart với `_method=PATCH`.",
+                "description": "Kèm ảnh: `POST` multipart cùng đường dẫn.",
                 "parameters": [
                     {
                         "name": "review",
@@ -536,7 +536,87 @@
                                     }
                                 }
                             }
-                        },
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Đánh giá sau khi sửa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/review.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Bearer sai hoặc hết hạn",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Không có đánh giá này hoặc không phải của người gửi",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "`validation.failed` · `edit_window_closed`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            },
+            "post": {
+                "summary": "Sửa đánh giá kèm ảnh",
+                "description": "Cùng thao tác với `PATCH`, gửi multipart với `_method=PATCH` vì PHP chỉ đọc multipart của `POST`.",
+                "parameters": [
+                    {
+                        "name": "review",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
                         "multipart/form-data": {
                             "schema": {
                                 "type": "object",
@@ -601,7 +681,10 @@
                                         "type": "string",
                                         "const": "PATCH"
                                     }
-                                }
+                                },
+                                "required": [
+                                    "_method"
+                                ]
                             }
                         }
                     }

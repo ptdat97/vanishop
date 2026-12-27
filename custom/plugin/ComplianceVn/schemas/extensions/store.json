@@ -1,0 +1,14 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Chỉ có khi cửa hàng đã chọn ảnh và đã nhập link xác nhận (`moit_url`).",
+    "required": [
+        "moit_badge"
+    ],
+    "properties": {
+        "moit_badge": {
+            "type": "string",
+            "description": "URL ảnh biểu tượng xác nhận của Bộ Công Thương; gắn link `moit_url`."
+        }
+    }
+}

@@ -37,6 +37,10 @@
             "type": "boolean",
             "description": "Khách đã xác minh số điện thoại bằng mã (POST /me/phone/code, POST /me/phone/verify)."
         },
+        "can_verify_phone": {
+            "type": "boolean",
+            "description": "Số chưa xác minh và cửa hàng có kênh gửi mã tới số này; false thì ẩn nút gửi mã (POST /me/phone/code trả customer.otp_unavailable). Chỉ có ở GET/PATCH /me và POST /me/phone/verify."
+        },
         "full_name": {
             "type": [
                 "string",

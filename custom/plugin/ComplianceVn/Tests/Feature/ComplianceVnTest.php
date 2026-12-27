@@ -11,14 +11,30 @@ use Modules\Notification\Application\DeliverySettings;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Testing\SettingDefaultsContract;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\ComplianceVn\Database\ComplianceDemoContent;
 use Plugin\ComplianceVn\Database\Seeders\CopyWebsiteOwnerFromTheme;
+use Plugin\ComplianceVn\Infrastructure\MoitBadgeEnricher;
 use Plugin\ComplianceVn\Infrastructure\VietnamSettingDefaults;
 
 require_once __DIR__.'/../../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 SettingDefaultsContract::define('vani.compliance-vn', fn () => app(VietnamSettingDefaults::class));
 DemoContentContract::define('vani.compliance-vn', fn () => app(ComplianceDemoContent::class), fn () => new FakeDemoStore);
+
+StorefrontEnricherContract::define('vani.compliance-vn store', fn () => app(MoitBadgeEnricher::class), items: function (): array {
+    T::seed(function (): void {
+        app(Settings::class)->set('vani.compliance-vn', 'moit_badge', moitBadge()->id);
+        app(Settings::class)->set('vani.compliance-vn', 'moit_url', 'https://online.gov.vn/abc');
+    });
+
+    return [['id' => 'store']];
+});
+
+function moitBadge(): Media
+{
+    return Media::query()->create(['disk' => 'public', 'path' => 'media/bct.png', 'folder' => '', 'original_name' => 'bct.png', 'mime_type' => 'image/png', 'size_bytes' => 1, 'width' => 300, 'height' => 114, 'checksum' => hash('sha256', 'bct')]);
+}
 
 beforeEach(function () {
     C::store();
@@ -55,19 +71,21 @@ it('chân trang: giấy chứng nhận của doanh nghiệp; hộ kinh doanh ch�
 });
 
 it('biểu tượng của Bộ Công Thương: chỉ hiện khi có link; ảnh đang dùng không xoá được', function () {
-    $media = T::seed(fn () => Media::query()->create(['disk' => 'public', 'path' => 'media/bct.png', 'folder' => '', 'original_name' => 'bct.png', 'mime_type' => 'image/png', 'size_bytes' => 1, 'width' => 300, 'height' => 114, 'checksum' => hash('sha256', 'bct')]));
+    $media = T::seed(fn () => moitBadge());
+    $api = fn (): ?string => $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.extensions')['vani.compliance-vn']['moit_badge'] ?? null;
     $used = fn (): bool => DB::table('mediables')->where('media_id', $media->id)->exists();
 
     ($this->save)(['company_name.vi' => 'Công ty TNHH Lan', 'moit_badge' => $media->id]);
     $this->get('/')->assertSee('data-vani-footer-legal', false)->assertDontSee('data-vani-moit-badge', false);
-    expect($used())->toBeTrue();
+    expect($used())->toBeTrue()->and($api())->toBeNull();
 
     ($this->save)(['moit_badge' => $media->id, 'moit_url' => 'https://online.gov.vn/abc']);
-    $this->get('/')->assertSeeInOrder(['href="https://online.gov.vn/abc"', 'data-vani-moit-badge', 'alt="Đã thông báo Bộ Công Thương"'], false);
+    $this->get('/')->assertSeeInOrder(['href="https://online.gov.vn/abc"', 'data-vani-moit-badge', 'alt="Đã thông báo Bộ Công Thương"'], false)->assertSee($api(), false);
+    expect($api())->toContain('http');
 
     ($this->save)(['moit_url' => 'https://online.gov.vn/abc']);
     $this->get('/')->assertDontSee('data-vani-moit-badge', false)->assertSee('Đã thông báo Bộ Công Thương');
-    expect($used())->toBeFalse();
+    expect($used())->toBeFalse()->and($api())->toBeNull();
 });
 
 it('doctor báo thông tin chủ quản còn thiếu và form mở tài khoản chưa hỏi đồng ý', function () {

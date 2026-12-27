@@ -106,12 +106,16 @@ it('số thuộc tài khoản chưa xác minh số: từ chối; đăng nhập e
     $token = H::login($this);
     ($this->enter)(($this->ask)()->json('data.challenge_id'), ($this->codeOf)())->assertStatus(409)->assertJsonPath('error.code', 'customer.phone_not_verified');
 
+    FakeOtpSender::$available = false;
+    $this->getJson(H::API.'/me', H::auth($token))->assertOk()->assertJsonPath('data.can_verify_phone', false);
+    FakeOtpSender::$available = true;
+    $this->getJson(H::API.'/me', H::auth($token))->assertOk()->assertJsonPath('data.can_verify_phone', true);
     $this->postJson(H::API.'/me/phone/code', [], H::auth($token))->assertStatus(202)->assertJsonPath('data.channel', 'sms');
     // Mã đăng nhập không dùng thay mã xác minh số.
     if (($this->codeOf)() !== ($this->codeOf)(purpose: 'verify_phone')) {
         $this->postJson(H::API.'/me/phone/verify', ['code' => ($this->codeOf)()], H::auth($token))->assertStatus(422);
     }
-    $this->postJson(H::API.'/me/phone/verify', ['code' => ($this->codeOf)(purpose: 'verify_phone')], H::auth($token))->assertOk()->assertJsonPath('data.phone_verified', true);
+    $this->postJson(H::API.'/me/phone/verify', ['code' => ($this->codeOf)(purpose: 'verify_phone')], H::auth($token))->assertOk()->assertJsonPath('data.phone_verified', true)->assertJsonPath('data.can_verify_phone', false);
     $this->postJson(H::API.'/me/phone/code', [], H::auth($token))->assertStatus(409)->assertJsonPath('error.code', 'customer.phone_already_verified');
 
     $this->travel(61)->seconds();

@@ -69,6 +69,7 @@ POST /auth/login security[]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -183,6 +184,7 @@ POST /auth/phone/login security[]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -231,6 +233,7 @@ POST /auth/register security[]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -288,6 +291,7 @@ POST /auth/register/verify security[]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -336,6 +340,7 @@ POST /auth/register/verify-otp security[]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -398,6 +403,7 @@ POST /auth/social/{provider}/complete security[]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -2000,6 +2006,7 @@ GET /me security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -2029,6 +2036,7 @@ PATCH /me security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null
@@ -3434,6 +3442,7 @@ POST /me/phone/verify security[customerBearer,firstPartySession]
     $: object
     $.data: object
     $.data.birth_date: string|null
+    $.data.can_verify_phone: boolean optional
     $.data.email: string|null
     $.data.email_verified: boolean optional
     $.data.full_name: string|null

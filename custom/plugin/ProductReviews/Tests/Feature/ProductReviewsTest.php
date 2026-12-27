@@ -172,7 +172,7 @@ it('ảnh: lưu qua Core, quá số lượng hoặc sai loại bị từ chối,
     $url = "{$this->api}/reviews/{$created->json('data.id')}";
     $patch = ['_method' => 'PATCH', 'token' => $purchase->invite_token];
     $send($url, [...$patch, 'photos' => [$image('d.jpg', 23)]])->assertUnprocessable();
-    $edited = Api::assertResponse($send($url, [...$patch, 'photos' => [$image('d.jpg', 23)], 'remove_photos' => [$created->json('data.photos.0.id')]]), $this->plugin, '/reviews/{review}', 'PATCH')->assertOk();
+    $edited = Api::assertResponse($send($url, [...$patch, 'photos' => [$image('d.jpg', 23)], 'remove_photos' => [$created->json('data.photos.0.id')]]), $this->plugin, '/reviews/{review}', 'POST')->assertOk();
 
     expect(array_column($edited->json('data.photos'), 'id'))->toHaveCount(2)->not->toContain($created->json('data.photos.0.id'))
         ->and($edited->json('data.body'))->toBe('Vải mềm, mặc rất mát.')

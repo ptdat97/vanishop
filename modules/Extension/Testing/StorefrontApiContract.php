@@ -38,7 +38,9 @@ final class StorefrontApiContract
     }
 
     /**
-     * Mọi route `api.storefront.x.<slug>.*` đang đăng ký có trong openapi.json (đúng method) và ngược lại.
+     * Mọi route `api.storefront.x.<slug>.*` đang đăng ký có trong openapi.json (đúng method) và ngược lại. `post` multipart
+     * có `_method` cố định là cách gửi ảnh của thao tác `patch`/`put` cùng path (PHP chỉ đọc multipart của POST), không phải
+     * route riêng.
      */
     public static function assertRoutesDocumented(string $pluginDir): void
     {
@@ -50,6 +52,7 @@ final class StorefrontApiContract
                 ->map(fn (string $method): string => $method.' '.(substr($route->uri(), strlen($prefix)) ?: '/')))
             ->sort()->values()->all();
         $documented = collect((array) self::openApi($pluginDir)['paths'])->flatMap(fn (array $operations, string $path) => collect(array_keys($operations))
+            ->reject(fn (string $method): bool => $method === 'post' && self::overridesMethodOf($operations))
             ->map(fn (string $method): string => strtoupper($method).' '.$path))->sort()->values()->all();
 
         Assert::assertNotEmpty($routes, "Không thấy route api.storefront.x.{$slug}.* — plugin đã được bật và đăng ký chưa?");
@@ -57,6 +60,19 @@ final class StorefrontApiContract
         Assert::assertSame([], self::undeclaredPathParameters(self::openApi($pluginDir)), "openapi.json của plugin {$slug}: tham số path phải khai báo (in: path, required: true)");
         Assert::assertSame([], self::undeclaredErrorBodies(self::openApi($pluginDir), $pluginDir), "openapi.json của plugin {$slug}: mã lỗi phải khai thân `\$ref` tới ".self::ERROR_SCHEMA.' của Core');
         Assert::assertSame([], self::undeclaredRateLimits(self::openApi($pluginDir)), "openapi.json của plugin {$slug}: route Storefront API luôn qua rate limit — khai 429");
+    }
+
+    /**
+     * `post` chỉ là cách gửi multipart của `patch`/`put` cùng path: `_method` bắt buộc và cố định bằng method đó.
+     *
+     * @param  array<string, mixed>  $operations
+     */
+    private static function overridesMethodOf(array $operations): bool
+    {
+        $schema = $operations['post']['requestBody']['content']['multipart/form-data']['schema'] ?? [];
+        $method = $schema['properties']['_method']['const'] ?? null;
+
+        return in_array($method, ['PATCH', 'PUT'], true) && in_array('_method', $schema['required'] ?? [], true) && isset($operations[strtolower($method)]);
     }
 
     /**

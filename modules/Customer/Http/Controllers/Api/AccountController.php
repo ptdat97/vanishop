@@ -11,6 +11,7 @@ use Modules\Customer\Application\CustomerService;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerRejected;
 use Modules\Customer\Contracts\CustomerSessions;
+use Modules\Customer\Contracts\Data\CustomerData;
 use Modules\Customer\Contracts\Requests\AddressRequest;
 use Modules\Customer\Contracts\Requests\ConsentRequest;
 use Modules\Customer\Contracts\Requests\DeleteAccountRequest;
@@ -24,9 +25,9 @@ use Modules\Customer\Http\Middleware\AuthenticateCustomer;
  */
 final class AccountController
 {
-    public function show(Request $request): JsonResponse
+    public function show(Request $request, CustomerAccounts $accounts): JsonResponse
     {
-        return response()->json(['data' => CustomerService::toData(AuthenticateCustomer::customer($request))->toArray()]);
+        return $this->profile(CustomerService::toData(AuthenticateCustomer::customer($request)), $accounts);
     }
 
     public function update(ProfileRequest $request, CustomerAccounts $accounts, CustomerSessions $auth): JsonResponse
@@ -40,7 +41,7 @@ final class AccountController
             $auth->sendEmailVerification($customer->id);
         }
 
-        return response()->json(['data' => $updated->toArray()]);
+        return $this->profile($updated, $accounts);
     }
 
     /** Gửi lại link xác minh email (0.5.32). 202 khi đã gửi; email đã xác minh hoặc chưa có email → 409. */
@@ -62,7 +63,7 @@ final class AccountController
 
     public function verifyPhone(PhoneVerificationRequest $request, CustomerAccounts $accounts): JsonResponse
     {
-        return response()->json(['data' => $accounts->verifyPhone(AuthenticateCustomer::customer($request)->id, $request->validated()['code'])->toArray()]);
+        return $this->profile($accounts->verifyPhone(AuthenticateCustomer::customer($request)->id, $request->validated()['code']), $accounts);
     }
 
     public function password(PasswordRequest $request, CustomerAccounts $accounts): JsonResponse
@@ -141,5 +142,11 @@ final class AccountController
         $blockers = $accounts->deletionBlockers(AuthenticateCustomer::customer($request)->id);
 
         return response()->json(['data' => ['deletable' => $blockers === [], 'blockers' => $blockers]]);
+    }
+
+    /** Hồ sơ kèm `can_verify_phone`: client chỉ hiện nút gửi mã khi có kênh tới SĐT, như trang hồ sơ Blade. */
+    private function profile(CustomerData $customer, CustomerAccounts $accounts): JsonResponse
+    {
+        return response()->json(['data' => [...$customer->toArray(), 'can_verify_phone' => $accounts->canVerifyPhone($customer)]]);
     }
 }
