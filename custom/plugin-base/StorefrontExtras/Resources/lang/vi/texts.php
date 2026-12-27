@@ -26,6 +26,11 @@ return [
         'default_12' => 'Mặc định 12. Bố cục một ô lớn kín hàng nhất với 5, 9 hoặc 13 sản phẩm.',
         'product_rail' => 'Nhóm sản phẩm',
     ],
+    'product_grid_block' => [
+        'number_products_1_24' => 'Số sản phẩm (1–24)',
+        'product_grid' => 'Lưới sản phẩm',
+        'title' => 'Tiêu đề',
+    ],
     'settings' => [
         'bestseller_badge_count' => 'Số sản phẩm gắn nhãn "Bán chạy"',
         'bestseller_badge_count_help' => 'Các sản phẩm bán nhiều nhất 30 ngày qua có nhãn trên thẻ và trang sản phẩm, cập nhật mỗi giờ. 0 = không gắn nhãn.',

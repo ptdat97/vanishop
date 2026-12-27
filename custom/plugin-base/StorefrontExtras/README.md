@@ -6,7 +6,7 @@ Khối trang chủ bổ sung cho Builder Engine. Đặc tả: [specs/storefront-
 php artisan vani:plugin:install vani.storefront-extras && php artisan vani:plugin:enable vani.storefront-extras
 ```
 
-- **Khối** (`StorefrontBlock`): `extras_video_hero`, `extras_slideshow`, `extras_product_tabs`, `extras_features` (biểu tượng + chữ), `hero` (banner chính), `rich_text` (đoạn văn bản), `extras_featured_collection`, `extras_product_rail`, `extras_category_tiles`, `extras_collection_rail`, `extras_story_grid`.
+- **Khối** (`StorefrontBlock`): `product_grid` (giữ type và cấu hình Builder cũ, mặc định lưới), `extras_video_hero`, `extras_slideshow`, `extras_product_tabs`, `extras_features` (biểu tượng + chữ), `hero` (banner chính), `rich_text` (đoạn văn bản), `extras_featured_collection`, `extras_product_rail`, `extras_category_tiles`, `extras_collection_rail`, `extras_story_grid`.
 - Khối có thẻ sản phẩm khai báo trước (`PrefetchesProductCards`) để trang dựng thẻ một lần.
 - Plugin đăng ký preset riêng với tiền tố `storefront-extras.*` cho trình chiếu, poster, ô ảnh, bộ sưu tập, thẻ sản phẩm và rich text. Có thể ghi đè từng preset ở Admin → Thư viện ảnh → Kích thước ảnh. Ảnh giữ các bản resize phù hợp trong `srcset` và dùng bản lớn nhất cho `src`. Ảnh ngoài Thư viện hoặc quá nhỏ cho mọi preset bị bỏ qua.
 - Script của khối ở slot `vani.storefront.layout.body_end`.

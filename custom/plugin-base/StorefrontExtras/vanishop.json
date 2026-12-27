@@ -5,8 +5,8 @@
         "en": "Storefront extras"
     },
     "description": {
-        "vi": "Khối trang chủ: banner chính, trình chiếu, video, văn bản, cam kết dịch vụ, lưới câu chuyện, nhóm sản phẩm, danh mục, bộ sưu tập và thương hiệu, sản phẩm theo tab, bộ sưu tập nổi bật.",
-        "en": "Home page blocks: hero banner, slideshow, video, text, service features, story grid, product, category, collection and brand groups, product tabs, featured collection."
+        "vi": "Khối trang chủ: lưới sản phẩm, banner chính, trình chiếu, video, văn bản, cam kết dịch vụ, lưới câu chuyện, nhóm sản phẩm, danh mục, bộ sưu tập và thương hiệu, sản phẩm theo tab, bộ sưu tập nổi bật.",
+        "en": "Home page blocks: product grid, hero banner, slideshow, video, text, service features, story grid, product, category, collection and brand groups, product tabs, featured collection."
     },
     "version": "1.10.3",
     "kind": "feature",

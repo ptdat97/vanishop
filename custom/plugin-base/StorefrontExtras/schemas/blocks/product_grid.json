@@ -1,0 +1,19 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Khối trang chủ product_grid",
+    "description": "Nhóm sản phẩm theo nguồn, giữ type và cấu hình Builder cũ; mặc định lưới đều.",
+    "type": "object",
+    "required": ["title", "layout", "products"],
+    "properties": {
+        "title": {"type": "string"},
+        "layout": {
+            "type": "string",
+            "enum": ["rail", "grid", "mosaic"],
+            "description": "Bố cục: dải trượt ngang, lưới đều, hoặc một ô lớn và các ô nhỏ."
+        },
+        "products": {
+            "type": "array",
+            "items": {"$ref": "../../../../../docs/api/schemas/storefront/product-card.v1.json"}
+        }
+    }
+}

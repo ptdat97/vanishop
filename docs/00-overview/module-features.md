@@ -263,7 +263,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | API cho storefront | Cặp endpoint cho mọi tính năng trên, dữ liệu trang chủ, menu, địa giới theo nước, hồ sơ cửa hàng | `GET /pages/home`, `/menus/{location}`, `/address/{country}/regions(/{region}/cities)`, `/store` |
 | Theme | Chọn/cấu hình theme | Admin `storefront/theme-settings` |
 | Menu | Sửa nháp, xuất bản, bỏ nháp, khôi phục phiên bản, chọn liên kết theo loại, kiểu mega-menu có banner ảnh | Admin `storefront/menus*` |
-| Builder trang chủ | Khối lưới sản phẩm, lưới thương hiệu của Core; banner, văn bản và các khối khác của plugin (`vani.storefront-extras`…); nháp/xuất bản/khôi phục | Admin `storefront/builder/home*` |
+| Builder trang chủ | Cơ chế Builder của Core; lưới sản phẩm, lưới thương hiệu, banner, văn bản và các khối nội dung của plugin (`vani.storefront-extras`…); nháp/xuất bản/khôi phục | Admin `storefront/builder/home*` |
 | SEO | Sitemap theo trang, robots, alternate, chia sẻ | `sitemap.xml`, `sitemap/{page}.xml`, `robots.txt` |
 | Bán ra nước ngoài | Ô "Giao đến" và ngôn ngữ, giá theo tiền tệ của thị trường, ô địa chỉ theo nước ([storefront](../14-storefront/storefront.md)) | cookie `vani_ship_to`, header `X-Vani-Market` (API) |
 | Page cache | Cache trang theo tag, xoá thủ công, liệt kê tag | Admin `storefront/page-cache/clear`, `vani:page-cache:tags` |

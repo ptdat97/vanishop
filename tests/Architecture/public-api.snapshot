@@ -2320,6 +2320,18 @@ class Modules\Shared\Support\StoreLocale
   static supported(): array
   static options(): array
   static isSupported(string $locale): bool
+class Modules\Storefront\Contracts\BlockLayout
+  const RAIL = 'rail'
+  const GRID = 'grid'
+  const MOSAIC = 'mosaic'
+  const MOSAIC_MAX = 7
+  const ALL = array (
+  0 => 'rail',
+  1 => 'grid',
+  2 => 'mosaic',
+)
+  static field(): Modules\Extension\Contracts\Data\FieldDefinition
+  static of(array $config, string $default): string
 interface Modules\Storefront\Contracts\CurrentCart
   currentKey(): ?Modules\Cart\Contracts\Data\CartKey
   customerId(): ?int

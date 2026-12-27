@@ -8,6 +8,9 @@
     "paths": {},
     "components": {
         "schemas": {
+            "block.product_grid": {
+                "$ref": "schemas/blocks/product_grid.json"
+            },
             "block.brand_grid": {
                 "$ref": "schemas/blocks/brand_grid.json"
             },

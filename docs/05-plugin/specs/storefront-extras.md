@@ -57,11 +57,12 @@ Các preset xuất hiện ở Admin → Thư viện ảnh → Kích thước ả
 
 Owner duyệt 2026-12-24. Không có dữ liệu để hiện thì khối tự ẩn. Các khối `extras_bestsellers`, `extras_banner_grid`, `extras_category_grid` đã gỡ 2026-12-27 (Owner duyệt): dùng Nhóm sản phẩm, Lưới câu chuyện, Nhóm danh mục.
 
-Bốn khối dưới đây và Sản phẩm theo tab (mặc định `grid`) có chung trường `layout` (`Storefront\Contracts\BlockLayout`): `rail` (dải trượt ngang), `grid` (lưới đều), `mosaic` (một ô lớn và các ô nhỏ, tối đa 7 ô ảnh; sản phẩm thì không giới hạn riêng).
+Bốn khối dưới đây, Sản phẩm theo tab (mặc định `grid`) và `product_grid` (mặc định `grid`, giữ type/cấu hình cũ sau khi chuyển khỏi Core) có chung trường `layout` (`Storefront\Contracts\BlockLayout`): `rail` (dải trượt ngang), `grid` (lưới đều), `mosaic` (một ô lớn và các ô nhỏ, tối đa 7 ô ảnh; sản phẩm thì không giới hạn riêng).
 
 | Khối | Cấu hình | Hành vi |
 | --- | --- | --- |
 | `extras_product_rail` · Nhóm sản phẩm | Nhãn nhỏ, tiêu đề, nguồn (bán chạy, mới nhất, danh mục, bộ sưu tập, thương hiệu, chọn tay), khoảng ngày của nguồn bán chạy, số sản phẩm (mặc định 12), tông nền, tối đa 2 nút | Mặc định `rail`. Nguồn bán chạy tính như §3.1 |
+| `product_grid` · Lưới sản phẩm | Tiêu đề, nguồn (mới nhất, danh mục, bộ sưu tập, thương hiệu, chọn tay), slug hoặc ID, số sản phẩm (mặc định 8), bố cục | Mặc định `grid`; giữ khóa `source`, `slug`, `limit` của cấu hình Builder trước đây |
 | `extras_category_tiles` · Nhóm danh mục | Tối đa 6 danh mục, ảnh riêng cho từng ô (tuỳ chọn) | Mặc định `grid`. Ô nhỏ của `mosaic` không hiện danh mục con. Tối đa 6 danh mục con đang hiện, lấy từ cây danh mục. Không chọn ảnh thì dùng ảnh danh mục |
 | `extras_collection_rail` · Nhóm bộ sưu tập | Tối đa 10 bộ sưu tập, tối đa 2 nút | Mặc định `rail`. Ảnh bìa của chính bộ sưu tập (`CatalogLookup::collectionCovers()`), bỏ bộ sưu tập ẩn |
 | `brand_grid` · Nhóm thương hiệu | Tiêu đề | Logo các thương hiệu đang hiện, theo thứ tự hiển thị |

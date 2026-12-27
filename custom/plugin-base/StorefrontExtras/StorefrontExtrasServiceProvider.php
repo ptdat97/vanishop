@@ -23,6 +23,7 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\CollectionRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturesBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\HeroBlock;
+use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductTabsBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\RichTextBlock;
@@ -58,7 +59,7 @@ final class StorefrontExtrasServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-storefront-extras');
         $this->contribute(ImageSizeProvider::TAG, ExtrasImageSizes::class);
 
-        foreach ([HeroBlock::class, RichTextBlock::class, VideoHeroBlock::class, SlideshowBlock::class, FeaturedCollectionBlock::class, ProductTabsBlock::class, FeaturesBlock::class, ProductRailBlock::class, CategoryTilesBlock::class, CollectionRailBlock::class, StoryGridBlock::class, BrandGridBlock::class] as $block) {
+        foreach ([HeroBlock::class, RichTextBlock::class, VideoHeroBlock::class, SlideshowBlock::class, FeaturedCollectionBlock::class, ProductGridBlock::class, ProductTabsBlock::class, FeaturesBlock::class, ProductRailBlock::class, CategoryTilesBlock::class, CollectionRailBlock::class, StoryGridBlock::class, BrandGridBlock::class] as $block) {
             $this->contribute(StorefrontBlock::TAG, $block);
         }
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-storefront-extras');

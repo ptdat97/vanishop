@@ -26,6 +26,11 @@ return [
         'default_12' => 'Default 12. The one-large-tile layout fills its rows best with 5, 9 or 13 products.',
         'product_rail' => 'Product group',
     ],
+    'product_grid_block' => [
+        'number_products_1_24' => 'Number of products (1–24)',
+        'product_grid' => 'Product grid',
+        'title' => 'Title',
+    ],
     'settings' => [
         'bestseller_badge_count' => 'Number of products with a "Bestseller" badge',
         'bestseller_badge_count_help' => 'The best-selling products of the last 30 days get a badge on their card and product page, updated hourly. 0 = no badge.',

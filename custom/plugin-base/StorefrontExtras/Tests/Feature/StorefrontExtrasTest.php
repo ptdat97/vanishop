@@ -28,6 +28,7 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Builder\BuilderEngine;
+use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
@@ -39,6 +40,7 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\CollectionRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturesBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\HeroBlock;
+use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductTabsBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\RichTextBlock;
@@ -76,6 +78,7 @@ StorefrontBlockContract::define('vani.storefront-extras featured collection', fn
 StorefrontBlockContract::define('vani.storefront-extras hero', fn () => app(HeroBlock::class), config: ['title' => 'Hè 2026', 'link_url' => '/thuong-hieu', 'link_label' => 'Xem']);
 StorefrontBlockContract::define('vani.storefront-extras rich text', fn () => app(RichTextBlock::class), config: ['body' => "Dòng 1\nDòng 2"]);
 StorefrontBlockContract::define('vani.storefront-extras product rail', fn () => app(ProductRailBlock::class), config: ['title' => 'Bán chạy', 'source' => 'bestsellers', 'tone' => 'warm', 'links' => [['label' => 'Đầm', 'link' => '/danh-muc/dam']]]);
+StorefrontBlockContract::define('vani.storefront-extras product grid', fn () => app(ProductGridBlock::class), config: ['title' => 'Hàng mới', 'source' => 'newest', 'limit' => 8]);
 StorefrontBlockContract::define('vani.storefront-extras category tiles', fn () => app(CategoryTilesBlock::class), config: function (): array {
     $parent = T::seed(function (): Category {
         $parent = Category::factory()->create(['slug' => 'nu']);
@@ -212,6 +215,18 @@ it('trang chủ render khối StorefrontExtras và script của plugin', functio
         ->assertSee('https://shop.test/plugins/vani.storefront-extras/extras.', false);
 
     $this->get('/san-pham/'.$this->s->product->slug)->assertOk()->assertDontSee('data-vani-recommendation', false);
+});
+
+it('giữ cấu hình product_grid đã lưu và mặc định bố cục lưới', function () {
+    $saved = T::seed(fn () => app(BuilderEngine::class)->save([
+        ['type' => 'product_grid', 'config' => ['title' => 'Hàng mới', 'source' => 'newest', 'slug' => '', 'limit' => 8]],
+    ]));
+
+    expect($saved[0]['type'])->toBe('product_grid')
+        ->and($saved[0]['config'])->toBe(['title' => 'Hàng mới', 'source' => 'newest', 'slug' => '', 'limit' => 8]);
+
+    $this->get('/')->assertOk()->assertSee('data-block="product_grid"', false)->assertSee('data-layout="grid"', false);
+    expect(app(PageBlocks::class)->types()['product_grid'])->toBeInstanceOf(ProductGridBlock::class);
 });
 
 it('lặp slide kiểm tra ảnh từng mục, bỏ khoá lạ và theo dõi ảnh đã lưu', function () {
@@ -492,6 +507,7 @@ it('bố cục dải trượt, lưới đều, một ô lớn: mọi khối nhi�
         return [$parent, $collection];
     });
     $blocks = [
+        [app(ProductGridBlock::class), ['source' => 'newest']],
         [app(ProductRailBlock::class), ['source' => 'newest']],
         [app(ProductTabsBlock::class), ['tabs' => [['label' => 'Mới', 'source' => 'newest']]]],
         [app(CategoryTilesBlock::class), ['tiles' => [['category' => (string) $parent->id]]]],
@@ -507,9 +523,9 @@ it('bố cục dải trượt, lưới đều, một ô lớn: mọi khối nhi�
             expect($html)->not->toContain($class);
         }
     }
-    expect(array_map(fn (array $entry): string => $entry[0]->resolve([...$entry[1], 'layout' => 'lạ'], 'vi')['layout'], $blocks))->toBe(['rail', 'grid', 'grid', 'rail', 'mosaic']);
+    expect(array_map(fn (array $entry): string => $entry[0]->resolve([...$entry[1], 'layout' => 'lạ'], 'vi')['layout'], $blocks))->toBe(['grid', 'rail', 'grid', 'grid', 'rail', 'mosaic']);
 })->with([
-    'dải trượt' => ['rail', ['data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail'], ['vani-mosaic', 'vani-product-mosaic', 'vani-tile-grid', 'extras-tiles']],
-    'lưới đều' => ['grid', ['md:grid-cols-4', 'md:grid-cols-4', 'extras-tiles', 'vani-tile-grid', 'vani-tile-grid'], ['data-vani-rail', 'vani-mosaic', 'vani-product-mosaic']],
-    'một ô lớn' => ['mosaic', ['vani-product-mosaic', 'vani-product-mosaic', 'vani-mosaic', 'vani-mosaic', 'vani-mosaic'], ['data-vani-rail']],
+    'dải trượt' => ['rail', ['data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail'], ['vani-mosaic', 'vani-product-mosaic', 'vani-tile-grid', 'extras-tiles']],
+    'lưới đều' => ['grid', ['md:grid-cols-4', 'md:grid-cols-4', 'md:grid-cols-4', 'extras-tiles', 'vani-tile-grid', 'vani-tile-grid'], ['data-vani-rail', 'vani-mosaic', 'vani-product-mosaic']],
+    'một ô lớn' => ['mosaic', ['vani-product-mosaic', 'vani-product-mosaic', 'vani-product-mosaic', 'vani-mosaic', 'vani-mosaic', 'vani-mosaic'], ['data-vani-rail']],
 ]);
