@@ -21,7 +21,8 @@ interface AdminNavigation
     public function add(string $key, string $label, string $route, ?string $permission = null, int $order = 100, ?string $pluginId = null, ?Closure $when = null, ?string $group = null): void;
 
     /**
-     * Nhóm menu (accordion). `order` xếp nhóm xen kẽ với mục không nhóm cùng thang thứ tự.
+     * Nhóm menu (accordion). `order` xếp nhóm xen kẽ với mục không nhóm cùng thang thứ tự; `order` của mục trong nhóm
+     * chỉ xếp trong nhóm đó.
      */
     public function group(string $key, string $label, int $order): void;
 

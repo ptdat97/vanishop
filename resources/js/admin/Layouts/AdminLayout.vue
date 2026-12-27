@@ -30,7 +30,7 @@ const { height: topbarHeight } = useElementSize(topbar, undefined, { box: 'borde
 let mobileViewportQuery: MediaQueryList | null = null;
 
 /**
- * Sidebar dạng accordion: mỗi nhóm đứng ở vị trí mục đầu tiên của nó (server đã xếp mục theo thứ tự); nhóm chỉ có
+ * Sidebar dạng accordion: server đã xếp mục theo thứ tự, mục cùng nhóm đi liền nhau; nhóm chỉ có
  * một mục hiện như link thường.
  */
 const entries = computed<NavigationEntry[]>(() => {

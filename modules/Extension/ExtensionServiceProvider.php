@@ -240,7 +240,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         });
 
         $navigation = $this->app->make(AdminNavigation::class);
-        $navigation->group('system', 'extension::texts.extension_service_provider.system', 800);
+        $navigation->group('system', 'extension::texts.extension_service_provider.system', 815);
         $navigation->add('dashboard', 'extension::texts.extension_service_provider.overview', 'admin.dashboard', 'admin.access', 0);
         $navigation->add('reports', 'extension::texts.extension_service_provider.reports', 'admin.reports.index', 'admin.access', 500, when: fn (): bool => $this->app->make(Reports::class)->visible() !== []);
         // Hiện khi xem được danh sách plugin, hoặc chỉ có quyền cấu hình một vài plugin (thấy riêng các plugin đó).

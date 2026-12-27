@@ -116,13 +116,16 @@ final class AdminMenuRegistry implements AdminNavigation
     {
         $items = array_filter($this->items, fn (array $item): bool => $this->allowed($item) && ($item['when'] === null || ($item['when'])()));
 
-        usort($items, fn (array $a, array $b): int => [$a['order'], $a['key']] <=> [$b['order'], $b['key']]);
+        $items = array_map(fn (array $item): array => [...$item, 'group' => $item['group'] === null || isset($this->groups[$item['group']]) ? $item['group'] : self::FALLBACK_GROUP], $items);
+        // Mục trong nhóm đi liền nhau ở vị trí của nhóm: `order` của mục chỉ xếp trong nhóm, không kéo cả nhóm lên hay xuống.
+        $position = fn (array $item): array => [$item['group'] === null ? $item['order'] : $this->groups[$item['group']]['order'], (string) $item['group'], $item['order'], $item['key']];
+        usort($items, fn (array $a, array $b): int => $position($a) <=> $position($b));
 
         return array_map(fn (array $item): array => [
             'key' => $item['key'],
             'label' => __($item['label']),
             'url' => route($item['route']),
-            'group' => $item['group'] === null ? null : (isset($this->groups[$item['group']]) ? $item['group'] : self::FALLBACK_GROUP),
+            'group' => $item['group'],
         ], $items);
     }
 

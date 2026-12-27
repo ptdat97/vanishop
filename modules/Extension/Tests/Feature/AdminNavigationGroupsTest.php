@@ -36,3 +36,13 @@ it('mục khai báo nhóm chưa đăng ký rơi vào nhóm "Mở rộng"', funct
         ->where('navigation', fn (mixed $items) => collect($items)->firstWhere('key', 'test-x')['group'] === AdminNavigation::FALLBACK_GROUP)
         ->where('navigationGroups', fn (mixed $groups) => collect($groups)->pluck('label')->all() === ['Mở rộng']));
 });
+
+it('thứ tự của mục chỉ xếp trong nhóm, không kéo nhóm khỏi vị trí đã khai', function () {
+    $navigation = app(AdminNavigation::class);
+    $navigation->add('test-first', 'Mục thử', 'admin.dashboard', 'admin.access', 1, group: 'system');
+    $staff = StaffUser::factory()->withPermissions(['admin.access', 'orders.view', 'staff.manage', 'extension.plugins.view'])->create();
+
+    $this->actingAs($staff, 'staff')->get('/admin')->assertInertia(fn (Assert $page) => $page
+        ->where('navigation', fn (mixed $items) => collect($items)->pluck('key')->intersect(['dashboard', 'orders', 'plugins', 'test-first', 'staff'])->values()->all()
+            === ['dashboard', 'orders', 'plugins', 'test-first', 'staff']));
+});

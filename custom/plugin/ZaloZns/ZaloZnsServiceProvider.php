@@ -51,7 +51,7 @@ final class ZaloZnsServiceProvider extends PluginServiceProvider
         $this->webhookRoutes($this->pluginPath('Http/routes/webhook.php'));
         $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
         $this->adminPages('ZaloZns', $this->pluginPath('Resources/js/Pages'));
-        $this->adminMenu('zalo-zns', 'vani-zalo-zns::texts.menu', 'admin.plugins.vani-zalo-zns.index', 'zalo_zns.manage', 300, group: 'system');
+        $this->adminMenu('zalo-zns', 'vani-zalo-zns::texts.menu', 'admin.plugins.vani-zalo-zns.index', 'zalo_zns.manage', 816, group: 'system');
 
         $this->prunableModels([Message::class]);
         if ($this->app->runningInConsole()) {

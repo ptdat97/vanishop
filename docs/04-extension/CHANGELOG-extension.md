@@ -15,6 +15,7 @@ Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)):
   - `GET /store` → `extensions["vani.compliance-vn"].moit_badge`: URL ảnh biểu tượng của Bộ Công Thương, có khi đã chọn ảnh và nhập link.
   - `StorefrontApiContract::assertRoutesDocumented()` nhận `post` multipart có `_method` cố định là cách gửi ảnh của `patch`/`put` cùng path. OpenAPI của `vani.product-reviews` khai `POST /reviews/{review}` theo cách này; route không đổi.
 - **`vani.lookbook`:** khối `lookbook_latest` thêm `style` `mosaic` và `rail`; ở hai kiểu này mỗi lookbook có `responsive_image`. Storefront ngoài chưa hỗ trợ thì coi như `card`. Plugin không cần sửa.
+- **Đổi hành vi — thứ tự menu Admin:** `$order` của `adminMenu()` chỉ xếp mục trong nhóm; nhóm đứng ở thứ tự đã khai cho nhóm. Trước đây một mục có số nhỏ kéo cả nhóm lên (`vani.zalo-zns` với nhóm Hệ thống). Plugin không cần sửa.
 - **Core trung lập thị trường, luật từng nước là plugin** ([ADR-062](../19-adr/ADR-062-market-neutral-core.md)):
   - **Mới — `Shared\Contracts\SettingDefaults`** (tag `vani.settings.defaults`): plugin đặt mặc định cho cài đặt `core` theo nước của cửa hàng. `Settings::get()` trả giá trị Admin → mặc định này → mặc định của Core. Bộ test `SettingDefaultsContract`.
   - **Mới — `Customer\Contracts\RegistrationConsent`** (tag `vani.customer.registration_consent`) và `Data\ConsentRequirement`: tài liệu khách phải đồng ý khi mở tài khoản. Bộ test `RegistrationConsentContract`. Contract giữa module: `CustomerSessions::registrationConsent($locale)`.
