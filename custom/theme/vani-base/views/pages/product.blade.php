@@ -199,7 +199,7 @@
 
     @foreach ($product['links'] ?? [] as $link)
         <section class="mt-12">
-            <h2 class="vani-section-title mb-4">{{ $link['name'] ?? $link['code'] }}</h2>
+            <h2 class="vani-section-title mb-6">{{ $link['name'] ?? $link['code'] }}</h2>
             @include('theme::partials.product-grid', ['products' => array_slice($link['products'], 0, 8), 'stagger' => true])
         </section>
     @endforeach
