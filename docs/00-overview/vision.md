@@ -14,9 +14,24 @@ Hệ quả: khách hàng bị tách, tồn kho không nhìn được toàn cục
 
 ## 2. Tầm nhìn
 
-> **Một cửa hàng — một website — một giao diện — nhiều thương hiệu trong cùng catalog — một khách hàng — một bức tranh tồn kho.**
+> **VaniShop là nền tảng để từng thương hiệu sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng. Một cửa hàng, một chủ sở hữu; không định hướng multi-vendor hay multi-tenant.** (Owner, 2026-12-27 — [ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md#bổ-sung-2026-12-27--nền-tảng-cho-từng-thương-hiệu-owner))
 
-VaniShop là **Commerce Kernel** của Owner, chạy **một cửa hàng** ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)). Thương hiệu là **nhóm sản phẩm** trong catalog: khách duyệt theo danh mục hoặc theo brand, cho sản phẩm của nhiều brand vào cùng một giỏ, thanh toán một lần.
+| Thương hiệu sở hữu | Nghĩa là |
+|---|---|
+| Cửa hàng | Một bản cài đặt riêng: tên miền, cơ sở dữ liệu, cấu hình và pháp nhân bán hàng của chính thương hiệu |
+| Khách hàng | Tài khoản, lịch sử mua và consent nằm trong cơ sở dữ liệu của cửa hàng, không dùng chung với cửa hàng khác |
+| Sản phẩm | Catalog, giá, tồn kho và khuyến mãi do chủ cửa hàng quyết định |
+| Trải nghiệm | Giao diện, nội dung và luồng mua hàng của riêng cửa hàng; thêm nghiệp vụ bằng plugin, không sửa Core |
+
+"Nền tảng" ở đây là bộ mã nguồn để dựng cửa hàng, không phải một hệ thống chung cho nhiều chủ cùng thuê hay cùng bán. Hai thương hiệu cần khách hàng và trải nghiệm tách nhau thì dùng **hai bản cài đặt**.
+
+**"Thương hiệu" có hai nghĩa.** Trong câu trên là *thương hiệu chủ cửa hàng*, tức Owner của bản cài đặt. Ở mọi chỗ khác trong tài liệu và code, **brand** là *nhãn hàng trong catalog* (`products.brand_id`); một cửa hàng có thể bán một hoặc nhiều nhãn.
+
+Bên trong một cửa hàng:
+
+> **Một cửa hàng — một website — một giao diện — một hoặc nhiều nhãn hàng trong cùng catalog — một hồ sơ cho mỗi khách — một bức tranh tồn kho.**
+
+VaniShop là **Commerce Kernel** của Owner, chạy **một cửa hàng** ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)). Brand là **nhóm sản phẩm** trong catalog: khách duyệt theo danh mục hoặc theo brand, cho sản phẩm của nhiều brand vào cùng một giỏ, thanh toán một lần.
 
 | Nhu cầu | Cách đáp ứng |
 |---|---|
@@ -130,8 +145,8 @@ Trạng thái thực thi: **Implemented** (Core 0.4.53–0.4.54) — đợt V1�
 ## 4. Không nằm trong phạm vi (Non-goals)
 
 - Danh sách hạng mục **không phải mục tiêu của dự án** (không hoãn, không đóng băng): [ADR-033](../19-adr/ADR-033-out-of-scope.md). Không thiết kế, không plugin, không extension point chuẩn bị cho chúng.
-- **Không** làm SaaS cho khách hàng khác (một bản cài đặt = một Owner).
-- **Không** làm nền tảng TMĐT cho nhiều người bán hay cho mọi quy mô: bán ở nhiều nước vẫn là một cửa hàng. Mặc định không chạy luồng khép kín không người, Core không xây chấm điểm gian lận/rủi ro hay quy trình kho nhiều bước (wave picking, đóng gói theo trạm). Ba chốt có người là thiết kế mặc định, không phải tạm thời; tự động hoá từng chốt là điểm mở rộng cho plugin ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)).
+- **Không** multi-tenant: không SaaS, không nhiều chủ hay nhiều cửa hàng trên một bản cài đặt. Một bản cài đặt = một cửa hàng = một Owner ([ADR-033 mục 10](../19-adr/ADR-033-out-of-scope.md#bổ-sung-2026-12-27--không-multi-vendor-không-multi-tenant-owner)).
+- **Không** multi-vendor: không làm nền tảng TMĐT cho nhiều người bán, cũng không cho mọi quy mô: bán ở nhiều nước vẫn là một cửa hàng. Mặc định không chạy luồng khép kín không người, Core không xây chấm điểm gian lận/rủi ro hay quy trình kho nhiều bước (wave picking, đóng gói theo trạm). Ba chốt có người là thiết kế mặc định, không phải tạm thời; tự động hoá từng chốt là điểm mở rộng cho plugin ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)).
 - **Không** thay thế ERP (kế toán, giá vốn, mua hàng, sản xuất) hay ODO (vận hành kho, pick–pack, điều phối vận chuyển).
 - **Không** tự xây POS (POS hiện hữu tích hợp qua API; POS riêng là tuỳ chọn về sau).
 - **Bán ra nước ngoài** từ chính cửa hàng này đã được đưa vào phạm vi, làm theo đợt: [ADR-061](../19-adr/ADR-061-cross-border-markets.md). Vẫn một cửa hàng, một pháp nhân, chung tồn kho.
@@ -201,7 +216,7 @@ mindmap
 1. **SME trước, vận hành trước** ([§2.1](#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)): mặc định đơn giản cho cửa hàng nhỏ, Admin theo công việc hằng ngày, điểm mở rộng giữ sẵn cho lúc doanh nghiệp lớn — không làm trước.
 2. **Có người ở mỗi chốt** ([§2.2](#22-vận-hành-tại-việt-nam-có-người-ở-mỗi-chốt)): hệ thống tự động phần ghi chép (tồn, tiền, trạng thái), con người quyết định xác nhận đơn COD, đẩy đơn lên hãng, duyệt đổi trả — mặc định; tự động hoá từng chốt bật được bằng cấu hình/plugin, đi qua cùng lệnh của nhân viên.
 3. **Clean-room tuyệt đối**: không copy mã, schema, asset, file ngôn ngữ từ BeikeShop. Chỉ học ý tưởng ở mức khái niệm.
-4. **Một cửa hàng, không phân mảnh**: dữ liệu nghiệp vụ ở cấp cửa hàng; brand là thuộc tính catalog để duyệt/lọc/báo cáo, không phải ranh giới dữ liệu ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)).
+4. **Một cửa hàng, một chủ sở hữu, không phân mảnh**: dữ liệu nghiệp vụ ở cấp cửa hàng; brand là thuộc tính catalog để duyệt/lọc/báo cáo, không phải ranh giới dữ liệu ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)).
 5. **Authority dữ liệu rõ ràng** cho từng loại dữ liệu, xem ma trận trong [erp-integration](../11-integration/erp-integration.md).
 6. **Tích hợp bất đồng bộ, idempotent**: không để lỗi ERP/ODO làm hỏng checkout.
 7. **Core tối giản, nghiệp vụ bằng plugin** ([commerce-kernel](../02-architecture/commerce-kernel.md)): Core chỉ gồm primitives, invariants và extension points.

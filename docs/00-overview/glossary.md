@@ -2,10 +2,10 @@
 
 | Thuật ngữ | Tiếng Việt | Định nghĩa trong VaniShop |
 |---|---|---|
-| Owner | Chủ sở hữu | Chủ duy nhất của bản cài đặt và dữ liệu khách hàng |
+| Owner | Chủ sở hữu | Thương hiệu hoặc doanh nghiệp là chủ duy nhất của bản cài đặt, cửa hàng và dữ liệu khách hàng. Khác **Brand** bên dưới |
 | Store | Cửa hàng | Toàn bộ bản cài đặt: một website, một giao diện, một bộ cấu hình ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)) |
 | Legal Entity | Pháp nhân vận hành | Công ty có MST đứng tên bán hàng trên website; xuất hoá đơn, nhận tiền. Không có bảng riêng: mã số thuế nằm ở cài đặt của plugin hoá đơn |
-| Brand | Thương hiệu | Nhóm sản phẩm trong Catalog (trang brand, bộ lọc, điều kiện khuyến mãi, báo cáo). **Không** phải phạm vi dữ liệu |
+| Brand | Thương hiệu (nhãn hàng) | Nhóm sản phẩm trong Catalog (trang brand, bộ lọc, điều kiện khuyến mãi, báo cáo). **Không** phải phạm vi dữ liệu |
 | Order source | Nguồn đơn | `web`, `app`, `zalo` (header `X-Vani-Source`), `exchange` (đơn đổi hàng) — thuộc tính của đơn để báo cáo; `pos` mới có nhãn, chưa nơi nào ghi; `admin` chỉ còn ở đơn cũ ([ADR-033](../19-adr/ADR-033-out-of-scope.md)) |
 | Channel | Kênh bán (khái niệm cũ) | Khái niệm của mô hình đa brand (ADR-008), đã gỡ khỏi code ở slice 12 theo ADR-028. Không nhầm với **kênh gửi tin** (email, SMS) của Notification |
 | Market | Thị trường | Nhóm nước giao tới dùng chung tiền tệ và ngôn ngữ mặc định; thêm ở Admin ([ADR-061](../19-adr/ADR-061-cross-border-markets.md)) |

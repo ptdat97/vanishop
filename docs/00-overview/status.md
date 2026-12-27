@@ -1,6 +1,6 @@
 # Trạng thái triển khai
 
-> **Mục tiêu hiện tại: một cửa hàng, một người bán; ưu tiên vận hành SME và website đặt hàng tối giản ([vision](vision.md)).** ERP connector vẫn đóng băng ([roadmap](../20-roadmap/roadmap.md)); hạng mục ngoài phạm vi: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
+> **Một cửa hàng, một chủ sở hữu, một người bán. Mục tiêu hiện tại: ưu tiên vận hành SME và website đặt hàng tối giản ([vision](vision.md)).** ERP connector vẫn đóng băng ([roadmap](../20-roadmap/roadmap.md)); hạng mục ngoài phạm vi: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
 >
 > **Đối chiếu source ngày 2026-12-26, Core `0.5.248`, Extension API `1.110.0`**: 17 module, 38 plugin — giai đoạn `dev`, chưa cam kết tương thích ngược ([ADR-048](../19-adr/ADR-048-extension-api-version.md)). Đây là snapshot code, không phải xác nhận đã triển khai production. Thay đổi theo từng bản chỉ ghi ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), không chép lại ở đây; backlog: [reference-parity-refactor §6b](../20-roadmap/reference-parity-refactor.md); tách Core/plugin: [core-plugin-extraction](../20-roadmap/core-plugin-extraction.md).
 >

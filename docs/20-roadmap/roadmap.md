@@ -2,7 +2,7 @@
 
 > Trạng thái: **Partially Implemented** (phiên bản và số liệu hiện tại: [status](../00-overview/status.md)). Các phase hardening 1–8, chuyển sang một cửa hàng, Storefront API-first, biến thể linh hoạt và điểm mở rộng v3 (X1–X7) đã hoàn tất; trọng tâm hiện tại là vận hành SME và các go-live gate chưa được xác minh. Backlog chi tiết ở [reference-parity-refactor §6](reference-parity-refactor.md).
 >
-> **Mục tiêu hiện tại: một cửa hàng, một người bán.** Phase 9 (ERP connector) **đóng băng**: không làm, không thiết kế thêm, không thêm extension point hay cột dữ liệu chuẩn bị cho nó. Chỉ mở lại khi Owner quyết định. Hạng mục **ngoài phạm vi** dự án (không phải đóng băng): [ADR-033](../19-adr/ADR-033-out-of-scope.md). Plugin được bật/tắt toàn cửa hàng theo ADR-028, không theo brand/location. Mỗi slice/phase xong phải cập nhật [status](../00-overview/status.md).
+> **Phạm vi: một cửa hàng, một chủ sở hữu, một người bán** ([vision §2](../00-overview/vision.md#2-tầm-nhìn)). Phase 9 (ERP connector) **đóng băng**: không làm, không thiết kế thêm, không thêm extension point hay cột dữ liệu chuẩn bị cho nó. Chỉ mở lại khi Owner quyết định. Hạng mục **ngoài phạm vi** dự án (không phải đóng băng): [ADR-033](../19-adr/ADR-033-out-of-scope.md). Plugin được bật/tắt toàn cửa hàng theo ADR-028, không theo brand/location. Mỗi slice/phase xong phải cập nhật [status](../00-overview/status.md).
 
 ## 1. Nguyên tắc
 

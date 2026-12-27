@@ -30,7 +30,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [025](ADR-025-native-storefront-ssr-slots.md) | Native storefront: SSR-first (SEO, tốc độ), JS cho tương tác, slot UI chỉ nối thêm, thay khối bằng override theme | Accepted (sửa đổi bởi 028; 2026-11-19: không hỗ trợ tắt JS) |
 | [026](ADR-026-plugin-deploy-via-code.md) | Plugin chỉ vào hệ thống qua mã nguồn + CI, không upload qua Admin | Accepted |
 | [027](ADR-027-plugin-data-no-core-columns.md) | Plugin mở rộng dữ liệu bằng bảng `plg_*` + `meta`, không thêm cột vào bảng Core | Accepted |
-| [028](ADR-028-single-store-brand-as-catalog.md) | **Một Owner, một website, một giao diện; brand là thuộc tính catalog** | Accepted |
+| [028](ADR-028-single-store-brand-as-catalog.md) | **Một Owner, một website, một giao diện; brand là thuộc tính catalog** — bổ sung 2026-12-27: nền tảng cho từng thương hiệu, mỗi thương hiệu một bản cài đặt | Accepted |
 | [029](ADR-029-commerce-microkernel.md) | **Microkernel thương mại: bốn vòng, nghiệp vụ là plugin, mặc định chính sách là plugin hệ thống** | Accepted |
 | [032](ADR-032-approved-dependencies-ops-quality.md) | **Dependency được duyệt: Horizon, S3, backup, Pulse, Intervention Image; Larastan, Rector, security advisories, type coverage** | Accepted |
 | [031](ADR-031-short-hook-syntax-auto-points.md) | **Cú pháp hook ngắn `vani_*` + điểm mở rộng tự động (mọi trang Admin, view storefront, API) giữ kiểm soát HookManager** — sửa đổi 2026-12-04: bỏ điểm tự động và khai báo theo mẫu, giữ `vani_*` | Accepted |

@@ -64,6 +64,14 @@ Không bị ảnh hưởng: Zalo Mini App và app dùng Storefront API (`source 
    - **Không làm**: plugin quản lý đợt thu hồi, tra đơn theo SKU để báo từng khách, gửi tin thu hồi tự động.
    - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
 
+### Bổ sung 2026-12-27 — Không multi-vendor, không multi-tenant (Owner)
+
+10. **Một bản cài đặt = một cửa hàng = một chủ sở hữu.** VaniShop là nền tảng cho từng thương hiệu có cửa hàng riêng ([ADR-028 mục 9](ADR-028-single-store-brand-as-catalog.md#bổ-sung-2026-12-27--nền-tảng-cho-từng-thương-hiệu-owner)). Đây là phạm vi lâu dài, không phải tạm hoãn.
+    - **Không multi-vendor**: không có nhiều người bán trong một cửa hàng (hạng mục Marketplace ở mục 1).
+    - **Không multi-tenant**: không có nhiều chủ hay nhiều cửa hàng trên một bản cài đặt hoặc một cơ sở dữ liệu; không SaaS cho thuê, không cột `tenant_id`/`store_id`, không phạm vi dữ liệu, phân quyền hay cấu hình theo cửa hàng, không màn quản lý tập trung nhiều cửa hàng.
+    - **Cách làm thay:** thương hiệu khác cần cửa hàng riêng thì cài một bản mới với tên miền, cơ sở dữ liệu và file `.env` riêng.
+    - Không thuộc danh sách ScopeTest chặn. Mở lại cần ADR mới do Owner quyết định.
+
 ## Alternatives
 - **Giữ ở trạng thái đóng băng** (hiện trạng từ 2026-10-08): vẫn phải đọc, vẫn gợi ý chừa chỗ trong thiết kế. Loại.
 - **Gắn nhãn "ngoài phạm vi" trên từng tài liệu cũ**: tài liệu vẫn được tìm thấy và trích dẫn. Loại.
