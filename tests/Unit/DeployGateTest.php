@@ -78,6 +78,8 @@ function gateRelease(bool $plugins = true): array
     }
     chmod("{$root}/scripts/ci/deploy-gate.sh", 0755);
     file_put_contents("{$root}/.gitignore", "/custom/plugin\n/fake\n");
+    mkdir("{$root}/storage/logs", 0755, true);
+    file_put_contents("{$root}/storage/logs/.gitignore", "*\n!.gitignore\n");
     $core = gateCommit($root);
     $plugin = '';
     if ($plugins) {
@@ -131,6 +133,17 @@ it('cặp Core + plugin: CI xanh cả hai và CORE_REF khớp → được deplo
     }
 });
 
+it('storage đã thay bằng link tới shared/ (§4.6) không phải thay đổi mã nguồn', function () {
+    ['root' => $root, 'core' => $core, 'plugin' => $plugin] = gateRelease();
+    $this->gateRoot = $root;
+    gateShell(['rm', '-rf', 'storage'], $root);
+    symlink(sys_get_temp_dir(), "{$root}/storage");
+
+    $gate = gateScript($root, [GATE_CORE => gateGreen($core), GATE_PLUGIN => gateGreen($plugin), GATE_CORE_REF => $core]);
+
+    expect($gate->getExitCode())->toBe(0, $gate->getErrorOutput());
+});
+
 it('từ chối cặp Core + plugin', function (Closure $case, string $reason) {
     $release = gateRelease();
     $this->gateRoot = $release['root'];
@@ -147,6 +160,11 @@ it('từ chối cặp Core + plugin', function (Closure $case, string $reason) {
     'CI Core đỏ' => [fn (array $r, array $green) => [[...$green, GATE_CORE => gateGreen($r['core'], 'failure')]], 'CI không đạt (failure)'],
     'plugin kiểm với Core khác' => [fn (array $r, array $green) => [[...$green, GATE_CORE_REF => str_repeat('b', 40)]], 'được kiểm với Core bbbb'],
     'không đọc được CORE_REF' => [fn (array $r, array $green) => [array_diff_key($green, [GATE_CORE_REF => 1])], 'không đọc được CORE_REF'],
+    'Core sửa chưa commit' => [function (array $r, array $green) {
+        file_put_contents("{$r['root']}/.gitignore", "/khac\n", FILE_APPEND);
+
+        return [$green];
+    }, 'Core có thay đổi chưa commit'],
     'plugin sửa chưa commit' => [function (array $r, array $green) {
         file_put_contents("{$r['root']}/custom/plugin/moi.php", '<?php');
 

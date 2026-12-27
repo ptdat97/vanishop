@@ -3,6 +3,7 @@
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\MigrationsStarted;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
@@ -10,7 +11,9 @@ use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginDoctor;
+use Modules\Extension\Application\Plugins\PluginLoader;
 use Modules\Extension\Application\Plugins\PluginManager;
+use Modules\Extension\Application\Plugins\PluginStateCache;
 use Modules\Extension\Domain\Hooks\HookDefinition;
 use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Extension\Domain\Plugin\PluginStatus;
@@ -87,6 +90,22 @@ it('vani:install cài + bật thêm plugin ở VANI_INSTALL_PLUGINS theo thứ t
 
     config(['vanishop.install.plugins' => ['vani.khong-co']]);
     $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('Không có plugin trong mã nguồn: vani.khong-co')->assertFailed();
+});
+
+it('vani:install ở thư mục release mới: plugin đã bật trong DB nhưng chưa có cache nạp plugin → dựng cache, không báo thiếu extension point', function () {
+    $manifests = app(ManifestRepository::class);
+    foreach (BUNDLED as $id) {
+        PluginRecord::query()->create(['id' => $id, 'version' => $manifests->find($id)?->version, 'status' => PluginStatus::Enabled, 'installed_at' => now()]);
+    }
+    $path = sys_get_temp_dir().'/vani-release-'.bin2hex(random_bytes(6)).'.php';
+    app()->instance(PluginStateCache::class, new PluginStateCache(new Filesystem, $path));
+    app()->forgetInstance(PluginLoader::class);
+    $this->beforeApplicationDestroyed(fn () => File::delete($path));
+
+    $this->artisan('vani:install', ['--no-migrate' => true])->doesntExpectOutputToContain('required_extension_missing')->assertSuccessful();
+
+    // Lệnh chạy sau ở tiến trình khác (vani:plugin:doctor) nạp plugin từ file này.
+    expect(array_column(app(PluginStateCache::class)->read(), 'id'))->toEqualCanonicalizing(BUNDLED);
 });
 
 it('vani:install dừng trước migrate khi release thiếu mã của plugin đang bật (ADR-063); plugin đã tắt không chặn', function () {

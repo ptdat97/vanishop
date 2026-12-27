@@ -25,8 +25,12 @@ final class PluginLoader
         private readonly bool $safeMode,
     ) {}
 
+    /** Gọi lại được (`vani:install` nạp plugin vừa cài): provider đã đăng ký thì Laravel giữ nguyên. */
     public function load(): void
     {
+        $this->failures = [];
+        $this->loaded = [];
+
         if ($this->safeMode) {
             Log::warning('VaniShop plugin safe mode đang bật: không nạp plugin nào.');
 

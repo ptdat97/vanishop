@@ -489,13 +489,13 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 ### Lưu ý khi deploy
 
-0. **Cổng deploy.** `scripts/ci/deploy-gate.sh` cho qua khi đủ ba điều: CI do push lên `main` xanh ở commit Core, xanh ở commit plugin, và `CORE_REF` của commit plugin trỏ đúng commit Core đó. Mã thoát 1 khi thiếu một điều, CI còn chạy, không hỏi được GitHub, thiếu `custom/plugin`, hoặc một trong hai repo có sửa đổi chưa commit.
+0. **Cổng deploy.** `scripts/ci/deploy-gate.sh` cho qua khi đủ ba điều: CI do push lên `main` xanh ở commit Core, xanh ở commit plugin, và `CORE_REF` của commit plugin trỏ đúng commit Core đó. Mã thoát 1 khi thiếu một điều, CI còn chạy, không hỏi được GitHub, thiếu `custom/plugin`, hoặc một trong hai repo có sửa đổi chưa commit (không tính `storage`, đã thay bằng link).
    - Chỉ sửa Core vẫn cần một commit ở repo plugin để cập nhật `CORE_REF`: CI của commit đó là lần kiểm hai bên chạy cùng nhau.
    - Thư mục release không có `.git`: truyền `<SHA Core> <SHA plugin>`, mỗi SHA đủ 40 ký tự.
    - Cửa hàng không dùng plugin tuỳ chọn nào: `deploy-gate.sh --core-only`.
    - Repo riêng tư hoặc hết hạn mức API: đặt `GITHUB_TOKEN` chỉ có quyền đọc Actions và Contents của hai repo.
    - Rollback về release cũ (§8) không qua cổng này.
-1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy.
+1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `vani:install` dựng file này để `vani:plugin:doctor` kế tiếp chẩn đoán đúng; `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy.
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
 4. **Migration chạy trước khi chuyển traffic** trên luồng deploy tương thích. Cả schema lẫn định dạng dữ liệu phải đọc/ghi được ở hai release. Thêm cột nullable/bảng mới trước, chuyển code, rồi xoá cột cũ ở release sau.

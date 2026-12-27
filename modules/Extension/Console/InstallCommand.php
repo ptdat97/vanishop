@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Modules\Extension\Console;
 
 use Illuminate\Console\Command;
-use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginDoctor;
+use Modules\Extension\Application\Plugins\PluginLoader;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Application\Plugins\PluginOperationFailed;
 
@@ -20,7 +20,7 @@ final class InstallCommand extends Command
 
     protected $description = 'Cài đặt VaniShop: migrate, cài + bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế) và plugin ở VANI_INSTALL_PLUGINS';
 
-    public function handle(PluginManager $plugins, PluginDoctor $doctor, ManifestRepository $manifests): int
+    public function handle(PluginManager $plugins, PluginDoctor $doctor, PluginLoader $loader): int
     {
         // Trước migrate: release thiếu mã plugin (quên clone vanishop-plugins, ADR-063) phải dừng khi DB đang phục vụ chưa bị đổi.
         $missing = $plugins->runningWithoutSource();
@@ -48,13 +48,10 @@ final class InstallCommand extends Command
             ? 'Plugin hệ thống đã được cài từ trước.'
             : 'Đã cài + bật: '.implode(', ', $result['installed']).'.');
 
-        // Provider của plugin vừa cài chưa được nạp ở tiến trình này: nạp để doctor thấy implementation của chúng.
-        foreach ($result['installed'] as $id) {
-            $provider = $manifests->find($id)?->provider;
-            if ($provider !== null) {
-                $this->laravel->register($provider);
-            }
-        }
+        // Thư mục release mới chưa có cache nạp plugin: tiến trình này và `vani:plugin:doctor` chạy sau không thấy plugin nào.
+        // Dựng cache rồi nạp provider chưa nạp (kể cả plugin vừa cài) để doctor thấy implementation của chúng.
+        $plugins->rebuildCache();
+        $loader->load();
 
         // Kho mặc định để cửa hàng mới bán được ngay (module Inventory; gọi theo tên lệnh — ring 0 không phụ thuộc Inventory).
         if ($this->getApplication()?->has('vani:inventory:ensure-location')) {

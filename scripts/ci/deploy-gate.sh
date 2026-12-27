@@ -44,7 +44,8 @@ if [[ $# -ge 1 ]]; then
     [[ "$core_only" == true || -n "$plugin_sha" ]] || reject 'thiếu SHA của vanishop-plugins (hoặc --core-only nếu cửa hàng không dùng plugin tuỳ chọn).'
 else
     core_sha="$(git -C "$root" rev-parse HEAD)"
-    [[ -z "$(git -C "$root" status --porcelain --untracked-files=no)" ]] || reject "Core có thay đổi chưa commit so với $core_sha."
+    # storage đã thay bằng link tới shared/ (production.md §4.6); thư mục này không chứa mã nguồn.
+    [[ -z "$(git -C "$root" status --porcelain --untracked-files=no -- . ':(exclude)storage')" ]] || reject "Core có thay đổi chưa commit so với $core_sha."
 
     if [[ "$core_only" == true ]]; then
         [[ ! -e "$root/custom/plugin" ]] || reject '--core-only nhưng có custom/plugin: bỏ tham số, hoặc bỏ thư mục đó khỏi release.'
