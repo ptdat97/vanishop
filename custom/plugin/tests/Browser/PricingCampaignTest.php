@@ -7,7 +7,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Plugin\PricingCampaign\Persistence\PricingCampaign;
 use Plugin\PricingCampaign\PricingCampaignServiceProvider;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 it('Admin mở danh sách và form tạo chiến dịch giá không lỗi JS', function () {
     ['s' => $variant] = C::store();

@@ -1,21 +1,27 @@
 includes:
     - vendor/larastan/larastan/extension.neon
+    # custom/plugin (plugin tuỳ chọn, ADR-063) có thể vắng mặt; PHPStan báo lỗi khi `paths` trỏ tới thư mục không có.
+    - phpstan.extra.php
 
 parameters:
     level: 6
     paths:
         - app
         - modules
-        - custom/plugin
+        - custom/plugin-base
     excludePaths:
         - modules/*/Tests/*
+        - custom/plugin-base/*/Tests/*
         - custom/plugin/*/Tests/*
+        - custom/plugin/tests/*
         - modules/*/Persistence/Database/migrations/*
+        - custom/plugin-base/*/Database/migrations/*
         - custom/plugin/*/Database/migrations/*
     tmpDir: storage/framework/phpstan
     # `Config/` của plugin nạp bằng `mergeConfigFrom` nên nằm trong `config:cache` như `config/` — gọi env() ở đó an toàn.
     configDirectories:
         - %currentWorkingDirectory%/config
+        - %currentWorkingDirectory%/custom/plugin-base/*/Config
         - %currentWorkingDirectory%/custom/plugin/*/Config
     ignoreErrors:
         # View storefront `theme::…` (theme đang bật, UseActiveTheme) và view của plugin (`storefrontViews()`, chỉ đăng ký
@@ -29,4 +35,5 @@ parameters:
             paths:
                 - modules/Storefront/Http/Controllers/Web/*
                 - modules/Storefront/View/ProductPage.php
+                - custom/plugin-base/*/Http/Controllers/*
                 - custom/plugin/*/Http/Controllers/*

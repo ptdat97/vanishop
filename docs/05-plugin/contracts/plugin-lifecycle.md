@@ -1,6 +1,6 @@
 # Contract: vòng đời và cấu trúc plugin
 
-> Kiểm chứng từ: `modules/Extension/Domain/Plugin/PluginManifest.php`, `Application/Plugins/PluginManager.php`, `PluginLoader.php`, `PluginServiceProvider.php`, `custom/plugin/*`. Thiết kế tổng: [plugin-system](../plugin-system.md).
+> Kiểm chứng từ: `modules/Extension/Domain/Plugin/PluginManifest.php`, `Application/Plugins/PluginManager.php`, `PluginLoader.php`, `PluginServiceProvider.php`, `custom/{plugin,plugin-base}/*`. Thiết kế tổng: [plugin-system](../plugin-system.md).
 
 ## 1. Manifest `vanishop.json`
 
@@ -35,7 +35,7 @@
 ## 2. Cấu trúc thư mục
 
 ```text
-custom/plugin/<Name>/                 # namespace Plugin\<Name>\
+custom/plugin/<Name>/                  # namespace Plugin\<Name>\
 ├── vanishop.json
 ├── <Name>ServiceProvider.php
 ├── Contracts/ Events/                # (tuỳ chọn) API cho plugin khác

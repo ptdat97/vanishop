@@ -8,6 +8,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Modules\Cart\Contracts\Carts;
 use Modules\Customer\Persistence\Models\Customer;
+use Modules\Extension\Application\Plugins\PluginActivation;
 
 /**
  * Hàng đợi "hôm nay" của nhân viên, đặt sau khi plugin đã có chiến dịch, combo, mã giảm giá và luật tự động: đơn chờ xác nhận mỗi đơn
@@ -18,7 +19,7 @@ final class TodaySeeder extends Seeder
 {
     public const NOTE = '[demo] Đơn hôm nay';
 
-    public function run(DemoOrders $demo, Carts $carts): void
+    public function run(DemoOrders $demo, Carts $carts, PluginActivation $plugins): void
     {
         if ($demo->address() === null || DB::table('orders')->where('note', self::NOTE)->exists()) {
             return;
@@ -36,6 +37,11 @@ final class TodaySeeder extends Seeder
             'combo' => [7, ['VS-A03-WHT-M-COT' => 1, 'VS-V02-CRM-M' => 1], 25, 'cod', [], []],
             'flash-sale' => [0, ['VS-D01-BUT-M' => 1], 10, 'cod', [], []],
         ] as $key => [$customer, $items, $minutesAgo, $payment, $vouchers, $extra]) {
+            // Đơn dựa vào dữ liệu do plugin tạo (mã giảm giá, suất đặt trước) chỉ có khi plugin đó bật.
+            $required = ['coupon' => 'vani.coupon-code', 'preorder' => 'vani.preorder'][$key] ?? null;
+            if ($required !== null && ! $plugins->isActive($required)) {
+                continue;
+            }
             $demo->place($customer, $items, "demo-today-{$key}", self::NOTE, now()->subMinutes($minutesAgo), $payment, $vouchers, $extra);
         }
 

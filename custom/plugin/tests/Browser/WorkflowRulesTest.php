@@ -10,7 +10,7 @@ use Plugin\Workflow\Persistence\WorkflowRule;
 use Plugin\Workflow\Tests\Feature\WorkflowTestHelpers as W;
 use Plugin\Workflow\WorkflowServiceProvider;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 it('vani.workflow: tạo luật mẫu, mở form, thử luật trên đơn thật, lưu; màn lượt chạy không lỗi JS', function () {
     ['s' => $variant] = C::store();

@@ -30,7 +30,7 @@ Quyền `loyalty.view`, `loyalty.manage`, `loyalty.adjust` (preset Marketing).
 ## Sổ điểm
 
 - `plg_loyalty_ledger` **chỉ ghi thêm** (model chặn update/delete; R17 — `tests/Architecture/MoneyLedgerTest.php`). Loại: `earn` (chờ), `release`, `revert`, `redeem`, `refund`, `expire`, `adjust`, `bonus`. Khoá duy nhất `(type, order_id, reference)` chống event phát lại.
-- `plg_loyalty_accounts` giữ số dư (`available`, `pending`, `spend_12m`, hạng). Mọi thay đổi khoá dòng tài khoản (`FOR UPDATE`) trong transaction; đặt hàng khoá tài khoản trong transaction đặt đơn nên hai đơn song song không tiêu chung một số điểm (`tests/Concurrency/LoyaltyRedeemConcurrencyTest.php`).
+- `plg_loyalty_accounts` giữ số dư (`available`, `pending`, `spend_12m`, hạng). Mọi thay đổi khoá dòng tài khoản (`FOR UPDATE`) trong transaction; đặt hàng khoá tài khoản trong transaction đặt đơn nên hai đơn song song không tiêu chung một số điểm (`custom/plugin/tests/Concurrency/LoyaltyRedeemConcurrencyTest.php`).
 - `plg_loyalty_lots`: lô điểm khả dụng (còn lại, hạn, đã nhắc). `plg_loyalty_tiers`: hạng.
 - `vani:loyalty:verify` (03:55): đối chiếu số dư với tổng sổ và tổng lô (exit ≠ 0 khi lệch).
 - `vani:loyalty:replay`: bù điểm khi listener không chạy (tiến trình chết sau commit, plugin tạm tắt). So đơn mua thêm hàng, đổi mẫu, huỷ, huỷ một phần, trả hàng, hoàn tất với sổ rồi chạy lại thao tác của listener; chạy lại không bù trùng. Plugin tắt quá 7 ngày thì chạy tay với `--days`. Đơn không có dòng `earn` là đơn đặt khi plugin tắt: không tự tích, nhân viên cộng tay.

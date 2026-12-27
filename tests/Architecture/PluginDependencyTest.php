@@ -7,17 +7,18 @@
 
 use Composer\Semver\Semver;
 
+require_once __DIR__.'/../plugins.php';
+
 it('plugin chỉ dùng Contracts/Events/Testing của plugin đã khai báo trong requires.plugins', function () {
-    $root = realpath(__DIR__.'/../../custom/plugin');
     $plugins = [];
-    foreach (glob("{$root}/*/vanishop.json") as $file) {
+    foreach (pluginGlob('vanishop.json') as $file) {
         $manifest = json_decode((string) file_get_contents($file), true);
         $plugins[basename(dirname($file))] = ['id' => $manifest['id'], 'requires' => array_keys((array) ($manifest['requires']['plugins'] ?? []))];
     }
 
     $offenders = [];
     foreach ($plugins as $directory => $plugin) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$directory}", FilesystemIterator::SKIP_DOTS)) as $file) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(pluginPaths()[$directory], FilesystemIterator::SKIP_DOTS)) as $file) {
             // Test của plugin được bật plugin khác để kiểm tra phối hợp.
             if ($file->getExtension() !== 'php' || str_contains($file->getPathname(), '/Tests/')) {
                 continue;
@@ -41,7 +42,7 @@ it('mọi plugin trong repo tương thích với API cho plugin hiện tại (re
     $extensionApi = (string) config('vanishop.extension_api');
     $coreVersion = (string) config('vanishop.version');
     $offenders = [];
-    foreach (glob(__DIR__.'/../../custom/plugin/*/vanishop.json') as $file) {
+    foreach (pluginGlob('vanishop.json') as $file) {
         $manifest = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
         $constraint = (string) ($manifest['requires']['extension_api'] ?? '');
         if ($constraint === '' || ! Semver::satisfies($extensionApi, $constraint)) {

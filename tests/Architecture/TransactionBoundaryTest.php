@@ -3,6 +3,8 @@
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Modules\Shared\Contracts\InTransactionEvent;
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | Ranh giới transaction (stabilization C3):
 | 1. Domain event chỉ phát khi transaction đã commit — listener (hoàn tiền, nhả hàng, tích hợp…) không thấy dữ liệu sẽ bị
@@ -101,7 +103,7 @@ it('giao dịch có khoá dòng ở module giữ hàng/tiền khai attempts đ�
 });
 
 it('listener không mở transaction, gọi service làm việc đó', function () {
-    $files = [...(glob(base_path('{modules,custom/plugin}/*/Application/Listeners/*.php'), GLOB_BRACE) ?: []), ...(glob(base_path('custom/plugin/*/Application/*Listener*.php')) ?: [])];
+    $files = [...(glob(base_path('modules/*/Application/Listeners/*.php')) ?: []), ...pluginGlob('Application/Listeners/*.php'), ...pluginGlob('Application/*Listener*.php')];
     $offenders = array_filter($files, fn (string $file): bool => str_contains((string) file_get_contents($file), 'DB::transaction('));
 
     expect($files)->not->toBeEmpty()->and(array_values($offenders))->toBe([]);

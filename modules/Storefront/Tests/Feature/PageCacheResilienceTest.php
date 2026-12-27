@@ -37,13 +37,11 @@ beforeEach(function () {
 });
 
 it('bật plugin: cache trang xoá ngay (khối/slot của plugin hiện luôn, không chờ hết hạn)', function () {
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PluginManager::class)->disable('vani.storefront-extras'));
     $this->get('/thuong-hieu')->assertHeader('X-Vani-Cache', 'MISS');
     $this->get('/thuong-hieu')->assertHeader('X-Vani-Cache', 'HIT');
 
-    app(CurrentContext::class)->runAs(ContextScope::system('test'), function (): void {
-        app(PluginManager::class)->install('vani.wishlist');
-        app(PluginManager::class)->enable('vani.wishlist');
-    });
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PluginManager::class)->enable('vani.storefront-extras'));
 
     $this->get('/thuong-hieu')->assertHeader('X-Vani-Cache', 'MISS');
 });

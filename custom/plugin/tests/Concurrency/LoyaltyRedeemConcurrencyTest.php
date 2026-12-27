@@ -29,7 +29,7 @@ use Tests\Support\KeepsReferenceData;
 | được làm hỏng đơn.
 */
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 uses(DatabaseTruncation::class, KeepsReferenceData::class)->group('concurrency');
 

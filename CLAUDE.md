@@ -1,6 +1,6 @@
 # VaniShop — hướng dẫn cho AI agent
 
-Microkernel thương mại Laravel cho **một cửa hàng thời trang** tại Việt Nam: Core ở `modules/` (17 module, thứ tự phụ thuộc trong `config/modules.php`), nghiệp vụ tuỳ chọn là plugin ở `custom/plugin/`, theme storefront ở `custom/theme/vani-base`, Admin là Inertia + Vue. Tài liệu kiến trúc: [docs/README.md](docs/README.md). Hướng dẫn chi tiết cho agent: [.ai/README.md](.ai/README.md).
+Microkernel thương mại Laravel cho **một cửa hàng thời trang** tại Việt Nam: Core ở `modules/` (17 module, thứ tự phụ thuộc trong `config/modules.php`), plugin hệ thống ở `custom/plugin-base/`, plugin nghiệp vụ tuỳ chọn ở `custom/plugin/` (có thể vắng mặt, ADR-063), theme storefront ở `custom/theme/vani-base`, Admin là Inertia + Vue. Tài liệu kiến trúc: [docs/README.md](docs/README.md). Hướng dẫn chi tiết cho agent: [.ai/README.md](.ai/README.md).
 
 ## Bắt buộc
 

@@ -80,7 +80,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * `migrate:fresh` đầu phiên test chạy cả migration của mọi plugin trong custom/plugin: khi test cài plugin, bảng
+     * `migrate:fresh` đầu phiên test chạy cả migration của mọi plugin trong mã nguồn: khi test cài plugin, bảng
      * đã có nên không chạy DDL giữa transaction của test (MySQL tự commit khi gặp DDL → mất savepoint của RefreshDatabase).
      */
     public function createApplication(): Application
@@ -166,9 +166,9 @@ abstract class TestCase extends BaseTestCase
         unset($_ENV[$name], $_SERVER[$name]);
     }
 
-    /** Test trình duyệt thật (tests/Browser): trang tải tài nguyên plugin qua HTTP. */
+    /** Test trình duyệt thật (tests/Browser, custom/plugin/tests/Browser): trang tải tài nguyên plugin qua HTTP. */
     private static function servesPluginAssets(): bool
     {
-        return str_starts_with(static::class, 'P\\Tests\\Browser\\');
+        return preg_match('/^P\\\\(Custom\\\\extra\\\\)?tests\\\\Browser\\\\/i', static::class) === 1;
     }
 }

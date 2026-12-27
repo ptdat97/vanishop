@@ -314,7 +314,7 @@ final class PluginManager
      * @param  list<string>  $pluginIds
      * @return array{installed: list<string>, enabled: list<string>}
      *
-     * @throws PluginOperationFailed id không có trong custom/plugin, hoặc thiếu plugin phụ thuộc
+     * @throws PluginOperationFailed id không có trong thư mục plugin, hoặc thiếu plugin phụ thuộc
      */
     public function installListed(array $pluginIds): array
     {

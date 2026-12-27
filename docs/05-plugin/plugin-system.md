@@ -2,7 +2,7 @@
 
 > Trạng thái: **Partial** (slice 0). Vị trí trong mô hình microkernel (vòng 0 Extension nạp plugin vòng 2–3): [commerce-kernel](../02-architecture/commerce-kernel.md). Đã có: manifest, dependency resolver, lifecycle, loader, cache, safe mode, `PluginServiceProvider`, CLI chính và các plugin nội bộ ([plugin-catalog](plugin-catalog.md)). Không còn plugin mẫu HelloWorld; contract test fixture trong module không phải plugin production. Chi tiết từng phần ghi ngay trong các mục bên dưới. Quyết định: [ADR-003](../19-adr/ADR-003-plugin-architecture.md), [ADR-026](../19-adr/ADR-026-plugin-deploy-via-code.md) (chỉ triển khai qua mã nguồn), [ADR-027](../19-adr/ADR-027-plugin-data-no-core-columns.md) (dữ liệu plugin). **Viết plugin: đọc [contracts/](contracts/README.md)** (chữ ký chính xác, lỗi thường gặp, checklist).
 
-> **Chỉ plugin nội bộ** (Owner, 2026-11-05 — [ADR-033 mục 5](../19-adr/ADR-033-out-of-scope.md)): hiện cấm phát triển plugin cho bên thứ ba, chưa làm plugin SDK. Mọi plugin trong `custom/plugin/` do đội VaniShop viết, review, triển khai cùng mã nguồn.
+> **Chỉ plugin nội bộ** (Owner, 2026-11-05 — [ADR-033 mục 5](../19-adr/ADR-033-out-of-scope.md)): hiện cấm phát triển plugin cho bên thứ ba, chưa làm plugin SDK. Mọi plugin do đội VaniShop viết, review, triển khai cùng mã nguồn.
 
 ## 1. Hướng phụ thuộc
 
@@ -14,7 +14,7 @@ Plugin  ──►  Plugin khác        (chỉ qua Contracts/Events của plugin 
 
 ## 2. Cấu trúc plugin
 
-Plugin đặt tại `custom/plugin/<Name>/`, namespace `Plugin\<Name>\`. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
+Plugin tuỳ chọn đặt tại `custom/plugin/<Name>/`, plugin hệ thống (`bundled`) tại `custom/plugin-base/<Name>/` ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)); cùng namespace `Plugin\<Name>\`. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
 
 ```
 custom/plugin/SamplePay/
@@ -83,7 +83,7 @@ custom/plugin/SamplePay/
 
 ```mermaid
 stateDiagram-v2
-    [*] --> discovered: quét custom/plugin/*/vanishop.json
+    [*] --> discovered: quét custom/{plugin,plugin-base}/*/vanishop.json
     discovered --> installed: vani:plugin:install
     installed --> enabled: vani:plugin:enable
     enabled --> disabled: vani:plugin:disable
@@ -183,7 +183,7 @@ Mọi thao tác đi qua `PluginManager` — cùng kiểm tra, cache nạp plugin
 
 Form Catalog, CMS, Lookbook và khối văn bản Builder dùng chung `@admin/Components/RichTextField.vue`. Giá trị `v-model` là chuỗi HTML hoặc `null`. Server áp dụng `Modules\Shared\Contracts\RichText` để validate và sanitize trước khi lưu. Ảnh từ Thư viện ảnh có định danh `data-media-id` để ghi nhận nơi sử dụng.
 
-Plugin đăng ký một implementation của `RichTextEditor` bằng `contribute(RichTextEditor::TAG, ...)`. `component()` trả khóa `PluginFolder/Component` tương ứng với `custom/plugin/PluginFolder/Resources/js/AdminEditors/Component.vue`. Component nhận `modelValue`, `label`, `disabled`, `images` và phát `update:modelValue`. Inertia gửi khóa editor đã chọn. Vite chỉ tải chunk editor khi field cần dùng. Có nhiều editor đang bật thì dùng editor đăng ký đầu tiên; không có editor nào thì dùng textarea.
+Plugin đăng ký một implementation của `RichTextEditor` bằng `contribute(RichTextEditor::TAG, ...)`. `component()` trả khóa `PluginFolder/Component` tương ứng với `<thư mục plugin>/PluginFolder/Resources/js/AdminEditors/Component.vue`. Component nhận `modelValue`, `label`, `disabled`, `images` và phát `update:modelValue`. Inertia gửi khóa editor đã chọn. Vite chỉ tải chunk editor khi field cần dùng. Có nhiều editor đang bật thì dùng editor đăng ký đầu tiên; không có editor nào thì dùng textarea.
 
 Trường số tiền (giá, phí, ngưỡng đơn…) khai `FieldDefinition::money()` hoặc kiểu `money` của `SettingDefinition`, không dùng `int`: giá trị là số nguyên minor unit (VND: đồng), không âm; Admin nhập bằng ô tiền có nhóm nghìn và ký hiệu tiền (`MoneyInput`). Cột giá của ma trận biến thể (`VariantPriceFields`) là `money`.
 

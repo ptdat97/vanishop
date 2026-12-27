@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | Ranh giới module (R7, R11).
 |
@@ -103,7 +105,7 @@ it('M5/R11: chỉ module/plugin sở hữu bảng mới truy vấn bảng đó',
     foreach (glob(base_path('modules/*'), GLOB_ONLYDIR) as $directory) {
         $sources['module:'.basename($directory)] = $directory;
     }
-    foreach (glob(base_path('custom/plugin/*'), GLOB_ONLYDIR) as $directory) {
+    foreach (pluginPaths() as $directory) {
         $sources['plugin:'.basename($directory)] = $directory;
     }
     foreach ($sources as $owner => $directory) {
@@ -138,16 +140,47 @@ it('M5/R11: chỉ module/plugin sở hữu bảng mới truy vấn bảng đó',
     expect(array_values(array_unique($offenders)))->toBe([]);
 });
 
+/**
+ * Điểm mở rộng và hook hiện chỉ plugin tuỳ chọn (custom/plugin) dùng. Core chạy một mình không thấy nơi dùng nên khai ở đây;
+ * khi có mã plugin tuỳ chọn, test kiểm danh sách khớp thực tế: mục không còn ai dùng phải gỡ (kèm điểm mở rộng thừa, ADR-055).
+ */
+const CONTRACTS_USED_BY_OPTIONAL_PLUGINS = [
+    'Modules\\Catalog\\Contracts\\ImageFormat', 'Modules\\Catalog\\Contracts\\VideoDriver',
+    'Modules\\Extension\\Contracts\\DashboardWidget', 'Modules\\Extension\\Contracts\\ReportProvider',
+    'Modules\\Inventory\\Contracts\\BackorderPolicy', 'Modules\\Inventory\\Contracts\\StockPageLink',
+    'Modules\\Ordering\\Contracts\\OrderRiskSignal', 'Modules\\Pricing\\Contracts\\BulkPriceMode',
+    'Modules\\Pricing\\Contracts\\PriceRounding', 'Modules\\Promotion\\Contracts\\PromotionRule',
+];
+
+const HOOKS_USED_BY_OPTIONAL_PLUGINS = [
+    'vani.checkout.after_validate', 'vani.checkout.before_validate', 'vani.checkout.context', 'vani.fulfillment.before_push',
+    'vani.inventory.low_stock_threshold', 'vani.order.before_confirm', 'vani.order.before_create', 'vani.pricing.bulk.warnings_batch',
+    'vani.pricing.unit_costs', 'vani.service.checkout.totals', 'vani.service.notification.request', 'vani.storefront.structured_data.product',
+];
+
+/** @return list<string> thư mục plugin hệ thống, hoặc plugin tuỳ chọn */
+function boundaryPluginPaths(bool $optional): array
+{
+    return array_values(array_filter(pluginPaths(), fn (string $path): bool => str_contains($path, '/custom/plugin/') === $optional));
+}
+
 it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testing/ và ít nhất một implementation chạy bộ đó', function () {
     $missing = [];
-    $tests = '';
-    foreach ([base_path('modules'), base_path('custom/plugin'), base_path('tests')] as $root) {
-        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
-            if (str_ends_with((string) $file, 'Test.php')) {
-                $tests .= file_get_contents((string) $file);
+    $onlyOptional = [];
+    $read = function (array $roots): string {
+        $tests = '';
+        foreach ($roots as $root) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
+                if (str_ends_with((string) $file, 'Test.php')) {
+                    $tests .= file_get_contents((string) $file);
+                }
             }
         }
-    }
+
+        return $tests;
+    };
+    $tests = $read([base_path('modules'), ...boundaryPluginPaths(optional: false), base_path('tests')]);
+    $optionalTests = $read(boundaryPluginPaths(optional: true));
     foreach (glob(base_path('modules/*/Contracts/*.php')) ?: [] as $path) {
         $module = basename(dirname($path, 2));
         $name = basename($path, '.php');
@@ -161,11 +194,18 @@ it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testi
         if (! class_exists($suite)) {
             $missing[] = "{$interface}: thiếu {$suite}";
         } elseif (! str_contains($tests, "{$name}Contract::define(")) {
-            $missing[] = "{$interface}: chưa implementation nào chạy {$name}Contract::define()";
+            if (str_contains($optionalTests, "{$name}Contract::define(")) {
+                $onlyOptional[] = $interface;
+            } elseif (hasOptionalPlugins() || ! in_array($interface, CONTRACTS_USED_BY_OPTIONAL_PLUGINS, true)) {
+                $missing[] = "{$interface}: chưa implementation nào chạy {$name}Contract::define()";
+            }
         }
     }
 
     expect($missing)->toBe([]);
+    if (hasOptionalPlugins()) {
+        expect($onlyOptional)->toEqualCanonicalizing(CONTRACTS_USED_BY_OPTIONAL_PLUGINS);
+    }
 });
 
 /**
@@ -179,17 +219,30 @@ const HOOKS_WITHOUT_LISTENER = [
 ];
 
 it('R26: mỗi hook của Core có ít nhất một listener thật trong Core hoặc plugin (slot storefront: StorefrontTest kiểm theme có vẽ)', function () {
-    $listeners = '';
-    foreach ([base_path('modules'), base_path('custom/plugin')] as $root) {
-        foreach (boundaryFiles($root) as $path) {
-            $listeners .= file_get_contents($path);
+    $read = function (array $roots): string {
+        $listeners = '';
+        foreach ($roots as $root) {
+            foreach (boundaryFiles($root) as $path) {
+                $listeners .= file_get_contents($path);
+            }
         }
-    }
+
+        return $listeners;
+    };
+    $listeners = $read([base_path('modules'), ...boundaryPluginPaths(optional: false)]);
+    $optionalListeners = $read(boundaryPluginPaths(optional: true));
     $unused = [];
+    $onlyOptional = [];
     foreach (glob(base_path('modules/*/hooks.php')) ?: [] as $file) {
         foreach (require $file as $name => $hook) {
             $storefrontSlot = $hook['type'] === 'slot' && str_starts_with($name, 'vani.storefront.');
-            if (! $storefrontSlot && preg_match('/\bon(Filter|Validate|Slot)\(\s*\''.preg_quote($name, '/').'\'/', $listeners) !== 1) {
+            $pattern = '/\bon(Filter|Validate|Slot)\(\s*\''.preg_quote($name, '/').'\'/';
+            if ($storefrontSlot || preg_match($pattern, $listeners) === 1) {
+                continue;
+            }
+            if (preg_match($pattern, $optionalListeners) === 1) {
+                $onlyOptional[] = $name;
+            } elseif (hasOptionalPlugins() || ! in_array($name, HOOKS_USED_BY_OPTIONAL_PLUGINS, true)) {
                 $unused[] = $name;
             }
         }
@@ -197,6 +250,9 @@ it('R26: mỗi hook của Core có ít nhất một listener thật trong Core h
     sort($unused);
 
     expect($unused)->toBe(HOOKS_WITHOUT_LISTENER);
+    if (hasOptionalPlugins()) {
+        expect($onlyOptional)->toEqualCanonicalizing(HOOKS_USED_BY_OPTIONAL_PLUGINS);
+    }
 });
 
 it('C1: module thương mại chỉ dùng API khai báo của Identity/Extension (Contracts, Events, Facades, Domain value type), không dùng Model của Shared (settings, pháp nhân)', function () {
@@ -222,7 +278,7 @@ it('C1: module thương mại chỉ dùng API khai báo của Identity/Extension
 
 it('R9/D4: controller (Core và plugin) không tự truy vấn — không ::query(), DB::, gọi truy vấn tĩnh trên model (type-hint model cho route binding, hàm tiện ích tĩnh vẫn được)', function () {
     $offenders = [];
-    foreach ([...(glob(base_path('modules/*/Http/Controllers')) ?: []), ...(glob(base_path('custom/plugin/*/Http/Controllers')) ?: [])] as $directory) {
+    foreach ([...(glob(base_path('modules/*/Http/Controllers')) ?: []), ...pluginGlob('Http/Controllers')] as $directory) {
         foreach (boundaryFiles($directory) as $path) {
             $code = (string) file_get_contents($path);
             preg_match_all('/^use ((?:Modules|Plugin)\\\\\w+\\\\Persistence\\\\(?:Models\\\\)?(\w+));/m', $code, $models);
@@ -246,7 +302,7 @@ it('R9/D4: controller (Core và plugin) không tự truy vấn — không ::quer
 it('R9: controller (Core và plugin) không ghi model và không mở transaction — phần ghi ở service của Application', function () {
     $writes = '/->(?:update|forceFill|fill|create|insert|upsert|updateOrCreate|increment|decrement)\(\[|->(?:save|delete|forceDelete|restore)\(\)|\bDB::(?:transaction|beginTransaction)\(/';
     $offenders = [];
-    foreach ([...(glob(base_path('modules/*/Http/Controllers')) ?: []), ...(glob(base_path('custom/plugin/*/Http/Controllers')) ?: [])] as $directory) {
+    foreach ([...(glob(base_path('modules/*/Http/Controllers')) ?: []), ...pluginGlob('Http/Controllers')] as $directory) {
         foreach (boundaryFiles($directory) as $path) {
             $code = (string) file_get_contents($path);
             preg_match_all($writes, $code, $matches, PREG_OFFSET_CAPTURE);
@@ -273,8 +329,8 @@ it('bounded-contexts §4: phụ thuộc trong module/plugin đi một chiều Ht
         'Events' => ['Application', 'Http', 'Persistence', 'Console'],
     ];
     $found = [];
-    foreach ([...(glob(base_path('modules/*'), GLOB_ONLYDIR) ?: []), ...(glob(base_path('custom/plugin/*'), GLOB_ONLYDIR) ?: [])] as $directory) {
-        $owner = (str_contains($directory, '/custom/plugin/') ? 'Plugin' : 'Modules').'\\'.basename($directory).'\\';
+    foreach ([...(glob(base_path('modules/*'), GLOB_ONLYDIR) ?: []), ...array_values(pluginPaths())] as $directory) {
+        $owner = (str_contains($directory, '/custom/') ? 'Plugin' : 'Modules').'\\'.basename($directory).'\\';
         foreach ($forbidden as $layer => $outer) {
             foreach (boundaryFiles("{$directory}/{$layer}") as $path) {
                 foreach (token_get_all((string) file_get_contents($path)) as $token) {

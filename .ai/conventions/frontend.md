@@ -4,7 +4,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 
 ## Admin — Inertia v3 + Vue 3 + TypeScript
 
-- Trang ở `modules/<M>/resources/js/Pages/<Khu>/<Trang>.vue` (plugin: `custom/plugin/<P>/Resources/js/Pages/`), `<script setup lang="ts">`, một phần tử gốc. Server: `Inertia::render('<Module>::<Khu>/<Trang>', [...])`.
+- Trang ở `modules/<M>/resources/js/Pages/<Khu>/<Trang>.vue` (plugin: `custom/{plugin,plugin-base}/<P>/Resources/js/Pages/`), `<script setup lang="ts">`, một phần tử gốc. Server: `Inertia::render('<Module>::<Khu>/<Trang>', [...])`.
 - **Dùng bộ chung `@admin`** (`resources/js/admin/`) — `AdminUiTest` chặn phần tử thô và hộp thoại trình duyệt:
 
 | Cần | Dùng |

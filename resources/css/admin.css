@@ -2,6 +2,7 @@
 
 @source '../js/admin';
 @source '../../modules/*/resources/js';
+@source '../../custom/plugin-base/*/Resources/js';
 @source '../../custom/plugin/*/Resources/js';
 
 /*

@@ -85,7 +85,7 @@ Autoload (`composer.json`):
 "psr-4": {
     "App\\": "app/",
     "Modules\\": "modules/",
-    "Plugin\\": "custom/plugin/",
+    "Plugin\\": ["custom/plugin-base/", "custom/plugin/"],
     "Database\\Factories\\": "database/factories/",
     "Database\\Seeders\\": "database/seeders/"
 }

@@ -1,8 +1,14 @@
 <?php
 
+use Illuminate\Support\Facades\File;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Extension\Application\Plugins\ManifestRepository;
+use Modules\Extension\Tests\Fixtures\FixturePlugins;
+use Modules\Extension\Tests\Fixtures\SchedulingPluginProvider;
 use Modules\Inventory\Application\LowStockThreshold;
 use Modules\Shared\Contracts\Settings;
+
+require_once __DIR__.'/../../modules/Extension/Tests/Fixtures/FixturePlugins.php';
 
 beforeEach(function () {
     T::seed(function (): void {
@@ -59,9 +65,17 @@ it('nhóm Giao diện hiển thị Blade mặc định và các trường storef
 it('chọn nhiều plugin rồi cài, kích hoạt, tắt và gỡ từ cùng một danh sách chọn', function () {
     $this->actingAs(T::staff(['admin.access', 'extension.plugins.view', 'extension.plugins.manage']), 'staff');
 
+    // Plugin giả đứng cạnh plugin hệ thống: Core không dựa vào plugin tuỳ chọn (ADR-063).
+    $root = FixturePlugins::write([
+        'First' => ['id' => 'fixture.first', 'provider' => SchedulingPluginProvider::class],
+        'Second' => ['id' => 'fixture.second', 'provider' => SchedulingPluginProvider::class],
+    ]);
+    $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+    app()->instance(ManifestRepository::class, new ManifestRepository(base_path('custom/plugin-base'), $root));
+
     $page = visit('/admin/plugins')
-        ->click('input[type="checkbox"][value="vani.wishlist"]')
-        ->click('input[type="checkbox"][value="vani.size-chart"]');
+        ->click('input[type="checkbox"][value="fixture.first"]')
+        ->click('input[type="checkbox"][value="fixture.second"]');
 
     foreach (['install' => 'Cài đặt', 'enable' => 'Kích hoạt', 'disable' => 'Tắt', 'uninstall' => 'Gỡ'] as $action => $label) {
         $page->click("[data-plugin-bulk=\"{$action}\"]")
@@ -71,8 +85,8 @@ it('chọn nhiều plugin rồi cài, kích hoạt, tắt và gỡ từ cùng m�
     }
 
     $page->assertMissing('[data-bulk-bar]')->assertNoJavaScriptErrors();
-    $this->assertDatabaseMissing('plugins', ['id' => 'vani.wishlist']);
-    $this->assertDatabaseMissing('plugins', ['id' => 'vani.size-chart']);
+    $this->assertDatabaseMissing('plugins', ['id' => 'fixture.first']);
+    $this->assertDatabaseMissing('plugins', ['id' => 'fixture.second']);
 });
 
 it('thêm và thu hồi khóa storefront trong Admin mà không hiện lại giá trị', function () {

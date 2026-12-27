@@ -11,6 +11,9 @@
 @source '../../*/views/**/*.blade.php';
 @source '../../*/js/**/*.js';
 @source '../../../../modules/Storefront/resources/views/**/*.blade.php';
+@source '../../../plugin-base/*/Resources/views/**/*.blade.php';
+@source '../../../plugin-base/*/public/**/*.js';
+@source '../../../plugin-base/*/Infrastructure/**/*.php';
 @source '../../../plugin/*/Resources/views/**/*.blade.php';
 @source '../../../plugin/*/public/**/*.js';
 @source '../../../plugin/*/Infrastructure/**/*.php';

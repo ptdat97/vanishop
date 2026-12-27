@@ -33,7 +33,8 @@ return [
     'opcache_stamp_path' => $relativeToBase(env('VANI_OPCACHE_STAMP_PATH', 'bootstrap/cache')),
 
     'plugins' => [
-        'path' => $relativeToBase(env('VANI_PLUGINS_PATH', 'custom/plugin')),
+        // Thư mục chứa plugin (ADR-063), phân tách bằng dấu phẩy: plugin hệ thống đi cùng Core, plugin tuỳ chọn (có thể vắng mặt).
+        'paths' => array_map($relativeToBase, array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_PLUGINS_PATHS', 'custom/plugin-base,custom/plugin')))))),
         'cache' => $relativeToBase(env('VANI_PLUGINS_CACHE', 'bootstrap/cache/vanishop-plugins.php')),
         // Tài nguyên tĩnh của plugin (manifest `assets`) publish ra đây khi bật plugin / `vani:plugin:assets` (deploy).
         'assets' => [
@@ -411,7 +412,7 @@ return [
 
     /*
     | COD, chuyển khoản, phí giao cố định, VAT VN là plugin hệ thống (ADR-029) — cấu hình nằm trong
-    | custom/plugin/{Cod,BankTransfer,ShippingFlatRate,TaxVnVat}/Config và Admin → Cấu hình.
+    | custom/plugin-base/{Cod,BankTransfer,ShippingFlatRate,TaxVnVat}/Config và Admin → Cấu hình.
     */
 
     'payment' => [

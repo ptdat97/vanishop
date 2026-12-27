@@ -7,7 +7,7 @@ use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Plugin\BackInStock\BackInStockServiceProvider;
 use Plugin\BackInStock\Persistence\Subscription;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 beforeEach(function () {
     ['s' => $this->s, 'm' => $this->m, 'location' => $location] = C::store();

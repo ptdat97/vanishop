@@ -4,6 +4,7 @@
 | Architecture rules — docs/01-principles/architecture-rules.md
 */
 
+require_once __DIR__.'/../plugins.php';
 require_once __DIR__.'/plugin-api.php';
 
 $modules = require __DIR__.'/../../config/modules.php';
@@ -97,7 +98,7 @@ arch('R5: Plugin chỉ dùng API public của Core')
 it('R5: plugin chỉ tham chiếu class Core thuộc API cho plugin (danh sách cho phép)', function () {
     $pluginApi = pluginApiClasses();
     $offenders = [];
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('custom/plugin'), FilesystemIterator::SKIP_DOTS)) as $file) {
+    foreach (pluginFiles() as $file) {
         $path = (string) $file;
         if (! str_ends_with($path, '.php') || str_ends_with($path, '.blade.php') || str_contains($path, '/Tests/')) {
             continue;

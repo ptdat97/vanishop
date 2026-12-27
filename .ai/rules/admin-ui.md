@@ -1,6 +1,7 @@
 ---
 paths:
   - 'modules/*/resources/js/**'
+  - 'custom/plugin-base/*/Resources/js/**'
   - 'custom/plugin/*/Resources/js/**'
   - 'resources/js/admin/**'
 ---

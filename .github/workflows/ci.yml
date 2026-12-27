@@ -82,6 +82,29 @@ jobs:
       - name: Tests (SQLite in-memory)
         run: vendor/bin/pest --compact --shard=${{ matrix.shard }}/2
 
+  core-only:
+    name: core-only (${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Bỏ plugin tuỳ chọn — Core phải build và xanh khi thiếu custom/plugin (ADR-063)
+        run: rm -rf custom/plugin
+
+      - uses: ./.github/actions/setup
+
+      - name: Static analysis
+        if: matrix.shard == 1
+        run: php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress
+
+      - name: Tests (SQLite in-memory)
+        run: vendor/bin/pest --compact --shard=${{ matrix.shard }}/2
+
   mysql:
     name: mysql (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
@@ -196,7 +219,7 @@ jobs:
       - name: Migration Core và vòng đời plugin (MySQL 8.4)
         run: |
           php -r '(new PDO("mysql:host=127.0.0.1;port=3306", "root", ""))->exec("CREATE DATABASE vanishop_migration_test_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");'
-          vendor/bin/pest --compact tests/Feature/MigrationCommandsTest.php
+          vendor/bin/pest --compact tests/Feature/MigrationCommandsTest.php custom/plugin/tests/Feature/OptionalPluginMigrationsTest.php
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -214,11 +237,18 @@ jobs:
       matrix:
         include:
           - part: storefront
-            args: tests/Browser/StorefrontAcceptanceTest.php
+            args: custom/plugin/tests/Browser/StorefrontAcceptanceTest.php
           - part: admin
             args: --exclude-filter=StorefrontAcceptanceTest
+          - part: core-only
+            args: ''
     steps:
       - uses: actions/checkout@v4
+
+      - name: Bỏ plugin tuỳ chọn (ADR-063)
+        if: matrix.part == 'core-only'
+        run: rm -rf custom/plugin
+
       - uses: ./.github/actions/setup
 
       - name: Cài Chromium cho test trình duyệt (Playwright)

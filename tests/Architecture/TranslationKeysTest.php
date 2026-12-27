@@ -118,7 +118,7 @@ it('không nạp bản dịch lúc boot (đăng ký lúc boot truyền khoá, d�
 it('Vue Admin không dịch trong giá trị mặc định của prop (chạy lúc import, trước khi có bản dịch → hiện nguyên khoá)', function () {
     $files = [...glob(base_path('resources/js/**/*.vue')) ?: [], ...(array) glob(base_path('resources/js/*/*/*.vue')), ...(array) glob(base_path('resources/js/*/*/*/*.vue')),
         ...(array) glob(base_path('modules/*/resources/js/*/*.vue')), ...(array) glob(base_path('modules/*/resources/js/*/*/*.vue')),
-        ...(array) glob(base_path('custom/plugin/*/resources/js/*/*.vue')), ...(array) glob(base_path('custom/plugin/*/resources/js/*/*/*.vue'))];
+        ...pluginGlob('Resources/js/*/*.vue'), ...pluginGlob('Resources/js/*/*/*.vue')];
     $offenders = [];
     foreach (array_unique($files) as $file) {
         $source = (string) file_get_contents($file);

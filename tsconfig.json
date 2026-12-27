@@ -22,7 +22,9 @@
         "resources/js/**/*.vue",
         "modules/*/resources/js/**/*.ts",
         "modules/*/resources/js/**/*.vue",
+        "custom/plugin-base/*/Resources/js/**/*.ts",
         "custom/plugin/*/Resources/js/**/*.ts",
-        "custom/plugin/*/Resources/js/**/*.vue"
+        "custom/plugin/*/Resources/js/**/*.vue",
+        "custom/plugin-base/*/Resources/js/**/*.vue"
     ]
 }

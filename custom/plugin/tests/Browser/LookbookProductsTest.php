@@ -9,7 +9,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Plugin\Lookbook\Infrastructure\Lookbooks;
 use Plugin\Lookbook\LookbookServiceProvider;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 it('Admin tìm và gắn sản phẩm vào ảnh, khách mở trang sản phẩm bằng bàn phím', function () {
     Storage::fake('public');

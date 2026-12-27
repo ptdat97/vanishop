@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | Quy ước thành phần UI (kế hoạch .ai/plans/2026-12-10-ui-basecoat.md): lớp `vani-*` của theme vani-base là API giao diện
 | cho plugin; JS Basecoat là chi tiết nội bộ của theme. View storefront và JS public của plugin:
@@ -15,8 +17,8 @@
 function pluginClassTokens(): array
 {
     $files = array_merge(
-        glob(base_path('custom/plugin/*/Resources/views/{,*/,*/*/}*.blade.php'), GLOB_BRACE) ?: [],
-        glob(base_path('custom/plugin/*/public/{,*/}*.js'), GLOB_BRACE) ?: [],
+        pluginGlob('Resources/views/{,*/,*/*/}*.blade.php', GLOB_BRACE),
+        pluginGlob('public/{,*/}*.js', GLOB_BRACE),
     );
     $tokens = [];
     foreach ($files as $file) {
@@ -43,7 +45,7 @@ it('view và JS của plugin không dùng lớp móc / thuộc tính của Basec
     $hooks = ['navigation-menu', 'dropdown-menu', 'accordion', 'tabs', 'popover', 'menubar', 'drawer', 'sidebar', 'toaster'];
     $offenders = array_map(fn (string $hook): string => $hook.': '.implode(', ', array_unique(pluginClassTokens()[$hook])), array_values(array_filter($hooks, fn (string $hook): bool => isset(pluginClassTokens()[$hook]))));
 
-    foreach (array_merge(glob(base_path('custom/plugin/*/Resources/views/{,*/,*/*/}*.blade.php'), GLOB_BRACE) ?: [], glob(base_path('custom/plugin/*/public/{,*/}*.js'), GLOB_BRACE) ?: []) as $file) {
+    foreach (array_merge(pluginGlob('Resources/views/{,*/,*/*/}*.blade.php', GLOB_BRACE), pluginGlob('public/{,*/}*.js', GLOB_BRACE)) as $file) {
         if (preg_match('/\bdata-popover\b|window\.basecoat|basecoat-css/', (string) file_get_contents($file)) === 1) {
             $offenders[] = str_replace(base_path().'/', '', $file);
         }

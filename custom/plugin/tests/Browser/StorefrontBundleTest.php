@@ -8,7 +8,7 @@ use Modules\Pricing\Tests\Feature\PricingTestHelpers as Pricing;
 use Plugin\Bundles\Application\Bundles;
 use Plugin\Bundles\BundlesServiceProvider;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 it('chọn SKU, thêm cả combo đúng một lần và thấy mức giảm trong giỏ mini', function (string $routeName) {
     ['s' => $shirt, 'location' => $warehouse] = Checkout::store();

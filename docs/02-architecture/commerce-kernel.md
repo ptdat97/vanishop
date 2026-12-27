@@ -12,7 +12,7 @@
 │    cổng thanh toán · promotion-rules · loyalty · bundles · e-invoice ·   │
 │    báo cáo · wishlist · reviews …                                        │
 │  ┌────────────────────────────────────────────────────────────────────┐  │
-│  │ 2. Plugin hệ thống   custom/plugin/* (bundled, tự cài + bật)       │  │
+│  │ 2. Plugin hệ thống   custom/plugin-base/* (bundled, tự cài + bật)  │  │
 │  │    vani.cod · vani.bank-transfer · vani.shipping-flat-rate ·       │  │
 │  │    vani.tax-vn-vat · vani.provinces-vn · vani.phone-vn             │  │
 │  │  ┌──────────────────────────────────────────────────────────────┐  │  │
@@ -116,11 +116,11 @@ flowchart TD
 
 | Extension point | Bắt buộc | Mặc định | Vị trí đích | Hiện ở |
 |---|---|---|---|---|
-| `PaymentGateway` | ≥ 1 | `cod`, `manual_bank_transfer` | **Plugin hệ thống** `vani.cod`, `vani.bank-transfer` | ✅ `custom/plugin/Cod`, `custom/plugin/BankTransfer` (2026-10-02) |
-| `ShippingRateProvider` | ≥ 1 | `standard` (phí cố định) | **Plugin hệ thống** `vani.shipping-flat-rate` | ✅ `custom/plugin/ShippingFlatRate` |
-| `TaxCalculator` | đúng 1 | `vn_vat_inclusive` (cấu hình cửa hàng `vanishop.tax.calculator`) | **Plugin hệ thống** `vani.tax-vn-vat`; Core giữ `none` (không thuế) làm dự phòng và không nhắc mã của plugin | ✅ `custom/plugin/TaxVnVat`; `NoTax` ở `modules/Checkout/Application/Tax` |
-| `PhoneNumberPolicy` (Shared) | đúng 1 | `vn` (cấu hình cửa hàng `vanishop.locale.phone_policy`) | **Plugin hệ thống** `vani.phone-vn`; Core giữ `international` (nhận `+…`; luật đã chọn không bật thì ghép `vanishop.locale.calling_code` cho số bắt đầu bằng `0`) | ✅ `custom/plugin/PhoneVn` (0.3.42); `modules/Shared/Application/Phone` |
-| `AddressDirectory` (Shared) | không | — (không có danh mục: nhập tay thành phố, vùng, mã bưu chính, trường bắt buộc theo nước; storefront, API, sổ địa chỉ và Admin cùng quy tắc) | **Plugin hệ thống** `vani.provinces-vn` (tỉnh/thành, phường/xã) | ✅ `custom/plugin/ProvincesVn` |
+| `PaymentGateway` | ≥ 1 | `cod`, `manual_bank_transfer` | **Plugin hệ thống** `vani.cod`, `vani.bank-transfer` | ✅ `custom/plugin-base/Cod`, `custom/plugin-base/BankTransfer` (2026-10-02) |
+| `ShippingRateProvider` | ≥ 1 | `standard` (phí cố định) | **Plugin hệ thống** `vani.shipping-flat-rate` | ✅ `custom/plugin-base/ShippingFlatRate` |
+| `TaxCalculator` | đúng 1 | `vn_vat_inclusive` (cấu hình cửa hàng `vanishop.tax.calculator`) | **Plugin hệ thống** `vani.tax-vn-vat`; Core giữ `none` (không thuế) làm dự phòng và không nhắc mã của plugin | ✅ `custom/plugin-base/TaxVnVat`; `NoTax` ở `modules/Checkout/Application/Tax` |
+| `PhoneNumberPolicy` (Shared) | đúng 1 | `vn` (cấu hình cửa hàng `vanishop.locale.phone_policy`) | **Plugin hệ thống** `vani.phone-vn`; Core giữ `international` (nhận `+…`; luật đã chọn không bật thì ghép `vanishop.locale.calling_code` cho số bắt đầu bằng `0`) | ✅ `custom/plugin-base/PhoneVn` (0.3.42); `modules/Shared/Application/Phone` |
+| `AddressDirectory` (Shared) | không | — (không có danh mục: nhập tay thành phố, vùng, mã bưu chính, trường bắt buộc theo nước; storefront, API, sổ địa chỉ và Admin cùng quy tắc) | **Plugin hệ thống** `vani.provinces-vn` (tỉnh/thành, phường/xã) | ✅ `custom/plugin-base/ProvincesVn` |
 | `ShippingCarrier` | ≥ 1 | `manual` (nhập mã vận đơn) | Core (trung lập) | `modules/Fulfillment/Application/Carriers` |
 | `NotificationChannel` | ≥ 1 | `mail` | Core (trung lập) | `modules/Notification/Application/Channels` |
 | `OtpSender` | ≥ 1 | `email` (`log` chỉ dev) | Core (trung lập) | `modules/Customer/Application/OtpSenders` (contract ở Shared, dùng chung cho nhân viên) |

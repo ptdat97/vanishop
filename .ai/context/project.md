@@ -19,8 +19,8 @@ Laravel 13, PHP 8.4, Inertia v3 + Vue 3 + TypeScript (Admin), Blade theme (store
 |---|---|---|
 | 0 Microkernel | `modules/{Shared,Identity,Extension}` | Primitive, phân quyền, nạp plugin, hook registry |
 | 1 Commerce Core | 14 module còn lại trong `modules/` | Bất biến tiền/tồn/đơn, extension point |
-| 2 Plugin hệ thống | `custom/plugin/{Cod,BankTransfer,ShippingFlatRate,…}` | Bắt buộc cho test Core |
-| 3 Plugin nghiệp vụ | `custom/plugin/*` | Chỉ dùng API `#[PluginApi]` |
+| 2 Plugin hệ thống | `custom/plugin-base/{Cod,BankTransfer,ShippingFlatRate,…}` | Bắt buộc cho test Core |
+| 3 Plugin nghiệp vụ (tuỳ chọn, có thể vắng mặt) | `custom/plugin/*` | Chỉ dùng API `#[PluginApi]` |
 
 Theme storefront: `custom/theme/vani-base` (Blade + `window.vani.*`).
 

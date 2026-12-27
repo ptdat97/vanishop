@@ -8,7 +8,7 @@ use Plugin\ProductReviews\Persistence\Purchase;
 use Plugin\ProductReviews\Persistence\Review;
 use Plugin\ProductReviews\ProductReviewsServiceProvider;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 beforeEach(function () {
     ['s' => $this->s] = C::store();

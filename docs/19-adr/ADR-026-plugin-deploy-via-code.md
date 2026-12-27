@@ -1,6 +1,7 @@
 # ADR-026 — Plugin chỉ vào hệ thống qua mã nguồn và CI, không upload qua Admin
 
 - Trạng thái: Accepted · Ngày: 2026-09-30 · Liên quan: [ADR-003](ADR-003-plugin-architecture.md), [plugin-system](../05-plugin/plugin-system.md), [security](../15-security/security.md) · Nghiên cứu: [reference-comparison §3](../02-architecture/reference-comparison.md)
+- Sửa đổi bởi: [ADR-063](ADR-063-optional-plugins-separate.md) — plugin tuỳ chọn ở `custom/plugin`, sẽ tách thành repo riêng.
 
 ## Context
 Hệ tham chiếu cho phép quản trị viên upload file nén plugin trong Admin rồi giải nén vào thư mục plugin. Để an toàn, nó phải tự chặn path traversal, giới hạn kích thước và số file, chặn zip bomb — và chính nó ghi nhận đây là bề mặt tấn công cần giữ nghiêm. VaniShop có một Owner, một đội phát triển, triển khai qua CI.

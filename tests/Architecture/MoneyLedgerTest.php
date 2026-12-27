@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | R16: tiền là số nguyên minor unit — không cột FLOAT/DOUBLE/DECIMAL, không `float` trong chữ ký hàm về tiền (money.md §5).
 | R17: sổ (ledger) là append-only — không UPDATE/DELETE. Model của sổ chặn `updating`/`deleting`, nhưng lệnh hàng loạt
@@ -38,7 +40,7 @@ function ledgerSources(array $paths, bool $migrations): array
 it('R16: migration của module/plugin không tạo cột FLOAT/DOUBLE/DECIMAL (tiền là số nguyên minor unit)', function () {
     // database/migrations chỉ chứa bảng của framework/package (Pulse có cột decimal thống kê).
     $offenders = [];
-    foreach (ledgerSources(['modules', 'custom/plugin'], migrations: true) as $path => $source) {
+    foreach (ledgerSources(['modules', ...pluginRelativePaths()], migrations: true) as $path => $source) {
         if (preg_match_all('/->\s*(?:unsigned)?(?:decimal|float|double)\s*\(/i', $source, $matches, PREG_OFFSET_CAPTURE) > 0) {
             foreach ($matches[0] as [$match, $offset]) {
                 $offenders[] = "{$path}:".(substr_count($source, "\n", 0, $offset) + 1)." {$match}";
@@ -52,7 +54,7 @@ it('R16: migration của module/plugin không tạo cột FLOAT/DOUBLE/DECIMAL (
 it('R16: chữ ký hàm về tiền không nhận hoặc trả float', function () {
     $offenders = [];
     $found = 0;
-    foreach (ledgerSources(['app', 'modules', 'custom/plugin'], migrations: false) as $path => $source) {
+    foreach (ledgerSources(['app', 'modules', ...pluginRelativePaths()], migrations: false) as $path => $source) {
         preg_match_all('/function\s+(\w+)\s*\(([^{};]*?)\)\s*(?::\s*([\w\\\\|?]+))?\s*[{;]/', $source, $functions, PREG_SET_ORDER | PREG_OFFSET_CAPTURE);
         foreach ($functions as $function) {
             [$name, $parameters, $return] = [$function[1][0], $function[2][0], $function[3][0] ?? ''];
@@ -77,7 +79,7 @@ it('R17: không UPDATE/DELETE hàng loạt trên bảng sổ (chỉ chuyển san
     $writes = '/->\s*(?:update|updateOrInsert|upsert|delete|forceDelete|truncate|increment|decrement)\s*\(/';
 
     $offenders = [];
-    foreach (ledgerSources(['app', 'modules', 'custom/plugin'], migrations: false) as $path => $source) {
+    foreach (ledgerSources(['app', 'modules', ...pluginRelativePaths()], migrations: false) as $path => $source) {
         preg_match_all($statement, $source, $matches, PREG_OFFSET_CAPTURE);
         foreach ($matches[0] as [$code, $offset]) {
             $prunes = str_starts_with($code, 'ChunkedPrune::');

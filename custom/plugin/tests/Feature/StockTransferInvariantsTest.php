@@ -12,7 +12,7 @@ use Modules\Shared\Context\CurrentContext;
 use Plugin\Warehouse\Application\TransferService;
 use Plugin\Warehouse\WarehouseServiceProvider;
 
-require_once __DIR__.'/../../../modules/Inventory/Tests/Feature/InventoryTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Inventory/Tests/Feature/InventoryTestHelpers.php';
 
 /*
 | Bất biến tồn kho khi có chuyển kho (plugin vani.warehouse, ADR-042 — chứng từ ở plugin, tồn ở Core):

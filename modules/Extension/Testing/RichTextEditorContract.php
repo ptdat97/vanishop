@@ -17,7 +17,8 @@ final class RichTextEditorContract
                 $key = $editor()->component();
                 expect($key)->toMatch('/^[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+$/D');
                 [$plugin, $component] = explode('/', $key);
-                expect(is_file(base_path("custom/plugin/{$plugin}/Resources/js/AdminEditors/{$component}.vue")))->toBeTrue();
+                $files = array_map(fn (string $path): string => "{$path}/{$plugin}/Resources/js/AdminEditors/{$component}.vue", (array) config('vanishop.plugins.paths'));
+                expect(array_filter($files, is_file(...)))->not->toBeEmpty();
             });
         });
     }

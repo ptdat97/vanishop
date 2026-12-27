@@ -14,21 +14,25 @@
         <testsuite name="Modules">
             <directory>modules/*/Tests</directory>
         </testsuite>
+        <!-- custom/plugin (plugin tuỳ chọn, ADR-063) có thể vắng mặt: viết dạng glob, đường dẫn cố định không tồn tại làm PHPUnit dừng. -->
         <testsuite name="Plugins">
+            <directory>custom/plugin-base/*/Tests</directory>
             <directory>custom/plugin/*/Tests</directory>
-            <directory>tests/Plugins</directory>
+            <directory>custom/*/tests/Feature</directory>
         </testsuite>
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>
         </testsuite>
         <testsuite name="Concurrency">
             <directory>tests/Concurrency</directory>
+            <directory>custom/*/tests/Concurrency</directory>
         </testsuite>
         <testsuite name="Mysql">
             <directory>tests/Mysql</directory>
         </testsuite>
         <testsuite name="Browser">
             <directory>tests/Browser</directory>
+            <directory>custom/*/tests/Browser</directory>
         </testsuite>
         <testsuite name="Performance">
             <directory>tests/Performance</directory>
@@ -46,11 +50,14 @@
         <include>
             <directory>app</directory>
             <directory>modules</directory>
+            <directory>custom/plugin-base</directory>
             <directory>custom/plugin</directory>
         </include>
         <exclude>
             <directory>modules/*/Tests</directory>
+            <directory>custom/plugin-base/*/Tests</directory>
             <directory>custom/plugin/*/Tests</directory>
+            <directory>custom/*/tests</directory>
         </exclude>
     </source>
     <php>

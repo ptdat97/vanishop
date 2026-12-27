@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__.'/../plugins.php';
 require_once __DIR__.'/plugin-api.php';
 
 /*
@@ -15,7 +16,7 @@ require_once __DIR__.'/plugin-api.php';
 function pluginFingerprints(): array
 {
     $result = [];
-    foreach (glob(base_path('custom/plugin/*/vanishop.json')) ?: [] as $manifestPath) {
+    foreach (pluginGlob('vanishop.json') as $manifestPath) {
         $dir = dirname($manifestPath);
         $manifest = json_decode((string) file_get_contents($manifestPath), true, flags: JSON_THROW_ON_ERROR);
         $files = [];

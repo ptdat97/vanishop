@@ -24,8 +24,6 @@ return [
         'rules' => 'Rules',
         'rule_type' => 'Rule type',
         'config' => 'Configuration',
-        'basis' => 'Basis',
-        'min_subtotal' => 'Minimum subtotal',
         'max_amount' => 'Maximum discount',
         'basis_points' => 'Rate (basis points)',
         'owner' => 'Owning plugin',

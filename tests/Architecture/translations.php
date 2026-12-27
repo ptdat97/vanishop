@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Arr;
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | Quét chuỗi dịch cho TranslationKeysTest (ADR-049). File hỗ trợ, nạp bằng require_once.
 */
@@ -81,7 +83,7 @@ function translationNamespaces(): array
     foreach (glob("{$root}/modules/*/resources/lang", GLOB_ONLYDIR) as $dir) {
         $map[strtolower(basename(dirname($dir, 2)))] = [str_replace('\\', '/', $dir)];
     }
-    foreach (glob("{$root}/custom/plugin/*/*ServiceProvider.php") as $provider) {
+    foreach (pluginGlob('*ServiceProvider.php') as $provider) {
         if (preg_match_all("/->translations\\(\\s*\\\$this->pluginPath\\('([^']+)'\\),\\s*'([^']+)'\\)/", (string) file_get_contents($provider), $found, PREG_SET_ORDER)) {
             foreach ($found as [, $path, $namespace]) {
                 $map[$namespace] = [str_replace('\\', '/', dirname($provider)).'/'.$path];
@@ -277,7 +279,7 @@ function translationReferences(): array
 {
     $keys = [];
     $prefixes = [];
-    foreach ([...translationSourceFiles(), ...array_map(translationRelative(...), glob(translationRoot().'/custom/plugin/*/vanishop.json') ?: [])] as $file) {
+    foreach ([...translationSourceFiles(), ...array_map(translationRelative(...), pluginGlob('vanishop.json'))] as $file) {
         $source = (string) file_get_contents(translationRoot().'/'.$file);
         preg_match_all('/([\'"`])([a-z0-9-]+::[A-Za-z0-9_.\-]*)(.)\s*([.+]?)/su', $source, $matches, PREG_SET_ORDER);
         foreach ($matches as [, $quote, $literal, $next, $operator]) {

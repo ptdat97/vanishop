@@ -6,16 +6,12 @@ use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\Category;
-use Modules\Catalog\Persistence\Models\ProductCollection;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
-use Modules\Extension\Application\Plugins\PluginManager;
-use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Builder\BuilderEngine;
-use Plugin\StoreContents\StoreContentsServiceProvider;
 use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
-use Plugin\Wishlist\WishlistServiceProvider;
 
+require_once __DIR__.'/mobile-metrics.php';
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
@@ -40,40 +36,6 @@ beforeEach(function () {
         UploadedFile::fake()->image('sau.jpg', 610, 900),
     ]));
 });
-
-/**
- * Số đo của trang đang mở: cuộn ngang (px), JS/CSS đã tải (KB, chưa nén), ảnh thiếu width/height, ảnh chính lazy và phần tử
- * đang chờ hiệu ứng nằm trong màn hình đầu, ô nhập có chữ dưới 16px (iPhone tự phóng to trang khi chạm vào).
- *
- * @return array{overflow: int, js_kb: int, css_kb: int, unsized: list<string>, lazy_first_screen: list<string>, hidden_first_screen: int, zoom_on_tap: list<string>}
- */
-function mobilePageMetrics(mixed $page): array
-{
-    return $page->script(<<<'JS'
-        () => {
-            const resources = performance.getEntriesByType('resource');
-            const kb = (suffix) => Math.round(resources.filter((r) => new URL(r.name).pathname.endsWith(suffix)).reduce((sum, r) => sum + r.decodedBodySize, 0) / 1024);
-            const inFirstScreen = (el) => {
-                const rect = el.getBoundingClientRect();
-                const clip = el.closest('[data-gallery-track]')?.getBoundingClientRect();
-                const left = Math.max(0, rect.left, clip?.left ?? 0);
-                const right = Math.min(window.innerWidth, rect.right, clip?.right ?? window.innerWidth);
-                return right > left && rect.top < window.innerHeight && rect.bottom > 0;
-            };
-            const images = [...document.images];
-            return {
-                overflow: document.documentElement.scrollWidth - window.innerWidth,
-                js_kb: kb('.js'),
-                css_kb: kb('.css'),
-                unsized: images.filter((img) => !(img.getAttribute('width') && img.getAttribute('height'))).map((img) => img.src),
-                lazy_first_screen: images.filter((img) => img.loading === 'lazy' && !img.closest('[data-gallery-thumbs], [data-vani-card-hover]') && inFirstScreen(img)).map((img) => img.src),
-                hidden_first_screen: [...document.querySelectorAll('[data-vani-motion-pending]')].filter(inFirstScreen).length,
-                zoom_on_tap: [...document.querySelectorAll('input:not([type="hidden"], [type="checkbox"], [type="radio"]), select, textarea')]
-                    .filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.id || el.name),
-            };
-        }
-    JS);
-}
 
 it('trang chính ở màn 375px: không cuộn ngang, ảnh có kích thước, JS/CSS trong ngân sách, màn hình đầu không bị ẩn, ô nhập không làm phóng to trang', function (string $path, bool $mainImagesFirst) {
     $path = str_replace('{product}', $this->product->slug, $path);
@@ -297,47 +259,6 @@ it('Back và Forward qua liên kết đến nội dung chính giữ nguyên danh
         ->assertNoJavaScriptErrors();
 });
 
-it('thẻ sản phẩm mở ảnh, lưu yêu thích và mở đăng nhập xem giá bằng các điểm bấm riêng', function () {
-    T::seed(function (): void {
-        app(Settings::class)->set('core', 'storefront.price_visibility', 'members');
-        app(PluginManager::class)->install(WishlistServiceProvider::ID);
-        app(PluginManager::class)->enable(WishlistServiceProvider::ID);
-    });
-    app()->register(WishlistServiceProvider::class);
-    $card = '[data-vani-product="'.$this->product->slug.'"]';
-    $wishlist = $card.' [data-slot="vani.storefront.plp.card_badges.right"] [data-vani-wishlist-button]';
-    $page = visit('/danh-muc/dam')->resize(390, 844);
-
-    $page->assertScript(<<<'JS'
-        (() => {
-            const card = document.querySelector('[data-vani-product]');
-            const image = card.querySelector('img').getBoundingClientRect();
-            const button = card.querySelector('[data-vani-wishlist-button]').getBoundingClientRect();
-            return button.left >= image.left && button.right <= image.right
-                && button.top >= image.top && button.top - image.top <= 8
-                && image.right - button.right <= 8;
-        })()
-        JS, true)
-        ->assertAttribute($wishlist, 'aria-pressed', 'false')
-        ->assertScript("[...document.querySelectorAll('[data-vani-bottom-nav] li')].map((tab) => tab.textContent.trim()).join()", 'Tìm kiếm,Giỏ hàng,Yêu thích,Tài khoản')
-        ->click($wishlist)
-        ->assertAttribute($wishlist, 'aria-pressed', 'true')
-        ->assertSeeIn('[data-vani-toast="success"]', __('vani-wishlist::storefront.added'))
-        ->assertSeeIn('[data-vani-bottom-nav] [data-vani-wishlist-count]', '1')
-        ->assertPathIs('/danh-muc/dam');
-    $page->script(<<<'JS'
-        () => {
-            const image = document.querySelector('[data-vani-product] img');
-            const { left, top, width, height } = image.getBoundingClientRect();
-            document.elementFromPoint(left + width / 2, top + height / 2).click();
-        }
-    JS);
-    $page->assertPathIs('/san-pham/'.$this->product->slug)
-        ->back()->keys($card.' [data-vani-price-for]', 'Enter')
-        ->assertPathIs('/tai-khoan/dang-nhap')
-        ->assertNoJavaScriptErrors();
-});
-
 it('trang chủ mặc định và trang chủ có khối thương hiệu đều dành kích thước cho logo', function (bool $configured) {
     T::seed(function () use ($configured): void {
         $library = app(MediaLibrary::class);
@@ -484,27 +405,6 @@ it('toast nằm giữa màn hình, thay thông báo cũ, tự đóng và không 
         ->assertNoJavaScriptErrors();
 });
 
-it('toast plugin khai báo: hiện theo mã, thay :name bằng chữ thuần; mã lạ thì bỏ qua', function () {
-    T::seed(function (): void {
-        app(PluginManager::class)->install(WishlistServiceProvider::ID);
-        app(PluginManager::class)->enable(WishlistServiceProvider::ID);
-    });
-    app()->register(WishlistServiceProvider::class);
-    $page = visit('/danh-muc/dam');
-    $page->script(<<<'JS'
-        () => {
-            const fire = (id, params) => document.dispatchEvent(new CustomEvent('vani:toast', { detail: { id, params } }));
-            fire('vani.wishlist:full', { max: '<b>7</b>' });
-            fire('vani.wishlist:khong-co');
-            fire('constructor');
-        }
-    JS);
-    $page->assertSeeIn('[data-vani-toast="error"]', __('vani-wishlist::storefront.add_failed', ['max' => '<b>7</b>']))
-        ->assertScript("document.querySelectorAll('[data-vani-toast] b').length", 0)
-        ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 1)
-        ->assertNoJavaScriptErrors();
-});
-
 it('toast hiện trên drawer đang mở và vẫn bấm đóng được', function () {
     $page = visit('/')->on()->mobile();
     $page->script(<<<'JS'
@@ -575,41 +475,6 @@ it('toast dừng đếm giờ khi khách chuyển tab, quay lại thì đếm ti
     $page->wait(2)
         ->assertScript("document.querySelectorAll('[data-vani-toast]').length", 0)
         ->assertNoJavaScriptErrors();
-});
-
-it('bộ sưu tập nổi bật vừa màn hình nhỏ và dẫn tới đúng tập sản phẩm', function () {
-    T::seed(function (): void {
-        app()->register(StorefrontExtrasServiceProvider::class);
-        // Banner trang bộ sưu tập (ảnh + mô tả của chính bộ sưu tập) do vani.store-contents dựng ở slot plp.header.
-        app(PluginManager::class)->install(StoreContentsServiceProvider::ID);
-        app(PluginManager::class)->enable(StoreContentsServiceProvider::ID);
-        $cover = app(MediaLibrary::class)->store(UploadedFile::fake()->image('collection.jpg', 800, 1000));
-        $collection = ProductCollection::query()->create(['slug' => 'mua-he', 'status' => 'active', 'image_media_id' => $cover->id]);
-        $collection->syncTranslations(['vi' => ['name' => 'Bộ sưu tập mùa hè', 'description' => 'Chất liệu cho ngày nắng']]);
-        $collection->products()->attach($this->product->id);
-        app(BuilderEngine::class)->save([['type' => 'extras_featured_collection', 'config' => [
-            'collection' => (string) $collection->id,
-            'image' => $cover->id,
-            'image_alt' => 'Ảnh bộ sưu tập mùa hè',
-        ]]]);
-    });
-    app()->register(StoreContentsServiceProvider::class);
-
-    $page = visit('/')->resize(320, 844)->assertVisible('[data-block="extras_featured_collection"] img[alt="Ảnh bộ sưu tập mùa hè"]');
-    expect(mobilePageMetrics($page)['overflow'])->toBeLessThanOrEqual(0);
-    $page->resize(1280, 844)->assertSee('Bộ sưu tập mùa hè');
-    expect(mobilePageMetrics($page)['overflow'])->toBeLessThanOrEqual(0);
-    $page->click('Xem bộ sưu tập')
-        ->assertPathIs('/bo-suu-tap/mua-he')
-        ->assertVisible('[data-collection-banner] img')
-        ->assertVisible('[data-vani-product="'.$this->product->slug.'"]')
-        ->assertSee('Chất liệu cho ngày nắng')
-        ->assertNoJavaScriptErrors();
-    $page->resize(320, 844);
-    $metrics = mobilePageMetrics($page);
-    expect($metrics['overflow'])->toBeLessThanOrEqual(0)
-        ->and($metrics['unsized'])->toBe([])
-        ->and($metrics['lazy_first_screen'])->toBe([]);
 });
 
 it('trang chủ bố cục bán lẻ: không cuộn ngang, trong ngân sách CSS và JS, dải trượt có nút', function () {

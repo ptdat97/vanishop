@@ -26,7 +26,7 @@ Ngoài ra có hai cửa vào **từ hệ thống ngoài** (không phải bề m�
 |---|---|---|---|
 | `App\` | `app/` | Khung Laravel: provider nạp module, middleware Inertia, dashboard tối thiểu, logging | Hạn chế, không chứa nghiệp vụ |
 | `Modules\` | `modules/` | **Commerce Kernel**: 17 module | Chỉ khi thêm **extension point tổng quát** (R1) |
-| `Plugin\` | `custom/plugin/` | Capability nghiệp vụ | Có |
+| `Plugin\` | `custom/plugin-base/`, `custom/plugin/` | Capability nghiệp vụ | Có |
 
 Theme storefront hiện tại là `custom/theme/vani-base`.
 
@@ -82,7 +82,7 @@ Route (nhóm theo bề mặt) → Middleware (correlation id, scope, auth)
 | Hạng mục | Hiện tại | Nguồn xác thực |
 |---|---|---|
 | Module Core | 17 | `config/modules.php` |
-| Plugin và tác vụ định kỳ | Thay đổi theo manifest và code | `custom/plugin/*/vanishop.json`, module service providers |
+| Plugin và tác vụ định kỳ | Thay đổi theo manifest và code | `custom/{plugin,plugin-base}/*/vanishop.json`, module service providers |
 | Queue | `notifications`, `fulfillment`, `default`, `catalog-sync`, `low` (theo thứ tự ưu tiên); `bulk` có worker riêng | `config/horizon.php` |
 
 > Số liệu chi tiết dễ trôi; hãy đếm lại từ source trước khi ghi vào tài liệu. Chỗ tài liệu khác mâu thuẫn với code: sửa tài liệu theo code (R24) và ghi vào [status](../00-overview/status.md).

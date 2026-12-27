@@ -11,8 +11,8 @@ use RectorLaravel\Set\LaravelSetList;
 */
 
 return RectorConfig::configure()
-    ->withPaths([__DIR__.'/app', __DIR__.'/modules', __DIR__.'/custom/plugin'])
-    ->withSkip([__DIR__.'/modules/*/Persistence/Database/migrations', __DIR__.'/custom/plugin/*/Database/migrations'])
+    ->withPaths([__DIR__.'/app', __DIR__.'/modules', __DIR__.'/custom/plugin-base', ...(is_dir(__DIR__.'/custom/plugin') ? [__DIR__.'/custom/plugin'] : [])])
+    ->withSkip([__DIR__.'/modules/*/Persistence/Database/migrations', __DIR__.'/custom/plugin-base/*/Database/migrations', __DIR__.'/custom/plugin/*/Database/migrations'])
     ->withPhpSets(php84: true)
     ->withPreparedSets(deadCode: true, codeQuality: true, typeDeclarations: true)
     ->withSets([LaravelSetList::LARAVEL_CODE_QUALITY]);

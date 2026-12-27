@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | ADR-039: Admin dùng Reka UI qua bộ component `@admin/Components`. Trang và component của module/plugin chỉ dùng bộ
 | component đó (đổi thư viện bên dưới không làm vỡ trang plugin), không dùng hộp thoại của trình duyệt, không ghi cứng
@@ -14,7 +16,7 @@ function adminUiFiles(): array
 {
     $root = realpath(__DIR__.'/../..');
     $files = [];
-    foreach ([...glob("{$root}/modules/*/resources/js", GLOB_ONLYDIR), ...glob("{$root}/custom/plugin/*/Resources/js", GLOB_ONLYDIR), "{$root}/resources/js/admin"] as $directory) {
+    foreach ([...glob("{$root}/modules/*/resources/js", GLOB_ONLYDIR), ...pluginGlob('Resources/js', GLOB_ONLYDIR), "{$root}/resources/js/admin"] as $directory) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
             if (in_array($file->getExtension(), ['vue', 'ts'], true)) {
                 $files[] = substr($file->getPathname(), strlen($root) + 1);

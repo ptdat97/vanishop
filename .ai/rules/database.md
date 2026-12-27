@@ -1,7 +1,9 @@
 ---
 paths:
   - 'modules/*/Persistence/**'
+  - 'custom/plugin-base/*/Database/**'
   - 'custom/plugin/*/Database/**'
+  - 'custom/plugin-base/*/Persistence/**'
   - 'custom/plugin/*/Persistence/**'
 ---
 

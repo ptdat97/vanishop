@@ -16,11 +16,11 @@ require_once __DIR__.'/conventions.php';
  */
 function pluginDirectories(): array
 {
-    return array_map(basename(...), glob(base_path('custom/plugin/*'), GLOB_ONLYDIR) ?: []);
+    return array_keys(pluginPaths());
 }
 
 it('mỗi plugin có README đặc tả', function () {
-    $missing = array_values(array_filter(pluginDirectories(), fn (string $plugin): bool => ! is_file(base_path("custom/plugin/{$plugin}/README.md"))));
+    $missing = array_values(array_filter(pluginDirectories(), fn (string $plugin): bool => ! is_file(pluginPaths()[$plugin].'/README.md')));
 
     expect($missing)->toBe([]);
 });
@@ -33,8 +33,8 @@ it('plugin implement contract Core có bộ contract test thì chạy bộ đó'
 
     $missing = [];
     foreach (pluginDirectories() as $plugin) {
-        $tests = implode("\n", array_map(fn (string $path): string => (string) file_get_contents($path), glob(base_path("custom/plugin/{$plugin}/Tests/*/*.php")) ?: []));
-        foreach (conventionSources(base_path("custom/plugin/{$plugin}")) as $source) {
+        $tests = implode("\n", array_map(fn (string $path): string => (string) file_get_contents($path), glob(pluginPaths()[$plugin].'/Tests/*/*.php') ?: []));
+        foreach (conventionSources(pluginPaths()[$plugin]) as $source) {
             if (preg_match('/^(?:final\s+)?(?:readonly\s+)?class\s+\w+[^{]*?\bimplements\s+([^{]+)/m', $source, $match) !== 1) {
                 continue;
             }
@@ -54,7 +54,7 @@ it('plugin implement contract Core có bộ contract test thì chạy bộ đó'
 it('file class của plugin có strict_types; class cụ thể là final, trừ lớp cha', function () {
     $extended = extendedClassNames();
     $offenders = [];
-    foreach (conventionSources(base_path('custom/plugin')) as $path => $source) {
+    foreach (pluginConventionSources() as $path => $source) {
         if (preg_match(DECLARES_TYPE, $source) === 1 && ! str_contains($source, 'declare(strict_types=1);')) {
             $offenders[] = "{$path} strict_types";
         }
@@ -68,7 +68,7 @@ it('file class của plugin có strict_types; class cụ thể là final, trừ 
 
 it('action của route Admin trong plugin kiểm tra quyền', function () {
     $offenders = [];
-    foreach (glob(base_path('custom/plugin/*/Http/routes/admin*.php')) ?: [] as $routes) {
+    foreach (pluginGlob('Http/routes/admin*.php') as $routes) {
         $source = (string) file_get_contents($routes);
         preg_match_all('/\[(\w+)::class,\s*\'(\w+)\'\]/', $source, $actions, PREG_SET_ORDER);
         foreach ($actions as [, $controller, $action]) {
@@ -80,4 +80,21 @@ it('action của route Admin trong plugin kiểm tra quyền', function () {
     }
 
     expect(array_values(array_unique($offenders)))->toBe([]);
+});
+
+it('ADR-063: build quét cả hai thư mục plugin (thiếu một thì trang hoặc style của plugin mất mà build vẫn xanh)', function () {
+    $files = [base_path('resources/css/admin.css'), base_path('resources/js/admin.ts'), base_path('resources/js/admin/Components/RichTextField.vue'),
+        base_path('tsconfig.json'), ...(glob(base_path('custom/theme/*/css/app.css')) ?: [])];
+    $missing = [];
+    foreach ($files as $file) {
+        preg_match_all('#[\'"]([^\'"\n]*/)?plugin(/\*/[^\'"\n]*)[\'"]#', $source = (string) file_get_contents($file), $patterns, PREG_SET_ORDER);
+        expect($patterns)->not->toBeEmpty(basename($file).' không quét plugin nào?');
+        foreach ($patterns as [, $prefix, $rest]) {
+            if (! str_contains($source, "{$prefix}extra{$rest}")) {
+                $missing[] = str_replace(base_path().'/', '', $file).": {$prefix}extra{$rest}";
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
 });

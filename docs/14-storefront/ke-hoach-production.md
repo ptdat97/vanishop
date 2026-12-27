@@ -74,7 +74,7 @@ Chạy các lệnh dưới đây với checkout của release và cơ sở dữ 
 npm ci
 npm run build
 php artisan test --compact
-vendor/bin/pest --compact --group=browser tests/Browser/StorefrontMobileBudgetTest.php tests/Browser/StorefrontHeaderTest.php tests/Browser/StorefrontCartTest.php tests/Browser/CheckoutMobileTest.php tests/Browser/LookbookProductsTest.php
+vendor/bin/pest --compact --group=browser tests/Browser/StorefrontMobileBudgetTest.php tests/Browser/StorefrontHeaderTest.php tests/Browser/StorefrontCartTest.php tests/Browser/CheckoutMobileTest.php custom/plugin/tests/Browser/LookbookProductsTest.php
 vendor/bin/pest --compact --group=concurrency tests/Concurrency
 ```
 

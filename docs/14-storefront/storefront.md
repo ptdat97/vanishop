@@ -384,5 +384,5 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
 - Test theme fallback: theme con thiếu view thì dùng view của `vani-base`.
 - Test trang brand: chỉ hiện sản phẩm của brand; brand ẩn → 404.
 - Test slot: listener plugin ném lỗi → trang vẫn render, phần tử khác vẫn có; plugin tắt → không hiện.
-- Nghiệm thu theme: `tests/Browser/StorefrontAcceptanceTest` mở mọi trang trên dữ liệu `DemoSeeder` ở 390/768/1024/1440px (mã HTTP, lỗi JS, tràn ngang, ảnh hỏng, khoá dịch lộ, trùng id, header một hàng, axe mức nghiêm trọng) và một lượt mua. Trang mới của theme thêm vào danh sách trong test.
+- Nghiệm thu theme: `custom/plugin/tests/Browser/StorefrontAcceptanceTest` mở mọi trang trên dữ liệu `DemoSeeder` ở 390/768/1024/1440px (mã HTTP, lỗi JS, tràn ngang, ảnh hỏng, khoá dịch lộ, trùng id, header một hàng, axe mức nghiêm trọng) và một lượt mua. Trang mới của theme thêm vào danh sách trong test.
 - `StorefrontMobileBudgetTest`, `StorefrontHeaderTest`, `StorefrontCartTest` và `CheckoutMobileTest` kiểm trải nghiệm browser. `PublicPageCacheTest`, `ProductViewsTest`, `StoreContentsTest` và `BladeApiParityTest` kiểm riêng tư HTML, beacon, lịch thông báo và đối chiếu số tiền. [Kế hoạch nghiệm thu production](ke-hoach-production.md)

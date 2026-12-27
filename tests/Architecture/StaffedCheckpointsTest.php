@@ -2,6 +2,8 @@
 
 use Symfony\Component\Finder\Finder;
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | ADR-046 chốt ②: đặt vận đơn ở hãng chỉ đi qua một lệnh — `ShipmentBooking::pushToCarrier` (nút, hàng loạt, plugin,
 | `booking = on_create`). Không đường tắt nào dispatch `BookShipmentJob` trực tiếp, để mặc định "nhân viên bấm" không bị
@@ -10,7 +12,7 @@ use Symfony\Component\Finder\Finder;
 
 it('BookShipmentJob chỉ được dispatch trong FulfillmentService::pushToCarrier', function () {
     $offenders = [];
-    $files = Finder::create()->files()->name('*.php')->in([base_path('modules'), base_path('custom/plugin')])->notPath('#/Tests/#');
+    $files = Finder::create()->files()->name('*.php')->in([base_path('modules'), ...array_values(pluginPaths())])->notPath('#/Tests/#');
     foreach ($files as $file) {
         $source = $file->getContents();
         if (! str_contains($source, 'BookShipmentJob::dispatch')) {

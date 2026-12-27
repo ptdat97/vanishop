@@ -15,6 +15,8 @@ use Modules\Fulfillment\Contracts\ShippingCarrier;
 use Modules\Payment\Contracts\PaymentGateway;
 use Modules\Shared\Contracts\PhoneNumberPolicy;
 
+require_once __DIR__.'/../plugins.php';
+
 it('modules/ không có implementation PaymentGateway, ShippingRateProvider, TaxCalculator ngoài danh sách trung lập', function () {
     $neutral = [NoTax::class, ConfiguredTaxCalculator::class];
     $offenders = [];
@@ -44,7 +46,7 @@ it('modules/ không có implementation PaymentGateway, ShippingRateProvider, Tax
 
 it('plugin hệ thống khai báo bundled trong manifest', function () {
     $bundled = [];
-    foreach (glob(__DIR__.'/../../custom/plugin/*/vanishop.json') as $file) {
+    foreach (pluginGlob('vanishop.json') as $file) {
         $manifest = json_decode((string) file_get_contents($file), true);
         if ($manifest['bundled'] ?? false) {
             $bundled[] = $manifest['id'];
@@ -58,18 +60,17 @@ it('plugin hệ thống khai báo bundled trong manifest', function () {
 it('modules/ không gắn mã implementation hay id của plugin (Core không biết plugin nào cung cấp gì)', function () {
     // Mã do plugin đóng góp cho extension point chọn theo mã (cổng, thuế, hãng, luật SĐT) + id plugin trong manifest.
     $contracts = [PaymentGateway::class, TaxCalculator::class, ShippingCarrier::class, PhoneNumberPolicy::class];
-    $pluginRoot = str_replace('\\', '/', (string) realpath(__DIR__.'/../../custom/plugin'));
     $codes = [];
-    foreach (glob($pluginRoot.'/*/vanishop.json') as $file) {
+    foreach (pluginGlob('vanishop.json') as $file) {
         $codes[(string) json_decode((string) file_get_contents($file), true)['id']] = 'id plugin';
     }
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pluginRoot, FilesystemIterator::SKIP_DOTS));
+    $files = pluginFiles();
     foreach ($files as $file) {
         $path = str_replace('\\', '/', (string) $file->getRealPath());
         if ($file->getExtension() !== 'php' || preg_match('#/(Tests|[Rr]esources|[Dd]atabase)/#', $path) === 1) {
             continue;
         }
-        $class = 'Plugin\\'.str_replace('/', '\\', substr($path, strlen($pluginRoot) + 1, -4));
+        $class = 'Plugin\\'.str_replace('/', '\\', substr(preg_replace('#^.*/custom/(?:plugin|extra)/#', '', $path), 0, -4));
         if (! class_exists($class) || (new ReflectionClass($class))->isAbstract()) {
             continue;
         }
@@ -106,17 +107,16 @@ it('modules/ không gắn mã implementation hay id của plugin (Core không bi
 
 it('giao diện Core (Vue, TS, Blade) không gắn mã implementation hay id của plugin', function () {
     $contracts = [PaymentGateway::class, TaxCalculator::class, ShippingCarrier::class, PhoneNumberPolicy::class];
-    $pluginRoot = str_replace('\\', '/', (string) realpath(__DIR__.'/../../custom/plugin'));
     $codes = [];
-    foreach (glob($pluginRoot.'/*/vanishop.json') as $file) {
+    foreach (pluginGlob('vanishop.json') as $file) {
         $codes[] = (string) json_decode((string) file_get_contents($file), true)['id'];
     }
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pluginRoot, FilesystemIterator::SKIP_DOTS)) as $file) {
+    foreach (pluginFiles() as $file) {
         $path = str_replace('\\', '/', (string) $file->getRealPath());
         if ($file->getExtension() !== 'php' || preg_match('#/(Tests|[Rr]esources|[Dd]atabase)/#', $path) === 1) {
             continue;
         }
-        $class = 'Plugin\\'.str_replace('/', '\\', substr($path, strlen($pluginRoot) + 1, -4));
+        $class = 'Plugin\\'.str_replace('/', '\\', substr(preg_replace('#^.*/custom/(?:plugin|extra)/#', '', $path), 0, -4));
         if (! class_exists($class) || (new ReflectionClass($class))->isAbstract()) {
             continue;
         }
@@ -186,15 +186,14 @@ it('modules/ không ghi cứng giá trị thị trường của cửa hàng — 
 });
 
 it('R35: plugin không thay binding, không kế thừa class nội bộ của Core, không chèn middleware vào route Core', function () {
-    $pluginRoot = str_replace('\\', '/', (string) realpath(__DIR__.'/../../custom/plugin'));
     $offenders = [];
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($pluginRoot, FilesystemIterator::SKIP_DOTS));
+    $files = pluginFiles();
     foreach ($files as $file) {
         $path = str_replace('\\', '/', (string) $file->getRealPath());
         if ($file->getExtension() !== 'php' || preg_match('#/Tests/#', $path) === 1) {
             continue;
         }
-        $relative = substr($path, strlen($pluginRoot) + 1);
+        $relative = preg_replace('#^.*/custom/(?:plugin|extra)/#', '', $path);
         $source = (string) file_get_contents($path);
         $line = fn (int $offset): int => substr_count($source, "\n", 0, $offset) + 1;
 
@@ -240,7 +239,7 @@ it('R35: plugin không thay binding, không kế thừa class nội bộ của C
 it('ADR-042: plugin không đọc/ghi thẳng bảng tồn kho của Core — đi qua contract Inventory (LocationRegistry, StockMovements, StockImporter, InventorySync…)', function () {
     $pattern = '/[\'"](stock_levels|stock_reservations|stock_movements|inventory_reconciliations|inventory_reconciliation_lines)[\'".]|table\(\s*[\'"]locations[\'"]|(exists|unique):locations\b|Rule::(unique|exists)\(\s*[\'"]locations[\'"]|join\(\s*[\'"]locations[\'"]|Modules\\\\Inventory\\\\Persistence/';
     $offenders = [];
-    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('custom/plugin'), FilesystemIterator::SKIP_DOTS));
+    $files = pluginFiles();
     foreach ($files as $file) {
         $path = str_replace(base_path().'/', '', (string) $file);
         if (! str_ends_with($path, '.php') || str_contains($path, '/Tests/')) {

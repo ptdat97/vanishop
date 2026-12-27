@@ -17,6 +17,8 @@ use Modules\Extension\Testing\StorefrontApiContract;
 use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 
+require_once __DIR__.'/../plugins.php';
+
 /**
  * Route ghi của Blade → endpoint Storefront API làm cùng việc.
  *
@@ -738,7 +740,7 @@ it('R37: JS và view của theme/plugin không gọi endpoint JSON riêng ngoài
     $allowed = ['/_vani/phien', "'storefront.session'"];
     $pattern = '#/_vani/[a-z]+|storefront\.session\.[a-z]+|p/vani-wishlist/(ids|merge)|(?<!x\.)vani-wishlist\.(ids|merge)\b#';
     $offenders = [];
-    $roots = [...glob(base_path('custom/theme/*'), GLOB_ONLYDIR), ...glob(base_path('custom/plugin/*'), GLOB_ONLYDIR)];
+    $roots = [...glob(base_path('custom/theme/*'), GLOB_ONLYDIR), ...array_values(pluginPaths())];
     foreach ($roots as $root) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
             $path = (string) $file;
@@ -771,7 +773,7 @@ const PLUGIN_PAGES_WITHOUT_API = [
 function pluginProviders(): array
 {
     $providers = [];
-    foreach (glob(base_path('custom/plugin/*/vanishop.json')) as $manifest) {
+    foreach (pluginGlob('vanishop.json') as $manifest) {
         $id = json_decode((string) file_get_contents($manifest), true, flags: JSON_THROW_ON_ERROR)['id'];
         $providers[$id] = implode("\n", array_map('file_get_contents', glob(dirname($manifest).'/*ServiceProvider.php')));
     }
@@ -799,7 +801,7 @@ it('R37: plugin có trang storefront (storefrontPages/accountRoutes) phải có 
 
 it('R37: plugin có storefrontRoutes() mô tả API trong openapi.json và test của plugin đối chiếu route + response với nó', function () {
     $missing = [];
-    foreach (glob(base_path('custom/plugin/*/vanishop.json')) as $manifest) {
+    foreach (pluginGlob('vanishop.json') as $manifest) {
         $dir = dirname($manifest);
         $source = implode("\n", array_map('file_get_contents', glob("{$dir}/*ServiceProvider.php")));
         if (preg_match('/\$this->storefrontRoutes\(/', $source) !== 1) {
@@ -822,7 +824,7 @@ it('R37: plugin có storefrontRoutes() mô tả API trong openapi.json và test 
 
 it('R37: mã lỗi trong openapi.json của plugin khai thân theo error.v1 của Core (G31, 0.5.161), mọi thao tác khai 429 (G23, 0.5.162)', function () {
     $problems = [];
-    foreach (glob(base_path('custom/plugin/*/openapi.json')) as $file) {
+    foreach (pluginGlob('openapi.json') as $file) {
         $spec = json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
         foreach (StorefrontApiContract::undeclaredErrorBodies($spec, dirname($file)) as $problem) {
             $problems[] = basename(dirname($file)).": {$problem}";
@@ -837,7 +839,7 @@ it('R37: mã lỗi trong openapi.json của plugin khai thân theo error.v1 củ
 
 it('R37: StorefrontEnricher của plugin công bố schema `extension.<resource>` trong openapi.json và chạy bộ contract test (G47)', function () {
     $problems = [];
-    foreach (glob(base_path('custom/plugin/*/vanishop.json')) as $manifest) {
+    foreach (pluginGlob('vanishop.json') as $manifest) {
         $dir = dirname($manifest);
         $plugin = basename($dir);
         $resources = [];
@@ -876,7 +878,7 @@ it('R37: StorefrontEnricher của plugin công bố schema `extension.<resource>
 | `throttle:10,1,<tên>` hoặc dùng limiter có tên.
 */
 it('G50: route không dùng throttle số thiếu tiền tố, kể cả Admin', function () {
-    $files = [base_path('routes/web.php'), ...glob(base_path('modules/*/Http/routes/*.php')), ...glob(base_path('custom/plugin/*/Http/routes/*.php'))];
+    $files = [base_path('routes/web.php'), ...glob(base_path('modules/*/Http/routes/*.php')), ...pluginGlob('Http/routes/*.php')];
     $bare = array_filter($files, fn (string $file): bool => preg_match('/throttle:\d+(,\d+)?[\'"]/', (string) file_get_contents($file)) === 1);
 
     expect($files)->not->toBeEmpty()->and(array_values(array_map(fn (string $file): string => str_replace(base_path().'/', '', $file), $bare)))->toBe([]);

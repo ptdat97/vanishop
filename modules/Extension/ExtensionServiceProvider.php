@@ -158,7 +158,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->bind(PluginDoctor::class, fn (Application $app): PluginDoctor => new PluginDoctor(
             $app->make(ManifestRepository::class), $app->make(DependencyResolver::class), $app->make(PluginLoader::class), $app->make(RequiredExtensions::class), $app->make(Extensions::class), $app->make(PluginHealth::class), (string) config('vanishop.version'), $app->make(PluginCapabilities::class), $app->make(PluginSeeders::class), $app->make(DeprecationScanner::class), $app->make(PluginBreaker::class),
         ));
-        $this->app->singleton(ManifestRepository::class, fn (): ManifestRepository => new ManifestRepository((string) config('vanishop.plugins.path')));
+        $this->app->singleton(ManifestRepository::class, fn (): ManifestRepository => new ManifestRepository(...(array) config('vanishop.plugins.paths')));
         $this->app->extend('migrator', function (Migrator $native, Application $app): PluginMigrator {
             $migrator = new PluginMigrator(
                 $native->getRepository(),

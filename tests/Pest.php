@@ -16,9 +16,9 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature', 'Plugins', '../modules/*/Tests/Feature', '../custom/plugin/*/Tests/Feature');
+    ->in('Feature', '../modules/*/Tests/Feature', '../custom/plugin-base/*/Tests/Feature', '../custom/plugin/*/Tests/Feature', '../custom/plugin/tests/Feature');
 
-pest()->extend(TestCase::class)->in('Architecture', 'Concurrency');
+pest()->extend(TestCase::class)->in('Architecture', 'Concurrency', '../custom/plugin/tests/Concurrency');
 
 // Hành vi chỉ có trên MySQL (FULLTEXT ngram, read model): nhóm `mysql`, không chạy mặc định, dùng DatabaseTruncation
 // (FULLTEXT không thấy dòng chưa commit) — `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing php artisan test --group=mysql`.
@@ -43,4 +43,4 @@ pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->group('browser')
     ->beforeEach(fn () => $this->withVite()) // TestCase tắt Vite cho test HTTP; trình duyệt cần JS đã build (npm run build).
-    ->in('Browser');
+    ->in('Browser', '../custom/plugin/tests/Browser');

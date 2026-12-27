@@ -10,7 +10,7 @@ use Modules\Extension\Contracts\Extensions;
 
 /**
  * Dữ liệu demo của plugin đang bật: mỗi plugin tự khai báo qua tag `vani.demo.content` (`DemoContent`, file
- * `custom/plugin/<Tên>/Database/<Tên>DemoContent.php`) — trang, tin tức, banner, lookbook, bảng size, combo, chiến dịch
+ * `<thư mục plugin>/<Tên>/Database/<Tên>DemoContent.php`) — trang, tin tức, banner, lookbook, bảng size, combo, chiến dịch
  * giá, mã giảm giá… Seeder này không biết plugin nào. DemoSeeder gọi hai lượt: trước đơn (giá vốn, combo, luật) và sau khi có
  * khách, đơn; `DemoContent::seed()` chạy lại được nên lượt hai chỉ bổ sung phần còn thiếu.
  */

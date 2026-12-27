@@ -24,7 +24,6 @@ return [
     'fields' => [
         'added_labels' => 'Nhãn việc thêm',
         'removed_labels' => 'Nhãn việc bỏ',
-        'by' => 'Người làm',
         'cancellation' => 'Lần huỷ',
         'order_line_id' => 'Dòng đơn',
         'line_id' => 'Dòng đơn',

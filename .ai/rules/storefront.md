@@ -2,6 +2,7 @@
 paths:
   - 'custom/theme/**'
   - 'modules/Storefront/**'
+  - 'custom/plugin-base/*/Resources/views/**'
   - 'custom/plugin/*/Resources/views/**'
 ---
 

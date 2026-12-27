@@ -22,6 +22,26 @@ final class FixturePlugins
 {
     public static function install(array $plugins): string
     {
+        $root = self::write($plugins);
+
+        app()->instance(ManifestRepository::class, new ManifestRepository($root));
+        app()->instance(PluginStateCache::class, new PluginStateCache(new Filesystem, "{$root}/cache.php"));
+
+        // Chỉ có plugin giả trong thư mục tạm: bỏ bản ghi plugin hệ thống do TestCase bật sẵn.
+        PluginRecord::query()->delete();
+        PluginActivation::forgetCache();
+        app(PluginActivation::class)->flush();
+
+        return $root;
+    }
+
+    /**
+     * Chỉ ghi manifest vào thư mục tạm.
+     *
+     * @param  array<string, array<string, mixed>>  $plugins
+     */
+    public static function write(array $plugins): string
+    {
         $root = storage_path('framework/testing/plugins-'.uniqid());
         $files = new Filesystem;
 
@@ -35,14 +55,6 @@ final class FixturePlugins
                 'requires' => ['vanishop' => '^0.5'],
             ], JSON_PRETTY_PRINT));
         }
-
-        app()->instance(ManifestRepository::class, new ManifestRepository($root));
-        app()->instance(PluginStateCache::class, new PluginStateCache($files, "{$root}/cache.php"));
-
-        // Chỉ có plugin giả trong thư mục tạm: bỏ bản ghi plugin hệ thống do TestCase bật sẵn.
-        PluginRecord::query()->delete();
-        PluginActivation::forgetCache();
-        app(PluginActivation::class)->flush();
 
         return $root;
     }

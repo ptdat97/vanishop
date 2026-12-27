@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | Native storefront (storefront §6, R10): controller chỉ dùng tầng Application/Contracts, không chạm Persistence/Domain
 | của module nào; view của theme không truy vấn DB.
@@ -27,7 +29,7 @@ it('plugin và theme không dựng URL file gốc trên disk media: ảnh lấy 
     $offenders = [];
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
         $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($root) + 1));
-        if (preg_match('#/(Tests|node_modules|dist|build)/#', "/{$relative}") === 1 || preg_match('/\.(php|js|ts|vue)$/', $relative) !== 1) {
+        if (preg_match('#/(Tests|tests|node_modules|dist|build)/#', "/{$relative}") === 1 || preg_match('/\.(php|js|ts|vue)$/', $relative) !== 1) {
             continue;
         }
         if (preg_match('/Storage::|asset\(\s*[\'"]\/?storage|[\'"`]\/storage\/|vanishop\.media\.disk/', (string) file_get_contents($file->getPathname())) === 1) {
@@ -52,7 +54,7 @@ it('mọi slot storefront đã khai báo đều được theme vani-base render 
 
 it('view storefront của plugin chỉ in dữ liệu: không gọi lớp Core, không @php, không đọc request/session (provider/khối dựng sẵn)', function () {
     $offenders = [];
-    foreach (glob(base_path('custom/plugin/*/Resources/views/{,*/,*/*/}*.blade.php'), GLOB_BRACE) as $file) {
+    foreach (pluginGlob('Resources/views/{,*/,*/*/}*.blade.php', GLOB_BRACE) as $file) {
         $source = (string) file_get_contents($file);
         foreach (['Modules\\', '@php', 'request()', 'session('] as $needle) {
             if (str_contains($source, $needle)) {

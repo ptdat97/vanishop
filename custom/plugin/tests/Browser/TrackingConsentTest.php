@@ -7,7 +7,7 @@ use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
 use Plugin\TrackingPixels\TrackingPixelsServiceProvider;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
 | vani.tracking-pixels, đồng ý theo cookie của công cụ khác (L130): chỉ nạp mã quảng cáo khi cookie có đúng mục đồng ý; khách

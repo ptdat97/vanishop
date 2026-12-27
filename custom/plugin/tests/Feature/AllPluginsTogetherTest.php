@@ -14,7 +14,7 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Contracts\Data\OperationTask;
 
-require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
 | Mọi plugin trong custom/plugin bật cùng lúc trên một cửa hàng (rà soát 2026-12-04, R7). Test của từng plugin chỉ bật

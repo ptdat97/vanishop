@@ -1,6 +1,7 @@
 # ADR-003 — Plugin Architecture
 
 - Trạng thái: Accepted · Ngày: 2026-09-28 · Người quyết định: Owner
+- Sửa đổi bởi: [ADR-063](ADR-063-optional-plugins-separate.md) — plugin tuỳ chọn ở `custom/plugin`, sẽ tách thành repo riêng.
 
 ## Context
 Nghiệp vụ thay đổi liên tục: cổng thanh toán, hãng vận chuyển, luật khuyến mãi, loyalty, hoá đơn điện tử, ERP. Owner muốn tài liệu và Core tập trung vào phần lõi.

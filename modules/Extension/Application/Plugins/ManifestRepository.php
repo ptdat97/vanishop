@@ -10,7 +10,7 @@ use Modules\Extension\Domain\Plugin\InvalidManifest;
 use Modules\Extension\Domain\Plugin\PluginManifest;
 
 /**
- * Quét custom/plugin/*\/vanishop.json.
+ * Quét `<thư mục plugin>/*\/vanishop.json` (`vanishop.plugins.paths`, ADR-063). Thư mục không tồn tại thì bỏ qua.
  */
 final class ManifestRepository
 {
@@ -20,7 +20,13 @@ final class ManifestRepository
     /** @var array<string, string> path => lỗi */
     private array $invalid = [];
 
-    public function __construct(private readonly string $pluginsPath) {}
+    /** @var list<string> */
+    private readonly array $pluginsPaths;
+
+    public function __construct(string ...$pluginsPaths)
+    {
+        $this->pluginsPaths = array_values($pluginsPaths);
+    }
 
     /**
      * @return array<string, PluginManifest>
@@ -32,7 +38,7 @@ final class ManifestRepository
         }
 
         $this->manifests = [];
-        foreach (glob($this->pluginsPath.'/*/vanishop.json') ?: [] as $file) {
+        foreach ($this->glob('*/vanishop.json') as $file) {
             try {
                 $data = json_decode((string) file_get_contents($file), true, 32, JSON_THROW_ON_ERROR);
                 $manifest = PluginManifest::fromArray(is_array($data) ? $data : [], dirname($file));
@@ -61,7 +67,7 @@ final class ManifestRepository
     /** @return list<string> */
     public function migrationPaths(): array
     {
-        return glob($this->pluginsPath.'/*/Database/migrations', GLOB_ONLYDIR) ?: [];
+        return $this->glob('*/Database/migrations', GLOB_ONLYDIR);
     }
 
     /**
@@ -72,5 +78,11 @@ final class ManifestRepository
         $this->all();
 
         return $this->invalid;
+    }
+
+    /** @return list<string> */
+    private function glob(string $pattern, int $flags = 0): array
+    {
+        return array_merge([], ...array_map(fn (string $path): array => glob("{$path}/{$pattern}", $flags) ?: [], $this->pluginsPaths));
     }
 }

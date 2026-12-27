@@ -24,7 +24,6 @@ return [
     'fields' => [
         'added_labels' => 'Added labels',
         'removed_labels' => 'Removed labels',
-        'by' => 'By',
         'cancellation' => 'Cancellation',
         'order_line_id' => 'Order line',
         'line_id' => 'Order line',

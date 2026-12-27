@@ -15,7 +15,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Plugin\PromotionRules\PromotionRulesServiceProvider;
 
-require_once __DIR__.'/../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
 | Tổ hợp các tầng giảm giá (đánh giá rủi ro sau Core 0.5.189–0.5.196): bảng giá (giá thấp nhất thắng) × khuyến mãi tự

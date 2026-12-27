@@ -5,7 +5,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Plugin\Warehouse\WarehouseServiceProvider;
 
-require_once __DIR__.'/../../modules/Inventory/Tests/Feature/InventoryTestHelpers.php';
+require_once __DIR__.'/../../../../modules/Inventory/Tests/Feature/InventoryTestHelpers.php';
 
 it('chọn nguồn quản lý tồn có sẵn và lưu mức ưu tiên riêng trong form kho', function () {
     T::seed(function (): void {

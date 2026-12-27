@@ -3,6 +3,7 @@
 use Modules\Extension\PluginServiceProvider;
 use Modules\Shared\Contracts\PluginApi;
 
+require_once __DIR__.'/../plugins.php';
 require_once __DIR__.'/plugin-api.php';
 
 /*
@@ -146,7 +147,7 @@ it('xếp loại thay đổi: xoá/đổi phần stable → major; thêm hoặc 
 it('P7: plugin trong repo khai requires.extension_api theo major hiện tại, không khai requires.vanishop lỏng', function () {
     $major = (int) explode('.', (string) config('vanishop.extension_api'))[0];
     $problems = [];
-    foreach (glob(base_path('custom/plugin/*/vanishop.json')) ?: [] as $file) {
+    foreach (pluginGlob('vanishop.json') as $file) {
         $requires = (array) (json_decode((string) file_get_contents($file), true)['requires'] ?? []);
         $constraint = (string) ($requires['extension_api'] ?? '');
         if (preg_match('/^\^'.$major.'\.\d+$/', $constraint) !== 1) {

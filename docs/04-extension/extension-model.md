@@ -8,7 +8,7 @@ Extension Points là **API quan trọng nhất của VaniShop**: VaniShop là m�
 |---|---|---|
 | Microkernel (vòng 0) | `Extension`: registry tag, hook bus, `onEvent`, registry Admin/route/settings/schedule | Core, plugin |
 | Commerce Core (vòng 1) | `modules/<Ctx>/Contracts`, `Events`, `hooks.php` | Plugin hệ thống, plugin nghiệp vụ |
-| Plugin (vòng 2–3) | `Plugin\<Name>\Contracts`, `Events`, `custom/plugin/<Name>/hooks.php` (Designed) | Plugin khác, khai báo `requires.plugins` |
+| Plugin (vòng 2–3) | `Plugin\<Name>\Contracts`, `Events`, `custom/{plugin,plugin-base}/<Name>/hooks.php` (Designed) | Plugin khác, khai báo `requires.plugins` |
 
 ## 1. Bốn cơ chế
 

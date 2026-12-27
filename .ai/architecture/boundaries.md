@@ -17,7 +17,7 @@ Tóm tắt thao tác được của [architecture-rules](../../docs/01-principle
 | Trang Admin | `modules/<M>/resources/js/Pages/` | `Inertia::render('<Module>::<Trang>')` |
 | Bản dịch | `modules/<M>/resources/lang/{vi,en}/{admin,labels,messages,texts}.php` | [ADR-049](../../docs/19-adr/ADR-049-keyed-translations.md) |
 | Bộ contract test cho extension point | `modules/<M>/Testing/*Contract.php` | R26 |
-| Tính năng nghiệp vụ tuỳ chọn | `custom/plugin/<Name>/` | Xem skill `plugin-development` |
+| Tính năng nghiệp vụ tuỳ chọn | `custom/plugin/<Name>/` ([ADR-063](../../docs/19-adr/ADR-063-optional-plugins-separate.md)) | Xem skill `plugin-development` |
 | Giao diện storefront | `custom/theme/vani-base` | View không query DB (StorefrontTest) |
 
 Thứ tự module (ai được dùng Contracts của ai): `config/modules.php` — module chỉ dùng Contracts của module **đứng trước** (M1); Events thì từ mọi module.

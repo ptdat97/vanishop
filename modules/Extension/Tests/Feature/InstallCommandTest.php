@@ -3,12 +3,20 @@
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Modules\Extension\Application\Hooks\HookRegistry;
+use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginDoctor;
+use Modules\Extension\Domain\Hooks\HookDefinition;
+use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
+use Modules\Extension\Tests\Fixtures\FixturePlugins;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+
+require_once __DIR__.'/../Fixtures/FixturePlugins.php';
 
 const BUNDLED = ['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.compliance-vn', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tax-vn-vat', 'vani.tiptap-editor'];
 
@@ -61,15 +69,19 @@ it('vani:install cài + bật plugin hệ thống, chạy lại không đổi g�
 });
 
 it('vani:install cài + bật thêm plugin ở VANI_INSTALL_PLUGINS theo thứ tự phụ thuộc; chạy lại không đổi gì; id lạ → báo lỗi', function () {
-    config(['vanishop.install.plugins' => ['vani.coupon-code', 'vani.promotion-rules']]);
+    $root = FixturePlugins::write(['Base' => ['id' => 'fixture.base'], 'Child' => ['id' => 'fixture.child', 'requires' => ['vanishop' => '^0.5', 'plugins' => ['fixture.base' => '^1.0']]]]);
+    $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+    app()->instance(ManifestRepository::class, new ManifestRepository(base_path('custom/plugin-base'), $root));
+    app(HookRegistry::class)->declare(new HookDefinition('test.greeting', HookType::Filter, true, '0.1'));
+    config(['vanishop.install.plugins' => ['fixture.child', 'fixture.base']]);
 
     $this->artisan('vani:install', ['--no-migrate' => true])
-        ->expectsOutputToContain('vani.tax-vn-vat, vani.tiptap-editor, vani.promotion-rules, vani.coupon-code.')
+        ->expectsOutputToContain('vani.tax-vn-vat, vani.tiptap-editor, fixture.base, fixture.child.')
         ->assertSuccessful();
-    expect(PluginRecord::query()->whereKey(['vani.coupon-code', 'vani.promotion-rules'])->pluck('status')->map->value->all())->toBe(['enabled', 'enabled']);
+    expect(PluginRecord::query()->whereKey(['fixture.child', 'fixture.base'])->pluck('status')->map->value->all())->toBe(['enabled', 'enabled']);
 
     $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('đã được cài từ trước')->assertSuccessful();
 
     config(['vanishop.install.plugins' => ['vani.khong-co']]);
-    $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('Không có plugin trong custom/plugin: vani.khong-co')->assertFailed();
+    $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('Không có plugin trong mã nguồn: vani.khong-co')->assertFailed();
 });

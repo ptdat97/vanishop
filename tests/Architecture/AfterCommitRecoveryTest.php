@@ -2,6 +2,8 @@
 
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | R40 (roadmap P1-7): tác vụ sau commit mất khi tiến trình dừng ngay sau commit (deploy, hết RAM, mất điện). Tác vụ ảnh hưởng
 | tiền, hàng hoặc điểm phải để lại bản ghi hoặc có lệnh quét thấy được phần bị mất.
@@ -12,42 +14,9 @@ use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 |   gap     — ảnh hưởng tiền, hàng, điểm mà CHƯA có cơ chế; phải có mục backlog. Danh sách này chỉ được ngắn lại
 |   none    — không đụng tiền, hàng, điểm; kèm lý do
 */
-const AFTER_COMMIT_POINTS = [
+const CORE_AFTER_COMMIT_POINTS = [
     'app/Providers/AppServiceProvider.php: $event → RecordCommerceMetrics' => ['none', 'số đếm quan sát'],
-    'custom/plugin/AbandonedCart/AbandonedCartServiceProvider.php: CartAbandoned → CartReminder' => ['none', 'tin gửi khách'],
-    'custom/plugin/BackInStock/BackInStockServiceProvider.php: AvailabilityChanged → closure' => ['none', 'tin báo có hàng, lệnh vani:back-in-stock:sweep báo bù'],
-    'custom/plugin/BackInStock/BackInStockServiceProvider.php: CustomerAnonymized → closure' => ['none', 'đăng ký chờ hàng'],
-    'custom/plugin/BackInStock/BackInStockServiceProvider.php: CustomerMerged → closure' => ['none', 'đăng ký chờ hàng'],
-    'custom/plugin/BackInStock/BackInStockServiceProvider.php: OrderPlaced → closure' => ['none', 'thống kê khách mua sau khi được báo'],
-    'custom/plugin/Cod/CodServiceProvider.php: OrderPlaced → AutoConfirmCodOrder' => ['visible', 'đơn ở lại hàng đợi "Cần xác nhận"', 'custom/plugin/Cod/Tests/Feature/CodAutoConfirmTest.php'],
-    'custom/plugin/CodRiskGuard/CodRiskGuardServiceProvider.php: ShipmentStatusChanged → closure' => ['none', 'nhãn và ghi chú khách'],
-    'custom/plugin/EInvoice/Application/Invoices.php: afterCommit ×1' => ['swept', 'vani:einvoice:process', 'custom/plugin/EInvoice/Tests/Feature/EInvoiceTest.php'],
-    'custom/plugin/EInvoice/EInvoiceServiceProvider.php: OrderCancelled → closure' => ['swept', 'vani:einvoice:process', 'custom/plugin/EInvoice/Tests/Feature/EInvoiceTest.php'],
-    'custom/plugin/EInvoice/EInvoiceServiceProvider.php: OrderCompleted → closure' => ['swept', 'vani:einvoice:verify', 'custom/plugin/EInvoice/Tests/Feature/EInvoiceTest.php'],
-    'custom/plugin/EInvoice/EInvoiceServiceProvider.php: OrderDelivered → closure' => ['swept', 'vani:einvoice:verify', 'custom/plugin/EInvoice/Tests/Feature/EInvoiceTest.php'],
-    'custom/plugin/EInvoice/EInvoiceServiceProvider.php: ReturnResolved → closure' => ['swept', 'vani:einvoice:verify', 'custom/plugin/EInvoice/Tests/Feature/EInvoiceTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: CustomerAnonymized → closure' => ['swept', 'vani:customers:replay', 'custom/plugin/Loyalty/Tests/Feature/LoyaltyPluginTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: CustomerMerged → closure' => ['swept', 'vani:customers:replay', 'custom/plugin/Loyalty/Tests/Feature/LoyaltyPluginTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderAmountChanged → OrderPoints@amountChanged' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderCancelled → OrderPoints@cancelled' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderCompleted → OrderPoints@completed' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: OrderLinesCancelled → OrderPoints@linesCancelled' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
-    'custom/plugin/Loyalty/LoyaltyServiceProvider.php: ReturnResolved → OrderPoints@returnResolved' => ['swept', 'vani:loyalty:replay', 'custom/plugin/Loyalty/Tests/Feature/MissedEventsTest.php'],
-    'custom/plugin/Preorder/PreorderServiceProvider.php: StockAdjusted → closure' => ['swept', 'vani:preorder:replay', 'custom/plugin/Preorder/Tests/Feature/PreorderTest.php'],
-    'custom/plugin/PricingCampaign/PricingCampaignServiceProvider.php: PriceChanged → closure' => ['swept', 'vani:pricing-campaign:sync', 'custom/plugin/PricingCampaign/Tests/Feature/PricingCampaignPluginTest.php'],
-    'custom/plugin/ProductReviews/ProductReviewsServiceProvider.php: CustomerAnonymized → closure' => ['none', 'tên và ảnh trong đánh giá'],
-    'custom/plugin/ProductReviews/ProductReviewsServiceProvider.php: CustomerMerged → closure' => ['none', 'đánh giá của khách'],
-    'custom/plugin/ProductReviews/ProductReviewsServiceProvider.php: OrderDelivered → closure' => ['none', 'sổ món được đánh giá, lệnh vani:product-reviews:backfill nạp bù hằng ngày'],
-    'custom/plugin/TrackingPixels/TrackingPixelsServiceProvider.php: OrderPlaced → QueueServerPurchase' => ['none', 'đo quảng cáo'],
-    'custom/plugin/Wishlist/WishlistServiceProvider.php: AvailabilityChanged → closure' => ['none', 'danh sách yêu thích và tin báo'],
-    'custom/plugin/Wishlist/WishlistServiceProvider.php: CustomerAnonymized → closure' => ['none', 'danh sách yêu thích và tin báo'],
-    'custom/plugin/Wishlist/WishlistServiceProvider.php: CustomerMerged → closure' => ['none', 'danh sách yêu thích và tin báo'],
-    'custom/plugin/Wishlist/WishlistServiceProvider.php: PriceChanged → closure' => ['none', 'danh sách yêu thích và tin báo'],
-    'custom/plugin/Workflow/Application/EventIntake.php: afterCommit ×1' => ['swept', 'vani:workflow:run-due', 'custom/plugin/Workflow/Tests/Feature/WorkflowPluginTest.php'],
-    'custom/plugin/Workflow/Application/RunAdministration.php: afterCommit ×1' => ['swept', 'vani:workflow:run-due', 'custom/plugin/Workflow/Tests/Feature/WorkflowPluginTest.php'],
-    'custom/plugin/Workflow/WorkflowServiceProvider.php: $event → EventListeners@handle' => ['swept', 'vani:workflow:catch-up', 'custom/plugin/Workflow/Tests/Feature/MissedTriggersTest.php'],
-    'custom/plugin/Workflow/WorkflowServiceProvider.php: CustomerAnonymized → EventListeners@anonymized' => ['none', 'dừng lượt chạy của khách đã ẩn danh'],
-    'custom/plugin/Workflow/WorkflowServiceProvider.php: CustomerMerged → EventListeners@merged' => ['swept', 'vani:customers:replay', 'custom/plugin/Workflow/Tests/Feature/WorkflowPluginTest.php'],
+    'custom/plugin-base/Cod/CodServiceProvider.php: OrderPlaced → AutoConfirmCodOrder' => ['visible', 'đơn ở lại hàng đợi "Cần xác nhận"', 'custom/plugin-base/Cod/Tests/Feature/CodAutoConfirmTest.php'],
     'modules/Catalog/Application/Search/ListingCacheVersion.php: afterCommit ×1' => ['none', 'cache, hết hạn tự làm mới'],
     'modules/Catalog/Application/Search/ProductListingProjector.php: afterCommit ×1' => ['none', 'bảng đọc cho danh sách, đặt hàng luôn kiểm giá và tồn gốc'],
     'modules/Catalog/CatalogServiceProvider.php: AvailabilityChanged → QueuePageCacheInvalidation' => ['none', 'cache, hết hạn tự làm mới'],
@@ -115,6 +84,16 @@ const AFTER_COMMIT_POINTS = [
 ];
 
 /**
+ * Danh sách của Core và plugin hệ thống, cộng danh sách của plugin tuỳ chọn (`custom/plugin/tests/after-commit-points.php`).
+ *
+ * @return array<string, list<string>>
+ */
+function classifiedAfterCommitPoints(): array
+{
+    return [...CORE_AFTER_COMMIT_POINTS, ...(hasOptionalPlugins() ? require base_path('custom/plugin/tests/after-commit-points.php') : [])];
+}
+
+/**
  * Mọi chỗ trong Core, app và plugin chạy sau commit: callback/job (`file: afterCommit`, kèm số chỗ) và listener của domain
  * event phát sau commit (`file: Event → Handler`).
  *
@@ -131,7 +110,7 @@ function afterCommitPoints(): array
     }
 
     $points = [];
-    foreach (['modules', 'custom/plugin', 'app'] as $root) {
+    foreach (['modules', ...pluginRelativePaths(), 'app'] as $root) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($root), FilesystemIterator::SKIP_DOTS)) as $file) {
             $path = str_replace(base_path().'/', '', $file->getPathname());
             if ($file->getExtension() !== 'php' || preg_match('#/(Tests|lang|node_modules|vendor)/#', $path) === 1) {
@@ -168,20 +147,20 @@ it('mọi chỗ chạy sau commit đã được phân loại theo R40', function
     $points = afterCommitPoints();
 
     expect(count($points))->toBeGreaterThan(50, 'Gần như không thấy điểm nào — mẫu tìm kiếm đã lỗi thời?')
-        ->and(array_values(array_diff($points, array_keys(AFTER_COMMIT_POINTS))))->toBe([], 'Chỗ chạy sau commit mới: phân loại vào AFTER_COMMIT_POINTS. Đụng tiền, hàng, điểm thì cần lệnh quét hoặc bản ghi (R40)')
-        ->and(array_values(array_diff(array_keys(AFTER_COMMIT_POINTS), $points)))->toBe([], 'Điểm không còn trong code: gỡ khỏi AFTER_COMMIT_POINTS')
+        ->and(array_values(array_diff($points, array_keys(classifiedAfterCommitPoints()))))->toBe([], 'Chỗ chạy sau commit mới: phân loại vào CORE_AFTER_COMMIT_POINTS hoặc custom/plugin/tests/after-commit-points.php. Đụng tiền, hàng, điểm thì cần lệnh quét hoặc bản ghi (R40)')
+        ->and(array_values(array_diff(array_keys(classifiedAfterCommitPoints()), $points)))->toBe([], 'Điểm không còn trong code: gỡ khỏi danh sách')
         ->and(array_values(array_diff_assoc($points, array_unique($points))))->toBe([], 'Hai listener trùng tên điểm: tách handler thành class riêng');
 });
 
 it('cơ chế bù khai trong danh sách có thật', function () {
     $signatures = '';
-    foreach ([...glob(base_path('modules/*/Console/*.php')), ...glob(base_path('custom/plugin/*/Console/*.php'))] as $file) {
+    foreach ([...glob(base_path('modules/*/Console/*.php')), ...pluginGlob('Console/*.php')] as $file) {
         $signatures .= file_get_contents($file);
     }
     $backlog = file_get_contents(base_path('docs/20-roadmap/reference-parity-refactor.md')).file_get_contents(base_path('docs/20-roadmap/modernization-roadmap.md'));
 
     $broken = [];
-    foreach (AFTER_COMMIT_POINTS as $point => $entry) {
+    foreach (classifiedAfterCommitPoints() as $point => $entry) {
         [$kind, $detail, $test] = [...$entry, null];
         $source = $test !== null && is_file(base_path($test)) ? (string) file_get_contents(base_path($test)) : null;
         $valid = match ($kind) {

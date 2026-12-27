@@ -1,5 +1,6 @@
 ---
 paths:
+  - 'custom/plugin-base/**'
   - 'custom/plugin/**'
 ---
 
@@ -18,4 +19,4 @@ Version plugin chỉ tăng khi phát hành (`contract_stage = stable`, `PluginVe
 Khoá dịch `__('vani-<plugin>::<nhóm>.<khoá>')` (id plugin đổi `.` thành `-`), đăng ký bằng `$this->translations(...)` trong `boot()`; nhãn đăng ký lúc boot truyền khoá. Tính năng storefront có Storefront API trước (R37); view plugin chỉ in dữ liệu; URL storefront: trong view dùng `vani_route()`, trong class PHP dùng `LocalizedUrls::route()`. Số và ngày: trong view `vani_number()`, `vani_date()`; trong class `MoneyFormatter::number()`, `StoreClock::format()` — không `number_format(…, ',', '.')`, không `format('d/m/Y')`.
 
 ## Test
-Có feature test; implement contract Core thì gọi `…Contract::define()` từ `Modules\<Ctx>\Testing`. Chạy `php artisan test --compact custom/plugin/<P>/Tests` và `--testsuite=Architecture`.
+Có feature test; implement contract Core thì gọi `…Contract::define()` từ `Modules\<Ctx>\Testing`. Chạy `php artisan test --compact custom/{plugin,plugin-base}/<P>/Tests` và `--testsuite=Architecture`.

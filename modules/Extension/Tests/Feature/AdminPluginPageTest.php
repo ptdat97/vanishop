@@ -19,7 +19,7 @@ use Modules\Shared\Contracts\Settings;
 
 require_once __DIR__.'/../Fixtures/FixturePlugins.php';
 
-it('liệt kê plugin tìm thấy trong custom/plugin', function () {
+it('liệt kê plugin tìm thấy trong mã nguồn', function () {
     $staff = StaffUser::factory()->withPermissions(['admin.access', 'extension.plugins.view'])->create();
 
     $this->actingAs($staff, 'staff')
@@ -28,7 +28,7 @@ it('liệt kê plugin tìm thấy trong custom/plugin', function () {
         ->assertInertia(fn (Assert $page) => $page
             ->component('Extension::Plugins/Index')
             ->where('plugins', fn (iterable $plugins): bool => collect($plugins)
-                ->contains('id', 'vani.wishlist')
+                ->contains('id', 'vani.cod')
                 && collect($plugins)->every(fn (array $plugin): bool => $plugin['status'] === ($plugin['bundled'] ? 'enabled' : 'discovered'))
                 && collect($plugins)->where('bundled', true)->pluck('id')->sort()->values()->all() === ['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.compliance-vn', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tax-vn-vat', 'vani.tiptap-editor']));
 });

@@ -4,7 +4,7 @@
 
 return [
     'plugins_index' => [
-        'subtitle' => ':count plugin trong custom/plugin',
+        'subtitle' => ':count plugin trong mã nguồn',
         'bulk_install' => 'Cài đặt đã chọn',
         'bulk_enable' => 'Kích hoạt đã chọn',
         'bulk_disable' => 'Tắt đã chọn',
@@ -24,7 +24,7 @@ return [
         'error' => 'Lỗi',
         'name_id_description_author' => 'Tên, id, mô tả hoặc tác giả',
         'no_matching_plugins' => 'Không có plugin phù hợp.',
-        'no_plugins_custom_plugin_yet' => 'Chưa có plugin nào trong custom/plugin.',
+        'no_plugins_custom_plugin_yet' => 'Chưa có plugin nào trong mã nguồn.',
         'plugin_type' => 'Loại plugin',
         'settings' => 'Cấu hình',
         'status' => 'Trạng thái',

@@ -8,7 +8,7 @@
 
 ```text
                 ┌───────────────────────────────────────┐
-                │ 3. Plugin nghiệp vụ    custom/plugin/* │
+                │ 3. Plugin nghiệp vụ   custom/plugin/* │
                 │ Cổng TT · Hãng VC · Rule khuyến mãi ·  │
                 │ Loyalty · HĐĐT · ERP · Báo cáo ·       │
                 │ Wishlist · Reviews …                   │

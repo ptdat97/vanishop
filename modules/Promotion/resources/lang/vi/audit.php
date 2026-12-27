@@ -24,8 +24,6 @@ return [
         'rules' => 'Quy tắc',
         'rule_type' => 'Loại quy tắc',
         'config' => 'Thiết lập',
-        'basis' => 'Tính trên',
-        'min_subtotal' => 'Tạm tính tối thiểu',
         'max_amount' => 'Giảm tối đa',
         'basis_points' => 'Mức giảm (phần vạn)',
         'owner' => 'Plugin sở hữu',

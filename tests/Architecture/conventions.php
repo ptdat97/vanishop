@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | Quét mã nguồn cho ModuleConventionsTest và PluginConventionsTest. File hỗ trợ, nạp bằng require_once.
 */
@@ -47,7 +49,7 @@ function methodBody(string $source, string $method): ?string
 
 /**
  * Nội dung class mà một file tham chiếu bằng tên ngắn: theo `use` của file, không có thì cùng namespace. Chuỗi rỗng khi
- * class nằm ngoài `modules/`, `custom/plugin/` hoặc không tìm thấy.
+ * class nằm ngoài `modules/`, thư mục plugin hoặc không tìm thấy.
  */
 function referencedClassSource(string $source, string $shortName): string
 {
@@ -60,7 +62,7 @@ function referencedClassSource(string $source, string $shortName): string
     }
     $path = match (true) {
         str_starts_with($class, 'Modules\\') => base_path('modules/'.str_replace('\\', '/', substr($class, 8)).'.php'),
-        str_starts_with($class, 'Plugin\\') => base_path('custom/plugin/'.str_replace('\\', '/', substr($class, 7)).'.php'),
+        str_starts_with($class, 'Plugin\\') => pluginClassFile($class),
         default => '',
     };
 
@@ -103,7 +105,7 @@ function actionAuthorizes(string $controllerSource, string $action): bool
 function extendedClassNames(): array
 {
     $extended = [];
-    foreach ([base_path('modules'), base_path('custom/plugin'), base_path('app')] as $directory) {
+    foreach ([base_path('modules'), ...pluginPaths(), base_path('app')] as $directory) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file->getExtension() === 'php' && preg_match_all('/\bextends\s+\\\\?([\w\\\\]+)/', (string) file_get_contents($file->getPathname()), $matches) > 0) {
                 foreach ($matches[1] as $parent) {
@@ -114,4 +116,19 @@ function extendedClassNames(): array
     }
 
     return $extended;
+}
+
+/**
+ * @return array<string, string> đường dẫn (`<Plugin>/…`) => nội dung, của mọi plugin
+ */
+function pluginConventionSources(): array
+{
+    $sources = [];
+    foreach (pluginPaths() as $plugin => $directory) {
+        foreach (conventionSources($directory) as $path => $source) {
+            $sources["{$plugin}/{$path}"] = $source;
+        }
+    }
+
+    return $sources;
 }

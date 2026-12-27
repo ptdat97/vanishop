@@ -4,7 +4,7 @@
 
 return [
     'plugins_index' => [
-        'subtitle' => ':count plugins in custom/plugin',
+        'subtitle' => ':count plugins in the source code',
         'bulk_install' => 'Install selected',
         'bulk_enable' => 'Enable selected',
         'bulk_disable' => 'Disable selected',
@@ -24,7 +24,7 @@ return [
         'error' => 'Error',
         'name_id_description_author' => 'Name, id, description or author',
         'no_matching_plugins' => 'No matching plugins.',
-        'no_plugins_custom_plugin_yet' => 'No plugins in custom/plugin yet.',
+        'no_plugins_custom_plugin_yet' => 'No plugins in the source code yet.',
         'plugin_type' => 'Plugin type',
         'settings' => 'Settings',
         'status' => 'Status',

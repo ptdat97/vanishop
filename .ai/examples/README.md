@@ -21,7 +21,7 @@ Bắt chước các file này thay vì viết theo trí nhớ. Chỉ dẫn đư�
 |---|---|---|
 | Plugin nhỏ (một hook + cấu hình) | `custom/plugin/CodRiskGuard/` | Manifest, provider, `Resources/lang`, test feature |
 | Plugin nghiệp vụ đủ lớp (Admin, Storefront API, bảng riêng, schema) | `custom/plugin/Bundles/` | `Http/routes/{admin,pages,storefront-api}.php`, `openapi.json`, `schemas/`, bảng `plg_*`, `hooks.php` cho plugin khác |
-| Plugin implement contract Core + chạy contract test | `custom/plugin/BankTransfer/Tests/Feature/BankTransferPluginTest.php`, `custom/plugin/Bundles/Tests/Feature/BundleContractsTest.php` | `…Contract::define(...)` |
+| Plugin implement contract Core + chạy contract test | `custom/plugin-base/BankTransfer/Tests/Feature/BankTransferPluginTest.php`, `custom/plugin/Bundles/Tests/Feature/BundleContractsTest.php` | `…Contract::define(...)` |
 | Đề xuất sửa Core khi thiếu điểm mở rộng | Ví dụ `vani.bundles` trong [plugin-system §10a](../../docs/05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core) | Bảng đề xuất, Core trước plugin sau |
 | Ghi CHANGELOG khi đổi API | Các mục đầu [CHANGELOG-extension](../../docs/04-extension/CHANGELOG-extension.md) | Version, phá vỡ, "Plugin cần cập nhật" |
 
