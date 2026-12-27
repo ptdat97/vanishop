@@ -1,7 +1,7 @@
 # Tách plugin tuỳ chọn khỏi Core
 
 - Ngày: 2026-12-27 · Yêu cầu: tách `vanishop` thành hai git (Core, plugin) để phát triển Core độc lập · Quyết định: [ADR-063](../../docs/19-adr/ADR-063-optional-plugins-separate.md)
-- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong trừ mục 4, 5; giai đoạn 3 xong mục 1–3 (Owner duyệt 2026-12-27)
+- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong; giai đoạn 3 xong mục 1–3 (Owner duyệt 2026-12-27)
 
 ## Giai đoạn 1 — tách ranh giới, vẫn một repo
 
@@ -21,8 +21,8 @@
 | 1 | `git filter-repo` trên một bản clone → `vanishop-plugins`. Giữ cả đường dẫn cũ `custom/plugin/<Tên>` của 29 plugin để không mất lịch sử. Không viết lại lịch sử `vanishop` | ✅ |
 | 2 | Bỏ `custom/plugin` khỏi Core, thêm `/custom/plugin` vào `.gitignore` | ✅ |
 | 3 | CI plugin: checkout Core theo `CORE_REF`, chạy suite Plugins, Architecture, Browser, Concurrency; lượt hằng đêm với Core `main` | ✅ |
-| 4 | `plugin-versions.snapshot`: tách phần của plugin tuỳ chọn sang repo plugin (hiện bỏ qua ở giai đoạn `dev`) | ⬜ |
-| 5 | Chuyển đặc tả plugin tuỳ chọn trong `docs/05-plugin/specs`; `CHANGELOG-extension` ở lại Core | ⬜ |
+| 4 | `plugin-versions.snapshot`: phần của plugin tuỳ chọn ở `custom/plugin/tests/`, `PluginVersionTest` so từng file (bỏ qua ở giai đoạn `dev`) | ✅ |
+| 5 | 14 đặc tả plugin tuỳ chọn thành `custom/plugin/<Tên>/SPEC.md`; `CHANGELOG-extension` và đặc tả plugin hệ thống, plugin chưa có mã ở lại Core | ✅ |
 | 6 | Quét khoá lộ, clean-room, Pint cho repo plugin | ✅ |
 
 ## Giai đoạn 3 — deploy

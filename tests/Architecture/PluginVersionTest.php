@@ -5,19 +5,24 @@ require_once __DIR__.'/plugin-api.php';
 
 /*
 | Đổi code plugin phải tăng `version` trong vanishop.json (rà soát kiến trúc 2026-11-20 — 17 plugin từng quên tăng mà không
-| ai phát hiện). Mỗi plugin lưu version + dấu vân tay code (mọi file trừ Tests/ và *.md) trong plugin-versions.snapshot;
+| ai phát hiện). Mỗi plugin lưu version + dấu vân tay code (mọi file trừ Tests/ và *.md) trong plugin-versions.snapshot — mỗi
+| repo một file (ADR-063): plugin hệ thống ở tests/Architecture, plugin tuỳ chọn ở custom/plugin/tests;
 | code đổi mà version giữ nguyên → đỏ. Cập nhật snapshot sau khi tăng version: VANI_UPDATE_API_SNAPSHOT=1.
 | Chỉ chạy khi vanishop.contract_stage = stable (ADR-055).
 */
 
 /**
+ * @param  string  $root  một trong PLUGIN_ROOTS
  * @return array<string, array{version: string, hash: string}> plugin id => version + hash code
  */
-function pluginFingerprints(): array
+function pluginFingerprints(string $root): array
 {
     $result = [];
-    foreach (pluginGlob('vanishop.json') as $manifestPath) {
-        $dir = dirname($manifestPath);
+    foreach (pluginPaths() as $dir) {
+        if (dirname($dir) !== dirname(__DIR__, 2).'/'.$root) {
+            continue;
+        }
+        $manifestPath = $dir.'/vanishop.json';
         $manifest = json_decode((string) file_get_contents($manifestPath), true, flags: JSON_THROW_ON_ERROR);
         $files = [];
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
@@ -39,14 +44,17 @@ function pluginFingerprints(): array
     return $result;
 }
 
-it('plugin đổi code thì phải tăng version (plugin-versions.snapshot)', function () {
+it('plugin đổi code thì phải tăng version (plugin-versions.snapshot)', function (string $root, string $snapshotFile) {
     if (contractStageIsDev()) {
         // ADR-055: giai đoạn dev không bắt tăng version plugin. Khi phát hành (contract_stage = stable), plugin đổi code so
         // với snapshot lần phát hành trước phải tăng version.
         $this->markTestSkipped('vanishop.contract_stage = dev');
     }
-    $snapshotPath = __DIR__.'/plugin-versions.snapshot';
-    $current = pluginFingerprints();
+    $current = pluginFingerprints($root);
+    if ($current === [] && $root === 'custom/plugin') {
+        $this->markTestSkipped('Không có plugin tuỳ chọn (ADR-063).');
+    }
+    $snapshotPath = dirname(__DIR__, 2).'/'.$snapshotFile;
     $recorded = [];
     foreach (is_file($snapshotPath) ? file($snapshotPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] : [] as $line) {
         [$id, $version, $hash] = explode(' ', $line);
@@ -69,4 +77,7 @@ it('plugin đổi code thì phải tăng version (plugin-versions.snapshot)', fu
     }
     expect(array_map(fn (array $row): string => "{$row['version']} {$row['hash']}", $current))
         ->toBe(array_map(fn (array $row): string => "{$row['version']} {$row['hash']}", $recorded), 'Đã tăng version — cập nhật snapshot: VANI_UPDATE_API_SNAPSHOT=1');
-});
+})->with([
+    'plugin hệ thống' => ['custom/plugin-base', 'tests/Architecture/plugin-versions.snapshot'],
+    'plugin tuỳ chọn' => ['custom/plugin', 'custom/plugin/tests/plugin-versions.snapshot'],
+]);

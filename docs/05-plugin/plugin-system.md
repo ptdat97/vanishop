@@ -33,6 +33,7 @@ custom/plugin/SamplePay/
 ├── Database/Seeders/             # (0.3.53) dữ liệu ban đầu, tự chạy khi cài/nâng cấp — namespace Plugin\SamplePay\Database\Seeders
 ├── Resources/{views,lang,js/Pages}/
 ├── README.md                     # đặc tả + hướng dẫn cấu hình
+├── SPEC.md                       # đặc tả chi tiết (plugin tuỳ chọn; plugin hệ thống: docs/05-plugin/specs/)
 └── Tests/{Unit,Feature,Contract}/
 ```
 

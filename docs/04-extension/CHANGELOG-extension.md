@@ -693,7 +693,7 @@ Cảnh báo giá của plugin theo lô ([rà soát hiệu năng đợt 5](../../
 
 ## 0.5.204 — 2026-12-10 · Extension API 1.97.0
 
-Hai điểm mở rộng còn thiếu khi làm `vani.loyalty` — [đặc tả §9](../05-plugin/specs/loyalty.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.
+Hai điểm mở rộng còn thiếu khi làm `vani.loyalty` — [đặc tả §9](../../custom/plugin/Loyalty/SPEC.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.
 
 - **K3 — `Checkout\Contracts\Data\TotalsLine` là `#[PluginApi]`.** Hook `vani.service.checkout.totals` đã đưa dòng cho plugin (`TotalsContext::$lines`, `withLines()`) và catalog yêu cầu giảm giá phải phân bổ về dòng (`withDiscount`), nhưng class dòng chưa mở nên plugin không gọi tên được. Không đổi hành vi.
 - **K4 — mới `Modules\Shared\Domain\RuleViolation`**: lỗi nghiệp vụ dùng sẵn, `RuleViolation::of(string $code, string $message, int $status = 422, array $details = [])` (mã `<phạm vi>.<lỗi>` chữ thường; status 4xx). Là `BusinessRuleViolation` nên API, form Admin và thao tác `adminAction` hiện đúng thông điệp của plugin (trước đây lỗi riêng của plugin chỉ ra "Thao tác … không thành công", vì plugin không được kế thừa `BusinessRuleViolation`).
@@ -702,7 +702,7 @@ Hai điểm mở rộng còn thiếu khi làm `vani.loyalty` — [đặc tả §
 
 ## 0.5.203 — 2026-12-10 · Extension API 1.96.0
 
-Hai thay đổi Core cho plugin `vani.loyalty` — [đặc tả §9](../05-plugin/specs/loyalty.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm (trừ một sửa hành vi hiển thị ở K1).
+Hai thay đổi Core cho plugin `vani.loyalty` — [đặc tả §9](../../custom/plugin/Loyalty/SPEC.md#9-sửa-core-owner-duyệt-2026-12-10--commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm (trừ một sửa hành vi hiển thị ở K1).
 
 - **K1 — thao tác plugin có ô nhập** (`adminAction(..., fields: [...])`): ô `key, label, required?, placeholder?, max?, options?` hỏi trước khi chạy; Core kiểm (`required`, độ dài, giá trị trong `options`), truyền `handle(int $id, array $values)` (chuỗi đã trim, ô trống = `''`), audit `plugin.action` ghi `values`. Cùng tab của plugin (`adminTab`), plugin có panel đọc + thao tác ngay trên trang chi tiết (khách hàng, đơn) mà không cần slot mới. **Sửa**: `AdminScreen::actions()` nay chỉ trả thao tác nhân viên có quyền (đúng như hợp đồng đã ghi) — trước đây nút hiện cho mọi người và bị chặn 403 khi bấm.
 - **K2 — trường checkout theo ngữ cảnh**: `checkoutFields()` nhận closure `fn (CheckoutFieldContext $context): list<FieldDefinition>` — `customerId` (khách đang đăng nhập, null với khách vãng lai) và `Totals`; trả `[]` để ẩn, đặt `help`, giới hạn `int`. Mới: `Checkout\Contracts\Data\CheckoutFieldContext` (`#[PluginApi]`), `Checkout\Contracts\CheckoutFields::for(Totals)` (quote/Blade/Storefront API và `ExtraFieldsValidator` dùng chung; trường bị ẩn không bị kiểm), `FieldDefinition::int(..., ?int $min, ?int $max)` (`minValue`/`maxValue`, rule `min`/`max`). `PluginDirectory::checkoutFields(?object $context = null)`: closure lỗi → bỏ trường của plugin đó, ghi log.
@@ -729,7 +729,7 @@ Phần còn lại sau `vani.workflow` 1.0. Extension API không đổi.
 
 ## 0.5.200 — 2026-12-10 · Extension API 1.94.0
 
-Hai thay đổi Core cho plugin `vani.workflow` (tự động hoá theo sự kiện) — [spec §8](../05-plugin/specs/workflow.md#8-sửa-core-owner-duyệt-2026-12-10--làm-khi-bắt-đầu-plugin-commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.
+Hai thay đổi Core cho plugin `vani.workflow` (tự động hoá theo sự kiện) — [spec §8](../../custom/plugin/Workflow/SPEC.md#8-sửa-core-owner-duyệt-2026-12-10--làm-khi-bắt-đầu-plugin-commit-riêng-trước-plugin), Owner duyệt 2026-12-10. Chỉ thêm.
 
 - **C1 — bốn event mở cho plugin** (`#[PluginApi]`, thuộc tính không đổi): `Customer\Events\CustomerRegistered`, `Ordering\Events\OrderConfirmed`, `Payment\Events\PaymentCaptured`, `Returns\Events\ReturnRequested`. Plugin nghe qua `onEvent()` (vd. mã chào mừng khi khách đăng ký, cộng điểm khi đã thanh toán).
 - **C2 — mới `Promotion\Contracts\VoucherPromotions`** (`#[PluginApi]`, chỉ đọc): `available(int $now)` — khuyến mãi cần mã đang bật, chưa kết thúc (kể cả chưa bắt đầu), mới nhất trước; `find(int $promotionId, int $now)` — mọi trạng thái, không cần mã/không tồn tại → null. Dữ liệu `Promotion\Contracts\Data\VoucherPromotion` (`id`, `name`, `status`, `startsAt`, `endsAt`, `running`, `usable`, `managedBy`). Phát mã vẫn qua `Vouchers`.
@@ -864,11 +864,11 @@ Mọi đường giảm giá ngoài engine khuyến mãi giờ cũng chịu trầ
 ## 0.5.187 — 2026-12-09 · Extension API 1.83.0
 
 - `OrderLineData` (Ordering\Contracts\Data) thêm `#[PluginApi]` — kiểu trả về của `OrderReader::lines()`/`linesOf()` (đã là API cho plugin) nhưng trước đây thiếu đánh dấu.
-- Plugin mới `vani.einvoice` 1.0.0 — khung hoá đơn điện tử ([đặc tả](../05-plugin/specs/einvoice.md)): ô xuất hoá đơn công ty ở checkout, lập hoá đơn khi giao thành công, hàng đợi phát hành có thử lại, hoá đơn điều chỉnh khi trả hàng, nhà cung cấp `manual`. Extension point của plugin: `Plugin\EInvoice\Contracts\EInvoiceProvider` (tag `vani.einvoice.providers`), contract test `Plugin\EInvoice\Testing\EInvoiceProviderContract`. Storefront API: `GET /orders/{id}` → `extensions["vani.einvoice"]`.
+- Plugin mới `vani.einvoice` 1.0.0 — khung hoá đơn điện tử ([đặc tả](../../custom/plugin/EInvoice/SPEC.md)): ô xuất hoá đơn công ty ở checkout, lập hoá đơn khi giao thành công, hàng đợi phát hành có thử lại, hoá đơn điều chỉnh khi trả hàng, nhà cung cấp `manual`. Extension point của plugin: `Plugin\EInvoice\Contracts\EInvoiceProvider` (tag `vani.einvoice.providers`), contract test `Plugin\EInvoice\Testing\EInvoiceProviderContract`. Storefront API: `GET /orders/{id}` → `extensions["vani.einvoice"]`.
 
 ## 0.5.186 — 2026-12-09 · Extension API 1.82.0
 
-Chuẩn bị cho khung hoá đơn điện tử `vani.einvoice` ([đặc tả](../05-plugin/specs/einvoice.md) §7, N5 — Owner duyệt C1–C5). Chỉ thêm:
+Chuẩn bị cho khung hoá đơn điện tử `vani.einvoice` ([đặc tả](../../custom/plugin/EInvoice/SPEC.md) §7, N5 — Owner duyệt C1–C5). Chỉ thêm:
 
 - `#[PluginApi]` cho event `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled` (Ordering) và `ReturnResolved` (Returns).
 - Event mới `OrderDelivered` (Ordering, `#[PluginApi]`): phát khi `fulfillment_status` của đơn chuyển sang `delivered`.
@@ -1470,7 +1470,7 @@ Hai contract đọc cho `vani.coupon-code` (Owner duyệt 2026-11-27). Không đ
 
 ## 0.5.109 — 2026-11-27 · Extension API 1.46.0
 
-Nâng Promotion cho mã giảm giá của plugin (`vani.coupon-code`, [đặc tả](../05-plugin/specs/coupon-code.md)). **Đổi hành vi:** trần giảm (Cài đặt → Bán hàng & thuế, VN 50%) tính theo **giá gốc** của dòng — dòng đang bán giá sale/thành viên (có giá gạch) đã dùng một phần trần, khuyến mãi chỉ giảm thêm tới trần (trước: tính trên giá đang bán, flash sale −50% + mã −50% = −75%).
+Nâng Promotion cho mã giảm giá của plugin (`vani.coupon-code`, [đặc tả](../../custom/plugin/CouponCode/SPEC.md)). **Đổi hành vi:** trần giảm (Cài đặt → Bán hàng & thuế, VN 50%) tính theo **giá gốc** của dòng — dòng đang bán giá sale/thành viên (có giá gạch) đã dùng một phần trần, khuyến mãi chỉ giảm thêm tới trần (trước: tính trên giá đang bán, flash sale −50% + mã −50% = −75%).
 
 - **Lượt dùng mỗi khách:** `promotions.usage_limit_per_customer` (Admin: "Lượt dùng mỗi khách"); bộ đếm `promotion_customer_usages` tăng bằng UPDATE có điều kiện trong `PromotionEngine::recordUsage`, hoàn trong `revertUsage`. Khách vãng lai đếm theo khách Checkout giải từ SĐT lúc đặt đơn. Lý do từ chối mới `customer_limit`; `PromotionUnavailable::customerLimitReached()` (mã lỗi `promotion.customer_limit_reached`).
 - **Voucher gán khách:** `vouchers.customer_id`; khách khác hoặc chưa đăng nhập nhận lý do `not_owner`. Contract mới `Promotion\Contracts\Vouchers` (`create`, `generate`, `ofPromotion`, `forCustomer`, `setActive`, `remove`) + DTO `VoucherData`.

@@ -140,15 +140,15 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 | # | Plugin | Giá trị | Extension point cần | Trạng thái EP | Thời điểm |
 |---|---|---|---|---|---|
 | N1 | `vani.url-redirects` | Chuyển hướng 301 URL cũ khi chuyển từ site cũ, giữ SEO; Admin nhập CSV, đếm lượt trúng | Hook storefront khi không tìm thấy trang (`vani.storefront.not_found`, trả URL chuyển hướng) — chạy trước khi render 404, không chạm trang có cache | **Thiếu** — thêm vào Storefront | Không cần (Owner, 2026-12-09) |
-| N2 ✅ | `vani.back-in-stock` | Khách đăng ký nhận tin khi size/màu có hàng lại | Event `AvailabilityChanged` (Inventory, đã có), `AvailabilityReader`, `NotificationCatalog`/`Notifier`, slot PDP, `storefrontRoutes` | Đủ — đã đối chiếu ([đặc tả](../05-plugin/specs/back-in-stock.md) §6) | Xong 2026-12-24 |
-| N3 ✅ | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Đã kiểm 2026-12-09 — thiếu 2 điểm R1, R2, đã thêm vào Core 2026-12-25 ([đặc tả](../05-plugin/specs/product-reviews.md) §7) | Xong 2026-12-25 |
+| N2 ✅ | `vani.back-in-stock` | Khách đăng ký nhận tin khi size/màu có hàng lại | Event `AvailabilityChanged` (Inventory, đã có), `AvailabilityReader`, `NotificationCatalog`/`Notifier`, slot PDP, `storefrontRoutes` | Đủ — đã đối chiếu ([đặc tả](../../custom/plugin/BackInStock/SPEC.md) §6) | Xong 2026-12-24 |
+| N3 ✅ | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Đã kiểm 2026-12-09 — thiếu 2 điểm R1, R2, đã thêm vào Core 2026-12-25 ([đặc tả](../../custom/plugin/ProductReviews/SPEC.md) §7) | Xong 2026-12-25 |
 | N4 ⛔ | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | — | Không làm (Owner, 2026-12-25) |
-| N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Thiếu → đã thêm 0.5.186 (C1–C5, [đặc tả](../05-plugin/specs/einvoice.md)); khung `vani.einvoice` 1.0.0 xong 0.5.187 | Khung: xong. Nhà cung cấp: khi Owner chọn |
+| N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Thiếu → đã thêm 0.5.186 (C1–C5, [đặc tả](../../custom/plugin/EInvoice/SPEC.md)); khung `vani.einvoice` 1.0.0 xong 0.5.187 | Khung: xong. Nhà cung cấp: khi Owner chọn |
 | N6 ⛔ | Nhà cung cấp cho `SocialLogin` (Google, Zalo…) | Đăng nhập nhanh | Auth provider registry (Core đã có `SocialLogin`) | — | Không làm (Owner, 2026-12-25) |
 | N7 ✔ duyệt — EP ✅ 0.5.185 | Khắc tên / gói quà | Phụ thu theo tuỳ chọn dòng | `FeeProvider` ([extension-point-catalog](../04-extension/extension-point-catalog.md)) | Đủ (0.5.185) | Plugin: khi có nhu cầu |
 
 **Quyết định của Owner (2026-12-09):**
-- N2, N3, N4, N6: đưa vào kế hoạch làm. **Cập nhật 2026-12-25: không làm N4 và N6** ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Mỗi plugin viết đặc tả trong `docs/05-plugin/specs/` trước khi code. N3 kiểm 2 điểm mở rộng (`OrderReader` "đã mua", hook dữ liệu cấu trúc SEO) trước khi viết đặc tả.
+- N2, N3, N4, N6: đưa vào kế hoạch làm. **Cập nhật 2026-12-25: không làm N4 và N6** ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Mỗi plugin viết đặc tả trong `custom/plugin/<Tên>/SPEC.md` trước khi code. N3 kiểm 2 điểm mở rộng (`OrderReader` "đã mua", hook dữ liệu cấu trúc SEO) trước khi viết đặc tả.
 - N5: làm khung trước: plugin `vani.einvoice` công bố `EInvoiceProvider`, chưa có nhà cung cấp cụ thể. Plugin nhà cung cấp làm khi Owner chọn được nhà cung cấp.
 - N7: thêm điểm mở rộng "dòng phí trong totals" vào Core ngay, sau đó làm plugin khắc tên / gói quà. **EP xong 0.5.185** (`FeeProvider`): khuyến mãi không giảm vào phí, mặc định không hoàn phí khi trả hàng, phí cả đơn theo thuế suất chung (Owner duyệt 3 mặc định 2026-12-09). Còn: plugin khắc tên / gói quà (đặc tả trước).
 
@@ -169,7 +169,7 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 
 Cổng ví (`vani.momo`, `vani.zalopay`), `vani.loyalty`, `vani.store-omnichannel` giữ theo [plugin-catalog](../05-plugin/plugin-catalog.md); không lặp lại ở đây.
 
-Mỗi plugin mới: đặc tả trong `docs/05-plugin/specs/` trước khi code, manifest `requires.vanishop` + `requires.extension_api`, contract test nếu công bố contract, khoá dịch `vi` + `en`.
+Mỗi plugin mới: đặc tả trong `custom/plugin/<Tên>/SPEC.md` (plugin tuỳ chọn) hoặc `docs/05-plugin/specs/` (plugin hệ thống, plugin chưa có mã) trước khi code, manifest `requires.vanishop` + `requires.extension_api`, contract test nếu công bố contract, khoá dịch `vi` + `en`.
 
 ## 5. Xác nhận giữ trong Core
 
