@@ -38,4 +38,5 @@ return [
     'optional' => 'Optional.',
     'postal_code' => 'Postal code',
     'region' => 'State/Province/Region',
+    'view' => 'View',
 ];

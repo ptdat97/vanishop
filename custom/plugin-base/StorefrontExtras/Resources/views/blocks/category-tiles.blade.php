@@ -4,10 +4,10 @@
         @include('theme::partials.section-heading', ['title' => $title])
         <div class="extras-tiles" data-count="{{ count($tiles) }}">
             @foreach ($tiles as $tile)
-                <div class="extras-media extras-tile">
+                <div class="vani-tile extras-tile">
                     @include('vani-storefront-extras::media', ['image' => $tile['image'], 'mobile' => $tile['image_mobile'], 'layout' => [null, 2, 1]])
-                    <div class="extras-caption">
-                        <h3 class="extras-tile-title"><a class="extras-cover-link" href="{{ vani_route('storefront.category', $tile['slug']) }}">{{ $tile['name'] }}</a></h3>
+                    <div class="vani-tile-caption">
+                        <h3 class="extras-tile-title"><a class="vani-tile-link" href="{{ vani_route('storefront.category', $tile['slug']) }}">{{ $tile['name'] }}</a></h3>
                         @if ($tile['children'] !== [])
                             <ul class="extras-chips">
                                 @foreach ($tile['children'] as $child)

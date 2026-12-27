@@ -29,9 +29,6 @@
             "block.extras_features": {
                 "$ref": "schemas/blocks/extras_features.json"
             },
-            "block.extras_markdown": {
-                "$ref": "schemas/blocks/extras_markdown.json"
-            },
             "block.extras_product_rail": {
                 "$ref": "schemas/blocks/extras_product_rail.json"
             },

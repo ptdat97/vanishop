@@ -88,11 +88,6 @@ return [
         'returns' => 'Returns',
         'support' => 'Support',
     ],
-    'markdown_block' => [
-        'content_markdown' => 'Content',
-        'markdown_content' => 'Markdown content',
-        'title' => 'Title',
-    ],
     'product_tabs_block' => [
         'default_8' => 'Default 8.',
         'products_per_tab_1_24' => 'Products per tab (1–24)',

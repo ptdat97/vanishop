@@ -42,7 +42,6 @@ use Plugin\StorefrontExtras\Infrastructure\Blocks\CollectionRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturesBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\HeroBlock;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\MarkdownBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\ProductTabsBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\RichTextBlock;
@@ -82,7 +81,6 @@ StorefrontBlockContract::define('vani.storefront-extras category grid', fn () =>
 StorefrontBlockContract::define('vani.storefront-extras featured collection', fn () => app(FeaturedCollectionBlock::class), config: ['collection' => '0']);
 StorefrontBlockContract::define('vani.storefront-extras hero', fn () => app(HeroBlock::class), config: ['title' => 'Hè 2026', 'link_url' => '/thuong-hieu', 'link_label' => 'Xem']);
 StorefrontBlockContract::define('vani.storefront-extras rich text', fn () => app(RichTextBlock::class), config: ['body' => "Dòng 1\nDòng 2"]);
-StorefrontBlockContract::define('vani.storefront-extras markdown', fn () => app(MarkdownBlock::class), config: ['body' => '**Chào**']);
 StorefrontBlockContract::define('vani.storefront-extras product rail', fn () => app(ProductRailBlock::class), config: ['title' => 'Bán chạy', 'source' => 'bestsellers', 'tone' => 'warm', 'links' => [['label' => 'Đầm', 'link' => '/danh-muc/dam']]]);
 StorefrontBlockContract::define('vani.storefront-extras category tiles', fn () => app(CategoryTilesBlock::class), config: function (): array {
     $parent = T::seed(function (): Category {
@@ -159,11 +157,8 @@ it('Bán chạy: khai báo trước thẻ rồi dựng khối chỉ đọc cache
     expect($reads)->toBe(['vani-extras:bestsellers:30', 'vani-extras:bestsellers:7']);
 });
 
-it('Video hero chưa chọn video thì không dựng; Markdown bỏ HTML thô và link javascript:', function () {
+it('Video hero chưa chọn video thì không dựng', function () {
     expect(fn () => app(VideoHeroBlock::class)->resolve(['title' => 'Hè'], 'vi'))->toThrow(InvalidArgumentException::class);
-
-    $html = app(MarkdownBlock::class)->resolve(['body' => "<script>alert(1)</script>\n\n[bấm](javascript:alert(1)) **đậm**"], 'vi')['html'];
-    expect($html)->not->toContain('<script')->not->toContain('javascript:')->toContain('<strong>đậm</strong>');
 });
 
 it('Video hero: video chọn từ Thư viện ảnh (id), di động riêng; ảnh đặt nhầm vào ô video không được dùng làm video', function () {
@@ -312,7 +307,7 @@ it('khối dùng bản thu nhỏ lớn nhất khi thiếu cỡ yêu cầu và b�
     expect($cells[0]['image'])->toEndWith('-w640.jpg?resized=1')
         ->and($cells[0]['srcset'])->toEndWith(' 640w')->not->toContain($photo->url(), $tiny->url());
 
-    $html = app(MarkdownBlock::class)->resolve(['body' => '<p>Nội dung <img src="'.$photo->url().'" data-media-id="'.$photo->id.'" alt="Ảnh mẫu"><img src="https://example.test/original.jpg"></p>'], 'vi')['html'];
+    $html = (string) app(RichTextBlock::class)->resolve(['body' => '<p>Nội dung <img src="'.$photo->url().'" data-media-id="'.$photo->id.'" alt="Ảnh mẫu"><img src="https://example.test/original.jpg"></p>'], 'vi')['bodyHtml'];
     expect($html)->toContain('-w960.jpg?resized=1"', 'width="960"', 'height="960"', 'alt="Ảnh mẫu"')
         ->not->toContain($photo->url(), 'https://example.test/original.jpg');
 });
@@ -436,30 +431,14 @@ it('Văn bản định dạng: dựng an toàn, từ chối tài liệu vượt 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
     $this->url = '/admin/storefront/builder/home';
 
-    $body = json_encode([
-        'type' => 'doc',
-        'content' => [[
-            'type' => 'paragraph',
-            'content' => [
-                ['type' => 'text', 'text' => 'Nội dung đậm', 'marks' => [['type' => 'bold']]],
-                ['type' => 'text', 'text' => '<script>alert(1)</script>', 'marks' => [['type' => 'link', 'attrs' => ['href' => 'javascript:alert(1)']]]],
-            ],
-        ]],
-    ], JSON_THROW_ON_ERROR);
-
+    $image = extrasMedia('chat-lieu.jpg');
+    $body = '<p><strong>Nội dung đậm</strong><script>alert(1)</script><a href="javascript:alert(1)">Xấu</a></p><img src="/cu.jpg" data-media-id="'.$image->id.'">';
     $this->put($this->url, ['blocks' => [['type' => 'rich_text', 'config' => ['body' => $body]]]])->assertSessionHasNoErrors();
-    $html = $this->get('/')->getContent();
 
-    expect($html)->toContain('<strong>Nội dung đậm</strong>')
-        ->toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
-        ->not->toContain('<script>alert(1)</script>')
-        ->not->toContain('href="javascript:alert(1)"');
+    expect($this->get('/')->getContent())->toContain('<strong>Nội dung đậm</strong>', e($image->url(ExtrasImageSizes::CONTENT[1]).'?resized=1'))
+        ->not->toContain('alert(1)', '/cu.jpg');
 
-    $tooLong = json_encode([
-        'type' => 'doc',
-        'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => str_repeat('a', RichTextBlock::MAX_TEXT_LENGTH + 1)]]]],
-    ], JSON_THROW_ON_ERROR);
-
+    $tooLong = '<p>'.str_repeat('a', RichTextBlock::MAX_TEXT_LENGTH + 1).'</p>';
     $this->put($this->url, ['blocks' => [['type' => 'rich_text', 'config' => ['body' => $tooLong]]]])
         ->assertSessionHasErrors(['blocks.0.config.body' => 'Nội dung không được vượt quá 5000 ký tự.']);
 });
@@ -530,7 +509,7 @@ it('Trình chiếu hết chiều ngang dùng cỡ ảnh lớn; Cam kết có lin
 
     expect($cover['slides'][0]['image'])->toContain('-w2400')
         ->and($block->resolve($config, 'vi')['slides'][0]['image'])->toContain('-w1536')
-        ->and(view($block->view(), $cover)->render())->toContain('extras-bleed', 'href="/he"', 'sizes="(min-width: 768px) 100vw, 100vw"');
+        ->and(view($block->view(), $cover)->render())->toContain('vani-bleed', 'href="/he"', 'sizes="(min-width: 768px) 100vw, 100vw"');
 
     $features = app(FeaturesBlock::class);
     expect(view($features->view(), $features->resolve(['items' => [['title' => 'Đổi trả', 'link' => '/doi-tra'], ['title' => 'Xấu', 'link' => 'javascript:x']]], 'vi'))->render())

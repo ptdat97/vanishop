@@ -10,6 +10,7 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Modules\Storefront\Contracts\StorefrontBlockConfig;
 use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
+use Plugin\StorefrontExtras\Infrastructure\Products;
 
 /**
  * Banner chính (ảnh + tiêu đề + nút). Mã `hero` giữ từ khi còn là khối Core (trước 0.5.184) để cấu hình đã lưu dùng tiếp.
@@ -50,7 +51,6 @@ final class HeroBlock implements StorefrontBlock, StorefrontBlockConfig
 
     public function resolve(array $config, string $locale): array
     {
-        $link = (string) ($config['link_url'] ?? '');
         $image = (int) ($config['image'] ?? 0);
         $responsive = $this->contentImages->resolve([['desktop' => $image, 'mobile' => (int) ($config['image_mobile'] ?? 0)]], ExtrasImageSizes::HERO)[0] ?? null;
 
@@ -61,8 +61,7 @@ final class HeroBlock implements StorefrontBlock, StorefrontBlockConfig
             'imageUrl' => $image > 0 ? $this->media->image($image, 1600) ?? '' : '',
             'imageSrcset' => $image > 0 ? $this->media->srcset($image) : '',
             'linkLabel' => (string) ($config['link_label'] ?? ''),
-            // Chỉ nhận đường dẫn nội bộ hoặc http(s) — chặn javascript:.
-            'linkUrl' => preg_match('#^(/|https?://)#', $link) === 1 ? $link : '',
+            'linkUrl' => Products::safeUrl($config['link_url'] ?? ''),
         ];
     }
 

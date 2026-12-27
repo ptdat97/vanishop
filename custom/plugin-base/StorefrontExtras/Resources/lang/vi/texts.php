@@ -88,11 +88,6 @@ return [
         'returns' => 'Đổi trả',
         'support' => 'Hỗ trợ',
     ],
-    'markdown_block' => [
-        'content_markdown' => 'Nội dung',
-        'markdown_content' => 'Nội dung Markdown',
-        'title' => 'Tiêu đề',
-    ],
     'product_tabs_block' => [
         'default_8' => 'Mặc định 8.',
         'products_per_tab_1_24' => 'Số sản phẩm mỗi tab (1–24)',

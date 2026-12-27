@@ -38,4 +38,5 @@ return [
     'optional' => 'Không bắt buộc.',
     'postal_code' => 'Mã bưu chính',
     'region' => 'Tỉnh/Bang/Vùng',
+    'view' => 'Xem',
 ];

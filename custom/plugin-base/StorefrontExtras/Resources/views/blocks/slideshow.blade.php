@@ -1,6 +1,6 @@
 @if ($slides !== [])
     @includeWhen($layout === 'cover', 'vani-storefront-extras::styles')
-    <section @class(['relative mb-16 overflow-hidden md:mb-24', 'extras-bleed' => $layout === 'cover', 'rounded-[var(--radius-theme)]' => $layout !== 'cover', 'vani-carousel' => $multiple])
+    <section @class(['relative mb-16 overflow-hidden md:mb-24', 'vani-bleed' => $layout === 'cover', 'rounded-[var(--radius-theme)]' => $layout !== 'cover', 'vani-carousel' => $multiple])
              data-block="extras_slideshow" data-layout="{{ $layout }}" data-extras-slideshow data-interval="{{ $interval }}"
              aria-roledescription="carousel" aria-label="{{ __('vani-storefront-extras::texts.slideshow_block.image_slideshow') }}">
         <div @class(['vani-carousel-track' => $multiple]) data-carousel-track @if ($layout !== 'cover') data-extras-slides @endif>

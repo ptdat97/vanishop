@@ -6,17 +6,20 @@ namespace Plugin\StorefrontExtras\Infrastructure\Blocks;
 
 use Illuminate\Support\HtmlString;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Shared\Contracts\RichText;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Modules\Storefront\Contracts\StorefrontBlockConfig;
-use Plugin\StorefrontExtras\Infrastructure\RichTextRenderer;
+use Plugin\StorefrontExtras\Infrastructure\RichTextImages;
 
 /**
- * Đoạn văn bản định dạng (HTML đã làm sạch; tài liệu JSON cũ được dựng lại an toàn). Mã `rich_text` giữ từ khi còn là
- * khối Core (trước 0.5.184). Giới hạn MAX_TEXT_LENGTH chữ hiển thị (trường cho phép tới 50 000 ký tự gồm thẻ HTML).
+ * Đoạn văn bản định dạng (HTML đã làm sạch, ảnh Thư viện theo cỡ `storefront-extras.content`). Mã `rich_text` giữ từ
+ * khi còn là khối Core (trước 0.5.184). Giới hạn MAX_TEXT_LENGTH chữ hiển thị (trường cho phép tới 50 000 ký tự gồm thẻ HTML).
  */
 final class RichTextBlock implements StorefrontBlock, StorefrontBlockConfig
 {
     public const int MAX_TEXT_LENGTH = 5000;
+
+    public function __construct(private readonly RichTextImages $images) {}
 
     public function type(): string
     {
@@ -35,11 +38,9 @@ final class RichTextBlock implements StorefrontBlock, StorefrontBlockConfig
 
     public function resolve(array $config, string $locale): array
     {
-        $body = (string) ($config['body'] ?? '');
-
         return [
             'title' => (string) ($config['title'] ?? ''),
-            'bodyHtml' => new HtmlString(RichTextRenderer::render($body)),
+            'bodyHtml' => new HtmlString($this->images->resize(RichText::render((string) ($config['body'] ?? '')))),
         ];
     }
 
@@ -50,17 +51,13 @@ final class RichTextBlock implements StorefrontBlock, StorefrontBlockConfig
 
     public function validateConfig(array $config): array
     {
-        return RichTextRenderer::textLength((string) ($config['body'] ?? '')) > self::MAX_TEXT_LENGTH
+        return mb_strlen(RichText::plain((string) ($config['body'] ?? ''))) > self::MAX_TEXT_LENGTH
             ? ['body' => __('vani-storefront-extras::texts.rich_text_block.content_too_long', ['max' => self::MAX_TEXT_LENGTH])]
             : [];
     }
 
     public function normalizeConfig(array $config): array
     {
-        if (array_key_exists('body', $config)) {
-            $config['body'] = RichTextRenderer::stored((string) $config['body']);
-        }
-
         return $config;
     }
 }
