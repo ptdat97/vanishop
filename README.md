@@ -2,7 +2,7 @@
 
 **A Modular Commerce Platform Built with Laravel**
 
-VaniShop là nền tảng thương mại điện tử được xây dựng trên Laravel, hướng đến các doanh nghiệp bán lẻ và thời trang cần vận hành một cửa hàng với nhiều thương hiệu trên cùng một hệ thống.
+**VaniShop là nền tảng để từng công ty sở hữu cửa hàng, khách hàng, sản phẩm và trải nghiệm riêng.** Mỗi bản cài đặt là một cửa hàng của một chủ sở hữu, có tên miền và cơ sở dữ liệu riêng. VaniShop được xây dựng trên Laravel, hướng đến các công ty bán lẻ và thời trang ([vision §2](docs/00-overview/vision.md#2-tầm-nhìn)).
 
 Dự án sử dụng kiến trúc **Modular Monolith, Domain-Driven Design (DDD) và Commerce Microkernel**. Commerce Core cung cấp các nghiệp vụ thương mại nền tảng, trong khi những chính sách kinh doanh và tích hợp đặc thù được triển khai thông qua hệ thống plugin.
 
@@ -25,9 +25,9 @@ Mục tiêu là xây dựng một nền tảng commerce có khả năng mở r�
 
 VaniShop hiện tập trung vào mô hình:
 
-> **Một cửa hàng — Một website — Một catalog — Nhiều thương hiệu — Một giỏ hàng — Một hệ thống vận hành.**
+> **Một công ty — Một cửa hàng — Một website — Một catalog — Một giỏ hàng — Một hệ thống vận hành.**
 
-Thay vì xây dựng nhiều website riêng biệt cho từng thương hiệu, VaniShop cho phép quản lý các thương hiệu trong cùng một catalog.
+Thương hiệu là nhãn hàng trong catalog, không phải chủ sở hữu. Một cửa hàng bán được một hoặc nhiều thương hiệu mà không cần dựng website riêng cho từng thương hiệu.
 
 Khách hàng có thể:
 
@@ -573,14 +573,15 @@ Tham khảo trạng thái triển khai trước khi sử dụng một capability
 
 VaniShop hiện tập trung vào:
 
-- Một cửa hàng và một người bán.
-- Nhiều thương hiệu trong cùng catalog.
+- Một cửa hàng, một chủ sở hữu, một người bán trên mỗi bản cài đặt.
+- Khách hàng, sản phẩm và dữ liệu thuộc về công ty sở hữu cửa hàng, không dùng chung với bản cài đặt khác.
+- Một hoặc nhiều thương hiệu trong cùng catalog.
 - Một storefront và một checkout thống nhất.
 - Vận hành thương mại điện tử theo mô hình SME.
 - Mở rộng nghiệp vụ thông qua plugin.
 - Tích hợp hệ thống bên ngoài thông qua API và connector.
 
-VaniShop không định hướng trở thành SaaS multi-tenant hoặc marketplace multi-vendor trong phạm vi hiện tại. Dự án cũng không nhằm thay thế ERP, kế toán hay hệ thống điều phối kho chuyên biệt.
+VaniShop không định hướng multi-tenant (kể cả SaaS) hay multi-vendor; đây là phạm vi lâu dài, không phải tạm hoãn ([ADR-033](docs/19-adr/ADR-033-out-of-scope.md)). Dự án cũng không nhằm thay thế ERP, kế toán hay hệ thống điều phối kho chuyên biệt.
 
 ## Roadmap định hướng
 
