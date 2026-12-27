@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -43,7 +44,7 @@ return new class extends Migration
      */
     private function convert(callable $change): void
     {
-        DB::table('orders')->select(['id', 'shipping_address'])->chunkById(500, function ($orders) use ($change): void {
+        DB::table('orders')->select(['id', 'shipping_address'])->chunkById(500, function (Collection $orders) use ($change): void {
             foreach ($orders as $order) {
                 $address = json_decode((string) $order->shipping_address, true);
                 if (is_array($address) && $address !== []) {
@@ -51,7 +52,7 @@ return new class extends Migration
                 }
             }
         });
-        DB::table('order_events')->where('type', 'address_changed')->select(['id', 'data'])->chunkById(500, function ($events) use ($change): void {
+        DB::table('order_events')->where('type', 'address_changed')->select(['id', 'data'])->chunkById(500, function (Collection $events) use ($change): void {
             foreach ($events as $event) {
                 $data = json_decode((string) $event->data, true);
                 if (! is_array($data)) {
