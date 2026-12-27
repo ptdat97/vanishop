@@ -21,7 +21,7 @@ arch('R4: seeder của dự án không phụ thuộc Plugin (dữ liệu demo c�
     ->not->toUse('Plugin');
 
 arch('R5: plugin không dùng seeder của dự án (chỉ DemoContent, DemoStore)')
-    ->expect('Plugin')
+    ->expect(pluginNamespaces())
     ->not->toUse('Database\\Seeders');
 
 arch('R4: app/ không phụ thuộc Plugin')
@@ -89,7 +89,7 @@ foreach ($modules as $module) {
 }
 
 arch('R5: Plugin chỉ dùng API public của Core')
-    ->expect('Plugin')
+    ->expect(pluginNamespaces())
     ->not->toUse($pluginForbiddenLayers);
 
 // Danh sách cấm theo tầng ở trên để lọt class ngoài 4 tầng đó (Support, Facades, Http…). Kiểm theo danh sách cho phép:
@@ -160,7 +160,7 @@ it('ADR-037: hàm toàn cục chỉ ở modules/helpers.php (danh sách đóng) 
     sort($declared[1]);
     $composer = json_decode((string) file_get_contents(base_path('composer.json')), true);
     $offenders = [];
-    foreach (['modules', 'custom', 'app', 'resources/views', 'database'] as $directory) {
+    foreach (['modules', ...customRoots(), 'app', 'resources/views', 'database'] as $directory) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($directory), FilesystemIterator::SKIP_DOTS)) as $file) {
             $path = (string) $file;
             if (! str_ends_with($path, '.php') || str_contains($path, '/node_modules/')) {

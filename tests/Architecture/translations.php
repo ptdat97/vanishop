@@ -52,7 +52,7 @@ function translationSourceFiles(): array
     $root = translationRoot();
     $skip = '#/(vendor|node_modules|Tests|tests|lang|database|Database|dist|build)/#';
     $files = [];
-    foreach (['modules', 'custom', 'app', 'resources', 'routes'] as $dir) {
+    foreach (['modules', ...customRoots(), 'app', 'resources', 'routes'] as $dir) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$dir}", FilesystemIterator::SKIP_DOTS));
         foreach ($iterator as $file) {
             $path = str_replace('\\', '/', $file->getPathname());
@@ -338,7 +338,7 @@ function translationJsonUsages(): array
 {
     $root = translationRoot();
     $found = [];
-    foreach (['modules', 'custom', 'app', 'resources'] as $dir) {
+    foreach (['modules', ...customRoots(), 'app', 'resources'] as $dir) {
         $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$dir}", FilesystemIterator::SKIP_DOTS));
         foreach ($iterator as $file) {
             $path = str_replace('\\', '/', $file->getPathname());
@@ -373,7 +373,7 @@ function translationExemptFile(string $file): bool
     // Application/Http đổi sang thông báo có khoá dịch; nhãn dự phòng (vd. CustomerStatus) được dịch ở Application.
     // Testing/: bộ contract test gửi cho plugin (code test); hooks.php: mô tả hook cho dev viết plugin; app/Observability,
     // app/Livewire (Pulse): cảnh báo và bảng theo dõi vận hành — như log/health-check.
-    return preg_match('#(^|/)Console/|HealthCheck[^/]*\.php$|^custom/plugin/HelloWorld/|/config/|^app/Console/|(^|/)Testing/|(^|/)hooks\.php$|^modules/[^/]+/Domain/|^modules/Shared/Context/|^app/Observability/|^app/Livewire/|^resources/views/livewire/pulse/#', $file) === 1;
+    return preg_match('#(^|/)Console/|HealthCheck[^/]*\.php$|/config/|^app/Console/|(^|/)Testing/|(^|/)hooks\.php$|^modules/[^/]+/Domain/|^modules/Shared/Context/|^app/Observability/|^app/Livewire/|^resources/views/livewire/pulse/#', $file) === 1;
 }
 
 /**

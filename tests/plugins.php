@@ -1,17 +1,30 @@
 <?php
 
 /*
-| Nơi chứa plugin (ADR-063): `custom/plugin-base` = plugin hệ thống đi cùng Core, `custom/plugin` = plugin tuỳ chọn, có thể vắng mặt.
-| Test quét mã plugin lấy danh sách từ đây, không tự glob: thư mục mới mà test không biết sẽ lọt khỏi kiểm tra mà không báo.
+| Danh sách plugin cho test quét mã, lấy từ đây chứ không tự glob: thư mục mới mà test không biết sẽ lọt khỏi kiểm tra mà không báo.
+| Test Core chỉ thấy plugin hệ thống (`custom/plugin-base`), kể cả khi máy có plugin khác. Repo plugin chạy chính các test này trên mã
+| của mình bằng cách thêm thư mục vào `VANI_PLUGINS_PATHS` (ADR-063).
 | File hỗ trợ, nạp bằng require_once; không cần app đã boot.
 */
 
-const PLUGIN_ROOTS = ['custom/plugin-base', 'custom/plugin'];
+const BUNDLED_PLUGIN_ROOT = 'custom/plugin-base';
 
-/** Có mã nguồn plugin tuỳ chọn hay không (CI chạy cả hai cấu hình). */
-function hasOptionalPlugins(): bool
+/** @return list<string> thư mục chứa plugin, từ gốc dự án */
+function pluginRoots(): array
 {
-    return glob(dirname(__DIR__).'/custom/plugin/*/vanishop.json') !== [];
+    return array_values(array_filter(explode(',', getenv('VANI_PLUGINS_PATHS') ?: BUNDLED_PLUGIN_ROOT)));
+}
+
+/** @return list<string> plugin và theme: phần của `custom/` mà test quét mã nhìn thấy */
+function customRoots(): array
+{
+    return [...pluginRoots(), 'custom/theme'];
+}
+
+/** @return list<string> đường dẫn tuyệt đối của plugin hệ thống */
+function bundledPluginPaths(): array
+{
+    return array_values(array_filter(pluginPaths(), fn (string $path): bool => str_contains($path, '/'.BUNDLED_PLUGIN_ROOT.'/')));
 }
 
 /**
@@ -22,7 +35,7 @@ function hasOptionalPlugins(): bool
 function pluginPaths(): array
 {
     $paths = [];
-    foreach (PLUGIN_ROOTS as $root) {
+    foreach (pluginRoots() as $root) {
         foreach (glob(dirname(__DIR__)."/{$root}/*/vanishop.json") ?: [] as $manifest) {
             $name = basename(dirname($manifest));
             if (isset($paths[$name])) {
@@ -75,4 +88,25 @@ function pluginClassFile(string $class): string
     $path = pluginPaths()[$plugin] ?? null;
 
     return $path === null ? '' : "{$path}/".str_replace('\\', '/', $rest).'.php';
+}
+
+/**
+ * Phần `$key` trong `Tests/architecture.php` của từng plugin: plugin tự khai điều test kiến trúc cần biết, Core không ghi tên plugin.
+ *
+ * @return array<string, array<string, mixed>> thư mục plugin từ gốc dự án => khai báo
+ */
+function pluginDeclarations(string $key): array
+{
+    $declared = [];
+    foreach (pluginGlob('Tests/architecture.php') as $file) {
+        $declared[substr(dirname($file, 2), strlen(dirname(__DIR__)) + 1)] = (require $file)[$key] ?? [];
+    }
+
+    return array_filter($declared);
+}
+
+/** @return list<string> namespace gốc của từng plugin mà test nhìn thấy */
+function pluginNamespaces(): array
+{
+    return array_map(fn (string $path): string => 'Plugin\\'.basename($path), array_values(pluginPaths()));
 }

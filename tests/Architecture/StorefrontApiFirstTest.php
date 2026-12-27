@@ -394,13 +394,6 @@ const STOREFRONT_API_READ_PAIRS = [
     'storefront.account.addresses.edit' => ['api.storefront.v1.me.addresses.index', 'api.storefront.v1.address.cities'],
     'storefront.account.export' => ['api.storefront.v1.me.export'],
     'storefront.account.delete' => ['api.storefront.v1.me.deletion'],
-    'storefront.p.vani-bundles.index' => ['api.storefront.x.vani-bundles.index'],
-    'storefront.p.vani-cms.blog' => ['api.storefront.x.vani-cms.posts.index', 'api.storefront.x.vani-cms.categories.index'],
-    'storefront.p.vani-cms.post' => ['api.storefront.x.vani-cms.posts.show'],
-    'storefront.p.vani-cms.page' => ['api.storefront.x.vani-cms.pages.show'],
-    'storefront.p.vani-lookbook.index' => ['api.storefront.x.vani-lookbook.lookbooks.index'],
-    'storefront.p.vani-lookbook.show' => ['api.storefront.x.vani-lookbook.lookbooks.show'],
-    'storefront.p.vani-wishlist.account.index' => ['api.storefront.x.vani-wishlist.items.index'],
 ];
 
 /**
@@ -409,7 +402,6 @@ const STOREFRONT_API_READ_PAIRS = [
  * @var array<string, string>
  */
 const STOREFRONT_WEB_ONLY_PAGES = [
-    'storefront.p.vani-wishlist.guest' => 'Danh sách của trình duyệt đọc từ localStorage, thẻ sản phẩm lấy từ catalog công khai.',
     'storefront.session' => '"đường ống" của Blade khi trang cache CDN (CSRF, flash, lỗi form) — không phải dữ liệu cửa hàng',
     'storefront.robots' => 'trình bày web (SEO)',
     'storefront.sitemap' => 'trình bày web (SEO)',
@@ -426,6 +418,18 @@ const STOREFRONT_WEB_ONLY_PAGES = [
     'storefront.payment.return' => 'điểm cổng thanh toán trả khách về (HandlesReturn): chỉ chuyển hướng tới trang đơn kèm thông báo, không hiện dữ liệu, không ghi nhận thanh toán; app hỏi GET /payments/{payment}; storefront ngoài dùng GET /payments/{gateway}/return (G1)',
 ];
 
+/** @return array<string, list<string>> cặp của Core và cặp plugin tự khai */
+function storefrontApiReadPairs(): array
+{
+    return array_merge(STOREFRONT_API_READ_PAIRS, ...array_values(pluginDeclarations('api_read_pairs')));
+}
+
+/** @return array<string, string> */
+function storefrontWebOnlyPages(): array
+{
+    return array_merge(STOREFRONT_WEB_ONLY_PAGES, ...array_values(pluginDeclarations('web_only_pages')));
+}
+
 it('AF2: mọi trang Blade GET có endpoint Storefront API GET cho cùng dữ liệu, hoặc ghi lý do chỉ có trên web', function () {
     $missing = [];
     foreach (app('router')->getRoutes()->getRoutes() as $route) {
@@ -434,18 +438,18 @@ it('AF2: mọi trang Blade GET có endpoint Storefront API GET cho cùng dữ li
         if (! str_starts_with($name, 'storefront.') || preg_match($locale, $name) === 1 || ! in_array('GET', $route->methods(), true)) {
             continue;
         }
-        if (! array_key_exists($name, STOREFRONT_API_READ_PAIRS) && ! array_key_exists($name, STOREFRONT_WEB_ONLY_PAGES)) {
+        if (! array_key_exists($name, storefrontApiReadPairs()) && ! array_key_exists($name, storefrontWebOnlyPages())) {
             $missing[] = $name;
         }
     }
 
-    expect($missing)->toBe([], 'Trang Blade mới: thêm endpoint API GET trước rồi khai báo ở STOREFRONT_API_READ_PAIRS (hoặc lý do ở STOREFRONT_WEB_ONLY_PAGES)');
+    expect($missing)->toBe([], 'Trang Blade mới: thêm endpoint API GET trước rồi khai báo ở STOREFRONT_API_READ_PAIRS (hoặc lý do ở STOREFRONT_WEB_ONLY_PAGES); trang của plugin khai ở Tests/architecture.php của plugin');
 });
 
 it('AF2: bảng trang Blade ↔ API đọc trỏ tới route GET có thật', function () {
     $routes = app('router')->getRoutes();
     $broken = [];
-    foreach (STOREFRONT_API_READ_PAIRS as $blade => $apis) {
+    foreach (storefrontApiReadPairs() as $blade => $apis) {
         $plugin = str_starts_with($blade, 'storefront.p.');
         if ($routes->getByName($blade) === null) {
             if (! $plugin) {
@@ -463,7 +467,7 @@ it('AF2: bảng trang Blade ↔ API đọc trỏ tới route GET có thật', fu
     }
 
     expect($broken)->toBe([])
-        ->and(array_values(array_intersect(array_keys(STOREFRONT_API_READ_PAIRS), array_keys(STOREFRONT_WEB_ONLY_PAGES))))->toBe([]);
+        ->and(array_values(array_intersect(array_keys(storefrontApiReadPairs()), array_keys(storefrontWebOnlyPages()))))->toBe([]);
 });
 
 /*
@@ -696,7 +700,7 @@ it('AF3: mọi khoá dữ liệu trang Blade GET của Core có nguồn dùng ch
     $sources = storefrontApiSources();
     $apiMd = (string) file_get_contents(base_path('docs/06-api/api.md'));
     $problems = [];
-    foreach (array_keys(STOREFRONT_API_READ_PAIRS) as $name) {
+    foreach (array_keys(storefrontApiReadPairs()) as $name) {
         if (! str_starts_with($name, 'storefront.p.') && ! array_key_exists($name, STOREFRONT_VIEW_DATA)) {
             $problems[] = "{$name}: chưa khai ở STOREFRONT_VIEW_DATA";
         }
@@ -738,7 +742,7 @@ it('R37: JS và view của theme/plugin không gọi endpoint JSON riêng ngoài
     // Ngoại lệ duy nhất: /_vani/phien — "đường ống" của Blade khi trang được cache CDN (CSRF của form, flash, lỗi form lần
     // gửi trước); không phải dữ liệu cửa hàng (ADR-044).
     $allowed = ['/_vani/phien', "'storefront.session'"];
-    $pattern = '#/_vani/[a-z]+|storefront\.session\.[a-z]+|p/vani-wishlist/(ids|merge)|(?<!x\.)vani-wishlist\.(ids|merge)\b#';
+    $pattern = '#/_vani/[a-z]+|storefront\.session\.[a-z]+|p/vani-[a-z-]+/(ids|merge)|(?<!x\.)vani-[a-z-]+\.(ids|merge)\b#';
     $offenders = [];
     $roots = [...glob(base_path('custom/theme/*'), GLOB_ONLYDIR), ...array_values(pluginPaths())];
     foreach ($roots as $root) {

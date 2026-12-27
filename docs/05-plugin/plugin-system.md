@@ -34,7 +34,7 @@ custom/plugin/SamplePay/
 ├── Resources/{views,lang,js/Pages}/
 ├── README.md                     # đặc tả + hướng dẫn cấu hình
 ├── SPEC.md                       # đặc tả chi tiết (plugin tuỳ chọn; plugin hệ thống: docs/05-plugin/specs/)
-└── Tests/{Unit,Feature,Contract}/
+└── Tests/{Unit,Feature,Browser,Concurrency}/   # kèm version.snapshot; architecture.php khi cần (testing.md §1)
 ```
 
 ## 3. Manifest `vanishop.json`

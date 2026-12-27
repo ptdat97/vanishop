@@ -8,6 +8,8 @@
 | ("không triển khai…", "chưa phải…", "… trước Microservices"), không được mô tả như việc sẽ làm.
 */
 
+require_once __DIR__.'/../plugins.php';
+
 /** File được nêu hạng mục ngoài phạm vi, nhưng chỉ ở câu phủ định. */
 const SCOPE_NEGATION_ONLY = ['README.md'];
 
@@ -18,7 +20,7 @@ it('hạng mục ngoài phạm vi (ADR-033) không xuất hiện trong docs/ và
     $extensions = ['md', 'json', 'php', 'vue', 'ts', 'js', 'neon', 'yml', 'yaml'];
 
     $offenders = [];
-    $paths = ['docs', 'modules', 'custom', 'app', 'config', 'resources', 'routes', 'database', 'tests', 'README.md', 'AGENTS.md', 'CLAUDE.md'];
+    $paths = ['docs', 'modules', ...customRoots(), 'app', 'config', 'resources', 'routes', 'database', 'tests', 'README.md', 'AGENTS.md', 'CLAUDE.md'];
     foreach ($paths as $path) {
         $absolute = "{$root}/{$path}";
         $files = is_file($absolute) ? [new SplFileInfo($absolute)] : (is_dir($absolute) ? new RecursiveIteratorIterator(new RecursiveDirectoryIterator($absolute, FilesystemIterator::SKIP_DOTS)) : []);

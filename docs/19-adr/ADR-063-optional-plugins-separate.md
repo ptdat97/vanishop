@@ -14,9 +14,9 @@ Owner muốn phát triển Core độc lập với plugin. Core đã không impo
 
 1. **Plugin hệ thống (`"bundled": true`) ở lại cùng Core**, trong `custom/plugin-base`. Thiếu chúng thì không đặt được đơn đầu tiên.
 2. **Plugin tuỳ chọn ở `custom/plugin`**, cùng namespace `Plugin\`. Thư mục này có thể vắng mặt. `vanishop.plugins.paths` liệt kê hai thư mục.
-3. **Core không phụ thuộc `custom/plugin`**: test trong `modules/` và `tests/` không dùng plugin tuỳ chọn, cần thì viết plugin giả. Test phối hợp nhiều plugin ở `custom/plugin/tests`. CI của Core chạy khi không có thư mục này.
-4. **Test kiến trúc lấy danh sách plugin từ `tests/plugins.php`**, không tự glob, để plugin tuỳ chọn không lọt khỏi kiểm tra.
-5. **Điểm mở rộng chỉ plugin tuỳ chọn dùng** được khai trong `ModuleBoundaryTest`. Khi có `custom/plugin`, test kiểm danh sách khớp thực tế.
+3. **Core không phụ thuộc `custom/plugin`**: test trong `modules/` và `tests/` không dùng plugin tuỳ chọn, cần thì viết plugin giả. Test, PHPStan và type coverage của Core chỉ xét Core và plugin hệ thống, kể cả khi có `custom/plugin`. **Mỗi plugin tự mang test**, chạy bằng `custom/plugin/pest`; `custom/plugin/tests` chỉ giữ test cần nhiều plugin cùng lúc. CI của Core chạy khi không có thư mục này.
+4. **Test kiến trúc lấy danh sách plugin từ `tests/plugins.php`**, không tự glob. Repo plugin chạy chính các test này trên mã của mình. Phần riêng của từng plugin nằm ở `Tests/architecture.php`, `Tests/version.snapshot` của plugin, không ghi trong Core.
+5. **Điểm mở rộng chỉ plugin tuỳ chọn dùng** được khai trong `tests/Architecture/external-extension-points.php`. Core kiểm danh sách đủ; repo plugin kiểm mỗi mục có plugin dùng.
 6. **`custom/plugin` là repo `vanishop-plugins`**, giữ lịch sử; Core bỏ qua thư mục này trong `.gitignore`. File `CORE_REF` trong repo đó ghi SHA Core đã test cùng. Phụ thuộc chỉ đi một chiều, từ plugin tới Core.
 7. **Bản phát hành là một commit của `vanishop-plugins`**; `CORE_REF` chọn commit Core. Cổng deploy đòi CI xanh ở cả hai repo và `CORE_REF` khớp. Release thiếu mã của plugin đang bật bị `vani:install` chặn trước khi migrate.
 
@@ -37,4 +37,4 @@ Owner muốn phát triển Core độc lập với plugin. Core đã không impo
 
 ## Trade-offs
 
-Thêm một bộ CI và hai danh sách khai báo để đổi lấy một ranh giới được kiểm bằng máy.
+Thêm một bộ CI, một lệnh chạy test và các khai báo theo plugin để đổi lấy một ranh giới được kiểm bằng máy.

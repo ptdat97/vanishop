@@ -9,6 +9,7 @@
 | Một file / một test | `php artisan test --compact modules/<M>/Tests/Feature/XTest.php --filter='tên test'` |
 | Theo suite (`phpunit.xml`) | `--testsuite=Modules` · `Plugins` · `Architecture` · `Unit` · `Feature` |
 | Ranh giới + hợp đồng (bắt buộc khi đụng `Contracts/`, `Events/`, `hooks.php`, route API, plugin) | `php artisan test --compact --testsuite=Architecture` |
+| Plugin tuỳ chọn (`custom/plugin`, không nằm trong `phpunit.xml`): một plugin · tất cả · kiến trúc | `custom/plugin/pest --compact <P>/Tests` · `--compact --parallel` · `--compact tests/Architecture` |
 | Concurrency (MySQL) | `vendor/bin/pest --compact --group=concurrency` |
 | Trình duyệt (Admin, storefront), điều kiện như CI | `npm run build && APP_URL=http://localhost:8000 REDIS_PORT=1 vendor/bin/pest --compact --group=browser` |
 | `php artisan migrate*` trên DB tạm | Phải đặt `VANI_PLUGINS_CACHE` riêng, xem [testing](../../docs/17-testing/testing.md) |
@@ -18,13 +19,13 @@
 | Admin TS | `npm run test:admin`, `npm run test:dnd`; build: `npm run build` |
 
 Cập nhật snapshot/baseline **chỉ sau khi đã cố ý đổi hợp đồng** ([workflows/contract-changes](../workflows/contract-changes.md)):
-`VANI_UPDATE_API_SNAPSHOT=1` (public-api, plugin-api, plugin-versions, storefront-api) · `VANI_UPDATE_TRANSLATION_BASELINE=1` (TranslationKeysTest).
+`VANI_UPDATE_API_SNAPSHOT=1` (public-api, plugin-api, storefront-api; `Tests/version.snapshot` của plugin, plugin tuỳ chọn thì qua `custom/plugin/pest`) · `VANI_UPDATE_TRANSLATION_BASELINE=1` (TranslationKeysTest).
 
 ## Chất lượng (CI chạy đúng các lệnh này — `.github/workflows/ci.yml`)
 
 ```bash
 vendor/bin/pint --dirty --format agent      # sau mọi thay đổi PHP
-php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress   # Larastan level 6, không baseline
+php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress   # Larastan level 6, không baseline; plugin tuỳ chọn: thêm -c custom/plugin/phpstan.neon
 scripts/ci/clean-room-check.sh              # clean-room
 scripts/ci/secret-scan.sh                   # khoá lộ trong lịch sử git (cần gitleaks, hoặc đặt GITLEAKS_BIN)
 php artisan vani:docs:schema --check        # schema.generated.md khớp migration

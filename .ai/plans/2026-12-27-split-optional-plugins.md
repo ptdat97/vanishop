@@ -1,7 +1,7 @@
 # Tách plugin tuỳ chọn khỏi Core
 
 - Ngày: 2026-12-27 · Yêu cầu: tách `vanishop` thành hai git (Core, plugin) để phát triển Core độc lập · Quyết định: [ADR-063](../../docs/19-adr/ADR-063-optional-plugins-separate.md)
-- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong; giai đoạn 3 xong mục 1–4, còn mục 5 (Owner duyệt 2026-12-27)
+- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong; giai đoạn 3 xong mục 1–4, còn mục 5; giai đoạn 4 xong (Owner duyệt 2026-12-27)
 
 ## Giai đoạn 1 — tách ranh giới, vẫn một repo
 
@@ -36,6 +36,15 @@
 | 5 | Diễn tập trên máy staging Linux (Nginx, PHP-FPM, queue, cron, Docker §13) và cổng deploy với CI xanh thật | ⬜ |
 
 Mục 4 tìm ra và đã sửa: `vani:install`, `vani:plugin:doctor` trả mã 1 ở thư mục release mới vì chưa có cache nạp plugin; `deploy-gate.sh` từ chối khi `storage` đã thay bằng link.
+
+## Giai đoạn 4 — test của mỗi bên độc lập
+
+| # | Việc | Trạng thái |
+|---|---|---|
+| 1 | `pest`, PHPStan, type coverage của Core chỉ xét Core và plugin hệ thống, kể cả khi có `custom/plugin`; test chặn Core đọc `custom/plugin` | ✅ |
+| 2 | Test trình duyệt, concurrency, bất biến của từng plugin về `<Plugin>/Tests`; `custom/plugin/tests` chỉ còn test cần nhiều plugin | ✅ |
+| 3 | Khai báo của plugin trong test kiến trúc về `Tests/architecture.php`; phiên bản phát hành về `Tests/version.snapshot` | ✅ |
+| 4 | Repo plugin có lệnh `custom/plugin/pest`, `phpstan.neon`, `type-coverage.xml`; CI plugin không chạy lại bộ test riêng của Core | ✅ |
 
 ## Lưu ý
 

@@ -48,23 +48,23 @@ beforeEach(function () {
 
 it('checkout extra + vani.order.before_create: plugin kiểm tra trường của mình và lưu vào orders.meta', function () {
     Hook::onValidate('vani.checkout.before_validate', function (CheckoutRequest $request): array {
-        $taxCode = (string) ($request->extra['vani.einvoice']['tax_code'] ?? '');
+        $taxCode = (string) ($request->extra['fixture.invoice']['tax_code'] ?? '');
 
         return $taxCode !== '' && preg_match('/^\d{10}$/', $taxCode) !== 1 ? ['Mã số thuế không hợp lệ.'] : [];
     });
     Hook::onFilter('vani.order.before_create', fn (array $meta, CheckoutRequest $request): array => [
-        ...$meta, 'vani.einvoice' => ['tax_code' => $request->extra['vani.einvoice']['tax_code'] ?? null], 5 => 'khoá số bị bỏ',
+        ...$meta, 'fixture.invoice' => ['tax_code' => $request->extra['fixture.invoice']['tax_code'] ?? null], 5 => 'khoá số bị bỏ',
     ]);
 
     $created = $this->postJson('/api/storefront/v1/carts', [], $this->headers);
     $headers = [...$this->headers, 'X-Vani-Cart-Token' => $created->json('meta.token')];
     $this->postJson("/api/storefront/v1/carts/{$created->json('data.id')}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers);
-    $this->postJson("/api/storefront/v1/checkout/{$created->json('data.id')}/orders", C::orderPayload(['expected_total' => 330_000, 'extra' => ['vani.einvoice' => ['tax_code' => 'abc']]]), [...$headers, 'Idempotency-Key' => 'p1-invalid-1'])
+    $this->postJson("/api/storefront/v1/checkout/{$created->json('data.id')}/orders", C::orderPayload(['expected_total' => 330_000, 'extra' => ['fixture.invoice' => ['tax_code' => 'abc']]]), [...$headers, 'Idempotency-Key' => 'p1-invalid-1'])
         ->assertStatus(422)->assertJsonPath('error.code', 'checkout.invalid');
 
-    $order = ($this->placeOrder)(['extra' => ['vani.einvoice' => ['tax_code' => '0312345678']]]);
-    expect($order->meta)->toBe(['vani.einvoice' => ['tax_code' => '0312345678']])
-        ->and(T::seed(fn () => app(OrderReader::class)->find($order->id))->meta)->toBe(['vani.einvoice' => ['tax_code' => '0312345678']]);
+    $order = ($this->placeOrder)(['extra' => ['fixture.invoice' => ['tax_code' => '0312345678']]]);
+    expect($order->meta)->toBe(['fixture.invoice' => ['tax_code' => '0312345678']])
+        ->and(T::seed(fn () => app(OrderReader::class)->find($order->id))->meta)->toBe(['fixture.invoice' => ['tax_code' => '0312345678']]);
 });
 
 it('vani.integration.order_payload: plugin chỉ thêm được field, không sửa field canonical', function () {

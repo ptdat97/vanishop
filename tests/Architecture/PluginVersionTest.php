@@ -5,79 +5,59 @@ require_once __DIR__.'/plugin-api.php';
 
 /*
 | Đổi code plugin phải tăng `version` trong vanishop.json (rà soát kiến trúc 2026-11-20 — 17 plugin từng quên tăng mà không
-| ai phát hiện). Mỗi plugin lưu version + dấu vân tay code (mọi file trừ Tests/ và *.md) trong plugin-versions.snapshot — mỗi
-| repo một file (ADR-063): plugin hệ thống ở tests/Architecture, plugin tuỳ chọn ở custom/plugin/tests;
-| code đổi mà version giữ nguyên → đỏ. Cập nhật snapshot sau khi tăng version: VANI_UPDATE_API_SNAPSHOT=1.
+| ai phát hiện). Mỗi plugin giữ version + dấu vân tay code (mọi file trừ Tests/ và *.md) của lần phát hành trước trong
+| Tests/version.snapshot; code đổi mà version giữ nguyên → đỏ. Cập nhật sau khi tăng version: VANI_UPDATE_API_SNAPSHOT=1.
 | Chỉ chạy khi vanishop.contract_stage = stable (ADR-055).
 */
 
-/**
- * @param  string  $root  một trong PLUGIN_ROOTS
- * @return array<string, array{version: string, hash: string}> plugin id => version + hash code
- */
-function pluginFingerprints(string $root): array
+function pluginFingerprint(string $directory): string
 {
-    $result = [];
-    foreach (pluginPaths() as $dir) {
-        if (dirname($dir) !== dirname(__DIR__, 2).'/'.$root) {
-            continue;
+    $files = [];
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
+        $relative = substr((string) $file->getPathname(), strlen($directory) + 1);
+        if ($file->isFile() && ! str_starts_with($relative, 'Tests/') && ! str_ends_with($relative, '.md') && $relative !== 'vanishop.json') {
+            $files[] = $relative;
         }
-        $manifestPath = $dir.'/vanishop.json';
-        $manifest = json_decode((string) file_get_contents($manifestPath), true, flags: JSON_THROW_ON_ERROR);
-        $files = [];
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS));
-        foreach ($iterator as $file) {
-            $relative = substr((string) $file->getPathname(), strlen($dir) + 1);
-            if ($file->isFile() && ! str_starts_with($relative, 'Tests/') && ! str_ends_with($relative, '.md') && $relative !== 'vanishop.json') {
-                $files[] = $relative;
-            }
-        }
-        sort($files);
-        $hash = hash_init('sha256');
-        foreach ($files as $relative) {
-            hash_update($hash, $relative."\0".str_replace("\r\n", "\n", (string) file_get_contents($dir.'/'.$relative))."\0");
-        }
-        $result[(string) $manifest['id']] = ['version' => (string) $manifest['version'], 'hash' => substr(hash_final($hash), 0, 16)];
     }
-    ksort($result);
+    sort($files);
+    $hash = hash_init('sha256');
+    foreach ($files as $relative) {
+        hash_update($hash, $relative."\0".str_replace("\r\n", "\n", (string) file_get_contents($directory.'/'.$relative))."\0");
+    }
 
-    return $result;
+    return substr(hash_final($hash), 0, 16);
 }
 
-it('plugin đổi code thì phải tăng version (plugin-versions.snapshot)', function (string $root, string $snapshotFile) {
+it('plugin đổi code thì phải tăng version (Tests/version.snapshot của plugin)', function () {
     if (contractStageIsDev()) {
         // ADR-055: giai đoạn dev không bắt tăng version plugin. Khi phát hành (contract_stage = stable), plugin đổi code so
         // với snapshot lần phát hành trước phải tăng version.
         $this->markTestSkipped('vanishop.contract_stage = dev');
     }
-    $current = pluginFingerprints($root);
-    if ($current === [] && $root === 'custom/plugin') {
-        $this->markTestSkipped('Không có plugin tuỳ chọn (ADR-063).');
-    }
-    $snapshotPath = dirname(__DIR__, 2).'/'.$snapshotFile;
-    $recorded = [];
-    foreach (is_file($snapshotPath) ? file($snapshotPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] : [] as $line) {
-        [$id, $version, $hash] = explode(' ', $line);
-        $recorded[$id] = ['version' => $version, 'hash' => $hash];
-    }
-
-    // Kiểm trước khi ghi: chế độ cập nhật snapshot không được che việc quên tăng version.
     $forgotten = [];
-    foreach ($current as $id => $row) {
-        $before = $recorded[$id] ?? null;
-        if ($before !== null && $before['hash'] !== $row['hash'] && version_compare($row['version'], $before['version'], '<=')) {
-            $forgotten[] = "{$id} (vẫn {$row['version']})";
+    $current = [];
+    $recorded = [];
+    foreach (pluginPaths() as $plugin => $directory) {
+        $version = (string) json_decode((string) file_get_contents("{$directory}/vanishop.json"), true, flags: JSON_THROW_ON_ERROR)['version'];
+        $snapshot = "{$directory}/Tests/version.snapshot";
+        $current[$plugin] = $version.' '.pluginFingerprint($directory);
+        $recorded[$plugin] = is_file($snapshot) ? trim((string) file_get_contents($snapshot)) : '';
+        if ($recorded[$plugin] === '' || $recorded[$plugin] === $current[$plugin]) {
+            continue;
+        }
+        [$recordedVersion, $recordedHash] = explode(' ', $recorded[$plugin]);
+        if (! str_ends_with($current[$plugin], " {$recordedHash}") && version_compare($version, $recordedVersion, '<=')) {
+            $forgotten[] = "{$plugin} (vẫn {$version})";
         }
     }
+    // Kiểm trước khi ghi: chế độ cập nhật snapshot không được che việc quên tăng version.
     expect($forgotten)->toBe([], 'Plugin đổi code nhưng chưa tăng version trong vanishop.json: '.implode(', ', $forgotten));
 
-    if (getenv('VANI_UPDATE_API_SNAPSHOT') === '1' || $recorded === []) {
-        file_put_contents($snapshotPath, implode("\n", array_map(fn (string $id, array $row): string => "{$id} {$row['version']} {$row['hash']}", array_keys($current), $current))."\n");
+    if (getenv('VANI_UPDATE_API_SNAPSHOT') === '1') {
+        foreach (pluginPaths() as $plugin => $directory) {
+            file_put_contents("{$directory}/Tests/version.snapshot", $current[$plugin]."\n");
+        }
         $recorded = $current;
     }
-    expect(array_map(fn (array $row): string => "{$row['version']} {$row['hash']}", $current))
-        ->toBe(array_map(fn (array $row): string => "{$row['version']} {$row['hash']}", $recorded), 'Đã tăng version — cập nhật snapshot: VANI_UPDATE_API_SNAPSHOT=1');
-})->with([
-    'plugin hệ thống' => ['custom/plugin-base', 'tests/Architecture/plugin-versions.snapshot'],
-    'plugin tuỳ chọn' => ['custom/plugin', 'custom/plugin/tests/plugin-versions.snapshot'],
-]);
+    expect($current)->toBe($recorded, 'Plugin mới hoặc vừa tăng version — cập nhật snapshot: VANI_UPDATE_API_SNAPSHOT=1');
+});

@@ -140,33 +140,9 @@ it('M5/R11: chỉ module/plugin sở hữu bảng mới truy vấn bảng đó',
     expect(array_values(array_unique($offenders)))->toBe([]);
 });
 
-/**
- * Điểm mở rộng và hook hiện chỉ plugin tuỳ chọn (custom/plugin) dùng. Core chạy một mình không thấy nơi dùng nên khai ở đây;
- * khi có mã plugin tuỳ chọn, test kiểm danh sách khớp thực tế: mục không còn ai dùng phải gỡ (kèm điểm mở rộng thừa, ADR-055).
- */
-const CONTRACTS_USED_BY_OPTIONAL_PLUGINS = [
-    'Modules\\Catalog\\Contracts\\ImageFormat', 'Modules\\Catalog\\Contracts\\VideoDriver',
-    'Modules\\Extension\\Contracts\\DashboardWidget', 'Modules\\Extension\\Contracts\\ReportProvider',
-    'Modules\\Inventory\\Contracts\\BackorderPolicy', 'Modules\\Inventory\\Contracts\\StockPageLink',
-    'Modules\\Ordering\\Contracts\\OrderRiskSignal', 'Modules\\Pricing\\Contracts\\BulkPriceMode',
-    'Modules\\Pricing\\Contracts\\PriceRounding', 'Modules\\Promotion\\Contracts\\PromotionRule',
-];
-
-const HOOKS_USED_BY_OPTIONAL_PLUGINS = [
-    'vani.checkout.after_validate', 'vani.checkout.before_validate', 'vani.checkout.context', 'vani.fulfillment.before_push',
-    'vani.inventory.low_stock_threshold', 'vani.order.before_confirm', 'vani.order.before_create', 'vani.pricing.bulk.warnings_batch',
-    'vani.pricing.unit_costs', 'vani.service.checkout.totals', 'vani.service.notification.request', 'vani.storefront.structured_data.product',
-];
-
-/** @return list<string> thư mục plugin hệ thống, hoặc plugin tuỳ chọn */
-function boundaryPluginPaths(bool $optional): array
-{
-    return array_values(array_filter(pluginPaths(), fn (string $path): bool => str_contains($path, '/custom/plugin/') === $optional));
-}
-
 it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testing/ và ít nhất một implementation chạy bộ đó', function () {
     $missing = [];
-    $onlyOptional = [];
+    $external = [];
     $read = function (array $roots): string {
         $tests = '';
         foreach ($roots as $root) {
@@ -179,8 +155,7 @@ it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testi
 
         return $tests;
     };
-    $tests = $read([base_path('modules'), ...boundaryPluginPaths(optional: false), base_path('tests')]);
-    $optionalTests = $read(boundaryPluginPaths(optional: true));
+    $tests = $read([base_path('modules'), ...bundledPluginPaths(), base_path('tests')]);
     foreach (glob(base_path('modules/*/Contracts/*.php')) ?: [] as $path) {
         $module = basename(dirname($path, 2));
         $name = basename($path, '.php');
@@ -194,18 +169,13 @@ it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testi
         if (! class_exists($suite)) {
             $missing[] = "{$interface}: thiếu {$suite}";
         } elseif (! str_contains($tests, "{$name}Contract::define(")) {
-            if (str_contains($optionalTests, "{$name}Contract::define(")) {
-                $onlyOptional[] = $interface;
-            } elseif (hasOptionalPlugins() || ! in_array($interface, CONTRACTS_USED_BY_OPTIONAL_PLUGINS, true)) {
-                $missing[] = "{$interface}: chưa implementation nào chạy {$name}Contract::define()";
-            }
+            $external[] = $interface;
         }
     }
 
-    expect($missing)->toBe([]);
-    if (hasOptionalPlugins()) {
-        expect($onlyOptional)->toEqualCanonicalizing(CONTRACTS_USED_BY_OPTIONAL_PLUGINS);
-    }
+    // Chưa implementation nào trong repo chạy bộ test: chỉ được là điểm mở rộng dành cho plugin ngoài.
+    expect($missing)->toBe([])
+        ->and($external)->toEqualCanonicalizing((require __DIR__.'/external-extension-points.php')['contracts']);
 });
 
 /**
@@ -229,10 +199,8 @@ it('R26: mỗi hook của Core có ít nhất một listener thật trong Core h
 
         return $listeners;
     };
-    $listeners = $read([base_path('modules'), ...boundaryPluginPaths(optional: false)]);
-    $optionalListeners = $read(boundaryPluginPaths(optional: true));
+    $listeners = $read([base_path('modules'), ...bundledPluginPaths()]);
     $unused = [];
-    $onlyOptional = [];
     foreach (glob(base_path('modules/*/hooks.php')) ?: [] as $file) {
         foreach (require $file as $name => $hook) {
             $storefrontSlot = $hook['type'] === 'slot' && str_starts_with($name, 'vani.storefront.');
@@ -240,19 +208,11 @@ it('R26: mỗi hook của Core có ít nhất một listener thật trong Core h
             if ($storefrontSlot || preg_match($pattern, $listeners) === 1) {
                 continue;
             }
-            if (preg_match($pattern, $optionalListeners) === 1) {
-                $onlyOptional[] = $name;
-            } elseif (hasOptionalPlugins() || ! in_array($name, HOOKS_USED_BY_OPTIONAL_PLUGINS, true)) {
-                $unused[] = $name;
-            }
+            $unused[] = $name;
         }
     }
-    sort($unused);
 
-    expect($unused)->toBe(HOOKS_WITHOUT_LISTENER);
-    if (hasOptionalPlugins()) {
-        expect($onlyOptional)->toEqualCanonicalizing(HOOKS_USED_BY_OPTIONAL_PLUGINS);
-    }
+    expect($unused)->toEqualCanonicalizing([...HOOKS_WITHOUT_LISTENER, ...(require __DIR__.'/external-extension-points.php')['hooks']]);
 });
 
 it('C1: module thương mại chỉ dùng API khai báo của Identity/Extension (Contracts, Events, Facades, Domain value type), không dùng Model của Shared (settings, pháp nhân)', function () {
@@ -372,4 +332,21 @@ it('D5: mỗi module có README.md liệt kê đủ bảng sở hữu (không l�
     }
 
     expect($problems)->toBe([]);
+});
+
+it('ADR-063: test của Core không đọc mã hay test của plugin tuỳ chọn; plugin tự mang test (custom/plugin/pest)', function () {
+    // DeployGateTest dựng repo giả có thư mục custom/plugin; Pest.php chỉ nhắc trong ghi chú.
+    $allowed = ['tests/Unit/DeployGateTest.php', 'tests/Pest.php', 'tests/plugins.php', 'tests/Architecture/ModuleBoundaryTest.php'];
+    $offenders = [];
+    foreach ([base_path('tests'), ...(glob(base_path('modules/*/Tests')) ?: []), ...(glob(base_path('custom/plugin-base/*/Tests')) ?: [])] as $directory) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
+            $relative = boundaryRelative((string) $file);
+            if ($file->getExtension() === 'php' && ! in_array($relative, $allowed, true) && preg_match('#custom/(plugin(?![-|)])|\*)#', (string) file_get_contents((string) $file)) === 1) {
+                $offenders[] = $relative;
+            }
+        }
+    }
+
+    expect($offenders)->toBe([])
+        ->and((string) file_get_contents(base_path('phpunit.xml')))->not->toMatch('#<directory>custom/(plugin/|\*|</)#');
 });

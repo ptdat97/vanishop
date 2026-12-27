@@ -25,15 +25,17 @@ it('view của theme không truy vấn DB', function () {
 });
 
 it('plugin và theme không dựng URL file gốc trên disk media: ảnh lấy qua MediaUrls/MediaDirectory (bản đã xử lý)', function () {
-    $root = (string) realpath(__DIR__.'/../../custom');
+    $root = dirname(__DIR__, 2);
     $offenders = [];
-    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
-        $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($root) + 1));
-        if (preg_match('#/(Tests|tests|node_modules|dist|build)/#', "/{$relative}") === 1 || preg_match('/\.(php|js|ts|vue)$/', $relative) !== 1) {
-            continue;
-        }
-        if (preg_match('/Storage::|asset\(\s*[\'"]\/?storage|[\'"`]\/storage\/|vanishop\.media\.disk/', (string) file_get_contents($file->getPathname())) === 1) {
-            $offenders[] = $relative;
+    foreach (customRoots() as $directory) {
+        foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator("{$root}/{$directory}", FilesystemIterator::SKIP_DOTS)) as $file) {
+            $relative = str_replace(DIRECTORY_SEPARATOR, '/', substr($file->getPathname(), strlen($root) + 1));
+            if (preg_match('#/(Tests|tests|node_modules|dist|build)/#', $relative) === 1 || preg_match('/\.(php|js|ts|vue)$/', $relative) !== 1) {
+                continue;
+            }
+            if (preg_match('/Storage::|asset\(\s*[\'"]\/?storage|[\'"`]\/storage\/|vanishop\.media\.disk/', (string) file_get_contents($file->getPathname())) === 1) {
+                $offenders[] = $relative;
+            }
         }
     }
 

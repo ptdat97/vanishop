@@ -121,7 +121,7 @@ it('voucher còn 2 lượt, 6 khách cùng dùng → đúng 2 đơn có giảm g
 
 it('flash sale còn 2 suất, 6 khách cùng đặt → đúng 2 đơn giá sale, không bán vượt suất', function () {
     DB::table('stock_levels')->update(['on_hand' => 100]);
-    app(ManagedPriceLists::class)->sync('vani.pricing-campaign', '1', new ManagedPriceList(
+    app(ManagedPriceLists::class)->sync('fixture.flash-sale', '1', new ManagedPriceList(
         'Flash sale', ManagedPriceList::TYPE_SALE, true, [$this->s->id => 200_000], priority: 30,
         quotas: [new PriceQuotaRule(PriceQuotaRule::SCOPE_PRODUCT, $this->s->product_id, 2, null)],
     ));

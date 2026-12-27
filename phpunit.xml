@@ -14,25 +14,21 @@
         <testsuite name="Modules">
             <directory>modules/*/Tests</directory>
         </testsuite>
-        <!-- custom/plugin (plugin tuỳ chọn, ADR-063) có thể vắng mặt: viết dạng glob, đường dẫn cố định không tồn tại làm PHPUnit dừng. -->
+        <!-- Chỉ plugin hệ thống. Plugin tuỳ chọn (custom/plugin, repo riêng) tự chạy test của mình: custom/plugin/pest (ADR-063). -->
         <testsuite name="Plugins">
             <directory>custom/plugin-base/*/Tests</directory>
-            <directory>custom/plugin/*/Tests</directory>
-            <directory>custom/*/tests/Feature</directory>
         </testsuite>
         <testsuite name="Architecture">
             <directory>tests/Architecture</directory>
         </testsuite>
         <testsuite name="Concurrency">
             <directory>tests/Concurrency</directory>
-            <directory>custom/*/tests/Concurrency</directory>
         </testsuite>
         <testsuite name="Mysql">
             <directory>tests/Mysql</directory>
         </testsuite>
         <testsuite name="Browser">
             <directory>tests/Browser</directory>
-            <directory>custom/*/tests/Browser</directory>
         </testsuite>
         <testsuite name="Performance">
             <directory>tests/Performance</directory>
@@ -50,14 +46,12 @@
         <include>
             <directory>app</directory>
             <directory>modules</directory>
-            <!-- Cả custom: gồm plugin-base và plugin (nếu có). Ghi riêng custom/plugin thì bước type coverage của Pest dừng khi thư mục đó vắng mặt. -->
-            <directory>custom</directory>
+            <directory>custom/plugin-base</directory>
+            <directory>custom/theme</directory>
         </include>
         <exclude>
             <directory>modules/*/Tests</directory>
             <directory>custom/plugin-base/*/Tests</directory>
-            <directory>custom/plugin/*/Tests</directory>
-            <directory>custom/*/tests</directory>
         </exclude>
     </source>
     <php>
@@ -81,6 +75,7 @@
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="VANI_PLUGINS_PATHS" value="custom/plugin-base"/>
         <env name="VANI_PLUGINS_CACHE" value="storage/framework/testing/vanishop-plugins.php"/>
         <env name="VANI_HOOKS_STRICT" value="true"/>
         <!-- Cửa hàng chạy một ngôn ngữ; test giữ hai ngôn ngữ để không mất cơ chế đa ngôn ngữ. -->

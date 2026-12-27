@@ -21,7 +21,7 @@ require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
 | Roadmap Phase 8: campaign = khuyến mãi + bảng giá sale/thành viên chạy chung lịch; campaign sở hữu lịch, kích hoạt /
-| dừng khẩn cấp một nút. Kết quả chiến dịch (đơn, doanh thu): tab của vani.reports — custom/plugin/Reports/Tests.
+| dừng khẩn cấp một nút. Kết quả chiến dịch (đơn, doanh thu) là tab do plugin báo cáo góp vào.
 */
 
 beforeEach(function () {

@@ -26,7 +26,7 @@ Tài liệu gốc: [plugin-system](../../../docs/05-plugin/plugin-system.md) (c�
 
 - `Tests/Feature`: hành vi qua HTTP/hook; implement contract Core → `…Contract::define(...)` từ `Modules\<Ctx>\Testing`.
 - Gọi HTTP ra ngoài: `Http::fake()`; timeout, retry, log `integration_logs` theo §10 quy tắc 3.
-- `php artisan test --compact custom/plugin/<Name>/Tests` + `--testsuite=Architecture` (R5, R35, phụ thuộc, version).
+- `custom/plugin/pest --compact <Name>/Tests` + `custom/plugin/pest --compact tests/Architecture`; plugin hệ thống: `php artisan test --compact custom/plugin-base/<Name>/Tests` + `--testsuite=Architecture` (R5, R35, phụ thuộc, version).
 - Bật thử: `php artisan vani:plugin:enable <id>`, `vani:plugin:doctor`.
 
 ## 4. Version

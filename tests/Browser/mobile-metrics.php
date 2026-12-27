@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Dùng chung cho test giao diện di động của Core và plugin (custom/plugin/tests/Browser). File hỗ trợ, nạp bằng require_once.
+| Dùng chung cho test giao diện di động (Core và plugin). File hỗ trợ, nạp bằng require_once.
 */
 
 /**

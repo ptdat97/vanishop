@@ -16,7 +16,6 @@ require_once __DIR__.'/../plugins.php';
 */
 const CORE_AFTER_COMMIT_POINTS = [
     'app/Providers/AppServiceProvider.php: $event → RecordCommerceMetrics' => ['none', 'số đếm quan sát'],
-    'custom/plugin-base/Cod/CodServiceProvider.php: OrderPlaced → AutoConfirmCodOrder' => ['visible', 'đơn ở lại hàng đợi "Cần xác nhận"', 'custom/plugin-base/Cod/Tests/Feature/CodAutoConfirmTest.php'],
     'modules/Catalog/Application/Search/ListingCacheVersion.php: afterCommit ×1' => ['none', 'cache, hết hạn tự làm mới'],
     'modules/Catalog/Application/Search/ProductListingProjector.php: afterCommit ×1' => ['none', 'bảng đọc cho danh sách, đặt hàng luôn kiểm giá và tồn gốc'],
     'modules/Catalog/CatalogServiceProvider.php: AvailabilityChanged → QueuePageCacheInvalidation' => ['none', 'cache, hết hạn tự làm mới'],
@@ -84,13 +83,20 @@ const CORE_AFTER_COMMIT_POINTS = [
 ];
 
 /**
- * Danh sách của Core và plugin hệ thống, cộng danh sách của plugin tuỳ chọn (`custom/plugin/tests/after-commit-points.php`).
+ * Danh sách của Core cộng phần mỗi plugin tự khai (`after_commit` trong `Tests/architecture.php`, đường dẫn tính từ thư mục plugin).
  *
  * @return array<string, list<string>>
  */
 function classifiedAfterCommitPoints(): array
 {
-    return [...CORE_AFTER_COMMIT_POINTS, ...(hasOptionalPlugins() ? require base_path('custom/plugin/tests/after-commit-points.php') : [])];
+    $points = CORE_AFTER_COMMIT_POINTS;
+    foreach (pluginDeclarations('after_commit') as $directory => $declared) {
+        foreach ($declared as $point => $entry) {
+            $points["{$directory}/{$point}"] = isset($entry[2]) ? [$entry[0], $entry[1], "{$directory}/{$entry[2]}"] : $entry;
+        }
+    }
+
+    return $points;
 }
 
 /**
@@ -147,7 +153,7 @@ it('mọi chỗ chạy sau commit đã được phân loại theo R40', function
     $points = afterCommitPoints();
 
     expect(count($points))->toBeGreaterThan(50, 'Gần như không thấy điểm nào — mẫu tìm kiếm đã lỗi thời?')
-        ->and(array_values(array_diff($points, array_keys(classifiedAfterCommitPoints()))))->toBe([], 'Chỗ chạy sau commit mới: phân loại vào CORE_AFTER_COMMIT_POINTS hoặc custom/plugin/tests/after-commit-points.php. Đụng tiền, hàng, điểm thì cần lệnh quét hoặc bản ghi (R40)')
+        ->and(array_values(array_diff($points, array_keys(classifiedAfterCommitPoints()))))->toBe([], 'Chỗ chạy sau commit mới: phân loại vào CORE_AFTER_COMMIT_POINTS hoặc `after_commit` trong Tests/architecture.php của plugin. Đụng tiền, hàng, điểm thì cần lệnh quét hoặc bản ghi (R40)')
         ->and(array_values(array_diff(array_keys(classifiedAfterCommitPoints()), $points)))->toBe([], 'Điểm không còn trong code: gỡ khỏi danh sách')
         ->and(array_values(array_diff_assoc($points, array_unique($points))))->toBe([], 'Hai listener trùng tên điểm: tách handler thành class riêng');
 });

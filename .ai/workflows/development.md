@@ -33,7 +33,7 @@ Thứ tự từ hẹp đến rộng ([context/commands](../context/commands.md))
 1. Test mới/sửa của tính năng (feature test trước; unit chỉ cho logic không dùng framework). Bao: thành công, validation, quyền (403), nhánh bỏ qua/lỗi, idempotency nếu có.
 2. Test của module bị đụng: `php artisan test --compact modules/<M>/Tests`.
 3. `--testsuite=Architecture` khi đụng ranh giới, hợp đồng, bản dịch, Admin UI, plugin.
-4. Plugin bị đụng: `custom/{plugin,plugin-base}/<P>/Tests`; `custom/plugin` là repo riêng (`vanishop-plugins`), commit ở đó. Core và `tests/` phải xanh khi không có `custom/plugin` (CI của Core chạy như vậy).
+4. Plugin bị đụng: `custom/{plugin,plugin-base}/<P>/Tests`; `custom/plugin` là repo riêng (`vanishop-plugins`), chạy test bằng `custom/plugin/pest`, commit ở đó. Core và `tests/` phải xanh khi không có `custom/plugin` (CI của Core chạy như vậy).
 5. `vendor/bin/pint --dirty --format agent`; `npm run build` nếu đổi Vue/TS.
 6. Lỗi concurrency/nhất quán đã gặp → regression test (R33).
 

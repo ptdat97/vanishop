@@ -2,6 +2,8 @@
 
 use Symfony\Component\Finder\Finder;
 
+require_once __DIR__.'/../plugins.php';
+
 /*
 | CSP (security §5.1) chỉ cho script nạp từ file cùng nguồn: view không có mã chạy được viết thẳng trong trang. Thẻ dữ liệu
 | (`type="application/json"`, `application/ld+json`) không phải mã chạy.
@@ -9,7 +11,7 @@ use Symfony\Component\Finder\Finder;
 
 it('view Blade không có <script> inline chạy được, thuộc tính on…= hay link javascript:', function () {
     $violations = [];
-    $views = Finder::create()->files()->name('*.blade.php')->in([base_path('resources/views'), base_path('modules'), base_path('custom')])
+    $views = Finder::create()->files()->name('*.blade.php')->in([base_path('resources/views'), base_path('modules'), ...array_map(base_path(...), customRoots())])
         ->notPath(['vendor/pulse', 'livewire/pulse']);
     foreach ($views as $view) {
         $source = (string) preg_replace('/\{\{--.*?--\}\}/s', '', $view->getContents());

@@ -9,7 +9,9 @@ paths:
 # Tests
 
 ## Vị trí
-Test của module ở `modules/<M>/Tests/{Feature,Unit}`, plugin ở `<thư mục plugin>/<P>/Tests`, test phối hợp nhiều plugin tuỳ chọn ở `custom/plugin/tests`, kiến trúc ở `tests/Architecture`, concurrency (MySQL) ở `tests/Concurrency`, trình duyệt ở `tests/Browser`. Đọc test cùng thư mục và theo cách viết đó (Pest, tên test tiếng Việt mô tả hành vi). Skill `testing-best-practices`.
+Test của module ở `modules/<M>/Tests/{Feature,Unit}`, plugin ở `<thư mục plugin>/<P>/Tests/{Feature,Unit,Browser,Concurrency}`, test cần nhiều plugin tuỳ chọn cùng lúc ở `custom/plugin/tests`, kiến trúc ở `tests/Architecture`, concurrency (MySQL) ở `tests/Concurrency`, trình duyệt ở `tests/Browser`. Đọc test cùng thư mục và theo cách viết đó (Pest, tên test tiếng Việt mô tả hành vi). Skill `testing-best-practices`.
+
+`vendor/bin/pest` chỉ chạy Core và plugin hệ thống; plugin tuỳ chọn chạy bằng `custom/plugin/pest`. Test của Core không đọc mã hay test trong `custom/plugin`.
 
 ## Snapshot và baseline
 Không cập nhật `*.snapshot` hay `translation-baseline.php` để làm test xanh; chỉ sau khi chủ ý đổi hợp đồng (`.ai/workflows/contract-changes.md`). Baseline dịch chỉ được giảm.
