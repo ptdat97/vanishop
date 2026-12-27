@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Contracts\ProductLinks;
 use Modules\Catalog\Persistence\Models\LinkType;
 use Modules\Catalog\Persistence\Models\ProductLinkGroup;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -105,4 +107,23 @@ it('quản lý loại liên kết; không xoá loại đang được dùng', fun
         ->assertSessionHasErrors(['link_type' => 'Loại liên kết còn sản phẩm đang dùng, hãy tắt thay vì xoá.']);
     $this->delete("/admin/catalog/link-types/{$this->crossSell->id}")->assertSessionHasNoErrors();
     expect(T::seed(fn () => LinkType::query()->pluck('code')->sort()->values()->all()))->toBe(['similar', 'upsell']);
+});
+
+it('ProductLinks đọc theo lô: đúng chiều, theo thứ tự loại, bỏ loại đang tắt, số truy vấn không theo số sản phẩm', function () {
+    $this->post(($this->url)($this->shirt), ['link_type_id' => $this->similar->id, 'product_codes' => ['PANTS', 'SKIRT']]);
+    $this->post(($this->url)($this->shirt), ['link_type_id' => $this->crossSell->id, 'product_codes' => ['SKIRT'], 'one_way' => true]);
+    $this->post(($this->url)($this->shirt), ['link_type_id' => $this->crossSell->id, 'product_codes' => ['DRAFT'], 'one_way' => true]);
+    [$shirt, $pants, $skirt, $draft] = [$this->shirt->id, $this->pants->id, $this->skirt->id, $this->draft->id];
+
+    DB::enableQueryLog();
+    $links = app(ProductLinks::class)->forProducts([$shirt, $pants, $draft]);
+    expect(count(DB::getQueryLog()))->toBeLessThanOrEqual(3)
+        ->and($links)->toBe([
+            $shirt => ['cross-sell' => [$skirt, $draft], 'similar' => [$pants, $skirt]],
+            $pants => ['similar' => [$shirt, $skirt]],
+        ])
+        ->and(app(ProductLinks::class)->forProducts([]))->toBe([]);
+
+    T::seed(fn () => $this->similar->update(['is_active' => false]));
+    expect(app(ProductLinks::class)->forProducts([$shirt, $pants]))->toBe([$shirt => ['cross-sell' => [$skirt, $draft]]]);
 });

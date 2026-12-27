@@ -17,7 +17,7 @@
 | Bật | Để sau go-live | Không cần |
 |---|---|---|
 | **Hệ thống:** `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn` | **Cần kết nối ngoài:** `vani.tracking-pixels` | `vani.warehouse` (cửa hàng một kho) |
-| **Vận hành:** `vani.reports`, `vani.cod-risk-guard`, `vani.bank-statement`, `vani.cost-price` | **Bán hàng nâng cao:** `vani.abandoned-cart`, `vani.preorder`, `vani.bundles`, `vani.lookbook`, `vani.recently-viewed`, `vani.video-youtube` | |
+| **Vận hành:** `vani.reports`, `vani.cod-risk-guard`, `vani.bank-statement`, `vani.cost-price` | **Bán hàng nâng cao:** `vani.abandoned-cart`, `vani.preorder`, `vani.bundles`, `vani.lookbook`, `vani.recommendation`, `vani.video-youtube` | |
 | **Bán hàng:** `vani.promotion-rules` + `vani.coupon-code`, `vani.pricing-campaign` | | |
 | **Storefront:** `vani.cms` (trang chính sách — yêu cầu pháp lý), `vani.storefront-extras`, `vani.size-chart`, `vani.media-webp`, `vani.scarcity-signals`, `vani.wishlist` (tuỳ chọn) | | |
 

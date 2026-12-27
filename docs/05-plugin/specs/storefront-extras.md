@@ -1,10 +1,10 @@
 # Đặc tả: Khối storefront bổ sung (`vani.storefront-extras`)
 
-> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, lưới banner 1–4 ô, sản phẩm theo tab, biểu tượng + chữ, nội dung HTML đã làm sạch có hỗ trợ Markdown đã lưu (tường thương hiệu dùng khối Core `brand_grid`). Tính năng "Đã xem gần đây" đã được tách thành plugin độc lập `vani.recently-viewed`. Từ 1.10.0 (Core 0.5.184, 2026-12-09) plugin là **plugin hệ thống** (`bundled`, `vani:install` cài và bật sẵn) và nhận hai khối trước đây ở Core: banner `hero` và văn bản định dạng `rich_text` (giữ mã loại cũ, tối đa 5000 ký tự, HTML làm sạch qua `StorefrontBlockConfig`) — [core-plugin-extraction T3](../../20-roadmap/core-plugin-extraction.md). Tắt plugin thì các khối này bị ẩn, trang chủ không lỗi. Ảnh của khối lấy từ Thư viện ảnh. Từ 1.9.7, Blade và Storefront API chỉ xuất URL bản thu nhỏ cho ảnh và poster. Nếu thiếu kích thước yêu cầu, dùng bản thu nhỏ lớn nhất hiện có. Ảnh trong nội dung rich text cần có bản thu nhỏ trong Thư viện để xuất hiện. Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
+> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, lưới banner 1–4 ô, sản phẩm theo tab, biểu tượng + chữ, nội dung HTML đã làm sạch có hỗ trợ Markdown đã lưu (tường thương hiệu dùng khối Core `brand_grid`). Tính năng "Đã xem gần đây" thuộc plugin `vani.recommendation`. Từ 1.10.0 (Core 0.5.184, 2026-12-09) plugin là **plugin hệ thống** (`bundled`, `vani:install` cài và bật sẵn) và nhận hai khối trước đây ở Core: banner `hero` và văn bản định dạng `rich_text` (giữ mã loại cũ, tối đa 5000 ký tự, HTML làm sạch qua `StorefrontBlockConfig`) — [core-plugin-extraction T3](../../20-roadmap/core-plugin-extraction.md). Tắt plugin thì các khối này bị ẩn, trang chủ không lỗi. Ảnh của khối lấy từ Thư viện ảnh. Từ 1.9.7, Blade và Storefront API chỉ xuất URL bản thu nhỏ cho ảnh và poster. Nếu thiếu kích thước yêu cầu, dùng bản thu nhỏ lớn nhất hiện có. Ảnh trong nội dung rich text cần có bản thu nhỏ trong Thư viện để xuất hiện. Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
 
 ## 1. Mục tiêu
 
-Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm: **Bán chạy**, **Video hero**. "Đã xem gần đây" thuộc plugin độc lập `vani.recently-viewed`, không có block trang chủ.
+Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm: **Bán chạy**, **Video hero**. "Đã xem gần đây" thuộc plugin độc lập `vani.recommendation`, không có block trang chủ.
 
 ## 2. Kiểm kê plugin cũ và quyết định
 
@@ -12,7 +12,7 @@ Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm:
 |---|---|
 | Khối "Bán chạy nhất" trang chủ, chọn số lượng (mặc định 8, tối đa 50), xếp theo tổng số đã bán từ trước tới nay, cache 5 phút | **Chuyển**, đổi cách tính: theo số lượng đã bán trong N ngày gần nhất (§3.1) |
 | Khối "Sản phẩm đã xem" trang chủ (lưới hoặc trượt ngang, 1–20 sản phẩm) | **Không triển khai**: plugin độc lập chỉ hiển thị trên PDP và giỏ |
-| Thanh "Đã xem" cuối trang sản phẩm và cuối trang giỏ | **Tách** sang plugin độc lập `vani.recently-viewed` |
+| Thanh "Đã xem" cuối trang sản phẩm và cuối trang giỏ | **Tách** sang plugin độc lập `vani.recommendation` |
 | Lịch sử xem lưu trên server theo khách đăng nhập hoặc phiên | **Đổi**: lưu trong trình duyệt (§3.2) |
 | Khối "Video trang chủ": video máy tính và di động, nội dung phủ, nút CTA (chữ + link), tự phát, lặp, tắt tiếng, nút phát/dừng (bắt buộc khi không tự phát) | **Chuyển** |
 | Trang "Sản phẩm mới nhất" | **Đã có**: danh sách sản phẩm mặc định sắp mới nhất; khối Core "Lưới sản phẩm" có nguồn "Mới nhất" |
@@ -72,9 +72,9 @@ Owner duyệt 2026-12-24. Không có dữ liệu để hiện thì khối tự �
 
 ## 4. Dữ liệu
 
-Không có bảng. Cấu hình khối StorefrontExtras lưu trong page builder của Core; cài đặt thanh giỏ "Đã xem" thuộc plugin `vani.recently-viewed`.
+Không có bảng. Cấu hình khối StorefrontExtras lưu trong page builder của Core; cài đặt thanh giỏ "Đã xem" thuộc plugin `vani.recommendation`.
 
-## 5. Cấu hình thanh giỏ của plugin `vani.recently-viewed`
+## 5. Cấu hình thanh giỏ của plugin `vani.recommendation`
 
 | Khoá | Kiểu | Mặc định |
 |---|---|---|
@@ -88,12 +88,12 @@ Không có bảng. Cấu hình khối StorefrontExtras lưu trong page builder c
 | **Thẻ sản phẩm theo danh sách id** cho khối và cho API "đã xem" | Service contract trả thẻ sản phẩm (giá, ảnh, nhãn) giống lưới Core | ✅ 0.3.43 `Storefront\Contracts\ProductCards::forIds(list<int> $productIds, locale)`; khối theo nguồn (mới nhất, danh mục, bộ sưu tập, thương hiệu) dùng `forFilters(ProductFilters, locale)` (0.5.100 — chỉ tìm id rồi dựng thẻ, không đếm/facet) |
 | Lấy thẻ sản phẩm cho JS "đã xem" | Storefront API `GET /api/storefront/v1/products?ids=…` (tối đa 30) | ✅ 0.3.43 |
 | Top sản phẩm theo số lượng bán | `OrderStatistics` | ✅ 0.3.43 `OrderStatistics::topProducts(from, to, limit)` (id sản phẩm chụp ở `order_lines.product_id`; số lượng sau huỷ một phần; bỏ đơn huỷ, đơn đổi hàng) |
-| Mục "Đã xem" PDP / giỏ | Slot `vani.storefront.pdp.after_related_products`, `vani.storefront.cart.after` | ✅ plugin `vani.recently-viewed` |
+| Mục "Đã xem" PDP / giỏ | Slot `vani.storefront.pdp.after_related_products`, `vani.storefront.cart.after` | ✅ plugin `vani.recommendation` |
 | Poster | Thư viện ảnh | ✅ |
 
 ## 7. Quyền
 
-Khối StorefrontExtras cấu hình trong page builder (quyền hiện có); cài đặt thanh giỏ "Đã xem" trong Admin → Cài đặt của plugin `vani.recently-viewed`.
+Khối StorefrontExtras cấu hình trong page builder (quyền hiện có); cài đặt thanh giỏ "Đã xem" trong Admin → Cài đặt của plugin `vani.recommendation`.
 
 ## 8. Tiêu chí chấp nhận
 

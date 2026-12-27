@@ -97,7 +97,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có mã nguồn.
 | `vani.tracking-pixels` ✅ (GA4, Meta, GTM; server-side Meta CAPI + GA4 MP; đồng ý cookie; Storefront API cho storefront ngoài — 1.2.1) | Slot storefront, `StorefrontEnricher`, `OrderPlaced`, sự kiện `vani:cart-updated` | **Implemented** 2026-10-14 |
 | ~~`vani.search-meilisearch`~~ ⛔ đã gỡ 2026-11-12 | — | Không cần: dự án tìm kiếm bằng SQL (provider `database`) |
 | `vani.search-algolia` / `vani.search-elastic` | — (không có extension point tìm kiếm từ 0.5.63) | Không làm — dự án chỉ tìm bằng SQL |
-| `vani.recommendation` | Hook listing, `StorefrontBlock` | Later |
+| `vani.recommendation` ✅ (thường mua cùng, tương tự, gợi ý mua kèm trong giỏ, đã xem gần đây, đang thịnh hành, dành cho bạn; báo cáo lượt bấm từng khối — 0.1.0, thay `vani.recently-viewed`, xem `vanishop-plugins/Recommendation/README.md`) | `ProductLinks`, `OrderStatistics`, `ProductCards`, slot storefront, `StorefrontBlock`, `ReportProvider` | **Implemented** |
 
 ### Tích hợp hệ thống
 | Plugin | Contract | Đợt |
@@ -117,7 +117,6 @@ Hạng mục ngoài phạm vi dự án (không có plugin): [ADR-033](../19-adr/
 | `vani.advanced-reports` (hợp nhất Owner, cohort, RFM, phân bổ chi phí KM/loyalty) | P3 |
 | `vani.cms` ✅ (trang `/trang/*`, tin tức `/tin-tuc`, trình soạn thảo định dạng, hẹn giờ, xem trước, SEO, link header/footer, khối "Bài viết mới", sitemap, Storefront API) | **Implemented** (Core 0.3.14) — thay cho `vani.blog`; URL cố định. Thanh thông báo, hộp ưu đãi, điểm nổi bật, banner đã chuyển sang `vani.store-contents` |
 | `vani.store-contents` ✅ (thanh thông báo xoay vòng, hộp ưu đãi + điểm nổi bật trang sản phẩm, banner đầu trang danh mục/thương hiệu/bộ sưu tập, `extensions` cho Storefront API — đặc tả `vanishop-plugins/StoreContents/SPEC.md`) | **Implemented** 2026-12-09 (1.0.0, tách từ `vani.cms`) |
-| `vani.recently-viewed` ✅ (sản phẩm đã xem gần đây, tách từ Core ở 0.5.134) | **Implemented** |
 | `vani.lookbook` ✅ (bộ ảnh theo mùa/chủ đề, `/lookbook`, khối trang chủ, sitemap, API — đặc tả `vanishop-plugins/Lookbook/SPEC.md`) | **Implemented** 2026-11-05 (1.0.0) |
 | `vani.scarcity-signals` ✅ ("Chỉ còn N" theo size, "Đã bán N trong X ngày" từ đơn thật, nhãn "Sắp hết" — đặc tả `vanishop-plugins/ScarcitySignals/SPEC.md`) | **Implemented** 2026-11-05 (1.0.0) |
 | `vani.warehouse` ✅ (vận hành kho: nhiều kho/cửa hàng, ưu tiên giữ hàng, kho do ERP/POS quản lý, chuyển kho, đối soát nguồn ngoài — [ADR-042](../19-adr/ADR-042-inventory-warehouse-plugins.md)) | **Implemented** 2026-11-06 (1.0.0); cửa hàng một kho không cần |

@@ -73,6 +73,7 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_
 | `ListPrices` | interface | giữa module |
 | `MediaDirectory` | interface | plugin |
 | `MediaUrls` | interface | plugin |
+| `ProductLinks` | interface | plugin |
 | `ProductViewRecorder` | interface | giữa module |
 | `PublicationSchedule` | interface | giữa module |
 | `SearchTermRecorder` | interface | giữa module |

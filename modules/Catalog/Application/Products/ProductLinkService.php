@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Catalog\Application\Products;
 
 use Illuminate\Contracts\Database\Query\Builder;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -85,16 +86,33 @@ final class ProductLinkService
      */
     public function linkedProductIds(int $productId): array
     {
+        return $this->linkedProductIdsOf([$productId])[$productId] ?? [];
+    }
+
+    /**
+     * Như {@see self::linkedProductIds()} cho nhiều sản phẩm, một lượt truy vấn.
+     *
+     * @param  list<int>  $productIds
+     * @return array<int, array<int, list<int>>> product id => link_type_id => product id
+     */
+    public function linkedProductIdsOf(array $productIds): array
+    {
+        $wanted = array_flip($productIds);
         $linked = [];
-        foreach ($this->visibleGroups($productId) as $group) {
-            foreach ($group->items as $item) {
-                if ($item->product_id !== $productId) {
-                    $linked[$group->link_type_id][] = $item->product_id;
+        foreach ($this->groupsContaining($productIds)->get() as $group) {
+            $members = $group->items->map(fn (ProductLinkGroupItem $item): int => $item->product_id)->all();
+            $viewers = $group->root_product_id === null ? $members : [$group->root_product_id];
+            foreach (array_intersect($viewers, $members) as $viewer) {
+                if (isset($wanted[$viewer])) {
+                    $linked[$viewer][$group->link_type_id] = [...($linked[$viewer][$group->link_type_id] ?? []), ...array_diff($members, [$viewer])];
                 }
             }
         }
 
-        return array_map(fn (array $ids): array => array_values(array_unique($ids)), $linked);
+        return array_map(fn (array $byType): array => array_map(
+            fn (array $ids): array => array_values(array_unique($ids)),
+            array_filter($byType, fn (array $ids): bool => $ids !== []),
+        ), $linked);
     }
 
     /**
@@ -102,12 +120,21 @@ final class ProductLinkService
      */
     private function visibleGroups(int $productId): Collection
     {
+        return $this->groupsContaining([$productId])
+            ->where(fn (Builder $query) => $query->whereNull('root_product_id')->orWhere('root_product_id', $productId))
+            ->get();
+    }
+
+    /**
+     * @param  list<int>  $productIds
+     * @return EloquentBuilder<ProductLinkGroup>
+     */
+    private function groupsContaining(array $productIds): EloquentBuilder
+    {
         return ProductLinkGroup::query()
             ->with('items')
-            ->whereIn('id', ProductLinkGroupItem::query()->select('product_link_group_id')->where('product_id', $productId))
-            ->where(fn (Builder $query) => $query->whereNull('root_product_id')->orWhere('root_product_id', $productId))
-            ->orderBy('id')
-            ->get();
+            ->whereIn('id', ProductLinkGroupItem::query()->select('product_link_group_id')->whereIn('product_id', $productIds))
+            ->orderBy('id');
     }
 
     /**

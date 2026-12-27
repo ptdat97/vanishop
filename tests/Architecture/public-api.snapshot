@@ -235,6 +235,8 @@ interface Modules\Catalog\Contracts\MediaUrls
   resized(array $images, array $presets): array
   productRatio(): ?array
   poster(int $videoMediaId, string|int|null $size = NULL, ?string $group = NULL): ?string
+interface Modules\Catalog\Contracts\ProductLinks
+  forProducts(array $productIds): array
 interface Modules\Catalog\Contracts\ProductViewRecorder
   record(int $productId, string $viewer, ?int $customerId): bool
 interface Modules\Catalog\Contracts\PublicationSchedule

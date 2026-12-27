@@ -27,6 +27,7 @@ use Modules\Catalog\Application\Media\LibraryMediaUploads;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Media\MediaModels;
 use Modules\Catalog\Application\Products\EloquentCustomsDirectory;
+use Modules\Catalog\Application\Products\EloquentProductLinks;
 use Modules\Catalog\Application\Products\EloquentVariantComponents;
 use Modules\Catalog\Application\Products\EloquentVariantDirectory;
 use Modules\Catalog\Application\Products\ListingPublicationSchedule;
@@ -58,6 +59,7 @@ use Modules\Catalog\Contracts\ListPrices;
 use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Catalog\Contracts\MediaUploads;
 use Modules\Catalog\Contracts\MediaUrls;
+use Modules\Catalog\Contracts\ProductLinks;
 use Modules\Catalog\Contracts\ProductViewRecorder;
 use Modules\Catalog\Contracts\PublicationSchedule;
 use Modules\Catalog\Contracts\SearchTermRecorder;
@@ -157,6 +159,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->singleton(ProductListingProjector::class);
         $this->app->bind(CollectionDirectory::class, EloquentCollectionDirectory::class);
         $this->app->bind(CategoryDirectory::class, EloquentCategoryDirectory::class);
+        $this->app->bind(ProductLinks::class, EloquentProductLinks::class);
         $this->app->bind(CollectionPages::class, EloquentCollectionPages::class);
         $this->app->bind(CatalogLookup::class, EloquentCatalogLookup::class);
         // Định dạng ảnh thu nhỏ (WebP/AVIF…) là plugin (vani.media-webp); không có → giữ định dạng gốc.

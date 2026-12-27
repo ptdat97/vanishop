@@ -218,6 +218,7 @@ mountProduct({ loadVendor, mountLightbox });
 mountVariantPickers();
 mountQuantitySteppers();
 mountRails();
+document.addEventListener('vani:content-updated', (event) => mountRails(event.detail?.element));
 mountCarousels();
 mountProductCards({ request, mountVariantPickers, mountProductCart });
 
@@ -359,6 +360,29 @@ mountProductCart();
 session.mountLoginForm(firstError);
 
 mountListingNavigation();
+
+// Lượt xem trang sản phẩm: Core lọc trùng rồi phát ProductViewed cho plugin đếm. Mã người xem là số ngẫu nhiên, đổi sau 24 giờ.
+const productView = document.querySelector('[data-vani-product-view]');
+if (productView) {
+    const body = new FormData();
+    body.append('product_id', productView.dataset.vaniProductView);
+    const viewer = productViewer();
+    if (viewer) body.append('viewer_id', viewer);
+    navigator.sendBeacon?.(productView.dataset.url, body);
+}
+
+function productViewer() {
+    try {
+        const key = 'vani.product_viewer';
+        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (/^[a-f0-9]{32}$/.test(saved?.id) && saved.expiresAt > Date.now()) return saved.id;
+        const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(key, JSON.stringify({ id, expiresAt: Date.now() + 24 * 60 * 60 * 1000 }));
+        return id;
+    } catch {
+        return null; // trình duyệt chặn lưu trữ: Core lọc trùng theo phiên
+    }
+}
 
 // Đếm từ khoá khách tìm cho Admin; trang tự nó không ghi gì lúc dựng.
 const searchTerm = document.querySelector('[data-vani-search-term]');

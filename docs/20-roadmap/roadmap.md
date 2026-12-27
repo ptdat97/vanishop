@@ -67,7 +67,7 @@ Nhật ký tiến độ từng slice (0, 10, 11, Customer, Notification) đã g�
 | 18 ✅ | **Biến thể linh hoạt** F1–F6 (xong 2026-11-13, Core 0.4.25–0.4.29) + ma trận biến thể Admin (0.4.30–0.4.31) + sản phẩm đơn ⇄ có biến thể giữ lịch sử thương mại (0.4.66–0.4.67) | [ADR-045](../19-adr/ADR-045-flexible-variant-options.md) |
 | 19 ✅ | **Ba chốt có người** V1–V2 (2026-11-15, Core 0.4.53–0.4.54) | [ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md) |
 | 20 ✅ | **Điểm mở rộng v3** X1–X7 (2026-11-15 → 16, Core 0.4.59–0.4.65): X1 màn vận hành mở cho plugin · X2 lệnh/chặn/tín hiệu/kênh xác nhận · X3 giao theo tuyến, mẫu phiếu, hãng lấy hàng trả · X4 giá theo cách làm của shop · X5 đối soát và chuyển trả · X6 khách hàng và CSKH · X7 đặt trước và hàng đang về ([ADR-047](../19-adr/ADR-047-backorder-incoming-stock.md)). Giá theo số lượng (giá sỉ) bỏ — ngoài phạm vi ([ADR-033](../19-adr/ADR-033-out-of-scope.md), chỉ D2C/B2C) | [extension-point-catalog](../04-extension/extension-point-catalog.md) |
-| Later | Advanced merchandising, recommendation. | — |
+| Later | Advanced merchandising. | — |
 
 ## 4. Hardening Commerce Kernel (từ 2026-10-04)
 

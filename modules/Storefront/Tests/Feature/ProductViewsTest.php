@@ -90,7 +90,12 @@ it('HTML cache CDN dùng chung và beacon cùng nguồn vẫn nhận khách từ
     Event::assertDispatched(ProductViewed::class, fn (ProductViewed $event): bool => $event->customerId === $customer->id);
 });
 
-it('PDP không chứa markup của plugin Đã xem khi plugin chưa bật', function () {
+it('PDP không chứa markup của plugin gợi ý sản phẩm khi plugin chưa bật', function () {
     $this->get('/san-pham/'.$this->product->slug)->assertOk()
-        ->assertDontSee('data-vani-recently-viewed', false);
+        ->assertDontSee('data-vani-recommendation', false);
+});
+
+it('trang sản phẩm có dữ liệu để theme gửi lượt xem, không cần plugin nào', function () {
+    $this->get('/san-pham/'.$this->product->slug)->assertOk()
+        ->assertSee('data-vani-product-view="'.$this->product->id.'" data-url="'.route('api.storefront.v1.products.views').'"', false);
 });

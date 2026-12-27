@@ -204,4 +204,5 @@
         </section>
     @endforeach
     <x-vani::hook-slot name="vani.storefront.pdp.after_related_products" :args="[$product]" />
+    <span hidden data-vani-product-view="{{ $product['id'] }}" data-url="{{ route('api.storefront.v1.products.views') }}"></span>
 @endsection

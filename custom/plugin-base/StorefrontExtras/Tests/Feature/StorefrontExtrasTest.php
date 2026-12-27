@@ -221,7 +221,7 @@ it('trang chủ render khối StorefrontExtras và script của plugin', functio
         ->assertSee('<path d="M3 7h11v8H3z', false) // đường SVG biểu tượng do khối dựng sẵn
         ->assertSee('https://shop.test/plugins/vani.storefront-extras/extras.', false);
 
-    $this->get('/san-pham/'.$this->s->product->slug)->assertOk()->assertDontSee('data-vani-recently-viewed', false);
+    $this->get('/san-pham/'.$this->s->product->slug)->assertOk()->assertDontSee('data-vani-recommendation', false);
 });
 
 it('lưới banner: ô lớn (bố cục 1 ô, ô đầu của bố cục 3 ô) rộng cả khung, ô khác nửa khung — partial ảnh của theme tính sizes', function () {
