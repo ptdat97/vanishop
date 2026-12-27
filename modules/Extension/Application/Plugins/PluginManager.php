@@ -6,6 +6,7 @@ namespace Modules\Extension\Application\Plugins;
 
 use Composer\Semver\Comparator;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
+use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Domain\Plugin\DependencyProblem;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
 use Modules\Extension\Domain\Plugin\PluginManifest;
@@ -111,6 +112,21 @@ final class PluginManager
 
         $this->audit->record('extension.plugin.enabled', 'plugin', $pluginId);
         $this->afterStateChange();
+    }
+
+    /**
+     * Plugin đang bật hoặc đang ngừng mà release không có mã nguồn. DB chưa migrate (cài mới) thì không có.
+     *
+     * @return list<string>
+     */
+    public function runningWithoutSource(): array
+    {
+        if (! Schema::hasTable('plugins')) {
+            return [];
+        }
+        $running = PluginRecord::query()->whereIn('status', [PluginStatus::Enabled, PluginStatus::Draining])->orderBy('id')->pluck('id')->all();
+
+        return array_values(array_diff($running, array_keys($this->manifests->all())));
     }
 
     /**

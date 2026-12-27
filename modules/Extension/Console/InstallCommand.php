@@ -22,6 +22,14 @@ final class InstallCommand extends Command
 
     public function handle(PluginManager $plugins, PluginDoctor $doctor, ManifestRepository $manifests): int
     {
+        // Trước migrate: release thiếu mã plugin (quên clone vanishop-plugins, ADR-063) phải dừng khi DB đang phục vụ chưa bị đổi.
+        $missing = $plugins->runningWithoutSource();
+        if ($missing !== []) {
+            $this->error('Plugin đang bật nhưng thiếu mã nguồn: '.implode(', ', $missing).'. Clone vanishop-plugins vào custom/plugin, hoặc tắt chúng bằng vani:plugin:disable ở bản còn mã nguồn.');
+
+            return self::FAILURE;
+        }
+
         if (! $this->option('no-migrate') && $this->call('migrate', ['--force' => true]) !== self::SUCCESS) {
             return self::FAILURE;
         }

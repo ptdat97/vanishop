@@ -1,7 +1,7 @@
 # ADR-063 — Plugin tuỳ chọn ở `custom/plugin`, tách được khỏi Core
 
 - Trạng thái: **Accepted** · Ngày: 2026-12-27 · Người quyết định: Owner
-- Code: giai đoạn 1 (tách ranh giới) và 2 (repo riêng) **Implemented**; giai đoạn 3 (deploy) chưa làm. Tiến độ: [kế hoạch](../../.ai/plans/2026-12-27-split-optional-plugins.md).
+- Code: giai đoạn 1 (tách ranh giới), 2 (repo riêng) và 3 (deploy) **Implemented**; chưa deploy thật lần nào. Tiến độ: [kế hoạch](../../.ai/plans/2026-12-27-split-optional-plugins.md).
 - Sửa đổi: [ADR-003](ADR-003-plugin-architecture.md) (nơi đặt plugin), [ADR-026](ADR-026-plugin-deploy-via-code.md) ("một repo"). Bổ sung: [ADR-029](ADR-029-commerce-microkernel.md), [ADR-055](ADR-055-laravel-first-simplification.md).
 
 ## Context
@@ -18,6 +18,7 @@ Owner muốn phát triển Core độc lập với plugin. Core đã không impo
 4. **Test kiến trúc lấy danh sách plugin từ `tests/plugins.php`**, không tự glob, để plugin tuỳ chọn không lọt khỏi kiểm tra.
 5. **Điểm mở rộng chỉ plugin tuỳ chọn dùng** được khai trong `ModuleBoundaryTest`. Khi có `custom/plugin`, test kiểm danh sách khớp thực tế.
 6. **`custom/plugin` là repo `vanishop-plugins`**, giữ lịch sử; Core bỏ qua thư mục này trong `.gitignore`. File `CORE_REF` trong repo đó ghi SHA Core đã test cùng. Phụ thuộc chỉ đi một chiều, từ plugin tới Core.
+7. **Bản phát hành là một commit của `vanishop-plugins`**; `CORE_REF` chọn commit Core. Cổng deploy đòi CI xanh ở cả hai repo và `CORE_REF` khớp. Release thiếu mã của plugin đang bật bị `vani:install` chặn trước khi migrate.
 
 ## Alternatives
 
@@ -31,6 +32,7 @@ Owner muốn phát triển Core độc lập với plugin. Core đã không impo
 - (+) Core sửa và kiểm được mà không cần mã plugin tuỳ chọn.
 - (+) Plugin mới đặt sai chỗ, hay test Core lỡ dùng plugin tuỳ chọn, làm CI đỏ.
 - (−) Checkout một commit Core trước lúc tách trong thư mục đang có repo plugin sẽ ghi đè `custom/plugin` (lúc đó còn được Core theo dõi). Xem commit cũ bằng `git worktree`.
+- (−) Đưa một bản sửa chỉ ở Core lên production vẫn cần một commit cập nhật `CORE_REF`.
 - (−) Việc đụng cả hai bên cần hai commit ở hai repo, Core trước.
 
 ## Trade-offs

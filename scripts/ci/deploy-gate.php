@@ -1,7 +1,8 @@
 <?php
 
 /*
-| Quyết định một commit được deploy hay không, từ phản hồi GitHub "list workflow runs" (STDIN). Gọi qua deploy-gate.sh.
+| Kiểm CI của một commit có đạt để deploy không, từ phản hồi GitHub "list workflow runs" (STDIN). Gọi qua deploy-gate.sh,
+| một lần cho mỗi repo.
 | Chỉ nhận lượt CI do push lên main của đúng SHA đó: lượt của pull request chạy workflow do nhánh ngoài sửa được.
 | Không chắc chắn (không đọc được, chưa có lượt, đang chạy) → từ chối.
 */
@@ -37,4 +38,4 @@ if (($run['conclusion'] ?? null) !== 'success') {
     $reject('CI không đạt ('.($run['conclusion'] ?? 'không rõ')."). {$url}");
 }
 
-echo "Được deploy {$sha}: CI đạt. {$url}\n";
+echo "CI đạt {$sha}. {$url}\n";

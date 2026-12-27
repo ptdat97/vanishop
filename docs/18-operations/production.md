@@ -126,7 +126,8 @@ Deploy theo thư mục release + symlink (Deployer/Envoyer/script tương đươ
 ```text
 /var/www/vanishop/
 ├── current -> releases/20261008-1030      # Nginx trỏ vào current/public
-├── releases/20261008-1030/                # mã nguồn + vendor + public/build của bản này
+├── releases/20261008-1030/                # mã nguồn Core + vendor + public/build của bản này
+│   └── custom/plugin/                     # repo vanishop-plugins, đúng commit của bản này (ADR-063)
 └── shared/
     ├── .env                               # symlink vào mỗi release
     ├── storage/                           # symlink: release/storage → shared/storage
@@ -344,14 +345,18 @@ chmod -R 2775 /var/www/vanishop/shared
 setfacl -R -m u:www-data:rwX -m d:u:www-data:rwX /var/www/vanishop/shared   # PHP-FPM, worker, cron đều ghi được
 ```
 
-> **Chưa hỗ trợ hai repo ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md), giai đoạn 3).** Repo Core không còn chứa plugin tuỳ chọn. Làm đúng các bước dưới sẽ ra bản thiếu mã của plugin đang bật, và `deploy-gate.sh` chưa phát hiện được. Chưa deploy bản sau 2026-12-27 cho tới khi xong giai đoạn 3.
-
-Tạo release đầu tiên với user `deploy`. Asset Vite build ở CI hoặc máy dev (`npm ci && npm run build`) rồi chép `public/build` lên. Máy chủ không cần Node.js (§1).
+Tạo release đầu tiên với user `deploy`. Asset Vite build ở CI hoặc máy dev (`npm ci && npm run build`) từ **đúng cặp Core và plugin** của release, rồi chép `public/build` lên. Build khi thiếu `custom/plugin` thì trang Admin của plugin không mở được. Máy chủ không cần Node.js (§1).
 
 ```bash
 REL=/var/www/vanishop/releases/$(date +%Y%m%d-%H%M)
-git clone --depth 1 --branch <tag-phát-hành> <repo> $REL
+# Bản phát hành là một commit của vanishop-plugins; CORE_REF trong đó chọn commit Core (§5 lưu ý 0)
+git clone <repo-plugin> $REL.plugin
+git -C $REL.plugin checkout --detach <SHA-hoặc-tag-của-plugin>
+git clone <repo-core> $REL
+git -C $REL checkout --detach "$(cat $REL.plugin/CORE_REF)"
+mv $REL.plugin $REL/custom/plugin
 cd $REL
+scripts/ci/deploy-gate.sh || exit 1
 composer install --no-dev --optimize-autoloader --no-interaction
 rsync -a <máy-build>:public/build/ public/build/      # hoặc giải nén artifact CI
 
@@ -460,15 +465,15 @@ Các lần cập nhật sau dùng quy trình deploy §5.
 Thứ tự quan trọng. CI chạy test, pint, phpstan và build asset ([testing §8](../17-testing/testing.md)). Trên candidate, xem `php artisan migrate:status` trước khi chạy `vani:install`. Chỉ dùng trình tự dưới đây nếu release đang phục vụ và worker cũ đọc được dữ liệu sau tất cả migration Core và plugin. Khi nâng qua bước đổi định dạng collection, thực hiện [deploy bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 
 ```bash
-# Trong thư mục release mới (chưa trỏ current vào)
-scripts/ci/deploy-gate.sh || exit 1    # chỉ deploy commit trên main có CI xanh (lưu ý 0); script deploy đặt dòng này đầu tiên
+# Dựng thư mục release từ hai repo như §4.6, rồi chạy trong đó (chưa trỏ current vào)
+scripts/ci/deploy-gate.sh || exit 1    # chỉ deploy cặp Core + plugin đã qua CI (lưu ý 0); script deploy đặt dòng này đầu tiên
 composer install --no-dev --optimize-autoloader --no-interaction
-# public/build lấy từ artifact CI (npm ci && npm run build)
+# public/build dựng từ đúng cặp Core + plugin này (npm ci && npm run build)
 ln -sfn ../../shared/.env .env
 rm -rf storage && ln -s ../../shared/storage storage
 rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
 
-php artisan vani:install                # dừng nếu migrate trả lỗi, sau đó mới cài plugin hệ thống còn thiếu
+php artisan vani:install                # dừng trước migrate nếu thiếu mã của plugin đang bật; dừng nếu migrate lỗi; sau đó mới cài plugin hệ thống còn thiếu
 php artisan vani:plugin:doctor          # báo plugin cần nâng version / lỗi tương thích
 php artisan vani:plugin:upgrade <id>    # cho từng plugin doctor báo upgrade_pending hoặc migrations_pending
 php artisan optimize                    # BẮT BUỘC — gồm vani:plugin:cache (xem lưu ý 1)
@@ -484,7 +489,12 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 
 ### Lưu ý khi deploy
 
-0. **Cổng CI.** `scripts/ci/deploy-gate.sh [SHA]` hỏi GitHub lượt CI do push lên `main` của đúng commit đó; mã thoát 1 khi CI đỏ, đang chạy, chưa có, không hỏi được GitHub, hoặc mã nguồn có sửa đổi chưa commit. Thư mục release không có `.git` thì truyền SHA đủ 40 ký tự. Repo riêng tư hoặc hết hạn mức API: đặt `GITHUB_TOKEN` chỉ có quyền đọc Actions. Rollback về release cũ (§8) không qua cổng này.
+0. **Cổng deploy.** `scripts/ci/deploy-gate.sh` cho qua khi đủ ba điều: CI do push lên `main` xanh ở commit Core, xanh ở commit plugin, và `CORE_REF` của commit plugin trỏ đúng commit Core đó. Mã thoát 1 khi thiếu một điều, CI còn chạy, không hỏi được GitHub, thiếu `custom/plugin`, hoặc một trong hai repo có sửa đổi chưa commit.
+   - Chỉ sửa Core vẫn cần một commit ở repo plugin để cập nhật `CORE_REF`: CI của commit đó là lần kiểm hai bên chạy cùng nhau.
+   - Thư mục release không có `.git`: truyền `<SHA Core> <SHA plugin>`, mỗi SHA đủ 40 ký tự.
+   - Cửa hàng không dùng plugin tuỳ chọn nào: `deploy-gate.sh --core-only`.
+   - Repo riêng tư hoặc hết hạn mức API: đặt `GITHUB_TOKEN` chỉ có quyền đọc Actions và Contents của hai repo.
+   - Rollback về release cũ (§8) không qua cổng này.
 1. **Plugin chỉ được nạp từ `bootstrap/cache/vanishop-plugins.php`.** File này ghi khi install/enable/disable, nên một release mới (thư mục release mới) chưa có nó → **không plugin nào được nạp**: mất COD, cổng thanh toán, phí giao, thuế… mà không báo lỗi lúc boot. `php artisan optimize` đã gồm `vani:plugin:cache` (dựng lại từ DB, và publish tài nguyên tĩnh của plugin sang `public/plugins/` — thư mục này không nằm trong git, mỗi release tự sinh); có thể chạy riêng `php artisan vani:plugin:cache`. `optimize:clear` **không** xoá file này. Không xoá thủ công `bootstrap/cache/vanishop-plugins.php` trên server đang chạy.
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
@@ -635,7 +645,7 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 
 ## 8. Rollback
 
-- Giữ 5 release gần nhất. Rollback = trỏ `current` về release trước, `php artisan optimize` trong release đó, reload PHP-FPM, `horizon:terminate`.
+- Giữ 5 release gần nhất. Mỗi thư mục release chứa sẵn cặp Core + plugin của nó nên hai bên lùi cùng nhau; không lùi riêng `custom/plugin`. Rollback = trỏ `current` về release trước, `php artisan optimize` trong release đó, reload PHP-FPM, `horizon:terminate`.
 - Chỉ rollback binary khi release đích đã được kiểm với schema và dữ liệu đang có. Release đi qua chuyển đổi dữ liệu không tương thích dùng mốc cutover và phương án phục hồi ở [quy trình bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 - Plugin vừa bật gây lỗi: `vani:plugin:disable <id>`. Còn giao dịch dở (thanh toán chờ, vận đơn đang giao) thì lệnh từ chối: dùng `--drain` (ngừng nhận giao dịch mới, tự tắt khi xong) hoặc `--force --yes` (tắt ngay, có audit).
 
@@ -705,6 +715,7 @@ Chỉ dùng cho **staging và dev** (Owner chốt 2026-12-03). Supervisor trong 
 **Dựng staging** (máy Linux có Docker; đã kiểm 2026-12-03 trên Docker 29):
 
 ```bash
+git clone <repo-plugin> custom/plugin    # trong thư mục Core; image chép cả hai repo
 cp .env.example .env    # APP_ENV=staging, APP_DEBUG=false, APP_KEY (php artisan key:generate --show), APP_URL,
                         # DB_DATABASE/DB_USERNAME (không dùng root)/DB_PASSWORD, DB_ROOT_PASSWORD
 docker compose up -d --build
@@ -721,7 +732,7 @@ docker compose exec -u www-data app php artisan vani:production:check --runtime
 - Dữ liệu nằm ở volume `mysql` và `storage` (ảnh, backup `storage/app`). `docker compose down -v` xoá hết.
 - Lần khởi động đầu (DB chưa migrate) entrypoint báo `optimize` lỗi — bình thường; `restart app` sau `vani:install`.
 
-**Deploy bản mới lên staging:** `git pull && docker compose up -d --build app`, rồi chạy trong container các bước DB của §5 (`migrate --force`, `vani:install`, `vani:plugin:doctor`, `vani:plugin:upgrade <id>`). Container mới tự chạy `php artisan optimize` khi khởi động; queue worker và scheduler khởi động lại cùng container. Dừng/chạy từng tiến trình: `docker compose exec app supervisorctl -c /etc/supervisor/vanishop.conf status|stop|start <program>`.
+**Deploy bản mới lên staging:** `git -C custom/plugin pull && git fetch && git checkout --detach "$(cat custom/plugin/CORE_REF)" && docker compose up -d --build app`, rồi chạy trong container các bước DB của §5 (`migrate --force`, `vani:install`, `vani:plugin:doctor`, `vani:plugin:upgrade <id>`). Container mới tự chạy `php artisan optimize` khi khởi động; queue worker và scheduler khởi động lại cùng container. Dừng/chạy từng tiến trình: `docker compose exec app supervisorctl -c /etc/supervisor/vanishop.conf status|stop|start <program>`.
 
 **Backup và diễn tập khôi phục:** image có client `mysql`/`mysqldump` 8.4 chép từ image `mysql:8.4` (cùng phiên bản server). Client MariaDB của Debian dump cả giá trị cột sinh tự động (`customers.phone_active`) nên nạp lại thất bại. Script `docker/mysql-init` cấp cho user ứng dụng quyền trên các DB tạm `<DB>_drill_*` (chỉ chạy khi volume MySQL còn trống):
 
@@ -807,8 +818,8 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 
 | Lệnh | Tham số | Lịch | Việc làm / khi dùng |
 |---|---|---|---|
-| `vani:install` | `--no-migrate` | | Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT VN, trình soạn thảo, khối trang chủ), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
-| `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin, manifest Vite; cảnh báo khi chưa nhập mô tả và ảnh chia sẻ link. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
+| `vani:install` | `--no-migrate` | | Dừng nếu release thiếu mã của plugin đang bật. Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT VN, trình soạn thảo, khối trang chủ), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
+| `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin (gồm plugin đã cài mà thiếu mã nguồn), manifest Vite (gồm trang Admin của mọi plugin); cảnh báo khi chưa nhập mô tả và ảnh chia sẻ link. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
 | `vani:security:check` | | | Kiểm tra cấu hình bảo mật/vận hành theo chuẩn production: `APP_DEBUG`, `APP_URL`, Redis `noeviction`, `VANI_LOAD_TEST_IPS`… *Mã thoát 1* khi lỗi |
 | `vani:admin-path` | `{path?}`, `--reset` | | Không có tham số: in đường dẫn Admin hiện tại (dùng khi quên). Có `path`: đổi đường dẫn, làm đăng xuất mọi nhân viên (§5 lưu ý 9). `--reset`: về `admin` |
 | `vani:staff:create-owner` | `{email} {name}`, `--password=` | | Tạo nhân viên vai trò `owner_admin`. Bỏ trống `--password` thì lệnh hỏi, tránh lộ mật khẩu trong lịch sử shell |

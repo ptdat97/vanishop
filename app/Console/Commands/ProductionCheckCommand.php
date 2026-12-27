@@ -10,6 +10,7 @@ use Closure;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Vite;
+use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginDoctor;
 use Modules\Storefront\Application\PageCache\PageCacheMode;
 use Modules\Storefront\Application\Seo\StoreShare;
@@ -117,6 +118,22 @@ final class ProductionCheckCommand extends Command
             if (! is_string($manifest[$entry]['file'] ?? null)) {
                 return ['status' => 'fail', 'detail' => "Manifest thiếu entry {$entry}."];
             }
+        }
+        // Bản build dựng ở máy thiếu custom/plugin (ADR-063) vẫn hợp lệ, nhưng trang Admin của plugin không mở được.
+        $unbuilt = [];
+        foreach (app(ManifestRepository::class)->all() as $id => $plugin) {
+            foreach (['Pages', 'AdminEditors'] as $directory) {
+                $source = $plugin->path.'/Resources/js/'.$directory;
+                foreach (File::isDirectory($source) ? File::allFiles($source) : [] as $file) {
+                    $entry = str_replace('\\', '/', substr($file->getPathname(), strlen(base_path()) + 1));
+                    if ($file->getExtension() === 'vue' && ! isset($manifest[$entry])) {
+                        $unbuilt[$id] = $id;
+                    }
+                }
+            }
+        }
+        if ($unbuilt !== []) {
+            return ['status' => 'fail', 'detail' => 'Bản build thiếu trang của plugin: '.implode(', ', $unbuilt).'. Build lại từ đúng cặp Core và plugin của release.'];
         }
         foreach ($manifest as $chunk) {
             foreach ([$chunk['file'] ?? null, ...($chunk['css'] ?? []), ...($chunk['assets'] ?? [])] as $file) {

@@ -1,7 +1,7 @@
 # Tách plugin tuỳ chọn khỏi Core
 
 - Ngày: 2026-12-27 · Yêu cầu: tách `vanishop` thành hai git (Core, plugin) để phát triển Core độc lập · Quyết định: [ADR-063](../../docs/19-adr/ADR-063-optional-plugins-separate.md)
-- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong trừ mục 4, 5; giai đoạn 3 chờ Owner duyệt
+- Trạng thái: giai đoạn 1 xong; giai đoạn 2 xong trừ mục 4, 5; giai đoạn 3 xong mục 1–3 (Owner duyệt 2026-12-27)
 
 ## Giai đoạn 1 — tách ranh giới, vẫn một repo
 
@@ -29,9 +29,9 @@
 
 | # | Việc | Trạng thái |
 |---|---|---|
-| 1 | Bản phát hành = SHA plugin + `CORE_REF` của nó | ⬜ |
-| 2 | `deploy-gate.sh` kiểm CI của cả hai repo và thay đổi chưa commit trong `custom/plugin` | ⬜ |
-| 3 | Chặn deploy khi plugin đang bật trong DB mà thiếu mã nguồn | ⬜ |
+| 1 | Bản phát hành = SHA plugin + `CORE_REF` của nó ([production §4.6, §5](../../docs/18-operations/production.md)) | ✅ |
+| 2 | `deploy-gate.sh` kiểm CI của cả hai repo và thay đổi chưa commit trong `custom/plugin`; `CORE_REF` phải khớp | ✅ |
+| 3 | Chặn deploy khi plugin đang bật trong DB mà thiếu mã nguồn (`vani:install`, trước migrate) hoặc bản build thiếu trang của plugin (`vani:production:check`) | ✅ |
 | 4 | Diễn tập ở staging (thư mục `vanishop-staging` không còn trên máy dev 2026-12-27) | ⬜ |
 
 ## Lưu ý

@@ -13,6 +13,16 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Seo\StoreShare;
 
+require_once __DIR__.'/../../plugins.php';
+
+/** @return list<string> trang Admin và trình soạn thảo của plugin, theo khoá trong manifest Vite */
+function adminPagesOfPlugins(): array
+{
+    $files = array_filter(iterator_to_array(pluginFiles(), false), fn (SplFileInfo $file): bool => preg_match('#/Resources/js/(Pages|AdminEditors)/.+\.vue$#', $file->getPathname()) === 1);
+
+    return array_values(array_map(fn (SplFileInfo $file): string => substr($file->getPathname(), strlen(base_path()) + 1), $files));
+}
+
 beforeEach(function () {
     $this->useArrayCache();
     app()->detectEnvironment(fn () => 'production');
@@ -27,7 +37,7 @@ beforeEach(function () {
     File::ensureDirectoryExists(public_path('build/assets'));
     File::put(public_path('build/assets/entry.js'), '/* build */');
     File::put(public_path('build/manifest.json'), json_encode(array_fill_keys(
-        ['resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js'],
+        ['resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js', ...adminPagesOfPlugins()],
         ['file' => 'assets/entry.js'],
     ), JSON_THROW_ON_ERROR));
 });
@@ -84,6 +94,15 @@ it('chặn release thiếu asset, bật debug hoặc có plugin chưa nâng', fu
         ->and($report['checks']['assets']['detail'])->toContain('Artifact thiếu file')
         ->and($report['checks']['security']['status'])->toBe('fail')
         ->and($report['checks']['plugins']['detail'])->toContain('vani.cod/upgrade_pending');
+});
+
+it('chặn release có bản build dựng khi thiếu mã plugin (ADR-063)', function () {
+    $manifest = json_decode(File::get(public_path('build/manifest.json')), true);
+    File::put(public_path('build/manifest.json'), json_encode(array_filter($manifest, fn (string $entry): bool => ! str_starts_with($entry, 'custom/plugin-base/Cms/'), ARRAY_FILTER_USE_KEY)));
+
+    expect(Artisan::call('vani:production:check', ['--json' => true]))->toBe(1);
+    $assets = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['checks']['assets'];
+    expect($assets['status'])->toBe('fail')->and($assets['detail'])->toContain('thiếu trang của plugin: vani.cms.');
 });
 
 it('chặn release còn dùng file hot của Vite', function () {

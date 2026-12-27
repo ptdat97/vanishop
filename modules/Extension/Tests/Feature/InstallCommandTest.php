@@ -2,12 +2,15 @@
 
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Events\MigrationsStarted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginDoctor;
+use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Hooks\HookDefinition;
 use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Extension\Domain\Plugin\PluginStatus;
@@ -84,4 +87,20 @@ it('vani:install cài + bật thêm plugin ở VANI_INSTALL_PLUGINS theo thứ t
 
     config(['vanishop.install.plugins' => ['vani.khong-co']]);
     $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('Không có plugin trong mã nguồn: vani.khong-co')->assertFailed();
+});
+
+it('vani:install dừng trước migrate khi release thiếu mã của plugin đang bật (ADR-063); plugin đã tắt không chặn', function () {
+    $this->artisan('vani:install', ['--no-migrate' => true])->assertSuccessful();
+    PluginRecord::query()->create(['id' => 'fixture.gone', 'version' => '1.0.0', 'status' => PluginStatus::Enabled, 'installed_at' => now()]);
+    $migrated = false;
+    Event::listen(MigrationsStarted::class, function () use (&$migrated): void {
+        $migrated = true;
+    });
+
+    $this->artisan('vani:install')->expectsOutputToContain('thiếu mã nguồn: fixture.gone.')->assertFailed();
+    expect($migrated)->toBeFalse();
+
+    // Tắt được dù không còn mã nguồn; sau đó doctor vẫn báo nhưng không còn dừng trước migrate.
+    $this->artisan('vani:plugin:disable', ['plugin' => 'fixture.gone'])->assertSuccessful();
+    expect(app(PluginManager::class)->runningWithoutSource())->toBe([]);
 });

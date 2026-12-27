@@ -133,7 +133,7 @@ Xem [observability](../16-observability/observability.md) (log, metric, tracing,
 
 1. Push lên `main` hoặc mở PR → CI chạy test, kiểm tra chất lượng và build asset ([testing §8](../17-testing/testing.md)).
 2. Staging: cập nhật bằng tay theo [production §13](production.md#13-staging-và-dev-bằng-docker), rồi smoke test. Chưa có deploy tự động.
-3. Production: chỉ deploy commit trên `main` có CI xanh (`scripts/ci/deploy-gate.sh`), theo [quy trình deploy](production.md#5-quy-trình-mỗi-lần-deploy). **Zero-downtime** khi hai release tương thích cả schema và định dạng dữ liệu; migration không tương thích cần [cửa sổ bảo trì và mốc rollback](production.md#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
+3. Production: chỉ deploy cặp Core + `vanishop-plugins` đã qua CI cùng nhau (`scripts/ci/deploy-gate.sh`), theo [quy trình deploy](production.md#5-quy-trình-mỗi-lần-deploy). **Zero-downtime** khi hai release tương thích cả schema và định dạng dữ liệu; migration không tương thích cần [cửa sổ bảo trì và mốc rollback](production.md#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 4. Rollback: giữ artifact 5 bản gần nhất và đối chiếu dữ liệu với release đích trước khi chuyển lại. [Quy trình rollback](production.md#8-rollback)
 
 Tính năng lớn bật dần bằng cách bật/tắt plugin; không có thư viện feature flag.
