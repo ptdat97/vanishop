@@ -1,0 +1,60 @@
+/* vani.lookbook: kiểu "lưới ghép" và "dải ô dọc" của khối trang chủ. Màu nền chờ ảnh, góc bo và cỡ dải trượt theo theme. */
+.lookbook-tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-theme);
+    background: #3a3a36;
+    color: #fff;
+}
+.lookbook-tile img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms ease;
+}
+.lookbook-tile:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.lookbook-caption {
+    align-self: flex-end;
+    width: 100%;
+    padding: clamp(1rem, 2vw, 2rem);
+    padding-top: 4rem;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.72), rgb(0 0 0 / 0.45) 60%, transparent);
+    overflow-wrap: anywhere;
+}
+.lookbook-name { font-size: clamp(1rem, 1.4vw, 1.25rem); font-weight: 600; line-height: 1.3; }
+.lookbook-count { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.5; }
+
+.lookbook-rail { --rail-items: 1.25; }
+.lookbook-rail .lookbook-tile { aspect-ratio: 4 / 5; }
+
+/* Ô đầu lớn; số ô chẵn thì ô cuối cũng rộng gấp đôi để hàng cuối không hở. */
+.lookbook-mosaic { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.lookbook-mosaic > * { aspect-ratio: 3 / 4; }
+.lookbook-mosaic > :first-child, .lookbook-mosaic > :last-child:nth-child(even) { grid-column: span 2; aspect-ratio: 4 / 3; }
+
+@media (width >= 48rem) {
+    .lookbook-rail { --rail-items: 3.2; }
+    .lookbook-rail:not(:has(.vani-rail-track > :nth-child(4))) { --rail-items: 3; }
+}
+
+@media (width >= 64rem) {
+    .lookbook-mosaic { grid-template-columns: repeat(var(--lookbook-columns, 2), minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 1.25rem; }
+    .lookbook-mosaic > *, .lookbook-mosaic > :last-child:nth-child(even) { grid-column: auto; aspect-ratio: 1; }
+    .lookbook-mosaic[data-count='1'] > * { aspect-ratio: 5 / 2; grid-column: span 2; }
+    .lookbook-mosaic[data-count='2'] > *, .lookbook-mosaic[data-count='2'] > :last-child:nth-child(even) { aspect-ratio: 4 / 3; grid-column: auto; }
+    .lookbook-mosaic[data-count='3'] { --lookbook-columns: 3; }
+    .lookbook-mosaic:is([data-count='4'], [data-count='5']) { --lookbook-columns: 4; }
+    .lookbook-mosaic:is([data-count='6'], [data-count='7']) { --lookbook-columns: 5; }
+    .lookbook-mosaic:not([data-count='1'], [data-count='2']) > :first-child { grid-area: span 2 / span 2; aspect-ratio: auto; }
+    .lookbook-mosaic:not([data-count='2']) > :last-child:nth-child(even) { grid-column: span 2; aspect-ratio: auto; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .lookbook-tile:hover img { transform: scale(1.03); }
+}

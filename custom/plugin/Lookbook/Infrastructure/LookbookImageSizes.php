@@ -15,8 +15,16 @@ final class LookbookImageSizes implements ImageSizeProvider
 {
     public const string COVER = 'lookbook.cover';
 
+    /** Ô ảnh có chữ phủ ở khối trang chủ: giữ tỉ lệ gốc, CSS cắt theo khung. */
+    public const array TILE = ['lookbook.tile.small', 'lookbook.tile.medium', 'lookbook.tile.large'];
+
     public function sizes(): array
     {
-        return [new ImageSize(self::COVER, __('vani-lookbook::texts.lookbook_image_sizes.lookbook_cover_image_grid'), 600, 900, crop: true)];
+        return [
+            new ImageSize(self::COVER, __('vani-lookbook::texts.lookbook_image_sizes.lookbook_cover_image_grid'), 600, 900, crop: true),
+            new ImageSize(self::TILE[0], __('vani-lookbook::texts.lookbook_image_sizes.tile', ['width' => 640]), 640),
+            new ImageSize(self::TILE[1], __('vani-lookbook::texts.lookbook_image_sizes.tile', ['width' => 960]), 960),
+            new ImageSize(self::TILE[2], __('vani-lookbook::texts.lookbook_image_sizes.tile', ['width' => 1280]), 1280),
+        ];
     }
 }

@@ -9,13 +9,22 @@ use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\Lookbook\Persistence\Lookbook;
 
 /**
- * Khối trang chủ "Lookbook" (đặc tả §3.1): lookbook đang bật mới nhất, 1–12, dạng thẻ hoặc dải ảnh tròn.
+ * Khối trang chủ "Lookbook" (đặc tả §3.1): lookbook đang bật mới nhất, 1–12, dạng thẻ, dải ảnh tròn, lưới ghép (ô đầu lớn) hoặc dải ô
+ * ảnh dọc có chữ phủ.
  */
 final class LatestLookbooksBlock implements StorefrontBlock
 {
     private const int MAX = 12;
 
-    private const array STYLES = ['card' => 'vani-lookbook::texts.latest_lookbooks_block.style_card', 'circle' => 'vani-lookbook::texts.latest_lookbooks_block.style_circle'];
+    /** Lưới ghép xếp kín hàng tới 7 ô. */
+    private const int MOSAIC_MAX = 7;
+
+    private const array STYLES = [
+        'card' => 'vani-lookbook::texts.latest_lookbooks_block.style_card',
+        'circle' => 'vani-lookbook::texts.latest_lookbooks_block.style_circle',
+        'mosaic' => 'vani-lookbook::texts.latest_lookbooks_block.style_mosaic',
+        'rail' => 'vani-lookbook::texts.latest_lookbooks_block.style_rail',
+    ];
 
     public function __construct(private readonly LookbookPresenter $presenter) {}
 
@@ -36,10 +45,14 @@ final class LatestLookbooksBlock implements StorefrontBlock
 
     public function resolve(array $config, string $locale): array
     {
-        $limit = max(1, min(self::MAX, (int) ($config['limit'] ?? 3) ?: 3));
+        $style = isset(self::STYLES[$config['style'] ?? '']) ? $config['style'] : 'card';
+        $limit = max(1, min($style === 'mosaic' ? self::MOSAIC_MAX : self::MAX, (int) ($config['limit'] ?? 3) ?: 3));
         $lookbooks = Lookbook::query()->visible()->with('images')->orderByDesc('id')->limit($limit)->get()->all();
 
-        return ['title' => (string) ($config['title'] ?? ''), 'style' => ($config['style'] ?? null) === 'circle' ? 'circle' : 'card', 'lookbooks' => $this->presenter->summaries($lookbooks, $locale)];
+        return [
+            'title' => (string) ($config['title'] ?? ''), 'style' => $style,
+            'lookbooks' => in_array($style, ['mosaic', 'rail'], true) ? $this->presenter->tiles($lookbooks, $locale) : $this->presenter->summaries($lookbooks, $locale),
+        ];
     }
 
     public function view(): string

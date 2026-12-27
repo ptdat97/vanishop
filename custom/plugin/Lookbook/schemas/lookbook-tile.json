@@ -1,0 +1,36 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Lookbook trong khối trang chủ",
+    "type": "object",
+    "required": [
+        "slug",
+        "name",
+        "cover_url",
+        "url",
+        "images_count"
+    ],
+    "properties": {
+        "slug": {
+            "type": "string"
+        },
+        "name": {
+            "type": "string"
+        },
+        "cover_url": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "url": {
+            "type": "string"
+        },
+        "images_count": {
+            "type": "integer"
+        },
+        "responsive_image": {
+            "$ref": "../../../../docs/api/schemas/storefront/responsive-image.v1.json"
+        }
+    },
+    "description": "Như bản tóm tắt; `responsive_image` (ảnh bìa không cắt khung, null khi chưa có ảnh) chỉ có ở kiểu `mosaic` và `rail`."
+}

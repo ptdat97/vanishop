@@ -15,15 +15,18 @@
         "lookbooks": {
             "type": "array",
             "items": {
-                "$ref": "../lookbook-summary.json"
+                "$ref": "../lookbook-tile.json"
             }
         },
         "style": {
             "type": "string",
             "enum": [
                 "card",
-                "circle"
-            ]
+                "circle",
+                "mosaic",
+                "rail"
+            ],
+            "description": "Thẻ; ảnh tròn trượt ngang; lưới ghép có ô đầu lớn (tối đa 7 lookbook); ô ảnh dọc trượt ngang."
         }
     }
 }

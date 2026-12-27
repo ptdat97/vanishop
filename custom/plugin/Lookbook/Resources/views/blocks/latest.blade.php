@@ -20,6 +20,23 @@
                 </div>
                 @include('theme::partials.rail-controls')
             </div>
+        @elseif ($style === 'mosaic')
+            @include('vani-lookbook::_styles')
+            <div class="lookbook-mosaic" data-count="{{ count($lookbooks) }}">
+                @foreach ($lookbooks as $lookbook)
+                    @include('vani-lookbook::_tile', ['imageLayout' => $loop->first ? [null, 2, 1] : [null, 4, 2]])
+                @endforeach
+            </div>
+        @elseif ($style === 'rail')
+            @include('vani-lookbook::_styles')
+            <div class="vani-rail lookbook-rail" data-vani-rail>
+                <div class="vani-rail-track" data-rail-track tabindex="0" role="region" aria-label="{{ $title !== '' ? $title : __('vani-lookbook::storefront.lookbook') }}">
+                    @foreach ($lookbooks as $lookbook)
+                        @include('vani-lookbook::_tile', ['imageLayout' => [null, 3, 1]])
+                    @endforeach
+                </div>
+                @include('theme::partials.rail-controls')
+            </div>
         @else
             <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-8">
                 @foreach ($lookbooks as $lookbook)

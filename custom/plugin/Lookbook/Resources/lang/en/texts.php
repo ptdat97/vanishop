@@ -9,6 +9,8 @@ return [
         'style' => 'Style',
         'style_card' => 'Cards',
         'style_circle' => 'Round images, carousel',
+        'style_mosaic' => 'Mosaic, large first tile (up to 7)',
+        'style_rail' => 'Portrait tiles, carousel',
         'title' => 'Title',
     ],
     'lookbook_controller' => [
@@ -18,6 +20,7 @@ return [
     ],
     'lookbook_image_sizes' => [
         'lookbook_cover_image_grid' => 'Lookbook cover image (grid)',
+        'tile' => 'Lookbook tile on the home page, :width px wide',
     ],
     'lookbook_service_provider' => [
         'create_edit_delete_lookbooks' => 'Create, edit and delete lookbooks',

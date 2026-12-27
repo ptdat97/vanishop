@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Plugin\Lookbook;
 
+use Illuminate\Support\Facades\View;
+use Illuminate\View\View as ViewInstance;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Extension\Contracts\DemoContent;
 use Modules\Extension\PluginServiceProvider;
@@ -45,6 +47,7 @@ final class LookbookServiceProvider extends PluginServiceProvider
         ], [PermissionRegistry::PRESET_CONTENT]);
 
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-lookbook');
+        View::composer('vani-lookbook::_styles', fn (ViewInstance $view): ViewInstance => $view->with('href', $this->asset('lookbook.css')));
         $this->storefrontPages($this->pluginPath('Http/routes/pages.php'), prefix: ['vi' => 'lookbook', 'en' => 'lookbook'], cacheable: true);
         $this->storefrontRoutes($this->pluginPath('Http/routes/storefront-api.php'));
         $this->contribute(StorefrontBlock::TAG, LatestLookbooksBlock::class);

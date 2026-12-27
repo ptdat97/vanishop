@@ -30,6 +30,14 @@ use Plugin\Lookbook\Persistence\Lookbook;
 ImageSizeProviderContract::define('vani.lookbook', fn () => app(LookbookImageSizes::class));
 StorefrontBlockContract::define('vani.lookbook latest', fn () => app(LatestLookbooksBlock::class), config: ['title' => 'Lookbook', 'limit' => 3]);
 
+foreach (['mosaic', 'rail'] as $style) {
+    StorefrontBlockContract::define("vani.lookbook {$style}", function () {
+        Lookbook::query()->exists() || T::seed(fn () => app(Lookbooks::class)->save(null, ['slug' => 'thu', 'translations' => ['vi' => ['name' => 'Thu']], 'cover_media_id' => lookbookMedia()->id, 'cover_mobile_media_id' => lookbookMedia()->id, 'active' => true, 'images' => []]));
+
+        return app(LatestLookbooksBlock::class);
+    }, config: ['style' => $style]);
+}
+
 function lookbookMedia(string $name = 'anh.jpg'): Media
 {
     $name = uniqid().'-'.$name;
@@ -247,4 +255,23 @@ it('khối trang chủ: kiểu ảnh tròn là dải trượt, kiểu lạ về 
 
     expect($html('circle'))->toContain('data-lookbook-circle', 'data-vani-rail', 'Thu Đông 2026')->not->toContain('data-lookbook-card')
         ->and($html('neon'))->toContain('data-lookbook-card')->not->toContain('data-lookbook-circle');
+});
+
+it('khối trang chủ: lưới ghép tối đa 7 ô, dải ô dọc theo số đã chọn; ảnh bìa mobile dùng cho điện thoại, thiếu bìa lấy ảnh đầu', function () {
+    [$cover, $mobile] = [lookbookMedia('cover.jpg'), lookbookMedia('mobile.jpg')];
+    foreach (range(1, 8) as $index) {
+        ($this->save)(['slug' => "bo-{$index}"]);
+    }
+    ($this->save)(['slug' => 'bo-9', 'cover_media_id' => $cover->id, 'cover_mobile_media_id' => $mobile->id]);
+    $block = app(LatestLookbooksBlock::class);
+    $mosaic = $block->resolve(['style' => 'mosaic', 'limit' => 12], 'vi');
+    $rail = $block->resolve(['style' => 'rail', 'limit' => 12], 'vi');
+
+    expect($mosaic['lookbooks'])->toHaveCount(7)->and($rail['lookbooks'])->toHaveCount(9)
+        ->and($mosaic['lookbooks'][0]['responsive_image']['desktop']['url'])->toContain($cover->checksum)
+        ->and($mosaic['lookbooks'][0]['responsive_image']['mobile']['url'])->toContain($mobile->checksum)
+        ->and($mosaic['lookbooks'][0]['responsive_image']['desktop']['srcset'])->toContain('640w', '960w')
+        ->and($mosaic['lookbooks'][1]['responsive_image']['desktop']['url'])->toBeString()
+        ->and(view($block->view(), $mosaic)->render())->toContain('lookbook-mosaic', 'data-count="7"', 'data-lookbook-tile', 'rel="stylesheet"', '/lookbook/bo-9')->not->toContain('data-vani-rail', 'data-lookbook-card')
+        ->and(view($block->view(), $rail)->render())->toContain('lookbook-rail', 'data-rail-controls', 'data-lookbook-tile')->not->toContain('lookbook-mosaic');
 });

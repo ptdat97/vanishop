@@ -9,6 +9,8 @@ return [
         'style' => 'Kiểu hiển thị',
         'style_card' => 'Thẻ',
         'style_circle' => 'Ảnh tròn, trượt ngang',
+        'style_mosaic' => 'Lưới ghép, ô đầu lớn (tối đa 7)',
+        'style_rail' => 'Ô ảnh dọc, trượt ngang',
         'title' => 'Tiêu đề',
     ],
     'lookbook_controller' => [
@@ -18,6 +20,7 @@ return [
     ],
     'lookbook_image_sizes' => [
         'lookbook_cover_image_grid' => 'Ảnh bìa lookbook (lưới)',
+        'tile' => 'Ô lookbook ở trang chủ, rộng :width px',
     ],
     'lookbook_service_provider' => [
         'create_edit_delete_lookbooks' => 'Tạo, sửa, xoá lookbook',

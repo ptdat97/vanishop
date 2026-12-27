@@ -18,6 +18,7 @@
     "conflicts": [],
     "permissions": ["lookbook.view", "lookbook.manage"],
     "author": "VaniShop Team",
+    "assets": "public",
     "data": {
         "owned": ["plg_lookbooks", "plg_lookbook_images"],
         "references": { "plg_lookbooks.cover_media_id": "media.id", "plg_lookbooks.cover_mobile_media_id": "media.id", "plg_lookbooks.category_id": "categories.id", "plg_lookbook_images.media_id": "media.id" }

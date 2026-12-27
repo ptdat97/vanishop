@@ -48,6 +48,26 @@ final class LookbookPresenter
     }
 
     /**
+     * Như `summaries()`, thêm ảnh bìa không cắt khung cho ô lớn: nhiều cỡ, có ảnh riêng cho điện thoại.
+     *
+     * @param  list<Lookbook>  $lookbooks
+     * @return list<array<string, mixed>>
+     */
+    public function tiles(array $lookbooks, string $locale): array
+    {
+        $images = $this->contentImages->resolve(array_map(fn (Lookbook $lookbook): array => [
+            'desktop' => (int) $this->coverId($lookbook), 'mobile' => (int) $lookbook->cover_mobile_media_id,
+        ], $lookbooks), LookbookImageSizes::TILE);
+
+        $tiles = [];
+        foreach ($this->summaries($lookbooks, $locale) as $index => $summary) {
+            $tiles[] = [...$summary, 'responsive_image' => $images[$index] ?? null];
+        }
+
+        return $tiles;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function detail(Lookbook $lookbook, string $locale): array
