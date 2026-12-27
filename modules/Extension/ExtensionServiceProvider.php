@@ -92,6 +92,7 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\OtpSenders;
@@ -298,7 +299,11 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
     {
         $this->prunableModels([OperationTaskRun::class]);
         $permissions->register(OperationTaskController::RUN_PERMISSION, 'extension::texts.operations.run_permission');
-        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {});
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('plugins.health', 'vani:plugin:health', 'extension::texts.operations.plugin_health.label', 'extension::texts.operations.plugin_health.description', OperationTask::MONITORING));
+            $tasks->define(new OperationTask('plugins.doctor', 'vani:plugin:doctor', 'extension::texts.operations.plugin_doctor.label', 'extension::texts.operations.plugin_doctor.description', OperationTask::MONITORING));
+            $tasks->define(new OperationTask('plugins.finish-draining', 'vani:plugin:finish-draining', 'extension::texts.operations.finish_draining.label', 'extension::texts.operations.finish_draining.description', OperationTask::MONITORING, run: OperationTask::RUN_NOW));
+        });
         Event::listen(CommandStarting::class, fn (CommandStarting $event) => $this->app->make(OperationRunRecorder::class)->commandStarting($event));
         Event::listen(CommandFinished::class, fn (CommandFinished $event) => $this->app->make(OperationRunRecorder::class)->commandFinished($event));
         if ($this->app->runningInConsole()) {

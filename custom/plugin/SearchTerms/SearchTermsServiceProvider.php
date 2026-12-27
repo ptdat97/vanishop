@@ -7,6 +7,7 @@ namespace Plugin\SearchTerms;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Catalog\Events\ProductsSearched;
 use Modules\Extension\PluginServiceProvider;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Plugin\SearchTerms\Console\PruneSearchTermsCommand;
 use Plugin\SearchTerms\Infrastructure\SearchTermStats;
 
@@ -32,6 +33,9 @@ final class SearchTermsServiceProvider extends PluginServiceProvider
         $this->schedule(function (Schedule $schedule): void {
             $schedule->command('vani:search-terms:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
         });
+        $this->operationTasks([
+            new OperationTask('search-terms.prune', 'vani:search-terms:prune', 'vani-search-terms::texts.operations.prune.label', 'vani-search-terms::texts.operations.prune.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW),
+        ]);
         $this->adminMenuTab('catalog', 'search-terms', 'vani-search-terms::texts.tab', 'admin.plugins.vani-search-terms.index', 'catalog.view', 76);
         $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
         $this->adminPages('SearchTerms', $this->pluginPath('Resources/js/Pages'));

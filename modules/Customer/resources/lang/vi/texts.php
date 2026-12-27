@@ -81,7 +81,8 @@ return [
         'help' => 'Khách điền họ tên, email, SĐT, mật khẩu. Email hoặc SĐT trùng khách đã đặt hàng thì luôn phải xác minh trước khi nhận lịch sử đơn. Chọn OTP mà chưa có plugin gửi mã tới SĐT thì dùng link email.',
     ],
     'operations' => [
-        'replay' => ['label' => 'Chuyển nốt dữ liệu hồ sơ đã gộp', 'description' => 'Chuyển điểm, voucher, lượt dùng mã còn kẹt ở hồ sơ khách đã gộp sang hồ sơ được giữ, và huỷ phần của khách đã ẩn danh.'],
+        'replay' => ['label' => 'Chuyển nốt dữ liệu hồ sơ đã gộp', 'description' => 'Chuyển điểm, voucher, lượt dùng mã còn kẹt ở hồ sơ khách đã gộp sang hồ sơ được giữ, và huỷ phần của khách đã ẩn danh. Hằng đêm xét 7 ngày qua; chạy ngay xét 90 ngày.'],
+        'prune_tokens' => ['label' => 'Dọn phiên đăng nhập hết hạn', 'description' => 'Xoá mã đăng nhập API của khách đã hết hạn hơn 24 giờ. Không đăng xuất phiên còn hạn.'],
     ],
     'tabs' => [
         'customers_customers' => 'Khách hàng',

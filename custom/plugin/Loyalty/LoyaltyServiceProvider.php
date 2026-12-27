@@ -130,7 +130,7 @@ final class LoyaltyServiceProvider extends PluginServiceProvider
         });
         $this->operationTasks([
             new OperationTask('loyalty.expire', 'vani:loyalty:expire', 'vani-loyalty::texts.operations.expire.label', 'vani-loyalty::texts.operations.expire.description', OperationTask::CUSTOMERS, run: OperationTask::RUN_NOW),
-            new OperationTask('loyalty.replay', 'vani:loyalty:replay', 'vani-loyalty::texts.operations.replay.label', 'vani-loyalty::texts.operations.replay.description', OperationTask::CUSTOMERS),
+            new OperationTask('loyalty.replay', 'vani:loyalty:replay', 'vani-loyalty::texts.operations.replay.label', 'vani-loyalty::texts.operations.replay.description', OperationTask::CUSTOMERS, manualCommand: 'vani:loyalty:replay --days=90'),
             new OperationTask('loyalty.tiers', 'vani:loyalty:tiers', 'vani-loyalty::texts.operations.tiers.label', 'vani-loyalty::texts.operations.tiers.description', OperationTask::CUSTOMERS),
             new OperationTask('loyalty.verify', 'vani:loyalty:verify', 'vani-loyalty::texts.operations.verify.label', 'vani-loyalty::texts.operations.verify.description', OperationTask::CUSTOMERS),
         ]);

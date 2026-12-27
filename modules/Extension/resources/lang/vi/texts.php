@@ -207,5 +207,8 @@ return [
             'seconds' => ':value giây',
             'minutes' => ':minutes phút :seconds giây',
         ],
+        'plugin_health' => ['label' => 'Kiểm tra kết nối plugin', 'description' => 'Kiểm tra cấu hình và kết nối của các plugin đang bật (cổng thanh toán, hãng vận chuyển…), cập nhật kết quả ở trang Plugin.'],
+        'plugin_doctor' => ['label' => 'Chẩn đoán plugin', 'description' => 'Tìm plugin thiếu phụ thuộc, không tương thích hoặc cần nâng cấp. Chỉ báo, không tự sửa. Chạy sau khi cập nhật phiên bản; plugin cần nâng cấp thì bấm Nâng cấp ở trang Plugin.'],
+        'finish_draining' => ['label' => 'Hoàn tất ngừng plugin', 'description' => 'Tắt các plugin đang ngừng đã xử lý hết giao dịch dở dang.'],
     ],
 ];

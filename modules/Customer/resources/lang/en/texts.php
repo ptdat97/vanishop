@@ -81,7 +81,8 @@ return [
         'help' => 'Customers enter name, email, phone and password. If the email or phone matches a customer who already ordered, verification is always required before the order history is claimed. Choosing OTP without a plugin that can reach phones falls back to the email link.',
     ],
     'operations' => [
-        'replay' => ['label' => 'Finish moving merged profiles', 'description' => 'Moves points, vouchers and code usage left on merged customer profiles to the kept profile, and clears what remains for anonymised customers.'],
+        'replay' => ['label' => 'Finish moving merged profiles', 'description' => 'Moves points, vouchers and code usage left on merged customer profiles to the kept profile, and clears what remains for anonymised customers. Nightly runs cover the last 7 days; run now covers 90 days.'],
+        'prune_tokens' => ['label' => 'Prune expired sign-ins', 'description' => 'Deletes customer API sign-in tokens that expired more than 24 hours ago. Active sessions stay signed in.'],
     ],
     'tabs' => [
         'customers_customers' => 'Customers',

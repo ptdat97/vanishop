@@ -54,5 +54,8 @@ return [
         'metrics' => ['label' => 'Chụp số liệu vận hành', 'description' => 'Ghi số thanh toán chờ, outbox tồn đọng… vào Pulse và nhịp tim scheduler cho /health.'],
         'durable_cache' => ['label' => 'Dọn cache hết hạn', 'description' => 'Xoá dòng hết hạn của bảng cache và cache_durable (token, bản xem trước nhập file).'],
         'backup' => ['label' => 'Sao lưu', 'description' => 'Sao lưu cơ sở dữ liệu và file dữ liệu lên kho sao lưu. Chạy ngay tạo một bản sao lưu đầy đủ.'],
+        'backup_monitor' => ['label' => 'Kiểm tra bản sao lưu', 'description' => 'Kiểm tra kho sao lưu có bản mới và chưa vượt dung lượng. Báo lỗi khi bản mới nhất quá cũ: chạy tác vụ Sao lưu rồi kiểm tra lại.'],
+        'backup_clean' => ['label' => 'Dọn bản sao lưu cũ', 'description' => 'Xoá bản sao lưu quá thời hạn giữ. Bản mới nhất luôn được giữ lại.'],
+        'backup_drill' => ['label' => 'Diễn tập khôi phục', 'description' => 'Tạo một bản sao lưu đầy đủ, nạp vào cơ sở dữ liệu tạm rồi so với dữ liệu thật; không đụng dữ liệu đang chạy. Nên chạy mỗi quý, ngoài giờ cao điểm. Chạy nền, không giới hạn thời gian.'],
     ],
 ];

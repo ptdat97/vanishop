@@ -207,5 +207,8 @@ return [
             'seconds' => ':value s',
             'minutes' => ':minutes min :seconds s',
         ],
+        'plugin_health' => ['label' => 'Check plugin connections', 'description' => 'Checks the configuration and connections of enabled plugins (payment gateways, carriers…) and updates the result on the Plugins page.'],
+        'plugin_doctor' => ['label' => 'Diagnose plugins', 'description' => 'Finds plugins with missing dependencies, incompatibilities or pending upgrades. Reports only. Run after a release; upgrade plugins from the Plugins page.'],
+        'finish_draining' => ['label' => 'Finish stopping plugins', 'description' => 'Disables stopping plugins that have no pending transactions left.'],
     ],
 ];

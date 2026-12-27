@@ -163,7 +163,8 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         });
 
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
-            $tasks->define(new OperationTask('customers.replay', 'vani:customers:replay', 'customer::texts.operations.replay.label', 'customer::texts.operations.replay.description', OperationTask::CUSTOMERS));
+            $tasks->define(new OperationTask('customers.replay', 'vani:customers:replay', 'customer::texts.operations.replay.label', 'customer::texts.operations.replay.description', OperationTask::CUSTOMERS, manualCommand: 'vani:customers:replay --days=90'));
+            $tasks->define(new OperationTask('customers.prune-tokens', 'sanctum:prune-expired --hours=24', 'customer::texts.operations.prune_tokens.label', 'customer::texts.operations.prune_tokens.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
         });
         if ($this->app->runningInConsole()) {
             $this->commands([ReplayProfileEventsCommand::class]);

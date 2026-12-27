@@ -68,6 +68,11 @@ function visit(page?: number, perPage = props.pagination.per_page): void {
     list.visit({ page, per_page: perPage });
 }
 
+/** Bảng của lệnh Artisan phải giữ nguyên dòng, cuộn ngang thay vì ngắt. */
+function isTable(output: string): boolean {
+    return /^\+-{2,}/m.test(output);
+}
+
 const columns = [
     { key: 'started_at', label: t('extension::admin.operations_show.started_at'), class: 'whitespace-nowrap text-xs' },
     { key: 'trigger', label: t('extension::admin.operations_show.trigger'), class: 'whitespace-nowrap text-xs' },
@@ -154,7 +159,7 @@ const columns = [
             <template #cell-duration="{ row }">{{ row.duration ?? '—' }}</template>
             <template #cell-output="{ row }">
                 <pre v-if="row.error" class="max-w-2xl break-words whitespace-pre-wrap text-red-700">{{ row.error }}</pre>
-                <pre v-if="row.output" class="max-h-48 max-w-2xl overflow-auto break-words whitespace-pre-wrap text-slate-600">{{ row.output }}</pre>
+                <pre v-if="row.output" class="max-h-48 max-w-2xl overflow-auto text-slate-600" :class="isTable(row.output) ? 'whitespace-pre' : 'break-words whitespace-pre-wrap'">{{ row.output }}</pre>
                 <template v-if="!row.error && !row.output">—</template>
             </template>
         </DataTable>

@@ -9,8 +9,8 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Một tác vụ vận hành hiện ở Admin → Hệ thống → Tác vụ vận hành: lệnh Artisan chạy theo lịch hoặc chạy tay để giữ dữ liệu
- * đúng (hết hạn thanh toán, dựng lại danh sách sản phẩm, dọn log…). Lệnh quản trị hệ thống (cài đặt, plugin, nhân viên)
- * không khai ở đây.
+ * đúng (hết hạn thanh toán, dựng lại danh sách sản phẩm, dọn log…). Lệnh quản trị hệ thống (cài đặt, bật/tắt plugin, nhân
+ * viên) không khai ở đây.
  *
  * `command` là dòng lệnh đúng như khi đăng ký lịch (vd. `vani:product-views:flush --compact`): trang đọc lịch chạy và ghi
  * nhận lượt chạy theo dòng này. `manualCommand` là dòng lệnh khi nhân viên bấm "Chạy ngay" (mặc định bằng `command`), vd.

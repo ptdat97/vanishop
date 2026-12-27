@@ -1,5 +1,8 @@
 <?php
 
+use Illuminate\Console\Application as ConsoleApplication;
+use Illuminate\Console\Scheduling\Event as ScheduledEvent;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Artisan;
@@ -7,6 +10,7 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Extension\Application\Operations\ArtisanProcess;
 use Modules\Extension\Application\Operations\OperationLocks;
@@ -68,6 +72,28 @@ it('không đưa lệnh quản trị hệ thống vào danh mục', function () 
         ->not->toContain('vani:admin-path')
         ->not->toContain('vani:staff:create-owner')
         ->not->toContain('vani:production:check');
+});
+
+it('mọi lệnh chạy theo lịch của Core đều có trong danh mục, trừ lệnh nội bộ của framework', function () {
+    // auth:clear-resets nhận tên broker làm tham số vị trí; horizon:snapshot và vani:pulse:digest chỉ phục vụ màn giám sát riêng.
+    $internal = ['auth:clear-resets', 'horizon:snapshot', 'vani:pulse:digest'];
+    $lines = array_map(fn (OperationTask $task): string => $task->command, app(OperationTaskRegistry::class)->all());
+    $scheduled = collect(app(Schedule::class)->events())
+        ->map(fn (ScheduledEvent $event): string => trim(Str::after((string) $event->command, ConsoleApplication::artisanBinary().' ')))
+        ->reject(fn (string $line): bool => $line === '' || in_array(explode(' ', $line)[0], $internal, true));
+
+    expect($scheduled)->not->toBeEmpty()
+        ->and($scheduled->diff($lines)->values()->all())->toBe([]);
+});
+
+it('sửa số đang giữ và diễn tập khôi phục là tác vụ riêng, không lẫn với lượt chạy theo lịch', function () {
+    $tasks = app(OperationTaskRegistry::class);
+
+    expect($tasks->find('inventory.verify')->manualCommand)->toBe('vani:inventory:verify')
+        ->and($tasks->find('inventory.repair-reserved')->manualCommand)->toBe('vani:inventory:verify --repair-reserved')
+        ->and(app(OperationSchedules::class)->describe('vani:inventory:verify --repair-reserved'))->toBeNull()
+        ->and($tasks->find('backup.drill')->unlimited)->toBeTrue()
+        ->and(app(OperationSchedules::class)->describe($tasks->find('backup.drill')->command))->toBeNull();
 });
 
 it('đọc lịch từ scheduler theo dòng lệnh', function () {

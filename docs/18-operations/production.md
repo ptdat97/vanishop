@@ -757,7 +757,17 @@ Container chạy thêm Horizon (worker `queue:work database` vẫn chạy nhưng
 
 ### Tác vụ vận hành trong Admin
 
-Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) hiện ở **Admin → Hệ thống → Tác vụ vận hành**, giống trang Index Management của Magento. Lệnh quản trị hệ thống (14.1, 14.2, 14.8) chỉ chạy bằng dòng lệnh.
+Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) hiện ở **Admin → Hệ thống → Tác vụ vận hành**, giống trang Index Management của Magento. Mọi lệnh chạy theo lịch đều có ở đây, trừ `auth:clear-resets`, `horizon:snapshot`, `vani:pulse:digest`. Lệnh cài đặt và kiểm tra bản phát hành (14.1), bật/gỡ plugin (14.2) và lệnh dev (14.8) không có trong danh sách: plugin, đường dẫn Admin và nhân viên có màn hình Admin riêng, phần còn lại chỉ chạy bằng dòng lệnh.
+
+Tác vụ nhân viên dùng khi có sự cố:
+
+| Tình huống | Tác vụ |
+|---|---|
+| Đối soát tồn báo lệch số đang giữ | *Sửa số đang giữ* (`vani:inventory:verify --repair-reserved`). Lệch tồn thực tế thì phải kiểm kê |
+| Plugin bật lại sau khi tắt lâu hơn 7 ngày | *Bù điểm bị sót*, *Chuyển nốt dữ liệu hồ sơ đã gộp*: chạy ngay xét 90 ngày |
+| Vừa cập nhật phiên bản | *Chẩn đoán plugin*, rồi bấm Nâng cấp ở trang Plugin |
+| Nghi mất kết nối cổng thanh toán, hãng vận chuyển | *Kiểm tra kết nối plugin* |
+| Cảnh báo sao lưu, hoặc đến kỳ diễn tập mỗi quý | *Kiểm tra bản sao lưu*, *Sao lưu*, *Diễn tập khôi phục* (cần quyền tạo DB tạm, §9) |
 
 - **Danh sách tác vụ:** mỗi dòng có nhóm, lịch chạy (đọc từ scheduler), lần chạy gần nhất, thời gian chạy và nguồn chạy. Nguồn chạy là *Lịch / dòng lệnh* hoặc *Nhân viên*. Trạng thái gồm *Bình thường*, *Đang chờ*, *Đang chạy*, *Lỗi*, *Trễ lịch*, *Bị ngắt* và *Chưa chạy*:
   - *Trễ lịch*: lượt theo lịch đã đến hạn hơn 10 phút mà chưa chạy, thường do cron dừng hoặc khoá `withoutOverlapping` còn sót (§6).
@@ -765,7 +775,7 @@ Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) 
 - **Chạy ngay:** chọn một hoặc nhiều tác vụ (tối đa 50) hoặc bấm ở trang chi tiết. Lệnh chạy với tham số cố định của tác vụ, ví dụ `vani:catalog:refresh-collections --all` hay `vani:page-cache:invalidate --all`. Mỗi tác vụ thuộc một trong hai loại chạy, module hoặc plugin khai khi đăng ký. Danh sách có cột và bộ lọc *Loại chạy*, hộp xác nhận ghi tác vụ nào chạy luôn, tác vụ nào chạy ngầm:
   - *Chạy luôn*: tác vụ xong trong vài giây (hết hạn giữ hàng, hết hạn thanh toán, dọn dữ liệu theo ngày, xoá cache, cảnh báo, số liệu) chạy trong tiến trình `php artisan …` riêng, request của Admin chờ tối đa 30 giây. Kết quả hiện ngay, không cần worker. Quá 30 giây thì tiến trình bị dừng và lượt đó ghi lỗi. Bấm nhiều tác vụ một lần thì cả request dừng trong khoảng 45 giây (dưới giới hạn 60 giây mặc định của nginx); tác vụ chưa kịp chạy tự chuyển sang chạy ngầm. PHP-FPM cần tìm được binary PHP CLI: Symfony tự tìm (`/usr/bin/php` khi đã cài `php8.4-cli`), hoặc đặt biến môi trường `PHP_BINARY` cho pool FPM. Không mở được tiến trình thì lượt đó ghi lỗi kèm thông báo kiểm tra binary PHP.
   - *Chạy ngầm* (mặc định): tác vụ dài hoặc gọi dịch vụ ngoài chạy bằng job trên queue `bulk` (§6), tối đa 600 giây.
-  - *Chạy ngầm không giới hạn thời gian* (hiện có *Tạo trước ảnh thu nhỏ*, chỉ dùng cho tác vụ không có lịch): job chỉ mở tiến trình `php artisan …` tách rời trên máy của worker rồi kết thúc, nên lệnh chạy đến khi xong. Đầu ra ghi vào `storage/logs/operations/<mã tác vụ>.log`, lịch sử giữ phần cuối file. Nếu tiến trình không khởi động được (sau 2 phút chưa tự ghi nhận) thì tác vụ thành *Bị ngắt*. Khi không kiểm tra được PID, ngưỡng là 24 giờ. Tiến trình này không do supervisor quản lý: deploy không dừng nó, khởi động lại máy thì mất.
+  - *Chạy ngầm không giới hạn thời gian* (hiện có *Tạo trước ảnh thu nhỏ* và *Diễn tập khôi phục*, chỉ dùng cho tác vụ không có lịch): job chỉ mở tiến trình `php artisan …` tách rời trên máy của worker rồi kết thúc, nên lệnh chạy đến khi xong. Đầu ra ghi vào `storage/logs/operations/<mã tác vụ>.log`, lịch sử giữ phần cuối file. Nếu tiến trình không khởi động được (sau 2 phút chưa tự ghi nhận) thì tác vụ thành *Bị ngắt*. Khi không kiểm tra được PID, ngưỡng là 24 giờ. Tiến trình này không do supervisor quản lý: deploy không dừng nó, khởi động lại máy thì mất.
   - Tác vụ đang chạy theo lịch thì lượt chạy tay bị bỏ qua (dùng chung khoá `withoutOverlapping`); tác vụ không có lịch có khoá riêng. Tác vụ đang chờ hoặc đang chạy thì không nhận thêm lượt, kể cả khi hai người bấm cùng lúc.
   - Lượt chạy tay quá giờ thì tác vụ thành *Lỗi* và khoá được nhả. Nếu tiến trình chết đột ngột (hết bộ nhớ, tắt máy), khoá tự hết sau giới hạn thời gian của lượt đó cộng 1 phút, rồi lịch chạy lại bình thường.
   - Plugin bị tắt trong lúc lượt chạy còn chờ thì lượt đó bị bỏ qua, ghi lý do trong lịch sử.

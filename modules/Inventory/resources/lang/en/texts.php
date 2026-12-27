@@ -54,5 +54,6 @@ return [
         'verify' => ['label' => 'Verify stock', 'description' => 'Checks stock against the movement ledger, reserved quantities against active holds and that nothing is negative. Records results only.'],
         'notice_low_stock' => ['label' => 'Report low stock', 'description' => 'Finds SKUs on sale that have just become low or out of stock and emails staff. Each SKU is reported once until it is restocked.'],
         'sync_grid' => ['label' => 'Rebuild stock grid', 'description' => 'Recalculates sellable quantities in the Admin stock grid for every SKU.'],
+        'repair_reserved' => ['label' => 'Repair reserved quantities', 'description' => 'Recalculates reserved quantities from active holds and records the change in the movement ledger. Use when Verify stock reports reserved differences. On-hand stock is unchanged; on-hand differences need a stock count.'],
     ],
 ];

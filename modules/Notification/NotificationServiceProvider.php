@@ -51,8 +51,10 @@ use Modules\Payment\Events\RefundAwaitingPayout;
 use Modules\Payment\Events\RefundCompleted;
 use Modules\Returns\Events\ReturnRequested;
 use Modules\Returns\Events\ReturnStatusChanged;
+use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\ModuleServiceProvider;
 
@@ -154,6 +156,9 @@ final class NotificationServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('vani:notifications:release-marketing')->everyFiveMinutes()->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
+            $tasks->define(new OperationTask('notifications.release-marketing', 'vani:notifications:release-marketing', 'notification::texts.operations.release_marketing.label', 'notification::texts.operations.release_marketing.description', OperationTask::CUSTOMERS, run: OperationTask::RUN_NOW));
         });
         if ($this->app->runningInConsole()) {
             $this->commands([ReleaseMarketingCommand::class]);

@@ -54,5 +54,8 @@ return [
         'metrics' => ['label' => 'Snapshot operational metrics', 'description' => 'Records pending payments, outbox backlog… to Pulse and the scheduler heartbeat for /health.'],
         'durable_cache' => ['label' => 'Prune expired cache', 'description' => 'Deletes expired rows from the cache and cache_durable tables (tokens, import previews).'],
         'backup' => ['label' => 'Backup', 'description' => 'Backs up the database and data files to the backup storage. Run now creates a full backup.'],
+        'backup_monitor' => ['label' => 'Check backups', 'description' => 'Checks that the backup storage has a recent backup and is within its size limit. Fails when the latest backup is too old: run the Backup task, then check again.'],
+        'backup_clean' => ['label' => 'Clean old backups', 'description' => 'Deletes backups past their retention period. The latest backup is always kept.'],
+        'backup_drill' => ['label' => 'Restore drill', 'description' => 'Creates a full backup, loads it into a temporary database and compares it with live data; live data is not touched. Run every quarter, outside peak hours. Runs in the background with no time limit.'],
     ],
 ];

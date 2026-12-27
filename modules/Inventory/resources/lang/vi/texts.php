@@ -54,5 +54,6 @@ return [
         'verify' => ['label' => 'Đối soát tồn kho', 'description' => 'Kiểm tra tồn khớp sổ biến động, số đang giữ khớp hàng giữ và không có tồn âm. Chỉ ghi kết quả, không tự sửa.'],
         'notice_low_stock' => ['label' => 'Báo hàng sắp hết', 'description' => 'Tìm SKU đang bán vừa sắp hết hoặc hết hàng rồi gửi email cho nhân viên. Mỗi SKU chỉ báo một lần cho tới khi có hàng lại.'],
         'sync_grid' => ['label' => 'Tính lại lưới tồn', 'description' => 'Tính lại số bán được trên lưới tồn kho trong Admin cho mọi SKU.'],
+        'repair_reserved' => ['label' => 'Sửa số đang giữ', 'description' => 'Tính lại số đang giữ theo các lượt giữ hàng còn hiệu lực và ghi vào sổ biến động. Dùng khi Đối soát tồn kho báo lệch số đang giữ. Tồn thực tế không đổi; lệch tồn thực tế thì phải kiểm kê.'],
     ],
 ];

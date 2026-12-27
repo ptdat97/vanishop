@@ -10,6 +10,7 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Tác vụ vận hành:** thêm `backup.monitor`, `backup.clean`, `backup.drill`, `plugins.health`, `plugins.doctor`, `plugins.finish-draining`, `notifications.release-marketing`, `customers.prune-tokens`, `inventory.repair-reserved` và `search-terms.prune` (`vani.search-terms`). Chạy ngay `customers.replay`, `loyalty.replay` xét 90 ngày. Mọi lệnh Core chạy theo lịch phải khai `OperationTask` (test ở `OperationTasksTest`). Hợp đồng không đổi; plugin không cần sửa.
 - **Mới — bổ sung cho storefront ngoài (G54–G58 của vanishop-nextjs), chỉ thêm, plugin không cần sửa:**
   - `GET/PATCH /me` và `POST /me/phone/verify` có `can_verify_phone`: số chưa xác minh và cửa hàng có kênh gửi mã tới số đó.
   - `GET /store` → `extensions["vani.compliance-vn"].moit_badge`: URL ảnh biểu tượng của Bộ Công Thương, có khi đã chọn ảnh và nhập link.

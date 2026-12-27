@@ -175,6 +175,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
             $tasks->define(new OperationTask('inventory.release-expired', 'vani:inventory:release-expired', 'inventory::texts.operations.release_expired.label', 'inventory::texts.operations.release_expired.description', OperationTask::INVENTORY, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('inventory.notice-low-stock', 'vani:inventory:notice-low-stock', 'inventory::texts.operations.notice_low_stock.label', 'inventory::texts.operations.notice_low_stock.description', OperationTask::INVENTORY, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('inventory.verify', 'vani:inventory:verify', 'inventory::texts.operations.verify.label', 'inventory::texts.operations.verify.description', OperationTask::INVENTORY));
+            $tasks->define(new OperationTask('inventory.repair-reserved', 'vani:inventory:verify --repair-reserved', 'inventory::texts.operations.repair_reserved.label', 'inventory::texts.operations.repair_reserved.description', OperationTask::INVENTORY));
             $tasks->define(new OperationTask('inventory.sync-stock-grid', 'vani:inventory:sync-stock-grid', 'inventory::texts.operations.sync_grid.label', 'inventory::texts.operations.sync_grid.description', OperationTask::INVENTORY));
         });
 

@@ -100,4 +100,7 @@ return [
         'title' => 'Message the customer',
     ],
     'personal_data' => ['label' => 'Messages sent to the customer'],
+    'operations' => [
+        'release_marketing' => ['label' => 'Send held marketing messages', 'description' => 'Sends marketing messages held outside the allowed hours. Outside those hours they keep waiting.'],
+    ],
 ];

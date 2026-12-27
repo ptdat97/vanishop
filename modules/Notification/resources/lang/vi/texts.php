@@ -100,4 +100,7 @@ return [
         'title' => 'Nhắn khách',
     ],
     'personal_data' => ['label' => 'Tin đã gửi cho khách'],
+    'operations' => [
+        'release_marketing' => ['label' => 'Gửi tin quảng cáo đang chờ', 'description' => 'Gửi các tin quảng cáo bị giữ lại vì ngoài khung giờ được phép. Ngoài khung giờ thì tin vẫn chờ.'],
+    ],
 ];

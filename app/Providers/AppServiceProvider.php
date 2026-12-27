@@ -103,6 +103,9 @@ class AppServiceProvider extends ServiceProvider
             $tasks->define(new OperationTask('metrics.snapshot', 'vani:metrics:snapshot', 'shared::texts.operations.metrics.label', 'shared::texts.operations.metrics.description', OperationTask::MONITORING, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('cache.prune-durable', 'vani:cache:prune-durable', 'shared::texts.operations.durable_cache.label', 'shared::texts.operations.durable_cache.description', OperationTask::CLEANUP, run: OperationTask::RUN_NOW));
             $tasks->define(new OperationTask('backup.run', 'backup:run', 'shared::texts.operations.backup.label', 'shared::texts.operations.backup.description', OperationTask::MONITORING));
+            $tasks->define(new OperationTask('backup.monitor', 'backup:monitor', 'shared::texts.operations.backup_monitor.label', 'shared::texts.operations.backup_monitor.description', OperationTask::MONITORING));
+            $tasks->define(new OperationTask('backup.clean', 'backup:clean', 'shared::texts.operations.backup_clean.label', 'shared::texts.operations.backup_clean.description', OperationTask::MONITORING));
+            $tasks->define(new OperationTask('backup.drill', 'vani:backup:drill --fresh --with-files', 'shared::texts.operations.backup_drill.label', 'shared::texts.operations.backup_drill.description', OperationTask::MONITORING, unlimited: true));
         });
         $this->app->make(Extensions::class)->tag([OpenAlertsWidget::class], DashboardWidget::TAG);
         $this->app->make(Extensions::class)->tag([InternationalPhonePolicy::class], PhoneNumberPolicy::TAG);
