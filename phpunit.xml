@@ -50,8 +50,8 @@
         <include>
             <directory>app</directory>
             <directory>modules</directory>
-            <directory>custom/plugin-base</directory>
-            <directory>custom/plugin</directory>
+            <!-- Cả custom: gồm plugin-base và plugin (nếu có). Ghi riêng custom/plugin thì bước type coverage của Pest dừng khi thư mục đó vắng mặt. -->
+            <directory>custom</directory>
         </include>
         <exclude>
             <directory>modules/*/Tests</directory>
