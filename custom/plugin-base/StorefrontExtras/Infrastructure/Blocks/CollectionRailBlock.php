@@ -9,9 +9,10 @@ use Modules\Catalog\Contracts\ContentImages;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
+use Plugin\StorefrontExtras\Infrastructure\Layout;
 use Plugin\StorefrontExtras\Infrastructure\Links;
 
-/** Dải bộ sưu tập: tên trên ảnh bìa của chính bộ sưu tập. Bộ sưu tập ẩn bị bỏ, thiếu ảnh bìa thì hiện trên nền trơn. */
+/** Nhóm bộ sưu tập: tên trên ảnh bìa của chính bộ sưu tập. Bộ sưu tập ẩn bị bỏ, thiếu ảnh bìa thì hiện trên nền trơn. */
 final class CollectionRailBlock implements StorefrontBlock
 {
     private const int COLLECTIONS = 10;
@@ -38,6 +39,7 @@ final class CollectionRailBlock implements StorefrontBlock
             FieldDefinition::repeater('collections', 'vani-storefront-extras::texts.products.collections', [
                 FieldDefinition::select('collection', 'vani-storefront-extras::storefront.collection', array_column($this->catalog->search('collection', '', app()->getLocale(), 200), 'name', 'id')),
             ], max: self::COLLECTIONS),
+            Layout::field(),
             Links::field(),
         ];
     }
@@ -51,6 +53,7 @@ final class CollectionRailBlock implements StorefrontBlock
         $visible = $ids === [] ? [] : $this->catalog->visible('collection', $ids, $locale);
         $images = $visible === [] ? [] : $this->contentImages->resolve($this->catalog->collectionCovers(array_keys($visible)), ExtrasImageSizes::COLLECTION);
 
+        $layout = Layout::of($config, Layout::RAIL);
         $collections = [];
         foreach ($ids as $id) {
             if (isset($visible[$id])) {
@@ -61,7 +64,10 @@ final class CollectionRailBlock implements StorefrontBlock
             }
         }
 
-        return ['title' => trim((string) ($config['title'] ?? '')), 'links' => Links::of($config), 'collections' => $collections];
+        return [
+            'title' => trim((string) ($config['title'] ?? '')), 'layout' => $layout, 'links' => Links::of($config),
+            'collections' => $layout === Layout::MOSAIC ? array_slice($collections, 0, Layout::MOSAIC_MAX) : $collections,
+        ];
     }
 
     public function view(): string

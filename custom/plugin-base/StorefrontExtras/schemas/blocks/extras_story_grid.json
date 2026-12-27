@@ -21,9 +21,11 @@
         "layout": {
             "type": "string",
             "enum": [
-                "mosaic",
-                "rail"
-            ]
+                "rail",
+                "grid",
+                "mosaic"
+            ],
+            "description": "Bố cục: dải trượt ngang, lưới đều, hoặc một ô lớn và các ô nhỏ."
         },
         "tone": {
             "type": "string",

@@ -1,10 +1,11 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Khối trang chủ extras_collection_rail",
-    "description": "Dải bộ sưu tập, ảnh là ảnh bìa của bộ sưu tập.",
+    "description": "Nhóm bộ sưu tập, ảnh là ảnh bìa của bộ sưu tập.",
     "type": "object",
     "required": [
         "title",
+        "layout",
         "links",
         "collections"
     ],
@@ -117,6 +118,15 @@
                     }
                 }
             }
+        },
+        "layout": {
+            "type": "string",
+            "enum": [
+                "rail",
+                "grid",
+                "mosaic"
+            ],
+            "description": "Bố cục: dải trượt ngang, lưới đều, hoặc một ô lớn và các ô nhỏ."
         }
     }
 }

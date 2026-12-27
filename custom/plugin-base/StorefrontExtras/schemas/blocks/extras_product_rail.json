@@ -1,10 +1,11 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Khối trang chủ extras_product_rail",
-    "description": "Dải sản phẩm trượt ngang.",
+    "description": "Nhóm sản phẩm từ một nguồn hàng.",
     "type": "object",
     "required": [
         "overline",
+        "layout",
         "title",
         "tone",
         "links",
@@ -51,6 +52,15 @@
             "items": {
                 "$ref": "../../../../../docs/api/schemas/storefront/product-card.v1.json"
             }
+        },
+        "layout": {
+            "type": "string",
+            "enum": [
+                "rail",
+                "grid",
+                "mosaic"
+            ],
+            "description": "Bố cục: dải trượt ngang, lưới đều, hoặc một ô lớn và các ô nhỏ."
         }
     }
 }

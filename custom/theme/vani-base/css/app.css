@@ -675,6 +675,28 @@ html:has(.vani-modal[open]) {
     line-height: 1.5;
 }
 
+/* Lưới đều của ô ảnh: số cột theo `data-count` để hàng cuối ít hở. */
+.vani-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--tile-columns, 2), minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.vani-tile-grid[data-count='1'] {
+    --tile-columns: 1;
+}
+
+/* Lưới sản phẩm có thẻ đầu lớn: thẻ đầu cao bằng hai hàng, ảnh giãn theo. */
+.vani-product-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+}
+
+.vani-product-mosaic > :first-child {
+    grid-column: span 2;
+}
+
 /* Lưới ghép tối đa 7 ô (`data-count`): ô đầu lớn; số ô chẵn thì ô cuối rộng gấp đôi để hàng cuối không hở. */
 .vani-mosaic {
     display: grid;
@@ -693,6 +715,44 @@ html:has(.vani-modal[open]) {
 }
 
 @media (width >= 48rem) {
+    .vani-tile-grid {
+        --tile-columns: 3;
+        gap: 1.25rem;
+    }
+
+    .vani-tile-grid[data-count='2'] {
+        --tile-columns: 2;
+    }
+
+    .vani-tile-grid:is([data-count='4'], [data-count='7'], [data-count='8']) {
+        --tile-columns: 4;
+    }
+
+    .vani-tile-grid[data-count='1'] > * {
+        aspect-ratio: 5 / 2;
+    }
+
+    .vani-product-mosaic {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 3.5rem 1.25rem;
+    }
+
+    .vani-product-mosaic > :first-child {
+        grid-row: span 2;
+    }
+
+    .vani-product-mosaic > :first-child,
+    .vani-product-mosaic > :first-child > :has(> .vani-product-card-media) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .vani-product-mosaic > :first-child > :has(> .vani-product-card-media),
+    .vani-product-mosaic > :first-child .vani-product-card-media {
+        flex: 1;
+        aspect-ratio: auto;
+    }
+
     .vani-rail-wide {
         --rail-items: 3.2;
     }

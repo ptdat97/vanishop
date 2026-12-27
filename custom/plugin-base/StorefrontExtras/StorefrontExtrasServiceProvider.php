@@ -17,9 +17,6 @@ use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerBadgeEnricher;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerProductEnricher;
 use Plugin\StorefrontExtras\Infrastructure\Bestsellers;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryTilesBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CollectionRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
@@ -60,7 +57,7 @@ final class StorefrontExtrasServiceProvider extends PluginServiceProvider
         $this->translations($this->pluginPath('Resources/lang'), 'vani-storefront-extras');
         $this->contribute(ImageSizeProvider::TAG, ExtrasImageSizes::class);
 
-        foreach ([HeroBlock::class, RichTextBlock::class, BestsellersBlock::class, VideoHeroBlock::class, SlideshowBlock::class, BannerGridBlock::class, CategoryGridBlock::class, FeaturedCollectionBlock::class, ProductTabsBlock::class, FeaturesBlock::class, ProductRailBlock::class, CategoryTilesBlock::class, CollectionRailBlock::class, StoryGridBlock::class] as $block) {
+        foreach ([HeroBlock::class, RichTextBlock::class, VideoHeroBlock::class, SlideshowBlock::class, FeaturedCollectionBlock::class, ProductTabsBlock::class, FeaturesBlock::class, ProductRailBlock::class, CategoryTilesBlock::class, CollectionRailBlock::class, StoryGridBlock::class] as $block) {
             $this->contribute(StorefrontBlock::TAG, $block);
         }
         $this->storefrontViews($this->pluginPath('Resources/views'), 'vani-storefront-extras');

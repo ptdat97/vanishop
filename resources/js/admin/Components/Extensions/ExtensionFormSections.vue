@@ -18,7 +18,7 @@ const error = (section: ExtensionSection, field: string): string | undefined => 
 </script>
 
 <template>
-    <AdminPanel as="section" v-for="section in sections" :key="`${section.plugin}:${section.key}`" class="space-y-3 p-4" :data-extension="`${section.plugin}:${section.key}`">
+    <AdminPanel as="section" v-for="section in sections" :key="`${section.plugin}:${section.key}`" class="space-y-3 p-4 [&_[id]]:scroll-mt-36" :data-extension="`${section.plugin}:${section.key}`">
         <h2 class="font-semibold">{{ section.label }}</h2>
         <FormField v-for="field in section.fields" :key="field.key" :label="field.label + (field.required ? ' *' : '')" :for="id(section, field.key)" :hint="field.help ?? undefined" :error="error(section, field.key)">
             <RichTextField v-if="field.type === 'rich_text'" v-model="values[section.input][section.key][field.key] as string | null" :label="field.label" :rows="3" />

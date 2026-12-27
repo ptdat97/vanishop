@@ -4,24 +4,35 @@
 
 return [
     'category_tiles_block' => [
-        'category_tiles' => 'Large category tiles',
+        'category_tiles' => 'Category group',
         'image' => 'Tile image',
         'image_help' => 'Leave empty to use the category image.',
     ],
     'collection_rail_block' => [
-        'collection_rail' => 'Collection carousel',
+        'collection_rail' => 'Collection group',
     ],
     'product_rail_block' => [
-        'default_12' => 'Default 12.',
-        'product_rail' => 'Product carousel',
+        'best_sellers' => 'Top selling',
+        'calculated_over' => 'Top selling calculated over',
+        'calculated_over_help' => 'Only for the Top selling source. Default 30 days.',
+        'number_products_1_24' => 'Number of products (1–24)',
+        'text_30_days' => '30 days',
+        'text_7_days' => '7 days',
+        'text_90_days' => '90 days',
+        'default_12' => 'Default 12. The one-large-tile layout fills its rows best with 5, 9 or 13 products.',
+        'product_rail' => 'Product group',
     ],
     'settings' => [
         'bestseller_badge_count' => 'Number of products with a "Bestseller" badge',
         'bestseller_badge_count_help' => 'The best-selling products of the last 30 days get a badge on their card and product page, updated hourly. 0 = no badge.',
     ],
+    'layout' => [
+        'grid' => 'Even grid',
+        'label' => 'Layout',
+        'mosaic' => 'One large tile and small tiles',
+        'rail' => 'Horizontal rail',
+    ],
     'story_grid_block' => [
-        'layout_mosaic' => 'One large tile and small tiles',
-        'layout_rail' => 'Horizontal carousel',
         'story_grid' => 'Story grid',
     ],
     'tone' => [
@@ -36,7 +47,6 @@ return [
         'cover' => 'Full-width slideshow (:width px)',
         'hero' => 'Slideshow and video poster (:width px)',
         'banner' => 'Banner grid (:width px)',
-        'category' => 'Category tile (:width px)',
         'collection' => 'Featured collection cover (:width px)',
         'card' => 'Product card in a block (:width px)',
         'content' => 'Rich text image (:width px)',
@@ -49,7 +59,6 @@ return [
         'mobile_image' => 'Mobile image (optional)',
         'main_image_required' => 'Choose the main image before the mobile image.',
         'slides' => 'Slides',
-        'cells' => 'Banner tiles',
         'items' => 'Features',
         'tabs' => 'Tabs',
         'image' => 'Image',
@@ -60,24 +69,6 @@ return [
         'icon' => 'Icon',
         'source' => 'Product source',
         'source_value' => 'Source slug or IDs',
-    ],
-    'banner_grid_block' => [
-        'banner_grid' => 'Banner grid',
-        'layout' => 'Layout',
-        'text_1_tile' => '1 tile',
-        'text_2_tiles_side_side' => '2 tiles side by side',
-        'text_3_tiles_1_large_2' => '3 tiles (1 large + 2 small)',
-        'text_4_tiles' => '4 tiles',
-    ],
-    'bestsellers_block' => [
-        'best_sellers' => 'Top selling',
-        'calculated_over' => 'Calculated over',
-        'default_8' => 'Default 8.',
-        'number_products_1_24' => 'Number of products (1–24)',
-        'text_30_days' => '30 days',
-        'text_7_days' => '7 days',
-        'text_90_days' => '90 days',
-        'title' => 'Title',
     ],
     'features_block' => [
         'fulfilment' => 'Fulfilment',

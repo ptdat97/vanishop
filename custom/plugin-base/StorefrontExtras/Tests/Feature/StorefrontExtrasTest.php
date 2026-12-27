@@ -27,16 +27,12 @@ use Modules\Extension\Testing\FakeDemoStore;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Contracts\OrderStatistics;
 use Modules\Shared\Contracts\Settings;
-use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Testing\StorefrontBlockContract;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerBadgeEnricher;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerProductEnricher;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\BannerGridBlock;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\BestsellersBlock;
-use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryTilesBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CollectionRailBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\FeaturedCollectionBlock;
@@ -71,13 +67,10 @@ StorefrontEnricherContract::define('vani.storefront-extras product', fn () => ap
 
     return [['id' => 7], ['id' => 8]];
 });
-StorefrontBlockContract::define('vani.storefront-extras bestsellers', fn () => app(BestsellersBlock::class), config: ['title' => 'Bán chạy', 'limit' => 4, 'days' => '30']);
 StorefrontBlockContract::define('vani.storefront-extras video hero', fn () => app(VideoHeroBlock::class), config: fn (): array => ['video' => extrasMedia('hero.mp4', 'video/mp4')->id, 'title' => 'Hè', 'autoplay' => true]);
 StorefrontBlockContract::define('vani.storefront-extras slideshow', fn () => app(SlideshowBlock::class), config: fn (): array => ['slides' => [['media' => extrasMedia('1.jpg')->id, 'title' => 'Mới']]]);
-StorefrontBlockContract::define('vani.storefront-extras banner grid', fn () => app(BannerGridBlock::class), config: fn (): array => ['layout' => '3', 'cells' => [['media' => extrasMedia('a.jpg')->id], ['media' => extrasMedia('b.jpg')->id]]]);
 StorefrontBlockContract::define('vani.storefront-extras product tabs', fn () => app(ProductTabsBlock::class), config: ['tabs' => [['label' => 'Mới', 'source' => 'newest']]]);
 StorefrontBlockContract::define('vani.storefront-extras features', fn () => app(FeaturesBlock::class), config: ['items' => [['icon' => 'truck', 'title' => 'Giao nhanh']]]);
-StorefrontBlockContract::define('vani.storefront-extras category grid', fn () => app(CategoryGridBlock::class), config: ['title' => 'Danh mục']);
 StorefrontBlockContract::define('vani.storefront-extras featured collection', fn () => app(FeaturedCollectionBlock::class), config: ['collection' => '0']);
 StorefrontBlockContract::define('vani.storefront-extras hero', fn () => app(HeroBlock::class), config: ['title' => 'Hè 2026', 'link_url' => '/thuong-hieu', 'link_label' => 'Xem']);
 StorefrontBlockContract::define('vani.storefront-extras rich text', fn () => app(RichTextBlock::class), config: ['body' => "Dòng 1\nDòng 2"]);
@@ -138,7 +131,7 @@ it('Bán chạy: theo số lượng đã bán, bỏ sản phẩm không còn bá
         ['product_id' => $hidden->id, 'quantity' => 9], ['product_id' => $this->s->product_id, 'quantity' => 5],
     ])));
 
-    $products = app(BestsellersBlock::class)->resolve(['limit' => 2, 'days' => '30'], 'vi')['products'];
+    $products = app(ProductRailBlock::class)->resolve(['source' => 'bestsellers', 'limit' => 2, 'days' => '30'], 'vi')['products'];
     expect(array_column($products, 'id'))->toBe([$this->s->product_id, $other->id]);
 });
 
@@ -148,10 +141,10 @@ it('Bán chạy: khai báo trước thẻ rồi dựng khối chỉ đọc cache
         $reads = [...$reads, ...array_filter($event->keys, fn (string $key): bool => str_starts_with($key, 'vani-extras:bestsellers:'))];
     });
 
-    $block = app(BestsellersBlock::class);
+    $block = app(ProductRailBlock::class);
     foreach (['30', '7'] as $days) {
-        $block->productIds(['limit' => 2, 'days' => $days], 'vi');
-        $block->resolve(['limit' => 2, 'days' => $days], 'vi');
+        $block->productIds(['source' => 'bestsellers', 'limit' => 2, 'days' => $days], 'vi');
+        $block->resolve(['source' => 'bestsellers', 'limit' => 2, 'days' => $days], 'vi');
     }
 
     expect($reads)->toBe(['vani-extras:bestsellers:30', 'vani-extras:bestsellers:7']);
@@ -219,16 +212,6 @@ it('trang chủ render khối StorefrontExtras và script của plugin', functio
     $this->get('/san-pham/'.$this->s->product->slug)->assertOk()->assertDontSee('data-vani-recommendation', false);
 });
 
-it('lưới banner: ô lớn (bố cục 1 ô, ô đầu của bố cục 3 ô) rộng cả khung, ô khác nửa khung — partial ảnh của theme tính sizes', function () {
-    [$a, $b] = [extrasMedia('a.jpg')->id, extrasMedia('b.jpg')->id];
-    $cells = app(BannerGridBlock::class)->resolve(['layout' => '3', 'cells' => [['media' => $a], ['media' => $b, 'link' => 'javascript:alert(1)']]], 'vi')['cells'];
-
-    expect(array_map(fn (array $cell) => [$cell['wide'], $cell['image_layout'], $cell['href']], $cells))->toBe([
-        [true, [1152, 1, 1], '#'],
-        [false, [1152, 2, 1], '#'],
-    ])->and(app(BannerGridBlock::class)->resolve(['layout' => '1', 'cells' => [['media' => $a]]], 'vi')['cells'][0]['wide'])->toBeTrue();
-});
-
 it('lặp slide kiểm tra ảnh từng mục, bỏ khoá lạ và theo dõi ảnh đã lưu', function () {
     Storage::fake('public');
     $image = T::seed(fn () => app(MediaLibrary::class)->store(UploadedFile::fake()->image('slide.jpg', 800, 600)));
@@ -245,7 +228,7 @@ it('lặp slide kiểm tra ảnh từng mục, bỏ khoá lạ và theo dõi ả
     $this->get('/')->assertSee('Mùa hè');
 });
 
-it('tải ảnh slideshow và banner theo batch; ô không có ảnh Thư viện bị bỏ', function () {
+it('tải ảnh slideshow và lưới câu chuyện theo batch; ô không có ảnh Thư viện bị bỏ', function () {
     $slideIds = [extrasMedia('slide-1.jpg')->id, extrasMedia('slide-2.jpg')->id, extrasMedia('slide-3.jpg')->id];
     $bannerIds = [extrasMedia('banner-1.jpg')->id, extrasMedia('banner-2.jpg')->id];
     $mediaQueries = 0;
@@ -258,14 +241,13 @@ it('tải ảnh slideshow và banner theo batch; ô không có ảnh Thư viện
     $slides = app(SlideshowBlock::class)->resolve([
         'slides' => array_map(fn (int $id): array => ['media' => $id], $slideIds),
     ], 'vi')['slides'];
-    $cells = app(BannerGridBlock::class)->resolve([
-        'layout' => '3',
-        'cells' => [...array_map(fn (int $id): array => ['media' => $id], $bannerIds), ['image' => '/legacy.jpg']],
-    ], 'vi')['cells'];
+    $stories = app(StoryGridBlock::class)->resolve([
+        'stories' => [...array_map(fn (int $id): array => ['media' => $id], $bannerIds), ['image' => '/legacy.jpg']],
+    ], 'vi')['stories'];
 
     expect($mediaQueries)->toBe(2)
         ->and($slides)->toHaveCount(3)
-        ->and($cells)->toHaveCount(2);
+        ->and($stories)->toHaveCount(2);
 });
 
 it('lưu ảnh mobile theo từng slide và trả cùng nguồn cho HTML và Storefront API', function () {
@@ -300,12 +282,12 @@ it('khối dùng bản thu nhỏ lớn nhất khi thiếu cỡ yêu cầu và b�
     $rows = [['media' => $photo->id], ['media' => $tiny->id]];
 
     $slides = app(SlideshowBlock::class)->resolve(['slides' => $rows], 'vi')['slides'];
-    $cells = app(BannerGridBlock::class)->resolve(['layout' => '2', 'cells' => $rows], 'vi')['cells'];
-    expect($slides)->toHaveCount(1)->and($cells)->toHaveCount(1);
+    $stories = app(StoryGridBlock::class)->resolve(['stories' => $rows], 'vi')['stories'];
+    expect($slides)->toHaveCount(1)->and($stories)->toHaveCount(1);
     expect($slides[0]['image'])->toEndWith('-w768.jpg?resized=1')
         ->and($slides[0]['srcset'])->toEndWith(' 768w')->not->toContain($photo->url(), $tiny->url());
-    expect($cells[0]['image'])->toEndWith('-w640.jpg?resized=1')
-        ->and($cells[0]['srcset'])->toEndWith(' 640w')->not->toContain($photo->url(), $tiny->url());
+    expect($stories[0]['image']['url'])->toEndWith('-w640.jpg?resized=1')
+        ->and($stories[0]['image']['srcset'])->toEndWith(' 640w')->not->toContain($photo->url(), $tiny->url());
 
     $html = (string) app(RichTextBlock::class)->resolve(['body' => '<p>Nội dung <img src="'.$photo->url().'" data-media-id="'.$photo->id.'" alt="Ảnh mẫu"><img src="https://example.test/original.jpg"></p>'], 'vi')['bodyHtml'];
     expect($html)->toContain('-w960.jpg?resized=1"', 'width="960"', 'height="960"', 'alt="Ảnh mẫu"')
@@ -355,44 +337,6 @@ it('preset của plugin hiện trong Thư viện và cấu hình ghi đè dùng 
     $this->get('/')->assertOk()->assertSee('src="'.$url.'"', false);
     $image = $this->get($url)->assertOk();
     expect(getimagesize($image->baseResponse->getFile()->getPathname()))->toMatchArray([1000, 500]);
-});
-
-it('lưới danh mục trang chủ giữ thứ tự đã chọn trên Blade và API, bỏ danh mục ẩn hoặc bị xoá', function () {
-    Storage::fake('public');
-    [$coats, $dresses, $hidden, $deleted, $imageUrl] = T::seed(function (): array {
-        $coats = Category::factory()->create(['slug' => 'ao-khoac', 'position' => 1]);
-        $coats->syncTranslations(['vi' => ['name' => 'Áo khoác'], 'en' => ['name' => 'Coats', 'slug' => 'coats']]);
-        $library = app(MediaLibrary::class);
-        $image = $library->store(UploadedFile::fake()->image('coats.jpg', 800, 600));
-        $library->attachSingle($coats, 'image', $image);
-        $dresses = Category::factory()->create(['slug' => 'dam', 'position' => 2]);
-        $dresses->syncTranslations(['vi' => ['name' => 'Đầm'], 'en' => ['name' => 'Dresses', 'slug' => 'dresses']]);
-        $hidden = Category::factory()->create(['slug' => 'mua-cu']);
-        $deleted = Category::factory()->create(['slug' => 'da-xoa']);
-
-        app(BuilderEngine::class)->save([['type' => 'extras_category_grid', 'config' => [
-            'category_1' => (string) $dresses->id,
-            'category_2' => (string) $hidden->id,
-            'category_3' => (string) $coats->id,
-            'category_4' => (string) $deleted->id,
-        ]]]);
-
-        return [$coats, $dresses, $hidden, $deleted, $image->url(ExtrasImageSizes::CATEGORY[1]).'?resized=1'];
-    });
-    T::seed(function () use ($hidden, $deleted): void {
-        $hidden->update(['status' => 'hidden']);
-        $deleted->delete();
-    });
-
-    $this->getJson('/api/storefront/v1/pages/home', ['X-Vani-Locale' => 'en'])->assertOk()
-        ->assertJsonPath('data.0.type', 'extras_category_grid')
-        ->assertJsonCount(2, 'data.0.data.categories')
-        ->assertJsonPath('data.0.data.categories.0', ['id' => $dresses->id, 'slug' => 'dresses', 'name' => 'Dresses', 'image_url' => null])
-        ->assertJsonPath('data.0.data.categories.1', ['id' => $coats->id, 'slug' => 'coats', 'name' => 'Coats', 'image_url' => $imageUrl]);
-    $html = $this->get('/en')->assertOk()->assertSeeInOrder(['Dresses', 'Coats'])->getContent();
-    $grid = str($html)->after('data-block="extras_category_grid"')->before('</section>')->toString();
-    expect($grid)->toContain(LocalizedUrls::route('storefront.category', 'dresses', 'en'), LocalizedUrls::route('storefront.category', 'coats', 'en'), 'src="'.e($imageUrl).'"', 'viewBox="0 0 48 48"')
-        ->and(substr_count($grid, 'data-category-card'))->toBe(2);
 });
 
 it('bộ sưu tập nổi bật dùng đúng locale, ảnh và thẻ sản phẩm; ẩn khối khi bộ sưu tập bị ẩn', function () {
@@ -445,7 +389,7 @@ it('Văn bản định dạng: dựng an toàn, từ chối tài liệu vượt 
 
 DemoContentContract::define('vani.storefront-extras', fn () => app(StorefrontExtrasDemoContent::class), fn () => new FakeDemoStore(images: ['VS-1' => [1]]));
 
-it('Dải sản phẩm: nguồn bán chạy xếp theo số đã bán, bỏ nút thiếu nhãn hoặc link không an toàn, tông lạ về không nền', function () {
+it('Nhóm sản phẩm: nguồn bán chạy xếp theo số đã bán, bỏ nút thiếu nhãn hoặc link không an toàn, tông lạ về không nền', function () {
     app()->instance(OrderStatistics::class, Mockery::mock(OrderStatistics::class, fn (MockInterface $mock) => $mock->shouldReceive('topProducts')->andReturn([['product_id' => $this->s->product_id, 'quantity' => 5]])));
 
     $data = app(ProductRailBlock::class)->resolve(['source' => 'bestsellers', 'limit' => 1, 'tone' => 'neon', 'links' => [
@@ -457,7 +401,7 @@ it('Dải sản phẩm: nguồn bán chạy xếp theo số đã bán, bỏ nút
         ->and($data['tone'])->toBe('plain');
 });
 
-it('Ô danh mục lớn: danh mục con lấy từ cây, bỏ danh mục ẩn; không chọn ảnh thì dùng ảnh danh mục', function () {
+it('Nhóm danh mục: danh mục con lấy từ cây, bỏ danh mục ẩn; không chọn ảnh thì dùng ảnh danh mục', function () {
     Storage::fake('public');
     [$parent, $hidden, $cover] = T::seed(function (): array {
         $parent = Category::factory()->create(['slug' => 'nu']);
@@ -478,7 +422,7 @@ it('Ô danh mục lớn: danh mục con lấy từ cây, bỏ danh mục ẩn; k
         ->and($block->resolve(['tiles' => [['category' => (string) $parent->id, 'media' => $chosen->id]]], 'vi')['tiles'][0]['image']['url'])->toContain($chosen->checksum);
 });
 
-it('Dải bộ sưu tập giữ thứ tự đã chọn, bỏ trùng và bộ sưu tập ẩn, thiếu ảnh bìa vẫn hiện', function () {
+it('Nhóm bộ sưu tập giữ thứ tự đã chọn, bỏ trùng và bộ sưu tập ẩn, thiếu ảnh bìa vẫn hiện', function () {
     $make = fn (string $slug, string $status, ?int $image): ProductCollection => tap(
         ProductCollection::query()->create(['slug' => $slug, 'status' => $status, 'image_media_id' => $image]),
         fn (ProductCollection $collection) => $collection->syncTranslations(['vi' => ['name' => $slug]]),
@@ -536,3 +480,33 @@ it('nhãn Bán chạy chỉ gắn cho N sản phẩm bán nhiều nhất và t�
     app(Settings::class)->set(StorefrontExtrasServiceProvider::ID, BestsellerBadgeEnricher::SETTING, 0);
     expect($enrich())->toBe([]);
 });
+
+it('bố cục dải trượt, lưới đều, một ô lớn: bốn khối cùng nhận, giá trị lạ về mặc định của khối', function (string $layout, array $expected, array $absent) {
+    [$parent, $collection] = T::seed(function (): array {
+        $parent = Category::factory()->create(['slug' => 'nu']);
+        Category::factory()->create(['slug' => 'dam-nu', 'parent_id' => $parent->id]);
+        $collection = ProductCollection::query()->create(['slug' => 'he', 'status' => 'active']);
+
+        return [$parent, $collection];
+    });
+    $blocks = [
+        [app(ProductRailBlock::class), ['source' => 'newest']],
+        [app(CategoryTilesBlock::class), ['tiles' => [['category' => (string) $parent->id]]]],
+        [app(CollectionRailBlock::class), ['collections' => [['collection' => (string) $collection->id]]]],
+        [app(StoryGridBlock::class), ['stories' => [['media' => extrasMedia('lua.jpg')->id, 'title' => 'Lụa']]]],
+    ];
+
+    foreach ($blocks as $index => [$block, $config]) {
+        $data = $block->resolve([...$config, 'layout' => $layout], 'vi');
+        $html = view($block->view(), $data)->render();
+        expect($data['layout'])->toBe($layout)->and($html)->toContain($expected[$index]);
+        foreach ($absent as $class) {
+            expect($html)->not->toContain($class);
+        }
+    }
+    expect(array_map(fn (array $entry): string => $entry[0]->resolve([...$entry[1], 'layout' => 'lạ'], 'vi')['layout'], $blocks))->toBe(['rail', 'grid', 'rail', 'mosaic']);
+})->with([
+    'dải trượt' => ['rail', ['data-vani-rail', 'data-vani-rail', 'data-vani-rail', 'data-vani-rail'], ['vani-mosaic', 'vani-product-mosaic', 'vani-tile-grid', 'extras-tiles']],
+    'lưới đều' => ['grid', ['md:grid-cols-4', 'extras-tiles', 'vani-tile-grid', 'vani-tile-grid'], ['data-vani-rail', 'vani-mosaic', 'vani-product-mosaic']],
+    'một ô lớn' => ['mosaic', ['vani-product-mosaic', 'vani-mosaic', 'vani-mosaic', 'vani-mosaic'], ['data-vani-rail']],
+]);

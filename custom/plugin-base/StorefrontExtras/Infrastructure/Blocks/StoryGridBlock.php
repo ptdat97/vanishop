@@ -9,6 +9,7 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Modules\Storefront\Contracts\StorefrontBlockConfig;
 use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
+use Plugin\StorefrontExtras\Infrastructure\Layout;
 use Plugin\StorefrontExtras\Infrastructure\Links;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 use Plugin\StorefrontExtras\Infrastructure\Tone;
@@ -24,9 +25,7 @@ final class StoryGridBlock implements StorefrontBlock, StorefrontBlockConfig
 
     private const string IMAGE_ROWS = 'stories';
 
-    private const int STORIES = 7;
-
-    private const array LAYOUTS = ['mosaic' => 'vani-storefront-extras::texts.story_grid_block.layout_mosaic', 'rail' => 'vani-storefront-extras::texts.story_grid_block.layout_rail'];
+    private const int STORIES = Layout::MOSAIC_MAX;
 
     public function __construct(private readonly ContentImages $contentImages) {}
 
@@ -45,7 +44,7 @@ final class StoryGridBlock implements StorefrontBlock, StorefrontBlockConfig
         return [
             FieldDefinition::string('overline', 'vani-storefront-extras::texts.repeater.overline', max: 60),
             FieldDefinition::string('title', 'vani-storefront-extras::texts.repeater.title', max: 120),
-            FieldDefinition::select('layout', 'vani-storefront-extras::texts.banner_grid_block.layout', self::LAYOUTS),
+            Layout::field(),
             Tone::field(),
             FieldDefinition::repeater('stories', 'vani-storefront-extras::texts.repeater.stories', [
                 FieldDefinition::media('media', 'vani-storefront-extras::texts.repeater.image'),
@@ -78,7 +77,7 @@ final class StoryGridBlock implements StorefrontBlock, StorefrontBlockConfig
         return [
             'overline' => trim((string) ($config['overline'] ?? '')),
             'title' => trim((string) ($config['title'] ?? '')),
-            'layout' => ($config['layout'] ?? null) === 'rail' ? 'rail' : 'mosaic',
+            'layout' => Layout::of($config, Layout::MOSAIC),
             'tone' => Tone::of($config),
             'links' => Links::of($config),
             'stories' => $stories,

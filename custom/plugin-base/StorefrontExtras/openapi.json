@@ -8,15 +8,6 @@
     "paths": {},
     "components": {
         "schemas": {
-            "block.extras_banner_grid": {
-                "$ref": "schemas/blocks/extras_banner_grid.json"
-            },
-            "block.extras_bestsellers": {
-                "$ref": "schemas/blocks/extras_bestsellers.json"
-            },
-            "block.extras_category_grid": {
-                "$ref": "schemas/blocks/extras_category_grid.json"
-            },
             "block.extras_category_tiles": {
                 "$ref": "schemas/blocks/extras_category_tiles.json"
             },

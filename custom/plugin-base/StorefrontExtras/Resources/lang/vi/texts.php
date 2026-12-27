@@ -4,24 +4,35 @@
 
 return [
     'category_tiles_block' => [
-        'category_tiles' => 'Ô danh mục lớn',
+        'category_tiles' => 'Nhóm danh mục',
         'image' => 'Ảnh của ô',
         'image_help' => 'Để trống: dùng ảnh của danh mục.',
     ],
     'collection_rail_block' => [
-        'collection_rail' => 'Dải bộ sưu tập',
+        'collection_rail' => 'Nhóm bộ sưu tập',
     ],
     'product_rail_block' => [
-        'default_12' => 'Mặc định 12.',
-        'product_rail' => 'Dải sản phẩm',
+        'best_sellers' => 'Bán chạy',
+        'calculated_over' => 'Bán chạy tính trong',
+        'calculated_over_help' => 'Chỉ dùng cho nguồn Bán chạy. Mặc định 30 ngày.',
+        'number_products_1_24' => 'Số sản phẩm (1–24)',
+        'text_30_days' => '30 ngày',
+        'text_7_days' => '7 ngày',
+        'text_90_days' => '90 ngày',
+        'default_12' => 'Mặc định 12. Bố cục một ô lớn kín hàng nhất với 5, 9 hoặc 13 sản phẩm.',
+        'product_rail' => 'Nhóm sản phẩm',
     ],
     'settings' => [
         'bestseller_badge_count' => 'Số sản phẩm gắn nhãn "Bán chạy"',
         'bestseller_badge_count_help' => 'Các sản phẩm bán nhiều nhất 30 ngày qua có nhãn trên thẻ và trang sản phẩm, cập nhật mỗi giờ. 0 = không gắn nhãn.',
     ],
+    'layout' => [
+        'grid' => 'Lưới đều',
+        'label' => 'Bố cục',
+        'mosaic' => 'Một ô lớn và các ô nhỏ',
+        'rail' => 'Dải trượt ngang',
+    ],
     'story_grid_block' => [
-        'layout_mosaic' => 'Một ô lớn và các ô nhỏ',
-        'layout_rail' => 'Dải trượt ngang',
         'story_grid' => 'Lưới câu chuyện',
     ],
     'tone' => [
@@ -36,7 +47,6 @@ return [
         'cover' => 'Trình chiếu hết chiều ngang (:width px)',
         'hero' => 'Trình chiếu và poster video (:width px)',
         'banner' => 'Lưới banner (:width px)',
-        'category' => 'Ô danh mục (:width px)',
         'collection' => 'Ảnh bìa bộ sưu tập nổi bật (:width px)',
         'card' => 'Thẻ sản phẩm trong khối (:width px)',
         'content' => 'Ảnh trong nội dung (:width px)',
@@ -49,7 +59,6 @@ return [
         'mobile_image' => 'Ảnh mobile (tuỳ chọn)',
         'main_image_required' => 'Chọn ảnh chính trước ảnh mobile.',
         'slides' => 'Slide',
-        'cells' => 'Ô banner',
         'items' => 'Mục cam kết',
         'tabs' => 'Tab',
         'image' => 'Ảnh',
@@ -60,24 +69,6 @@ return [
         'icon' => 'Biểu tượng',
         'source' => 'Nguồn sản phẩm',
         'source_value' => 'Slug hoặc ID của nguồn',
-    ],
-    'banner_grid_block' => [
-        'banner_grid' => 'Lưới banner',
-        'layout' => 'Bố cục',
-        'text_1_tile' => '1 ô',
-        'text_2_tiles_side_side' => '2 ô ngang',
-        'text_3_tiles_1_large_2' => '3 ô (1 lớn + 2 nhỏ)',
-        'text_4_tiles' => '4 ô',
-    ],
-    'bestsellers_block' => [
-        'best_sellers' => 'Bán chạy',
-        'calculated_over' => 'Tính trong',
-        'default_8' => 'Mặc định 8.',
-        'number_products_1_24' => 'Số sản phẩm (1–24)',
-        'text_30_days' => '30 ngày',
-        'text_7_days' => '7 ngày',
-        'text_90_days' => '90 ngày',
-        'title' => 'Tiêu đề',
     ],
     'features_block' => [
         'fulfilment' => 'Giao hàng',

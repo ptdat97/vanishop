@@ -2,7 +2,7 @@
 .extras-tile-title { font-size: clamp(1.25rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.2; }
 
 .extras-tiles { display: grid; gap: 0.75rem; }
-.extras-tile { aspect-ratio: 1; }
+.extras-tiles > * { aspect-ratio: 1; }
 .extras-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
 .extras-chip {
     display: inline-flex;
@@ -35,10 +35,10 @@ h1 + link + .vani-bleed { margin-top: -2rem; }
 @media (width >= 48rem) {
     .extras-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
     .extras-tiles[data-count='1'] { grid-template-columns: 1fr; }
-    .extras-tiles[data-count='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .extras-tile { aspect-ratio: 5 / 4; }
-    .extras-tiles[data-count='1'] .extras-tile { aspect-ratio: 5 / 2; }
-    .extras-tiles[data-count='3'] .extras-tile { aspect-ratio: 4 / 5; }
+    .extras-tiles:is([data-count='3'], [data-count='6']) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .extras-tiles > * { aspect-ratio: 5 / 4; }
+    .extras-tiles[data-count='1'] > * { aspect-ratio: 5 / 2; }
+    .extras-tiles:is([data-count='3'], [data-count='6']) > * { aspect-ratio: 4 / 5; }
     h1 + link + .vani-bleed { margin-top: -3.5rem; }
     .extras-cover-slide img { aspect-ratio: 12 / 5; }
     .extras-cover-slide figcaption { padding-bottom: 4rem; }

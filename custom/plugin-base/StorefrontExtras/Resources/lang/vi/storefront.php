@@ -8,8 +8,6 @@ return [
     'collection_image' => 'Ảnh bộ sưu tập',
     'collection_image_alt' => 'Mô tả ảnh',
     'view_collection' => 'Xem bộ sưu tập',
-    'category_grid' => 'Lưới danh mục',
-    'category_position' => 'Danh mục ở vị trí :position',
     'pause_video' => 'Dừng video',
     'play_video' => 'Phát video',
     'view' => 'Xem',

@@ -1,6 +1,6 @@
 # Đặc tả: Khối storefront bổ sung (`vani.storefront-extras`)
 
-> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, lưới banner 1–4 ô, sản phẩm theo tab, biểu tượng + chữ (tường thương hiệu dùng khối Core `brand_grid`). Tính năng "Đã xem gần đây" thuộc plugin `vani.recommendation`. Từ 1.10.0 (Core 0.5.184, 2026-12-09) plugin là **plugin hệ thống** (`bundled`, `vani:install` cài và bật sẵn) và nhận hai khối trước đây ở Core: banner `hero` và văn bản định dạng `rich_text` (giữ mã loại cũ, tối đa 5000 ký tự, HTML làm sạch qua `StorefrontBlockConfig`) — [core-plugin-extraction T3](../../20-roadmap/core-plugin-extraction.md). Tắt plugin thì các khối này bị ẩn, trang chủ không lỗi. Ảnh của khối lấy từ Thư viện ảnh. Từ 1.9.7, Blade và Storefront API chỉ xuất URL bản thu nhỏ cho ảnh và poster. Nếu thiếu kích thước yêu cầu, dùng bản thu nhỏ lớn nhất hiện có. Ảnh trong nội dung rich text cần có bản thu nhỏ trong Thư viện để xuất hiện. Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
+> Trạng thái: **Implemented** (plugin 1.0.0, Core ≥ 0.3.81, 2026-11-05) — kèm khối §3.16-4 của [reference-parity](../../20-roadmap/reference-parity-refactor.md): trình chiếu, sản phẩm theo tab, biểu tượng + chữ (tường thương hiệu dùng khối Core `brand_grid`). Tính năng "Đã xem gần đây" thuộc plugin `vani.recommendation`. Từ 1.10.0 (Core 0.5.184, 2026-12-09) plugin là **plugin hệ thống** (`bundled`, `vani:install` cài và bật sẵn) và nhận hai khối trước đây ở Core: banner `hero` và văn bản định dạng `rich_text` (giữ mã loại cũ, tối đa 5000 ký tự, HTML làm sạch qua `StorefrontBlockConfig`) — [core-plugin-extraction T3](../../20-roadmap/core-plugin-extraction.md). Tắt plugin thì các khối này bị ẩn, trang chủ không lỗi. Ảnh của khối lấy từ Thư viện ảnh. Từ 1.9.7, Blade và Storefront API chỉ xuất URL bản thu nhỏ cho ảnh và poster. Nếu thiếu kích thước yêu cầu, dùng bản thu nhỏ lớn nhất hiện có. Ảnh trong nội dung rich text cần có bản thu nhỏ trong Thư viện để xuất hiện. Đặc tả gốc — Owner đã duyệt 2026-10-14 (M0). Nguồn: plugin StorefrontBlocks 1.0.0 và Bestseller 1.0.1 của VaniCommerce (Owner xác nhận có quyền). Đợt: M1. Hai plugin cũ gộp thành một plugin VaniShop.
 
 ## 1. Mục tiêu
 
@@ -19,9 +19,9 @@ Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm:
 
 ## 3. Hành vi
 
-### 3.1 Khối "Bán chạy"
+### 3.1 Nguồn "Bán chạy" của Nhóm sản phẩm
 
-- Cấu hình khối: tiêu đề, số sản phẩm (1–24), khoảng thời gian (7 / 30 / 90 ngày, mặc định 30).
+- Chọn khoảng thời gian 7 / 30 / 90 ngày (`days`, mặc định 30), số sản phẩm 1–24.
 - Xếp sản phẩm theo **tổng số lượng** trên dòng đơn đã đặt trong khoảng, trừ phần đã huỷ; chỉ lấy sản phẩm còn bán được. Thiếu dữ liệu (cửa hàng mới) → bù bằng sản phẩm mới nhất để khối không trống.
 - Kết quả cache 1 giờ (không phụ thuộc khách) — khối nằm trong HTML có cache CDN.
 
@@ -40,14 +40,13 @@ Thêm khối cho page builder trang chủ và các vị trí gợi ý mua thêm:
 
 ### 3.4 Kích thước ảnh của plugin
 
-Hero, Featured Collection, từng slide và từng ô Banner Grid có thể chọn riêng ảnh mobile trong Builder. Storefront API bổ sung `responsive_image` ở vị trí có cấu hình ảnh mobile hợp lệ. Các khoá ảnh hiện có tiếp tục dùng cho ảnh chính.
+Hero, Featured Collection, từng slide và từng ô ảnh có thể chọn riêng ảnh mobile trong Builder. Storefront API bổ sung `responsive_image` ở vị trí có cấu hình ảnh mobile hợp lệ. Các khoá ảnh hiện có tiếp tục dùng cho ảnh chính.
 
 | Nhóm preset `storefront-extras.*` | Cỡ mặc định |
 | --- | --- |
 | `hero` · trình chiếu và poster video | Rộng 480, 768 hoặc 1536 px, giữ tỉ lệ |
 | `cover` · trình chiếu hết chiều ngang | Các cỡ `hero`, thêm rộng 2400 px |
-| `banner` · lưới banner, ô danh mục lớn, lưới câu chuyện | Rộng 640 hoặc 1280 px, giữ tỉ lệ |
-| `category` · ô danh mục | 320 × 240 hoặc 640 × 480 px, cắt 4:3 |
+| `banner` · ô danh mục lớn, lưới câu chuyện | Rộng 640 hoặc 1280 px, giữ tỉ lệ |
 | `collection` · bìa bộ sưu tập | 480 × 600 hoặc 960 × 1200 px, cắt 4:5 |
 | `card` · ảnh sản phẩm trong khối | Rộng 240, 480 hoặc 768 px, giữ tỉ lệ |
 | `content` · ảnh rich text | Rộng 480 hoặc 960 px, giữ tỉ lệ |
@@ -56,14 +55,16 @@ Các preset xuất hiện ở Admin → Thư viện ảnh → Kích thước ả
 
 ### 3.5 Khối bố cục bán lẻ
 
-Owner duyệt 2026-12-24. Không có dữ liệu để hiện thì khối tự ẩn.
+Owner duyệt 2026-12-24. Không có dữ liệu để hiện thì khối tự ẩn. Các khối `extras_bestsellers`, `extras_banner_grid`, `extras_category_grid` đã gỡ 2026-12-27 (Owner duyệt): dùng Nhóm sản phẩm, Lưới câu chuyện, Nhóm danh mục.
+
+Bốn khối dưới đây có chung trường `layout`: `rail` (dải trượt ngang), `grid` (lưới đều), `mosaic` (một ô lớn và các ô nhỏ, tối đa 7 ô ảnh; sản phẩm thì không giới hạn riêng).
 
 | Khối | Cấu hình | Hành vi |
 | --- | --- | --- |
-| `extras_product_rail` · Dải sản phẩm | Nhãn nhỏ, tiêu đề, nguồn (bán chạy, mới nhất, danh mục, bộ sưu tập, thương hiệu, chọn tay), số sản phẩm (mặc định 12), tông nền, tối đa 2 nút | Trượt ngang. Nguồn bán chạy tính như §3.1 trong 30 ngày |
-| `extras_category_tiles` · Ô danh mục lớn | Tối đa 4 danh mục, ảnh riêng cho từng ô (tuỳ chọn) | Tối đa 6 danh mục con đang hiện, lấy từ cây danh mục. Không chọn ảnh thì dùng ảnh danh mục |
-| `extras_collection_rail` · Dải bộ sưu tập | Tối đa 10 bộ sưu tập, tối đa 2 nút | Ảnh bìa của chính bộ sưu tập (`CatalogLookup::collectionCovers()`), bỏ bộ sưu tập ẩn |
-| `extras_story_grid` · Lưới câu chuyện | Tối đa 7 ô (ảnh, tiêu đề, mô tả, link), bố cục lưới hoặc dải trượt, tông nền, tối đa 2 nút | Ô đầu lớn, các ô sau nhỏ. Ô thiếu ảnh bị bỏ |
+| `extras_product_rail` · Nhóm sản phẩm | Nhãn nhỏ, tiêu đề, nguồn (bán chạy, mới nhất, danh mục, bộ sưu tập, thương hiệu, chọn tay), khoảng ngày của nguồn bán chạy, số sản phẩm (mặc định 12), tông nền, tối đa 2 nút | Mặc định `rail`. Nguồn bán chạy tính như §3.1 |
+| `extras_category_tiles` · Nhóm danh mục | Tối đa 6 danh mục, ảnh riêng cho từng ô (tuỳ chọn) | Mặc định `grid`. Ô nhỏ của `mosaic` không hiện danh mục con. Tối đa 6 danh mục con đang hiện, lấy từ cây danh mục. Không chọn ảnh thì dùng ảnh danh mục |
+| `extras_collection_rail` · Nhóm bộ sưu tập | Tối đa 10 bộ sưu tập, tối đa 2 nút | Mặc định `rail`. Ảnh bìa của chính bộ sưu tập (`CatalogLookup::collectionCovers()`), bỏ bộ sưu tập ẩn |
+| `extras_story_grid` · Lưới câu chuyện | Tối đa 7 ô (ảnh, tiêu đề, mô tả, link), tông nền, tối đa 2 nút | Mặc định `mosaic`. Ô thiếu ảnh bị bỏ |
 
 - `extras_slideshow` có bố cục `split` (chữ cạnh ảnh, mặc định) và `cover` (chữ trên ảnh, hết chiều ngang màn hình). Kiểu `cover` cần ảnh ngang rộng từ 2400 px và nên có ảnh dọc cho điện thoại.
 - `extras_features`: mỗi mục có thêm link.

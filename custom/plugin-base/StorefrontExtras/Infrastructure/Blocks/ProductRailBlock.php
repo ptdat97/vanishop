@@ -8,11 +8,12 @@ use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Storefront\Contracts\PrefetchesProductCards;
 use Modules\Storefront\Contracts\StorefrontBlock;
 use Plugin\StorefrontExtras\Infrastructure\Bestsellers;
+use Plugin\StorefrontExtras\Infrastructure\Layout;
 use Plugin\StorefrontExtras\Infrastructure\Links;
 use Plugin\StorefrontExtras\Infrastructure\Products;
 use Plugin\StorefrontExtras\Infrastructure\Tone;
 
-/** Dải sản phẩm trượt ngang: một nguồn hàng, tông nền, nhãn nhỏ và tối đa hai nút. Không có sản phẩm thì khối không hiện. */
+/** Nhóm sản phẩm: một nguồn hàng, bố cục, tông nền, nhãn nhỏ và tối đa hai nút. Không có sản phẩm thì khối không hiện. */
 final class ProductRailBlock implements PrefetchesProductCards, StorefrontBlock
 {
     private const string BESTSELLERS = 'bestsellers';
@@ -40,10 +41,16 @@ final class ProductRailBlock implements PrefetchesProductCards, StorefrontBlock
             FieldDefinition::string('overline', 'vani-storefront-extras::texts.repeater.overline', max: 60),
             FieldDefinition::string('title', 'vani-storefront-extras::texts.repeater.title', max: 120),
             FieldDefinition::select('source', 'vani-storefront-extras::texts.repeater.source', [
-                self::BESTSELLERS => 'vani-storefront-extras::texts.bestsellers_block.best_sellers', ...Products::SOURCES,
+                self::BESTSELLERS => 'vani-storefront-extras::texts.product_rail_block.best_sellers', ...Products::SOURCES,
             ], required: true),
+            FieldDefinition::select('days', 'vani-storefront-extras::texts.product_rail_block.calculated_over', [
+                '7' => 'vani-storefront-extras::texts.product_rail_block.text_7_days',
+                '30' => 'vani-storefront-extras::texts.product_rail_block.text_30_days',
+                '90' => 'vani-storefront-extras::texts.product_rail_block.text_90_days',
+            ], help: 'vani-storefront-extras::texts.product_rail_block.calculated_over_help'),
             FieldDefinition::string('value', 'vani-storefront-extras::texts.repeater.source_value', max: 300),
-            FieldDefinition::int('limit', 'vani-storefront-extras::texts.bestsellers_block.number_products_1_24', help: 'vani-storefront-extras::texts.product_rail_block.default_12'),
+            FieldDefinition::int('limit', 'vani-storefront-extras::texts.product_rail_block.number_products_1_24', help: 'vani-storefront-extras::texts.product_rail_block.default_12'),
+            Layout::field(),
             Tone::field(),
             Links::field(),
         ];
@@ -54,7 +61,7 @@ final class ProductRailBlock implements PrefetchesProductCards, StorefrontBlock
         [$source, $value, $limit] = self::source($config);
 
         return $source === self::BESTSELLERS
-            ? $this->bestsellers->productIds($limit, $locale)
+            ? $this->bestsellers->productIds($limit, $locale, self::days($config))
             : $this->products->ids($source, $value, $limit, $locale);
     }
 
@@ -65,10 +72,11 @@ final class ProductRailBlock implements PrefetchesProductCards, StorefrontBlock
         return [
             'overline' => trim((string) ($config['overline'] ?? '')),
             'title' => trim((string) ($config['title'] ?? '')),
+            'layout' => Layout::of($config, Layout::RAIL),
             'tone' => Tone::of($config),
             'links' => Links::of($config),
             'products' => $source === self::BESTSELLERS
-                ? $this->bestsellers->cards($limit, $locale)
+                ? $this->bestsellers->cards($limit, $locale, self::days($config))
                 : $this->products->from($source, $value, $limit, $locale),
         ];
     }
@@ -86,6 +94,14 @@ final class ProductRailBlock implements PrefetchesProductCards, StorefrontBlock
             (string) ($config['value'] ?? ''),
             max(1, min(24, (int) ($config['limit'] ?? self::DEFAULT_LIMIT) ?: self::DEFAULT_LIMIT)),
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private static function days(array $config): int
+    {
+        return in_array((string) ($config['days'] ?? ''), ['7', '30', '90'], true) ? (int) $config['days'] : Bestsellers::DAYS;
     }
 
     public function view(): string

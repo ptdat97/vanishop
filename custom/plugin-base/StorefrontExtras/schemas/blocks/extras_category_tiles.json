@@ -1,10 +1,11 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "title": "Khối trang chủ extras_category_tiles",
-    "description": "Ô danh mục lớn kèm danh mục con.",
+    "description": "Nhóm danh mục kèm danh mục con.",
     "type": "object",
     "required": [
         "title",
+        "layout",
         "tiles"
     ],
     "properties": {
@@ -121,6 +122,15 @@
                     }
                 }
             }
+        },
+        "layout": {
+            "type": "string",
+            "enum": [
+                "rail",
+                "grid",
+                "mosaic"
+            ],
+            "description": "Bố cục: dải trượt ngang, lưới đều, hoặc một ô lớn và các ô nhỏ."
         }
     }
 }
