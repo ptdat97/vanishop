@@ -96,6 +96,7 @@ final class LayoutComposer
 
         return [
             'page_cache' => $pageCache,
+            'logo' => $this->share->logo(),
             'session_url' => $pageCache ? LocalizedUrls::route('storefront.session', ['locale' => $locale]) : null,
             'menus' => [
                 'header' => $headerMenu,

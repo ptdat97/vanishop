@@ -233,12 +233,6 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $navigation->tab('media', 'sizes', 'catalog::texts.tabs.media_sizes', 'admin.media.sizes.index', 'media.view', 20);
 
         $this->app->make(Settings::class)->define(new SettingDefinition(
-            'core', EloquentMediaUrls::PLACEHOLDER_SETTING, 'catalog::texts.catalog_service_provider.placeholder_image', 'media',
-            help: 'catalog::texts.catalog_service_provider.shown_products_without_images_product',
-            rules: ['min:1', 'exists:media,id'],
-            group: SettingGroup::Appearance,
-        ));
-        $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', DefaultWeight::SETTING, 'catalog::texts.catalog_service_provider.default_weight_gram', 'int', 300,
             help: 'catalog::texts.catalog_service_provider.default_weight_gram_help', rules: ['min:1', 'max:50000'], group: SettingGroup::Inventory,
         ));

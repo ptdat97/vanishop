@@ -72,11 +72,18 @@ return [
         'clear_page_cache_message' => 'Every public page is rebuilt on its next view. Changes normally show within about a minute; use this only when a page still shows old content.',
     ],
     'design_theme_settings' => [
+        'admin_logo' => 'Admin logo',
+        'admin_logo_help' => 'Shown at the top of the Admin navigation. Leave empty to use the store name.',
+        'branding' => 'Logos and image',
         'current_theme_declares_no_header' => 'The current theme declares no header/footer settings.',
         'fields_declared_current_theme' => 'Fields declared by the current theme',
         'header_footer' => 'Header & footer',
         'leave_empty_use_default_language' => 'Leave empty = use the default-language version',
+        'placeholder_image' => 'Placeholder image',
+        'placeholder_image_help' => 'Used when a product has no image.',
         'save' => 'Save',
+        'storefront_logo' => 'Storefront logo',
+        'storefront_logo_help' => 'Shown in the storefront header on desktop and mobile. Leave empty to use the store name.',
     ],
     'link_picker' => [
         'page' => 'Page',

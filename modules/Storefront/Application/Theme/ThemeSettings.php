@@ -25,6 +25,13 @@ final class ThemeSettings
     /** Chủ sở hữu ảnh trong Thư viện ảnh (id = crc32 mã theme): ảnh đang dùng ở đây thì không xoá được. */
     public const string MEDIA_OWNER = 'storefront.theme';
 
+    /** @var array<string, string> Form key => system setting key. */
+    private const array BRANDING_SETTINGS = [
+        'admin_logo' => 'admin.logo',
+        'storefront_logo' => 'storefront.logo',
+        'placeholder_image' => 'storefront.placeholder_image',
+    ];
+
     /** Bề rộng ảnh trả cho layout và API. */
     private const int IMAGE_WIDTH = 400;
 
@@ -54,6 +61,18 @@ final class ThemeSettings
         $stored = $schema === null ? null : $this->settings->get('core', self::SETTING.$schema['theme']);
 
         return is_array($stored) ? $stored : [];
+    }
+
+    /** @return array{admin_logo: int|null, storefront_logo: int|null, placeholder_image: int|null} */
+    public function branding(): array
+    {
+        $branding = [];
+        foreach (self::BRANDING_SETTINGS as $field => $key) {
+            $value = $this->settings->get('core', $key);
+            $branding[$field] = is_numeric($value) && (int) $value > 0 ? (int) $value : null;
+        }
+
+        return $branding;
     }
 
     /**
@@ -144,8 +163,26 @@ final class ThemeSettings
      *
      * @throws ValidationException
      */
-    public function save(array $input): void
+    public function save(array $input, array $branding = []): void
     {
+        $brandingRules = array_fill_keys(array_map(fn (string $field): string => "branding.{$field}", array_keys(self::BRANDING_SETTINGS)), ['nullable', 'integer']);
+        $validatedBranding = Validator::make(['branding' => $branding], $brandingRules)->validate()['branding'] ?? [];
+        $imageIds = array_values(array_unique(array_filter(array_map('intval', $validatedBranding))));
+        $availableImages = $this->mediaDirectory->find($imageIds);
+        $invalidImages = [];
+        foreach ($validatedBranding as $field => $value) {
+            if ($value === null) {
+                continue;
+            }
+
+            $image = $availableImages[(int) $value] ?? null;
+            if ($image === null || $image->isVideo()) {
+                $invalidImages["branding.{$field}"] = __('storefront::messages.branding_image_invalid');
+            }
+        }
+        if ($invalidImages !== []) {
+            throw ValidationException::withMessages($invalidImages);
+        }
         $schema = $this->themes->settingsSchema() ?? throw ValidationException::withMessages(['settings' => __('storefront::messages.theme_settings_none')]);
 
         $data = [];
@@ -181,6 +218,11 @@ final class ThemeSettings
         }
 
         $this->settings->set('core', self::SETTING.$schema['theme'], $clean);
+        foreach (self::BRANDING_SETTINGS as $field => $key) {
+            if (array_key_exists($field, $validatedBranding)) {
+                $this->settings->set('core', $key, $validatedBranding[$field] === null ? null : (int) $validatedBranding[$field]);
+            }
+        }
         foreach ($images as $role => $mediaId) {
             $this->mediaDirectory->syncUsages(self::MEDIA_OWNER, crc32($schema['theme']), mb_substr($role, -32), $mediaId === null ? [] : [$mediaId]);
         }

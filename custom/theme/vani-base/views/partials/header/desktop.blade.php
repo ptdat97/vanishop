@@ -1,7 +1,13 @@
 {{-- Header máy tính (≥ md): logo trái, menu chính giữa, cụm thao tác phải (tìm kiếm, slot plugin, ngôn ngữ, tài khoản, giỏ).
     Máy tính bảng (md–lg): menu nhận hết bề rộng còn lại, chữ và khoảng cách nhỏ hơn, bỏ nhãn Mới/Sale ở cấp 1, để vừa một hàng. --}}
 <div class="container hidden min-h-[4.5rem] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 md:grid lg:grid-cols-[minmax(8rem,1fr)_auto_minmax(max-content,1fr)]" data-vani-header="desktop">
-    <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere justify-self-start font-serif text-2xl font-semibold text-primary">{{ config('app.name') }}</a>
+    <a href="{{ vani_route('storefront.home') }}" class="min-w-0 wrap-anywhere justify-self-start font-serif text-2xl font-semibold text-primary">
+        @if ($shell['logo'])
+            <img src="{{ $shell['logo'] }}" alt="{{ config('app.name') }}" class="max-h-12 max-w-48 object-contain">
+        @else
+            {{ config('app.name') }}
+        @endif
+    </a>
     <nav class="flex min-w-0 flex-wrap items-center justify-center gap-x-7 gap-y-1 text-sm font-semibold uppercase max-lg:text-xs [--tracking-heading:0.04em] wrap-anywhere" aria-label="{{ __('theme::layout.main_menu') }}">
         @if ($shell['menus']['header'] !== null)
             @include('theme::partials.menu', ['items' => $shell['menus']['header']])

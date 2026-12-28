@@ -193,7 +193,8 @@ function logout(): void {
             @keydown.tab="trapMobileNavigationFocus"
         >
             <div class="flex items-center justify-between border-b border-white/10 px-5 py-5">
-                <div class="font-display text-lg tracking-[0.14em] text-white uppercase">{{ page.props.app.name }}</div>
+                <img v-if="page.props.app.logo" :src="page.props.app.logo" :alt="page.props.app.name" class="max-h-10 max-w-40 object-contain object-left" />
+                <div v-else class="font-display text-lg tracking-[0.14em] text-white uppercase">{{ page.props.app.name }}</div>
                 <button v-if="mobileNavigationOpen" type="button" class="rounded-md px-2 py-1 text-slate-400 hover:bg-white/10 hover:text-white md:hidden" 
                     :aria-label="t('shared::admin.layout.close_menu')" @click="closeMobileNavigation">
                     {{ t('shared::admin.layout.close') }}

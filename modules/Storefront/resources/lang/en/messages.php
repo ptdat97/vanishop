@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'branding_image_invalid' => 'The selected image does not exist or is invalid.',
     'deletion_code_sent_email' => 'We sent a confirmation code to your email (valid for 5 minutes).',
     'deletion_code_sent_phone' => 'We sent a confirmation code to your phone (valid for 5 minutes).',
     'marketing_subscribed' => 'You will receive promotional emails.',

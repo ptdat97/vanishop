@@ -72,11 +72,18 @@ return [
         'clear_page_cache_message' => 'Mọi trang công khai sẽ được dựng lại ở lượt xem kế tiếp. Thay đổi bình thường tự hiện sau khoảng 1 phút, chỉ cần nút này khi trang vẫn hiển thị nội dung cũ.',
     ],
     'design_theme_settings' => [
+        'admin_logo' => 'Logo Admin',
+        'admin_logo_help' => 'Hiển thị ở đầu thanh điều hướng Admin. Để trống dùng tên cửa hàng.',
+        'branding' => 'Logo và ảnh',
         'current_theme_declares_no_header' => 'Giao diện đang dùng không khai báo cấu hình đầu/chân trang.',
         'fields_declared_current_theme' => 'Các trường do giao diện đang dùng khai báo',
         'header_footer' => 'Đầu & chân trang',
         'leave_empty_use_default_language' => 'Để trống = dùng bản ngôn ngữ mặc định',
+        'placeholder_image' => 'Ảnh thay thế',
+        'placeholder_image_help' => 'Dùng khi sản phẩm không có ảnh.',
         'save' => 'Lưu',
+        'storefront_logo' => 'Logo storefront',
+        'storefront_logo_help' => 'Hiển thị ở đầu trang storefront trên máy tính và điện thoại. Để trống dùng tên cửa hàng.',
     ],
     'link_picker' => [
         'page' => 'Trang',

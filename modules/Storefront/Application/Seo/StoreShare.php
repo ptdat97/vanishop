@@ -18,6 +18,8 @@ final class StoreShare
 
     public const string IMAGE_SETTING = 'storefront.share_image';
 
+    public const string LOGO_SETTING = 'storefront.logo';
+
     /** Bản lớn cho thẻ chia sẻ (mạng xã hội cần ≥ 1200 px bề ngang) — một trong `vanishop.media.cache.widths`. */
     private const int IMAGE_WIDTH = 1600;
 
@@ -39,5 +41,12 @@ final class StoreShare
             'description' => $description === '' ? null : $description,
             'image' => $imageId > 0 ? PageMeta::absoluteUrl($this->media->url($imageId, self::IMAGE_WIDTH)) : null,
         ];
+    }
+
+    public function logo(): ?string
+    {
+        $imageId = (int) $this->settings->get('core', self::LOGO_SETTING, 0);
+
+        return $imageId > 0 ? $this->media->url($imageId, 400) : null;
     }
 }

@@ -80,7 +80,7 @@ export interface SavedFilter {
 }
 
 export interface SharedProps {
-    app: { name: string; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: CurrencyDifferences; clock: StoreClockRules; localeUrl: string };
+    app: { name: string; logo: string | null; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: CurrencyDifferences; clock: StoreClockRules; localeUrl: string };
     /** Chuỗi giao diện Vue theo `namespace::admin` (ADR-049) — đọc qua `t()`/`tc()` của `@admin/i18n`. */
     adminI18n?: Record<string, Record<string, unknown>>;
     richTextEditor?: string | null;

@@ -9,11 +9,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Middleware;
+use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\RichTextEditor;
 use Modules\Identity\Application\SavedFilters;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Currency;
 use Modules\Shared\Http\BulkResult;
 use Modules\Shared\Support\AdminTranslations;
@@ -70,6 +72,7 @@ final class HandleInertiaRequests extends Middleware
             // locales: ngôn ngữ bản dịch của cửa hàng (mặc định đứng đầu, bắt buộc có bản dịch).
             'app' => [
                 'name' => config('app.name'),
+                'logo' => $this->adminLogo(),
                 'locale' => app()->getLocale(),
                 'locales' => StoreLocale::options(),
                 'defaultLocale' => StoreLocale::default(),
@@ -104,6 +107,13 @@ final class HandleInertiaRequests extends Middleware
                 'media' => Gate::forUser($staff)->allows('media.view') ? route('admin.media.index') : null,
             ] : [],
         ];
+    }
+
+    private function adminLogo(): ?string
+    {
+        $imageId = (int) app(Settings::class)->get('core', 'admin.logo', 0);
+
+        return $imageId > 0 ? app(MediaUrls::class)->url($imageId, 400) : null;
     }
 
     /**

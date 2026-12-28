@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia;
 use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -9,6 +10,7 @@ use Modules\Catalog\Persistence\Models\Category;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Seo\StoreShare;
 
@@ -66,6 +68,32 @@ it('trang chủ: mô tả + ảnh chia sẻ của cửa hàng; JSON-LD Organizat
         ->assertSee('<meta name="description" content="Thời trang nữ thiết kế, giao nhanh toàn quốc.">', false);
     $this->get('/thuong-hieu')->assertOk()->assertDontSee('"@graph"', false)
         ->assertSee('<meta name="description" content="'.__('theme::catalog.brands_intro').'">', false);
+});
+
+it('logo đã chọn hiển thị ở Admin và storefront; bỏ chọn thì storefront dùng tên cửa hàng', function () {
+    Storage::fake('public');
+    $adminLogo = T::seed(fn () => app(MediaLibrary::class)->store(UploadedFile::fake()->image('admin-logo.png', 400, 120)));
+    $storefrontLogo = T::seed(fn () => app(MediaLibrary::class)->store(UploadedFile::fake()->image('storefront-logo.png', 600, 180)));
+    ($this->setting)('admin.logo', $adminLogo->id);
+    ($this->setting)(StoreShare::LOGO_SETTING, $storefrontLogo->id);
+
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'settings.appearance', 'storefront.manage'])->create(), 'staff')
+        ->get('/admin/settings/appearance')
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('app.logo', $adminLogo->url(400))
+            ->where('fields', fn (mixed $fields): bool => ! collect($fields)->pluck('key')->contains('admin.logo')
+                && ! collect($fields)->pluck('key')->contains(StoreShare::LOGO_SETTING)
+                && ! collect($fields)->pluck('key')->contains('storefront.placeholder_image')));
+
+    $this->get('/admin/storefront/theme-settings')->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('branding.admin_logo', $adminLogo->id)
+        ->where('branding.storefront_logo', $storefrontLogo->id));
+
+    $this->get('/')
+        ->assertSee('<img src="'.$storefrontLogo->url(400).'" alt="'.config('app.name').'"', false);
+
+    ($this->setting)(StoreShare::LOGO_SETTING, null);
+    $this->get('/')->assertSee(config('app.name'));
 });
 
 it('sản phẩm: og:type product, ảnh chia sẻ là ảnh đầu gallery', function () {

@@ -18,8 +18,14 @@ type Field = ExtensionField & { format: 'url' | 'email' | null; translatable: bo
 type Section = { code: string; label: string; fields: Field[] };
 type Value = ExtensionFieldValue | Record<string, ExtensionFieldValue>;
 
-/** Form sinh từ schema `settings` của theme (§3.16-3): Core không cứng trường nào; trường dịch có một ô mỗi ngôn ngữ. */
-const props = defineProps<{ sections: Section[]; values: Record<string, Record<string, Value>>; locales: string[]; defaultLocale: string }>();
+/** Cấu hình ảnh chung và form đầu/chân trang sinh từ schema theme; trường dịch có một ô mỗi ngôn ngữ. */
+const props = defineProps<{
+    sections: Section[];
+    values: Record<string, Record<string, Value>>;
+    branding: { admin_logo: number | null; storefront_logo: number | null; placeholder_image: number | null };
+    locales: string[];
+    defaultLocale: string;
+}>();
 
 const initial: Record<string, Record<string, Value>> = {};
 for (const section of props.sections) {
@@ -35,7 +41,7 @@ for (const section of props.sections) {
     }
 }
 
-const { form, save } = useAdminForm<{ settings: Record<string, Record<string, Value>> }>({ settings: initial });
+const { form, save } = useAdminForm<{ settings: Record<string, Record<string, Value>>; branding: typeof props.branding }>({ settings: initial, branding: props.branding });
 const errors = computed(() => form.errors as Record<string, string | undefined>);
 const localized = (section: string, field: string): Record<string, ExtensionFieldValue> => form.settings[section][field] as Record<string, ExtensionFieldValue>;
 const inputType = (field: Field): string => (field.type === 'int' ? 'number' : field.format === 'email' ? 'email' : field.format === 'url' ? 'url' : 'text');
@@ -51,6 +57,21 @@ function submit(): void {
         <button v-if="sections.length" type="button" :class="primaryButton" :disabled="form.processing" @click="submit">{{ t('storefront::admin.design_theme_settings.save') }}</button>
         <ClearPageCacheButton />
     </PageHeader>
+
+    <section class="rounded-lg border border-slate-200 bg-white p-4" data-section="branding">
+        <h2 class="mb-3 font-semibold">{{ t('storefront::admin.design_theme_settings.branding') }}</h2>
+        <div class="grid gap-3 md:grid-cols-2">
+            <FormField :label="t('storefront::admin.design_theme_settings.admin_logo')" :hint="t('storefront::admin.design_theme_settings.admin_logo_help')" :error="errors['branding.admin_logo']">
+                <MediaField v-model="form.branding.admin_logo" kind="image" :label="t('storefront::admin.design_theme_settings.admin_logo').toLowerCase()" />
+            </FormField>
+            <FormField :label="t('storefront::admin.design_theme_settings.storefront_logo')" :hint="t('storefront::admin.design_theme_settings.storefront_logo_help')" :error="errors['branding.storefront_logo']">
+                <MediaField v-model="form.branding.storefront_logo" kind="image" :label="t('storefront::admin.design_theme_settings.storefront_logo').toLowerCase()" />
+            </FormField>
+            <FormField :label="t('storefront::admin.design_theme_settings.placeholder_image')" :hint="t('storefront::admin.design_theme_settings.placeholder_image_help')" :error="errors['branding.placeholder_image']">
+                <MediaField v-model="form.branding.placeholder_image" kind="image" :label="t('storefront::admin.design_theme_settings.placeholder_image').toLowerCase()" />
+            </FormField>
+        </div>
+    </section>
 
     <p v-if="!sections.length" class="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{{ t('storefront::admin.design_theme_settings.current_theme_declares_no_header') }}</p>
 

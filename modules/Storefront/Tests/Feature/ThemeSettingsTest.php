@@ -1,7 +1,10 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
+use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -43,6 +46,35 @@ it('cần quyền storefront.manage', function () {
 
     $this->get($this->url)->assertForbidden();
     $this->put($this->url, ['settings' => ($this->settings)()])->assertForbidden();
+});
+
+it('lưu logo Admin, logo storefront và ảnh thay thế trong trang Đầu & chân trang', function () {
+    Storage::fake('public');
+    $image = T::seed(fn () => app(MediaLibrary::class)->store(UploadedFile::fake()->image('branding.png', 600, 180)));
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage'])->create(), 'staff');
+
+    $this->get($this->url)->assertInertia(fn (Assert $page) => $page
+        ->where('branding', ['admin_logo' => null, 'storefront_logo' => null, 'placeholder_image' => null]));
+
+    $this->put($this->url, [
+        'settings' => ($this->settings)(),
+        'branding' => ['admin_logo' => $image->id, 'storefront_logo' => $image->id, 'placeholder_image' => $image->id],
+    ])->assertSessionHasNoErrors();
+
+    expect(app(Settings::class)->get('core', 'admin.logo'))->toBe($image->id)
+        ->and(app(Settings::class)->get('core', 'storefront.logo'))->toBe($image->id)
+        ->and(app(Settings::class)->get('core', 'storefront.placeholder_image'))->toBe($image->id);
+
+    $this->get($this->url)->assertInertia(fn (Assert $page) => $page
+        ->where('branding.admin_logo', $image->id)
+        ->where('branding.storefront_logo', $image->id)
+        ->where('branding.placeholder_image', $image->id));
+
+    $this->put($this->url, [
+        'settings' => ($this->settings)(),
+        'branding' => ['admin_logo' => 999999, 'storefront_logo' => $image->id, 'placeholder_image' => $image->id],
+    ])->assertSessionHasErrors('branding.admin_logo');
+    expect(app(Settings::class)->get('core', 'admin.logo'))->toBe($image->id);
 });
 
 it('storefront: liên hệ, mạng xã hội, thanh toán, bản quyền theo ngôn ngữ trang; trống thì rơi về bản mặc định', function () {

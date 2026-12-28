@@ -87,7 +87,7 @@ Mỗi mục: **Tham chiếu** (hành vi đã quan sát, viết bằng lời) · 
 | `storefront.guest_checkout` | bool | true | Tắt: checkout yêu cầu đăng nhập; API trả lỗi nghiệp vụ có mã |
 | `storefront.per_page` | int 12–60 | 24 | Số sản phẩm mỗi trang danh mục/tìm kiếm |
 | `storefront.popular_searches` | danh sách chuỗi | rỗng | Gợi ý dưới ô tìm kiếm khi chưa gõ |
-| `storefront.placeholder_image` | media id | ảnh của theme | Ảnh thay thế khi sản phẩm thiếu ảnh |
+| `storefront.placeholder_image` | media id | Admin → Giao diện → Đầu & chân trang | Ảnh thay thế khi sản phẩm thiếu ảnh |
 
 Ghi chú cho `storefront.price_visibility` (Owner cần, 2026-11-03):
 - Trang cache CDN không được chứa giá khi bật `members`: giá trên thẻ sản phẩm/PDP được điền sau qua `GET /api/storefront/v1/me/prices` (phiên cùng nguồn, ADR-044) chỉ khi có phiên khách đã đăng nhập; HTML cache luôn là bản "Đăng nhập để xem giá".
@@ -101,7 +101,7 @@ Quy tắc: plugin **không** ghi đè giá trị đọc ra (khác tham chiếu);
 
 **Vị trí**: định nghĩa khoá thuộc module dùng nó (Storefront, Customer), lưu qua `Settings` của Tenancy. **Ưu tiên**: P0 (bảo trì, khách vãng lai, ẩn giá), P1 (còn lại).
 
-**Trạng thái**: ✅ `storefront.maintenance`, `storefront.maintenance_message` (Storefront) và `storefront.guest_checkout` (khoá định nghĩa ở Checkout — nơi chặn đặt hàng) — R1-2, 2026-11-03, Core 0.3.49, [storefront §5](../14-storefront/storefront.md). Nhân viên xem trước bằng cookie có chữ ký phát từ Admin (cookie phiên Admin giới hạn path nên storefront không đọc được). ✅ `storefront.price_visibility` — R1-3, 2026-11-03, Core 0.3.50 (`PriceVisibility` trong Storefront; giỏ/checkout qua middleware `vani.prices-visible`; khách đăng nhập nhận giá trên trang cache qua `/_vani/gia?p[]=`). ✅ P1 — R2, 2026-11-04, Core 0.3.70: `storefront.per_page` (int 12–60, mặc định 24 — web + Storefront API khi không truyền `per_page`), `storefront.popular_searches` (text, mỗi dòng một từ khoá, tối đa 10 — `datalist` ở ô tìm kiếm + nhãn ở trang tìm kiếm khi chưa gõ), `storefront.placeholder_image` (int = ID ảnh, định nghĩa ở Catalog — thẻ sản phẩm thiếu ảnh, `MediaUrls::image`, `vani_image`). Ảnh thay thế nhập bằng ID vì `SettingDefinition` chưa có kiểu chọn ảnh.
+**Trạng thái**: ✅ `storefront.maintenance`, `storefront.maintenance_message` (Storefront) và `storefront.guest_checkout` (khoá định nghĩa ở Checkout — nơi chặn đặt hàng) — R1-2, 2026-11-03, Core 0.3.49, [storefront §5](../14-storefront/storefront.md). Nhân viên xem trước bằng cookie có chữ ký phát từ Admin (cookie phiên Admin giới hạn path nên storefront không đọc được). ✅ `storefront.price_visibility` — R1-3, 2026-11-03, Core 0.3.50 (`PriceVisibility` trong Storefront; giỏ/checkout qua middleware `vani.prices-visible`; khách đăng nhập nhận giá trên trang cache qua `/_vani/gia?p[]=`). ✅ P1 — R2, 2026-11-04, Core 0.3.70: `storefront.per_page` (int 12–60, mặc định 24 — web + Storefront API khi không truyền `per_page`), `storefront.popular_searches` (text, mỗi dòng một từ khoá, tối đa 10 — `datalist` ở ô tìm kiếm + nhãn ở trang tìm kiếm khi chưa gõ), `storefront.placeholder_image` (ID ảnh — thẻ sản phẩm thiếu ảnh, `MediaUrls::image`, `vani_image`; hiện chỉnh tại Admin → Giao diện → Đầu & chân trang).
 
 ### 3.3 Identity — nhân viên, vai trò
 

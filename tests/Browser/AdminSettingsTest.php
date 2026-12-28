@@ -56,10 +56,13 @@ it('nhóm Giao diện hiển thị Blade mặc định và các trường storef
         ->assertSeeIn('[data-setting="storefront.mode"]', 'Blade (mặc định)')
         ->assertPresent('[data-setting="storefront.url"] input')
         ->assertPresent('[data-setting="storefront_trusted_keys"] input[type="password"]')
+        ->assertMissing('[data-setting="storefront.placeholder_image"]')
+        ->assertMissing('[data-setting="admin.logo"]')
+        ->assertMissing('[data-setting="storefront.logo"]')
         ->assertNoJavaScriptErrors();
 
     expect($page->script("Array.from(document.querySelectorAll('form [data-setting]')).slice(0, 4).map((field) => field.dataset.setting)"))
-        ->toBe(['storefront.mode', 'storefront.url', 'storefront_trusted_keys', 'storefront.placeholder_image']);
+        ->toBe(['storefront.mode', 'storefront.url', 'storefront_trusted_keys', 'theme']);
 });
 
 it('chọn nhiều plugin rồi cài, kích hoạt, tắt và gỡ từ cùng một danh sách chọn', function () {
