@@ -1866,13 +1866,14 @@ html:not(.js) [data-js-only] {
     }
 }
 
-.vani-slot{
-   gap: calc(var(--spacing) * 3);
+.vani-slot {
+    gap: calc(var(--spacing) * 3);
     display: flex;
-    flex-direction: column; 
-    &.flex-row {
-        flex-direction: row;
-    }
+    flex-direction: column;
+}
+
+.vani-slot.flex-row {
+    flex-direction: row;
 }
 
 /* Cột mua trang sản phẩm: khoảng cách giữa các khối plugin do slot quyết định, không cộng dồn với lề riêng của từng khối. */
