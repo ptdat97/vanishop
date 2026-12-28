@@ -34,6 +34,7 @@ use Modules\Catalog\Application\Products\ListingPublicationSchedule;
 use Modules\Catalog\Application\Products\ProductAdminSearch;
 use Modules\Catalog\Application\Products\ProductIdentifiers;
 use Modules\Catalog\Application\Products\ProductImporter;
+use Modules\Catalog\Application\Products\ProductLinkService;
 use Modules\Catalog\Application\Products\ProductListPrices;
 use Modules\Catalog\Application\Products\ProductViewBeacon;
 use Modules\Catalog\Application\Products\StorefrontProductQuery;
@@ -132,6 +133,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(CatalogReader::class, StorefrontCatalog::class);
         $this->app->bind(PublicationSchedule::class, ListingPublicationSchedule::class);
         $this->app->scoped(StorefrontProductQuery::class);
+        $this->app->scoped(ProductLinkService::class);
         $this->app->scoped(CategoryTreeQuery::class);
         $this->app->scoped(MediaModels::class);
         // Màn hình Admin của module mở cho plugin thêm form/cột/lọc/thao tác/tab (ADR-030).

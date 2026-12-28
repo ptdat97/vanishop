@@ -148,12 +148,7 @@ final class EloquentCatalogLookup implements CatalogLookup
      */
     private function visibleProducts(array $ids, string $locale): array
     {
-        $now = new \DateTimeImmutable;
-
-        return Product::query()->with('translations')->whereIn('id', $ids)->get()
-            ->filter(fn (Product $product): bool => PublishWindow::isVisible($product->status, $product->publishWindow(), $now))
-            ->map(fn (Product $product): array => ['id' => $product->id, 'slug' => $product->slugFor($locale), 'name' => (string) $product->translate('name', $locale)])
-            ->values()->all();
+        return $this->products->visibleReferences($ids, $locale);
     }
 
     /**

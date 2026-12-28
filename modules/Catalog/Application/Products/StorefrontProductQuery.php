@@ -51,6 +51,15 @@ final class StorefrontProductQuery
     /** @var array<int, Product> Sản phẩm đã nạp chi tiết, dùng lại khi dựng giỏ trong cùng request. */
     private array $detailedProducts = [];
 
+    /** @var array<int, Product> Sản phẩm đã nạp quan hệ cho thẻ trong request. */
+    private array $summaryProducts = [];
+
+    /** @var array<int, Product> Sản phẩm đã nạp tên/slug cho CatalogLookup trong request. */
+    private array $lookupProducts = [];
+
+    /** @var array<string, array<string, mixed>|null> */
+    private array $detailMemo = [];
+
     /** @var array<int, OptionType> */
     private array $optionTypes = [];
 
@@ -75,11 +84,7 @@ final class StorefrontProductQuery
         $filtered = Hook::filter('vani.catalog.listing.query', $query);
         $result = $this->search->search($filtered instanceof ProductSearchQuery ? $filtered : $query);
 
-        $products = $this->withReferences(Product::query()
-            ->with(self::summaryRelations())
-            ->whereIn('id', $result->productIds)
-            ->get())
-            ->keyBy('id');
+        $products = $this->productsForSummaries($result->productIds)->keyBy('id');
 
         $items = [];
         foreach ($result->productIds as $id) {
@@ -161,7 +166,7 @@ final class StorefrontProductQuery
         }
 
         $at = new \DateTimeImmutable("@{$now}");
-        $products = $this->withReferences(Product::query()->with(self::summaryRelations())->whereIn('id', $ids)->get())
+        $products = $this->productsForSummaries($ids)
             ->filter(fn (Product $product): bool => PublishWindow::isVisible($product->status, $product->publishWindow(), $at))
             ->keyBy('id');
 
@@ -176,10 +181,100 @@ final class StorefrontProductQuery
     }
 
     /**
+     * Thông tin công khai tối thiểu cho CatalogLookup; model được chia sẻ với các lượt dựng thẻ cùng request.
+     *
+     * @param  list<int>  $productIds
+     * @return list<array{id: int, slug: string, name: string}>
+     */
+    public function visibleReferences(array $productIds, string $locale): array
+    {
+        $productIds = array_values(array_unique(array_map('intval', $productIds)));
+        $missing = [];
+        foreach ($productIds as $productId) {
+            if (isset($this->summaryProducts[$productId]) || isset($this->detailedProducts[$productId]) || isset($this->lookupProducts[$productId])) {
+                continue;
+            }
+
+            $missing[] = $productId;
+        }
+
+        if ($missing !== []) {
+            foreach (Product::query()->with('translations')->whereIn('id', $missing)->get() as $product) {
+                $this->lookupProducts[(int) $product->id] = $product;
+            }
+        }
+
+        $now = new \DateTimeImmutable;
+        $visible = [];
+        foreach ($productIds as $productId) {
+            $product = $this->summaryProducts[$productId] ?? $this->detailedProducts[$productId] ?? $this->lookupProducts[$productId] ?? null;
+            if ($product !== null && PublishWindow::isVisible($product->status, $product->publishWindow(), $now)) {
+                $visible[] = ['id' => (int) $product->id, 'slug' => $product->slugFor($locale), 'name' => (string) $product->translate('name', $locale)];
+            }
+        }
+
+        return $visible;
+    }
+
+    /**
+     * Dùng lại model dựng thẻ đã nạp trong request, kể cả khi plugin gọi ProductCards sau trang chi tiết.
+     * Model chi tiết được clone và giới hạn SKU đang bán để giữ nguyên nội dung của thẻ.
+     *
+     * @param  list<int>  $productIds
+     * @return EloquentCollection<int, Product>
+     */
+    private function productsForSummaries(array $productIds): EloquentCollection
+    {
+        $productIds = array_values(array_unique(array_map('intval', $productIds)));
+        $missing = [];
+        foreach ($productIds as $productId) {
+            if (isset($this->summaryProducts[$productId])) {
+                continue;
+            }
+
+            $detailed = $this->detailedProducts[$productId] ?? null;
+            $lookup = $this->lookupProducts[$productId] ?? null;
+            if ($detailed === null && $lookup !== null) {
+                $lookup->loadMissing(self::summaryRelations());
+                $this->withReferences(new EloquentCollection([$lookup]));
+                $this->summaryProducts[$productId] = $lookup;
+
+                continue;
+            }
+            if ($detailed === null) {
+                $missing[] = $productId;
+
+                continue;
+            }
+
+            $summary = clone $detailed;
+            $summary->setRelation('variants', $detailed->variants->where('status', VariantStatus::Active)->values());
+            $this->summaryProducts[$productId] = $summary;
+        }
+
+        if ($missing !== []) {
+            $loaded = $this->withReferences(Product::query()->with(self::summaryRelations())->whereIn('id', $missing)->get());
+            foreach ($loaded as $product) {
+                $this->summaryProducts[(int) $product->id] = $product;
+            }
+        }
+
+        return new EloquentCollection(array_values(array_filter(array_map(
+            fn (int $productId): ?Product => $this->summaryProducts[$productId] ?? null,
+            $productIds,
+        ))));
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function detail(string $slug, string $locale, int $now): ?array
     {
+        $memoKey = "{$locale}|{$slug}|{$now}";
+        if (array_key_exists($memoKey, $this->detailMemo)) {
+            return $this->detailMemo[$memoKey];
+        }
+
         $product = Product::query()
             ->with(['translations', 'brand', 'options.type.translations', 'optionValues.value.translations', 'primaryCategory', 'attributeValues.attribute.translations', 'attributeValues.value.translations', 'videos', 'commonImages',
                 // Mọi SKU (cả ngừng bán) cho `variants`; thẻ và tổng hợp chỉ tính SKU đang bán.
@@ -188,7 +283,7 @@ final class StorefrontProductQuery
             ->first();
 
         if ($product === null || ! PublishWindow::isVisible($product->status, $product->publishWindow(), new \DateTimeImmutable("@{$now}"))) {
-            return null;
+            return $this->detailMemo[$memoKey] = null;
         }
 
         // Trang chi tiết đọc mới thương hiệu, loại và giá trị tuỳ chọn rồi ghi vào bộ nhớ của request: giá trị của SKU và thẻ sản
@@ -199,7 +294,7 @@ final class StorefrontProductQuery
         $this->withReferences(new EloquentCollection([$product]));
         $this->detailedProducts[(int) $product->id] = $product;
 
-        return [
+        return $this->detailMemo[$memoKey] = [
             // Swatch của thẻ (`colors`) thay bằng trục chọn `options` ở trang chi tiết.
             ...$this->summary($product, $locale, includeHover: false, includeColors: false),
             'description' => $product->translate('description', $locale),

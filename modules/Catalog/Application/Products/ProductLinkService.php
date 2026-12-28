@@ -26,6 +26,9 @@ final class ProductLinkService
 {
     public const int MAX_LINKS_PER_TYPE = 24;
 
+    /** @var array<int, array<int, list<int>>> */
+    private array $linkedMemo = [];
+
     public function __construct(private readonly AuditLogger $audit) {}
 
     /**
@@ -58,6 +61,7 @@ final class ProductLinkService
             }
             $this->audit->record('catalog.product.links_added', 'product', $product->id, ['type' => $type->code, 'product_ids' => $new, 'one_way' => $oneWay]);
         });
+        $this->linkedMemo = [];
 
         return count($new);
     }
@@ -77,6 +81,7 @@ final class ProductLinkService
             }
             $this->audit->record('catalog.product.link_removed', 'product', $product->id, ['type' => $type->code, 'product_id' => $linked->id]);
         });
+        $this->linkedMemo = [];
     }
 
     /**
@@ -97,22 +102,41 @@ final class ProductLinkService
      */
     public function linkedProductIdsOf(array $productIds): array
     {
-        $wanted = array_flip($productIds);
-        $linked = [];
-        foreach ($this->groupsContaining($productIds)->get() as $group) {
-            $members = $group->items->map(fn (ProductLinkGroupItem $item): int => $item->product_id)->all();
-            $viewers = $group->root_product_id === null ? $members : [$group->root_product_id];
-            foreach (array_intersect($viewers, $members) as $viewer) {
-                if (isset($wanted[$viewer])) {
-                    $linked[$viewer][$group->link_type_id] = [...($linked[$viewer][$group->link_type_id] ?? []), ...array_diff($members, [$viewer])];
+        $productIds = array_values(array_unique(array_map('intval', $productIds)));
+        if ($productIds === []) {
+            return [];
+        }
+
+        $missing = array_values(array_diff($productIds, array_keys($this->linkedMemo)));
+        if ($missing !== []) {
+            $wanted = array_flip($missing);
+            $linked = [];
+            foreach ($this->groupsContaining($missing)->get() as $group) {
+                $members = $group->items->map(fn (ProductLinkGroupItem $item): int => $item->product_id)->all();
+                $viewers = $group->root_product_id === null ? $members : [$group->root_product_id];
+                foreach (array_intersect($viewers, $members) as $viewer) {
+                    if (isset($wanted[$viewer])) {
+                        $linked[$viewer][$group->link_type_id] = [...($linked[$viewer][$group->link_type_id] ?? []), ...array_diff($members, [$viewer])];
+                    }
                 }
+            }
+
+            foreach ($missing as $productId) {
+                $this->linkedMemo[$productId] = array_map(
+                    fn (array $ids): array => array_values(array_unique($ids)),
+                    array_filter($linked[$productId] ?? [], fn (array $ids): bool => $ids !== []),
+                );
             }
         }
 
-        return array_map(fn (array $byType): array => array_map(
-            fn (array $ids): array => array_values(array_unique($ids)),
-            array_filter($byType, fn (array $ids): bool => $ids !== []),
-        ), $linked);
+        $result = [];
+        foreach ($productIds as $productId) {
+            if ($this->linkedMemo[$productId] !== []) {
+                $result[$productId] = $this->linkedMemo[$productId];
+            }
+        }
+
+        return $result;
     }
 
     /**

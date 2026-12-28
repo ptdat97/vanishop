@@ -14,6 +14,9 @@ use Plugin\Cms\Persistence\Content;
  */
 abstract class ContentLinkType implements LinkType
 {
+    /** @var array<string, array{url: string, label: string}|null> */
+    private array $resolved = [];
+
     /** @return Builder<covariant Content> */
     abstract protected function query(): Builder;
 
@@ -50,11 +53,26 @@ abstract class ContentLinkType implements LinkType
         if ($ids === []) {
             return [];
         }
-        // Menu trỏ tới nội dung hẹn giờ: mục hiện đúng lúc đăng.
-        app(PublishSchedule::class)->limitPageCache($this->query()->getModel()::class);
+        $missing = array_values(array_filter($ids, fn (int $id): bool => ! array_key_exists("{$locale}|{$id}", $this->resolved)));
+        if ($missing !== []) {
+            // Menu trỏ tới nội dung hẹn giờ: mục hiện đúng lúc đăng.
+            app(PublishSchedule::class)->limitPageCache($this->query()->getModel()::class);
 
-        return $this->query()->published()->withTexts($locale)->whereIn('id', $ids)->get()
-            ->mapWithKeys(fn (Content $content): array => [(string) $content->id => ['url' => $this->url($content->slugIn($locale), $locale), 'label' => (string) $content->text('title', $locale)]])
-            ->all();
+            $found = $this->query()->published()->withTexts($locale)->whereIn('id', $missing)->get()
+                ->mapWithKeys(fn (Content $content): array => [(int) $content->id => ['url' => $this->url($content->slugIn($locale), $locale), 'label' => (string) $content->text('title', $locale)]])
+                ->all();
+            foreach ($missing as $id) {
+                $this->resolved["{$locale}|{$id}"] = $found[$id] ?? null;
+            }
+        }
+
+        $result = [];
+        foreach ($ids as $id) {
+            if ($this->resolved["{$locale}|{$id}"] !== null) {
+                $result[(string) $id] = $this->resolved["{$locale}|{$id}"];
+            }
+        }
+
+        return $result;
     }
 }

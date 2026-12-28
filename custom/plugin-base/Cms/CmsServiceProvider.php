@@ -60,6 +60,9 @@ final class CmsServiceProvider extends PluginServiceProvider
         // Menu header/footer đọc nhiều lần mỗi trang — một lần đọc cache mỗi request.
         $this->app->scoped(Navigation::class);
         $this->app->scoped(PublishSchedule::class);
+        $this->app->scoped(PageLinkType::class);
+        $this->app->scoped(ArticleLinkType::class);
+        $this->app->scoped(ArticleCategoryLinkType::class);
     }
 
     public function boot(): void
