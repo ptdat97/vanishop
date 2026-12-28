@@ -23,6 +23,7 @@ use Modules\Shared\Contracts\PageCacheTags;
  *
  * Có `product:{id}` thì kèm `catalog:products` (trang quá nhiều sản phẩm dùng tag này thay cho từng sản phẩm). Nhóm sản
  * phẩm **vừa rời** (danh mục, bộ sưu tập, thương hiệu cũ): ProductListingProjector xoá, vì read model ở đây đã là nhóm mới.
+ * Thay đổi giá và tồn kho ít tag xoá ngay sau commit; thay đổi hàng loạt vẫn gom theo lô.
  *
  * Danh mục, thương hiệu, bộ sưu tập, thuộc tính, tuỳ chọn đổi → `catalog:taxonomy` (model event, CatalogServiceProvider).
  */
@@ -35,15 +36,15 @@ final class QueuePageCacheInvalidation
         match (true) {
             $event instanceof ProductListingProjected => $this->listingChanged($event->productIds),
             $event instanceof ProductUpdated, $event instanceof ProductArchived => $this->listingChanged([$event->productId]),
-            $event instanceof PriceChanged => $this->listingChanged($this->productsOf($event->variantIds)),
-            $event instanceof AvailabilityChanged => $this->invalidator->invalidate(...$this->productTags($this->productsOf($event->variantIds))),
+            $event instanceof PriceChanged => $this->listingChanged($this->productsOf($event->variantIds), immediate: true),
+            $event instanceof AvailabilityChanged => $this->invalidateTags($this->productTags($this->productsOf($event->variantIds)), immediate: true),
         };
     }
 
     /**
      * @param  list<int>  $productIds
      */
-    private function listingChanged(array $productIds): void
+    private function listingChanged(array $productIds, bool $immediate = false): void
     {
         if ($productIds === []) {
             return;
@@ -53,7 +54,23 @@ final class QueuePageCacheInvalidation
         $brands = DB::table('product_listing')->whereIn('product_id', $productIds)->whereNotNull('brand_id')->distinct()
             ->pluck('brand_id')->map(fn (mixed $id): string => 'brand:'.$id)->all();
 
-        $this->invalidator->invalidate(PageCacheTags::CATALOG_LISTING, ...$this->productTags($productIds), ...$scopes, ...$brands);
+        $this->invalidateTags([PageCacheTags::CATALOG_LISTING, ...$this->productTags($productIds), ...$scopes, ...$brands], $immediate);
+    }
+
+    /**
+     * @param  list<string>  $tags
+     */
+    private function invalidateTags(array $tags, bool $immediate = false): void
+    {
+        $tags = array_values(array_unique($tags));
+        $limit = (int) config('vanishop.storefront.page_cache.immediate_max_tags', 200);
+        if ($immediate && count($tags) <= $limit) {
+            $this->invalidator->invalidateNow(...$tags);
+
+            return;
+        }
+
+        $this->invalidator->invalidate(...$tags);
     }
 
     /**
