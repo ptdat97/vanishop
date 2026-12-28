@@ -4,7 +4,7 @@
 <article @class(['group vani-product-card' => true, 'flex items-start gap-3 border-b border-border pb-4 last:border-0' => $isList]) data-vani-motion="rise" data-vani-motion-item data-vani-product="{{ $product['slug'] }}">
     <div @class(['relative min-w-0' => true, 'flex flex-1 items-start gap-3' => $isList])>
         {{-- $productFrame do ProductFrameComposer dựng từ tỉ lệ ảnh sản phẩm của cửa hàng. --}}
-        <div @class(['vani-product-card-media relative overflow-hidden rounded-[var(--radius-theme)] bg-subtle' => true, 'aspect-[3/4]' => ! $isList, 'w-20 shrink-0 sm:w-28' => $isList]) @if ($isList) style="aspect-ratio: {{ $productFrame['aspect'] }}" @endif>
+        <div @class(['vani-product-card-media relative overflow-hidden rounded-theme bg-subtle' => true, 'aspect-3/4' => ! $isList, 'w-20 shrink-0 sm:w-28' => $isList]) @if ($isList) style="aspect-ratio: {{ $productFrame['aspect'] }}" @endif>
             @if ($product['image_url'])
                 @include('theme::partials.image', ['src' => $product['image_url'], 'srcset' => $product['image_srcset'] ?? null, 'alt' => '', 'layout' => $layout ?? [null, 4, 2], 'width' => $productFrame['card']['width'], 'height' => $productFrame['card']['height'], 'class' => 'h-full w-full object-cover', 'loading' => $loading ?? 'lazy'])
                 @if (! empty($product['hover_image']['url']))
@@ -35,7 +35,7 @@
             </h3>
             <p class="text-sm leading-snug tabular-nums">@include('theme::partials.price', ['price' => $product['price'], 'product' => $product])</p>
             @if ($colors !== [])
-                <div class="relative z-[1] -ms-1 flex items-center" role="group" aria-label="{{ trans_choice('theme::product.color_count', count($colors)) }}">
+                <div class="relative z-1 -ms-1 flex items-center" role="group" aria-label="{{ trans_choice('theme::product.color_count', count($colors)) }}">
                     @foreach (array_slice($colors, 0, 5) as $color)
                         <button type="button" class="vani-swatch" data-vani-swatch data-sku="{{ $color['sku'] ?? '' }}" data-image="{{ $color['image_url'] ?? '' }}" aria-pressed="false" aria-label="{{ $color['name'] }}" title="{{ $color['name'] }}">
                             <span style="background: {{ $color['hex'] ?? 'center/cover url("'.($color['image_url'] ?? '').'")' }}"></span>

@@ -21,7 +21,7 @@
 </x-theme::field>
 <x-theme::field for="city_code" :error="$key('city_code')" :label="$labels['city']" :variant="$variant" class="min-w-0">
     {{-- Lọc danh sách gõ không dấu (app.js hiện ô khi danh sách dài). --}}
-    <input type="search" hidden placeholder="{{ __('theme::common.search_division_hint', ['name' => $inline['city']]) }}" aria-label="{{ __('theme::common.search_division', ['name' => $inline['city']]) }}" aria-controls="city_code" autocomplete="off" class="{{ $variant === 'checkout' ? 'vani-checkout-input mt-2' : 'vani-input mt-1' }}" data-city-filter>
+    <x-theme::input type="search" hidden placeholder="{{ __('theme::common.search_division_hint', ['name' => $inline['city']]) }}" aria-label="{{ __('theme::common.search_division', ['name' => $inline['city']]) }}" aria-controls="city_code" autocomplete="off" data-city-filter />
     <x-theme::select id="city_code" :name="$name('city_code')" autocomplete="address-level2" :required="$prefix === null" :data-required="__('checkout::messages.address_missing.city_code', $inline)" data-city-select :data-choose="$chooseCity" :data-region-first="$regionFirst" :data-no-match="__('theme::common.no_matching_division', ['name' => $inline['city']])">
         <option value="">{{ $divisions['cities'] === [] ? $regionFirst : $chooseCity }}</option>
         @foreach ($divisions['cities'] as $city)

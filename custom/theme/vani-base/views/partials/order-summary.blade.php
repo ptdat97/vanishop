@@ -3,7 +3,7 @@
     @foreach ($order['lines'] as $line)
         <li class="flex items-start gap-4 py-3.5">
             @if ($line['image_url'] ?? null)
-                <img src="{{ $line['image_url'] }}" alt="" width="64" height="64" loading="lazy" class="size-16 shrink-0 rounded-[var(--radius-theme)] bg-subtle object-cover">
+                <img src="{{ $line['image_url'] }}" alt="" width="64" height="64" loading="lazy" class="size-16 shrink-0 rounded-theme bg-subtle object-cover">
             @endif
             <div class="min-w-0 flex-1">{{ $line['name'] }}@if (($line['variant_label'] ?? '') !== '') <span class="text-muted">({{ $line['variant_label'] }})</span>@endif <span class="tabular-nums text-muted">× {{ $line['quantity'] }}</span>
                 @include('theme::partials.line-options', ['options' => $line['options']])

@@ -25,7 +25,7 @@
                 autofocus
             >
             <button type="submit" aria-label="{{ __('theme::common.search') }}"
-                class="flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-full)] text-foreground transition-colors hover:text-primary">
+                class="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground transition-colors hover:text-primary">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" class="size-5" aria-hidden="true">
                     <circle cx="11" cy="11" r="7"/>
                     <path stroke-linecap="round" d="m20 20-4-4"/>
@@ -45,7 +45,7 @@
                     <div class="flex flex-wrap gap-2">
                         @foreach ($popularSearches as $term)
                             <a href="{{ vani_route('storefront.search', ['q' => $term]) }}"
-                                class="inline-flex min-h-11 items-center rounded-[var(--radius-theme)] bg-subtle px-4 py-2 text-foreground transition-colors hover:bg-border">{{ $term }}</a>
+                                class="inline-flex min-h-11 items-center rounded-theme bg-subtle px-4 py-2 text-foreground transition-colors hover:bg-border">{{ $term }}</a>
                         @endforeach
                     </div>
                 </section>

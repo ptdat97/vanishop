@@ -13,7 +13,7 @@
     <ul class="flex-1 divide-y divide-border overflow-y-auto px-4 sm:px-6" aria-label="{{ __('theme::cart.items_cart') }}">
         @foreach ($cart['lines'] as $line)
             <li class="flex flex-wrap items-start gap-3 py-5" data-line="{{ $line['id'] }}">
-                <div class="w-16 shrink-0 self-start overflow-hidden rounded-[var(--radius-theme)] bg-subtle min-[390px]:w-20" style="aspect-ratio: {{ $productFrame['aspect'] }}">
+                <div class="w-16 shrink-0 self-start overflow-hidden rounded-theme bg-subtle min-[390px]:w-20" style="aspect-ratio: {{ $productFrame['aspect'] }}">
                     @if ($line['product']['image_url'] ?? null)
                         <img src="{{ $line['product']['image_url'] }}" alt="" width="{{ $productFrame['card']['width'] }}" height="{{ $productFrame['card']['height'] }}" loading="lazy" decoding="async" class="h-full w-full object-cover">
                     @endif

@@ -13,13 +13,13 @@
 <ul @class([
     'flex flex-wrap items-center justify-center gap-x-6 gap-y-1 max-lg:gap-x-2.5' =>
         $level === 1,
-    'absolute left-0 top-full z-20 hidden min-w-58 rounded-[var(--radius-theme)] bg-surface p-4 text-sm font-normal normal-case tracking-normal shadow-sm group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block' =>
+    'absolute left-0 top-full z-20 hidden min-w-58 rounded-theme bg-surface p-4 text-sm font-normal normal-case tracking-normal shadow-sm group-hover:block group-focus-within:block aria-hidden:hidden aria-[hidden=false]:block' =>
         $level === 2,
     'pl-3' => $level > 2,
 ]) @if ($level === 2) data-popover @endif>
   @if ($level === 2 && ($parent['url'] ?? null) !== null)
     <li><a href="{{ $parent['url'] }}"
-        class="flex min-h-11 items-center rounded-[var(--radius-theme)] px-3 py-1.5 font-medium text-primary hover:bg-subtle">{{ __('theme::catalog.view_all_name', ['name' => $parent['label']]) }}</a>
+        class="flex min-h-11 items-center rounded-theme px-3 py-1.5 font-medium text-primary hover:bg-subtle">{{ __('theme::catalog.view_all_name', ['name' => $parent['label']]) }}</a>
     </li>
   @endif
   @foreach ($items as $item)
@@ -34,7 +34,7 @@
           <a href="{{ $item['url'] }}" @class([
               'flex min-h-11 items-center gap-1.5',
               'tracking-heading uppercase' => $level === 1,
-              'flex min-h-11 items-center rounded-[var(--radius-theme)] px-3 py-1.5 hover:bg-subtle' =>
+              'flex min-h-11 items-center rounded-theme px-3 py-1.5 hover:bg-subtle' =>
                   $level > 1,
           ])>
           @else
@@ -50,7 +50,7 @@
       ])>{{ $item['label'] }}</span>
       @if ($item['badge'])
         <span
-          @class(['rounded-[var(--radius-theme)] bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted', 'max-lg:hidden' => $level === 1])>{{ $item['badge'] === 'new' ? __('theme::catalog.new') : __('theme::catalog.sale') }}</span>
+          @class(['rounded-theme bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted', 'max-lg:hidden' => $level === 1])>{{ $item['badge'] === 'new' ? __('theme::catalog.new') : __('theme::catalog.sale') }}</span>
       @endif
       @if ($opensPanel)
         </button>

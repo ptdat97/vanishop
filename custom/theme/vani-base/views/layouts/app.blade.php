@@ -8,7 +8,7 @@
     @include('theme::partials.layout.head')
 </head>
 <body @class(['min-h-screen bg-background font-sans text-foreground antialiased', 'vani-has-bottom-nav' => ! $checkoutChrome])>
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-[var(--radius-theme)] focus:border focus:border-border focus:bg-surface focus:px-4 focus:py-2">{{ __('theme::layout.skip_to_content') }}</a>
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-100 focus:rounded-theme focus:border focus:border-border focus:bg-surface focus:px-4 focus:py-2">{{ __('theme::layout.skip_to_content') }}</a>
     <x-vani::hook-slot name="vani.storefront.layout.body_start" />
     <x-vani::hook-slot name="vani.storefront.layout.header.before" />
     @if ($checkoutChrome)

@@ -29,9 +29,9 @@
             <div data-product-gallery>
                 {{-- Desktop: thumbnail thành cột dọc bên trái (cao bằng ảnh lớn, cuộn dọc); di động: hàng ngang dưới ảnh. DOM giữ ảnh lớn trước. --}}
                 <div class="md:flex md:flex-row-reverse md:gap-3">
-                <div class="vani-pdp-gallery relative overflow-hidden md:min-w-0 md:flex-1 rounded-[var(--radius-theme)] bg-subtle" style="aspect-ratio: {{ $gallery['aspect'] }}" data-gallery-slider
+                <div class="vani-pdp-gallery relative overflow-hidden md:min-w-0 md:flex-1 rounded-theme bg-subtle" style="aspect-ratio: {{ $gallery['aspect'] }}" data-gallery-slider
                      role="region" aria-roledescription="carousel" aria-label="{{ $gallery['label'] }}">
-                    <div class="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]" data-gallery-track>
+                    <div class="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none" data-gallery-track>
                         @foreach ($gallery['slides'] as $slide)
                             <div class="h-full w-full shrink-0 snap-start" data-gallery-slide @if ($slide['hidden']) hidden @endif>
                                 @if ($slide['kind'] === 'video')
@@ -55,7 +55,7 @@
                     @if ($gallery['navigation'])
                         <button type="button" class="vani-carousel-nav left-2 min-h-11 min-w-11" data-gallery-previous data-js-only @if ($gallery['visible_count'] < 2) hidden @else disabled @endif aria-label="{{ __('theme::common.previous_image') }}"><x-theme::icon name="chevron-left" /></button>
                         <button type="button" class="vani-carousel-nav right-2 min-h-11 min-w-11" data-gallery-next data-js-only @if ($gallery['visible_count'] < 2) hidden @endif aria-label="{{ __('theme::common.next_image') }}"><x-theme::icon name="chevron-right" /></button>
-                        <span class="pointer-events-none absolute right-2 bottom-2 rounded-[var(--radius-full)] bg-surface/95 px-2.5 py-1 text-[11px] tabular-nums text-foreground" data-js-only data-gallery-counter @if ($gallery['visible_count'] < 2) hidden @endif>
+                        <span class="pointer-events-none absolute right-2 bottom-2 rounded-full bg-surface/95 px-2.5 py-1 text-[11px] tabular-nums text-foreground" data-js-only data-gallery-counter @if ($gallery['visible_count'] < 2) hidden @endif>
                             <span data-gallery-position>1</span> / <span data-gallery-total>{{ $gallery['visible_count'] }}</span>
                         </span>
                     @endif
@@ -64,7 +64,7 @@
                     <div class="relative md:w-20 md:shrink-0" data-gallery-thumbs @if ($gallery['visible_count'] < 2) hidden @endif>
                     <div class="mt-3 flex gap-3 overflow-x-auto pb-1 md:absolute md:inset-0 md:mt-0 md:flex-col md:overflow-x-hidden md:overflow-y-auto md:pb-0 md:[scrollbar-width:thin]">
                         @foreach ($gallery['thumbs'] as $thumb)
-                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['min-h-11 w-18 shrink-0 overflow-hidden rounded-[var(--radius-theme)] border transition-colors md:w-full', 'border-primary' => $thumb['active'], 'border-border hover:border-muted' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
+                            <button type="button" data-gallery-thumb data-index="{{ $thumb['index'] }}" @if ($thumb['hidden']) hidden @endif @class(['min-h-11 w-18 shrink-0 overflow-hidden rounded-theme border transition-colors md:w-full', 'border-primary' => $thumb['active'], 'border-border hover:border-muted' => ! $thumb['active']]) style="aspect-ratio: {{ $gallery['aspect'] }}" aria-label="{{ $thumb['label'] }}" @if ($thumb['active']) aria-current="true" @endif>
                                 @if ($thumb['thumb_url'])
                                     <img src="{{ $thumb['thumb_url'] }}" alt="" loading="lazy" decoding="async" width="{{ $thumb['width'] }}" height="{{ $thumb['height'] }}" class="h-full w-full object-cover">
                                 @else
@@ -80,7 +80,7 @@
             </div>
         </div>
 
-        <div class="min-w-0 break-words md:sticky md:top-24 md:col-start-2 md:row-span-2 md:row-start-1 xl:max-w-[34rem]" data-vani-product-details>
+        <div class="min-w-0 wrap-break-word md:sticky md:top-24 md:col-start-2 md:row-span-2 md:row-start-1 xl:max-w-[34rem]" data-vani-product-details>
             @if ($product['brand'])
                 <a href="{{ vani_route('storefront.brand', $product['brand']['slug']) }}" class="vani-text-link vani-overline text-muted">{{ $product['brand']['name'] }}</a>
             @endif
@@ -144,13 +144,13 @@
             <div class="mt-6 hidden has-[>*]:block" data-vani-product-info>
                 @if ($page['description_html'] !== '')
                     <details class="border-b border-border py-2 first:border-t">
-                        <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.description') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.description') }}</h2><x-theme::icon name="chevron-down" class="size-4 shrink-0 text-muted transition-transform" stroke-width="1.35" data-chevron /></summary>
                         <div class="vani-prose pb-4 text-sm">{!! $page['description_html'] !!}</div>
                     </details>
                 @endif
                 @if ($product['attributes'] !== [] || $product['origin_country'] !== null)
                     <details class="border-b border-border py-2 first:border-t">
-                        <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.specifications') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.specifications') }}</h2><x-theme::icon name="chevron-down" class="size-4 shrink-0 text-muted transition-transform" stroke-width="1.35" data-chevron /></summary>
                         <dl class="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2 pb-4 text-sm">
                             @if ($product['origin_country'] !== null)
                                 <dt class="text-muted">{{ __('theme::product.origin_country') }}</dt>
@@ -166,14 +166,14 @@
                 @endif
                 @if ($page['care_html'] !== '')
                     <details class="border-b border-border py-2 first:border-t">
-                        <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.care') }}</h2><svg class="size-4 shrink-0 text-muted transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" data-chevron><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <summary class="vani-summary min-h-11"><h2 class="vani-panel-title text-primary">{{ __('theme::product.care') }}</h2><x-theme::icon name="chevron-down" class="size-4 shrink-0 text-muted transition-transform" stroke-width="1.35" data-chevron /></summary>
                         <div class="vani-prose pb-4 text-sm text-muted">{!! $page['care_html'] !!}</div>
                     </details>
                 @endif
             </div>
         </div>
 
-        <div class="hidden min-w-0 break-words has-[>*]:block md:col-start-1 md:row-start-2 [&>.vani-slot>:first-child]:mt-0">
+        <div class="hidden min-w-0 wrap-break-word has-[>*]:block md:col-start-1 md:row-start-2 [&>.vani-slot>:first-child]:mt-0">
             <x-vani::hook-slot name="vani.storefront.pdp.after_details" :args="[$product]" />
         </div>
     </div>
@@ -185,7 +185,7 @@
             <div class="grid gap-6 md:grid-cols-2" data-vani-motion-stagger>
                 @foreach ($product['videos'] as $video)
                     @if ($video['embed_url'] !== null)
-                        <div class="aspect-video overflow-hidden rounded-[var(--radius-theme)] bg-subtle" data-vani-motion-item>
+                        <div class="aspect-video overflow-hidden rounded-theme bg-subtle" data-vani-motion-item>
                             <iframe src="{{ $video['embed_url'] }}" title="{{ $video['title'] ?? $product['name'] }}" loading="lazy" class="h-full w-full" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
                         </div>
                     @else

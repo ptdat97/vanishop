@@ -4,17 +4,17 @@
 --}}
 <div class="px-4 pt-4 pb-6" data-cnav-content>
     <div data-cnav-skeleton aria-busy="true" aria-label="{{ __('theme::common.loading') }}">
-        <span class="mb-6 block h-4 w-32 animate-pulse rounded-[var(--radius-theme)] bg-subtle"></span>
+        <span class="mb-6 block h-4 w-32 animate-pulse rounded-theme bg-subtle"></span>
         <span class="grid grid-cols-3 gap-x-2.5 gap-y-4">
             @foreach (range(1, 6) as $index)
-                <span class="block aspect-4/5 animate-pulse rounded-[var(--radius-theme)] bg-subtle"></span>
+                <span class="block aspect-4/5 animate-pulse rounded-theme bg-subtle"></span>
             @endforeach
         </span>
     </div>
 
     <div class="flex flex-col items-center py-16 text-center text-sm text-muted" data-cnav-error hidden>
         <p>{{ __('theme::catalog.could_not_load_categories') }}</p>
-        <button type="button" class="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border border-border px-4 text-sm text-foreground active:bg-subtle" data-cnav-retry>{{ __('theme::catalog.try_again') }}</button>
+        <button type="button" class="mt-3 inline-flex min-h-11 items-center rounded-theme border border-border px-4 text-sm text-foreground active:bg-subtle" data-cnav-retry>{{ __('theme::catalog.try_again') }}</button>
     </div>
     <p class="py-16 text-center text-sm text-muted" data-cnav-empty-store hidden>{{ __('theme::catalog.store_no_categories') }}</p>
 

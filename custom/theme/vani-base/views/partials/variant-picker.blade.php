@@ -27,7 +27,7 @@
             {{-- Giá trị có ảnh nhãn hiện bằng ảnh; không có thì theo kiểu của loại (ô màu, nút, thả xuống). Trục thả xuống có ảnh nhãn → hiện thành ô. --}}
             @php($hasLabels = collect($axis['values'])->contains(fn (array $value): bool => filled($value['label_image_url'] ?? null)))
             @if ($axis['display_type'] === 'dropdown' && ! $hasLabels)
-                <x-theme::select bare name="axis[{{ $axis['code'] }}]" class="min-h-11 min-w-[min(9rem,100%)] max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-base text-foreground focus:border-primary sm:text-sm" aria-label="{{ $axis['name'] }}">
+                <x-theme::select bare name="axis[{{ $axis['code'] }}]" class="min-h-11 min-w-[min(9rem,100%)] max-w-full rounded-theme border border-border bg-surface px-3 text-base text-foreground focus:border-primary sm:text-sm" aria-label="{{ $axis['name'] }}">
                     <option value="" @selected($axis['missing']) disabled>{{ $axis['name'] }}</option>
                     @foreach ($axis['values'] as $value)
                         <option value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" @selected($value['selected'])>{{ $value['name'] }}{{ $value['status'] === 'available' ? '' : ' '.$labels[$value['status']] }}</option>
@@ -40,17 +40,17 @@
                         @php($color = $isSwatch ? ($value['hex'] ?? null) : null)
                         @php($image = $value['label_image_url'] ?? ($isSwatch && ! $color ? ($value['image_url'] ?? null) : null))
                         <label data-option-status="{{ $value['status'] }}" @class([
-                            'group/choice overflow-hidden relative cursor-pointer transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
-                            'shrink-0 rounded-[var(--radius-theme)] outline-1 -outline-offset-1 outline-border has-[:checked]:outline-primary data-[option-status=sold_out]:opacity-60 data-[option-status=unavailable]:opacity-40' => $image,
-                            'inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-full)] border border-border has-[:checked]:border-primary has-[:checked]:outline-1 has-[:checked]:-outline-offset-1 has-[:checked]:outline-primary data-[option-status=unavailable]:opacity-40' => ! $image && $color,
-                            'inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2 text-xs tracking-[0.08em] uppercase hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-surface data-[option-status=sold_out]:text-muted data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-muted' => ! $image && ! $color,
+                            'group/choice overflow-hidden relative cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary',
+                            'shrink-0 rounded-theme outline-1 -outline-offset-1 outline-border has-[:checked]:outline-primary data-[option-status=sold_out]:opacity-60 data-[option-status=unavailable]:opacity-40' => $image,
+                            'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border has-[:checked]:border-primary has-[:checked]:outline-1 has-[:checked]:-outline-offset-1 has-[:checked]:outline-primary data-[option-status=unavailable]:opacity-40' => ! $image && $color,
+                            'inline-flex min-h-11 min-w-11 items-center justify-center rounded-theme border border-border bg-surface px-3.5 py-2 text-xs tracking-[0.08em] uppercase hover:border-primary has-[:checked]:border-primary has-[:checked]:bg-primary has-[:checked]:text-surface data-[option-status=sold_out]:text-muted data-[option-status=sold_out]:line-through data-[option-status=unavailable]:border-dashed data-[option-status=unavailable]:text-muted' => ! $image && ! $color,
                         ]) title="{{ $value['name'] }}">
                             <input type="radio" name="axis[{{ $axis['code'] }}]" value="{{ $value['code'] }}" data-option-id="{{ $value['id'] }}" class="sr-only" @checked($value['selected'])>
                             @if ($image)
-                                <img src="{{ $image }}" alt="" class="block aspect-[2/3] w-12 object-cover" width="48" height="72" loading="lazy">
+                                <img src="{{ $image }}" alt="" class="block aspect-2/3 w-12 object-cover" width="48" height="72" loading="lazy">
                                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-16 -rotate-[56deg] bg-muted group-data-[option-status=sold_out]/choice:block"></span>
                             @elseif ($color)
-                                <span class="block size-8 rounded-[var(--radius-full)] border border-border" style="background: {{ $color }}"></span>
+                                <span class="block size-8 rounded-full border border-border" style="background: {{ $color }}"></span>
                                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-9 -rotate-45 bg-muted group-data-[option-status=sold_out]/choice:block"></span>
                             @else
                                 <span class="font-medium">{{ $value['name'] }}</span>

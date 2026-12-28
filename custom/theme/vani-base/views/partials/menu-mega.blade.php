@@ -42,7 +42,7 @@
                                 'src' => $banner['image']['url'], 'srcset' => $banner['image']['srcset'],
                                 'width' => $banner['image']['width'], 'height' => $banner['image']['height'],
                                 'alt' => $banner['label'] === null ? $banner['alt'] : '', 'layout' => [1440, $portrait ? 6 : 4, 4],
-                                'class' => 'h-auto w-full rounded-[var(--radius-theme)]',
+                                'class' => 'h-auto w-full rounded-theme',
                             ])
                             @if ($banner['label'] !== null)
                                 <span class="mt-3 block text-primary">{{ $banner['label'] }}</span>

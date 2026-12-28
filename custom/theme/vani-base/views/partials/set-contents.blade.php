@@ -10,7 +10,7 @@
                 @foreach ($variant['components'] as $component)
                     <li class="flex items-center gap-3 text-sm">
                         @if ($component['image_url'])
-                            <img src="{{ $component['image_url'] }}" alt="" width="48" height="64" loading="lazy" decoding="async" class="h-16 w-12 shrink-0 rounded-[var(--radius-theme)] bg-subtle object-cover">
+                            <img src="{{ $component['image_url'] }}" alt="" width="48" height="64" loading="lazy" decoding="async" class="h-16 w-12 shrink-0 rounded-theme bg-subtle object-cover">
                         @endif
                         <span class="min-w-0">
                             @if ($component['slug'])

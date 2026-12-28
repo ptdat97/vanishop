@@ -1,6 +1,6 @@
 {{-- $collection gồm slug, name, description (văn bản thuần, có thể null), image_url, image_srcset (CollectionPages::listed). --}}
 <a href="{{ vani_route('storefront.collection', $collection['slug']) }}" class="group block min-w-0 pb-3" data-collection-card>
-    <div class="mb-3 aspect-[3/2] overflow-hidden rounded-[var(--radius-theme)] bg-subtle">
+    <div class="mb-3 aspect-3/2 overflow-hidden rounded-theme bg-subtle">
         @if ($collection['image_url'])
             @include('theme::partials.image', ['src' => $collection['image_url'], 'srcset' => $collection['image_srcset'] ?: null, 'alt' => '', 'layout' => [null, 3, 1], 'width' => 600, 'height' => 400, 'class' => 'h-full w-full object-cover', 'loading' => 'lazy'])
         @else
@@ -10,7 +10,7 @@
         @endif
     </div>
     <div class="flex min-h-11 items-start justify-between gap-2 text-sm font-normal">
-        <div class="min-w-0 break-words">
+        <div class="min-w-0 wrap-break-word">
             <h3><span class="vani-hover-underline">{{ $collection['name'] }}</span></h3>
             @if ($collection['description'] ?? null)
                 <p class="mt-1 line-clamp-2 text-muted">{{ $collection['description'] }}</p>

@@ -22,7 +22,7 @@ export function mountVariantPickers(root = document) {
             const [first] = missing;
             first.setAttribute('aria-invalid', 'true');
             first.setAttribute('aria-describedby', error.id);
-            first.classList.add('ring-1', 'ring-red-500', 'ring-offset-8');
+            first.classList.add('ring-1', 'ring-danger', 'ring-offset-8');
             const { options, labels } = readVariantState(form);
             const names = options.filter(({ code }) => missing.some((field) => field.dataset.optionAxis === code)).map(({ name }) => name);
             error.textContent = labels.choose.replace(':name', names.join(', '));
@@ -36,7 +36,7 @@ export function mountVariantPickers(root = document) {
             for (const field of fields) {
                 field.removeAttribute('aria-invalid');
                 field.removeAttribute('aria-describedby');
-                field.classList.remove('ring-1', 'ring-red-500', 'ring-offset-8');
+                field.classList.remove('ring-1', 'ring-danger', 'ring-offset-8');
             }
             error.hidden = true;
         };

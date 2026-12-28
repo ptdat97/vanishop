@@ -42,7 +42,7 @@
                     <dt class="text-muted">{{ $label }}</dt>
                     <dd class="flex items-center gap-2 font-medium text-foreground">
                         {{-- Số tiền in theo định dạng tiền, chép số thô để dán vào ứng dụng ngân hàng. --}}
-                        <span class="min-w-0 break-words">{{ $field === 'amount' ? ($payment['amount']['formatted'] ?? $value) : $value }}</span>
+                        <span class="min-w-0 wrap-break-word">{{ $field === 'amount' ? ($payment['amount']['formatted'] ?? $value) : $value }}</span>
                         @if (in_array($field, ['account_number', 'amount', 'transfer_content'], true))
                             @include('theme::partials.copy-button', ['value' => $value, 'label' => $label])
                         @endif

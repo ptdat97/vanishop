@@ -21,7 +21,7 @@
                 @if ($contact['socials'] !== [])
                     <ul class="mt-3 flex flex-wrap gap-2 md:mt-0 lg:mt-4" aria-label="{{ __('theme::layout.social') }}">
                         @foreach ($contact['socials'] as $social)
-                            <li><a href="{{ $social['url'] }}" rel="noopener" target="_blank" class="inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border border-border px-3.5 text-xs text-primary">{{ $social['network'] }}</a></li>
+                            <li><a href="{{ $social['url'] }}" rel="noopener" target="_blank" class="inline-flex min-h-11 items-center rounded-theme border border-border px-3.5 text-xs text-primary">{{ $social['network'] }}</a></li>
                         @endforeach
                     </ul>
                 @endif

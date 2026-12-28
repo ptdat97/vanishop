@@ -142,11 +142,11 @@ export function mountSearchSuggestions(t) {
         anchor.href = url;
         return anchor;
     };
-    const chip = (item) => link(item.url, 'inline-flex min-h-11 items-center rounded-[var(--radius-theme)] bg-subtle px-4 py-2 text-foreground transition-colors hover:bg-border', item.name);
+    const chip = (item) => link(item.url, 'inline-flex min-h-11 items-center rounded-theme bg-subtle px-4 py-2 text-foreground transition-colors hover:bg-border', item.name);
     // Điện thoại: hàng ảnh nhỏ + tên; từ md: thẻ ảnh dọc.
     const productCard = (item) => {
         const anchor = link(item.url, 'flex items-center gap-4 md:flex-col md:items-stretch md:gap-3');
-        const frame = 'aspect-[2/3] w-12 shrink-0 bg-subtle md:w-full';
+        const frame = 'aspect-2/3 w-12 shrink-0 bg-subtle md:w-full';
         if (item.image_url) {
             const image = create('img', `${frame} object-cover`);
             image.src = item.image_url;

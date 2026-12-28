@@ -5,14 +5,14 @@
             <li class="flex items-center gap-4 py-4">
                 <span class="relative shrink-0">
                     @if ($line['image_url'] ?? null)
-                        <img src="{{ $line['image_url'] }}" alt="" width="64" height="64" loading="lazy" class="size-16 rounded-[var(--radius-theme)] bg-subtle object-cover">
+                        <img src="{{ $line['image_url'] }}" alt="" width="64" height="64" loading="lazy" class="size-16 rounded-theme bg-subtle object-cover">
                     @else
-                        <span class="block size-16 rounded-[var(--radius-theme)] bg-subtle" aria-hidden="true"></span>
+                        <span class="block size-16 rounded-theme bg-subtle" aria-hidden="true"></span>
                     @endif
                     <span class="vani-badge absolute -right-2 -top-2 bg-primary font-medium" aria-label="{{ __('theme::checkout.quantity_badge', ['quantity' => $line['quantity']]) }}">{{ $line['quantity'] }}</span>
                 </span>
                 <div class="min-w-0 flex-1">
-                    <span class="block break-words font-normal text-foreground">{{ $line['name'] }}</span>
+                    <span class="block wrap-break-word font-normal text-foreground">{{ $line['name'] }}</span>
                     @if (($line['variant_label'] ?? '') !== '')<span class="block text-xs text-muted">{{ $line['variant_label'] }}</span>@endif
                     @include('theme::partials.line-components', ['components' => $line['components']])
                 </div>

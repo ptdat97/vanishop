@@ -1,6 +1,6 @@
 {{-- $category gồm slug, name, image_url và parent_name tùy chọn. --}}
 <a href="{{ vani_route('storefront.category', $category['slug']) }}" class="group block min-w-0 pb-3" data-category-card>
-    <div class="mb-3 aspect-[4/3] overflow-hidden rounded-[var(--radius-theme)] bg-subtle">
+    <div class="mb-3 aspect-4/3 overflow-hidden rounded-theme bg-subtle">
         @if ($category['image_url'])
             <img src="{{ $category['image_url'] }}" alt="" class="h-full w-full object-cover" width="480" height="360" loading="lazy" decoding="async">
         @else
@@ -10,7 +10,7 @@
         @endif
     </div>
     <div class="flex min-h-11 items-center justify-between gap-2 text-sm font-normal">
-        <div class="min-w-0 break-words">
+        <div class="min-w-0 wrap-break-word">
             @if ($category['parent_name'] ?? null)
                 <p class="vani-overline mb-1 text-muted">{{ $category['parent_name'] }}</p>
             @endif

@@ -31,7 +31,7 @@
                             <span class="sr-only">{{ __('theme::cart.select_checkout') }} · {{ $line['product']['name'] ?? $line['sku'] }}</span>
                             <input id="cart-select-{{ $line['id'] }}" type="checkbox" name="lines[]" value="{{ $line['id'] }}" form="cart-selection" data-select-line class="size-4 rounded-none accent-primary disabled:opacity-40" @checked($line['selected']) @disabled($unavailable)>
                         </label>
-                        <div class="w-20 overflow-hidden rounded-[var(--radius-theme)] bg-subtle max-sm:row-span-3 {{ $unavailable ? 'opacity-60' : '' }}" style="aspect-ratio: {{ $productFrame['aspect'] }}" data-cart-line-image>
+                        <div class="w-20 overflow-hidden rounded-theme bg-subtle max-sm:row-span-3 {{ $unavailable ? 'opacity-60' : '' }}" style="aspect-ratio: {{ $productFrame['aspect'] }}" data-cart-line-image>
                             @if ($line['product']['image_url'] ?? null)
                                 {{-- Link trùng với tên sản phẩm: chỉ dành cho chuột và chạm. --}}
                                 <a href="{{ vani_route('storefront.product', $line['product']['slug']) }}" tabindex="-1" aria-hidden="true" class="block h-full">

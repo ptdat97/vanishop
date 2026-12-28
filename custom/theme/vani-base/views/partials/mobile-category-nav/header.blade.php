@@ -9,7 +9,7 @@
         <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 size-4 stroke-[1.5] -translate-y-1/2 text-muted" aria-hidden="true"></i>
         {{-- 16px: iOS không phóng to khi focus. --}}
         <input id="vani-category-nav-q" name="q" type="search" enterkeyhint="search" placeholder="{{ __('theme::common.search_products') }}"
-            class="h-11 w-full rounded-[var(--radius-theme)] border border-transparent bg-subtle pr-3 pl-9 text-base text-foreground placeholder:text-sm placeholder:text-muted focus:border-primary focus:bg-surface">
+            class="h-11 w-full rounded-theme border border-transparent bg-subtle pr-3 pl-9 text-base text-foreground placeholder:text-sm placeholder:text-muted focus:border-primary focus:bg-surface">
     </form>
     <button type="button" data-vani-drawer-close autofocus aria-label="{{ __('theme::common.close') }}"
         class="inline-flex size-11 shrink-0 items-center justify-center text-foreground active:bg-subtle focus-visible:outline-2 focus-visible:outline-primary">

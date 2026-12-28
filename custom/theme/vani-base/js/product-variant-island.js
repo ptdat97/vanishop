@@ -94,7 +94,7 @@ export function mountVariantIsland(form, picker, { options, variants, common_ima
         if (reset) reset.hidden = Object.keys(values).length === 0;
         skuLabel.textContent = variant ? labels.sku.replace(':sku', variant.sku) : '';
         availability.textContent = variant?.availability ? ` · ${labels[variant.availability]}` : '';
-        availability.classList.toggle('text-red-600', variant?.availability === 'out_of_stock');
+        availability.classList.toggle('text-danger', variant?.availability === 'out_of_stock');
         // Chưa chọn đủ: giữ danh sách món đang hiện, ẩn cỡ/màu của món. Biến thể bán thường không có danh sách.
         setContents?.toggleAttribute('data-unselected', !variant);
         if (variant && setContents) {

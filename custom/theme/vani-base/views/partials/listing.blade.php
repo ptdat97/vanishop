@@ -34,7 +34,7 @@
                     <input type="hidden" name="{{ $name }}" value="{{ $value }}">
                 @endforeach
                 <label for="vani-listing-sort" class="vani-overline text-muted">{{ __('theme::catalog.sort_by') }}</label>
-                <x-theme::select bare id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3 text-primary shadow-none lg:text-xs lg:tracking-[0.14em] lg:uppercase focus:border-primary">
+                <x-theme::select bare id="vani-listing-sort" name="sort" class="min-h-11 max-w-full rounded-theme border border-border bg-surface px-3 text-primary shadow-none lg:text-xs lg:tracking-[0.14em] lg:uppercase focus:border-primary">
                     <option value="newest" @selected($listingView['sort']['current'] === 'newest')>{{ __('theme::catalog.newest') }}</option>
                     @if ($listingView['sort']['by_price'])
                         <option value="price_asc" @selected($listingView['sort']['current'] === 'price_asc')>{{ __('theme::catalog.price_low_high') }}</option>
@@ -46,7 +46,7 @@
         @if ($listingView['active_filters'] !== [] || $listingView['clear_filters_url'])
             <div class="mb-5 flex flex-wrap items-center gap-2 text-sm">
                 @foreach ($listingView['active_filters'] as $chip)
-                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 break-words rounded-[var(--radius-theme)] bg-subtle px-3 text-xs tracking-[0.14em] uppercase transition-colors hover:bg-border">
+                    <a href="{{ $chip['url'] }}" aria-label="{{ __('theme::catalog.remove_filter', ['filter' => $chip['label']]) }}" class="inline-flex min-h-11 max-w-full items-center gap-2 wrap-break-word rounded-theme bg-subtle px-3 text-xs tracking-[0.14em] uppercase transition-colors hover:bg-border">
                         {{ $chip['label'] }} <x-theme::icon name="x" class="size-4 shrink-0" />
                     </a>
                 @endforeach
@@ -68,9 +68,9 @@
             <nav class="mt-10 flex flex-wrap gap-2 text-xs tabular-nums" aria-label="{{ __('theme::common.pagination') }}" data-vani-pagination>
                 @foreach ($listingView['pages'] as $page)
                     @if ($page['current'])
-                        <span aria-current="page" class="inline-grid min-h-11 min-w-11 place-items-center rounded-[var(--radius-theme)] border border-primary bg-primary font-medium text-surface">{{ $page['number'] }}</span>
+                        <span aria-current="page" class="inline-grid min-h-11 min-w-11 place-items-center rounded-theme border border-primary bg-primary font-medium text-surface">{{ $page['number'] }}</span>
                     @else
-                        <a href="{{ $page['url'] }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-[var(--radius-theme)] border border-border text-foreground transition-colors hover:border-primary hover:bg-subtle">{{ $page['number'] }}</a>
+                        <a href="{{ $page['url'] }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-theme border border-border text-foreground transition-colors hover:border-primary hover:bg-subtle">{{ $page['number'] }}</a>
                     @endif
                 @endforeach
             </nav>
