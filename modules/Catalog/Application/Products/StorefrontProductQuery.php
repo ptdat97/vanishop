@@ -254,13 +254,14 @@ final class StorefrontProductQuery
                 ...$variants->all(),
                 ...Variant::query()
                     // Không nạp `product.options.type`: thứ tự trục chỉ cần `option_type_id`; loại (kèm bản dịch) đã có qua giá trị.
-                    ->with(['product.translations', 'product.brand', 'product.commonImages.media', 'gallery.media.poster', 'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues'])
+                    ->with(['product.translations', 'product.commonImages.media', 'gallery.media.poster', 'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues'])
                     ->whereIn('id', $missingVariantIds)
                     ->where('status', VariantStatus::Active)
                     ->get()
                     ->all(),
             ]);
         }
+        $this->attachBrands($variants);
 
         // Set không nhập khối lượng riêng: cộng từ các món.
         $setWeights = $this->components->weights($variants->filter(fn (Variant $variant): bool => ! ($variant->weight_gram > 0))->modelKeys(), $defaultWeight);
@@ -370,10 +371,13 @@ final class StorefrontProductQuery
      */
     private function withReferences(EloquentCollection $products): EloquentCollection
     {
-        $brandIds = array_diff(array_unique(array_filter($products->pluck('brand_id')->map(fn (mixed $id): int => (int) $id)->all())), array_keys($this->brands));
-        if ($brandIds !== []) {
-            $this->brands += Brand::query()->whereIn('id', $brandIds)->get()->keyBy('id')->all();
+        foreach ($products as $product) {
+            $brand = $product->relationLoaded('brand') ? $product->getRelation('brand') : null;
+            if ($brand instanceof Brand) {
+                $this->brands[$brand->id] = $brand;
+            }
         }
+        $this->brandsByIds(array_values(array_unique(array_filter($products->pluck('brand_id')->map(fn (mixed $id): int => (int) $id)->all()))));
         $options = $products->flatMap(fn (Product $product) => $product->options);
         $typeIds = array_diff(array_unique($options->pluck('option_type_id')->map(fn (mixed $id): int => (int) $id)->all()), array_keys($this->optionTypes));
         if ($typeIds !== []) {
@@ -398,6 +402,38 @@ final class StorefrontProductQuery
         $this->mediaModels->attach($products->flatMap(fn (Product $product) => $product->commonImages)->concat($variants->flatMap(fn (Variant $variant) => $variant->gallery)));
 
         return $products;
+    }
+
+    /**
+     * @param  list<int>  $brandIds
+     * @return array<int, Brand>
+     */
+    public function brandsByIds(array $brandIds): array
+    {
+        $brandIds = array_values(array_unique(array_map('intval', $brandIds)));
+        $missingIds = array_diff($brandIds, array_keys($this->brands));
+        if ($missingIds !== []) {
+            $this->brands += Brand::query()->whereIn('id', $missingIds)->get()->keyBy('id')->all();
+        }
+
+        return array_intersect_key($this->brands, array_fill_keys($brandIds, true));
+    }
+
+    /** @param iterable<Variant> $variants */
+    private function attachBrands(iterable $variants): void
+    {
+        $products = collect($variants)->map(fn (Variant $variant): Product => $variant->product)->unique('id');
+        foreach ($products as $product) {
+            $brand = $product->relationLoaded('brand') ? $product->getRelation('brand') : null;
+            if ($brand instanceof Brand) {
+                $this->brands[$brand->id] = $brand;
+            }
+        }
+
+        $brands = $this->brandsByIds($products->pluck('brand_id')->filter()->map(fn (mixed $id): int => (int) $id)->all());
+        foreach ($products as $product) {
+            $product->setRelation('brand', $brands[(int) $product->brand_id] ?? null);
+        }
     }
 
     /**

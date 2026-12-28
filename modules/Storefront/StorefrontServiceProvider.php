@@ -111,9 +111,8 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->app->bind(CustomerProductPrices::class, ProductViews::class);
         $this->app->bind(CustomerSignIn::class, NativeCustomerSignIn::class);
         $this->app->bind(CurrentCart::class, NativeCart::class);
-        // Không chia sẻ instance: ghi nhớ phân giải link/menu chỉ trong một lượt render (một instance), không sống qua
-        // request — kể cả khi tiến trình phục vụ nhiều request (Octane, queue) — để đổi slug thấy ngay.
-        $this->app->bind(LinkResolver::class, LinkRegistry::class);
+        // Ghi nhớ phân giải link/menu trong request hiện tại, không giữ qua request (kể cả Octane) để slug mới có hiệu lực ngay.
+        $this->app->scoped(LinkResolver::class, LinkRegistry::class);
         $this->app->bind(PageSeo::class, PageAlternates::class);
         $this->app->singleton(Themes::class, fn (Application $app): Themes => new Themes(
             (string) config('vanishop.storefront.themes_path'),

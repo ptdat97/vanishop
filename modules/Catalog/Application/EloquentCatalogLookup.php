@@ -6,6 +6,7 @@ namespace Modules\Catalog\Application;
 
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Catalog\Application\Categories\CategoryTreeQuery;
+use Modules\Catalog\Application\Products\StorefrontProductQuery;
 use Modules\Catalog\Application\Search\SearchTextMatch;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Domain\PublishWindow;
@@ -18,9 +19,13 @@ use Modules\Shared\Domain\Text\VietnameseText;
 
 final class EloquentCatalogLookup implements CatalogLookup
 {
+    /** @var array<string, array{id: int, slug?: string, name: string, visible?: bool}|null> */
+    private array $visibleMemo = [];
+
     public function __construct(
         private readonly CategoryTreeQuery $categories,
         private readonly PageCacheTags $pageTags,
+        private readonly StorefrontProductQuery $products,
     ) {}
 
     public function visible(string $kind, array $ids, string $locale): array
@@ -30,16 +35,34 @@ final class EloquentCatalogLookup implements CatalogLookup
             return [];
         }
 
-        $found = match ($kind) {
-            'category' => $this->visibleCategories($ids, $locale),
-            'collection' => ProductCollection::query()->with('translations')->whereIn('id', $ids)->where('status', 'active')->get()
-                ->map(fn (ProductCollection $collection): array => ['id' => $collection->id, 'slug' => $collection->slugFor($locale), 'name' => (string) $collection->translate('name', $locale)])->all(),
-            'brand' => Brand::query()->with('translations')->whereIn('id', $ids)->where('status', Brand::ACTIVE)->get()
-                ->map(fn (Brand $brand): array => ['id' => $brand->id, 'slug' => $brand->slug, 'name' => $brand->translate('name', $locale)])->all(),
-            'product' => $this->visibleProducts($ids, $locale),
-        };
+        $missing = array_values(array_filter($ids, fn (int $id): bool => ! array_key_exists("{$locale}|{$kind}|{$id}", $this->visibleMemo)));
+        if ($missing !== []) {
+            $found = match ($kind) {
+                'category' => $this->visibleCategories($missing, $locale),
+                'collection' => ProductCollection::query()->with('translations')->whereIn('id', $missing)->where('status', 'active')->get()
+                    ->map(fn (ProductCollection $collection): array => ['id' => $collection->id, 'slug' => $collection->slugFor($locale), 'name' => (string) $collection->translate('name', $locale)])->all(),
+                'brand' => array_values(array_map(fn (Brand $brand): array => [
+                    'id' => $brand->id,
+                    'slug' => $brand->slug,
+                    'name' => (string) $brand->translate('name', $locale),
+                ], array_filter($this->products->brandsByIds($missing), fn (Brand $brand): bool => $brand->status === Brand::ACTIVE))),
+                'product' => $this->visibleProducts($missing, $locale),
+            };
+            $byId = array_column($found, null, 'id');
+            foreach ($missing as $id) {
+                $this->visibleMemo["{$locale}|{$kind}|{$id}"] = $byId[$id] ?? null;
+            }
+        }
 
-        return array_column($found, null, 'id');
+        $visible = [];
+        foreach ($ids as $id) {
+            $item = $this->visibleMemo["{$locale}|{$kind}|{$id}"];
+            if ($item !== null) {
+                $visible[$id] = $item;
+            }
+        }
+
+        return $visible;
     }
 
     public function collectionCovers(array $ids): array

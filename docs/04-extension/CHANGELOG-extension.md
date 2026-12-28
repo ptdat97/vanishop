@@ -10,6 +10,8 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Đổi hành vi — `Storefront\Contracts\SharedPageData`:** khi `VANI_PAGE_CACHE=off`, dữ liệu dùng chung an toàn được ghi nhớ trong cùng request để tránh tính/query lặp; không đọc hoặc ghi store cache giữa các request. Giá trị đánh dấu `uncacheable` tiếp tục được tính lại. Plugin không cần sửa.
+
 - **Mới — `Catalog\Contracts\ProductLinks`** (`#[PluginApi]`): `forProducts($productIds)` trả liên kết sản phẩm nhân viên nhập theo mã loại, đọc theo lô. Plugin không cần sửa.
 - **Đổi hành vi — theme gửi lượt xem trang sản phẩm:** `vani-base` tự gọi `POST /products/views` (`[data-vani-product-view]`), nên `vani.product-views` đếm được khi không có plugin nào khác. Plugin không gửi beacon này nữa. Storefront ngoài không đổi.
 - **Phá vỡ — `vani.storefront-extras`:** bỏ khối `extras_markdown`, trùng với `rich_text`; khối đã lưu với mã này bị ẩn. `rich_text` xuất ảnh Thư viện theo cỡ `storefront-extras.content`, bỏ ảnh ngoài Thư viện và không còn đọc tài liệu JSON của trình soạn thảo cũ. Storefront ngoài bỏ schema `block.extras_markdown`.

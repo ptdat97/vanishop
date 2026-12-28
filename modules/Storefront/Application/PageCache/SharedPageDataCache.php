@@ -20,12 +20,25 @@ final class SharedPageDataCache implements SharedPageData
     /** @var array<string, array{value: mixed, tags: list<string>, expires_at: ?int}> */
     private array $memo = [];
 
+    /** @var array<string, mixed> */
+    private array $requestMemo = [];
+
     public function __construct(private readonly PageCacheStore $store, private readonly RequestPageTags $tags, private readonly CurrentContext $context) {}
 
     public function remember(string $key, Closure $compute): mixed
     {
-        if (config('vanishop.storefront.page_cache.mode') === 'off') {
-            return $compute();
+        if (PageCacheMode::current() === PageCacheMode::OFF) {
+            $uncacheable = $this->tags->uncacheableReason();
+            if ($uncacheable === null && array_key_exists($key, $this->requestMemo)) {
+                return $this->requestMemo[$key];
+            }
+
+            $value = $compute();
+            if ($uncacheable === null && $this->tags->uncacheableReason() === null) {
+                $this->requestMemo[$key] = $value;
+            }
+
+            return $value;
         }
         $key = url('/').'|'.$this->context->market()?->code.'|'.$this->context->currencyCode().'|'.$key;
         $now = now()->getTimestamp();

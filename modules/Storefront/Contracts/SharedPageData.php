@@ -14,7 +14,8 @@ use Modules\Shared\Contracts\PluginApi;
  *
  * Tag (`PageCacheTags::add`) và mốc `PublicPageExpiry` ghi trong lúc tính được lưu kèm và ghi lại cho trang dùng lại.
  * Điều kiện như với trang đã cache: dữ liệu đổi thì phải xoá cache trang theo tag (`PageCacheInvalidator`). Gọi
- * `PageCacheTags::uncacheable()` trong lúc tính = không nhớ. Cache trang tắt (`off`) hoặc store lỗi: luôn tính.
+ * `PageCacheTags::uncacheable()` trong lúc tính = không nhớ. Cache trang tắt (`off`) hoặc store lỗi: không đọc/ghi
+ * cache giữa các request; dữ liệu an toàn vẫn được ghi nhớ trong request hiện tại.
  */
 #[PluginApi]
 interface SharedPageData

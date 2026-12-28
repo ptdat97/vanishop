@@ -24,7 +24,7 @@ final class VariantOptions
     public static function relations(string $prefix = ''): array
     {
         return array_map(fn (string $relation): string => $prefix.$relation, [
-            'optionValues.type.translations', 'optionValues.translations', 'product.options.type', 'product.optionValues',
+            'optionValues.type.translations', 'optionValues.translations', 'product.options', 'product.optionValues',
         ]);
     }
 
@@ -42,7 +42,7 @@ final class VariantOptions
             return;
         }
 
-        $variants->load(['product.translations', 'product.options.type', 'product.optionValues']);
+        $variants->loadMissing(['product.translations', 'product.options', 'product.optionValues']);
         $rows = DB::table('variant_option_values')->whereIn('variant_id', $variants->modelKeys())->get(['variant_id', 'option_value_id']);
         $values = OptionValue::query()->with(['type.translations', 'translations'])
             ->whereKey($rows->pluck('option_value_id')->unique()->values()->all())->get()->keyBy('id');

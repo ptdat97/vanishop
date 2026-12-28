@@ -161,7 +161,7 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->bind(CategoryDirectory::class, EloquentCategoryDirectory::class);
         $this->app->bind(ProductLinks::class, EloquentProductLinks::class);
         $this->app->bind(CollectionPages::class, EloquentCollectionPages::class);
-        $this->app->bind(CatalogLookup::class, EloquentCatalogLookup::class);
+        $this->app->scoped(CatalogLookup::class, EloquentCatalogLookup::class);
         // Định dạng ảnh thu nhỏ (WebP/AVIF…) là plugin (vani.media-webp); không có → giữ định dạng gốc.
         $this->app->make(Extensions::class)->kindContract('image_format', ImageFormat::TAG);
         // Nền tảng video sản phẩm là plugin; không có → không thêm được video.
