@@ -99,7 +99,7 @@ final class StorefrontCatalog implements CatalogReader
         $query = $this->toSearchQuery(new ProductFilters(now: $now, text: $text, perPage: max(1, min(10, $products))), $locale);
         $needles = [$needle, ...$this->synonyms->alternatives($text)];
         $matches = fn (?string $name): bool => array_any($needles, fn (string $needle): bool => str_contains(self::fold((string) $name), $needle));
-        $brands = Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get(['id', 'slug', 'name', 'logo_media_id'])
+        $brands = Brand::query()->with('translations')->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('slug')->get(['id', 'slug', 'logo_media_id', 'status', 'position'])
             ->filter(fn (Brand $brand): bool => $matches($brand->name))->take(3)->values();
         $logos = $this->logoUrls($brands);
 
@@ -114,7 +114,7 @@ final class StorefrontCatalog implements CatalogReader
     {
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
 
-        $brands = Brand::query()->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get();
+        $brands = Brand::query()->with('translations')->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('slug')->get();
         $this->logoUrls($brands); // nạp logo của mọi thương hiệu một lượt, `brandView` đọc lại từ bộ nhớ của request
 
         return $brands->map(fn (Brand $brand): array => $this->brandView($brand))->all();
@@ -122,7 +122,7 @@ final class StorefrontCatalog implements CatalogReader
 
     public function brand(string $slug): ?array
     {
-        $brand = Brand::query()->where('slug', $slug)->where('status', Brand::ACTIVE)->first();
+        $brand = Brand::query()->with('translations')->where('slug', $slug)->where('status', Brand::ACTIVE)->first();
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY, ...($brand === null ? [] : ['brand:'.$brand->id]));
 
         return $brand === null ? null : [...$this->brandView($brand), 'meta_title' => $brand->meta_title, 'meta_description' => $brand->meta_description];
@@ -462,7 +462,7 @@ final class StorefrontCatalog implements CatalogReader
             return [];
         }
 
-        return Brand::query()->whereIn('id', array_keys($counts))->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('name')->get()
+        return Brand::query()->with('translations')->whereIn('id', array_keys($counts))->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('slug')->get()
             ->map(fn (Brand $brand): array => ['slug' => $brand->slug, 'name' => $brand->name, 'count' => $counts[$brand->id] ?? 0])
             ->all();
     }

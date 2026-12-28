@@ -91,7 +91,7 @@ final class Product extends Model
      */
     public function brand(): BelongsTo
     {
-        return $this->belongsTo(Brand::class);
+        return $this->belongsTo(Brand::class)->with('translations');
     }
 
     /**

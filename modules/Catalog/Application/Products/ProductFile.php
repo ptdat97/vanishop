@@ -122,7 +122,7 @@ final class ProductFile
         $rows = [[...array_map(fn (array $column): string => $column[0], array_values($columns)), ...array_column($fields, 'header')]];
         $statusLabels = (array) __('catalog::labels.product_status');
 
-        Product::query()->withoutGlobalScopes()->with(['translations', 'brand', 'categories', 'options', ...VariantOptions::relations('variants.')])
+        Product::query()->withoutGlobalScopes()->with(['translations', 'brand.translations', 'categories', 'options', ...VariantOptions::relations('variants.')])
             ->when($productIds !== null, fn (Builder $query) => $query->whereKey($productIds))
             ->orderBy('product_code')
             ->chunk(200, function (Collection $products) use (&$rows, $fields, $statusLabels, $customs): void {
@@ -406,7 +406,7 @@ final class ProductFile
         }
         if (($brand = $first('brand')) !== '') {
             $plan['brand'] = $brand;
-            if (! $this->remember('brand:'.mb_strtolower($brand), fn (): bool => Brand::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($brand)])->exists())) {
+            if (! $this->remember('brand:'.mb_strtolower($brand), fn (): bool => Brand::query()->whereHas('translations', fn (Builder $query) => $query->whereRaw('LOWER(name) = ?', [mb_strtolower($brand)]))->exists())) {
                 $notes[] = __('catalog::messages.import_brand_new', ['name' => $brand]);
             }
         }
@@ -856,7 +856,7 @@ final class ProductFile
 
     private function brand(string $name): Brand
     {
-        $existing = Brand::query()->whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->first();
+        $existing = Brand::query()->with('translations')->whereHas('translations', fn (Builder $query) => $query->whereRaw('LOWER(name) = ?', [mb_strtolower($name)]))->first();
         if ($existing !== null) {
             return $existing;
         }

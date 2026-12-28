@@ -17,6 +17,7 @@ use Modules\Catalog\Persistence\Models\Brand;
 use Modules\Catalog\Persistence\Models\LinkType;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Contracts\RichText;
+use Modules\Shared\Support\StoreLocale;
 
 /**
  * Thuộc tính, màu, size của cửa hàng (context kiểu CRUD — xem docs/02-architecture/bounded-contexts.md §4).
@@ -76,31 +77,48 @@ final class TaxonomyService
     }
 
     /**
-     * @param  array{code: string, slug: string, name: string, description: string|null, status: string, position: int, logo_media_id?: int|null, meta_title?: string|null, meta_description?: string|null}  $data
+     * @param  array{code: string, slug: string, translations?: array<string, array{name: string, description?: string|null, meta_title?: string|null, meta_description?: string|null}>, name?: string, description?: string|null, status: string, position: int, logo_media_id?: int|null, meta_title?: string|null, meta_description?: string|null}  $data
      * @param  int|null  $expectedLockVersion  phiên bản form đã mở (sửa); khác phiên bản hiện tại → StaleRecord
      */
     public function saveBrand(array $data, ?Brand $brand = null, ?int $expectedLockVersion = null): Brand
     {
-        $brand ??= new Brand;
-        $isNew = ! $brand->exists;
-        if (! $isNew) {
-            $updated = Brand::query()->whereKey($brand->id)->where('lock_version', (int) $expectedLockVersion)->increment('lock_version');
-            if ($updated === 0) {
-                throw new StaleRecord;
+        return DB::transaction(function () use ($data, $brand, $expectedLockVersion): Brand {
+            $brand ??= new Brand;
+            $isNew = ! $brand->exists;
+            if (! $isNew) {
+                $updated = Brand::query()->whereKey($brand->id)->where('lock_version', (int) $expectedLockVersion)->increment('lock_version');
+                if ($updated === 0) {
+                    throw new StaleRecord;
+                }
+                $brand->lock_version = (int) $expectedLockVersion + 1;
+                $brand->syncOriginalAttribute('lock_version');
             }
-            $brand->lock_version = (int) $expectedLockVersion + 1;
-            $brand->syncOriginalAttribute('lock_version');
-        }
-        $data['description'] = $data['description'] === null ? null : RichText::sanitize($data['description']);
-        $brand->fill($data)->save();
-        app(MediaDirectory::class)->syncUsages('brand', $brand->id, 'rich-text', RichText::mediaIds($data['description'] ?? ''));
-        // Logo từ Thư viện ảnh: khai báo đang dùng để thư viện không cho xoá.
-        if (array_key_exists('logo_media_id', $data)) {
-            app(MediaDirectory::class)->syncUsages('brand', $brand->id, 'logo', $brand->logo_media_id === null ? [] : [$brand->logo_media_id]);
-        }
-        $this->audit->record($isNew ? 'catalog.brand.created' : 'catalog.brand.updated', 'brand', $brand->id, ['code' => $brand->code]);
+            $translations = $data['translations'] ?? [StoreLocale::default() => [
+                'name' => (string) ($data['name'] ?? ''),
+                'description' => $data['description'] ?? null,
+                'meta_title' => $data['meta_title'] ?? null,
+                'meta_description' => $data['meta_description'] ?? null,
+            ]];
+            foreach ($translations as &$fields) {
+                if (isset($fields['description'])) {
+                    $fields['description'] = RichText::sanitize($fields['description']);
+                }
+            }
+            unset($fields);
 
-        return $brand;
+            $brand->fill(array_intersect_key($data, array_flip(['code', 'slug', 'logo_media_id', 'status', 'position'])))->save();
+            $brand->syncTranslations($translations);
+            $mediaIds = collect(array_column($translations, 'description'))
+                ->flatMap(fn (?string $description): array => RichText::mediaIds($description ?? ''))->unique()->values()->all();
+            app(MediaDirectory::class)->syncUsages('brand', $brand->id, 'rich-text', $mediaIds);
+            // Logo từ Thư viện ảnh: khai báo đang dùng để thư viện không cho xoá.
+            if (array_key_exists('logo_media_id', $data)) {
+                app(MediaDirectory::class)->syncUsages('brand', $brand->id, 'logo', $brand->logo_media_id === null ? [] : [$brand->logo_media_id]);
+            }
+            $this->audit->record($isNew ? 'catalog.brand.created' : 'catalog.brand.updated', 'brand', $brand->id, ['code' => $brand->code]);
+
+            return $brand->refresh()->load('translations');
+        });
     }
 
     /**

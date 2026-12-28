@@ -6,7 +6,7 @@
 >
 > | Phần | Trạng thái |
 > |---|---|
-> | Brand là thực thể catalog (`brands`, `products.brand_id` tuỳ chọn), Admin `/catalog/brands`, Storefront API `/brands` + lọc/facet `brand`, snapshot trên dòng đơn | Implemented (bản dịch brand: Planned; trang native `/thuong-hieu/{slug}`: slice 12b) |
+> | Brand là thực thể catalog (`brands`, `brand_translations`, `products.brand_id` tuỳ chọn), Admin `/catalog/brands`, Storefront API `/brands` + lọc/facet `brand`, snapshot trên dòng đơn | Implemented (trang native `/thuong-hieu/{slug}`: slice 12b) |
 > | Danh mục (một cây cho cả cửa hàng): `parent_id` + materialized `path` (`/12/57/`), tối đa **5 cấp**, di chuyển kéo theo cả cây con, chặn chuyển vào cây con của chính nó, không xoá danh mục còn con, `lock_version`, bản dịch vi/en + SEO, ảnh | Implemented |
 > | Thuộc tính spec/internal, kiểu `select`/`multiselect`/`text`/`boolean`, giá trị có bản dịch; sửa giá trị giữ nguyên id theo `code` | Implemented |
 > | Loại tuỳ chọn biến thể dùng chung ([ADR-045](../19-adr/ADR-045-flexible-variant-options.md), 0.4.25–0.4.28): Màu, Size là hai loại có sẵn, thêm được Chất liệu, Dung tích…; mỗi sản phẩm 1–3 trục; ảnh theo SKU; lọc danh mục `opt[<mã>]`; giỏ/đơn chụp `variant_options` | Implemented |
@@ -68,7 +68,7 @@ erDiagram
 
 Brand là nhóm sản phẩm theo thương hiệu, **không** là phạm vi dữ liệu ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)):
 
-- `brands(code, slug, name, description, logo_media_id, meta_title, meta_description, status, position)` (logo từ Thư viện ảnh; cột file cũ `logo_path` xoá ở 0.5.145); `products.brand_id` (nullable, `RESTRICT`). Bản dịch brand: Planned.
+- `brands(code, slug, logo_media_id, status, position, lock_version)` + `brand_translations(brand_id, locale, name, description, meta_title, meta_description)`; `products.brand_id` (nullable, `RESTRICT`, mỗi sản phẩm tối đa một brand). Slug dùng chung giữa các locale. Logo lấy từ Thư viện ảnh; cột file cũ `logo_path` đã xoá ở 0.5.145.
 - Dùng cho trang `/thuong-hieu/{slug}`, facet tìm kiếm, menu, rule khuyến mãi "thuộc brand", báo cáo, snapshot trên dòng đơn.
 - Không ảnh hưởng giá, tồn, quyền, cấu hình. Ẩn brand chỉ ẩn trang brand, không ẩn sản phẩm.
 

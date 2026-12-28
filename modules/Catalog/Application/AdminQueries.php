@@ -80,7 +80,7 @@ final class AdminQueries
      */
     public function brandsWithUsage(): Collection
     {
-        return Brand::query()->withCount('products')->orderBy('position')->orderBy('name')->get();
+        return Brand::query()->with('translations')->withCount('products')->orderBy('position')->orderBy('slug')->get();
     }
 
     /**
@@ -108,7 +108,7 @@ final class AdminQueries
     public function products(string $search, ?ProductStatus $status, array $filters, ?array $pluginIds, ?ListSort $sort, int $perPage): LengthAwarePaginator
     {
         return $this->productQuery($search, $status, $filters, $pluginIds)
-            ->with(['translations', 'brand:id,name', 'commonImages.media'])
+            ->with(['translations', 'brand.translations', 'commonImages.media'])
             ->withCount('variants')
             ->when($sort, fn (\Illuminate\Contracts\Database\Query\Builder $query) => $sort->apply($query), fn (\Illuminate\Contracts\Database\Query\Builder $query) => $query->orderByDesc('updated_at')->orderByDesc('id'))
             ->paginate($perPage)
@@ -348,7 +348,7 @@ final class AdminQueries
      */
     public function brands(): Collection
     {
-        return Brand::query()->orderBy('position')->orderBy('name')->get(['id', 'name']);
+        return Brand::query()->with('translations')->orderBy('position')->orderBy('slug')->get(['id', 'slug', 'code', 'status', 'position', 'logo_media_id', 'lock_version']);
     }
 
     /**

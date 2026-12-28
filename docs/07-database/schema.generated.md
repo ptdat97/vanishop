@@ -12,7 +12,8 @@
 | [`audit_logs`](#audit_logs) | 11 |
 | [`audit_logs_archive`](#audit_logs_archive) | 11 |
 | [`backup_drills`](#backup_drills) | 8 |
-| [`brands`](#brands) | 13 |
+| [`brand_translations`](#brand_translations) | 7 |
+| [`brands`](#brands) | 9 |
 | [`cache`](#cache) | 3 |
 | [`cache_durable`](#cache_durable) | 3 |
 | [`cache_locks`](#cache_locks) | 3 |
@@ -277,6 +278,22 @@ Index: index (actor_type, actor_id); index (subject_type, subject_id); PK (id)
 
 Index: index (status, created_at); PK (id)
 
+## brand_translations
+
+| Cột | Kiểu | Null | Mặc định |
+|---|---|---|---|
+| `id` | bigint unsigned |  |  |
+| `brand_id` | bigint unsigned |  |  |
+| `locale` | varchar(8) |  |  |
+| `name` | varchar(255) |  |  |
+| `description` | text | có |  |
+| `meta_title` | varchar(255) | có |  |
+| `meta_description` | varchar(512) | có |  |
+
+Index: unique (brand_id, locale); PK (id)
+
+Khoá ngoại: brand_id → brands(id) on delete cascade
+
 ## brands
 
 | Cột | Kiểu | Null | Mặc định |
@@ -284,11 +301,7 @@ Index: index (status, created_at); PK (id)
 | `id` | bigint unsigned |  |  |
 | `code` | varchar(32) |  |  |
 | `slug` | varchar(64) |  |  |
-| `name` | varchar(255) |  |  |
-| `description` | text | có |  |
 | `logo_media_id` | bigint unsigned | có |  |
-| `meta_title` | varchar(255) | có |  |
-| `meta_description` | varchar(512) | có |  |
 | `status` | varchar(16) |  | `active` |
 | `position` | int unsigned |  | `0` |
 | `lock_version` | int unsigned |  | `0` |

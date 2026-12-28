@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import RichTextField from '@admin/Components/RichTextField.vue';
 import { t } from '@admin/i18n';
 import { useAdminForm } from '@admin/forms';
@@ -10,14 +10,16 @@ import { confirmAction } from '@admin/confirm';
 import { labelOptions } from '@admin/options';
 import { inputClass, secondaryButton } from '@admin/styles';
 import { initialExtensionValues, type ExtensionSection } from '@admin/types';
+import { translationsFor, useStoreLocales } from '@admin/locales';
 import { slugify } from '@admin/slug';
 import { Head, router } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import SeoFields from '../../Components/Taxonomy/SeoFields.vue';
+import LocaleTabs from '../../Components/Taxonomy/LocaleTabs.vue';
 import TaxonomyFormLayout from '../../Components/Taxonomy/TaxonomyFormLayout.vue';
-import type { CatalogLabels } from '../../types';
+import type { CatalogLabels, Translations } from '../../types';
 
-/** Thương hiệu một ngôn ngữ, một slug cho mọi ngôn ngữ (ADR-028); cùng khuôn trang với danh mục và bộ sưu tập. */
+/** Nội dung thương hiệu theo ngôn ngữ, slug dùng chung giữa các locale (ADR-028); cùng khuôn trang với danh mục và bộ sưu tập. */
 const props = defineProps<{
     baseUrl: string;
     labels: CatalogLabels;
@@ -25,10 +27,7 @@ const props = defineProps<{
         id: number;
         code: string;
         slug: string;
-        name: string;
-        description: string | null;
-        meta_title: string | null;
-        meta_description: string | null;
+        translations: Translations<'name' | 'description' | 'meta_title' | 'meta_description'>;
         logo_media_id: number | null;
         status: 'active' | 'hidden';
         position: number;
@@ -39,15 +38,15 @@ const props = defineProps<{
 }>();
 
 const baseUrl = computed(() => props.baseUrl);
+const { locales, defaultLocale } = useStoreLocales();
+const locale = ref(defaultLocale);
 const title = computed(() => (props.brand ? t('catalog::admin.brands.edit') : t('catalog::admin.brands.add')));
 
+const emptyTranslation = { name: '', description: '', meta_title: '', meta_description: '' };
 const { form, save } = useAdminForm({
     code: props.brand?.code ?? '',
     slug: props.brand?.slug ?? '',
-    name: props.brand?.name ?? '',
-    description: props.brand?.description ?? '',
-    meta_title: props.brand?.meta_title ?? '',
-    meta_description: props.brand?.meta_description ?? '',
+    translations: translationsFor(locales, emptyTranslation, props.brand?.translations),
     logo_media_id: props.brand?.logo_media_id ?? null,
     status: props.brand?.status ?? 'active',
     position: props.brand?.position ?? 0,
@@ -65,7 +64,7 @@ function submit(): void {
 }
 
 async function destroy(): Promise<void> {
-    if (props.brand && (await confirmAction({ title: t('catalog::admin.brands.delete_confirm', { name: props.brand.name }), confirmLabel: t('catalog::admin.taxonomy.delete'), tone: 'danger' })) !== false) {
+    if (props.brand && (await confirmAction({ title: t('catalog::admin.brands.delete_confirm', { name: props.brand.translations[defaultLocale]?.name ?? props.brand.code }), confirmLabel: t('catalog::admin.taxonomy.delete'), tone: 'danger' })) !== false) {
         router.delete(`${baseUrl.value}/${props.brand.id}`);
     }
 }
@@ -85,22 +84,23 @@ async function destroy(): Promise<void> {
     >
         <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
             <p v-if="errors.brand" class="text-xs text-red-600">{{ errors.brand }}</p>
-            <FormField :label="t('catalog::admin.taxonomy.name')" :error="errors.name" required>
-                <input v-model="form.name" :class="inputClass" type="text" />
+            <LocaleTabs v-model="locale" :locales="locales" />
+            <FormField :label="t('catalog::admin.taxonomy.name')" :error="errors[`translations.${locale}.name`]" required>
+                <input v-model="form.translations[locale].name" :class="inputClass" type="text" />
             </FormField>
-            <FormField :label="t('catalog::admin.taxonomy.description')" :error="errors.description">
-                <RichTextField v-model="form.description" :label="t('catalog::admin.taxonomy.description')" :rows="4" />
+            <FormField :label="t('catalog::admin.taxonomy.description')" :error="errors[`translations.${locale}.description`]">
+                <RichTextField v-model="form.translations[locale].description" :label="t('catalog::admin.taxonomy.description')" :rows="4" />
             </FormField>
             <p v-if="brand" class="text-xs text-slate-500">{{ t('catalog::admin.taxonomy.products_count', { count: brand.products_count }) }}</p>
         </div>
-        <SeoFields v-model:title="form.meta_title" v-model:description="form.meta_description" :title-error="errors.meta_title" :description-error="errors.meta_description" />
+        <SeoFields v-model:title="form.translations[locale].meta_title" v-model:description="form.translations[locale].meta_description" :title-error="errors[`translations.${locale}.meta_title`]" :description-error="errors[`translations.${locale}.meta_description`]" />
         <ExtensionFormSections v-model="form.extensions" :sections="extensionSections" :errors="errors" />
 
         <template #aside>
             <FormField :label="t('catalog::admin.taxonomy.slug')" :hint="t('catalog::admin.taxonomy.slug_hint')" :error="errors.slug" required>
                 <div class="flex gap-2">
                     <input v-model="form.slug" :class="inputClass" type="text" />
-                    <button v-if="!brand" type="button" :class="secondaryButton" :disabled="!form.name" @click="form.slug = slugify(form.name)">{{ t('catalog::admin.taxonomy.generate_from_name') }}</button>
+                    <button v-if="!brand" type="button" :class="secondaryButton" :disabled="!form.translations[defaultLocale].name" @click="form.slug = slugify(form.translations[defaultLocale].name)">{{ t('catalog::admin.taxonomy.generate_from_name') }}</button>
                 </div>
             </FormField>
             <FormField :label="t('catalog::admin.brands.code')" :hint="t('catalog::admin.brands.code_hint')" :error="errors.code" required>

@@ -36,7 +36,7 @@ final class BrandController
                 'id' => $brand->id,
                 'code' => $brand->code,
                 'slug' => $brand->slug,
-                'name' => $brand->name,
+                'name' => $brand->translate('name'),
                 'status' => $brand->status,
                 'image_url' => $brand->logo_media_id === null ? null : $logos->get($brand->logo_media_id)?->url(200),
                 'products_count' => (int) $brand->getAttribute('products_count'),
@@ -63,6 +63,7 @@ final class BrandController
     public function edit(Brand $brand, AdminScreen $screen): Response
     {
         Gate::authorize('catalog.manage');
+        $brand->load('translations')->loadCount('products');
 
         return $this->form($brand, $screen);
     }
@@ -92,15 +93,12 @@ final class BrandController
                 'id' => $brand->id,
                 'code' => $brand->code,
                 'slug' => $brand->slug,
-                'name' => $brand->name,
-                'description' => $brand->description,
-                'meta_title' => $brand->meta_title,
-                'meta_description' => $brand->meta_description,
+                'translations' => $brand->translationsByLocale(),
                 'logo_media_id' => $brand->logo_media_id,
                 'status' => $brand->status,
                 'position' => $brand->position,
                 'lock_version' => $brand->lock_version,
-                'products_count' => $brand->products()->count(),
+                'products_count' => (int) $brand->getAttribute('products_count'),
             ],
             'extensionSections' => $screen->formSections('brand', $brand?->id),
         ]);

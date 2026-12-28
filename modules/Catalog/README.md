@@ -18,6 +18,7 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 ## Bảng sở hữu
 
 - `brands`
+- `brand_translations`
 - `categories`
 - `category_translations`
 - `attributes`

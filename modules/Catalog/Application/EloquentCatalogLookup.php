@@ -34,8 +34,8 @@ final class EloquentCatalogLookup implements CatalogLookup
             'category' => $this->visibleCategories($ids, $locale),
             'collection' => ProductCollection::query()->with('translations')->whereIn('id', $ids)->where('status', 'active')->get()
                 ->map(fn (ProductCollection $collection): array => ['id' => $collection->id, 'slug' => $collection->slugFor($locale), 'name' => (string) $collection->translate('name', $locale)])->all(),
-            'brand' => Brand::query()->whereIn('id', $ids)->where('status', Brand::ACTIVE)->get()
-                ->map(fn (Brand $brand): array => ['id' => $brand->id, 'slug' => $brand->slug, 'name' => $brand->name])->all(),
+            'brand' => Brand::query()->with('translations')->whereIn('id', $ids)->where('status', Brand::ACTIVE)->get()
+                ->map(fn (Brand $brand): array => ['id' => $brand->id, 'slug' => $brand->slug, 'name' => $brand->translate('name', $locale)])->all(),
             'product' => $this->visibleProducts($ids, $locale),
         };
 
@@ -79,10 +79,12 @@ final class EloquentCatalogLookup implements CatalogLookup
         return match ($kind) {
             'category' => $this->searchByTranslation(Category::query(), $tokens, $locale, $limit, fn (Category $category): bool => $category->status->value === 'active'),
             'collection' => $this->searchByTranslation(ProductCollection::query(), $tokens, $locale, $limit, fn (ProductCollection $collection): bool => $collection->status === 'active'),
-            'brand' => Brand::query()
-                ->when($tokens !== [], fn (Builder $builder) => $builder->where(fn (Builder $where) => $where->where('name', 'like', '%'.addcslashes(trim($query), '%_\\').'%')->orWhere('code', 'like', '%'.addcslashes(trim($query), '%_\\').'%')))
-                ->orderBy('name')->limit($limit)->get()
-                ->map(fn (Brand $brand): array => ['id' => $brand->id, 'name' => $brand->name, 'visible' => $brand->status === Brand::ACTIVE])->all(),
+            'brand' => Brand::query()->with('translations')
+                ->when($tokens !== [], fn (Builder $builder) => $builder->where(fn (Builder $where) => $where
+                    ->whereHas('translations', fn (Builder $translation) => $translation->where('name', 'like', '%'.addcslashes(trim($query), '%_\\').'%'))
+                    ->orWhere('code', 'like', '%'.addcslashes(trim($query), '%_\\').'%')))
+                ->orderBy('code')->limit($limit)->get()
+                ->map(fn (Brand $brand): array => ['id' => $brand->id, 'name' => $brand->translate('name', $locale), 'visible' => $brand->status === Brand::ACTIVE])->all(),
             'product' => Product::query()->with('translations')
                 ->when($tokens !== [], fn (Builder $builder) => SearchTextMatch::apply($builder, $tokens, 'search_text'))
                 ->orderByDesc('updated_at')->limit($limit)->get()
