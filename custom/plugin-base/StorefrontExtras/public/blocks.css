@@ -1,50 +1,154 @@
-/* vani.storefront-extras: phần riêng của khối trang chủ. Ô ảnh, lưới ghép, dải ô rộng và tràn lề dùng lớp của theme (`vani-tile`, `vani-mosaic`, `vani-rail-wide`, `vani-bleed`). */
-.extras-tile-title { font-size: clamp(1.25rem, 2.2vw, 2rem); font-weight: 600; line-height: 1.2; }
+/* vani.storefront-extras
+ * Homepage-specific styles.
+ * Layout primitives are provided by the theme:
+ * vani-tile, vani-mosaic, vani-rail-wide, vani-bleed.
+ */
 
-.extras-tiles { display: grid; gap: 0.75rem; }
-.extras-tiles > * { aspect-ratio: 1; }
-.extras-chips { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+.extras-tile-title {
+    font-size: clamp(1.25rem, 2.2vw, 2rem);
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.extras-tiles {
+    display: grid;
+    gap: 0.75rem;
+
+    > * {
+        min-width: 0;
+        aspect-ratio: 1;
+    }
+}
+
+.extras-chips {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
 .extras-chip {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
+    justify-content: center;
     padding-inline: 1rem;
     border-radius: var(--radius-full);
     background: #fff;
     color: #181816;
     font-size: 0.875rem;
-    transition: background-color 200ms, color 200ms;
-}
-.extras-chip:hover { background: #181816; color: #fff; }
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
 
-/* Trình chiếu kiểu "ảnh hết chiều ngang": khung tràn lề trang (`vani-bleed` của theme); khối đầu trang nằm sát đầu trang. */
-h1 + link + .vani-bleed { margin-top: -2rem; }
-.extras-cover-slide { position: relative; }
-.extras-cover-slide img { width: 100%; height: auto; max-height: 85svh; aspect-ratio: 4 / 5; object-fit: cover; }
-.extras-cover-slide figcaption {
-    position: absolute;
-    inset: auto 0 0;
-    padding: 6rem var(--vani-page-gutter) 2.5rem;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.65), transparent);
-    color: #fff;
-    overflow-wrap: anywhere;
+    @media (hover: hover) {
+        &:hover {
+            background: #181816;
+            color: #fff;
+        }
+    }
 }
-.extras-cover-slide figcaption p { max-width: 40rem; margin-top: 0.75rem; }
-.extras-cover-slide .extras-chip { margin-top: 1.5rem; padding-inline: 1.75rem; font-weight: 600; }
+
+/* Full-width cover */
+
+#main-content > .vani-bleed[data-block="extras_slideshow"][data-layout="cover"]  {
+    margin-top: -2rem;
+}
+
+.extras-cover-slide {
+    position: relative;
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 85svh;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+    }
+
+    figcaption {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 6rem var(--vani-page-gutter) 2.5rem;
+        overflow-wrap: anywhere;
+        color: #fff;
+        background: linear-gradient(
+            to top,
+            rgb(0 0 0 / 65%),
+            transparent
+        );
+
+        p {
+            max-width: 40rem;
+            margin-top: 0.75rem;
+        }
+    }
+
+    .extras-chip {
+        margin-top: 1.5rem;
+        padding-inline: 1.75rem;
+        font-weight: 600;
+    }
+}
+
+/* Tablet and desktop */
 
 @media (width >= 48rem) {
-    .extras-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-    .extras-tiles[data-count='1'] { grid-template-columns: 1fr; }
-    .extras-tiles:is([data-count='3'], [data-count='6']) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .extras-tiles > * { aspect-ratio: 5 / 4; }
-    .extras-tiles[data-count='1'] > * { aspect-ratio: 5 / 2; }
-    .extras-tiles:is([data-count='3'], [data-count='6']) > * { aspect-ratio: 4 / 5; }
-    h1 + link + .vani-bleed { margin-top: -3.5rem; }
-    .extras-cover-slide img { aspect-ratio: 12 / 5; }
-    .extras-cover-slide figcaption { padding-bottom: 4rem; }
+    .extras-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.25rem;
+
+        > * {
+            aspect-ratio: 5 / 4;
+        }
+
+        &[data-count='1'] {
+            grid-template-columns: 1fr;
+
+            > * {
+                aspect-ratio: 5 / 2;
+            }
+        }
+
+        &:is([data-count='3'], [data-count='6']) {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+
+            > * {
+                aspect-ratio: 4 / 5;
+            }
+        }
+    }
+
+    #main-content > .vani-bleed[data-block="extras_slideshow"][data-layout="cover"]  {
+        margin-top: -3.5rem;
+    }
+
+    .extras-cover-slide {
+        img {
+            aspect-ratio: 12 / 5;
+        }
+
+        figcaption {
+            padding-bottom: 4rem;
+        }
+    }
 }
 
-/* Slide thấp: chữ ngang tầm nút trước/sau nên lùi vào khỏi nút. */
+/* Carousel controls clearance */
+
 @media (48rem <= width < 80rem) {
-    .vani-carousel .extras-cover-slide figcaption { padding-inline: max(var(--vani-page-gutter), 4.25rem); }
+    .vani-carousel .extras-cover-slide figcaption {
+        padding-inline: max(var(--vani-page-gutter), 4.25rem);
+    }
+}
+
+/* Respect reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .extras-chip {
+        transition: none;
+    }
 }
