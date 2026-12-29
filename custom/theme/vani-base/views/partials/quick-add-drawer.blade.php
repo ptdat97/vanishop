@@ -2,7 +2,7 @@
 <x-theme::drawer id="vani-quick-add" :title="__('theme::product.quick_add')">
     <div class="group/quick min-h-0 flex-1 overflow-y-auto p-5 sm:p-6" data-quick-add-body aria-live="polite">
         <div class="hidden animate-pulse gap-4 group-aria-busy/quick:flex" aria-hidden="true">
-            <span class="aspect-3/4 w-28 rounded-theme bg-subtle"></span>
+            <span class="aspect-2/3 w-28 rounded-theme bg-subtle"></span>
             <span class="h-24 flex-1 rounded-theme bg-subtle"></span>
         </div>
         <div data-quick-add-content data-vani-product-scope></div>
@@ -10,7 +10,7 @@
 </x-theme::drawer>
 <template id="vani-quick-add-template">
     <div class="flex gap-4">
-        <div class="aspect-3/4 w-28 shrink-0 overflow-hidden rounded-theme bg-subtle" data-product-gallery data-quick-add-media>
+        <div class="aspect-2/3 w-28 shrink-0 overflow-hidden rounded-theme bg-subtle" data-product-gallery data-quick-add-media>
             <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="336" height="448" class="h-full w-full object-cover">
         </div>
         <div class="min-w-0 wrap-anywhere">

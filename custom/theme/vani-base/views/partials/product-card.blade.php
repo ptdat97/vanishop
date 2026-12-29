@@ -4,7 +4,7 @@
 <article @class(['group vani-product-card' => true, 'flex items-start gap-3 border-b border-border pb-4 last:border-0' => $isList]) data-vani-motion="rise" data-vani-motion-item data-vani-product="{{ $product['slug'] }}">
     <div @class(['relative min-w-0' => true, 'flex flex-1 items-start gap-3' => $isList])>
         {{-- $productFrame do ProductFrameComposer dựng từ tỉ lệ ảnh sản phẩm của cửa hàng. --}}
-        <div @class(['vani-product-card-media relative overflow-hidden rounded-theme bg-subtle' => true, 'aspect-3/4' => ! $isList, 'w-20 shrink-0 sm:w-28' => $isList]) @if ($isList) style="aspect-ratio: {{ $productFrame['aspect'] }}" @endif>
+        <div @class(['vani-product-card-media relative overflow-hidden rounded-theme bg-subtle' => true, 'aspect-2/3' => ! $isList, 'w-20 shrink-0 sm:w-28' => $isList]) @if ($isList) style="aspect-ratio: {{ $productFrame['aspect'] }}" @endif>
             @if ($product['image_url'])
                 @include('theme::partials.image', ['src' => $product['image_url'], 'srcset' => $product['image_srcset'] ?? null, 'alt' => '', 'layout' => $layout ?? [null, 4, 2], 'width' => $productFrame['card']['width'], 'height' => $productFrame['card']['height'], 'class' => 'h-full w-full object-cover', 'loading' => $loading ?? 'lazy'])
                 @if (! empty($product['hover_image']['url']))
