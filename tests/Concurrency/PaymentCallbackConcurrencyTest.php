@@ -8,6 +8,7 @@ use Modules\Checkout\Contracts\Checkout;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Ordering\Application\OrderCommands;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\RefundService;
@@ -169,3 +170,59 @@ it('thu một khoản giữ tiền từ 4 nơi cùng lúc → ghi nhận một l
         ->and((int) DB::table('payment_transactions')->where('type', 'capture')->count())->toBe(1)
         ->and(DB::table('payment_authorization_commands')->get(['action', 'status'])->map(fn (mixed $row): array => (array) $row)->all())->toBe([['action' => 'capture', 'status' => 'done']]);
 });
+
+/**
+ * Các thao tác khác nhau trên cùng một yêu cầu hoàn chờ duyệt.
+ *
+ * @param  list<string>  $operations
+ * @return list<Closure(): string>
+ */
+function refundDecisionTasks(array $operations, int $refundId, int $orderId): array
+{
+    $tasks = [];
+    foreach ($operations as $operation) {
+        $tasks[] = static function () use ($operation, $refundId, $orderId): string {
+            app(Extensions::class)->tag([FakeOnlineGateway::class], GatewayRegistry::TAG);
+            try {
+                app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => match ($operation) {
+                    'approve' => app(RefundService::class)->approve($refundId),
+                    'reject' => app(RefundService::class)->reject($refundId, 'test'),
+                    'cancel' => app(OrderCommands::class)->cancel($orderId, 'Khách gọi huỷ', 'staff'),
+                });
+
+                return "{$operation}:ok";
+            } catch (BusinessRuleViolation $exception) {
+                return "{$operation}:{$exception->errorCode()}";
+            }
+        };
+    }
+
+    return $tasks;
+}
+
+it('hoàn hai bước: duyệt, từ chối hoặc huỷ đơn cùng lúc → yêu cầu được quyết một lần, tiền hoàn khớp sổ', function (array $operations, bool $cancels) {
+    $publicId = placeOnlineOrder();
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PaymentService::class)->processCallback('fake_online', new GatewayCallback($publicId, 'TXN-PAID', GatewayPaymentStatus::Paid, Money::vnd(330_000))));
+    $payment = DB::table('payments')->where('public_id', $publicId)->first(['id', 'order_id']);
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(RefundService::class)->refund($payment->id, Money::vnd(100_000), 'test', 'approval-race', approval: true));
+    $refundId = (int) DB::table('refunds')->value('id');
+
+    $results = Concurrency::driver('process')->run(refundDecisionTasks($operations, $refundId, $payment->order_id));
+
+    $decided = array_filter($results, fn (string $result): bool => in_array($result, ['approve:ok', 'reject:ok'], true));
+    $row = DB::table('payments')->where('id', $payment->id)->first(['refunded_amount', 'refund_pending_amount']);
+    $committed = (int) DB::table('refunds')->where('payment_id', $payment->id)->whereNotIn('status', ['pending_approval', 'rejected', 'superseded'])->sum('amount');
+    expect(count($decided))->toBeLessThanOrEqual(1)
+        ->and((int) $row->refund_pending_amount)->toBe(0)
+        ->and((int) $row->refunded_amount)->toBe($committed)
+        ->and($committed)->toBe($cancels ? 330_000 : (in_array('approve:ok', $results, true) ? 100_000 : 0));
+    if ($cancels) {
+        expect($results)->toContain('cancel:ok');
+    } else {
+        expect($decided)->toHaveCount(1);
+    }
+})->with([
+    '4 người duyệt' => [['approve', 'approve', 'approve', 'approve'], false],
+    'duyệt và từ chối' => [['approve', 'reject', 'approve', 'reject'], false],
+    'duyệt và huỷ đơn' => [['approve', 'cancel', 'approve'], true],
+]);

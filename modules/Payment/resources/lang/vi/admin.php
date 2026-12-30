@@ -4,6 +4,15 @@
 
 return [
     'payments_index' => [
+        'refund_approvals' => 'Hoàn tiền chờ duyệt',
+        'refund_pending' => 'chờ duyệt hoàn',
+        'approve' => 'Duyệt',
+        'approve_refund_question' => 'Duyệt hoàn :amount cho khách?',
+        'reject' => 'Từ chối',
+        'reject_refund_question' => 'Từ chối yêu cầu hoàn này?',
+        'reject_reason' => 'Lý do từ chối',
+        'requested_by' => 'Người tạo: :name',
+        'own_request' => 'Bạn tạo yêu cầu này, cần người khác duyệt.',
         'refund_account' => 'Chuyển đến:',
         'refund_account_missing' => 'Chưa có tài khoản nhận tiền: hỏi khách rồi nhập ở trang đơn.',
         'status_tabs' => 'Trạng thái thanh toán',

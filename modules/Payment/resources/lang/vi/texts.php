@@ -4,6 +4,12 @@
 
 return [
     'order_payment_panel' => [
+        'approve_refund' => 'Duyệt hoàn :amount',
+        'approve_refund_confirm' => 'Duyệt khoản hoàn này? Lý do: :reason',
+        'refund_pending_approval' => 'Chờ duyệt hoàn',
+        'refund_rejected' => 'Từ chối hoàn',
+        'reject_refund' => 'Từ chối hoàn tiền',
+        'reject_refund_reason' => 'Lý do từ chối',
         'supplement' => ':label (thu thêm)',
         'awaiting_payout' => ' (chờ chuyển trả ',
         'capture' => 'Thu tiền',
@@ -26,11 +32,13 @@ return [
         'refunded' => 'Đã hoàn',
     ],
     'payment_dashboard_tasks' => [
+        'refund_pending_approval' => 'Hoàn tiền chờ duyệt',
         'reconciliation_mismatches' => 'Đối soát lệch',
         'refund_awaiting_payout' => 'Hoàn tiền chờ chuyển trả',
         'statement_does_not_match_order' => 'Sao kê, bảng kê hoặc cổng thanh toán không khớp đơn',
     ],
     'payment_service_provider' => [
+        'approve_refund' => 'Duyệt hoàn tiền',
         'confirm_money_received_manual_bank' => 'Xác nhận đã nhận tiền (chuyển khoản thủ công)',
         'no_cash_delivery_gateway_collectsondelivery' => 'Không có cổng thu tiền khi giao (collectsOnDelivery) đang nhận giao dịch mới — đổi hàng phải bù chênh sẽ bị từ chối. Bật vani.cod hoặc cổng tương tự.',
         'open_payments_still_pending_authorised' => 'còn :open khoản thanh toán chờ/giữ tiền qua cổng :code',
@@ -59,9 +67,12 @@ return [
         'order_cancelled' => 'Đơn đã huỷ nhưng còn giữ tiền của khách, chưa có lệnh hoàn',
     ],
     'refund_service' => [
+        'owed_refund_rejected' => 'Từ chối hoàn (:note) nhưng khách vẫn chờ tiền: :reason',
         'pay_out_via_label' => 'Chuyển trả qua :label',
     ],
     'settings' => [
+        'refund_approval' => 'Hoàn tiền cần người khác duyệt',
+        'refund_approval_help' => 'Khoản hoàn nhập tay hoặc từ đổi/trả phải được một người khác có quyền "Duyệt hoàn tiền" duyệt trước khi trả khách. Khoản hoàn do hệ thống tạo (huỷ đơn, sửa đơn, khách trả thừa) không cần duyệt. Cần ít nhất hai người có quyền.',
         'capture_on' => 'Thu tiền thanh toán online đã giữ',
         'capture_on_help' => 'Cổng thanh toán giữ tiền trước (thẻ): chọn lúc trừ tiền thật của khách.',
         'capture_on_manual' => 'Khi nhân viên bấm "Thu tiền"',

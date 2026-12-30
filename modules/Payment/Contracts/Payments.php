@@ -119,11 +119,13 @@ interface Payments
 
     /**
      * Hoàn tiền (một phần hoặc toàn bộ). Idempotent theo $idempotencyKey. Tổng hoàn ≤ số đã thu.
+     *
+     * Cửa hàng bật hoàn tiền hai bước: chỉ tạo yêu cầu chờ duyệt, `RefundCreated` phát khi được duyệt.
      */
     public function refund(int $paymentId, Money $amount, string $reason, string $idempotencyKey): void;
 
     /**
-     * Hoàn tiền theo đơn (đổi/trả): chọn payment đã thu của đơn. Idempotent theo $idempotencyKey.
+     * Hoàn tiền theo đơn (đổi/trả): chọn payment đã thu của đơn. Idempotent theo $idempotencyKey. Hoàn hai bước như refund().
      *
      * @throws PaymentRejected nếu đơn chưa có khoản đã thu đủ để hoàn
      */

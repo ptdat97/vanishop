@@ -58,6 +58,18 @@ final class PaymentRejected extends BusinessRuleViolation
         return new self('payment.refund_blocked', 422, __('payment::messages.refund_blocked', ['reasons' => implode('; ', $reasons)]), ['reasons' => $reasons]);
     }
 
+    /** Người tạo yêu cầu hoàn không tự duyệt được. */
+    public static function refundSelfApproval(): self
+    {
+        return new self('payment.refund_self_approval', 422, __('payment::messages.refund_self_approval'));
+    }
+
+    /** Yêu cầu hoàn không còn chờ duyệt (đã duyệt, từ chối, hoặc đơn đã huỷ). */
+    public static function refundDecided(): self
+    {
+        return new self('payment.refund_decided', 409, __('payment::messages.refund_decided'));
+    }
+
     public static function payoutFailed(string $channel, string $message): self
     {
         return new self('payment.payout_failed', 422, __('payment::messages.payout_failed', ['channel' => $channel, 'message' => $message]));

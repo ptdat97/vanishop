@@ -4,6 +4,12 @@
 
 return [
     'order_payment_panel' => [
+        'approve_refund' => 'Approve refund of :amount',
+        'approve_refund_confirm' => 'Approve this refund? Reason: :reason',
+        'refund_pending_approval' => 'Refund awaiting approval',
+        'refund_rejected' => 'Refund rejected',
+        'reject_refund' => 'Reject refund',
+        'reject_refund_reason' => 'Reason for rejecting',
         'supplement' => ':label (extra)',
         'awaiting_payout' => ' (awaiting payout',
         'capture' => 'Capture',
@@ -26,11 +32,13 @@ return [
         'refunded' => 'Refunded',
     ],
     'payment_dashboard_tasks' => [
+        'refund_pending_approval' => 'Refunds awaiting approval',
         'reconciliation_mismatches' => 'Reconciliation mismatches',
         'refund_awaiting_payout' => 'Refund awaiting payout',
         'statement_does_not_match_order' => 'Statement or payment gateway does not match the order',
     ],
     'payment_service_provider' => [
+        'approve_refund' => 'Approve refunds',
         'confirm_money_received_manual_bank' => 'Confirm money received (manual bank transfer)',
         'no_cash_delivery_gateway_collectsondelivery' => 'No cash-on-delivery gateway (collectsOnDelivery) is accepting new transactions — exchanges requiring a top-up will be rejected. Enable vani.cod or a similar gateway.',
         'open_payments_still_pending_authorised' => ':open payments are still pending/authorised via gateway :code',
@@ -59,9 +67,12 @@ return [
         'order_cancelled' => 'The order was cancelled but its payment is still held without a refund',
     ],
     'refund_service' => [
+        'owed_refund_rejected' => 'Refund rejected (:note) but the customer is still owed: :reason',
         'pay_out_via_label' => 'Pay out via :label',
     ],
     'settings' => [
+        'refund_approval' => 'Refunds need a second person',
+        'refund_approval_help' => 'Refunds entered by staff or created from returns must be approved by another person with the "Approve refunds" permission before the customer is paid. Refunds created by the system (cancelled or edited orders, overpayments) need no approval. At least two people need the permissions.',
         'capture_on' => 'Capture authorized online payments',
         'capture_on_help' => 'For gateways that authorize first (cards): when the customer is actually charged.',
         'capture_on_manual' => 'When staff click "Capture"',

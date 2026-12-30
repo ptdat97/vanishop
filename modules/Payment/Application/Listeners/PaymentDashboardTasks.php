@@ -6,6 +6,7 @@ namespace Modules\Payment\Application\Listeners;
 
 use Illuminate\Support\Facades\Gate;
 use Modules\Payment\Application\ReconciliationLedger;
+use Modules\Payment\Application\RefundApprovals;
 use Modules\Payment\Persistence\Models\Refund;
 
 /**
@@ -22,9 +23,13 @@ final class PaymentDashboardTasks
             return [];
         }
 
+        $approvals = Gate::allows('payments.approve_refund') ? app(RefundApprovals::class)->count() : 0;
         $mismatches = app(ReconciliationLedger::class)->openCount();
 
-        return [...($mismatches > 0 ? [[
+        return [...($approvals > 0 ? [[
+            'key' => 'payments.refunds_pending_approval', 'label' => __('payment::texts.payment_dashboard_tasks.refund_pending_approval'), 'count' => $approvals,
+            'url' => route('admin.payment.payments.index').'#refund-approvals', 'tone' => 'warning', 'order' => 59,
+        ]] : []), ...($mismatches > 0 ? [[
             'key' => 'payments.reconciliation_mismatch', 'label' => __('payment::texts.payment_dashboard_tasks.reconciliation_mismatches'), 'count' => $mismatches, 'hint' => __('payment::texts.payment_dashboard_tasks.statement_does_not_match_order'),
             'url' => route('admin.payment.payments.index').'#reconciliation', 'tone' => 'warning', 'order' => 61,
         ]] : []), [

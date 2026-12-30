@@ -84,7 +84,7 @@
 | [`payment_authorization_commands`](#payment_authorization_commands) | 10 |
 | [`payment_reconciliations`](#payment_reconciliations) | 7 |
 | [`payment_transactions`](#payment_transactions) | 10 |
-| [`payments`](#payments) | 15 |
+| [`payments`](#payments) | 16 |
 | [`personal_access_tokens`](#personal_access_tokens) | 10 |
 | [`plugin_seeders`](#plugin_seeders) | 3 |
 | [`plugins`](#plugins) | 7 |
@@ -115,7 +115,7 @@
 | [`pulse_values`](#pulse_values) | 6 |
 | [`reconciliation_entries`](#reconciliation_entries) | 12 |
 | [`refund_accounts`](#refund_accounts) | 8 |
-| [`refunds`](#refunds) | 12 |
+| [`refunds`](#refunds) | 16 |
 | [`return_attachments`](#return_attachments) | 8 |
 | [`return_events`](#return_events) | 9 |
 | [`return_lines`](#return_lines) | 13 |
@@ -1533,6 +1533,7 @@ Khoá ngoại: payment_id → payments(id)
 | `gateway_code` | varchar(64) |  |  |
 | `amount` | bigint |  |  |
 | `refunded_amount` | bigint |  | `0` |
+| `refund_pending_amount` | bigint |  | `0` |
 | `currency_code` | char(3) |  |  |
 | `status` | varchar(24) |  |  |
 | `gateway_reference` | varchar(128) | có |  |
@@ -2052,6 +2053,10 @@ Index: PK (id); unique (order_id)
 | `gateway_reference` | varchar(128) | có |  |
 | `requested_by_type` | varchar(32) | có |  |
 | `requested_by_id` | bigint unsigned | có |  |
+| `owed` | tinyint(1) |  | `0` |
+| `decided_by_id` | bigint unsigned | có |  |
+| `decided_at` | timestamp | có |  |
+| `decision_note` | varchar(255) | có |  |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
 

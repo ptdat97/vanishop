@@ -16,6 +16,7 @@ Owner tạo tài khoản ở **Nhân viên** và chọn vai trò. Có 4 vai trò
 Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ Owner làm, hoặc Owner tạo vai trò riêng (ví dụ "Quản lý cửa hàng" = Vận hành đơn + các quyền dưới):
 
 - Hoàn tiền (**Thanh toán**) và hoàn tất đổi/trả có hoàn tiền (**Đổi/trả**).
+- Duyệt hoàn tiền (**Thanh toán**), chỉ dùng khi cửa hàng bật hoàn tiền cần người khác duyệt (mục 7).
 - Sửa giá bán (**Giá bán**).
 - Đổi trạng thái đơn ngoài thứ tự, ẩn danh khách, quản lý nhân viên, plugin.
 - Xem **Nhật ký thao tác** (ai đã sửa gì, lúc nào).
@@ -114,6 +115,12 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 - Không có cổng online nên hoàn tiền luôn là thủ công: chuyển khoản cho khách bằng ngân hàng → quay lại bấm **Đã chuyển trả**, ghi mã giao dịch chuyển trả.
 - Tài khoản của khách hiện ngay dưới khoản hoàn ở **Thanh toán** → **Chờ hoàn tiền thủ công**. Chưa có thì hỏi khách rồi nhập ở trang đơn, thẻ **Thanh toán** → **Nhập tài khoản nhận tiền hoàn**. Không ghi số tài khoản vào ghi chú đơn.
 - Kiểm danh sách hoàn tiền đang chờ mỗi cuối ngày.
+
+**Cần người khác duyệt (tuỳ chọn).** Bật ở **Cài đặt** → **Đơn hàng & đổi trả** → **Hoàn tiền cần người khác duyệt**. Trước khi bật, cần ít nhất hai người: một người tạo khoản hoàn, một người có quyền **Duyệt hoàn tiền**. Người tạo không tự duyệt được, kể cả Owner.
+
+- Khoản hoàn nhập tay và khoản hoàn từ đổi/trả vào **Thanh toán** → **Hoàn tiền chờ duyệt**. Bấm **Duyệt**, rồi chuyển khoản và bấm **Đã chuyển trả** như trên. Chưa duyệt thì chưa chuyển tiền.
+- **Từ chối** phải ghi lý do; lý do hiện ở thẻ **Thanh toán** của đơn. Khoản của đổi/trả bị từ chối thì khách vẫn chờ tiền, nên có thêm một dòng ở **Đối soát lệch**: tạo lại khoản hoàn đúng số, hoặc ghi cách đã xử lý với khách.
+- Huỷ đơn, sửa đơn và khách trả thừa không cần duyệt.
 
 ## 8. Tồn kho
 

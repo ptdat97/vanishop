@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Payment\Application\Listeners;
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
@@ -11,7 +12,9 @@ use Modules\Ordering\Contracts\Data\OrderDetail;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\RefundAccountBook;
+use Modules\Payment\Application\RefundApprovals;
 use Modules\Payment\Domain\PaymentStatus;
+use Modules\Payment\Domain\RefundStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
 use Modules\Shared\Support\MoneyFormatter;
@@ -24,7 +27,7 @@ use Modules\Shared\Support\StoreClock;
  */
 final class OrderPaymentPanel
 {
-    public function __construct(private readonly GatewayRegistry $gateways, private readonly MoneyFormatter $money, private readonly PaymentService $payments, private readonly RefundAccountBook $refundAccounts) {}
+    public function __construct(private readonly GatewayRegistry $gateways, private readonly MoneyFormatter $money, private readonly PaymentService $payments, private readonly RefundAccountBook $refundAccounts, private readonly RefundApprovals $approvals) {}
 
     /**
      * @return array{title: string, rows: list<array{label: string, value: string}>, link: array{label: string, url: string}, actions: list<array<string, mixed>>}
@@ -57,11 +60,11 @@ final class OrderPaymentPanel
                     'fields' => [['key' => 'note', 'label' => __('payment::texts.order_payment_panel.note_collected_store_delivered_itself'), 'required' => true]]];
             }
             if (Gate::allows('payments.refund')) {
-                if ($payment->status->hasCollected() && $payment->refunded_amount < $payment->amount) {
+                if ($payment->status->hasCollected() && $payment->refundable() > 0) {
                     $actions[] = ['key' => "{$payment->id}-refund", 'label' => __('payment::texts.order_payment_panel.refund'), 'url' => "{$base}/{$payment->id}/refunds", 'tone' => 'secondary',
                         'data' => ['idempotency_key' => (string) Str::ulid()],
                         'fields' => [
-                            ['key' => 'amount', 'label' => __('payment::texts.order_payment_panel.refund_amount_most').$money($payment->amount - $payment->refunded_amount).')', 'required' => true, 'value' => (string) ($payment->amount - $payment->refunded_amount)],
+                            ['key' => 'amount', 'label' => __('payment::texts.order_payment_panel.refund_amount_most').$money($payment->refundable()).')', 'required' => true, 'value' => (string) $payment->refundable()],
                             ['key' => 'reason', 'label' => __('payment::texts.order_payment_panel.reason'), 'required' => true],
                         ]];
                 }
@@ -70,6 +73,21 @@ final class OrderPaymentPanel
                         'fields' => [['key' => 'note', 'label' => __('payment::texts.order_payment_panel.note_refund_transfer_transaction_id'), 'required' => true]]];
                 }
             }
+        }
+
+        foreach ($this->approvals->pending($order->id) as $approval) {
+            $rows[] = ['label' => __('payment::texts.order_payment_panel.refund_pending_approval'), 'value' => implode(' · ', array_filter([$money($approval['amount']), $approval['reason'], $approval['requested_by']]))];
+            if (Gate::allows('payments.approve_refund')) {
+                if (! $approval['own']) {
+                    $actions[] = ['key' => "refund-{$approval['id']}-approve", 'label' => __('payment::texts.order_payment_panel.approve_refund', ['amount' => $money($approval['amount'])]), 'url' => route('admin.payment.refunds.approve', $approval['id']), 'tone' => 'primary',
+                        'confirm' => __('payment::texts.order_payment_panel.approve_refund_confirm', ['reason' => $approval['reason']])];
+                }
+                $actions[] = ['key' => "refund-{$approval['id']}-reject", 'label' => __('payment::texts.order_payment_panel.reject_refund'), 'url' => route('admin.payment.refunds.reject', $approval['id']), 'tone' => 'danger',
+                    'fields' => [['key' => 'note', 'label' => __('payment::texts.order_payment_panel.reject_refund_reason'), 'required' => true]]];
+            }
+        }
+        foreach ($this->rejectedRefunds($order->id) as $refund) {
+            $rows[] = ['label' => __('payment::texts.order_payment_panel.refund_rejected'), 'value' => $money($refund->amount).' · '.$refund->decision_note];
         }
 
         // Tài khoản khách nhận tiền hoàn (L152): hiện khi đã có, hoặc khi đơn sắp phải chuyển trả tay.
@@ -94,6 +112,14 @@ final class OrderPaymentPanel
             'link' => ['label' => __('payment::texts.order_payment_panel.payment_management'), 'url' => $base],
             'actions' => $actions,
         ];
+    }
+
+    /**
+     * @return Collection<int, Refund>
+     */
+    private function rejectedRefunds(int $orderId): Collection
+    {
+        return Refund::query()->whereIn('payment_id', Payment::query()->select('id')->where('order_id', $orderId))->where('status', RefundStatus::Rejected->value)->orderBy('id')->get();
     }
 
     /**

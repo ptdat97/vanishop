@@ -32,7 +32,7 @@
 | 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế | — | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 30 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
 | 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, sửa đơn trước khi giao, huỷ, in phiếu | 27 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
-| 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 11 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
+| 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 13 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
 | 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 19 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
 | 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, gửi lại tin lỗi, email thử | 7 route | — | [notification](../03-domains/notification.md) |
@@ -201,7 +201,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route |
 |---|---|---|
 | Khoản thanh toán | Danh sách; thu tiền khoản đã uỷ quyền, ghi nhận đã thu COD, xác nhận đã nhận chuyển khoản | `payment/payments`, `payments/{payment}/capture|collect|confirm` |
-| Hoàn tiền | Tạo hoàn tiền (≤ số đã thu), đánh dấu đã chuyển trả, chi trả qua kênh plugin (`RefundPayout`) | `payments/{payment}/refunds`, `refunds/{refund}/complete`, `refunds/{refund}/payout/{channel}` |
+| Hoàn tiền | Tạo hoàn tiền (≤ số đã thu), đánh dấu đã chuyển trả, chi trả qua kênh plugin (`RefundPayout`); tuỳ chọn người khác duyệt trước khi hoàn | `payments/{payment}/refunds`, `refunds/{refund}/approve|reject|complete`, `refunds/{refund}/payout/{channel}` |
 | Đối soát lệch | Số tiền lệch không ghi nhận mà vào sổ đối soát; xử lý từng dòng/hàng loạt | `reconciliation/{entry}/resolve`, `reconciliation/bulk-resolve` |
 | Cổng thanh toán | Callback/IPN chung, Return URL chung; cổng là plugin (COD, chuyển khoản) | `api/payments/{gateway}/callback`, `_vani/payments/{gateway}/return` |
 | Storefront | Xem trạng thái, thanh toán lại đơn chưa trả | `GET /payments/{payment}`, `POST /orders/{order}/payment/retry`; Blade `don-hang/{order}/thanh-toan` |

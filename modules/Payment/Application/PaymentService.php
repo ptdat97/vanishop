@@ -264,7 +264,7 @@ final class PaymentService implements Payments
 
     public function refund(int $paymentId, Money $amount, string $reason, string $idempotencyKey): void
     {
-        $this->refunds->refund($paymentId, $amount, $reason, $idempotencyKey);
+        $this->refunds->refund($paymentId, $amount, $reason, $idempotencyKey, approval: $this->refunds->approvalRequired());
     }
 
     public function refundRemaining(int $paymentId, string $reason, string $idempotencyKey): void
@@ -274,7 +274,7 @@ final class PaymentService implements Payments
 
     public function refundOrder(int $orderId, Money $amount, string $reason, string $idempotencyKey): void
     {
-        $this->refunds->refundOrder($orderId, $amount, $reason, $idempotencyKey);
+        $this->refunds->refundOrder($orderId, $amount, $reason, $idempotencyKey, approval: $this->refunds->approvalRequired());
     }
 
     public function settlePartialCancellation(int $orderId, int $amount, string $cancellationId, string $reason): void

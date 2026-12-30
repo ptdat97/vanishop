@@ -1660,6 +1660,8 @@ class Modules\Payment\Contracts\PaymentRejected extends Modules\Shared\Domain\Bu
   static expired(): self
   static captureFailed(string $gatewayMessage): self
   static refundBlocked(array $reasons): self
+  static refundSelfApproval(): self
+  static refundDecided(): self
   static payoutFailed(string $channel, string $message): self
   static refundExceeds(int $refundable): self
   errorCode(): string

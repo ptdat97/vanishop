@@ -4,6 +4,15 @@
 
 return [
     'payments_index' => [
+        'refund_approvals' => 'Refunds awaiting approval',
+        'refund_pending' => 'refund awaiting approval',
+        'approve' => 'Approve',
+        'approve_refund_question' => 'Approve refunding :amount to the customer?',
+        'reject' => 'Reject',
+        'reject_refund_question' => 'Reject this refund request?',
+        'reject_reason' => 'Reason for rejecting',
+        'requested_by' => 'Requested by: :name',
+        'own_request' => 'You created this request; someone else must approve it.',
         'refund_account' => 'Transfer to:',
         'refund_account_missing' => 'No refund account yet: ask the customer, then add it on the order page.',
         'status_tabs' => 'Payment statuses',

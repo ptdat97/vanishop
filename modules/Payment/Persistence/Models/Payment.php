@@ -8,6 +8,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Modules\Payment\Domain\PaymentStatus;
+use Modules\Payment\Domain\RefundRules;
 
 /**
  * @property int $id
@@ -16,6 +17,7 @@ use Modules\Payment\Domain\PaymentStatus;
  * @property string $gateway_code
  * @property int $amount
  * @property int $refunded_amount
+ * @property int $refund_pending_amount số đang chờ duyệt hoàn, chưa tính vào `refunded_amount`
  * @property string $currency_code
  * @property PaymentStatus $status
  * @property string|null $gateway_reference
@@ -31,7 +33,7 @@ final class Payment extends Model
      * tiến trình — mỗi request đặt hàng thêm một truy vấn information_schema (§6b L95).
      */
     protected $fillable = [
-        'public_id', 'order_id', 'gateway_code', 'amount', 'refunded_amount', 'currency_code', 'status',
+        'public_id', 'order_id', 'gateway_code', 'amount', 'refunded_amount', 'refund_pending_amount', 'currency_code', 'status',
         'gateway_reference', 'expires_at', 'paid_at', 'meta', 'lock_version',
     ];
 
@@ -44,10 +46,16 @@ final class Payment extends Model
         return ($this->meta['supplement'] ?? false) === true;
     }
 
+    /** Số còn tạo được khoản hoàn: đã thu, trừ phần đã hoàn và phần đang chờ duyệt. */
+    public function refundable(): int
+    {
+        return RefundRules::refundable((int) $this->amount, (int) $this->refunded_amount + (int) $this->refund_pending_amount);
+    }
+
     protected function casts(): array
     {
         return [
-            'order_id' => 'integer', 'amount' => 'integer', 'refunded_amount' => 'integer',
+            'order_id' => 'integer', 'amount' => 'integer', 'refunded_amount' => 'integer', 'refund_pending_amount' => 'integer',
             'status' => PaymentStatus::class, 'expires_at' => 'immutable_datetime', 'paid_at' => 'immutable_datetime', 'meta' => 'array', 'lock_version' => 'integer',
         ];
     }

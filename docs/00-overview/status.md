@@ -75,7 +75,7 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Ordering** | Partial | Sửa đơn quốc tế, webhook sửa đơn (L117) |
 | **Fulfillment** | Partial | Nhận tại cửa hàng (`FulfillmentMethod`, Designed), chuyển giữ hàng giữa kho, chế độ external, hãng thật (plugin, chưa chốt hãng) |
 | **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
-| **Payment** | Partial | Phê duyệt hoàn tiền 2 bước, hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
+| **Payment** | Partial | Hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
 | **Customer** | Partial | Tab hồ sơ do plugin, dọn token/OTP hết hạn ([customer](../03-domains/customer.md)) |
 | **Notification** | Partial | Chiến dịch marketing, kênh dự phòng cho tin giao dịch ([notification §7](../03-domains/notification.md)) |
 | **Integration** | Partial (đóng băng) | Một số endpoint ghi; connector thật ([integration-platform](../11-integration/integration-platform.md)) |

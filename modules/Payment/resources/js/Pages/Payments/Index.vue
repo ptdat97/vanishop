@@ -42,9 +42,14 @@ type Props = {
         can_collect: boolean;
         can_capture: boolean;
         can_refund: boolean;
+        refund_pending_amount: number;
+        /** Số còn tạo được khoản hoàn (đã trừ phần chờ duyệt). */
+        refundable: number;
     }>;
     refunds: Array<{ id: number; payment_id: number; amount: number; currency: string | null; reason: string; /** Tài khoản khách nhận tiền (L152); null = chưa có. */ account: { bank: string; number: string; holder: string | null } | null; paying_out: boolean; created_at: string | null; order_number: string | null; order_url: string | null }>;
-    can: { confirm: boolean; refund: boolean };
+    /** Yêu cầu hoàn chờ người khác duyệt; `own` = người đang xem tạo nên không tự duyệt được. */
+    approvals: Array<{ id: number; amount: number; currency: string; reason: string; requested_by: string | null; created_at: string | null; own: boolean; order_number: string | null; order_url: string }>;
+    can: { confirm: boolean; refund: boolean; approve_refund: boolean };
     pagination: ListPageProps;
     sort: ListSortState | null;
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
@@ -71,6 +76,8 @@ const columns = [
 ];
 const refunding = ref<null | { id: number; max: number; currency: string; order: string | null }>(null);
 const money = useMoney(() => refunding.value?.currency);
+const approvalCurrency = ref<string | null>(null);
+const approvalMoney = useMoney(() => approvalCurrency.value);
 const refundForm = useForm({ amount: 0, reason: '', idempotency_key: '' });
 const refundReasons = computed(() => ['reason_return', 'reason_missing', 'reason_overpayment'].map((reason) => t(`payment::admin.payments_index.${reason}`)));
 const refundOpen = computed({
@@ -147,7 +154,7 @@ async function confirmPayment(id: number): Promise<void> {
 }
 
 function openRefund(payment: Props['payments'][number]): void {
-    refunding.value = { id: payment.id, max: payment.amount - payment.refunded_amount, currency: payment.currency, order: payment.order_number };
+    refunding.value = { id: payment.id, max: payment.refundable, currency: payment.currency, order: payment.order_number };
     refundForm.amount = refunding.value.max;
     refundForm.reason = '';
     refundForm.idempotency_key = crypto.randomUUID().replaceAll('-', '').slice(0, 24);
@@ -185,6 +192,21 @@ async function resolveEntry(id: number): Promise<void> {
     const note = await confirmAction({ title: t('payment::admin.payments_index.mark_reconciliation_line_resolved'), confirmLabel: t('payment::admin.payments_index.resolved'), reason: { label: t('payment::admin.payments_index.resolution'), placeholder: t('payment::admin.payments_index.customer_underpaid_called_top_up'), required: true } });
     if (note !== false) {
         router.post(props.baseUrl.replace(/\/payments$/, `/reconciliation/${id}/resolve`), { note }, { preserveScroll: true });
+    }
+}
+
+async function approveRefund(approval: Props['approvals'][number]): Promise<void> {
+    approvalCurrency.value = approval.currency;
+    const amount = approvalMoney(approval.amount);
+    if ((await confirmAction({ title: t('payment::admin.payments_index.approve_refund_question', { amount }), message: approval.reason, confirmLabel: t('payment::admin.payments_index.approve') })) !== false) {
+        router.post(props.baseUrl.replace(/\/payments$/, `/refunds/${approval.id}/approve`), {}, { preserveScroll: true });
+    }
+}
+
+async function rejectRefund(id: number): Promise<void> {
+    const note = await confirmAction({ title: t('payment::admin.payments_index.reject_refund_question'), confirmLabel: t('payment::admin.payments_index.reject'), tone: 'danger', reason: { label: t('payment::admin.payments_index.reject_reason'), maxlength: 255, required: true } });
+    if (note !== false) {
+        router.post(props.baseUrl.replace(/\/payments$/, `/refunds/${id}/reject`), { note }, { preserveScroll: true });
     }
 }
 
@@ -229,6 +251,22 @@ async function completeRefund(id: number): Promise<void> {
         </div>
     </section>
 
+    <section v-if="approvals.length" id="refund-approvals" class="mb-6 scroll-mt-20 rounded-lg border border-amber-200 bg-amber-50 p-4" data-refund-approvals>
+        <h2 class="mb-2 font-semibold">{{ t('payment::admin.payments_index.refund_approvals') }}</h2>
+        <div v-for="approval in approvals" :key="approval.id" class="flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 py-2 text-sm">
+            <span class="min-w-0 wrap-anywhere">
+                <Link v-if="approval.order_number" :href="approval.order_url" class="mr-2 font-mono text-xs text-indigo-600 hover:underline">{{ approval.order_number }}</Link>
+                <MoneyText :amount="approval.amount" :currency="approval.currency" /> · {{ approval.reason }} · {{ approval.created_at }}
+                <span v-if="approval.requested_by" class="block text-xs text-slate-600">{{ t('payment::admin.payments_index.requested_by', { name: approval.requested_by }) }}</span>
+                <span v-if="approval.own && can.approve_refund" class="block text-xs text-slate-600" data-own-request>{{ t('payment::admin.payments_index.own_request') }}</span>
+            </span>
+            <span v-if="can.approve_refund" class="flex flex-wrap gap-3">
+                <button v-if="!approval.own" type="button" class="text-indigo-600 hover:underline max-sm:min-h-11" data-approve-refund @click="approveRefund(approval)">{{ t('payment::admin.payments_index.approve') }}</button>
+                <button type="button" class="text-red-600 hover:underline max-sm:min-h-11" data-reject-refund @click="rejectRefund(approval.id)">{{ t('payment::admin.payments_index.reject') }}</button>
+            </span>
+        </div>
+    </section>
+
     <section v-if="refunds.length" id="refunds" class="mb-6 scroll-mt-20 rounded-lg border border-amber-200 bg-amber-50 p-4" data-refund-queue>
         <h2 class="mb-2 font-semibold">{{ t('payment::admin.payments_index.awaiting_manual_refund') }}</h2>
         <div v-for="refund in refunds" :key="refund.id" class="flex flex-wrap items-center justify-between gap-2 border-t border-amber-100 py-2 text-sm">
@@ -252,6 +290,7 @@ async function completeRefund(id: number): Promise<void> {
         <template #cell-amount="{ row }">
             <MoneyText :amount="row.amount" :currency="row.currency" />
             <div v-if="row.refunded_amount" class="text-xs text-slate-500">{{ t('payment::admin.payments_index.refunded') }} <MoneyText :amount="row.refunded_amount" :currency="row.currency" /></div>
+            <div v-if="row.refund_pending_amount" class="text-xs text-slate-500">{{ t('payment::admin.payments_index.refund_pending') }} <MoneyText :amount="row.refund_pending_amount" :currency="row.currency" /></div>
         </template>
         <template #cell-status="{ row }">
             <StatusBadge :label="label(row.status)" :tone="tone(row.status)" />

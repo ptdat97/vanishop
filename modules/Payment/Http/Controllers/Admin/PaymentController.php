@@ -20,6 +20,8 @@ use Modules\Payment\Application\PaymentLabels;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Application\RefundAccountBook;
+use Modules\Payment\Application\RefundApprovals;
+use Modules\Payment\Application\RefundService;
 use Modules\Payment\Contracts\CapturesLater;
 use Modules\Payment\Contracts\Data\RefundAccountData;
 use Modules\Payment\Contracts\RefundAccounts;
@@ -43,7 +45,7 @@ final class PaymentController
         return redirect()->route('admin.payment.payments.index');
     }
 
-    public function index(Request $request, OrderReader $orders, GatewayRegistry $gateways, PaymentService $service, AdminScreen $screen, PluginDirectory $plugins, RefundAccountBook $refundAccounts): Response
+    public function index(Request $request, OrderReader $orders, GatewayRegistry $gateways, PaymentService $service, AdminScreen $screen, PluginDirectory $plugins, RefundAccountBook $refundAccounts, RefundApprovals $approvals): Response
     {
         Gate::authorize('payments.view');
         $extensionFilters = array_filter((array) $request->query('ext', []), 'is_string');
@@ -59,10 +61,12 @@ final class PaymentController
         $refundOrders = $this->queries->paymentOrders($refunds->pluck('payment_id')->all());
         $refundCurrencies = $this->queries->paymentCurrencies($refunds->pluck('payment_id')->all());
         $accounts = $refundAccounts->forOrders(array_values(array_unique($refundOrders)));
+        $pendingApprovals = $approvals->pending($orderId);
         $reconciliation = app(ReconciliationLedger::class)->open(orderId: $orderId);
         $numbers = $orders->numbers(array_values(array_unique([
             ...$payments->pluck('order_id')->map(fn (mixed $id): int => (int) $id)->all(),
             ...array_values($refundOrders),
+            ...array_column($pendingApprovals, 'order_id'),
             ...array_filter(array_column($reconciliation, 'order_id')),
         ])));
 
@@ -90,7 +94,9 @@ final class PaymentController
                     && ($gateways->get($payment->gateway_code)?->capabilities()->manualConfirmation ?? false),
                 'can_collect' => $service->canCollectCodManually($payment),
                 'can_capture' => $payment->status === PaymentStatus::Authorized && $gateways->get($payment->gateway_code) instanceof CapturesLater,
-                'can_refund' => $payment->status->hasCollected() && $payment->refunded_amount < $payment->amount,
+                'can_refund' => $payment->status->hasCollected() && $payment->refundable() > 0,
+                'refund_pending_amount' => $payment->refund_pending_amount,
+                'refundable' => $payment->refundable(),
             ])->all(),
             'pagination' => ListPage::props($page),
             // EP v3 X5: kênh chuyển trả của plugin; dòng đối soát lệch chờ xử lý.
@@ -110,9 +116,15 @@ final class PaymentController
                 'account' => ($accounts[$refundOrders[$refund->payment_id] ?? 0] ?? null)?->toView(Gate::allows('payments.refund')),
                 'order_url' => isset($refundOrders[$refund->payment_id]) ? route('admin.orders.orders.show', ['order' => $refundOrders[$refund->payment_id]]) : null,
             ])->all(),
+            // Hoàn tiền hai bước: yêu cầu chờ người khác duyệt.
+            'approvals' => array_map(fn (array $approval): array => [...$approval,
+                'order_number' => $numbers[$approval['order_id']] ?? null,
+                'order_url' => route('admin.orders.orders.show', ['order' => $approval['order_id']]),
+            ], $pendingApprovals),
             'can' => [
                 'confirm' => Gate::allows('payments.confirm'),
                 'refund' => Gate::allows('payments.refund'),
+                'approve_refund' => Gate::allows('payments.approve_refund'),
             ],
             // Cột/lọc/thao tác hàng loạt/công cụ tải file của plugin (EP v3 X1) — vd. nhập sao kê ngân hàng.
             'extensions' => $screen->listProps('payment', $payments->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
@@ -151,7 +163,7 @@ final class PaymentController
         return back()->with('success', __('payment::messages.captured'));
     }
 
-    public function refund(Payment $payment, Request $request, PaymentService $payments): RedirectResponse
+    public function refund(Payment $payment, Request $request, PaymentService $payments, RefundService $refunds): RedirectResponse
     {
         Gate::authorize('payments.refund');
         $data = $request->validate([
@@ -161,7 +173,24 @@ final class PaymentController
         ]);
         $payments->refund($payment->id, Money::of((int) $data['amount'], $payment->currency_code), $data['reason'], 'admin:'.Str::lower($data['idempotency_key']));
 
-        return back()->with('success', __('payment::messages.refund_created'));
+        return back()->with('success', __($refunds->approvalRequired() ? 'payment::messages.refund_submitted' : 'payment::messages.refund_created'));
+    }
+
+    public function approveRefund(Refund $refund, RefundService $refunds): RedirectResponse
+    {
+        Gate::authorize('payments.approve_refund');
+        $refunds->approve($refund->id);
+
+        return back()->with('success', __('payment::messages.refund_approved'));
+    }
+
+    public function rejectRefund(Refund $refund, Request $request, RefundService $refunds): RedirectResponse
+    {
+        Gate::authorize('payments.approve_refund');
+        $data = $request->validate(['note' => ['required', 'string', 'max:255']]);
+        $refunds->reject($refund->id, $data['note']);
+
+        return back()->with('success', __('payment::messages.refund_rejected'));
     }
 
     /**

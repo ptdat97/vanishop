@@ -18,6 +18,7 @@ use Modules\Payment\Contracts\Data\RefundData;
 use Modules\Payment\Contracts\Data\RefundOutcome;
 use Modules\Payment\Contracts\Data\RefundResult;
 use Modules\Payment\Contracts\PaymentRejected;
+use Modules\Payment\Contracts\Reconciliations;
 use Modules\Payment\Contracts\RefundPayout;
 use Modules\Payment\Contracts\RefundsPayments;
 use Modules\Payment\Contracts\TracksRefunds;
@@ -31,7 +32,9 @@ use Modules\Payment\Events\RefundCompleted;
 use Modules\Payment\Events\RefundCreated;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
+use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\ExternalCallInTransaction;
 use Modules\Shared\Support\ExternalCalls;
@@ -43,6 +46,9 @@ use Throwable;
  */
 final class RefundService
 {
+    /** Hoàn tiền hai bước (Admin → Cài đặt): khoản hoàn do người tạo phải được người khác duyệt. */
+    public const string APPROVAL_SETTING = 'payment.refund_approval';
+
     /** Lý do hoàn lượt thu trùng: đơn đã được trả bằng lượt khác. */
     public const string DUPLICATE = 'duplicate_payment';
 
@@ -54,25 +60,35 @@ final class RefundService
         private readonly CurrentContext $context,
         private readonly Extensions $extensions,
         private readonly PaymentRecords $records,
+        private readonly Settings $settings,
+        private readonly Reconciliations $reconciliations,
     ) {}
+
+    public function approvalRequired(): bool
+    {
+        return (bool) $this->settings->get('core', self::APPROVAL_SETTING);
+    }
 
     /**
      * Hoàn tiền do nhân viên tạo. Hook chặn `vani.payment.before_refund` (EP v3 X2) — hoàn tự động khi huỷ đơn/IPN muộn
      * không qua hook này.
+     *
+     * @param  bool  $approval  chờ duyệt trước khi hoàn
+     * @param  bool  $owed  {@see Refund::$owed}
      */
-    public function refund(int $paymentId, Money $amount, string $reason, string $idempotencyKey): void
+    public function refund(int $paymentId, Money $amount, string $reason, string $idempotencyKey, bool $approval = false, bool $owed = false): void
     {
         $payment = Payment::query()->findOrFail($paymentId);
         $blocked = array_values(array_filter(Hook::collect('vani.payment.before_refund', $this->records->toView($payment), $amount, $reason), fn (mixed $message): bool => is_string($message) && $message !== ''));
         if ($blocked !== []) {
             throw PaymentRejected::refundBlocked($blocked);
         }
-        $this->create($paymentId, $amount, $reason, $idempotencyKey);
+        $this->create($paymentId, $amount, $reason, $idempotencyKey, $approval, $owed);
     }
 
     /**
      * Hoàn toàn bộ phần còn hoàn được, tính trong khoá payment: không còn gì (đã hoàn bởi luồng khác) hoặc chưa thu tiền →
-     * không làm gì, không lỗi.
+     * không làm gì, không lỗi. Yêu cầu đang chờ duyệt của khoản này bị thay thế: khách nhận lại đủ, không phụ thuộc người duyệt.
      */
     public function refundRemaining(int $paymentId, string $reason, string $idempotencyKey): void
     {
@@ -83,18 +99,18 @@ final class RefundService
      * Hoàn theo đơn: lấy từ khoản mới nhất đủ số cần hoàn. Đơn có khoản thu thêm khi giao (L117) mà không khoản nào đủ → chia
      * qua các khoản, mới nhất trước; phần đầu mang `$idempotencyKey`, phần sau thêm id khoản.
      */
-    public function refundOrder(int $orderId, Money $amount, string $reason, string $idempotencyKey): void
+    public function refundOrder(int $orderId, Money $amount, string $reason, string $idempotencyKey, bool $approval = false): void
     {
-        DB::transaction(function () use ($orderId, $amount, $reason, $idempotencyKey): void {
+        DB::transaction(function () use ($orderId, $amount, $reason, $idempotencyKey, $approval): void {
             $payments = $this->records->lockOrderPayments($orderId);
             if (Refund::query()->where('idempotency_key', $idempotencyKey)->exists()) {
                 return;
             }
             $refundable = $payments->filter(fn (Payment $payment): bool => $payment->status->hasCollected())->sortByDesc('id')
-                ->mapWithKeys(fn (Payment $payment): array => [$payment->id => RefundRules::refundable($payment->amount, $payment->refunded_amount)])->all();
+                ->mapWithKeys(fn (Payment $payment): array => [$payment->id => $payment->refundable()])->all();
             $shares = RefundRules::split($refundable, $amount->amount) ?? throw PaymentRejected::refundExceeds(array_sum($refundable));
             foreach (array_keys($shares) as $index => $paymentId) {
-                $this->refund($paymentId, Money::of($shares[$paymentId], $amount->currency->code), $reason, $index === 0 ? $idempotencyKey : "{$idempotencyKey}:{$paymentId}");
+                $this->refund($paymentId, Money::of($shares[$paymentId], $amount->currency->code), $reason, $index === 0 ? $idempotencyKey : "{$idempotencyKey}:{$paymentId}", $approval, owed: true);
             }
         }, attempts: 3);
     }
@@ -226,20 +242,89 @@ final class RefundService
     }
 
     /**
+     * Duyệt yêu cầu hoàn: từ đây mới ghi nhận hoàn trên khoản thanh toán và đơn, gọi cổng hoặc chờ chuyển trả. Đang bật hoàn
+     * hai bước thì người tạo không tự duyệt được; đã tắt thì khoản chờ còn lại ai có quyền duyệt cũng duyệt được.
+     */
+    public function approve(int $refundId): void
+    {
+        [$refund, $payment] = DB::transaction(function () use ($refundId): array {
+            [$refund, $payment] = $this->lockPendingApproval($refundId);
+            $staffId = $this->staffId();
+            if ($this->requiresOtherApprover($refund)) {
+                throw PaymentRejected::refundSelfApproval();
+            }
+            $amount = (int) $refund->amount;
+            $refund->fill(['status' => $this->initialStatus($payment, $amount)->value, 'decided_by_id' => $staffId, 'decided_at' => now()])->save();
+            $payment->refund_pending_amount -= $amount;
+            $this->audit->record('payment.refund_approved', 'refund', $refund->id, ['amount' => $amount, 'reason' => $refund->reason]);
+            $this->commit($refund, $payment);
+
+            return [$refund, $payment];
+        }, attempts: 3);
+
+        $this->sendToGateway($refund, $payment);
+    }
+
+    /** Người đang thao tác chính là người tạo yêu cầu, và cửa hàng đang bật hoàn hai bước. */
+    public function requiresOtherApprover(Refund $refund): bool
+    {
+        $staffId = $this->staffId();
+
+        return $staffId !== null && $refund->requested_by_type === ActorType::Staff->value && $refund->requested_by_id === $staffId && $this->approvalRequired();
+    }
+
+    /**
+     * Từ chối yêu cầu hoàn: trả lại phần giữ chỗ. Yêu cầu từ nghiệp vụ đã chốt (đổi/trả) thì đưa vào "Đối soát lệch", vì cửa hàng
+     * vẫn còn nợ khách: nhân viên tạo khoản hoàn đúng số hoặc ghi cách xử lý.
+     */
+    public function reject(int $refundId, string $note): void
+    {
+        DB::transaction(function () use ($refundId, $note): void {
+            [$refund, $payment] = $this->lockPendingApproval($refundId);
+            $refund->update(['status' => RefundStatus::Rejected->value, 'decided_by_id' => $this->staffId(), 'decided_at' => now(), 'decision_note' => mb_substr($note, 0, 255)]);
+            $payment->update(['refund_pending_amount' => $payment->refund_pending_amount - (int) $refund->amount, 'lock_version' => $payment->lock_version + 1]);
+            $this->audit->record('payment.refund_rejected', 'refund', $refund->id, ['amount' => (int) $refund->amount, 'note' => $note]);
+            if ($refund->owed) {
+                $this->reconciliations->record('payment', "refund-rejected:{$refund->public_id}", false, $payment->order_id, $payment->id, (int) $refund->amount, 0,
+                    __('payment::texts.refund_service.owed_refund_rejected', ['reason' => PaymentLabels::refundReason($refund->reason), 'note' => $note]));
+            }
+        }, attempts: 3);
+    }
+
+    /**
+     * Khoá theo cùng thứ tự với lúc tạo (khoản thanh toán trước, khoản hoàn sau).
+     *
+     * @return array{0: Refund, 1: Payment}
+     */
+    private function lockPendingApproval(int $refundId): array
+    {
+        $payment = Payment::query()->whereKey(Refund::query()->whereKey($refundId)->firstOrFail()->payment_id)->lockForUpdate()->firstOrFail();
+        $refund = Refund::query()->whereKey($refundId)->lockForUpdate()->firstOrFail();
+        if ($refund->status !== RefundStatus::PendingApproval->value) {
+            throw PaymentRejected::refundDecided();
+        }
+
+        return [$refund, $payment];
+    }
+
+    /**
      * @param  Money|null  $amount  null = phần còn hoàn được (0 hoặc chưa thu → bỏ qua)
      */
-    private function create(int $paymentId, ?Money $amount, string $reason, string $idempotencyKey): void
+    private function create(int $paymentId, ?Money $amount, string $reason, string $idempotencyKey, bool $approval = false, bool $owed = false): void
     {
         if (Refund::query()->where('idempotency_key', $idempotencyKey)->exists()) {
             return;
         }
 
-        [$refund, $payment] = DB::transaction(function () use ($paymentId, $amount, $reason, $idempotencyKey): array {
+        [$refund, $payment] = DB::transaction(function () use ($paymentId, $amount, $reason, $idempotencyKey, $approval, $owed): array {
             $payment = Payment::query()->whereKey($paymentId)->lockForUpdate()->firstOrFail();
             if (Refund::query()->where('idempotency_key', $idempotencyKey)->exists()) {
                 return [null, $payment];
             }
-            $decision = RefundRules::decide($payment->status, (int) $payment->amount, (int) $payment->refunded_amount, $amount?->amount);
+            if ($amount === null && $payment->refund_pending_amount > 0) {
+                $this->supersedePending($payment);
+            }
+            $decision = RefundRules::decide($payment->status, (int) $payment->amount, (int) $payment->refunded_amount + (int) $payment->refund_pending_amount, $amount?->amount);
             match ($decision->outcome) {
                 RefundDecision::NOT_COLLECTED => throw PaymentRejected::invalidState($payment->status->value),
                 RefundDecision::EXCEEDS => throw PaymentRejected::refundExceeds($decision->refundable),
@@ -249,36 +334,80 @@ final class RefundService
                 return [null, $payment];
             }
 
-            $gateway = $this->gateways->get($payment->gateway_code);
-            $automatic = RefundRules::isAutomatic($gateway instanceof RefundsPayments, (bool) $gateway?->capabilities()->partialRefund, $decision->amount, $decision->refundable);
             $actor = $this->context->has() ? $this->context->actor() : null;
 
             $refund = Refund::query()->create([
                 'public_id' => (string) Str::ulid(), 'payment_id' => $payment->id, 'amount' => $decision->amount,
-                'status' => RefundStatus::initial($automatic)->value, 'reason' => mb_substr($reason, 0, 255), 'idempotency_key' => $idempotencyKey,
-                'requested_by_type' => $actor?->type->value, 'requested_by_id' => $actor?->id,
+                'status' => ($approval ? RefundStatus::PendingApproval : $this->initialStatus($payment, $decision->amount))->value, 'reason' => mb_substr($reason, 0, 255), 'idempotency_key' => $idempotencyKey,
+                'requested_by_type' => $actor?->type->value, 'requested_by_id' => $actor?->id, 'owed' => $owed,
             ]);
+            if ($approval) {
+                $payment->update(['refund_pending_amount' => $payment->refund_pending_amount + $decision->amount, 'lock_version' => $payment->lock_version + 1]);
+                $this->audit->record('payment.refund_requested', 'refund', $refund->id, ['amount' => $decision->amount, 'reason' => $reason]);
 
-            $refunded = $payment->refunded_amount + $decision->amount;
-            $status = $payment->status->transitionTo(RefundRules::statusAfterRefund((int) $payment->amount, $refunded));
-            $payment->update(['refunded_amount' => $refunded, 'status' => $status, 'lock_version' => $payment->lock_version + 1]);
-            $orderStatus = $this->orderStatusAfterRefund($payment, $status, $reason);
-            if ($orderStatus !== null) {
-                $this->transitions->setPaymentStatus($payment->order_id, $orderStatus->value, "refund:{$refund->public_id}", 'system');
+                return [null, $payment];
             }
             $this->audit->record('payment.refund_created', 'payment', $payment->id, ['refund' => $refund->public_id, 'amount' => $decision->amount, 'reason' => $reason]);
-            event(new RefundCreated($refund->id, $payment->id, $payment->order_id, $decision->amount, $refund->status));
-            if ($refund->status === RefundStatus::Requested->value) {
-                event(new RefundAwaitingPayout($refund->id, $payment->id, $payment->order_id, $decision->amount));
-            }
+            $this->commit($refund, $payment);
 
             return [$refund, $payment];
         }, attempts: 3);
 
-        if ($refund !== null && $refund->status === RefundStatus::Processing->value) {
-            // Đang trong transaction của nghiệp vụ gọi (vd. hoàn tất đổi trả): chỉ gọi cổng khi nghiệp vụ đó commit.
+        if ($refund !== null) {
+            $this->sendToGateway($refund, $payment);
+        }
+    }
+
+    /** Lệnh hoàn có hiệu lực: cộng vào số đã hoàn, đổi trạng thái khoản thanh toán và đơn. Gọi trong khoá payment. */
+    private function commit(Refund $refund, Payment $payment): void
+    {
+        $amount = (int) $refund->amount;
+        $refunded = $payment->refunded_amount + $amount;
+        $status = $payment->status->transitionTo(RefundRules::statusAfterRefund((int) $payment->amount, $refunded));
+        $payment->update(['refunded_amount' => $refunded, 'status' => $status, 'lock_version' => $payment->lock_version + 1]);
+        $orderStatus = $this->orderStatusAfterRefund($payment, $status, (string) $refund->reason);
+        if ($orderStatus !== null) {
+            $this->transitions->setPaymentStatus($payment->order_id, $orderStatus->value, "refund:{$refund->public_id}", 'system');
+        }
+        event(new RefundCreated($refund->id, $payment->id, $payment->order_id, $amount, $refund->status));
+        if ($refund->status === RefundStatus::Requested->value) {
+            event(new RefundAwaitingPayout($refund->id, $payment->id, $payment->order_id, $amount));
+        }
+    }
+
+    /** Đang trong transaction của nghiệp vụ gọi (vd. hoàn tất đổi trả): chỉ gọi cổng khi nghiệp vụ đó commit. */
+    private function sendToGateway(Refund $refund, Payment $payment): void
+    {
+        if ($refund->status === RefundStatus::Processing->value) {
             DB::afterCommit(fn () => $this->executeGatewayRefund($refund, $payment));
         }
+    }
+
+    /** Cổng tự hoàn được số này không, tính theo phần chưa hoàn của khoản (gồm cả phần đang chờ duyệt). */
+    private function initialStatus(Payment $payment, int $amount): RefundStatus
+    {
+        $gateway = $this->gateways->get($payment->gateway_code);
+
+        return RefundStatus::initial(RefundRules::isAutomatic($gateway instanceof RefundsPayments, (bool) $gateway?->capabilities()->partialRefund,
+            $amount, RefundRules::refundable((int) $payment->amount, (int) $payment->refunded_amount)));
+    }
+
+    /** Bỏ các yêu cầu đang chờ duyệt của khoản: lệnh hoàn toàn bộ sắp ghi đã gồm cả phần đó. */
+    private function supersedePending(Payment $payment): void
+    {
+        foreach (Refund::query()->where('payment_id', $payment->id)->where('status', RefundStatus::PendingApproval->value)->lockForUpdate()->get() as $refund) {
+            $refund->update(['status' => RefundStatus::Superseded->value, 'decided_at' => now()]);
+            $this->audit->record('payment.refund_superseded', 'refund', $refund->id, ['amount' => (int) $refund->amount]);
+        }
+        $payment->refund_pending_amount = 0;
+        $payment->save();
+    }
+
+    private function staffId(): ?int
+    {
+        $actor = $this->context->has() ? $this->context->actor() : null;
+
+        return $actor?->type === ActorType::Staff ? $actor->id : null;
     }
 
     /**

@@ -2,9 +2,9 @@
 
 > Trạng thái: **Partially Implemented**.
 >
-> **Đã có:** khoản thu, giao dịch và hoàn tiền (§3); khung cổng thanh toán (§2); COD và chuyển khoản là plugin hệ thống (§5); callback chung, hết hạn và đối soát (§4); hoàn theo đơn cho đổi/trả (`Payments::refundOrder`, không vượt số còn hoàn được); màn Admin → Thanh toán.
+> **Đã có:** khoản thu, giao dịch và hoàn tiền (§3); khung cổng thanh toán (§2); COD và chuyển khoản là plugin hệ thống (§5); callback chung, hết hạn và đối soát (§4); hoàn theo đơn cho đổi/trả (`Payments::refundOrder`, không vượt số còn hoàn được); hoàn tiền hai bước, mặc định tắt (§5.1); màn Admin → Thanh toán.
 >
-> **Chưa có:** phê duyệt hoàn tiền 2 bước; plugin cổng online ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Khung cổng có contract test chạy trên cổng giả (§8).
+> **Chưa có:** plugin cổng online ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Khung cổng có contract test chạy trên cổng giả (§8).
 
 ## 1. Trách nhiệm
 
@@ -36,7 +36,7 @@ Callback, query và refund không phải phương thức bắt buộc của `Pay
 |---|---|
 | `payments(order_id, gateway_code, amount, currency_code, status, expires_at, lock_version)` | DB: `amount > 0`; [BB19](../07-database/database.md#2-danh-mục-bất-biến) |
 | `payment_transactions(payment_id, type[initiate|callback|query|capture|refund], gateway_transaction_id, amount, status, raw_payload_masked, correlation_id)` | Chỉ thêm, không sửa; [BB18, BB23](../07-database/database.md#2-danh-mục-bất-biến); callback trùng trạng thái bị khử, chuyển trạng thái vẫn được nhận; sai tiền được đưa vào đối soát trước khi ghi giao dịch |
-| `refunds(payment_id, amount, status, reason, idempotency_key, requested_by)` | DB: unique `idempotency_key`; tổng hoàn: [BB17](../07-database/database.md#2-danh-mục-bất-biến) |
+| `refunds(payment_id, amount, status, reason, idempotency_key, requested_by, owed, decided_by_id, decided_at, decision_note)` | DB: unique `idempotency_key`; tổng hoàn, gồm phần chờ duyệt `payments.refund_pending_amount`: [BB17](../07-database/database.md#2-danh-mục-bất-biến) |
 
 ## 4. Flow thanh toán online
 
@@ -84,6 +84,23 @@ Reservation online được giữ đến khi hết hạn thanh toán cộng 10 p
 - **Tổng đơn đổi trước khi giao** (`RefundService::settleAmountChange`: huỷ một phần, sửa phí giao, thêm hàng, đổi mẫu — [order §2.4–§2.6](../09-order/order.md)): giảm thì trừ khoản đang chờ thu khi giao trước, phần vượt hoàn từ khoản đã thu. Tăng thì cộng vào khoản đang chờ thu; đơn đã trả thì mở một **khoản thu thêm** (`payments.meta.supplement`) ở cổng thu khi giao đầu tiên đang nhận giao dịch, không có cổng nào → từ chối. Khoản thu thêm không phải lượt trả trùng nên không tự hoàn; đơn giữ `payment_status` theo khoản chính, số còn phải thu chiếu lên `orders.supplement_due_amount`. Hoàn theo đơn (`Payments::refundOrder`) lấy từ một khoản nếu đủ, không thì chia qua các khoản.
 - **Kiểm sổ COD** ghi một giao dịch cho mỗi kiện trong transaction đánh dấu đã giao. Điều chỉnh ghi tay chỉ tăng số thu bằng phần còn thiếu. Số hãng báo vượt phần còn phải thu được đưa vào đối soát. Đơn cũ đã giao còn thiếu ghi nhận xuất hiện ở **Việc cần làm**. Đối chiếu bảng kê hãng, phí vận chuyển và tiền hãng thực chuyển trước khi xác nhận chứng từ.
 
+### 5.1 Hoàn tiền hai bước
+
+**Implemented.** Bật ở Admin → Cài đặt → Đơn hàng & đổi trả → **Hoàn tiền cần người khác duyệt** (`payment.refund_approval`, mặc định tắt). Tắt thì mọi khoản hoàn có hiệu lực ngay như trước.
+
+| Khoản hoàn | Khi bật |
+|---|---|
+| Nhập tay ở Thanh toán hoặc trang đơn; đổi/trả; plugin gọi `Payments::refund()`, `refundOrder()` | Chờ duyệt |
+| Hệ thống phải trả: huỷ đơn, sửa đơn làm giảm tổng, tiền về trùng hoặc sau khi huỷ, COD thu dư | Hoàn ngay, không chờ |
+
+- **Chờ duyệt** (`pending_approval`): số tiền chỉ giữ chỗ ở `payments.refund_pending_amount`, tính vào tổng hoàn tối đa. Chưa đổi trạng thái khoản thanh toán và đơn, chưa gọi cổng, chưa phát `RefundCreated`.
+- **Duyệt** (quyền `payments.approve_refund`): ghi nhận hoàn, rồi gọi cổng hoặc chờ chuyển trả như khoản hoàn thường. Người tạo không tự duyệt được, kể cả Owner. Tắt cài đặt thì khoản chờ còn lại vẫn cần bấm duyệt, nhưng người tạo có quyền duyệt cũng duyệt được.
+- **Từ chối** (cùng quyền, ghi chú bắt buộc): trả lại phần giữ chỗ. Khoản từ đổi/trả (`owed`) thì thêm một dòng "Đối soát lệch", vì yêu cầu đổi/trả đã đóng mà khách chưa nhận tiền: tạo khoản hoàn đúng số hoặc ghi cách xử lý.
+- **Huỷ đơn khi đang chờ duyệt:** yêu cầu thành `superseded`, khách được hoàn đủ phần còn lại ngay.
+- **Sửa đơn khi đang chờ duyệt:** phần phải hoàn vượt số còn lại sau khi trừ phần giữ chỗ thì bị từ chối; quyết yêu cầu đang chờ trước.
+
+Việc chờ duyệt hiện ở Thanh toán, thẻ Thanh toán của đơn và **Việc cần làm**; chưa có email báo người duyệt. Chưa có ngưỡng tiền: bật là mọi khoản trong nhóm trên đều chờ. Audit: `payment.refund_requested`, `refund_approved`, `refund_rejected`, `refund_superseded`.
+
 ## 6. Phương thức theo thị trường VN
 
 | Phương thức | Nơi triển khai |
@@ -96,7 +113,7 @@ Reservation online được giữ đến khi hết hạn thanh toán cộng 10 p
 
 ## 7. Bảo mật
 
-Không lưu/không truyền dữ liệu thẻ qua server (hosted page/redirect) → PCI-DSS SAQ-A. Payload lưu log đã che thông tin nhạy cảm. Hoàn tiền cần quyền riêng; phê duyệt 2 bước chưa có.
+Không lưu/không truyền dữ liệu thẻ qua server (hosted page/redirect) → PCI-DSS SAQ-A. Payload lưu log đã che thông tin nhạy cảm. Hoàn tiền cần quyền riêng (`payments.refund`, `returns.refund`); cửa hàng tách người duyệt thì bật hoàn hai bước (§5.1).
 
 ## 8. Kiểm thử
 

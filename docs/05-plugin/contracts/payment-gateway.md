@@ -128,4 +128,4 @@ Cổng xác nhận thu bằng IPN `paid` sau đó cũng được: Core bỏ qua 
 ## Giới hạn hiện tại
 
 - Chưa có plugin cổng online trong repo ([ADR-033](../../19-adr/ADR-033-out-of-scope.md) mục 8); mẫu để viết plugin: `FakeOnlineGateway`, và `FakeRespondingGateway` cho cổng tự định dạng phản hồi IPN.
-- Phê duyệt hoàn tiền 2 bước: chưa có.
+- Cửa hàng bật hoàn tiền hai bước thì cổng chỉ nhận lệnh `refund()` sau khi có người duyệt ([payment §5.1](../../10-payment/payment.md#51-hoàn-tiền-hai-bước)).

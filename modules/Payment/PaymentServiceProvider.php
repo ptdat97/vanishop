@@ -33,6 +33,7 @@ use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
 use Modules\Payment\Application\RefundAccountBook;
 use Modules\Payment\Application\RefundAccountsPersonalData;
+use Modules\Payment\Application\RefundService;
 use Modules\Payment\Console\ExpirePaymentsCommand;
 use Modules\Payment\Console\ReconcilePaymentsCommand;
 use Modules\Payment\Console\SyncAuthorizationsCommand;
@@ -84,9 +85,14 @@ final class PaymentServiceProvider extends ModuleServiceProvider
             options: ['shipped' => 'payment::texts.settings.capture_on_shipped', 'manual' => 'payment::texts.settings.capture_on_manual'],
             help: 'payment::texts.settings.capture_on_help', group: SettingGroup::Sales,
         ));
+        $this->app->make(Settings::class)->define(new SettingDefinition(
+            'core', RefundService::APPROVAL_SETTING, 'payment::texts.settings.refund_approval', 'bool', false,
+            help: 'payment::texts.settings.refund_approval_help', group: SettingGroup::Orders,
+        ));
         $permissions->register('payments.view', 'payment::texts.payment_service_provider.view_payments', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_ANALYST]);
         $permissions->register('payments.confirm', 'payment::texts.payment_service_provider.confirm_money_received_manual_bank', [PermissionRegistry::PRESET_ORDER_OPS]);
         $permissions->register('payments.refund', 'payment::texts.payment_service_provider.refund');
+        $permissions->register('payments.approve_refund', 'payment::texts.payment_service_provider.approve_refund');
 
         $navigation->add('payment', 'payment::texts.payment_service_provider.payment', 'admin.payment.home', 'payments.view', 90, group: 'sales');
 
