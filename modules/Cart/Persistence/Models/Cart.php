@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Cart\Persistence\Models;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
@@ -51,6 +52,17 @@ final class Cart extends Model
     public function lines(): HasMany
     {
         return $this->hasMany(CartLine::class)->orderBy('id');
+    }
+
+    /**
+     * Giỏ nhắc khách được: của khách có tài khoản, đang mở và còn hàng.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function remindable(Builder $query): void
+    {
+        $query->where('status', CartStatus::Active)->whereNotNull('customer_id')->whereHas('lines');
     }
 
     /**

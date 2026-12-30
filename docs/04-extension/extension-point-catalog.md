@@ -123,6 +123,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `InventorySync` | Nhận tồn (số tuyệt đối + version) từ authority ngoài của một kho; bản cũ bị bỏ qua. **Implemented** (giữa module: Integration API dùng) | Inventory |
 | `StockOverview`, `StockJournal` | Đọc: duyệt SKU còn tồn bán online theo lô (0.5.97, báo cáo hàng bán chậm); sổ biến động theo SKU; `increases` đọc biến động tăng tồn theo mã để bù sự kiện mất. **Implemented** | Inventory |
 | `CollectionDirectory` | Bộ sưu tập chứa từng sản phẩm: `idsForProducts` (lưu lựa chọn, rule khuyến mãi), `slugsForProducts`. **Implemented** | Catalog |
+| `AbandonedCarts` | Chỉ đọc: đợt bỏ quên báo qua `CartAbandoned` còn đúng không (`isStillAbandoned`), hỏi trước khi nhắc khách. **Implemented** | Cart |
 | `ProductLinks` | Liên kết sản phẩm nhân viên nhập (phối cùng, tương tự…) của nhiều sản phẩm một lần: `forProducts`. **Implemented** | Catalog |
 | `MediaDirectory` | Dùng ảnh của Thư viện ảnh: tra URL theo id, khai báo nơi đang dùng (`syncUsages`). **Implemented** (0.3.29) | Catalog |
 | `MediaUploads` | Lưu ảnh do khách gửi (`store`: JPEG/PNG/WebP, giới hạn dung lượng của Core, chống trùng) vào thư mục hệ thống `_uploads/<plugin id>`, không hiện trong Thư viện ảnh; `discard` xoá khi không còn nơi dùng. **Implemented** (tham chiếu `vani.product-reviews`) | Catalog |

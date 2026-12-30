@@ -1,4 +1,6 @@
 VaniShop 0.5.248
+interface Modules\Cart\Contracts\AbandonedCarts
+  isStillAbandoned(string $cartPublicId, string $lastActivityAt): bool
 interface Modules\Cart\Contracts\CartLineOption
   const TAG = 'vani.cart.line_options'
   normalize(int $variantId, array $values): array

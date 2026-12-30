@@ -26,7 +26,7 @@
 | Không giữ hàng | Giỏ **không** reserve tồn (tránh khoá hàng ảo); reserve chỉ xảy ra trong `PlaceOrder` |
 | Hết hạn | 30 ngày không hoạt động; job dọn dẹp |
 | Giữ giỏ khách vãng lai | Khoá giỏ ở phiên web, kèm cookie mã hoá `vani_cart` (HttpOnly, `SameSite=Lax`) sống bằng `cart.ttl_days` (Admin → Cài đặt, mặc định 30 ngày) và gia hạn khi khách thêm hàng. Phiên hết hạn (`SESSION_LIFETIME`, 120 phút) thì giỏ lấy lại từ cookie; đăng nhập hoặc đặt hàng xong thì xoá cookie |
-| Giỏ bỏ quên | Event `CartAbandoned` (ngưỡng ở Admin → Cài đặt → Bán hàng, mặc định 60 phút; một lần mỗi đợt không hoạt động), plugin `vani.abandoned-cart` gửi email nhắc |
+| Giỏ bỏ quên | Event `CartAbandoned` (ngưỡng ở Admin → Cài đặt → Bán hàng, mặc định 60 phút; một lần mỗi đợt không hoạt động), plugin `vani.abandoned-cart` gửi email nhắc; ngay trước khi gửi hỏi lại `AbandonedCarts::isStillAbandoned()`: khách đã sửa giỏ, bỏ hết hàng hoặc đặt đơn thì không nhắc |
 
 Bất biến: [BB08](../07-database/database.md#2-danh-mục-bất-biến). Chỉ thêm được biến thể đang bán.
 

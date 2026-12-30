@@ -9,7 +9,6 @@ use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Modules\Cart\Contracts\Data\CartSettings;
-use Modules\Cart\Domain\CartStatus;
 use Modules\Cart\Events\CartAbandoned;
 use Modules\Cart\Persistence\Models\Cart;
 use Modules\Shared\Contracts\Settings;
@@ -30,11 +29,9 @@ final class DetectAbandonedCartsCommand extends Command
         $count = 0;
 
         Cart::query()
-            ->where('status', CartStatus::Active)
-            ->whereNotNull('customer_id')
+            ->remindable()
             ->where('last_activity_at', '<', now()->subMinutes($minutes))
             ->where(fn (Builder $query) => $query->whereNull('abandoned_notified_at')->orWhereColumn('abandoned_notified_at', '<', 'last_activity_at'))
-            ->whereHas('lines')
             ->chunkById(200, function (Collection $carts) use (&$count): void {
                 foreach ($carts as $cart) {
                     $count += $this->notify($cart) ? 1 : 0;

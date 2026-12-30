@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Modules\Cart\Contracts\AbandonedCarts;
 use Modules\Cart\Events\CartAbandoned;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
@@ -59,4 +60,27 @@ it('giỏ vãng lai hoặc giỏ trống không phát', function () {
 
     expect($this->events)->toBe([])
         ->and(DB::table('carts')->whereNotNull('abandoned_notified_at')->count())->toBe(0);
+});
+
+it('hỏi lại một đợt bỏ quên: còn đúng tới khi khách sửa giỏ, bỏ hết hàng hoặc đặt đơn', function (string $change, bool $still) {
+    $token = H::login($this);
+    $cartId = $this->getJson(H::API.'/me/cart', H::auth($token))->json('data.id');
+    $lines = H::API."/carts/{$cartId}/lines";
+    $lineId = $this->postJson($lines, ['variant_id' => $this->s->id, 'quantity' => 2], H::auth($token))->assertOk()->json('data.lines.0.id');
+    $this->travel(61)->minutes();
+    ($this->detect)();
+    $event = $this->events[0];
+
+    match ($change) {
+        'chỉ mở giỏ xem' => $this->getJson(H::API.'/me/cart', H::auth($token))->assertOk(),
+        'sửa giỏ' => $this->postJson($lines, ['variant_id' => $this->s->id, 'quantity' => 1], H::auth($token))->assertOk(),
+        'bỏ hết hàng' => $this->deleteJson("{$lines}/{$lineId}", [], H::auth($token))->assertOk(),
+        'đặt đơn' => $this->postJson(H::API."/checkout/{$cartId}/orders", C::orderPayload(['expected_total' => 630_000]), [...H::auth($token), 'Idempotency-Key' => 'dat-sau-khi-bo-quen'])->assertCreated(),
+    };
+
+    expect(app(AbandonedCarts::class)->isStillAbandoned($event->cartPublicId, $event->lastActivityAt))->toBe($still);
+})->with([['chỉ mở giỏ xem', true], ['sửa giỏ', false], ['bỏ hết hàng', false], ['đặt đơn', false]]);
+
+it('giỏ không tồn tại thì không còn là giỏ bỏ quên', function () {
+    expect(app(AbandonedCarts::class)->isStillAbandoned('khong-co', now()->toIso8601String()))->toBeFalse();
 });
