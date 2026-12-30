@@ -27,6 +27,9 @@ final readonly class PluginManifest
         'integration', 'image_format', 'video', 'marketing', 'analytics', 'customer_service', 'content', 'theme_extension', 'language', 'feature',
     ];
 
+    /** Thư mục của plugin hệ thống, đi cùng Core (ADR-063). */
+    private const string SYSTEM_DIRECTORY = 'plugin-base';
+
     /**
      * @param  array<string, string>  $name  locale => tên hiển thị
      * @param  array<string, string>  $requiresPlugins  plugin id => ràng buộc phiên bản
@@ -45,8 +48,6 @@ final readonly class PluginManifest
         public array $conflicts,
         public array $permissions,
         public string $path,
-        /** Plugin hệ thống (ADR-029): `vani:install` tự cài + bật. */
-        public bool $bundled = false,
         /** Khai báo dữ liệu (owned / references / retained) — 0.3.24. */
         public PluginDataDeclaration $data = new PluginDataDeclaration,
         /**
@@ -140,7 +141,6 @@ final readonly class PluginManifest
             conflicts: array_values(array_map('strval', (array) ($data['conflicts'] ?? []))),
             permissions: array_values(array_map('strval', (array) ($data['permissions'] ?? []))),
             path: $path,
-            bundled: (bool) ($data['bundled'] ?? false),
             data: PluginDataDeclaration::fromArray(is_array($data['data'] ?? null) ? $data['data'] : [], $path),
             requiresCapabilities: $capabilities,
             description: array_map('strval', $description),
@@ -149,6 +149,12 @@ final readonly class PluginManifest
             assets: $assets,
             requiresExtensionApi: $requires['extension_api'] ?? null,
         );
+    }
+
+    /** Plugin hệ thống: nằm trong `custom/plugin-base`; `vani:install` tự cài và bật (ADR-064). */
+    public function isSystem(): bool
+    {
+        return basename(dirname($this->path)) === self::SYSTEM_DIRECTORY;
     }
 
     /**

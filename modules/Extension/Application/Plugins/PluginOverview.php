@@ -60,7 +60,7 @@ final class PluginOverview
                 'version' => $manifest->version,
                 'installed_version' => $record?->version,
                 'kind' => $manifest->kind,
-                'bundled' => $manifest->bundled,
+                'system' => $manifest->isSystem(),
                 'status' => $this->status($record),
                 'error' => $failures[$manifest->id] ?? $record?->last_error,
                 'health' => $health[$manifest->id] ?? null,

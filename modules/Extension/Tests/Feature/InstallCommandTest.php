@@ -40,7 +40,7 @@ it('doctor báo extension point bắt buộc thiếu implementation khi chưa c�
     expect($missing->pluck('plugin')->unique()->all())->toBe(['core'])
         ->and($missing->pluck('message')->implode(' '))->toContain('vani.payment.gateways')->toContain('vani.checkout.shipping_providers')
         // Hệ thống đang chạy được nâng Core có plugin hệ thống mới: doctor nhắc chạy vani:install.
-        ->and(collect(app(PluginDoctor::class)->diagnose())->where('code', 'bundled_not_installed')->pluck('plugin')->sort()->values()->all())->toBe(BUNDLED);
+        ->and(collect(app(PluginDoctor::class)->diagnose())->where('code', 'system_not_installed')->pluck('plugin')->sort()->values()->all())->toBe(BUNDLED);
 });
 
 it('vani:install dừng trước khi cài plugin nếu migrate trả lỗi', function () {

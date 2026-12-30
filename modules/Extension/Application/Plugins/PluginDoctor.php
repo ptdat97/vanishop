@@ -121,8 +121,8 @@ final class PluginDoctor
 
         foreach ($manifests as $id => $manifest) {
             // Plugin hệ thống mới ra ở bản Core sau chưa được cài trên hệ thống đang chạy (deploy chỉ migrate).
-            if (! $records->has($id) && $manifest->bundled) {
-                $add($id, self::WARNING, 'bundled_not_installed', __('extension::texts.plugin_doctor.system_plugin_not_installed_run'));
+            if (! $records->has($id) && $manifest->isSystem()) {
+                $add($id, self::WARNING, 'system_not_installed', __('extension::texts.plugin_doctor.system_plugin_not_installed_run'));
             }
             if (! $records->has($id) && $manifest->requiresCore !== null && ! $this->satisfiesCore($manifest->requiresCore)) {
                 $add($id, self::WARNING, 'incompatible_core', __('extension::texts.plugin_doctor.not_installed_requires_vanishop_requires', ['requires_core' => $manifest->requiresCore, 'core_version' => $this->coreVersion]));

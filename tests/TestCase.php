@@ -126,13 +126,14 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Như sau `vani:install`: plugin hệ thống (`"bundled": true` — COD, chuyển khoản, phí giao…) đã cài + bật (ADR-029);
-     * địa chỉ, thuế, số điện thoại của thị trường lấy từ `SampleMarket` khi không có plugin thật (ADR-064). Ghi thẳng bản ghi + nạp provider cho nhanh, không qua PluginManager (không audit, không ghi cache file).
+     * Như sau `vani:install`: plugin hệ thống (COD, chuyển khoản, phí giao…) đã cài + bật (ADR-029);
+     * địa chỉ, thuế, số điện thoại của thị trường lấy từ plugin thị trường nếu có mã, không thì từ `SampleMarket` (ADR-064). Ghi thẳng bản ghi + nạp provider cho nhanh, không qua PluginManager (không audit, không ghi cache file).
      */
     protected function enableBundledPlugins(): void
     {
         foreach ($this->app->make(ManifestRepository::class)->all() as $manifest) {
-            if (! $manifest->bundled || ! in_array($manifest->id, $this->bundledPlugins() ?? [$manifest->id], true)) {
+            $installed = $manifest->isSystem() || SampleMarket::replacedBy($manifest->id);
+            if (! $installed || ! in_array($manifest->id, $this->bundledPlugins() ?? [$manifest->id], true)) {
                 continue;
             }
 

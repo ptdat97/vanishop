@@ -42,6 +42,7 @@ final class DemoSeeder extends Seeder
 {
     /** Plugin dùng cho dữ liệu demo, không gọi dịch vụ ngoài. */
     public const PLUGINS = [
+        'vani.tax-vn-vat', 'vani.provinces-vn', 'vani.phone-vn', 'vani.compliance-vn', 'vani.cod-statement',
         'vani.cms', 'vani.store-contents', 'vani.lookbook', 'vani.product-reviews', 'vani.size-chart', 'vani.storefront-extras', 'vani.scarcity-signals', 'vani.wishlist', 'vani.media-webp',
         'vani.reports', 'vani.bundles', 'vani.promotion-rules', 'vani.pricing-campaign', 'vani.coupon-code', 'vani.cost-price', 'vani.warehouse', 'vani.preorder',
         'vani.loyalty', 'vani.workflow', 'vani.einvoice', 'vani.cod-risk-guard', 'vani.bank-statement', 'vani.product-views', 'vani.search-terms', 'vani.recommendation', 'vani.abandoned-cart',
@@ -85,8 +86,8 @@ final class DemoSeeder extends Seeder
 
     private function enablePlugins(PluginManager $plugins, ManifestRepository $manifests): void
     {
-        $bundled = $plugins->installBundled()['installed'];
-        foreach ([...$bundled, ...self::PLUGINS] as $id) {
+        $system = $plugins->installSystem()['installed'];
+        foreach ([...$system, ...self::PLUGINS] as $id) {
             $manifest = $manifests->find($id);
             if ($manifest === null) {
                 continue; // plugin không có trong mã nguồn

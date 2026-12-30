@@ -110,7 +110,7 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 
 **Điểm mở rộng đã thêm:** `ShipmentReader::byTrackingNumbers`, contract `ShipmentFees` (`record` chỉ ghi lần đầu, `adjust` có nhật ký), `Reconciliations::SOURCE_CARRIER_COD`.
 
-**Kết quả:** plugin `bundled` ở repo `vanishop-plugins`: có mã nguồn thì `vani:install` tự bật, vì vận hành mở bán dựa vào nó. Lối vào là tab **Đối soát COD** của mục Giao hàng. Tắt plugin: dòng đã đối soát, phí đã ghi và tuổi COD vẫn đúng.
+**Kết quả:** plugin bổ sung ở repo `vanishop-plugins`, có trong danh sách mở bán của `VANI_INSTALL_PLUGINS`. Lối vào là tab **Đối soát COD** của mục Giao hàng. Tắt plugin: dòng đã đối soát, phí đã ghi và tuổi COD vẫn đúng.
 
 ### T5. Thống kê từ khoá khách tìm → `vani.search-terms` ✅ (2026-12-26)
 

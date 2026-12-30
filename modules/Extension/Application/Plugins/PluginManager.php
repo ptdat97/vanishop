@@ -319,19 +319,19 @@ final class PluginManager
     }
 
     /**
-     * Cài + bật các plugin hệ thống (`"bundled": true`) còn thiếu, theo thứ tự phụ thuộc — dùng bởi `vani:install`.
+     * Cài + bật các plugin hệ thống (`custom/plugin-base`) còn thiếu, theo thứ tự phụ thuộc — dùng bởi `vani:install`.
      * Idempotent: plugin đã bật thì bỏ qua; plugin người dùng đã tắt có chủ đích **vẫn được giữ tắt**.
      *
      * @return array{installed: list<string>, enabled: list<string>}
      */
-    public function installBundled(): array
+    public function installSystem(): array
     {
-        return $this->installMissing(array_filter($this->manifests->all(), fn (PluginManifest $manifest): bool => $manifest->bundled));
+        return $this->installMissing(array_filter($this->manifests->all(), fn (PluginManifest $manifest): bool => $manifest->isSystem()));
     }
 
     /**
      * Cài + bật các plugin cửa hàng chọn sẵn lúc dựng hệ thống (`VANI_INSTALL_PLUGINS`), theo thứ tự phụ thuộc — dùng bởi
-     * `vani:install` sau plugin hệ thống. Cùng quy tắc với installBundled: plugin đã có bản ghi (kể cả đang tắt) giữ nguyên.
+     * `vani:install` sau plugin hệ thống. Cùng quy tắc với installSystem: plugin đã có bản ghi (kể cả đang tắt) giữ nguyên.
      *
      * @param  list<string>  $pluginIds
      * @return array{installed: list<string>, enabled: list<string>}

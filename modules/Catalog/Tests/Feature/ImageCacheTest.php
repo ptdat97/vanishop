@@ -106,7 +106,7 @@ it('vani:media:cache --warm tạo trước mọi bản, --clear xoá hết', fun
     $media = $this->library->store(UploadedFile::fake()->image('dam.jpg', 1000, 1200));
     $cache = app(ImageCache::class);
 
-    // Số bản phụ thuộc preset của plugin đang bật (vd. `vani.storefront-extras` bundled) — chỉ kiểm bản của Core.
+    // Số bản phụ thuộc preset của plugin đang bật (vd. `vani.storefront-extras`) — chỉ kiểm bản của Core.
     $this->artisan('vani:media:cache --warm')->expectsOutputToContain('bản thu nhỏ trong cache')->assertSuccessful();
     expect(File::exists($cache->path($media->checksum, 'o4160h6240', 'jpg')))->toBeTrue()
         ->and(File::exists($cache->path($media->checksum, 'w400', 'jpg')))->toBeTrue()

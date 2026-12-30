@@ -1,6 +1,6 @@
 # vani.cms
 
-Plugin nội dung, plugin hệ thống (`kind: content`, `"bundled": true`). Đây là implementation tham chiếu cho `storefrontPages(..., prefix:)` và `SitemapProvider` (Core 0.3.14).
+Plugin nội dung, plugin hệ thống (`kind: content`). Đây là implementation tham chiếu cho `storefrontPages(..., prefix:)` và `SitemapProvider` (Core 0.3.14).
 
 - **Trang** `/trang/{slug}`: giới thiệu, chính sách đổi trả, bảo mật… Mỗi trang có thể hiện link ở menu đầu trang và/hoặc chân trang, kèm thứ tự sắp xếp.
 - **Tin tức** `/tin-tuc`, `/tin-tuc/{slug}`: bài viết có ảnh bìa, tóm tắt và phân trang. Thêm link đến trang tin tức trong Admin → Giao diện → Menu nếu muốn hiển thị ở header.

@@ -40,6 +40,6 @@ Mỗi nước có luật riêng và thay đổi theo thời gian. Để luật c
 ## Consequences
 
 - Core bỏ `PolicyVersions`, `LinkContent`, `LinkResolver::contents()`, màn Admin → Giao diện → Chính sách và bảng `customer_policy_versions`.
-- Tắt `vani.compliance-vn` thì cửa hàng ở Việt Nam mất thông tin chủ quản ở chân trang, trần giảm 50% và giờ gửi tin 7–22 giờ. Plugin này và `vani.cms` là plugin hệ thống (`bundled`), cài sẵn khi chạy `vani:install`; `vani:plugin:doctor` báo phần còn thiếu.
+- Tắt `vani.compliance-vn` thì cửa hàng ở Việt Nam mất thông tin chủ quản ở chân trang, trần giảm 50% và giờ gửi tin 7–22 giờ. `vani.cms` là plugin hệ thống, tự cài; `vani.compliance-vn` cài bằng `VANI_INSTALL_PLUGINS` ([ADR-064](ADR-064-market-plugins-optional.md)); `vani:plugin:doctor` báo phần còn thiếu.
 - Storefront API đổi trường địa chỉ và đường dẫn danh mục (`/address/{country}/regions`); storefront ngoài phải cập nhật cùng lúc. Địa chỉ Việt Nam khi tắt `vani.provinces-vn` nhập tay với nhãn chung "Thành phố", "Tỉnh/Bang/Vùng".
 - Cửa hàng phải đánh dấu trang chính sách trong `vani.cms` thì form mở tài khoản mới hỏi đồng ý.

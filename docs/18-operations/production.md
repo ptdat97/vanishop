@@ -406,7 +406,7 @@ Chạy trong thư mục release, bằng user `deploy`. Cron và worker chạy b�
 
 ```bash
 php artisan key:generate                # chỉ lần đầu, rồi cất APP_KEY vào kho bí mật — đổi key là mất secret plugin (§5 lưu ý 11)
-php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT, trình soạn thảo, khối trang chủ) + VANI_INSTALL_PLUGINS + tạo "Kho chính"
+php artisan vani:install                # migrate + cài/bật plugin hệ thống (COD, chuyển khoản, phí giao, trang nội dung, trình soạn thảo, khối trang chủ) + VANI_INSTALL_PLUGINS + tạo "Kho chính"
 php artisan vani:staff:create-owner owner@ten-mien "Tên chủ shop"   # hỏi mật khẩu; tài khoản Owner đầu tiên
 php artisan storage:link                # chỉ khi VANI_MEDIA_DISK=public
 php artisan vani:admin-path quan-tri-xxxx   # đổi đường dẫn Admin khỏi "admin" (ADR-020)
@@ -419,7 +419,7 @@ ln -sfn $REL /var/www/vanishop/current
 sudo systemctl reload php8.4-fpm
 ```
 
-Cửa hàng ở Việt Nam bắt buộc có `custom/plugin`: VAT, danh mục tỉnh/phường, luật số điện thoại và quy định pháp luật Việt Nam nằm ở đó ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)). Có mã thì `vani:install` tự cài và bật, không cần ghi vào `VANI_INSTALL_PLUGINS`.
+Cửa hàng ở Việt Nam bắt buộc có `custom/plugin`: VAT, danh mục tỉnh/phường, luật số điện thoại và quy định pháp luật Việt Nam nằm ở đó ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)). **Phải ghi** `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.compliance-vn` vào `VANI_INSTALL_PLUGINS`; thiếu `vani.tax-vn-vat` thì đơn không có VAT.
 
 `VANI_INSTALL_PLUGINS` chứa các plugin cửa hàng chọn sẵn khi dựng hệ thống. Ghi id plugin, phân tách bằng dấu phẩy. Danh sách mở bán SME có ở [go-live-sme §2](../20-roadmap/go-live-sme.md#2-ma-trận-plugin-lúc-mở-bán) và trong `.env.example`. Khi chạy lại, plugin đã có bản ghi được giữ nguyên, kể cả plugin đang tắt. Muốn bật thêm plugin về sau, chạy `vani:plugin:install <id>` rồi `vani:plugin:enable <id>`, sau đó cấu hình ở Admin → Cài đặt.
 
@@ -507,7 +507,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 2. **Đổi `.env` phải chạy lại `php artisan optimize`** (config đã cache); sau đó reload PHP-FPM và `horizon:terminate` (một node: `queue:restart`).
 3. **Queue worker giữ mã cũ trong bộ nhớ**: luôn `php artisan horizon:terminate` (một node: `php artisan queue:restart`) sau khi chuyển `current`, nếu không job sẽ chạy code cũ với schema mới.
 4. **Migration chạy trước khi chuyển traffic** trên luồng deploy tương thích. Cả schema lẫn định dạng dữ liệu phải đọc/ghi được ở hai release. Thêm cột nullable/bảng mới trước, chuyển code, rồi xoá cột cũ ở release sau.
-5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>` (chạy cả migration thêm mới khi version không đổi); `vani:production:check` không đạt khi còn migration plugin chưa chạy; `vani:plugin:doctor` liệt kê plugin cần nâng, plugin hệ thống chưa cài (`bundled_not_installed`) và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
+5. **Plugin có migration riêng**: `migrate` không chạy migration plugin. Nâng code plugin xong phải `vani:plugin:upgrade <id>` (chạy cả migration thêm mới khi version không đổi); `vani:production:check` không đạt khi còn migration plugin chưa chạy; `vani:plugin:doctor` liệt kê plugin cần nâng, plugin hệ thống chưa cài (`system_not_installed`) và trả mã thoát 1 khi có lỗi — dùng làm cổng chặn deploy.
 6. **Scheduler chỉ chạy trên một server** (`onOneServer`, cần cache dùng chung `CACHE_STORE=redis` hoặc `database`). Cron có thể đặt trên mọi node nhưng cache phải chung, không thì lệnh chạy trùng. Deploy không cần khởi động lại cron (§6).
 7. **Nginx phải chuyển request `/cache/` chưa có file về Laravel** (§7). Cấu hình kiểu `location ~* \.(jpg|png|webp)$ { try_files $uri =404; }` áp lên `/cache/` làm ảnh thu nhỏ không bao giờ được tạo (storefront mất ảnh). Sau khi bật/tắt `vani.media-webp` hoặc đổi chất lượng: `php artisan vani:media:cache --clear`.
 8. **Callback/webhook phải vào được từ Internet**, không bị allowlist Admin hay WAF chặn: `/api/payments/{gateway}/callback` (IPN cổng thanh toán, GET+POST), `/api/shipping/{carrier}/webhook`, `/api/integration/v1/*` (ERP/POS, xác thực HMAC). URL đăng ký với nhà cung cấp phải là `https://` theo `APP_URL`.
@@ -828,7 +828,7 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 
 | Lệnh | Tham số | Lịch | Việc làm / khi dùng |
 |---|---|---|---|
-| `vani:install` | `--no-migrate` | | Dừng nếu release thiếu mã của plugin đang bật. Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế, tỉnh thành, SĐT VN, trình soạn thảo, khối trang chủ), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
+| `vani:install` | `--no-migrate` | | Dừng nếu release thiếu mã của plugin đang bật. Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, trang nội dung, trình soạn thảo, khối trang chủ), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
 | `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin (gồm plugin đã cài mà thiếu mã nguồn), manifest Vite (gồm trang Admin của mọi plugin); cảnh báo khi chưa nhập mô tả và ảnh chia sẻ link. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
 | `vani:security:check` | | | Kiểm tra cấu hình bảo mật/vận hành theo chuẩn production: `APP_DEBUG`, `APP_URL`, Redis `noeviction`, `VANI_LOAD_TEST_IPS`… *Mã thoát 1* khi lỗi |
 | `vani:admin-path` | `{path?}`, `--reset` | | Không có tham số: in đường dẫn Admin hiện tại (dùng khi quên). Có `path`: đổi đường dẫn, làm đăng xuất mọi nhân viên (§5 lưu ý 9). `--reset`: về `admin` |

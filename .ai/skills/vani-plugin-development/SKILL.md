@@ -15,7 +15,7 @@ Tài liệu gốc: [plugin-system](../../../docs/05-plugin/plugin-system.md) (c�
 
 ## 2. Khung plugin
 
-- `custom/plugin/<Name>/vanishop.json` (plugin hệ thống `bundled`: `custom/plugin-base/`): `id` dạng `vani.<kebab>`, `version`, `kind`, `provider`, `requires.extension_api` = `^<major>.<minor hiện tại>` khi dùng API mới, `requires.plugins` khi dùng Contracts/Events của plugin khác.
+- `custom/plugin/<Name>/vanishop.json` (plugin hệ thống, tự cài: `custom/plugin-base/`): `id` dạng `vani.<kebab>`, `version`, `kind`, `provider`, `requires.extension_api` = `^<major>.<minor hiện tại>` khi dùng API mới, `requires.plugins` khi dùng Contracts/Events của plugin khác.
 - `<Name>ServiceProvider extends Modules\Extension\PluginServiceProvider`; đăng ký qua các method của lớp cha (`translations`, `permissions`, `adminMenu`, `settings`, hook `on*`…) — đọc lớp cha trước khi tự viết cơ chế.
 - Namespace `Plugin\<Name>\`; bảng `plg_<plugin>_*` trong `Database/migrations`.
 - Chữ: `vani-<plugin>::<nhóm>.<khoá>` trong `Resources/lang/{vi,en}`; Admin Vue `t('vani-<plugin>::admin.…')`.

@@ -12,7 +12,7 @@
 │    cổng thanh toán · promotion-rules · loyalty · bundles · e-invoice ·   │
 │    báo cáo · wishlist · reviews …                                        │
 │  ┌────────────────────────────────────────────────────────────────────┐  │
-│  │ 2. Plugin hệ thống   custom/plugin-base/* (bundled, tự cài + bật)  │  │
+│  │ 2. Plugin hệ thống   custom/plugin-base/* (tự cài + bật)           │  │
 │  │    vani.cod · vani.bank-transfer · vani.shipping-flat-rate ·       │  │
 │  │    vani.cms · vani.storefront-extras · vani.tiptap-editor          │  │
 │  │    Việt Nam, ở custom/plugin (ADR-064): vani.tax-vn-vat ·          │  │
@@ -135,7 +135,7 @@ flowchart TD
 
 Plugin hệ thống là plugin bình thường (manifest, `PluginServiceProvider`, contract test) với thêm:
 
-- Manifest `"bundled": true`: lệnh `vani:install` (migrate + cài/bật plugin bundled còn thiếu, chạy lại an toàn; plugin đã tắt có chủ đích giữ nguyên) — Implemented.
+- Plugin trong `custom/plugin-base`: lệnh `vani:install` (migrate + cài/bật plugin hệ thống còn thiếu, chạy lại an toàn; plugin đã tắt có chủ đích giữ nguyên) — Implemented.
 - Gỡ được nếu đã có plugin khác thay thế (ví dụ một cổng online thay chuyển khoản tay); tắt được khi không phải implementation cuối cùng của extension point bắt buộc (§5).
 - Không được dùng internal của Core (R5) — chính các plugin này chứng minh extension point đủ dùng.
 - Đổi chính sách (phí ship theo tỉnh, ngưỡng COD, thuế suất) = sửa/cấu hình plugin, **không** chạm Core.
@@ -161,7 +161,7 @@ Không đặt hằng trên interface: một class có thể implement nhiều co
 
 | # | Việc | Ghi chú |
 |---|---|---|
-| 1 ✅ | Extension: `Requirement` + `Extensions::requires()` + kiểm tra ở disable/uninstall/doctor; manifest `bundled`; lệnh `vani:install` cài plugin bundled | Public API: thêm (minor) |
+| 1 ✅ | Extension: `Requirement` + `Extensions::requires()` + kiểm tra ở disable/uninstall/doctor; lệnh `vani:install` cài plugin hệ thống | Public API: thêm (minor) |
 | 2 ✅ | Tách `CodGateway`, `ManualBankTransferGateway` → `vani.cod`, `vani.bank-transfer` | Giữ `code()` để đơn cũ không đổi |
 | 3 ✅ | Tách `FlatRateShipping` → `vani.shipping-flat-rate` (cấu hình qua `settings()` thay `.env`) | |
 | 4 ✅ | Tách `VnVatInclusiveTax` → `vani.tax-vn-vat`; Core thêm `NoTax` dự phòng | |

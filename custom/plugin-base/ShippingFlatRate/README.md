@@ -1,6 +1,6 @@
 # vani.shipping-flat-rate
 
-Plugin hệ thống ([ADR-029](../../../docs/19-adr/ADR-029-commerce-microkernel.md)): `"bundled": true` — `php artisan vani:install` tự cài + bật.
+Plugin hệ thống ([ADR-029](../../../docs/19-adr/ADR-029-commerce-microkernel.md)): `php artisan vani:install` tự cài và bật.
 
 Phí giao cố định (phương thức `standard`), tuỳ chọn phụ phí theo khối lượng. Cấu hình tại Admin → Cài đặt → Plugin → `vani.shipping-flat-rate`.
 

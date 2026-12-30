@@ -7,7 +7,6 @@
     "version": "1.3.6",
     "kind": "payment_gateway",
     "provider": "Plugin\\Cod\\CodServiceProvider",
-    "bundled": true,
     "requires": {
         "extension_api": "^1.0",
         "plugins": {}

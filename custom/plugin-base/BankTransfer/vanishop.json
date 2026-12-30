@@ -7,7 +7,6 @@
     "version": "1.0.5",
     "kind": "payment_gateway",
     "provider": "Plugin\\BankTransfer\\BankTransferServiceProvider",
-    "bundled": true,
     "requires": {
         "extension_api": "^1.0",
         "plugins": {}

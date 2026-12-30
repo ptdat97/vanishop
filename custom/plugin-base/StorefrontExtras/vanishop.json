@@ -10,7 +10,6 @@
     },
     "version": "1.10.3",
     "kind": "feature",
-    "bundled": true,
     "provider": "Plugin\\StorefrontExtras\\StorefrontExtrasServiceProvider",
     "requires": {
         "extension_api": "^1.106",

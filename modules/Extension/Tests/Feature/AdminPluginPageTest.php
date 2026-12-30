@@ -29,8 +29,8 @@ it('liệt kê plugin tìm thấy trong mã nguồn', function () {
             ->component('Extension::Plugins/Index')
             ->where('plugins', fn (iterable $plugins): bool => collect($plugins)
                 ->contains('id', 'vani.cod')
-                && collect($plugins)->every(fn (array $plugin): bool => $plugin['status'] === ($plugin['bundled'] ? 'enabled' : 'discovered'))
-                && collect($plugins)->where('bundled', true)->pluck('id')->sort()->values()->all() === ['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tiptap-editor']));
+                && collect($plugins)->every(fn (array $plugin): bool => $plugin['status'] === ($plugin['system'] ? 'enabled' : 'discovered'))
+                && collect($plugins)->where('system', true)->pluck('id')->sort()->values()->all() === ['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tiptap-editor']));
 });
 
 it('cần quyền extension.plugins.view', function () {

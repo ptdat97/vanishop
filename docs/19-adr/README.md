@@ -65,7 +65,7 @@ Mỗi ADR ghi một quyết định quan trọng theo mẫu: **Context · Proble
 | [061](ADR-061-cross-border-markets.md) | **Bán ra nước ngoài**: thị trường `vn` và `intl`, hai ngôn ngữ và hai tiền tệ cùng lúc, giá nhập theo từng tiền tệ, một đơn một tiền tệ | Accepted (2026-12-24) |
 | [062](ADR-062-market-neutral-core.md) | **Core trung lập thị trường**: luật từng nước là plugin `vani.compliance-<nước>`, chính sách của cửa hàng thuộc `vani.cms`; hai điểm mở rộng `SettingDefaults`, `RegistrationConsent` | Accepted (2026-12-26) |
 | [063](ADR-063-optional-plugins-separate.md) | **Plugin tuỳ chọn ở `custom/plugin`**: plugin hệ thống ở lại cùng Core, Core và test Core chạy được khi thiếu `custom/plugin`; thư mục này là repo `vanishop-plugins`, ghim Core bằng `CORE_REF` | Accepted (2026-12-27) |
-| [064](ADR-064-market-plugins-optional.md) | **Plugin thị trường Việt Nam ở `custom/plugin`**: VAT, tỉnh/phường, số điện thoại, tuân thủ; vẫn `bundled` nên `vani:install` tự bật khi có mã; test Core dùng thị trường mẫu | Accepted (2026-12-30) |
+| [064](ADR-064-market-plugins-optional.md) | **Plugin thị trường Việt Nam ở `custom/plugin`**: VAT, tỉnh/phường, số điện thoại, tuân thủ; cài bằng `VANI_INSTALL_PLUGINS`; chỉ `custom/plugin-base` là plugin hệ thống, tự cài; test Core dùng thị trường mẫu | Accepted (2026-12-30) |
 | [054](ADR-054-headless-contract-client.md) | **`vanishop-nextjs`**: storefront Next.js ở repo riêng làm client kiểm chứng Storefront API (chỉ gọi API, không vòng qua); gap → đề xuất sửa Core; Blade vẫn là storefront mặc định | Accepted (2026-12-04) |
 
 "Accepted" nghĩa là quyết định đã được chốt, **không** có nghĩa là đã có code. Trạng thái implementation nằm ở [status](../00-overview/status.md).

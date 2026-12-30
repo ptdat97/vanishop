@@ -93,7 +93,7 @@ final class ProductionCheckCommand extends Command
     {
         $issues = $doctor->diagnose();
         $blocking = array_filter($issues, fn (array $issue): bool => $issue['level'] === PluginDoctor::ERROR
-            || in_array($issue['code'], ['upgrade_pending', 'migrations_pending', 'bundled_not_installed'], true));
+            || in_array($issue['code'], ['upgrade_pending', 'migrations_pending', 'system_not_installed'], true));
         if ($blocking !== []) {
             $codes = array_map(fn (array $issue): string => "{$issue['plugin']}/{$issue['code']}", $blocking);
 

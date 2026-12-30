@@ -32,7 +32,7 @@ type Plugin = {
     version: string;
     installed_version: string | null;
     kind: string;
-    bundled: boolean;
+    system: boolean;
     status: string;
     error: string | null;
     health: {
@@ -172,7 +172,7 @@ async function runBulk(action: BulkAction): Promise<void> {
 
 const q = ref('');
 const kind = ref('');
-/** Hệ thống: `vani:install` tự cài và bật (manifest `bundled`); bổ sung: cửa hàng tự chọn. */
+/** Hệ thống: đi cùng Core trong custom/plugin-base; bổ sung: custom/plugin. */
 const origin = ref('');
 const status = ref('');
 
@@ -192,7 +192,7 @@ const shown = computed(() => {
                     text.toLowerCase().includes(term),
                 )
             ) &&
-            (!origin.value || plugin.bundled === (origin.value === 'system')) &&
+            (!origin.value || plugin.system === (origin.value === 'system')) &&
             (!kind.value || plugin.kind === kind.value) &&
             (!status.value || plugin.status === status.value),
     );
@@ -426,7 +426,7 @@ const columns = [
                         </span>
 
                         <span
-                            v-if="row.bundled"
+                            v-if="row.system"
                             class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600"
                             :title="
                                 t('extension::admin.plugins_index.system_plugin_vaniinstall_installs_enables')

@@ -25,7 +25,7 @@ const props = defineProps<{
         pending_migrations: number;
         installed_at: string | null;
         kind: string;
-        bundled: boolean;
+        system: boolean;
         status: string;
         error: string | null;
         health: { status: 'ok' | 'warning' | 'error'; message: string; checked_at: string } | null;
@@ -96,7 +96,7 @@ const formatDate = useDateTime();
                     <div class="flex flex-wrap items-center gap-2">
                         <StatusBadge :label="labels.plugin_status[plugin.status] ?? plugin.status" :tone="pluginStatusTone(plugin.status)" />
                         <span class="text-slate-500">{{ labels.plugin_kind[plugin.kind] ?? plugin.kind }}</span>
-                        <span v-if="plugin.bundled" class="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{{ t('extension::admin.plugins_show.system') }}</span>
+                        <span v-if="plugin.system" class="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600">{{ t('extension::admin.plugins_show.system') }}</span>
                     </div>
                     <p v-if="plugin.description" class="mt-2 text-slate-700">{{ plugin.description }}</p>
                     <p v-if="plugin.error" class="mt-2 text-red-600">{{ plugin.error }}</p>

@@ -38,7 +38,7 @@
 | Canonical model | Mô hình chuẩn | Định dạng payload nội bộ có version, độc lập hệ thống ngoài |
 | Connector | Bộ kết nối | Plugin trong `custom/plugin/` chuyển đổi và gửi/nhận với một dịch vụ ngoài |
 | Microkernel | Nhân nền tảng | Vòng 0: Extension, Identity, Shared — nạp plugin, registry, hook/event, cấu hình, quyền; không biết thương mại ([commerce-kernel](../02-architecture/commerce-kernel.md)) |
-| Plugin hệ thống | Bundled plugin | Plugin đóng gói sẵn, tự bật khi cài, chứa mặc định mang chính sách/đặc thù thị trường (COD, chuyển khoản, phí ship cố định, VAT VN) |
+| Plugin hệ thống | System plugin | Plugin trong `custom/plugin-base/`, đi cùng Core: `vani:install` tự cài và bật. Plugin trong `custom/plugin/` là plugin bổ sung, cửa hàng tự chọn ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)) |
 | Set (một SKU) | Set SKU | SKU khách mua, gồm các SKU thành phần nằm trong kho ([ADR-059](../19-adr/ADR-059-set-sku-components.md)). Khác **combo** của `vani.bundles`: mua đủ món thì giảm giá |
 | Extension point bắt buộc | Required extension point | Extension point phải luôn có ≥ 1 (hoặc đúng 1) implementation đang bật; Core chặn tắt implementation cuối |
 | Core / Commerce Kernel | Lõi | Phần trong `modules/`: commerce primitives, invariants, extension points ([commerce-kernel](../02-architecture/commerce-kernel.md)) |
@@ -48,7 +48,7 @@
 | System of Authority (SoA) | Hệ thống có quyền ghi | Hệ thống duy nhất được ghi một loại dữ liệu trong một scope |
 | Correlation ID | Mã truy vết | Mã đi xuyên request → command → event → outbox → hệ thống ngoài |
 | Plugin chính thức | Official plugin | Plugin nghiệp vụ do đội VaniShop phát triển, ở repo `vanishop-plugins` (`custom/plugin/`) ([plugin-catalog](../05-plugin/plugin-catalog.md)) |
-| Plugin hệ thống | Bundled plugin | Plugin khai `"bundled": true`: `vani:install` tự cài và bật khi có mã nguồn. Đi cùng Core trong `custom/plugin-base/`, trừ bốn plugin thị trường Việt Nam ở `custom/plugin/` ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)) |
+| Plugin hệ thống | System plugin | Plugin trong `custom/plugin-base/`, đi cùng Core: `vani:install` tự cài và bật. Plugin trong `custom/plugin/` là plugin bổ sung, cửa hàng tự chọn ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)) |
 | Plugin tuỳ chọn | Optional plugin | Plugin ở repo `vanishop-plugins`, clone vào `custom/plugin/`; Core chạy được khi thiếu ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)) |
 | `CORE_REF` | — | File trong `vanishop-plugins` ghi SHA Core đã test cùng; chọn bản Core khi deploy |
 | Điểm mở rộng | Extension point | Contract, domain event, hook, registry mà Core cam kết cho plugin; có loại public và internal ([extension-point-catalog](../04-extension/extension-point-catalog.md)) |

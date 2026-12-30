@@ -11,14 +11,14 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Application\Plugins\PluginOperationFailed;
 
 /**
- * Dựng hệ thống mới (ADR-029): migrate + cài/bật plugin hệ thống (`"bundled": true`), rồi các plugin cửa hàng chọn sẵn ở
+ * Dựng hệ thống mới (ADR-029): migrate + cài/bật plugin hệ thống (`custom/plugin-base`), rồi các plugin cửa hàng chọn sẵn ở
  * `VANI_INSTALL_PLUGINS`. Chạy lại an toàn.
  */
 final class InstallCommand extends Command
 {
     protected $signature = 'vani:install {--no-migrate : Bỏ qua bước migrate}';
 
-    protected $description = 'Cài đặt VaniShop: migrate, cài + bật plugin hệ thống (COD, chuyển khoản, phí giao, thuế) và plugin ở VANI_INSTALL_PLUGINS';
+    protected $description = 'Cài đặt VaniShop: migrate, cài + bật plugin hệ thống (COD, chuyển khoản, phí giao) và plugin ở VANI_INSTALL_PLUGINS';
 
     public function handle(PluginManager $plugins, PluginDoctor $doctor, PluginLoader $loader): int
     {
@@ -35,7 +35,7 @@ final class InstallCommand extends Command
         }
 
         try {
-            $result = $plugins->installBundled();
+            $result = $plugins->installSystem();
             $listed = $plugins->installListed((array) config('vanishop.install.plugins'));
             $result['installed'] = [...$result['installed'], ...$listed['installed']];
         } catch (PluginOperationFailed $exception) {

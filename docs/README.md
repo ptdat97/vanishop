@@ -15,7 +15,7 @@
                 │ Loyalty · HĐĐT · ERP · Báo cáo ·       │
                 │ Wishlist · Reviews …                   │
                 ├───────────────────────────────────────┤
-                │ 2. Plugin hệ thống (bundled)           │
+                │ 2. Plugin hệ thống (custom/plugin-base)│
                 │ COD · CK · Phí ship · VAT · SĐT/địa    │
                 │ giới VN · Editor · Khối trang chủ      │
                 └───────────────────┬───────────────────┘

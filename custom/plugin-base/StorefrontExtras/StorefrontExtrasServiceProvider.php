@@ -34,7 +34,7 @@ use Plugin\StorefrontExtras\Infrastructure\ExtrasImageSizes;
 
 /**
  * Khối page builder bổ sung (docs/05-plugin/specs/storefront-extras.md, reference-parity §3.16-4). Plugin hệ thống từ 1.10.0
- * (bundled): mọi khối dùng dữ liệu catalog và nội dung nằm ở đây; Core chỉ giữ cơ chế khối.
+ * (plugin hệ thống): mọi khối dùng dữ liệu catalog và nội dung nằm ở đây; Core chỉ giữ cơ chế khối.
  */
 final class StorefrontExtrasServiceProvider extends PluginServiceProvider
 {

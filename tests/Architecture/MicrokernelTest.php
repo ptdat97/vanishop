@@ -44,18 +44,13 @@ it('modules/ không có implementation PaymentGateway, ShippingRateProvider, Tax
     expect($offenders)->toBe([]);
 });
 
-it('plugin hệ thống khai báo bundled trong manifest', function () {
-    $bundled = [];
-    foreach (bundledPluginPaths() as $path) {
-        $file = "{$path}/vanishop.json";
-        $manifest = json_decode((string) file_get_contents($file), true);
-        if ($manifest['bundled'] ?? false) {
-            $bundled[] = $manifest['id'];
-        }
-    }
-    sort($bundled);
+it('custom/plugin-base chỉ có plugin hệ thống; manifest không tự khai mình là hệ thống', function () {
+    $manifests = array_map(fn (string $path): array => json_decode((string) file_get_contents("{$path}/vanishop.json"), true), array_values(bundledPluginPaths()));
+    $system = array_column($manifests, 'id');
+    sort($system);
 
-    expect($bundled)->toBe(['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tiptap-editor']);
+    expect($system)->toBe(['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tiptap-editor'])
+        ->and(array_column($manifests, 'bundled'))->toBe([]);
 });
 
 it('modules/ không gắn mã implementation hay id của plugin (Core không biết plugin nào cung cấp gì)', function () {

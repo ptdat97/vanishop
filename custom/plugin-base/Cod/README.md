@@ -1,6 +1,6 @@
 # vani.cod
 
-Plugin hệ thống ([ADR-029](../../../docs/19-adr/ADR-029-commerce-microkernel.md)): `"bundled": true` — `php artisan vani:install` tự cài + bật.
+Plugin hệ thống ([ADR-029](../../../docs/19-adr/ADR-029-commerce-microkernel.md)): `php artisan vani:install` tự cài và bật.
 
 Thanh toán khi nhận hàng (mã cổng `cod`). Ngưỡng đơn tối đa và chế độ tự xác nhận cấu hình tại Admin → Cài đặt → Plugin → `vani.cod`.
 

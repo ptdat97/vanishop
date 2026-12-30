@@ -24,6 +24,12 @@ final class SampleMarket
         'vani.compliance-vn' => [SettingDefaults::TAG, SampleSettingDefaults::class],
     ];
 
+    /** Plugin thị trường thật mà bản mẫu đứng thay. */
+    public static function replacedBy(string $plugin): bool
+    {
+        return isset(self::STAND_INS[$plugin]);
+    }
+
     public static function register(Application $app): void
     {
         $manifests = $app->make(ManifestRepository::class);

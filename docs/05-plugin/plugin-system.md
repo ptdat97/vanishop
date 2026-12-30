@@ -14,7 +14,7 @@ Plugin  ──►  Plugin khác        (chỉ qua Contracts/Events của plugin 
 
 ## 2. Cấu trúc plugin
 
-Plugin tuỳ chọn đặt tại `custom/plugin/<Name>/`, plugin hệ thống (`bundled`) tại `custom/plugin-base/<Name>/` ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)); plugin thị trường của từng nước ở `custom/plugin/` dù `bundled` ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)); cùng namespace `Plugin\<Name>\`. `custom/plugin` là repo riêng `vanishop-plugins`: commit và chạy test ở đó, theo `README.md` của repo. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
+Thư mục quyết định loại plugin ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)): `custom/plugin-base/<Name>/` là plugin hệ thống, `vani:install` tự cài và bật; `custom/plugin/<Name>/` là plugin bổ sung, gồm cả plugin thị trường từng nước, cài theo `VANI_INSTALL_PLUGINS`. Ngoài điểm đó hai loại giống nhau, cùng namespace `Plugin\<Name>\`. `custom/plugin` là repo riêng `vanishop-plugins`: commit và chạy test ở đó, theo `README.md` của repo. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
 
 ```
 custom/plugin/SamplePay/
@@ -78,7 +78,6 @@ custom/plugin/SamplePay/
 | `author` | | Tác giả, hiện trong Admin → Plugin |
 | `assets` | | (0.3.69) Thư mục tài nguyên tĩnh tương đối trong plugin (vd. `"public"`). Bật/nâng plugin và `php artisan vani:plugin:cache` (trong `optimize`, khi deploy) publish sang `public/plugins/<id>/` với tên file có hash nội dung (chỉ css/js/ảnh/font/json/map — không PHP); gỡ plugin thì xoá. URL: `$this->asset('css/a.css')` trong provider, `Extension\Contracts\PluginDirectory::asset()` ở nơi khác (0.5.244) |
 | `icon` | | (0.3.52) Đường dẫn tương đối tới file `svg`/`png`/`webp`/`jpg` trong thư mục plugin, ≤ 256 KB. Có `..` → manifest không hợp lệ. Phục vụ qua Admin với CSP chặn script (SVG) |
-| `bundled` | | `true` = **plugin hệ thống** ([ADR-029](../19-adr/ADR-029-commerce-microkernel.md)): tự cài + bật khi dựng hệ thống; không tắt được nếu là implementation đang bật cuối cùng của extension point bắt buộc. Implemented (`vani:install`) |
 
 ## 4. Vòng đời
 
