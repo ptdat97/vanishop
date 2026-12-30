@@ -32,7 +32,7 @@ it('demo seed hoạt động khi thiếu CMS, và giữ menu theo id trang khi C
     expect(array_column(app(MenuSeeder::class)->mobileMenu(), 'link'))->toContain(['type' => 'url', 'value' => '/tin-tuc']);
 });
 
-it('chân trang demo có đủ thông tin chủ quản và link chính sách bắt buộc; chạy lại giữ trang đã sửa, cập nhật trang chưa sửa', function () {
+it('chân trang demo có đủ link chính sách bắt buộc; chạy lại giữ trang đã sửa, cập nhật trang chưa sửa', function () {
     T::seed(function () {
         $this->seed(ContentSeeder::class);
         $this->seed(StorefrontSeeder::class);
@@ -40,7 +40,6 @@ it('chân trang demo có đủ thông tin chủ quản và link chính sách b�
 
     $html = $this->get('/')->assertOk()->getContent();
     $footer = substr($html, (int) strpos($html, 'vani-site-footer'));
-    expect($footer)->toContain('Công ty TNHH Vani Studio (demo)', '12 Lê Lợi, Phường Bến Thành', 'số 0100000000', '15/01/2024', 'Nguyễn Văn Demo', 'https://online.gov.vn');
     foreach (array_keys(CmsDemoPolicies::pages()) as $slug) {
         expect(substr_count($footer, url("/trang/{$slug}").'"'))->toBe(1, $slug);
         $this->get("/trang/{$slug}")->assertOk();

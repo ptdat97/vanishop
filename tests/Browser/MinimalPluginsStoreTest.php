@@ -12,6 +12,7 @@ use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Identity\Persistence\Models\Role;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Ordering\Persistence\Models\Order;
+use Tests\Support\SampleMarket\SampleMarket;
 
 /*
 | Cửa hàng đang chạy đủ plugin rồi tắt hết, chỉ giữ `vani.shipping-flat-rate` và `vani.cod`: dữ liệu plugin để lại (khối trang chủ, menu,
@@ -23,6 +24,7 @@ beforeEach(function () {
     Cache::flush();
     $this->seed(DemoSeeder::class);
     PluginRecord::query()->whereNotIn('id', ['vani.shipping-flat-rate', 'vani.cod'])->update(['status' => PluginStatus::Disabled]);
+    SampleMarket::disable(app());
     PluginActivation::forgetCache();
     app(PluginActivation::class)->flush();
     Cache::flush();

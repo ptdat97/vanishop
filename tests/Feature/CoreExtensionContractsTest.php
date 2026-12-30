@@ -42,9 +42,15 @@ use Modules\Returns\Application\ReturnedVariants;
 use Modules\Returns\Testing\ReturnPolicyContract;
 use Modules\Shared\Application\Phone\InternationalPhonePolicy;
 use Modules\Shared\Domain\Money\Money;
+use Modules\Shared\Testing\AddressDirectoryContract;
 use Modules\Shared\Testing\OtpSenderContract;
 use Modules\Shared\Testing\PhoneNumberPolicyContract;
+use Modules\Shared\Testing\SettingDefaultsContract;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Tests\Support\SampleMarket\SampleAddressDirectory;
+use Tests\Support\SampleMarket\SampleInclusiveTax;
+use Tests\Support\SampleMarket\SamplePhonePolicy;
+use Tests\Support\SampleMarket\SampleSettingDefaults;
 
 /*
 | Implementation mặc định của Core chạy cùng bộ contract test mà plugin phải chạy (P1-6).
@@ -99,6 +105,12 @@ foreach ([
     VariantUsageContract::define("core {$name}", fn () => app($class), $variantIds);
 }
 PhoneNumberPolicyContract::define('core international', fn () => app(InternationalPhonePolicy::class), ['+84912345678', '0084 912 345 678']);
+
+// Thị trường mẫu thay plugin thật trong test Core: phải đúng hợp đồng như plugin thật.
+PhoneNumberPolicyContract::define('mẫu vn', fn () => new SamplePhonePolicy, ['0912345678', '+84912345678', '0912 345 678', '84912345678']);
+AddressDirectoryContract::define('mẫu vn', fn () => new SampleAddressDirectory);
+TaxCalculatorContract::define('mẫu vn', fn () => new SampleInclusiveTax);
+SettingDefaultsContract::define('mẫu vn', fn () => new SampleSettingDefaults);
 
 require_once __DIR__.'/../../modules/Ordering/Tests/Fixtures/ContractOrders.php';
 require_once __DIR__.'/../../modules/Ordering/Tests/Fixtures/RequeryPaymentStatusAction.php';

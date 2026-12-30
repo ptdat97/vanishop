@@ -46,7 +46,8 @@ it('modules/ không có implementation PaymentGateway, ShippingRateProvider, Tax
 
 it('plugin hệ thống khai báo bundled trong manifest', function () {
     $bundled = [];
-    foreach (pluginGlob('vanishop.json') as $file) {
+    foreach (bundledPluginPaths() as $path) {
+        $file = "{$path}/vanishop.json";
         $manifest = json_decode((string) file_get_contents($file), true);
         if ($manifest['bundled'] ?? false) {
             $bundled[] = $manifest['id'];
@@ -54,7 +55,7 @@ it('plugin hệ thống khai báo bundled trong manifest', function () {
     }
     sort($bundled);
 
-    expect($bundled)->toBe(['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.compliance-vn', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tax-vn-vat', 'vani.tiptap-editor']);
+    expect($bundled)->toBe(['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tiptap-editor']);
 });
 
 it('modules/ không gắn mã implementation hay id của plugin (Core không biết plugin nào cung cấp gì)', function () {
@@ -80,7 +81,7 @@ it('modules/ không gắn mã implementation hay id của plugin (Core không bi
             }
         }
     }
-    expect($codes)->toHaveKeys(['cod', 'manual_bank_transfer', 'vn_vat_inclusive', 'vani.cod']);
+    expect($codes)->toHaveKeys(['cod', 'manual_bank_transfer', 'vani.cod']);
 
     // Trùng chữ ngẫu nhiên, không phải mã của plugin: hệ size `vn` (cùng us/eu) là từ vựng catalog; `cod` là tên cột tiền thu
     // hộ trong bảng kê của hãng vận chuyển.

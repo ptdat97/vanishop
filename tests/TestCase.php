@@ -14,6 +14,7 @@ use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Storefront\Contracts\SharedPageData;
+use Tests\Support\SampleMarket\SampleMarket;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -117,8 +118,8 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Như sau `vani:install`: plugin hệ thống (`"bundled": true` — COD, chuyển khoản, phí giao, VAT) đã cài + bật
-     * (ADR-029). Ghi thẳng bản ghi + nạp provider cho nhanh, không qua PluginManager (không audit, không ghi cache file).
+     * Như sau `vani:install`: plugin hệ thống (`"bundled": true` — COD, chuyển khoản, phí giao…) đã cài + bật (ADR-029);
+     * địa chỉ, thuế, số điện thoại của thị trường lấy từ `SampleMarket` khi không có plugin thật (ADR-064). Ghi thẳng bản ghi + nạp provider cho nhanh, không qua PluginManager (không audit, không ghi cache file).
      */
     protected function enableBundledPlugins(): void
     {
@@ -140,6 +141,9 @@ abstract class TestCase extends BaseTestCase
             }
         }
 
+        if ($this->bundledPlugins() === null) {
+            SampleMarket::register($this->app);
+        }
         PluginActivation::forgetCache();
         $this->app->make(PluginActivation::class)->flush();
     }

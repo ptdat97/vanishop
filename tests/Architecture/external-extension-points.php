@@ -9,6 +9,7 @@ return [
     'contracts' => [
         'Modules\\Catalog\\Contracts\\ImageFormat', 'Modules\\Catalog\\Contracts\\VideoDriver',
         'Modules\\Extension\\Contracts\\DashboardWidget', 'Modules\\Extension\\Contracts\\ReportProvider',
+        'Modules\\Extension\\Contracts\\PluginHealthCheck',
         'Modules\\Inventory\\Contracts\\BackorderPolicy', 'Modules\\Inventory\\Contracts\\StockPageLink',
         'Modules\\Ordering\\Contracts\\OrderRiskSignal', 'Modules\\Pricing\\Contracts\\BulkPriceMode',
         'Modules\\Pricing\\Contracts\\PriceRounding', 'Modules\\Promotion\\Contracts\\PromotionRule',

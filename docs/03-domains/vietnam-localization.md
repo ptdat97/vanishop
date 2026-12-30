@@ -9,12 +9,12 @@
 ## 1. Địa chỉ & địa giới hành chính *(Core: contract · plugin `vani.provinces-vn`: dữ liệu)*
 
 - Từ **01/07/2025**, Việt Nam áp dụng **chính quyền địa phương 2 cấp**: **34 tỉnh/thành phố** và **cấp xã (phường/xã/đặc khu)**, **bỏ cấp quận/huyện**.
-- **Hiện trạng:** Core khai báo contract `Shared\Contracts\AddressDirectory`; plugin hệ thống `vani.provinces-vn` (bundled) cung cấp danh mục 2 cấp (34 tỉnh/thành, 3.321 phường/xã). Checkout (API + native) kiểm `region_code` (tỉnh/thành) + `city_code` (phường/xã) hợp lệ và khớp nhau, tên lưu vào đơn lấy theo danh mục; Storefront API `GET /address/VN/regions`, `/address/VN/regions/{region}/cities`. Tên hai cấp trên form và câu báo lỗi do plugin đặt (`labels()`). Tắt plugin → địa chỉ nhập tự do.
+- **Hiện trạng:** Core khai báo contract `Shared\Contracts\AddressDirectory`; plugin `vani.provinces-vn` (repo `vanishop-plugins`, [ADR-064](../19-adr/ADR-064-market-plugins-optional.md)) cung cấp danh mục 2 cấp (34 tỉnh/thành, 3.321 phường/xã). Checkout (API + native) kiểm `region_code` (tỉnh/thành) + `city_code` (phường/xã) hợp lệ và khớp nhau, tên lưu vào đơn lấy theo danh mục; Storefront API `GET /address/VN/regions`, `/address/VN/regions/{region}/cities`. Tên hai cấp trên form và câu báo lỗi do plugin đặt (`labels()`). Tắt plugin → địa chỉ nhập tự do.
 - Địa chỉ lưu theo khuôn chung của mọi nước: `country_code`, `region_code`, `region`, `city_code`, `city`, `postal_code`, `street_line`, **chụp tên** đầy đủ tại thời điểm đặt hàng (không phụ thuộc danh mục sau này).
 - **Nước khác** ([ADR-061 §6](../19-adr/ADR-061-cross-border-markets.md)): cùng khuôn; không có danh mục thì nhập tay và để trống mã. `country_code` trống là nước của cửa hàng. Bộ ô và trường bắt buộc theo nước ở `Shared\Contracts\ShippingAddresses::format()`; chỉ nhận nước thuộc thị trường đang bật. Mỗi `AddressDirectory` khai nước của mình bằng `countryCode()`. Số điện thoại theo nước giao: policy có mã trùng mã nước, không có thì chỉ nhận dạng `+…`. Hiện mới nhận qua Storefront API; form trên website và Admin làm ở đợt 3.
 - **Chưa làm:** ánh xạ địa chỉ cũ 3 cấp → mới 2 cấp (gợi ý "Phường X (trước đây thuộc Quận Y)"). Tìm phường/xã gõ không dấu đã có trên form checkout và sổ địa chỉ (0.5.24, lọc danh sách của tỉnh đang chọn — chưa tìm toàn quốc theo tên).
 - VAT gồm trong giá: plugin `vani.tax-vn-vat` (thuế suất ở Admin → Plugin, mặc định 10%) — kế toán xác nhận mức hiện hành.
-- Nguồn dữ liệu: danh mục đơn vị hành chính của Bộ Nội vụ, đóng gói trong plugin hệ thống `vani.provinces-vn` (`Database/data/vn-divisions-2025.json`); cập nhật = thay file + tăng version plugin.
+- Nguồn dữ liệu: danh mục đơn vị hành chính của Bộ Nội vụ, đóng gói trong plugin `vani.provinces-vn` (`Database/data/vn-divisions-2025.json`); cập nhật = thay file + tăng version plugin.
 
 ## 2. Số điện thoại, tên, ngôn ngữ
 

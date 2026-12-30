@@ -24,7 +24,7 @@ use Modules\Shared\Context\CurrentContext;
 
 require_once __DIR__.'/../Fixtures/FixturePlugins.php';
 
-const BUNDLED = ['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.compliance-vn', 'vani.phone-vn', 'vani.provinces-vn', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tax-vn-vat', 'vani.tiptap-editor'];
+const BUNDLED = ['vani.bank-transfer', 'vani.cms', 'vani.cod', 'vani.shipping-flat-rate', 'vani.storefront-extras', 'vani.tiptap-editor'];
 
 beforeEach(function () {
     app(CurrentContext::class)->set(ContextScope::system('test'));
@@ -61,7 +61,7 @@ it('vani:install dừng trước khi cài plugin nếu migrate trả lỗi', fun
 
 it('vani:install cài + bật plugin hệ thống, chạy lại không đổi gì; plugin đã tắt có chủ đích giữ nguyên', function () {
     $this->artisan('vani:install', ['--no-migrate' => true])
-        ->expectsOutputToContain('Đã cài + bật: vani.bank-transfer, vani.cms, vani.cod, vani.compliance-vn, vani.phone-vn, vani.provinces-vn, vani.shipping-flat-rate, vani.storefront-extras, vani.tax-vn-vat, vani.tiptap-editor.')
+        ->expectsOutputToContain('Đã cài + bật: vani.bank-transfer, vani.cms, vani.cod, vani.shipping-flat-rate, vani.storefront-extras, vani.tiptap-editor.')
         ->assertSuccessful();
 
     expect(PluginRecord::query()->where('status', PluginStatus::Enabled)->orderBy('id')->pluck('id')->all())->toBe(BUNDLED)
@@ -69,9 +69,9 @@ it('vani:install cài + bật plugin hệ thống, chạy lại không đổi g�
         // Kho mặc định để cửa hàng mới bán được ngay (Inventory, gọi theo tên lệnh).
         ->and(DB::table('locations')->pluck('code')->all())->toBe(['KHO-CHINH']);
 
-    PluginRecord::query()->whereKey('vani.tax-vn-vat')->update(['status' => PluginStatus::Disabled]);
+    PluginRecord::query()->whereKey('vani.bank-transfer')->update(['status' => PluginStatus::Disabled]);
     $this->artisan('vani:install', ['--no-migrate' => true])->expectsOutputToContain('đã được cài từ trước')->assertSuccessful();
-    expect(PluginRecord::query()->find('vani.tax-vn-vat')->status)->toBe(PluginStatus::Disabled);
+    expect(PluginRecord::query()->find('vani.bank-transfer')->status)->toBe(PluginStatus::Disabled);
 });
 
 it('vani:install cài + bật thêm plugin ở VANI_INSTALL_PLUGINS theo thứ tự phụ thuộc; chạy lại không đổi gì; id lạ → báo lỗi', function () {
@@ -82,7 +82,7 @@ it('vani:install cài + bật thêm plugin ở VANI_INSTALL_PLUGINS theo thứ t
     config(['vanishop.install.plugins' => ['fixture.child', 'fixture.base']]);
 
     $this->artisan('vani:install', ['--no-migrate' => true])
-        ->expectsOutputToContain('vani.tax-vn-vat, vani.tiptap-editor, fixture.base, fixture.child.')
+        ->expectsOutputToContain('vani.storefront-extras, vani.tiptap-editor, fixture.base, fixture.child.')
         ->assertSuccessful();
     expect(PluginRecord::query()->whereKey(['fixture.child', 'fixture.base'])->pluck('status')->map->value->all())->toBe(['enabled', 'enabled']);
 

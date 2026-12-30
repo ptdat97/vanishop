@@ -19,7 +19,7 @@ beforeEach(function () {
 
 it('dữ liệu plugin gắn dưới extensions.<plugin-id>, một lần gọi cho cả danh sách, bỏ id lạ; plugin lỗi bị bỏ', function () {
     app(Extensions::class)->contribute(StorefrontEnricher::TAG, BadgeEnricher::class, 'vani.cod');      // plugin đang bật (hệ thống)
-    app(Extensions::class)->contribute(StorefrontEnricher::TAG, BrokenEnricher::class, 'vani.tax-vn-vat');
+    app(Extensions::class)->contribute(StorefrontEnricher::TAG, BrokenEnricher::class, 'vani.bank-transfer');
 
     $items = $this->getJson('/api/storefront/v1/products')->assertOk()->json('data');
 

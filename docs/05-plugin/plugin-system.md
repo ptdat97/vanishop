@@ -14,7 +14,7 @@ Plugin  ──►  Plugin khác        (chỉ qua Contracts/Events của plugin 
 
 ## 2. Cấu trúc plugin
 
-Plugin tuỳ chọn đặt tại `custom/plugin/<Name>/`, plugin hệ thống (`bundled`) tại `custom/plugin-base/<Name>/` ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)); cùng namespace `Plugin\<Name>\`. `custom/plugin` là repo riêng `vanishop-plugins`: commit và chạy test ở đó, theo `README.md` của repo. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
+Plugin tuỳ chọn đặt tại `custom/plugin/<Name>/`, plugin hệ thống (`bundled`) tại `custom/plugin-base/<Name>/` ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)); plugin thị trường của từng nước ở `custom/plugin/` dù `bundled` ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)); cùng namespace `Plugin\<Name>\`. `custom/plugin` là repo riêng `vanishop-plugins`: commit và chạy test ở đó, theo `README.md` của repo. Cấu trúc giống một module, nhưng có thể mỏng hơn tuỳ độ phức tạp:
 
 ```
 custom/plugin/SamplePay/

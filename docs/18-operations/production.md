@@ -419,6 +419,8 @@ ln -sfn $REL /var/www/vanishop/current
 sudo systemctl reload php8.4-fpm
 ```
 
+Cửa hàng ở Việt Nam bắt buộc có `custom/plugin`: VAT, danh mục tỉnh/phường, luật số điện thoại và quy định pháp luật Việt Nam nằm ở đó ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)). Có mã thì `vani:install` tự cài và bật, không cần ghi vào `VANI_INSTALL_PLUGINS`.
+
 `VANI_INSTALL_PLUGINS` chứa các plugin cửa hàng chọn sẵn khi dựng hệ thống. Ghi id plugin, phân tách bằng dấu phẩy. Danh sách mở bán SME có ở [go-live-sme §2](../20-roadmap/go-live-sme.md#2-ma-trận-plugin-lúc-mở-bán) và trong `.env.example`. Khi chạy lại, plugin đã có bản ghi được giữ nguyên, kể cả plugin đang tắt. Muốn bật thêm plugin về sau, chạy `vani:plugin:install <id>` rồi `vani:plugin:enable <id>`, sau đó cấu hình ở Admin → Cài đặt.
 
 **Không chạy ở production:** `migrate:fresh`, `migrate:refresh`, `db:seed`. `DemoSeeder` cũng tự từ chối khi `APP_ENV=production`.

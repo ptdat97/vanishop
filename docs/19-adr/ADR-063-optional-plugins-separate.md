@@ -2,6 +2,7 @@
 
 - Trạng thái: **Accepted** · Ngày: 2026-12-27 · Người quyết định: Owner
 - Code: giai đoạn 1 (tách ranh giới), 2 (repo riêng) và 3 (deploy) **Implemented**; chưa deploy thật lần nào. Tiến độ: [kế hoạch](../../.ai/plans/2026-12-27-split-optional-plugins.md).
+- Sửa đổi bởi: [ADR-064](ADR-064-market-plugins-optional.md) — bốn plugin thị trường Việt Nam (`bundled`) cũng ở `custom/plugin`.
 - Sửa đổi: [ADR-003](ADR-003-plugin-architecture.md) (nơi đặt plugin), [ADR-026](ADR-026-plugin-deploy-via-code.md) ("một repo"). Bổ sung: [ADR-029](ADR-029-commerce-microkernel.md), [ADR-055](ADR-055-laravel-first-simplification.md).
 
 ## Context

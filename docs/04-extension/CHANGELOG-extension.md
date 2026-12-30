@@ -10,6 +10,7 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Phá vỡ — nơi đặt plugin thị trường Việt Nam ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)):** `vani.compliance-vn`, `vani.phone-vn`, `vani.provinces-vn`, `vani.tax-vn-vat` chuyển từ `custom/plugin-base` sang `custom/plugin` (repo `vanishop-plugins`); id, namespace, cấu hình và `bundled` giữ nguyên. Plugin khác không cần sửa. **Khi deploy:** lấy hai repo cùng lúc, chạy `composer dump-autoload` và `php artisan optimize`. Cài Core không có `vanishop-plugins` thì không có VAT và danh mục tỉnh/phường.
 - **Đổi hành vi — `Storefront\Contracts\SharedPageData`:** khi `VANI_PAGE_CACHE=off`, dữ liệu dùng chung an toàn được ghi nhớ trong cùng request để tránh tính/query lặp; không đọc hoặc ghi store cache giữa các request. Giá trị đánh dấu `uncacheable` tiếp tục được tính lại. Plugin không cần sửa.
 
 - **Mới — `Catalog\Contracts\ProductLinks`** (`#[PluginApi]`): `forProducts($productIds)` trả liên kết sản phẩm nhân viên nhập theo mã loại, đọc theo lô. Plugin không cần sửa.

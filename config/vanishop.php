@@ -412,7 +412,7 @@ return [
 
     /*
     | COD, chuyển khoản, phí giao cố định, VAT VN là plugin hệ thống (ADR-029) — cấu hình nằm trong
-    | custom/plugin-base/{Cod,BankTransfer,ShippingFlatRate,TaxVnVat}/Config và Admin → Cấu hình.
+    | custom/plugin-base/{Cod,BankTransfer,ShippingFlatRate}/Config, custom/plugin/TaxVnVat/Config và Admin → Cấu hình.
     */
 
     'payment' => [
