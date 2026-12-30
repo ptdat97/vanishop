@@ -298,7 +298,7 @@ Tiền chỉ đổi qua `vani.service.checkout.totals`, `PricingStrategy`/bảng
 | `adminRoutes()` | `/{đường dẫn Admin}/plugins/{slug}/…` (Inertia): Implemented |
 | `publishHooks(file)` | Plugin công bố hook cho plugin khác (cùng định dạng `hooks.php` của Core, tên bắt đầu bằng id plugin); plugin dùng khai `requires.plugins` — Implemented, tham chiếu `vani.bundles` |
 | `schedule(fn (Schedule $s) => …)` | Tác vụ định kỳ, chỉ chạy khi plugin bật ở ít nhất một phạm vi — Implemented (0.3) |
-| `NotificationCatalog::define()` (contract Notification) | Loại tin + biến + mẫu mặc định theo kênh; mẫu trong DB thắng — Implemented (0.3) |
+| `NotificationCatalog::define()` (contract Notification) | Loại tin + biến + mẫu mặc định theo kênh; mẫu trong DB thắng — Implemented (0.3). `NotificationType::$relevance` (tuỳ chọn): class `RelevanceCheck`, Core gọi ngay trước mỗi lần gửi để bỏ tin không còn đúng; plugin: `vani.abandoned-cart`, `vani.wishlist`, `vani.loyalty` |
 | `adminFormSection(resource, key, label, fields, load, save)` | Phần form của plugin trên form tạo/sửa của Core (`product`); `save` trong transaction lưu của Core; input `extensions.<id-plugin-dạng-slug>.<key>.<field>` — Implemented (0.3.2) |
 | `adminColumn(resource, key, label, resolve)` | Cột trên danh sách (`product`, `order`, `customer`; từ 0.4.59: `shipment`, `return`, `payment`, `promotion`, `stock`, `price_list_item`), `resolve` nhận cả trang id — Implemented (0.3.2) |
 | `adminFilter(resource, key, label, options, apply)` | Bộ lọc danh sách, `apply` trả id thoả (giao nhau giữa các bộ lọc) — Implemented (0.3.2) |

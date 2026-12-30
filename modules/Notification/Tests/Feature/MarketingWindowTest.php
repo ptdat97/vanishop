@@ -9,12 +9,16 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Notification\Application\DeliverySettings;
 use Modules\Notification\Application\FailedNotifications;
 use Modules\Notification\Application\MarketingWindow;
+use Modules\Notification\Application\SendNotificationJob;
 use Modules\Notification\Contracts\Data\NotificationRequest;
+use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\Data\Recipient;
+use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Contracts\NotificationChannel;
 use Modules\Notification\Contracts\Notifier;
 use Modules\Notification\Persistence\Models\NotificationLog;
 use Modules\Notification\Persistence\Models\NotificationTemplate;
+use Modules\Notification\Tests\Feature\Fixtures\FakeRelevanceCheck;
 use Modules\Notification\Tests\Feature\Fixtures\FakeSmsChannel;
 
 require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
@@ -27,6 +31,9 @@ beforeEach(function () {
     FakeSmsChannel::$sent = [];
     FakeSmsChannel::$results = [];
     app(Extensions::class)->tag([FakeSmsChannel::class], NotificationChannel::TAG);
+    FakeRelevanceCheck::$asked = [];
+    FakeRelevanceCheck::$answer = true;
+    $this->checked = fn () => app(NotificationCatalog::class)->define(new NotificationType('promo', 'Ưu đãi', relevance: FakeRelevanceCheck::class));
     NotificationTemplate::query()->create(['type' => 'promo', 'channel' => 'sms', 'locale' => 'vi', 'subject' => null, 'body' => 'Giảm 30%']);
     $this->customer = H::account();
     app(ConsentService::class)->set($this->customer->id, 'sms', 'marketing', true, 'test');
@@ -66,6 +73,61 @@ it('khách huỷ nhận tin trong lúc chờ thì không gửi', function () {
     ($this->at)('2026-12-27 08:00');
     app(MarketingWindow::class)->release();
     expect(FakeSmsChannel::$sent)->toBe([])->and(($this->log)()->only(['status', 'error']))->toBe(['status' => 'skipped', 'error' => 'consent.missing']);
+});
+
+it('bên tạo tin kiểm lại lúc gửi: còn đúng thì gửi, hết đúng thì bỏ qua và Admin thấy lý do', function (bool $relevant) {
+    ($this->checked)();
+    ($this->at)('2026-12-26 23:00');
+    ($this->send)('promo:a:b');
+    expect(FakeRelevanceCheck::$asked)->toBe([]);
+
+    FakeRelevanceCheck::$answer = $relevant;
+    ($this->at)('2026-12-27 07:00');
+    app(MarketingWindow::class)->release();
+
+    expect(FakeSmsChannel::$sent)->toHaveCount($relevant ? 1 : 0)
+        ->and(($this->log)('promo:a:b')->only(['status', 'attempts', 'error']))->toBe($relevant
+            ? ['status' => 'sent', 'attempts' => 1, 'error' => null]
+            : ['status' => 'skipped', 'attempts' => 0, 'error' => SendNotificationJob::OUTDATED])
+        ->and(FakeRelevanceCheck::$asked)->toHaveCount(1)
+        ->and((array) FakeRelevanceCheck::$asked[0])->toBe(['type' => 'promo', 'key' => 'promo:a:b', 'customerId' => $this->customer->id]);
+
+    if (! $relevant) {
+        $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'notifications.view'])->create(), 'staff')
+            ->get('/admin/notifications/logs')->assertInertia(fn (Assert $page) => $page->where('logs.0.error', 'Không còn đúng nên không gửi'));
+    }
+})->with([true, false]);
+
+it('tin hết đúng thì kênh dự phòng cũng không gửi', function () {
+    ($this->checked)();
+    ($this->at)('2026-12-26 23:00');
+    ($this->send)();
+    $log = ($this->log)();
+    $log->update(['group_key' => 'promo:1']);
+    $standby = $log->replicate()->fill(['channel' => 'mail', 'idempotency_key' => 'promo:1:mail', 'position' => 1, 'status' => NotificationLog::STANDBY, 'error' => null]);
+    $standby->save();
+
+    FakeRelevanceCheck::$answer = false;
+    ($this->at)('2026-12-27 07:00');
+    app(MarketingWindow::class)->release();
+    expect($standby->refresh()->only(['status', 'error']))->toBe(['status' => 'skipped', 'error' => SendNotificationJob::OUTDATED]);
+});
+
+it('kiểm lại bị lỗi thì không gửi, để thử lại', function () {
+    ($this->checked)();
+    ($this->at)('2026-12-26 23:00');
+    ($this->send)();
+    FakeRelevanceCheck::$answer = null;
+    ($this->at)('2026-12-27 07:00');
+    app(MarketingWindow::class)->release();
+
+    $log = ($this->log)();
+    expect(FakeSmsChannel::$sent)->toBe([])->and($log->only(['status', 'attempts']))->toBe(['status' => 'queued', 'attempts' => 1])
+        ->and($log->error)->toContain('Không đọc được giỏ');
+
+    FakeRelevanceCheck::$answer = true;
+    SendNotificationJob::dispatch($log->id);
+    expect(FakeSmsChannel::$sent)->toHaveCount(1)->and($log->refresh()->status)->toBe('sent');
 });
 
 it('tin giao dịch gửi ngay cả ban đêm', function () {

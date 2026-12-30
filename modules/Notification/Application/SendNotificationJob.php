@@ -10,10 +10,13 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
+use Modules\Notification\Contracts\Data\PendingNotification;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Data\SendResult;
+use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Persistence\Models\NotificationLog;
 use Modules\Notification\Persistence\Models\NotificationTemplate;
 use Throwable;
@@ -25,6 +28,9 @@ use Throwable;
 final class SendNotificationJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
+
+    /** Bên tạo tin báo điều kiện của tin không còn đúng (`RelevanceCheck`). */
+    public const string OUTDATED = 'notification.outdated';
 
     public int $tries = 5;
 
@@ -71,14 +77,24 @@ final class SendNotificationJob implements ShouldQueue
         App::setLocale((string) (NotificationTemplate::query()->whereKey($log->template_id)->value('locale') ?? $workerLocale));
 
         try {
-            $result = $channel === null
-                ? SendResult::permanent("channel.unavailable:{$log->channel}")
-                : $channel->send($this->message($log, $attempt));
+            $result = match (true) {
+                $channel === null => SendResult::permanent("channel.unavailable:{$log->channel}"),
+                ! $this->stillRelevant($log) => null,
+                default => $channel->send($this->message($log, $attempt)),
+            };
         } catch (Throwable $exception) {
             report($exception);
             $result = SendResult::retryable($exception::class.': '.$exception->getMessage());
         } finally {
             App::setLocale($workerLocale);
+        }
+
+        if ($result === null) {
+            $log->update(['status' => NotificationLog::SKIPPED, 'error' => self::OUTDATED]);
+            $fallback->discard($log, self::OUTDATED);
+            $messages->forgetIfAnonymized($log);
+
+            return;
         }
 
         if ($result->isSent()) {
@@ -110,6 +126,15 @@ final class SendNotificationJob implements ShouldQueue
 
         Log::warning('Gửi thông báo thất bại.', ['log_id' => $log->id, 'channel' => $log->channel, 'type' => $log->type, 'error' => $result->error]);
         $messages->forgetIfAnonymized($log);
+    }
+
+    private function stillRelevant(NotificationLog $log): bool
+    {
+        $check = (app(NotificationCatalog::class)->types()[$log->type] ?? null)?->relevance;
+
+        return $check === null || app($check)->stillRelevant(
+            new PendingNotification($log->type, Str::beforeLast($log->idempotency_key, ":{$log->channel}"), $log->customer_id),
+        );
     }
 
     private function message(NotificationLog $log, int $attempt): OutgoingMessage

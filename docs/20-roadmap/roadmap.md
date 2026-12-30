@@ -169,7 +169,7 @@ Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-0
 | Đợt | Việc | Vì sao | Xong khi |
 |---|---|---|---|
 | **1. CI xanh lại** ✅ 2026-12-30 | Sửa test, kiểu, file publish thừa, vá bốn gói bảo mật; xanh từ `c0a12b100` | `main` đỏ từ 2026-12-28 nên lỗi mới bị lẫn, và cổng deploy từ chối mọi bản | CI của Core đạt đủ job trên `main` |
-| **2. Core đủ cho khách và nhân viên** | a. ✅ Email HTML theo giao diện cửa hàng ([notification §2](../03-domains/notification.md)) · b. Tin quảng cáo giữ qua đêm kiểm lại điều kiện trước khi gửi (L163) · c. Form đăng ký mở đúng bản chính sách đã công bố (L162), một chỗ báo thiếu link chính sách (L165) | Email là kênh báo khách duy nhất khi không có Zalo; b, c tránh gửi sai và ghi sai bản khách đã đồng ý | Có test cho từng việc; L162, L163 (1), L165 đóng |
+| **2. Core đủ cho khách và nhân viên** | a. ✅ Email HTML theo giao diện cửa hàng ([notification §2](../03-domains/notification.md)) · b. ✅ Tin quảng cáo giữ qua đêm kiểm lại điều kiện trước khi gửi (L163) · c. Form đăng ký mở đúng bản chính sách đã công bố (L162), một chỗ báo thiếu link chính sách (L165) | Email là kênh báo khách duy nhất khi không có Zalo; b, c tránh gửi sai và ghi sai bản khách đã đồng ý | Có test cho từng việc; L162, L163 (1), L165 đóng |
 | **3. Tiền và đổi trả** | a. `GET /me/returns` cho tài khoản khách · b. Hoàn tiền hai bước, tắt mặc định | a là phần Storefront API còn thiếu; b chỉ làm khi cửa hàng tách người duyệt | Bất biến tiền giữ nguyên, có test hai chế độ của b |
 | **4. Cổng A trên hạ tầng thật** | P0-2, P0-3, P0-5, P0-6, P0-7 ([modernization-roadmap](modernization-roadmap.md#3-p0--trước-mở-bán-mềm-must-have)) | Phần code đã xong; còn máy chủ, người trực và nhân viên thật | Điều kiện cổng A đạt |
 

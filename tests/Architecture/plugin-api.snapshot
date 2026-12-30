@@ -668,9 +668,11 @@ class Modules\Notification\Contracts\Data\NotificationRequest
 class Modules\Notification\Contracts\Data\NotificationType
   __construct(string $code, string $label, array $variables = array (
 ), array $defaults = array (
-))
+), ?string $relevance = NULL)
 class Modules\Notification\Contracts\Data\OutgoingMessage
   __construct(int $logId, string $idempotencyKey, string $type, Modules\Notification\Contracts\Data\Recipient $recipient, ?string $subject, ?string $body, array $meta, int $attempt)
+class Modules\Notification\Contracts\Data\PendingNotification
+  __construct(string $type, string $key, ?int $customerId)
 class Modules\Notification\Contracts\Data\Recipient
   __construct(?string $phone = NULL, ?string $email = NULL, ?string $name = NULL, ?int $customerId = NULL, ?string $locale = NULL)
 class Modules\Notification\Contracts\Data\SendResult
@@ -691,6 +693,8 @@ interface Modules\Notification\Contracts\NotificationChannel
   send(Modules\Notification\Contracts\Data\OutgoingMessage $message): Modules\Notification\Contracts\Data\SendResult
 interface Modules\Notification\Contracts\Notifier
   notify(Modules\Notification\Contracts\Data\NotificationRequest $request): array
+interface Modules\Notification\Contracts\RelevanceCheck
+  stillRelevant(Modules\Notification\Contracts\Data\PendingNotification $notification): bool
 interface Modules\Ordering\Contracts\ConfirmationChannel [experimental]
   const TAG = 'vani.ordering.confirmation_channels'
   code(): string

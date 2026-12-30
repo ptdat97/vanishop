@@ -56,10 +56,11 @@ final class DeliveryFallback
         return true;
     }
 
-    public function discard(NotificationLog $sent): void
+    /** Tin đã xong (gửi được, hoặc không còn đúng): các kênh dự phòng còn lại không gửi nữa. */
+    public function discard(NotificationLog $done, string $reason = self::NOT_NEEDED): void
     {
-        if ($sent->group_key !== null) {
-            $this->standby($sent->group_key)->update(['status' => NotificationLog::SKIPPED, 'error' => self::NOT_NEEDED]);
+        if ($done->group_key !== null) {
+            $this->standby($done->group_key)->update(['status' => NotificationLog::SKIPPED, 'error' => $reason]);
         }
     }
 
