@@ -205,3 +205,11 @@ it('lọc, sắp xếp và khoảng giá theo giá bán khách thấy (gồm sal
         ->and(collect($list('?sort=price_asc')->json('data'))->pluck('slug')->all())->toBe(['dam-lua-den', 'ao-thun-urbanx'])
         ->and(collect($list('')->json('meta.filters'))->firstWhere('key', 'price')['range'])->toBe(['min' => 100_000, 'max' => 150_000]);
 });
+
+it('trang danh sách: thương hiệu đọc một lần cho thẻ và bộ lọc; danh mục lấy từ cây đã đọc', function () {
+    DB::enableQueryLog();
+    $this->get('/danh-muc/dam-vay')->assertOk()->assertSee('Lumière');
+    $count = fn (string $table): int => count(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "'.$table.'"')));
+
+    expect($count('brands'))->toBe(1)->and($count('categories'))->toBe(1);
+});

@@ -204,8 +204,11 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         }
 
         $activeIds = array_map('intval', array_column(array_filter($product['variants'], fn (array $variant): bool => $variant['is_active']), 'id'));
-        $resolved = $this->resolve($activeIds, $now);
-        $stock = $this->stock(array_keys($resolved));
+        // Sản phẩm liên kết đọc trước để giá và tồn của mọi SKU trên trang tra một lượt.
+        $linked = $this->linkedItems($product['links'] ?? [], $locale, $now);
+        $prices = $this->resolve(array_values(array_unique([...$activeIds, ...array_merge(...array_column($linked, 'variant_ids'))])), $now);
+        $resolved = array_intersect_key($prices, array_flip($activeIds));
+        $stock = array_intersect_key($this->stock(array_keys($prices)), $resolved);
         $lowStock = $this->lowStock->forProduct((int) $product['id'], array_values(array_filter((array) ($product['breadcrumb'] ?? []), 'is_array')));
         $hidden = $this->visibility->hidden();
 
@@ -260,7 +263,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
             'max_quantity' => max(1, (int) $this->settings->get('core', CartSettings::MAX_LINE_QUANTITY)),
             'is_purchasable' => array_filter($product['variants'], $buyable) !== [],
         ];
-        $product['links'] = $this->links($product['links'] ?? [], $locale, $now);
+        $product['links'] = $this->links($product['links'] ?? [], $linked, $now);
         unset($product['variant_ids']);
 
         $product = $this->enrichment->applyOne('product', $product);
@@ -395,19 +398,32 @@ final class ProductViews implements CustomerProductPrices, ProductCards
     }
 
     /**
-     * Sản phẩm liên kết → thẻ sản phẩm (một lần truy vấn cho mọi loại); loại không còn sản phẩm hiển thị bị bỏ.
+     * Sản phẩm liên kết đang hiển thị (một lần truy vấn cho mọi loại).
      *
      * @param  list<array{code: string, name: string|null, product_ids: list<int>}>  $links
+     * @return list<array<string, mixed>>
+     */
+    private function linkedItems(array $links, string $locale, int $now): array
+    {
+        $ids = array_values(array_unique(array_merge(...array_column($links, 'product_ids'))));
+
+        return $ids === [] ? [] : $this->catalog->productsByIds($ids, $locale, $now);
+    }
+
+    /**
+     * Sản phẩm liên kết → thẻ sản phẩm; loại không còn sản phẩm hiển thị bị bỏ.
+     *
+     * @param  list<array{code: string, name: string|null, product_ids: list<int>}>  $links
+     * @param  list<array<string, mixed>>  $items  {@see self::linkedItems()}
      * @return list<array{code: string, name: string|null, products: list<array<string, mixed>>}>
      */
-    private function links(array $links, string $locale, int $now): array
+    private function links(array $links, array $items, int $now): array
     {
-        $ids = array_values(array_unique(array_merge(...array_column($links, 'product_ids') ?: [[]])));
-        if ($ids === []) {
+        if ($items === []) {
             return [];
         }
 
-        $cards = array_column($this->cards($this->catalog->productsByIds($ids, $locale, $now), $now), null, 'id');
+        $cards = array_column($this->cards($items, $now), null, 'id');
 
         $result = [];
         foreach ($links as $link) {

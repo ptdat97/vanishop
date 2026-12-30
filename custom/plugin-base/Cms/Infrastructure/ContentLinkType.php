@@ -56,9 +56,7 @@ abstract class ContentLinkType implements LinkType
         $missing = array_values(array_filter($ids, fn (int $id): bool => ! array_key_exists("{$locale}|{$id}", $this->resolved)));
         if ($missing !== []) {
             // Menu trỏ tới nội dung hẹn giờ: mục hiện đúng lúc đăng.
-            app(PublishSchedule::class)->limitPageCache($this->query()->getModel()::class);
-
-            $found = $this->query()->published()->withTexts($locale)->whereIn('id', $missing)->get()
+            $found = app(PublishSchedule::class)->live($this->query()->publishedOrScheduled()->withTexts($locale)->whereIn('id', $missing)->get())
                 ->mapWithKeys(fn (Content $content): array => [(int) $content->id => ['url' => $this->url($content->slugIn($locale), $locale), 'label' => (string) $content->text('title', $locale)]])
                 ->all();
             foreach ($missing as $id) {

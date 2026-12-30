@@ -72,6 +72,9 @@ final class LayoutComposer
     private function shell(string $locale, bool $pageCache, array $themeSettings): array
     {
         $footer = $themeSettings['footer'] ?? [];
+        // Link chính sách ở chân trang thanh toán; chỉ trang đó dùng nên trang khác không tra.
+        $checkout = $this->request->routeIs('storefront.checkout*', 'storefront.*.checkout*');
+        $this->menus->preload(['header', 'mobile', ...self::FOOTER_MENUS, ...($checkout ? ['checkout'] : [])], $locale);
         $headerMenu = $this->menus->items('header', $locale);
         $footerMenus = [];
         $footerTitles = [];
@@ -104,8 +107,7 @@ final class LayoutComposer
                 // Vị trí chưa xuất bản bị bỏ; không vị trí nào → theme hiện link mặc định.
                 'footer' => $footerMenus,
                 'footer_titles' => $footerTitles,
-                // Link chính sách ở chân trang thanh toán; chỉ trang đó dùng nên trang khác không tra.
-                'checkout' => $this->request->routeIs('storefront.checkout*', 'storefront.*.checkout*') ? $this->menus->items('checkout', $locale) ?? [] : [],
+                'checkout' => $checkout ? $this->menus->items('checkout', $locale) ?? [] : [],
             ],
             'search_query' => $this->request->routeIs('storefront.search', 'storefront.*.search') ? (string) $this->request->query('q', '') : '',
             'account' => [

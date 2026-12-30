@@ -120,7 +120,8 @@ final class StockAvailability implements AvailabilityReader
             ->get(['stock_levels.variant_id', 'stock_levels.location_id', 'stock_levels.on_hand', 'stock_levels.reserved', 'stock_levels.safety_stock']);
 
         $topUpLocation = $this->locations->topUpLocation();
-        $allowances = $topUpLocation === null ? [] : array_map(fn (mixed $allowance): int => $allowance->limit, $this->backorders->allowances($variantIds));
+        $untracked = $topUpLocation === null ? [] : $this->variants->untrackedInventory($variantIds);
+        $allowances = $topUpLocation === null ? [] : array_map(fn (mixed $allowance): int => $allowance->limit, $this->backorders->allowances($variantIds, $untracked));
         $standard = array_fill_keys($variantIds, 0);
         $byLocation = array_fill_keys($variantIds, []);
         $backorderCounted = [];
@@ -150,7 +151,7 @@ final class StockAvailability implements AvailabilityReader
         // Không theo dõi tồn: luôn bán được khi có kho online do VaniShop quản lý tồn để bù (ReservationService); không có thì
         // tính như sản phẩm thường để giỏ/checkout không hứa bán được rồi giữ hàng thất bại.
         if ($topUpLocation !== null) {
-            foreach ($this->variants->untrackedInventory($variantIds) as $variantId) {
+            foreach ($untracked as $variantId) {
                 $standard[$variantId] = self::UNLIMITED;
                 $byLocation[$variantId][$topUpLocation] = self::UNLIMITED;
             }

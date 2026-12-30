@@ -36,9 +36,8 @@ final class Navigation
         }
         /** @var array{header: list<array{label: string, slug: string}>, footer: list<array{label: string, slug: string}>} $data */
         $data = $this->shared->remember(CmsServiceProvider::TAG_NAVIGATION.':'.$locale, function () use ($locale): array {
-            $this->schedule->limitPageCache(Page::class);
-            $pages = Page::query()->published()->where(fn (Builder $query) => $query->where('show_in_header', true)->orWhere('show_in_footer', true))
-                ->withTexts($locale)->orderBy('sort_order')->orderBy('title')->get(['id', 'title', 'slug', 'show_in_header', 'show_in_footer']);
+            $pages = $this->schedule->live(Page::query()->publishedOrScheduled()->where(fn (Builder $query) => $query->where('show_in_header', true)->orWhere('show_in_footer', true))
+                ->withTexts($locale)->orderBy('sort_order')->orderBy('title')->get(['id', 'title', 'slug', 'show_in_header', 'show_in_footer', 'status', 'published_at']));
             $link = fn (Page $page): array => ['label' => (string) $page->text('title', $locale), 'slug' => $page->slugIn($locale)];
 
             return [

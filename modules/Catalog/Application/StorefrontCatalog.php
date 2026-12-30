@@ -124,6 +124,9 @@ final class StorefrontCatalog implements CatalogReader
     {
         $brand = Brand::query()->with('translations')->where('slug', $slug)->where('status', Brand::ACTIVE)->first();
         $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY, ...($brand === null ? [] : ['brand:'.$brand->id]));
+        if ($brand !== null) {
+            $this->products->rememberBrand($brand);
+        }
 
         return $brand === null ? null : [...$this->brandView($brand), 'meta_title' => $brand->meta_title, 'meta_description' => $brand->meta_description];
     }
@@ -201,7 +204,8 @@ final class StorefrontCatalog implements CatalogReader
     private function toSearchQuery(ProductFilters $filters, string $locale): ProductSearchQuery
     {
         $categoryId = $filters->categorySlug === null ? null
-            : (Category::query()->whereLocalizedSlug($filters->categorySlug, $locale)->where('status', 'active')->orderBy('id')->value('id') ?? -1);
+            : ($this->find($this->categories->loadedActive($locale) ?? [], $filters->categorySlug)['id']
+                ?? Category::query()->whereLocalizedSlug($filters->categorySlug, $locale)->where('status', 'active')->orderBy('id')->value('id') ?? -1);
         $collectionId = $filters->collectionSlug === null ? null
             : (ProductCollection::query()->wherePublishedSlug($filters->collectionSlug, $locale)->value('id') ?? -1);
 
@@ -462,8 +466,10 @@ final class StorefrontCatalog implements CatalogReader
             return [];
         }
 
-        return Brand::query()->with('translations')->whereIn('id', array_keys($counts))->where('status', Brand::ACTIVE)->orderBy('position')->orderBy('slug')->get()
+        return collect($this->products->brandsByIds(array_keys($counts)))
+            ->filter(fn (Brand $brand): bool => $brand->status === Brand::ACTIVE)
+            ->sortBy([['position', 'asc'], ['slug', 'asc']])
             ->map(fn (Brand $brand): array => ['slug' => $brand->slug, 'name' => $brand->name, 'count' => $counts[$brand->id] ?? 0])
-            ->all();
+            ->values()->all();
     }
 }

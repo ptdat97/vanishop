@@ -38,6 +38,16 @@ final class CategoryTreeQuery
     }
 
     /**
+     * Cây đang hiện nếu request đã đọc; null = chưa đọc (không tự đọc).
+     *
+     * @return list<CategoryNode>|null
+     */
+    public function loadedActive(string $locale): ?array
+    {
+        return $this->memo["active|{$locale}"] ?? null;
+    }
+
+    /**
      * Danh mục đang hiện theo thứ tự duyệt cây (cha trước con), chỉ id, slug và tên — cho gợi ý tìm kiếm. Như `tree`: danh mục
      * có cha bị ẩn cũng bị ẩn theo.
      *

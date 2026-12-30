@@ -23,6 +23,7 @@ use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\Builder\BuilderEngine;
+use Modules\Storefront\Application\Menus\MenuRepository;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Application\Seo\SitemapFilesCache;
 use Modules\Storefront\Testing\LinkTypeContract;
@@ -38,6 +39,7 @@ use Plugin\Cms\Infrastructure\PageLinkType;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
 use Plugin\Cms\Persistence\Post;
+use Tests\Support\QueryLog;
 
 function cmsPage(array $attributes = []): Page
 {
@@ -475,4 +477,24 @@ it('nội dung hẹn giờ đăng: trang đã cache (khối bài viết, danh s�
 
     $later(10);
     $this->get('/tin-tuc')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Trang hẹn giờ');
+});
+
+it('link menu tới trang hẹn giờ: hiện đúng lúc đăng dù trang đã cache; không cần truy vấn riêng để biết mốc đăng', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    $page = cmsPage(['slug' => 'khai-truong', 'title' => 'Khai trương', 'published_at' => now()->addMinutes(10)]);
+    $menus = app(MenuRepository::class);
+    $menus->saveDraft('footer_1', [['id' => 'a', 'link' => ['type' => 'page', 'value' => (string) $page->id], 'label' => [], 'badge' => null, 'enabled' => true, 'children' => []]]);
+    $menus->publish('footer_1');
+    $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    app()->forgetScopedInstances();
+
+    DB::enableQueryLog();
+    $this->get('/thuong-hieu')->assertHeader('X-Vani-Cache', 'MISS')->assertDontSee('Khai trương');
+    expect(array_filter(QueryLog::queries(), fn (string $sql): bool => str_starts_with($sql, 'select "published_at"')))->toBe([]);
+    $this->get('/thuong-hieu')->assertHeader('X-Vani-Cache', 'HIT');
+
+    $this->travel(11)->minutes();
+    Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->getTimestamp(), 3600);
+    app()->forgetScopedInstances();
+    $this->get('/thuong-hieu')->assertHeader('X-Vani-Cache', 'MISS')->assertSee('Khai trương');
 });

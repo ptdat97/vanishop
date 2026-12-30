@@ -40,15 +40,30 @@ final class MenuPresenter
      */
     public function items(string $location, string $locale): ?array
     {
-        $this->pageTags->add('menu:'.$location);
-        $key = "{$locale}|{$location}";
-        if (array_key_exists($key, $this->memo)) {
-            return $this->memo[$key];
+        $this->preload([$location], $locale);
+
+        return $this->memo["{$locale}|{$location}"];
+    }
+
+    /**
+     * Dựng mọi vị trí trang cần trong một lượt: link cùng loại và ảnh của các menu chung một truy vấn.
+     *
+     * @param  list<string>  $locations
+     */
+    public function preload(array $locations, string $locale): void
+    {
+        $this->pageTags->add(...array_map(fn (string $location): string => 'menu:'.$location, $locations));
+        $missing = array_values(array_filter($locations, fn (string $location): bool => ! array_key_exists("{$locale}|{$location}", $this->memo)));
+        if ($missing === []) {
+            return;
         }
 
         // Menu giống nhau ở mọi trang: dựng một lần cho các trang MISS sau (§6b L91) — link (danh mục, bộ sưu tập, sản phẩm,
         // trang nội dung) và ảnh không tra lại ở mỗi trang.
-        return $this->memo[$key] = $this->shared->remember("storefront:menu:{$location}:{$locale}", fn (): ?array => $this->build($location, $locale));
+        $menus = $this->shared->remember('storefront:menu:'.implode(',', $missing).":{$locale}", fn (): array => $this->build($missing, $locale));
+        foreach ($missing as $location) {
+            $this->memo["{$locale}|{$location}"] = $menus[$location];
+        }
     }
 
     public function title(string $location, string $locale): ?string
@@ -63,25 +78,34 @@ final class MenuPresenter
     }
 
     /**
-     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null
+     * @param  list<string>  $locations
+     * @return array<string, list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null> vị trí => mục
      */
-    private function build(string $location, string $locale): ?array
+    private function build(array $locations, string $locale): array
     {
-        $items = $this->menus->published($location);
-        if ($items === null) {
-            return null;
-        }
-
+        $now = StoreClock::now()->format('Y-m-d\TH:i');
+        $published = [];
         $targets = [];
         $mediaIds = [];
-        $this->collect($items, $targets, $mediaIds);
-        $resolved = $this->links->resolveMany($targets, $locale);
+        foreach ($locations as $location) {
+            $published[$location] = $this->menus->published($location);
+            $targets[$location] = [];
+            if ($published[$location] !== null) {
+                $this->collect($published[$location], $targets[$location], $mediaIds);
+                $this->limitPageCache($published[$location], $now);
+            }
+        }
+
+        // Id mục chỉ duy nhất trong một menu: gộp để tra một lượt, sau đó mỗi menu lấy lại kết quả đã nhớ của mình.
+        $this->links->resolveMany(array_merge(...array_map('array_values', array_values($targets))), $locale);
         $images = $mediaIds === [] ? [] : $this->media->find(array_values(array_unique($mediaIds)));
 
-        $now = StoreClock::now()->format('Y-m-d\TH:i');
-        $this->limitPageCache($items, $now);
+        $menus = [];
+        foreach ($published as $location => $items) {
+            $menus[$location] = $items === null ? null : $this->present($items, $this->links->resolveMany($targets[$location], $locale), $images, $locale, $now);
+        }
 
-        return $this->present($items, $resolved, $images, $locale, $now);
+        return $menus;
     }
 
     /**

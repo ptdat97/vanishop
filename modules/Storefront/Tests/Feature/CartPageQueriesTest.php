@@ -2,12 +2,16 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\Catalog\Application\Products\ProductLinkService;
 use Modules\Catalog\Contracts\CatalogReader;
+use Modules\Catalog\Persistence\Models\LinkType;
+use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Inventory\Contracts\AvailabilityReader;
+use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
@@ -323,3 +327,17 @@ final class StockReadingProductEnricher implements StorefrontEnricher
         return $result;
     }
 }
+
+it('trang sản phẩm: giá và tồn của sản phẩm chính với sản phẩm liên kết tra chung một lượt', function () {
+    ['s' => $s, 'brand' => $brand, 'location' => $location] = C::store();
+    [$skirt] = P::variants(T::product($brand->id, ['name' => 'Chân váy xoè']), ['F']);
+    P::priceList(['code' => 'vay'], [$skirt->id => [210_000]]);
+    I::stock($location, $skirt->id, 5);
+    T::seed(fn () => app(ProductLinkService::class)->link($s->product, LinkType::factory()->create(['code' => 'similar']), [$skirt->product->product_code], oneWay: true));
+    app()->forgetScopedInstances();
+
+    DB::enableQueryLog();
+    $this->get("/san-pham/{$s->product->slug}")->assertOk()->assertSee('Chân váy xoè')->assertSee('210.000')->assertSee('300.000');
+
+    expect(cartQueryCounter()('prices'))->toBe(1)->and(cartQueryCounter()('stock_levels'))->toBe(1);
+});

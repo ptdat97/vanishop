@@ -44,6 +44,16 @@ abstract class Content extends Model
         $query->where('status', self::PUBLISHED)->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
+    /**
+     * Đã đăng hoặc đang hẹn giờ đăng: đọc một lượt rồi tách bằng `PublishSchedule::live()`.
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopePublishedOrScheduled(Builder $query): void
+    {
+        $query->where('status', self::PUBLISHED)->whereNotNull('published_at');
+    }
+
     public function isPublic(): bool
     {
         return $this->status === self::PUBLISHED && $this->published_at !== null && $this->published_at->lte(now());

@@ -22,6 +22,9 @@ final class EloquentCatalogLookup implements CatalogLookup
     /** @var array<string, array{id: int, slug?: string, name: string, visible?: bool}|null> */
     private array $visibleMemo = [];
 
+    /** @var array<int, ProductCollection|null> bộ sưu tập đang hiện đã đọc trong request; null = không có hoặc đang ẩn */
+    private array $collections = [];
+
     public function __construct(
         private readonly CategoryTreeQuery $categories,
         private readonly PageCacheTags $pageTags,
@@ -39,8 +42,10 @@ final class EloquentCatalogLookup implements CatalogLookup
         if ($missing !== []) {
             $found = match ($kind) {
                 'category' => $this->visibleCategories($missing, $locale),
-                'collection' => ProductCollection::query()->with('translations')->whereIn('id', $missing)->where('status', 'active')->get()
-                    ->map(fn (ProductCollection $collection): array => ['id' => $collection->id, 'slug' => $collection->slugFor($locale), 'name' => (string) $collection->translate('name', $locale)])->all(),
+                'collection' => array_values(array_map(
+                    fn (ProductCollection $collection): array => ['id' => $collection->id, 'slug' => $collection->slugFor($locale), 'name' => (string) $collection->translate('name', $locale)],
+                    $this->activeCollections($missing),
+                )),
                 'brand' => array_values(array_map(fn (Brand $brand): array => [
                     'id' => $brand->id,
                     'slug' => $brand->slug,
@@ -73,12 +78,30 @@ final class EloquentCatalogLookup implements CatalogLookup
             return [];
         }
 
-        return ProductCollection::query()->whereIn('id', $ids)->where('status', 'active')->whereNotNull('image_media_id')
-            ->get(['id', 'image_media_id', 'image_mobile_media_id'])
-            ->mapWithKeys(fn (ProductCollection $collection): array => [$collection->id => [
+        return array_map(
+            fn (ProductCollection $collection): array => [
                 'desktop' => (int) $collection->image_media_id,
                 ...($collection->image_mobile_media_id === null ? [] : ['mobile' => $collection->image_mobile_media_id]),
-            ]])->all();
+            ],
+            array_filter($this->activeCollections($ids), fn (ProductCollection $collection): bool => $collection->image_media_id !== null),
+        );
+    }
+
+    /**
+     * @param  list<int>  $ids
+     * @return array<int, ProductCollection>
+     */
+    private function activeCollections(array $ids): array
+    {
+        $missing = array_values(array_filter($ids, fn (int $id): bool => ! array_key_exists($id, $this->collections)));
+        if ($missing !== []) {
+            $found = ProductCollection::query()->with('translations')->whereIn('id', $missing)->where('status', 'active')->get()->keyBy('id');
+            foreach ($missing as $id) {
+                $this->collections[$id] = $found->get($id);
+            }
+        }
+
+        return array_filter(array_intersect_key($this->collections, array_fill_keys($ids, true)));
     }
 
     public function adminCategories(array $ids, string $locale): array

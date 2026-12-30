@@ -514,6 +514,12 @@ final class StorefrontProductQuery
         return array_intersect_key($this->brands, array_fill_keys($brandIds, true));
     }
 
+    /** Thương hiệu trang đã đọc: thẻ sản phẩm, bộ lọc và menu trong request dùng lại. */
+    public function rememberBrand(Brand $brand): void
+    {
+        $this->brands[$brand->id] = $brand;
+    }
+
     /** @param iterable<Variant> $variants */
     private function attachBrands(iterable $variants): void
     {

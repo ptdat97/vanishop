@@ -386,3 +386,18 @@ it('MenuLinks: chỉ link của bản đã xuất bản đang hiện, mọi cấ
     $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
     expect($values('header'))->toBe(['con', 'mot'])->and($values('checkout'))->toBe([])->and($values('khong-co'))->toBe([]);
 });
+
+it('các menu của trang phân giải chung một lượt: link cùng loại ở đầu trang và chân trang tra một lần', function () {
+    $products = array_map(fn (string $name) => T::product($this->brand->id, ['name' => $name]), ['Áo đầu trang', 'Áo cột hai', 'Áo chân trang']);
+    foreach (['header', 'footer_1', 'footer_2'] as $index => $location) {
+        $this->put("{$this->url}/{$location}", ['items' => [($this->item)(['link' => ['type' => 'product', 'value' => (string) $products[$index]->id]])]]);
+        $this->post("{$this->url}/{$location}/publish");
+    }
+    $this->get('/tra-cuu-don');
+    app()->forgetScopedInstances();
+
+    DB::enableQueryLog();
+    $this->get('/tra-cuu-don')->assertOk()->assertSee('Áo đầu trang')->assertSee('Áo cột hai')->assertSee('Áo chân trang');
+
+    expect(array_filter(QueryLog::queries(), fn (string $sql): bool => str_contains($sql, 'from "products"')))->toHaveCount(1);
+});

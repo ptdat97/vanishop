@@ -30,9 +30,10 @@ final class BackorderService implements Backorders
      * Hạn mức theo SKU (đã lọc SKU không theo dõi tồn). Policy lỗi → bỏ qua, không chặn bán hàng thật.
      *
      * @param  list<int>  $variantIds
+     * @param  list<int>|null  $untracked  SKU không theo dõi tồn trong `$variantIds` đã đọc; null = tự đọc
      * @return array<int, BackorderAllowance>
      */
-    public function allowances(array $variantIds): array
+    public function allowances(array $variantIds, ?array $untracked = null): array
     {
         $policies = $this->extensions->implementations(BackorderPolicy::TAG, BackorderPolicy::class, fn (BackorderPolicy $policy): string => $policy::class);
         $variantIds = array_values(array_unique(array_map('intval', $variantIds)));
@@ -58,7 +59,7 @@ final class BackorderService implements Backorders
                 }
             }
         }
-        foreach ($this->variants->untrackedInventory(array_keys($result)) as $untracked) {
+        foreach ($untracked ?? $this->variants->untrackedInventory(array_keys($result)) as $untracked) {
             unset($result[(int) $untracked]);
         }
 
