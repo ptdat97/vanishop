@@ -61,7 +61,6 @@ Bảng đã xoá (migration cũ vẫn tạo, migration sau xoá): `product_view_
 
 | Contract | Loại | Ghi chú |
 |---|---|---|
-| `CatalogImporter` | interface | giữa module |
 | `CatalogLookup` | interface | plugin |
 | `CatalogReader` | interface | plugin |
 | `CategoryDirectory` | interface | plugin (0.5.110) |

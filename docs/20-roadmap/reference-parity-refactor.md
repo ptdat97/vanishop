@@ -332,7 +332,7 @@ Mọi thao tác ghi audit qua `AuditLogger`. **Vị trí**: Core `Identity`. **�
 
 **Đặc tả cần làm**
 1. Token nhân viên: tạo trong "Hồ sơ của tôi" (§3.3), tên, scope (đọc/ghi theo nhóm quyền), hạn dùng bắt buộc (tối đa 1 năm), chỉ hiện token một lần, lưu hash, thu hồi; mọi request qua `Authorizer` như Admin web + audit.
-2. Phạm vi đợt đầu: đọc đơn/khách/sản phẩm/tồn, đổi trạng thái đơn (qua `OrderTransitions`), cập nhật giá/tồn hàng loạt (dùng `PriceImporter`/`StockImporter`). Không mở CRUD giao diện qua API.
+2. Phạm vi đợt đầu: đọc đơn/khách/sản phẩm/tồn, đổi trạng thái đơn (qua `OrderTransitions`), cập nhật giá/tồn hàng loạt. Không mở CRUD giao diện qua API.
 3. `Idempotency-Key` bắt buộc cho mọi request ghi; định dạng lỗi `BusinessRuleViolation` như Storefront API; schema trong `docs/api/schemas`.
 
 **Vị trí**: Core (mỗi module tự công bố route API của mình). **Ưu tiên**: P1 (1 — cần cho app/công cụ vận hành), P2 (2, 3).
@@ -348,7 +348,7 @@ Mọi thao tác ghi audit qua `AuditLogger`. **Vị trí**: Core `Identity`. **�
 | Tự huỷ đơn chưa thanh toán, tự hoàn tất đơn | Payment hết hạn, Fulfillment hoàn tất sau hạn đổi trả | Đã có |
 | Sinh từ điển dữ liệu Markdown | — | ✅ (2026-11-05, Core 0.3.80) `vani:docs:schema` sinh [`schema.generated.md`](../07-database/schema.generated.md) (bảng Core, bỏ `plg_*`); CI MySQL chạy `migrate:fresh` + `--check` |
 | Sửa giá trị sequence (PostgreSQL) | — | Không cần (MySQL) |
-| Chuyển dữ liệu từ nền tảng khác | `CatalogImporter`/`PriceImporter`/`StockImporter` | Giữ importer CSV; chuyển dữ liệu từ VaniCommerce viết script riêng một lần ngoài repo (theo [ADR-034](../19-adr/ADR-034-vanicommerce-plugin-migration.md)) |
+| Chuyển dữ liệu từ nền tảng khác | Nhập sản phẩm, giá, tồn bằng file ở Admin | Giữ importer CSV; chuyển dữ liệu từ VaniCommerce viết script riêng một lần ngoài repo (theo [ADR-034](../19-adr/ADR-034-vanicommerce-plugin-migration.md)) |
 | Phiên hết hạn phát sự kiện | — | Không cần |
 
 ## 4. Hàm toàn cục → API của VaniShop

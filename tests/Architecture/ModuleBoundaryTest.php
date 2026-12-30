@@ -1,5 +1,7 @@
 <?php
 
+use Modules\Shared\Contracts\PluginApi;
+
 require_once __DIR__.'/../plugins.php';
 
 /*
@@ -178,6 +180,73 @@ it('P4/R26: mỗi điểm mở rộng có TAG có bộ contract test trong Testi
         ->and($external)->toEqualCanonicalizing((require __DIR__.'/external-extension-points.php')['contracts']);
 });
 
+/** Class ở code chạy thật (không tính Tests/, Testing/) có `implements <interface>`. */
+function boundaryImplements(string $code, string $name): bool
+{
+    return preg_match('/\b(?:class|enum)\b[^{;]*\bimplements\b[^{]*\b'.$name.'\b/', $code) === 1;
+}
+
+it('R26: mỗi điểm mở rộng có TAG có cài đặt thật trong Core hoặc plugin hệ thống; chưa có thì phải khai ở external-extension-points.php', function () {
+    $sources = [];
+    foreach ([base_path('modules'), base_path('app'), ...bundledPluginPaths()] as $root) {
+        foreach (boundaryFiles($root) as $path) {
+            if (! str_contains($path, '/Testing/')) {
+                $sources[] = (string) file_get_contents($path);
+            }
+        }
+    }
+    $without = [];
+    foreach (glob(base_path('modules/*/Contracts/*.php')) ?: [] as $path) {
+        $interface = 'Modules\\'.basename(dirname($path, 2)).'\\Contracts\\'.basename($path, '.php');
+        if (! interface_exists($interface) || ! (new ReflectionClass($interface))->hasConstant('TAG')
+            || (new ReflectionClass($interface))->getReflectionConstant('TAG')->getDeclaringClass()->getName() !== $interface) {
+            continue;
+        }
+        if (! array_any($sources, fn (string $code): bool => boundaryImplements($code, basename($path, '.php')))) {
+            $without[] = $interface;
+        }
+    }
+    ['contracts' => $contracts, 'implementations' => $implementations, 'unimplemented' => $unimplemented] = require __DIR__.'/external-extension-points.php';
+
+    // Có cài đặt trong Core rồi thì gỡ khỏi `implementations`/`unimplemented`; thêm điểm mở rộng mới phải kèm cài đặt thật.
+    expect(array_values(array_diff($without, $contracts, $implementations, array_keys($unimplemented))))->toBe([])
+        ->and(array_values(array_diff([...$implementations, ...array_keys($unimplemented)], $without)))->toBe([]);
+});
+
+/**
+ * Interface nội bộ (không `#[PluginApi]`, không TAG) chỉ chính module của nó dùng: không phải ranh giới, dùng thẳng class. Nợ đã
+ * biết — chỉ được ngắn lại.
+ */
+const CONTRACTS_WITHOUT_OUTSIDE_USER = [
+    'Modules\\Identity\\Contracts\\Authorizer', 'Modules\\Integration\\Contracts\\ExternalReferences', 'Modules\\Integration\\Contracts\\Inbox',
+    'Modules\\Integration\\Contracts\\IntegrationEvents', 'Modules\\Storefront\\Contracts\\LinkResolver',
+];
+
+it('R7: interface nội bộ ở Contracts/ phải có nơi dùng ngoài module (module khác, app/, plugin hệ thống)', function () {
+    $internal = [];
+    foreach (glob(base_path('modules/*/Contracts/*.php')) ?: [] as $path) {
+        $interface = 'Modules\\'.basename(dirname($path, 2)).'\\Contracts\\'.basename($path, '.php');
+        if (! interface_exists($interface)) {
+            continue;
+        }
+        $reflection = new ReflectionClass($interface);
+        if (! $reflection->hasConstant('TAG') && $reflection->getAttributes(PluginApi::class) === []) {
+            $internal[$interface] = true;
+        }
+    }
+    foreach ([base_path('modules'), base_path('app'), ...bundledPluginPaths()] as $root) {
+        foreach (boundaryFiles($root) as $path) {
+            foreach (boundaryReferences($path) as [$target, $rest]) {
+                if (! str_starts_with(boundaryRelative($path), "modules/{$target}/")) {
+                    unset($internal["Modules\\{$target}\\{$rest}"]);
+                }
+            }
+        }
+    }
+
+    expect(array_keys($internal))->toEqualCanonicalizing(CONTRACTS_WITHOUT_OUTSIDE_USER);
+});
+
 /**
  * Hook `filter`/`validate`/slot Admin chưa có listener trong repo, Owner cho giữ (ADR-055 §4) — chỉ được ngắn lại. Thêm hook
  * mới thì kèm Core hoặc plugin dùng nó, không thêm vào đây.
@@ -321,12 +390,17 @@ it('D5: mỗi module có README.md liệt kê đủ bảng sở hữu (không l�
             continue;
         }
         $content = (string) file_get_contents($readme);
+        $tables = [];
         foreach (glob(base_path("modules/{$module}/Persistence/Database/migrations/*.php")) ?: [] as $migration) {
-            preg_match_all("/Schema::create\\(\\s*'(\\w+)'/", (string) file_get_contents($migration), $matches);
-            foreach ($matches[1] as $table) {
-                if (! str_contains($content, "`{$table}`")) {
-                    $problems[] = "{$module}: README thiếu bảng `{$table}`";
-                }
+            $up = explode('function down(', (string) file_get_contents($migration))[0];
+            preg_match_all("/Schema::(create|drop|dropIfExists)\\(\\s*'(\\w+)'/", $up, $matches, PREG_SET_ORDER);
+            foreach ($matches as [, $operation, $table]) {
+                $tables[$table] = $operation === 'create';
+            }
+        }
+        foreach (array_keys(array_filter($tables)) as $table) {
+            if (! str_contains($content, "`{$table}`")) {
+                $problems[] = "{$module}: README thiếu bảng `{$table}`";
             }
         }
     }

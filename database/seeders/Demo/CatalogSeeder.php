@@ -26,11 +26,11 @@ use Modules\Catalog\Persistence\Models\OptionType;
 use Modules\Catalog\Persistence\Models\OptionValue;
 use Modules\Catalog\Persistence\Models\Product;
 use Modules\Catalog\Persistence\Models\Variant;
-use Modules\Inventory\Contracts\StockImporter;
+use Modules\Inventory\Application\StockCountImporter;
 use Modules\Inventory\Persistence\Models\Location;
+use Modules\Pricing\Application\BasePriceImporter;
 use Modules\Pricing\Application\PriceListService;
 use Modules\Pricing\Application\SetPrices;
-use Modules\Pricing\Contracts\PriceImporter;
 use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
@@ -87,9 +87,9 @@ final class CatalogSeeder extends Seeder
         private readonly MediaLibrary $media,
         private readonly VariantComponentEditor $components,
         private readonly SetPrices $setPrices,
-        private readonly PriceImporter $prices,
+        private readonly BasePriceImporter $prices,
         private readonly PriceListService $priceLists,
-        private readonly StockImporter $stock,
+        private readonly StockCountImporter $stock,
     ) {}
 
     public function run(CurrentContext $context): void

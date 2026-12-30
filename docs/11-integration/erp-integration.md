@@ -63,9 +63,9 @@ Implementation là plugin (chưa có, đóng băng): `vani.erp-odoo`, `vani.erp-
 | Customer | `customer.public_id` ↔ mã KH ERP (khách lẻ có thể gộp thành một mã "khách lẻ online") | `external_references` |
 | Order | `order.number` ↔ số chứng từ ERP | `external_references` |
 | Payment | `payment.id` ↔ phiếu thu | `external_references` |
-| Warehouse | `location.code` ↔ mã kho | `integration_mappings(type=warehouse)` |
+| Warehouse | `location.code` ↔ mã kho | Bảng của plugin connector |
 | Shipment | `shipment.id` ↔ phiếu xuất | `external_references` |
-| Danh mục mã (phương thức thanh toán, trạng thái, tỉnh/thành, thuế) | giá trị nội bộ ↔ giá trị ERP | `integration_mappings` |
+| Danh mục mã (phương thức thanh toán, trạng thái, tỉnh/thành, thuế) | giá trị nội bộ ↔ giá trị ERP | Bảng của plugin connector |
 
 Mapping thiếu → message `failed` với lỗi `mapping.missing:<type>:<value>`; sau khi Admin bổ sung mapping thì replay.
 

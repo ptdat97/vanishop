@@ -5,7 +5,7 @@ use Symfony\Component\Finder\Finder;
 require_once __DIR__.'/../plugins.php';
 
 /*
-| ADR-046 chốt ②: đặt vận đơn ở hãng chỉ đi qua một lệnh — `ShipmentBooking::pushToCarrier` (nút, hàng loạt, plugin,
+| ADR-046 chốt ②: đặt vận đơn ở hãng chỉ đi qua một lệnh — `FulfillmentService::pushToCarrier` (nút, hàng loạt, plugin,
 | `booking = on_create`). Không đường tắt nào dispatch `BookShipmentJob` trực tiếp, để mặc định "nhân viên bấm" không bị
 | một listener hay plugin vượt qua mà không đi qua cùng kiểm tra trạng thái/hãng.
 */
@@ -30,5 +30,5 @@ it('BookShipmentJob chỉ được dispatch trong FulfillmentService::pushToCarr
         }
     }
 
-    expect($offenders)->toBe([], 'Gọi ShipmentBooking::pushToCarrier thay vì dispatch BookShipmentJob trực tiếp');
+    expect($offenders)->toBe([], 'Gọi FulfillmentService::pushToCarrier thay vì dispatch BookShipmentJob trực tiếp');
 });

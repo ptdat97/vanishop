@@ -6,10 +6,12 @@ namespace Modules\Catalog\Events;
 
 use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
+use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Domain event công khai — dispatch sau khi transaction commit.
  */
+#[PluginApi(PluginApi::EXPERIMENTAL)]
 final readonly class ProductUpdated implements ShouldDispatchAfterCommit
 {
     use Dispatchable;

@@ -237,7 +237,7 @@ it('R35: plugin không thay binding, không kế thừa class nội bộ của C
     expect($offenders)->toBe([]);
 });
 
-it('ADR-042: plugin không đọc/ghi thẳng bảng tồn kho của Core — đi qua contract Inventory (LocationRegistry, StockMovements, StockImporter, InventorySync…)', function () {
+it('ADR-042: plugin không đọc/ghi thẳng bảng tồn kho của Core — đi qua contract Inventory (LocationRegistry, StockMovements, InventorySync…)', function () {
     $pattern = '/[\'"](stock_levels|stock_reservations|stock_movements|inventory_reconciliations|inventory_reconciliation_lines)[\'".]|table\(\s*[\'"]locations[\'"]|(exists|unique):locations\b|Rule::(unique|exists)\(\s*[\'"]locations[\'"]|join\(\s*[\'"]locations[\'"]|Modules\\\\Inventory\\\\Persistence/';
     $offenders = [];
     $files = pluginFiles();

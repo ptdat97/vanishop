@@ -1,6 +1,6 @@
 # Đánh giá kiến trúc và đề xuất tinh gọn (2026-12)
 
-> Trạng thái: **Partially Implemented** — Owner chốt 2026-12-13 nguyên tắc "Laravel trước", đợt A, C, E ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) — cả ba đã xong; tiến độ ở [§6](#6-lộ-trình). **Rà soát lần 2 ngày 2026-12-30** tại `9d258b7c8` ở [§10](#10-rà-soát-lần-2-2026-12-30): đề xuất bỏ đợt D dạng hàng loạt, thay bằng bốn việc nhỏ. Đợt B, D và luật R7 còn chờ quyết ([§8](#8-cần-owner-quyết-định)). §2 đến §5 giữ nguyên như lúc đánh giá lần 1.
+> Trạng thái: **Partially Implemented** — Owner chốt 2026-12-13 nguyên tắc "Laravel trước", đợt A, C, E ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) — cả ba đã xong; tiến độ ở [§6](#6-lộ-trình). **Rà soát lần 2 ngày 2026-12-30** tại `9d258b7c8` ở [§10](#10-rà-soát-lần-2-2026-12-30): bỏ đợt D dạng hàng loạt, giữ luật R7, thay bằng bốn việc nhỏ; Owner duyệt và đã làm xong cùng ngày. §2 đến §5 giữ nguyên như lúc đánh giá lần 1.
 
 ## 1. Kết luận ngắn
 
@@ -133,9 +133,9 @@ Mỗi đợt: không đổi hành vi, toàn bộ test xanh, commit riêng, hoàn
 | Đợt | Việc | Công sức | Rủi ro | Tiến độ |
 |---|---|---|---|---|
 | A — Nghi thức version | `contract_stage = dev`: bỏ bắt buộc tăng version Core/API/plugin; snapshot vẫn kiểm; CHANGELOG ghi vào "Chưa phát hành" | Nhỏ (test kiến trúc + docs) | Thấp | Xong (ADR-055 §3) |
-| B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp | Chờ quyết; lần 2 đề xuất làm bản rút gọn ([§10.3](#103-đề-xuất)) |
+| B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp | Xong bản rút gọn 2026-12-30 ([§10.3](#103-việc-đã-duyệt)) |
 | C — Hook chưa dùng | Gỡ 15 hook ([ADR-055 §4](../19-adr/ADR-055-laravel-first-simplification.md)); `vani.order.after_create` thành Event, bỏ loại `action` hook | Vừa | Thấp — chỉ Loyalty dùng `after_create` | Xong: còn 85 hook (63 slot, 13 filter, 9 validate) |
-| D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc | Chờ quyết; lần 2 đề xuất **không làm hàng loạt** ([§10.3](#103-đề-xuất)) |
+| D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc | **Không làm hàng loạt** (Owner 2026-12-30, [§10.3](#103-việc-đã-duyệt)) |
 | E — Gộp Tenancy vào Shared | Đổi namespace, binding, docs | Vừa | Thấp | Xong: 17 module; `ModuleBoundaryTest` C1 chặn module thương mại dùng `Shared\Persistence\Models` |
 
 Thứ tự đề xuất: A → B → C → E → D (D làm dần khi chạm module).
@@ -146,10 +146,10 @@ Modular monolith; plugin bật/tắt lúc chạy; `#[PluginApi]` và snapshot c�
 
 ## 8. Cần Owner quyết định
 
-Đã chốt 2026-12-13 ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): nguyên tắc 1 của [§5.1](#51-nguyên-tắc), đợt A, đợt C (gỡ 15 hook), đợt E. Còn chờ:
+Không còn mục nào chờ.
 
-1. Giữ R7 và bỏ đợt D dạng hàng loạt, như đề xuất ở [§10.3](#103-đề-xuất).
-2. Làm việc 1 (gỡ hợp đồng không ai gọi), việc 2 (ghi rõ điểm mở rộng chưa có bản cài đặt thật) và việc 3 (đợt B rút gọn).
+- 2026-12-13 ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): nguyên tắc 1 của [§5.1](#51-nguyên-tắc), đợt A, đợt C (gỡ 15 hook), đợt E.
+- 2026-12-30: giữ luật R7, không làm đợt D hàng loạt; làm bốn việc ở [§10.3](#103-việc-đã-duyệt).
 
 ## 9. Cách đếm interface một cài đặt
 
@@ -182,7 +182,7 @@ Mốc so sánh là commit `3bb62bc4e` (2026-12-14, ngay sau đợt A, C, E). S�
 | Dòng PHP plugin (`custom/`) | ~35.000 | ~44.200 | +26% |
 | File trong `Contracts/` | 352 | 408 | +16% |
 | Interface / ≤ 1 cài đặt | 167 / 138 | 198 / 161 | Tỷ lệ gần như cũ (83% → 81%) |
-| Class `#[PluginApi]` | 226 | 255 | +13% |
+| Class `#[PluginApi]` (chưa tính 36 class thử nghiệm) | 226 | 255 | +13% |
 | Hook | 85 | 88 | +3 slot storefront; 10 filter/validate chưa có người đăng ký, đúng danh sách Owner cho giữ |
 | Dòng snapshot | ~9.100 | ~10.700 | |
 | Commit tăng Extension API | 50 trong 30 ngày | 0 | Đợt A đạt mục đích |
@@ -212,7 +212,7 @@ Hai event `ProductCreated` và `ConsentChanged` được phát nhưng không ai 
 
 Nhóm interface năng lực của cổng online (`ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments`, `TracksRefunds`, `CapturesLater`, `HandlesReturn`, `CallbackResponder`) cũng chưa có plugin dùng, nhưng cần cho cổng C ([modernization-roadmap §2](modernization-roadmap.md#2-bốn-cổng)): giữ.
 
-**c. Interface nội bộ tốn ít hơn dự đoán.** 77 interface một cài đặt không thuộc API plugin và không phải điểm mở rộng. Từ 2026-12-14, 43 trong 294 commit chạm `modules/` có sửa một interface nội bộ (15%), phần lớn là thêm method cho tính năng mới, việc vẫn phải làm nếu dùng class. Đổi cả 77 sẽ sửa hàng trăm file, đúng lúc cần ổn định để mở bán.
+**c. Interface nội bộ tốn ít hơn dự đoán.** 62 interface một cài đặt không thuộc API plugin và không phải điểm mở rộng. Từ 2026-12-14, 38 trong 294 commit chạm `modules/` có sửa một interface nội bộ (13%), phần lớn là thêm method cho tính năng mới, việc vẫn phải làm nếu dùng class. Đổi cả 62 sẽ sửa hàng trăm file, đúng lúc cần ổn định để mở bán.
 
 **d. Điểm nóng về kích thước.** 16 file trên 500 dòng. Năm controller Admin trên 400 dòng: `ProductController` (706), `OrderController` (612), `PriceListController` (510), `ShipmentController` (481), `ReturnController` (429). Hàm nghiệp vụ dài nhất: `PromotionEvaluator::evaluateRules` (154 dòng), `ProductFile::planProduct` (151), `ReservationService::hold` (140). Ba hàm này có test dày và đụng tiền, tồn: không tách chỉ vì dài.
 
@@ -226,18 +226,20 @@ Nhóm interface năng lực của cổng online (`ReceivesCallbacks`, `QueriesSt
 | Đánh dấu ADR | Phần lớn đã xong: 63 ADR, 4 *Superseded*, 1 *Rejected*, các ADR bị sửa đều có ghi chú |
 | Gộp tài liệu extension | Chưa. Ba trang đã khác vai (cơ chế, danh mục, vòng đời plugin): không cần gộp nữa |
 
-### 10.3 Đề xuất
+### 10.3 Việc đã duyệt
 
-| # | Việc | Công sức | Rủi ro | Khi nào |
-|---|---|---|---|---|
-| 1 | Gỡ `CatalogImporter` và phần kèm theo, `Mappings` cùng bảng của nó. Seeder và test gọi thẳng class cho `PriceImporter`, `StockImporter`, `ShipmentBooking`. Quyết định `ProductCreated`: mở cho plugin hoặc gỡ | Nhỏ | Thấp; một migration xoá bảng, kiểm bảng trống trước khi xoá | Trước mở bán |
-| 2 | Sửa test R26 để đòi cài đặt ngoài test; điểm nào chưa có thì phải nằm trong danh sách ghi rõ lý do, danh sách chỉ được ngắn lại. Chưa gỡ điểm mở rộng nào ở bước này | Nhỏ | Không đổi hành vi | Trước mở bán |
-| 3 | Đợt B rút gọn: thay coding-conventions bằng trang dẫn sang `.ai/conventions/`; bỏ số đo cũ ở overview; viết lại vision §1 theo SME | Nhỏ | Không | Bất kỳ lúc nào |
-| 4 | Thêm arch test: `Contracts/` không nhận interface mới mà chỉ chính module đó dùng | Nhỏ | Thấp | Cùng việc 2 |
-| — | **Đợt D hàng loạt: không làm.** Giữ R7. Interface nội bộ chỉ đổi thành class khi đang sửa module đó và có lợi rõ | — | — | — |
-| — | Tách controller lớn | Vừa | Vừa | Khi có tính năng chạm tới, không mở đợt riêng |
+Owner duyệt 2026-12-30, làm xong cùng ngày. Phần 10.2 mô tả hiện trạng trước khi làm.
 
-Danh sách ở việc 2 xem lại sau khi mở bán chính thức: điểm mở rộng nào vẫn không có người dùng thì gỡ khi còn ở giai đoạn `dev`, vì sau `stable` việc gỡ là thay đổi phá vỡ.
+| # | Việc | Kết quả |
+|---|---|---|
+| 1 | Gỡ hợp đồng không ai gọi | Gỡ `CatalogImporter` và phần kèm theo, `Mappings` cùng bảng `integration_mappings` (migration dừng nếu bảng còn dữ liệu), `PriceImporter`, `StockImporter`, `ShipmentBooking`. `ProductCreated`, `ProductUpdated` mở cho plugin (thử nghiệm) để đúng với ADR-055 §4 |
+| 2 | Test R26 đòi cài đặt thật | Mười một điểm chưa ai cài đặt nằm ở mục `unimplemented` của `tests/Architecture/external-extension-points.php`, kèm lý do, chỉ được ngắn lại. Repo plugin kiểm chiều ngược lại |
+| 3 | Đợt B rút gọn | coding-conventions thành trang dẫn; bỏ số đo cũ ở overview §7; vision §1 viết theo SME |
+| 4 | Chặn interface chỉ chính module mình dùng | Test ở `ModuleBoundaryTest`; năm interface cũ nằm trong danh sách nợ, chỉ được ngắn lại |
+| — | Đợt D hàng loạt | Không làm. Giữ R7. Interface nội bộ chỉ đổi thành class khi đang sửa module đó và có lợi rõ |
+| — | Tách controller lớn | Làm khi có tính năng chạm tới, không mở đợt riêng |
+
+Sau khi mở bán chính thức, xem lại danh sách `unimplemented`: điểm nào vẫn không có người dùng thì gỡ khi còn ở giai đoạn `dev`, vì sau `stable` việc gỡ là thay đổi phá vỡ. `ConsentChanged` vẫn phát mà chưa ai nghe; xem lại cùng lúc.
 
 ### 10.4 Cách đo
 

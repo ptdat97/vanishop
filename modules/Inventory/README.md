@@ -49,7 +49,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `LocationRegistry` | interface | plugin |
 | `LowStockThresholds` | interface | plugin (experimental); hook `vani.inventory.low_stock_threshold` |
 | `NotStockAuthority` | class | giữa module |
-| `StockImporter` | interface | giữa module |
 | `StockJournal` | interface | plugin |
 | `StockMovementRejected` | class | plugin |
 | `StockMovements` | interface | plugin |

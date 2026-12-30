@@ -5,16 +5,23 @@ declare(strict_types=1);
 namespace Modules\Pricing\Application;
 
 use Modules\Catalog\Contracts\VariantDirectory;
-use Modules\Pricing\Contracts\PriceImporter;
 use Modules\Pricing\Persistence\Models\PriceList;
 
-final class BasePriceImporter implements PriceImporter
+/**
+ * Đặt giá niêm yết (bảng giá `base`) theo SKU cho dữ liệu demo. Bảng `base` chưa có thì tạo. SKU không tồn tại → bỏ qua và
+ * trả về trong `unknown`. Có audit + event PriceChanged.
+ */
+final class BasePriceImporter
 {
     public function __construct(
         private readonly PriceListService $lists,
         private readonly VariantDirectory $variants,
     ) {}
 
+    /**
+     * @param  array<string, array{amount: int, compare_at?: int|null}>  $prices  sku => giá (VND)
+     * @return array{updated: int, unknown: list<string>}
+     */
     public function setBasePrices(array $prices): array
     {
         if ($prices === []) {

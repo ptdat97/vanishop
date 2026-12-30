@@ -17,6 +17,6 @@ return [
         'visibility' => 'public',
         'since' => '0.4.60',
         'args' => ['shipment' => 'Modules\\Fulfillment\\Contracts\\Data\\ShipmentData'],
-        'description' => 'Chặn đẩy vận đơn lên hãng (chốt ② ADR-046, EP v3 X2): nút, hàng loạt, booking = on_create, plugin gọi ShipmentBooking, và nhập mã vận đơn tay. Listener trả list<string> lý do (vd. thiếu khối lượng, phường chưa chuẩn hoá); vận đơn giữ "Chờ đóng gói". Chỉ đọc, không I/O mạng chậm.',
+        'description' => 'Chặn đẩy vận đơn lên hãng (chốt ② ADR-046, EP v3 X2): nút, hàng loạt, booking = on_create, và nhập mã vận đơn tay. Listener trả list<string> lý do (vd. thiếu khối lượng, phường chưa chuẩn hoá); vận đơn giữ "Chờ đóng gói". Chỉ đọc, không I/O mạng chậm.',
     ],
 ];

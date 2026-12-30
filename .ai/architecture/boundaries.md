@@ -44,7 +44,8 @@ Domain ─✗─► Illuminate\Database, Illuminate\Support\Facades, Illuminate\
 | [bounded-contexts §4](../../docs/02-architecture/bounded-contexts.md#4-cấu-trúc-một-module-pragmatic-ddd) | Trong một module/plugin: Http → Application → Domain, Persistence → Domain; Contracts/Events không dùng lớp trong (ngoại lệ: `INNER_LAYER_EXCEPTIONS`, chỉ được ngắn lại) | `ModuleBoundaryTest` |
 | R11, ADR-042 | Chỉ chủ bảng query bảng; plugin không chạm bảng tồn | `ModuleBoundaryTest`, `MicrokernelTest` |
 | R12 | Checkout không gọi HTTP; gọi ngoài sau `ExternalCalls::guard()` | `ArchitectureTest`, `TransactionBoundaryTest` |
-| R26 | Extension point có TAG có contract test + implementation; hook có listener trong repo (ngoại lệ: `HOOKS_WITHOUT_LISTENER`, chỉ được ngắn lại) | `ModuleBoundaryTest` |
+| R7 | Interface nội bộ ở `Contracts/` phải có nơi dùng ngoài module (nợ cũ: `CONTRACTS_WITHOUT_OUTSIDE_USER`, chỉ được ngắn lại) | `ModuleBoundaryTest` |
+| R26 | Extension point có TAG có contract test + cài đặt thật ngoài test (ngoại lệ có lý do: `unimplemented` ở `external-extension-points.php`, chỉ được ngắn lại); hook có listener trong repo (ngoại lệ: `HOOKS_WITHOUT_LISTENER`, chỉ được ngắn lại) | `ModuleBoundaryTest` |
 | Quy ước backend | File class có `strict_types`; class cụ thể `final` (trừ lớp cha); action Admin kiểm tra quyền (trực tiếp, FormRequest/trait, helper, service phân quyền cài đặt); job quá 80 giây ở queue `bulk` (cả plugin) | `ModuleConventionsTest` |
 | Quy ước plugin | Plugin có README (§10.5); implement contract Core có bộ kit `Modules\*\Testing\<Interface>Contract` thì gọi `define()` trong Tests (§10.4); `strict_types`/`final`; action route Admin kiểm tra quyền | `PluginConventionsTest` |
 | [consistency §1, §4](../../docs/02-architecture/consistency.md#4-concurrency) | Giao dịch khoá dòng ở module giữ hàng/tiền khai `attempts` (chạy lại khi deadlock); listener không mở transaction | `TransactionBoundaryTest` |

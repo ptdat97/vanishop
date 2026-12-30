@@ -10,6 +10,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Inventory\Application\InventoryReconciler;
 use Modules\Inventory\Application\Listeners\ProductListStock;
 use Modules\Inventory\Application\StockAdjustmentService;
+use Modules\Inventory\Application\StockCountImporter;
 use Modules\Inventory\Application\StockCountService;
 use Modules\Inventory\Application\StockReceiptService;
 use Modules\Inventory\Contracts\AvailabilityReader;
@@ -19,7 +20,6 @@ use Modules\Inventory\Contracts\Data\ReservedLine;
 use Modules\Inventory\Contracts\Data\SyncOutcome;
 use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Inventory\Contracts\InventorySync;
-use Modules\Inventory\Contracts\StockImporter;
 use Modules\Inventory\Contracts\StockMovementRejected;
 use Modules\Inventory\Contracts\StockMovements;
 use Modules\Inventory\Contracts\StockUnavailable;
@@ -182,7 +182,7 @@ it('mọi đường nhập tồn từ chối SKU set, món vẫn nhập bình th
             ->and(fn () => $counts->record($count, $set, add: true))->toThrow(ValidationException::class, $message)
             ->and(fn () => app(StockReceiptService::class)->saveDraft(null, $this->hn, null, null, $set))->toThrow(ValidationException::class, $message)
             ->and(fn () => app(StockMovements::class)->transferIn($this->hn->id, $set, 'chuyển kho', 'CK-1'))->toThrow(StockMovementRejected::class, $message)
-            ->and(app(StockImporter::class)->setOnHand([$this->set->sku => 5, $this->top->sku => 7], 'WH-HN', 'nhập file')['updated'])->toBe(1);
+            ->and(app(StockCountImporter::class)->setOnHand([$this->set->sku => 5, $this->top->sku => 7], 'WH-HN', 'nhập file')['updated'])->toBe(1);
         $stock->adjust($this->hn, $this->skirt->id, 4, 'nhập');
     });
 

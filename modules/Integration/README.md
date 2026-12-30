@@ -22,7 +22,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 - `integration_outbox`
 - `integration_inbox`
 - `external_references`
-- `integration_mappings`
 - `integration_reconciliations`
 
 ## Contract công bố
@@ -35,8 +34,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `Inbox` | interface | giữa module |
 | `IntegrationAccessDenied` | class | giữa module |
 | `IntegrationEvents` | interface | giữa module |
-| `MappingMissing` | class | giữa module |
-| `Mappings` | interface | giữa module |
 
 ---
 

@@ -90,8 +90,6 @@ class Modules\Cart\Events\CartUpdated
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
   static broadcast(...$arguments)
-interface Modules\Catalog\Contracts\CatalogImporter
-  upsertProduct(Modules\Catalog\Contracts\Data\ProductImport $import): Modules\Catalog\Contracts\Data\ImportedProduct
 interface Modules\Catalog\Contracts\CatalogLookup
   const KINDS = array (
   0 => 'category',
@@ -147,8 +145,6 @@ class Modules\Catalog\Contracts\Data\ImageSize
   __construct(string $name, string $label, int $width, ?int $height = NULL, bool $crop = false)
   key(): string
   toArray(): array
-class Modules\Catalog\Contracts\Data\ImportedProduct
-  __construct(int $productId, string $slug, bool $created, int $imagesAdded, array $skus)
 class Modules\Catalog\Contracts\Data\MediaData
   __construct(int $id, string $name, ?int $width, ?int $height, string $url, array $variants, string $mimeType = 'image/jpeg')
   isVideo(): bool
@@ -161,8 +157,6 @@ class Modules\Catalog\Contracts\Data\ProductFilters
 ), string $sort = 'newest', int $page = 1, int $perPage = 24, array $brandSlugs = array (
 ), ?int $priceMin = NULL, ?int $priceMax = NULL, array $options = array (
 ))
-class Modules\Catalog\Contracts\Data\ProductImport
-  __construct(string $productCode, string $slug, array $translations, ?array $brand, array $categories, array $colors, array $sizes, bool $active = true, bool $replaceImages = false)
 class Modules\Catalog\Contracts\Data\ProductSearchQuery
   const SORT_NEWEST = 'newest'
   const SORT_CODE = 'code'
@@ -918,8 +912,6 @@ interface Modules\Fulfillment\Contracts\ReturnPickup
 interface Modules\Fulfillment\Contracts\ReturnPickups
   carrierLabel(int $orderId): ?string
   book(int $orderId, string $returnNumber, int $itemCount): string
-interface Modules\Fulfillment\Contracts\ShipmentBooking
-  pushToCarrier(array $shipmentIds): int
 interface Modules\Fulfillment\Contracts\ShipmentReader
   const MAX_BATCH = 1000
   forOrder(int $orderId): array
@@ -1040,11 +1032,6 @@ class Modules\Integration\Contracts\IntegrationAccessDenied extends Modules\Shar
   status(): int
 interface Modules\Integration\Contracts\IntegrationEvents
   publish(Modules\Integration\Contracts\Data\IntegrationEvent $event): string
-class Modules\Integration\Contracts\MappingMissing extends RuntimeException
-  __construct(string $system, string $type, string $value)
-interface Modules\Integration\Contracts\Mappings
-  map(string $system, string $type, string $internalValue): string
-  put(string $system, string $type, string $internalValue, string $externalValue): void
 interface Modules\Inventory\Contracts\AvailabilityReader
   const UNLIMITED = 1000000
   forVariants(array $variantIds): array
@@ -1136,8 +1123,6 @@ class Modules\Inventory\Contracts\NotStockAuthority extends Modules\Shared\Domai
 interface Modules\Inventory\Contracts\ReservationOwner
   describe(array $keys): array
   lockAction(string $key): ?Modules\Inventory\Contracts\Data\HeldAction
-interface Modules\Inventory\Contracts\StockImporter
-  setOnHand(array $quantities, ?string $locationCode, string $reason): array
 interface Modules\Inventory\Contracts\StockJournal
   const MAX_ENTRIES = 1000
   movements(int $variantId, int $limit = 100, ?int $locationId = NULL): array
@@ -1815,8 +1800,6 @@ interface Modules\Pricing\Contracts\ManagedPriceLists
   sync(string $owner, string $key, Modules\Pricing\Contracts\Data\ManagedPriceList $list): int
   remove(string $owner, string $key): void
   lists(string $owner): array
-interface Modules\Pricing\Contracts\PriceImporter
-  setBasePrices(array $prices): array
 interface Modules\Pricing\Contracts\PriceListNames
   names(array $codes): array
 interface Modules\Pricing\Contracts\PriceListSchedule

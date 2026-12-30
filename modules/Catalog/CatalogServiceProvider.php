@@ -33,7 +33,6 @@ use Modules\Catalog\Application\Products\EloquentVariantDirectory;
 use Modules\Catalog\Application\Products\ListingPublicationSchedule;
 use Modules\Catalog\Application\Products\ProductAdminSearch;
 use Modules\Catalog\Application\Products\ProductIdentifiers;
-use Modules\Catalog\Application\Products\ProductImporter;
 use Modules\Catalog\Application\Products\ProductLinkService;
 use Modules\Catalog\Application\Products\ProductListPrices;
 use Modules\Catalog\Application\Products\ProductViewBeacon;
@@ -45,7 +44,6 @@ use Modules\Catalog\Console\MediaCacheCommand;
 use Modules\Catalog\Console\RebuildListingCommand;
 use Modules\Catalog\Console\RefreshCollectionsCommand;
 use Modules\Catalog\Console\SearchIndexCommand;
-use Modules\Catalog\Contracts\CatalogImporter;
 use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\CategoryDirectory;
@@ -149,7 +147,6 @@ final class CatalogServiceProvider extends ModuleServiceProvider
         $this->app->scoped(MediaUrls::class, EloquentMediaUrls::class);
         $this->app->bind(ProductViewRecorder::class, ProductViewBeacon::class);
         $this->app->bind(SearchTermRecorder::class, SearchTermBeacon::class);
-        $this->app->bind(CatalogImporter::class, ProductImporter::class);
         $this->app->bind(VariantDirectory::class, EloquentVariantDirectory::class);
         $this->app->bind(CustomsDirectory::class, EloquentCustomsDirectory::class);
         // Set bán một SKU (ADR-059): SKU đang là thành phần của set thì chỉ ngừng bán, không xoá.

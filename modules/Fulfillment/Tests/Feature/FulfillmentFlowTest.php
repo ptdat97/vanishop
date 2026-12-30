@@ -18,7 +18,6 @@ use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Application\Listeners\CreateShipmentsOnConfirm;
 use Modules\Fulfillment\Application\Listeners\RebuildShipmentsOnLinesChanged;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
-use Modules\Fulfillment\Contracts\ShipmentBooking;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Fulfillment\Domain\ShipmentStatus;
 use Modules\Fulfillment\Events\ShipmentStatusChanged;
@@ -273,7 +272,7 @@ it('hãng có API, mặc định booking = manual (ADR-046 chốt ②): xác nh�
     $this->post("{$this->ship}/{$api->id}/push")->assertSessionHasErrors('business');
 });
 
-it('đẩy lên hãng bị lỗi → booking_failed; "Đẩy lại lên hãng" trên trang đơn đặt lại từ đầu; plugin gọi ShipmentBooking cùng kết quả', function () {
+it('đẩy lên hãng bị lỗi → booking_failed; "Đẩy lại lên hãng" trên trang đơn đặt lại từ đầu; gọi FulfillmentService cùng kết quả', function () {
     app(Settings::class)->set('core', 'fulfillment.default_carrier', 'fake_api');
     FakeApiCarrier::$failBooking = true;
     ($this->place)();
@@ -287,7 +286,7 @@ it('đẩy lên hãng bị lỗi → booking_failed; "Đẩy lại lên hãng" t
 
     expect($shipment->fresh()->status->value)->toBe('created')
         ->and(($this->order)()->delivery_issue)->toBeNull()
-        ->and(app(ShipmentBooking::class)->pushToCarrier([$shipment->id]))->toBe(0);
+        ->and(app(FulfillmentService::class)->pushToCarrier([$shipment->id]))->toBe(0);
 });
 
 it('hãng lỗi khi đặt vận đơn quá số lần thử → booking_failed, nhân viên chuyển sang nhập tay', function () {

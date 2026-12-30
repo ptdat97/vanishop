@@ -30,7 +30,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `InvalidCarrierEvent` | class | plugin |
 | `ReturnPickup` | interface tuỳ chọn của `ShippingCarrier` | API cho plugin (`#[PluginApi]`) |
 | `ReturnPickups` | interface | giữa module |
-| `ShipmentBooking` | interface | giữa module |
 | `ShipmentReader` | interface | giữa module |
 | `ShippingCarrier` | interface | plugin |
 | `SourcingStrategy` | interface | tag `vani.fulfillment.sourcing`, plugin |

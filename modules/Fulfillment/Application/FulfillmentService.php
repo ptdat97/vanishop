@@ -16,7 +16,6 @@ use Modules\Fulfillment\Contracts\Data\AllocationProposal;
 use Modules\Fulfillment\Contracts\Data\ShipmentData;
 use Modules\Fulfillment\Contracts\Data\SourcingRequest;
 use Modules\Fulfillment\Contracts\FulfillmentRejected;
-use Modules\Fulfillment\Contracts\ShipmentBooking;
 use Modules\Fulfillment\Domain\AllocationCheck;
 use Modules\Fulfillment\Domain\BookingRetry;
 use Modules\Fulfillment\Domain\FulfillmentProgress;
@@ -49,7 +48,7 @@ use Throwable;
  * (unique chống trùng) → không cho lùi trạng thái → xuất hàng giữ của kiện khi kiện rời kho → tính lại
  * fulfillment_status của đơn → nhập lại kho khi hàng hoàn về.
  */
-final class FulfillmentService implements ShipmentBooking
+final class FulfillmentService
 {
     /** Thời hạn giữ chỗ khi đặt vận đơn — dài hơn timeout HTTP của plugin hãng (thường 30 giây). */
     private const int BOOKING_LEASE_SECONDS = 120;
@@ -321,9 +320,13 @@ final class FulfillmentService implements ShipmentBooking
     }
 
     /**
-     * "Đẩy lên hãng" (ADR-046 chốt ②) — xem ShipmentBooking. Vận đơn đặt lỗi được đặt lại từ đầu (đủ số lần thử).
+     * "Đẩy lên hãng" (ADR-046 chốt ②): đặt vận đơn ở hãng có API (`CarrierCapabilities::$autoBooking`) cho vận đơn còn chờ
+     * đặt hoặc đặt lỗi (đặt lại từ đầu, đủ số lần thử). Một lệnh dùng chung cho nút trên trang đơn, thao tác hàng loạt và
+     * `booking = on_create`. Đặt ở hãng luôn chạy sau commit trong job idempotent theo vận đơn; hãng lỗi quá số lần thử →
+     * `booking_failed` (hàng đợi "Sự cố giao hàng").
      *
      * @param  list<int>  $shipmentIds
+     * @return int số vận đơn đã đưa vào hàng đợi đặt (vận đơn đã có mã, đã huỷ hoặc của hãng nhập tay bị bỏ qua)
      */
     public function pushToCarrier(array $shipmentIds): int
     {

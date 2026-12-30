@@ -6,10 +6,8 @@ namespace Modules\Integration\Application;
 
 use Illuminate\Support\Facades\DB;
 use Modules\Integration\Contracts\ExternalReferences;
-use Modules\Integration\Contracts\MappingMissing;
-use Modules\Integration\Contracts\Mappings;
 
-final class DatabaseReferences implements ExternalReferences, Mappings
+final class DatabaseReferences implements ExternalReferences
 {
     public function link(string $system, string $entityType, string $internalId, string $externalId): void
     {
@@ -32,24 +30,5 @@ final class DatabaseReferences implements ExternalReferences, Mappings
         $value = DB::table('external_references')->where(['system' => $system, 'entity_type' => $entityType, 'external_id' => $externalId])->value('internal_id');
 
         return $value === null ? null : (string) $value;
-    }
-
-    public function map(string $system, string $type, string $internalValue): string
-    {
-        $value = DB::table('integration_mappings')->where(['system' => $system, 'type' => $type, 'internal_value' => $internalValue])->value('external_value');
-        if ($value === null) {
-            throw new MappingMissing($system, $type, $internalValue);
-        }
-
-        return (string) $value;
-    }
-
-    public function put(string $system, string $type, string $internalValue, string $externalValue): void
-    {
-        DB::table('integration_mappings')->upsert(
-            [['system' => $system, 'type' => $type, 'internal_value' => $internalValue, 'external_value' => $externalValue, 'created_at' => now(), 'updated_at' => now()]],
-            ['system', 'type', 'internal_value'],
-            ['external_value', 'updated_at'],
-        );
     }
 }

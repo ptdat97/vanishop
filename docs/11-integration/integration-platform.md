@@ -12,7 +12,7 @@ Module `modules/Integration` là **platform** dùng chung cho mọi tích hợp:
 | **Integration API** `/api/integration/v1` | Hệ thống ngoài pull/push dữ liệu (mô hình A) |
 | **Webhook subscription** | VaniShop đẩy sự kiện cho đối tác (mô hình A) |
 | **Connector** (plugin) | VaniShop chủ động gọi API ngoài (mô hình B) |
-| **Mapping** | `integration_mappings`, `external_references` |
+| **Mapping** | `external_references` (id nội bộ ↔ id ngoài) |
 | **Ownership** | `integration_ownerships`: ai là authority của loại dữ liệu nào, theo scope |
 | **Outbox** | Message ra ngoài, ghi cùng transaction |
 | **Inbox** | Message vào, lưu trước khi xử lý |

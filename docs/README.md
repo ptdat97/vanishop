@@ -72,7 +72,7 @@ Core chạy và kiểm thử được khi không có `custom/plugin`; phụ thu�
 | Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
 | Đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài: plugin bật/tắt, giai đoạn, điều kiện mở bán | [go-live-sme](20-roadmap/go-live-sme.md) |
 | Đánh giá mức sẵn sàng thương mại, thứ tự việc và điều kiện từng cổng mở bán | [architecture-assessment](20-roadmap/architecture-assessment.md) · [modernization-roadmap](20-roadmap/modernization-roadmap.md) |
-| Đánh giá kiến trúc, đề xuất tinh gọn (đợt A, C, E đã xong; rà soát lần 2 ngày 2026-12-30, bốn việc nhỏ chờ duyệt) | [architecture-simplification](20-roadmap/architecture-simplification.md) |
+| Đánh giá kiến trúc, tinh gọn (đã xong; rà soát lần 2 ngày 2026-12-30) | [architecture-simplification](20-roadmap/architecture-simplification.md) |
 | Việc đang làm, thứ tự ưu tiên, backlog giới hạn | [status — Việc còn mở](00-overview/status.md#việc-còn-mở), [reference-parity-refactor §6b](20-roadmap/reference-parity-refactor.md) |
 
 ## Cấu trúc

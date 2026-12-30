@@ -145,6 +145,18 @@ interface Modules\Catalog\Contracts\VideoDriver
   watchUrl(string $reference): string
   embedUrl(string $reference): ?string
   thumbnail(string $reference): ?Modules\Catalog\Contracts\Data\VideoThumbnail
+class Modules\Catalog\Events\ProductCreated [experimental]
+  __construct(int $productId, string $productCode)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
+class Modules\Catalog\Events\ProductUpdated [experimental]
+  __construct(int $productId, string $productCode)
+  static dispatch(...$arguments)
+  static dispatchIf($boolean, ...$arguments)
+  static dispatchUnless($boolean, ...$arguments)
+  static broadcast(...$arguments)
 class Modules\Catalog\Events\ProductViewed
   __construct(int $productId, ?int $customerId)
   static dispatch(...$arguments)

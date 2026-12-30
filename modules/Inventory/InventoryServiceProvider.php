@@ -38,7 +38,6 @@ use Modules\Inventory\Application\ReservationService;
 use Modules\Inventory\Application\ReturnService;
 use Modules\Inventory\Application\StandardInventoryStrategy;
 use Modules\Inventory\Application\StockAvailability;
-use Modules\Inventory\Application\StockCountImporter;
 use Modules\Inventory\Application\StockedVariants;
 use Modules\Inventory\Application\StockGridOverview;
 use Modules\Inventory\Application\StockLedger;
@@ -61,7 +60,6 @@ use Modules\Inventory\Contracts\InventoryStrategy;
 use Modules\Inventory\Contracts\InventorySync;
 use Modules\Inventory\Contracts\LocationRegistry;
 use Modules\Inventory\Contracts\LowStockThresholds;
-use Modules\Inventory\Contracts\StockImporter;
 use Modules\Inventory\Contracts\StockJournal;
 use Modules\Inventory\Contracts\StockMovements;
 use Modules\Inventory\Contracts\StockOverview;
@@ -91,7 +89,6 @@ final class InventoryServiceProvider extends ModuleServiceProvider
         $this->app->bind(HeldReservations::class, HeldReservationAudit::class);
         $this->app->bind(InventoryReturns::class, ReturnService::class);
         $this->app->bind(InventorySync::class, AuthoritySyncService::class);
-        $this->app->bind(StockImporter::class, StockCountImporter::class);
         // Contract cho vận hành kho (plugin vani.warehouse, ADR-042): kho, biến động chuyển kho, đối soát nguồn ngoài.
         $this->app->bind(LocationRegistry::class, EloquentLocationRegistry::class);
         $this->app->bind(StockMovements::class, StockMovementService::class);

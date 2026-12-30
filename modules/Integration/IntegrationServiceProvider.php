@@ -36,7 +36,6 @@ use Modules\Integration\Contracts\Connector;
 use Modules\Integration\Contracts\ExternalReferences;
 use Modules\Integration\Contracts\Inbox;
 use Modules\Integration\Contracts\IntegrationEvents;
-use Modules\Integration\Contracts\Mappings;
 use Modules\Integration\Domain\RetryPolicy;
 use Modules\Integration\Http\Middleware\AuthenticateIntegrationClient;
 use Modules\Integration\Http\Middleware\RequireIntegrationScope;
@@ -72,7 +71,6 @@ final class IntegrationServiceProvider extends ModuleServiceProvider
         $this->app->bind(IntegrationEvents::class, EventPublisher::class);
         $this->app->bind(Inbox::class, InboxService::class);
         $this->app->bind(ExternalReferences::class, DatabaseReferences::class);
-        $this->app->bind(Mappings::class, DatabaseReferences::class);
         $this->app->bind(ConnectorRegistry::class);
 
         $this->app->bind(RetryPolicy::class, fn (): RetryPolicy => new RetryPolicy(

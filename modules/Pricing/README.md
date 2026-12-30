@@ -32,7 +32,6 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 | `CustomerGroupDirectory` | interface | giữa module |
 | `ListPriceReader` | interface | plugin (0.5.119) |
 | `ManagedPriceLists` | interface | plugin (0.5.115) |
-| `PriceImporter` | interface | giữa module |
 | `PriceListSchedule` | interface | giữa module |
 | `PriceQuotaExceeded` | class | plugin (0.5.117) |
 | `PriceQuotas` | interface | plugin (0.5.117) |

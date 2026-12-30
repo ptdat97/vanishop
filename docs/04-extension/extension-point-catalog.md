@@ -72,9 +72,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 |---|---|---|
 | `CatalogReader` | Đọc catalog đang hiển thị (cây danh mục, tìm sản phẩm, PDP kèm variant, danh sách/chi tiết brand). **Implemented** | Catalog |
 | `VariantDirectory` | Tra variant (theo mã sản phẩm, theo id) cho module khác. **Implemented** | Catalog |
-| `CatalogImporter` | Nhập sản phẩm (`upsertProduct(ProductImport)`): idempotent theo mã sản phẩm, tạo thương hiệu/danh mục/màu/size còn thiếu, ảnh từ file local qua thư viện media, sinh variant; không ghi đè nội dung đã sửa. **Implemented** (0.3.27), dùng bởi `database/seeders/Demo/CatalogSeeder` (trước: plugin `vani.demo-catalog`, đã gỡ 2026-11-05) | Catalog |
 | `PriceResolver` | Giải giá hiệu lực theo variant và `PricingContext` (nhóm khách/khách hàng nếu có). **Implemented** | Pricing |
-| `PriceImporter` | Đặt giá niêm yết (bảng `base`) theo SKU. **Implemented** (0.3.27) | Pricing |
 | `ManagedPriceLists` | Plugin đồng bộ bảng giá sale/thành viên của mình (giá theo variant, lịch, ưu tiên, nhóm khách); kiểm trần giảm; Admin chỉ xem, liên kết sang plugin. **Implemented** (0.5.115) | Pricing |
 | `PriceQuotas` | Suất giá của bảng giá (cả bảng / sản phẩm / variant, giới hạn mỗi khách): định nghĩa, tình trạng, kiểm và trừ khi đặt đơn, hoàn khi huỷ; hết suất → giá về giá thường. **Implemented** (0.5.117) | Pricing |
 | `ListPriceReader` | Giá niêm yết (bảng `base`) theo variant, id bảng niêm yết. **Implemented** (0.5.119) | Pricing |
@@ -82,7 +80,6 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `LocationRegistry` | Đọc/tạo/sửa kho (`LocationData`), audit + optimistic lock, mã trùng → ValidationException. **Implemented** (0.3.88), dùng bởi `vani.warehouse` | Catalog/Inventory |
 | `StockMovements` | `transferOut`/`transferIn` tại một kho do VaniShop quản lý: khoá dòng tồn, sổ biến động, `AvailabilityChanged`; chạy trong transaction của bên gọi; từ chối → `StockMovementRejected`. **Implemented** (0.3.88), dùng bởi `vani.warehouse` | Inventory |
 | `InventoryReconciliation` | `reconcileExternal(source, rows, apply)` — đối soát snapshot nguồn ngoài vào bảng đối soát chung. **Implemented** (0.3.88), dùng bởi `vani.warehouse` | Inventory |
-| `StockImporter` | Đặt tồn tuyệt đối theo SKU tại kho do VaniShop quản lý (movement `sync` + audit; kho authority ngoài dùng `InventorySync`). **Implemented** (0.3.27) | Inventory |
 | `AvailabilityReader` | Đọc ATS theo variant; không nhận channel hoặc location (**Implemented**) | Inventory |
 | `LowStockThresholds` | Ngưỡng "sắp hết hàng": `storeDefault()` (Admin) và `forProduct(productId, categories)` (khách xem, qua hook `vani.inventory.low_stock_threshold`) — một nguồn cho `low_stock` của Storefront API, theme và plugin. **Implemented** (0.5.182, experimental) | Inventory |
 | `Carts` | Giỏ: tạo, xem, thêm/sửa/xoá dòng, gộp, khoá cho checkout; `addLines()` thêm nhiều món trong một lần khoá giỏ (một món lỗi → không món nào được thêm; storefront `POST /gio-hang` với `items[]`, `window.vani.cart.addItems()`). **Implemented** | Cart |
@@ -149,7 +146,7 @@ Dispatch **sau commit**, trừ event `InTransactionEvent` ([ADR-055](../19-adr/A
 
 | Context | Events |
 |---|---|
-| Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`); `ProductsSearched` (từ khoá khách tìm đã lọc trùng kèm số sản phẩm; phát như `ProductViewed`, tham chiếu `vani.search-terms`) |
+| Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit; plugin nghe được `ProductCreated`, `ProductUpdated`, thử nghiệm); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`); `ProductsSearched` (từ khoá khách tìm đã lọc trùng kèm số sản phẩm; phát như `ProductViewed`, tham chiếu `vani.search-terms`) |
 | Pricing | `PriceChanged` (**Implemented**) |
 | Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**); `StockTransferCreated`, `StockTransferShipped`, `StockTransferReceived`, `StockTransferCancelled` (phát từ plugin `vani.warehouse`) |
 | Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged`. Plugin dùng được: `CustomerRegistered` (0.5.200), `CustomerMerged`, `CustomerAnonymized` |

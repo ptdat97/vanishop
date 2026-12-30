@@ -46,7 +46,6 @@
 | [`integration_clients`](#integration_clients) | 9 |
 | [`integration_events`](#integration_events) | 9 |
 | [`integration_inbox`](#integration_inbox) | 14 |
-| [`integration_mappings`](#integration_mappings) | 7 |
 | [`integration_outbox`](#integration_outbox) | 19 |
 | [`integration_reconciliations`](#integration_reconciliations) | 10 |
 | [`integration_webhook_subscriptions`](#integration_webhook_subscriptions) | 9 |
@@ -825,20 +824,6 @@ Index: unique (event_id); index (event_type, id); PK (id)
 | `processed_at` | timestamp | có |  |
 
 Index: index (status, next_attempt_at); unique (system, external_event_id); PK (id)
-
-## integration_mappings
-
-| Cột | Kiểu | Null | Mặc định |
-|---|---|---|---|
-| `id` | bigint unsigned |  |  |
-| `system` | varchar(64) |  |  |
-| `type` | varchar(32) |  |  |
-| `internal_value` | varchar(128) |  |  |
-| `external_value` | varchar(128) |  |  |
-| `created_at` | timestamp | có |  |
-| `updated_at` | timestamp | có |  |
-
-Index: unique (system, type, internal_value); PK (id)
 
 ## integration_outbox
 
