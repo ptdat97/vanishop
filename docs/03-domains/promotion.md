@@ -116,7 +116,7 @@ Campaign gói **khuyến mãi + bảng giá sale/thành viên** chạy chung m�
 - **Campaign sở hữu lịch:** khi lưu/kích hoạt/dừng, lịch và trạng thái được ghi xuống từng thành viên — khuyến mãi trực tiếp, bảng giá qua `Pricing\Contracts\PriceListSchedule` (không gắn được bảng giá `base`). Thành viên tự kiểm tra khung giờ khi tính giá/khuyến mãi, không có job định kỳ.
 - Nháp → thành viên tắt. Kích hoạt → bật theo lịch (trạng thái hiển thị: Sắp chạy / Đang chạy / Đã kết thúc). **Dừng ngay** → mọi thành viên tắt tức thì, campaign không sửa/bật lại được. Chỉ xoá được campaign nháp (thành viên được tách ra).
 - Gắn bảng giá cần thêm quyền `pricing.manage`; người chỉ có `promotion.manage` sửa campaign không đụng danh sách bảng giá.
-- **Báo cáo** trên trang campaign: số đơn dùng khuyến mãi của campaign, doanh thu (`OrderStatistics::summarize`), tổng giảm khuyến mãi, số khách, đơn huỷ. Chưa tính: đơn chỉ hưởng giá sale của bảng giá campaign mà không dùng khuyến mãi (dòng đơn chưa lưu nguồn bảng giá).
+- **Báo cáo** ở tab Kết quả của trang campaign, do plugin `vani.reports` góp vào: số đơn dùng khuyến mãi **hoặc** mua theo bảng giá của campaign (`OrderStatistics::orderIdsWithPriceLists`, mỗi đơn đếm một lần), doanh thu, tổng giảm khuyến mãi, số khách, đơn huỷ. Không cài plugin thì trang campaign không có tab này.
 - Tách thành viên khỏi campaign không đổi trạng thái của thành viên đó.
 - Khuyến mãi do plugin quản lý (`ManagedPromotions`) không gắn được vào campaign của Admin: campaign ghi lịch và trạng thái xuống thành viên, sẽ vòng qua chặn "chỉ plugin sửa".
 
