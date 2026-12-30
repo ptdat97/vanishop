@@ -175,7 +175,7 @@ Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-0
 
 Đợt 4 không phụ thuộc đợt 2 và 3: bắt đầu được ngay khi có hạ tầng. Trước cổng A phải cài `vanishop-plugins`, vì VAT, danh mục tỉnh/phường và quy định pháp luật Việt Nam nằm ở đó ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)).
 
-**Học từ Shopify** (Owner duyệt hai trên sáu đề xuất, 2026-12-30): ✅ link giỏ dựng sẵn để nhân viên gửi khách ([cart-checkout §1](../03-domains/cart-checkout.md#link-giỏ-dựng-sẵn)); lọc khách theo hành vi mua. Bốn việc còn lại không làm — [reference-comparison §7.2](../02-architecture/reference-comparison.md#72-đề-xuất-làm-trong-core).
+**Học từ Shopify** (Owner duyệt hai trên sáu đề xuất, 2026-12-30): ✅ link giỏ dựng sẵn để nhân viên gửi khách ([cart-checkout §1](../03-domains/cart-checkout.md#link-giỏ-dựng-sẵn)); ✅ lọc khách theo số đơn, tổng chi tiêu, lần mua gần nhất ([customer §3](../03-domains/customer.md#3-khách-hàng-hợp-nhất)). Bốn việc còn lại không làm — [reference-comparison §7.2](../02-architecture/reference-comparison.md#72-đề-xuất-làm-trong-core).
 
 **Không làm:** VAT trên phí giao — Owner quyết 2026-12-30: phí giao không tính VAT ([giỏ hàng và checkout](../03-domains/cart-checkout.md)).
 

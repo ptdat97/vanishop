@@ -18,6 +18,7 @@ use Modules\Customer\Application\CustomerInsights;
 use Modules\Customer\Application\CustomerQueries;
 use Modules\Customer\Application\CustomerSegmentService;
 use Modules\Customer\Application\PersonalDataFile;
+use Modules\Customer\Application\PurchaseFilter;
 use Modules\Customer\Application\RegistrationConsents;
 use Modules\Customer\Contracts\CustomerNotes;
 use Modules\Customer\Domain\CustomerStatus;
@@ -54,15 +55,20 @@ final class CustomerController
         $extensionFilters = (array) $request->query('ext', []);
         $group = is_numeric($request->query('group')) ? (int) $request->query('group') : null;
         $tag = is_string($request->query('tag')) && $request->query('tag') !== '' ? (string) $request->query('tag') : null;
-        $sort = ListSort::fromRequest($request, ['full_name' => 'customers.full_name', 'created_at' => 'customers.created_at']);
-        $page = $queries->search($q, $status, $perPage, ids: $screen->filterIds('customer', $extensionFilters), groupId: $group, tag: $tag, sort: $sort);
+        $sort = ListSort::fromRequest($request, [
+            'full_name' => 'customers.full_name', 'created_at' => 'customers.created_at',
+            'orders_count' => 'customers.orders_count', 'total_spent' => 'customers.total_spent', 'last_order_at' => 'customers.last_order_at',
+        ]);
+        $purchases = PurchaseFilter::fromQuery($request->query());
+        $page = $queries->search($q, $status, $perPage, ids: $screen->filterIds('customer', $extensionFilters), groupId: $group, tag: $tag, sort: $sort, purchases: $purchases);
         $groups = $segments->groups();
         $groupNames = collect($groups)->pluck('name', 'id');
 
         return Inertia::render('Customer::Customers/Index', [
             'baseUrl' => route('admin.customers.index'),
             'labels' => __('customer::labels'),
-            'filters' => ['q' => $q, 'status' => $status, 'group' => $group, 'tag' => $tag],
+            'filters' => ['q' => $q, 'status' => $status, 'group' => $group, 'tag' => $tag, ...$purchases->toArray()],
+            'lastOrderOptions' => PurchaseFilter::lastOrderOptions(),
             'sort' => $sort?->toArray(),
             'statuses' => array_column(CustomerStatus::cases(), 'value'),
             'groups' => $groups,
@@ -211,11 +217,12 @@ final class CustomerController
             'full_name' => $contacts ? $customer->full_name : ContactMask::name($customer->full_name),
             'status' => $customer->status->value, 'registered' => $customer->isRegistered(),
             'created_at' => StoreClock::format($customer->created_at),
+            'orders_count' => $customer->orders_count, 'total_spent' => $customer->total_spent, 'last_order_at' => StoreClock::format($customer->last_order_at, 'date'),
         ];
     }
 
     private function customerListUrl(Request $request): string
     {
-        return route('admin.customers.index', ListFilters::retained($request, ['q', 'status', 'group', 'tag']));
+        return route('admin.customers.index', ListFilters::retained($request, ['q', 'status', 'group', 'tag', ...PurchaseFilter::KEYS]));
     }
 }

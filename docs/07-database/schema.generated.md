@@ -677,7 +677,7 @@ Khoá ngoại: customer_id → customers(id) on delete cascade
 | `phone_active` | varchar(16) | có |  |
 | `email_normalized` | varchar(255) | có |  |
 
-Index: index (customer_group_id); unique (email_normalized); index (merged_into_id); unique (phone_active); unique (public_id); index (status, registered_at); PK (id)
+Index: index (customer_group_id); unique (email_normalized); index (last_order_at); index (merged_into_id); index (orders_count); unique (phone_active); unique (public_id); index (status, registered_at); index (total_spent); PK (id)
 
 Khoá ngoại: customer_group_id → customer_groups(id); merged_into_id → customers(id) on delete set null
 

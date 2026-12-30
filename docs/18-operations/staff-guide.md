@@ -50,6 +50,10 @@ Khi tư vấn qua tin nhắn, thay vì gửi từng sản phẩm:
 
 Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Link **không giữ giá và không giữ hàng**: khách mở muộn sẽ thấy giá và tình trạng hàng lúc đó. Đừng gửi mã chỉ dành cho nội bộ, vì ai có link cũng thấy mã.
 
+### Tìm nhóm khách để chăm sóc
+
+Ở **Khách hàng**, lọc theo số đơn, tổng chi tiêu và lần mua gần nhất, rồi lưu bộ lọc để dùng lại. Ví dụ "Số đơn từ 2" cùng "Quá 90 ngày chưa mua lại" là khách quen đã lâu không quay lại; danh sách tự cập nhật mỗi lần mở. Tổng chi tiêu không tính đơn huỷ và không trừ tiền đã hoàn.
+
 ## 3. Đơn COD — từ đặt hàng đến thu tiền
 
 1. **Xác nhận đơn** — Đơn hàng → Cần xác nhận. Gọi khách nếu cần, rồi **Xác nhận** (từng đơn, hoặc chọn nhiều rồi xác nhận hàng loạt). Đơn có nhãn rủi ro (SĐT hay bom hàng) cần gọi kỹ; SĐT trong danh sách đen bị chặn xác nhận.

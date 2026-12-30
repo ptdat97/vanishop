@@ -20,7 +20,7 @@ final class CustomerQueries
      * @param  list<int>|null  $ids  giới hạn theo bộ lọc của plugin
      * @return LengthAwarePaginator<int, Customer>
      */
-    public function search(?string $q, ?string $status, int $perPage = 30, ?array $ids = null, ?int $groupId = null, ?string $tag = null, ?ListSort $sort = null): LengthAwarePaginator
+    public function search(?string $q, ?string $status, int $perPage = 30, ?array $ids = null, ?int $groupId = null, ?string $tag = null, ?ListSort $sort = null, ?PurchaseFilter $purchases = null): LengthAwarePaginator
     {
         $q = trim((string) $q);
         $phone = $q === '' ? null : Phones::recognize($q);
@@ -34,6 +34,7 @@ final class CustomerQueries
             ->when($ids !== null, fn (Builder $query) => $query->whereIn('id', $ids))
             ->when($groupId !== null, fn (Builder $query) => $query->where('customer_group_id', $groupId))
             ->when($tag !== null && $tag !== '', fn (Builder $query) => $query->whereIn('id', fn (Builder $sub) => $sub->select('customer_id')->from('customer_tags')->where('tag', $tag)))
+            ->when($purchases !== null, fn (Builder $query) => $purchases->apply($query))
             ->when($sort !== null, fn (Builder $query) => $sort->apply($query), fn (Builder $query) => $query->orderByDesc('id')), $perPage);
     }
 

@@ -123,7 +123,7 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 
 ## 7. Shopify (2026-12-30)
 
-> Trạng thái: **Partially Implemented**. Owner duyệt **S1 và S6** ngày 2026-12-30. **S2, S3, S4, S5 không được duyệt**: giữ lại làm hồ sơ, không làm và không đề xuất lại khi chưa có nhu cầu mới. S1 đã xong ([cart-checkout §1](../03-domains/cart-checkout.md#link-giỏ-dựng-sẵn)); S6 đang làm. Chưa có code cho §7.3.
+> Trạng thái: **Implemented** cho phần được duyệt. Owner duyệt **S1 và S6** ngày 2026-12-30. **S2, S3, S4, S5 không được duyệt**: giữ lại làm hồ sơ, không làm và không đề xuất lại khi chưa có nhu cầu mới. S1 đã xong ([cart-checkout §1](../03-domains/cart-checkout.md#link-giỏ-dựng-sẵn)); S6 cũng xong ([customer §3](../03-domains/customer.md#3-khách-hàng-hợp-nhất)). Chưa có code cho §7.3.
 
 Shopify là dịch vụ đóng, nên chỉ đối chiếu theo **hành vi** trong tài liệu trợ giúp công khai (nguồn ở §7.5) và hiểu biết chung về sản phẩm; quy tắc clean-room và thước đo SME ở §6.1 vẫn áp dụng. Cột "VaniShop hiện có" đã đối chiếu với code ngày 2026-12-30.
 
@@ -151,7 +151,7 @@ Xếp theo lợi ích cho vận hành so với công sức. Cột "VaniShop hi�
 | S3 | Danh sách việc cần làm khi mới mở cửa hàng, ngay trong Admin | `vani:production:check` chỉ chạy ở dòng lệnh và chỉ kiểm kỹ thuật. Trang Tổng quan chỉ có việc hằng ngày | **Hướng dẫn thiết lập** trên trang Tổng quan, tự ẩn khi xong | Không duyệt |
 | S4 | Xem trước sản phẩm chưa bán bằng link chia sẻ | Bài và trang CMS có link xem trước có chữ ký; sản phẩm thì không | **Link xem trước sản phẩm nháp** hoặc chưa tới giờ hiện, có hạn | Không duyệt |
 | S5 | Báo khi một khách đặt nhiều đơn gần nhau, để giữ lại và gom giao | Hàng đợi "Cần xác nhận" có số đơn theo SĐT, không chỉ ra đơn nào còn chưa giao | **Báo đơn khác cùng người nhận chưa giao** ở trang đơn và lúc tạo vận đơn | Không duyệt |
-| S6 | Nhóm khách tự cập nhật theo điều kiện mua hàng | Lọc khách theo nhóm, tag, trạng thái; không lọc theo hành vi mua | **Lọc khách** theo số đơn, tổng chi tiêu, lần mua gần nhất | Duyệt |
+| S6 | Nhóm khách tự cập nhật theo điều kiện mua hàng | Lọc khách theo nhóm, tag, trạng thái; không lọc theo hành vi mua | **Lọc khách** theo số đơn, tổng chi tiêu, lần mua gần nhất | ✅ Duyệt, xong |
 | S7 | Mua lại từ đơn cũ | Chưa có | Đã đặc tả ở [kế hoạch storefront](../14-storefront/ke-hoach-production.md#việc-sản-phẩm-còn-lại), giữ thứ tự "sau mở bán" | — |
 
 Ràng buộc lúc đề xuất:
