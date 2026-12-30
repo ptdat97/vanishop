@@ -52,7 +52,7 @@ Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extensi
 | Locale `vi` (mới cài chỉ tiếng Việt; bật `en` ở Admin → Cài đặt → Cửa hàng, test chạy `vi,en`), tiền `VND`, `APP_NAME=VaniShop` | Implemented | `.env`, `.env.example` |
 | Inertia v3 + Vue 3 + TypeScript 5.9 (Admin) | Implemented | `resources/js/admin.ts`; build + `vue-tsc` pass |
 | Bộ component Admin trên Reka UI ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) | Implemented | `AdminButton`, `AdminPanel`, `ProgressBar`, `PageHeader`, bảng, phân trang, ô nhập và hộp thoại dùng chung. `AdminUiTest` kiểm tra quy ước của trang module và plugin. |
-| CI | Implemented; `main` chờ [một lượt đạt trên GitHub](#ci-của-main) | `.github/workflows/ci.yml`; các job và bước: [testing §8](../17-testing/testing.md#8-ci) |
+| CI | Implemented; `main` xanh từ `c0a12b100` (2026-12-30, đủ 11 job) | `.github/workflows/ci.yml`; các job và bước: [testing §8](../17-testing/testing.md#8-ci) |
 | Larastan | Implemented | Level 6, không còn baseline (2026-12-18, L51; chỗ cố ý kiểm dữ liệu plugin trả sai kiểu dùng `@phpstan-ignore` có lý do), CI chặn lỗi mới; type coverage 100% (CI `--min=100` từ 2026-12-03); `composer audit` trong CI (ADR-032) |
 | Redis, Horizon | Implemented (tuỳ chọn) | Horizon đã cài + cấu hình (hàng đợi ưu tiên, dashboard dưới Admin, quyền `system.monitor`); Redis lỗi thì gián đoạn, không chuyển về database ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). Mặc định vẫn là `database`; một web node không cần Redis ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)) |
 | Lưu trữ S3 tại VN, backup, metric | Partially Implemented | S3 (`VANI_MEDIA_DISK=s3`, disk `s3_backup`), backup hằng đêm + monitor, Pulse tự host, cảnh báo tự động qua email/plugin (0.3.30); đã diễn tập khôi phục trên staging Docker (2026-12-22), chưa trên hạ tầng thật (ADR-032) |
@@ -77,7 +77,7 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
 | **Payment** | Partial | Phê duyệt hoàn tiền 2 bước, hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
 | **Customer** | Partial | `/me/returns` ([customer](../03-domains/customer.md)) |
-| **Notification** | Partial | Email HTML theo theme, chiến dịch marketing, kênh dự phòng cho tin giao dịch ([notification §7](../03-domains/notification.md)) |
+| **Notification** | Partial | Chiến dịch marketing, kênh dự phòng cho tin giao dịch ([notification §7](../03-domains/notification.md)) |
 | **Integration** | Partial (đóng băng) | Một số endpoint ghi; connector thật ([integration-platform](../11-integration/integration-platform.md)) |
 | **Storefront** | Partial | L24, L68 ([storefront](../14-storefront/storefront.md)) |
 | **Reporting** (plugin `vani.reports`) | Partial | Báo cáo khách hàng, `vani.advanced-reports` |
@@ -120,12 +120,6 @@ Mọi plugin có manifest, provider, README và test; mười plugin `bundled` t
 | Concurrency test | Implemented: `tests/Concurrency` (12 file); phạm vi ở [testing §1](../17-testing/testing.md) |
 | Observability | Partially: correlation id, metric, `/health`, 13 điều kiện cảnh báo; chưa có tracing ([observability](../16-observability/observability.md)) |
 
-## CI của main
-
-`main` đỏ từ 2026-12-28. Ngày 2026-12-30 đã sửa hết lỗi do code và test: 16 test, một test trình duyệt, Pint, PHPStan, độ phủ kiểu. Chạy trên máy dev: SQLite 2.925 đạt, trình duyệt 266 đạt, tranh chấp trên MySQL 37 đạt, bộ `vanishop-plugins` 1.019 đạt.
-
-`composer audit` sạch từ 2026-12-30, sau khi cập nhật bốn gói gián tiếp có cảnh báo bảo mật (`livewire/livewire`, `egulias/email-validator`, `league/commonmark`, `nette/utils`; Owner duyệt). Còn chờ một lượt trên GitHub đạt đủ job mới coi là xanh.
-
 ## Production readiness
 
 **Chưa sẵn sàng mở bán.** Đã có catalog, giá, tồn kho, giỏ hàng, khuyến mãi, đặt hàng, vận đơn, đổi trả, huỷ một phần, storefront native, tài khoản khách, thông báo, nền tảng tích hợp có schema công bố, CMS và báo cáo. Còn cần thử tải staging, diễn tập khôi phục từ bucket thực, pentest và xác nhận điều kiện pháp lý, hạ tầng. [Điều kiện go-live](../20-roadmap/roadmap.md#5-go-live-gate)
@@ -136,7 +130,7 @@ Mọi plugin có manifest, provider, README và test; mười plugin `bundled` t
 
 | Mức | Phát hiện / công việc | Bằng chứng và hành động |
 |---|---|---|
-| **P0** | CI của `main` phải xanh lại trước ([CI của main](#ci-của-main)). Phần code của các mục P0 đã xong; còn phần cần hạ tầng và người thật: MySQL managed có PITR (P0-2), đo tải 10 phút (P0-3), gắn cổng deploy (P0-4), giám sát từ bên ngoài (P0-5), nhân viên thật chạy đủ vòng đơn (P0-7). | Trạng thái từng mục: [modernization-roadmap](../20-roadmap/modernization-roadmap.md). |
+| **P0** | Phần code của các mục P0 đã xong; còn phần cần hạ tầng và người thật: MySQL managed có PITR (P0-2), đo tải 10 phút (P0-3), gắn cổng deploy (P0-4), giám sát từ bên ngoài (P0-5), nhân viên thật chạy đủ vòng đơn (P0-7). | Trạng thái từng mục: [modernization-roadmap](../20-roadmap/modernization-roadmap.md). |
 | **P1** | Chưa có bằng chứng về load test staging, pentest/CSP, restore drill trên bucket/hạ tầng thật, pháp lý và hosting Việt Nam. | Go-live gates ở [roadmap §5](../20-roadmap/roadmap.md#5-go-live-gate); chỉ đánh dấu đạt sau khi lưu kết quả trên môi trường đích. |
 | **P2** | API Admin chưa có implementation; một số endpoint ghi Integration API còn thiếu. | Chỉ xây Admin/Integration API khi có client và yêu cầu vận hành cụ thể. |
 | **P2 / giới hạn đã biết** | Bridge domain event → Integration outbox chạy sau commit trong transaction riêng; process có thể dừng giữa hai bước. Reconciliation bù các loại event hỗ trợ nhưng không tạo tính nguyên tử với transaction nghiệp vụ. | Theo dõi/chạy `vani:integration:reconcile-orders`; không đổi ranh giới transaction nếu chưa có quyết định/ADR mới. |

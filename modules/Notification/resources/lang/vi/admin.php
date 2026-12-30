@@ -45,6 +45,7 @@ return [
     ],
     'templates_index' => [
         'add_template' => 'Thêm mẫu',
+        'mail_layout_hint' => 'Chỉ cần viết chữ, email tự có logo và màu của cửa hàng. Dòng kết thúc bằng link của cửa hàng (vd. Xem đơn: link) thành nút, dòng bắt đầu bằng "- " thành danh sách.',
         'available_variables_variable_hint' => 'Biến có sẵn: :variable_hint',
         'cancel' => 'Huỷ',
         'channel' => 'Kênh',

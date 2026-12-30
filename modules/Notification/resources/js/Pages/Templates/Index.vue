@@ -165,6 +165,7 @@ async function remove(template: Template): Promise<void> {
             <span v-if="metaError" class="text-xs text-red-600">{{ metaError }}</span>
         </label>
         <p class="text-xs text-slate-500">{{ t('notification::admin.templates_index.available_variables_variable_hint', { variable_hint: variableHint }) }}</p>
+        <p v-if="form.channel === 'mail'" class="text-xs text-slate-500">{{ t('notification::admin.templates_index.mail_layout_hint') }}</p>
         <label class="flex items-center gap-2"><input v-model="form.active" type="checkbox" /> {{ t('notification::admin.templates_index.use') }}</label>
         <div class="flex gap-2">
             <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('notification::admin.templates_index.save') }}</button>

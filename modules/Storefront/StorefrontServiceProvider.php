@@ -9,6 +9,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Translation\Loader;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
@@ -73,6 +74,7 @@ use Modules\Storefront\Http\Middleware\RequireCheckoutSignIn;
 use Modules\Storefront\Http\Middleware\RequireVisiblePrices;
 use Modules\Storefront\Http\Middleware\StorefrontMaintenance;
 use Modules\Storefront\Http\Middleware\UseActiveTheme;
+use Modules\Storefront\Listeners\ApplyMailTheme;
 use Modules\Storefront\Listeners\InvalidatePageCacheOnSettingChange;
 use Modules\Storefront\View\Composers\AccountMenuComposer;
 use Modules\Storefront\View\Composers\ImageComposer;
@@ -265,6 +267,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->loadWebRoutes($this->modulePath('Http/routes/storefront-web.php'));
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-home.php'));
         $this->loadAdminSectionRoutes('storefront', $this->modulePath('Http/routes/admin-workspace.php'));
+        Event::listen(MessageSending::class, ApplyMailTheme::class);
         // Cache trang (ADR-051): cấu hình đổi → tag; tag đã xoá → sitemap, storefront headless.
         Event::listen(SettingChanged::class, InvalidatePageCacheOnSettingChange::class);
         Event::listen(PageCacheTagsInvalidated::class, function (PageCacheTagsInvalidated $event): void {

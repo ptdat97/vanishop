@@ -11,7 +11,7 @@
 | Mẫu tin theo **loại × kênh gửi × locale**, render biến `{{ ten_bien }}` | Kênh gửi khác (`NotificationChannel`) |
 | Chọn kênh, kiểm consent (tin marketing), nhật ký gửi, retry | Loại tin riêng (abandoned cart, loyalty…) gửi qua `Notifier` |
 | Tin giao dịch theo domain event của đơn/giao hàng | Kênh gửi mã một lần (`OtpSender` của Shared) |
-| Kênh `mail` (văn bản thuần, mailer Laravel `vani`: SMTP + người gửi theo Admin → Cài đặt → Email gửi đi, chưa đặt thì theo `MAIL_*`; nút gửi thử — 0.5.52) | |
+| Kênh `mail` (mẫu là chữ thuần, bản HTML thêm lúc gửi; mailer Laravel `vani`: SMTP + người gửi theo Admin → Cài đặt → Email gửi đi, chưa đặt thì theo `MAIL_*`; nút gửi thử — 0.5.52) | |
 
 ## 2. Luồng gửi
 
@@ -33,6 +33,9 @@ flowchart LR
 - Tin marketing cần consent theo kênh. Email nhận phải khớp email hiện tại đã xác minh của khách. Core kiểm tra khi xếp hàng và trước mỗi lần gửi. Nhật ký ghi `skipped` với `consent.missing` hoặc `email.unverified`. Tin giao dịch dùng thông tin liên hệ trên đơn.
 - **Khung giờ gửi tin quảng cáo** (Admin → Thông báo → Kênh gửi, giờ cửa hàng; để trống = mặc định theo nước của cửa hàng qua `SettingDefaults`, không có thì gửi mọi lúc): áp cho tin `marketing` ở mọi kênh, kể cả lần thử lại, kênh dự phòng và nhân viên gửi lại. Tin tới lượt gửi khi ngoài giờ giữ `queued` với `marketing.waiting`, không tính là một lần thử; `vani:notifications:release-marketing` (5 phút một lần) xếp hàng lại khi tới giờ. Đồng ý nhận tin được kiểm lại lúc gửi. Tin giao dịch, mã một lần không bị giữ. Áp cả cho email để cửa hàng chỉ có một quy tắc. Khung giờ của Việt Nam do `vani.compliance-vn` đặt.
 - **Biến rỗng:** dòng của mẫu chỉ có một biến mà biến đó rỗng thì bỏ cả dòng. `{{ import_duties_note }}` (tin đặt đơn và đang giao) chỉ có nội dung ở đơn quốc tế ([ADR-061 §8](../19-adr/ADR-061-cross-border-markets.md)). Tiền trong tin viết theo ngôn ngữ người nhận.
+- **Email HTML theo giao diện cửa hàng:** mẫu tin vẫn chỉ là chữ. Lúc gửi, `ApplyMailTheme` (Storefront, nghe `MessageSending` của Laravel) thêm bản HTML cho **mọi** email chỉ có chữ: tin đơn hàng, tài khoản, mã xác thực, thư nhân viên, tin của plugin. Email đã có HTML thì giữ nguyên; bản chữ luôn đi kèm; dựng HTML lỗi thì vẫn gửi bản chữ.
+  - Khung (`storefront::mail.message`): logo cửa hàng (chưa đặt thì tên cửa hàng), màu và góc bo từ token theme (chỉ nhận màu hex và góc bo `px`), địa chỉ, điện thoại, email từ Đầu & chân trang theo ngôn ngữ của mẫu tin.
+  - Nội dung (`MailBody`): dòng `- …` thành danh sách; dòng kết thúc bằng link tới host của cửa hàng (`Xem đơn (ghi chú): https://…`) thành nút, nhãn quá 30 ký tự thì giữ câu văn và nút ghi "Mở liên kết"; phần sau dòng chỉ có `—` là chữ nhỏ. Link ra ngoài cửa hàng không bao giờ thành nút, vì tên hay lý do khách nhập có thể chứa link.
 - **Link huỷ nhận tin (0.5.85):** tin `marketing` gửi qua email có biến `{{ unsubscribe_url }}` (`CustomerAccounts::unsubscribeUrl`). Mẫu không đặt biến này thì Core tự thêm một dòng cuối email (`notification::messages.unsubscribe_footer`), nên tin marketing của Core hay plugin đều không thiếu cách huỷ (Nghị định 91/2020).
 - Lỗi xếp hàng tin không làm hỏng nghiệp vụ (listener bắt lỗi, ghi log).
 
@@ -103,4 +106,4 @@ interface Notifier
 
 ## 7. Chưa có
 
-Email HTML theo theme cửa hàng, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.
+Ảnh sản phẩm trong email, xem trước email ở màn sửa mẫu, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.

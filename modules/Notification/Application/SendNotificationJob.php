@@ -8,12 +8,14 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\OutgoingMessage;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\Data\SendResult;
 use Modules\Notification\Persistence\Models\NotificationLog;
+use Modules\Notification\Persistence\Models\NotificationTemplate;
 use Throwable;
 
 /**
@@ -64,6 +66,9 @@ final class SendNotificationJob implements ShouldQueue
 
         $channel = $channels->all()[$log->channel] ?? null;
         $attempt = $log->attempts + 1;
+        // Khung email (liên hệ cuối thư, `lang`) theo ngôn ngữ của mẫu tin, không theo ngôn ngữ của worker.
+        $workerLocale = App::getLocale();
+        App::setLocale((string) (NotificationTemplate::query()->whereKey($log->template_id)->value('locale') ?? $workerLocale));
 
         try {
             $result = $channel === null
@@ -72,6 +77,8 @@ final class SendNotificationJob implements ShouldQueue
         } catch (Throwable $exception) {
             report($exception);
             $result = SendResult::retryable($exception::class.': '.$exception->getMessage());
+        } finally {
+            App::setLocale($workerLocale);
         }
 
         if ($result->isSent()) {

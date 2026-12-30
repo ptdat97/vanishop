@@ -14,7 +14,8 @@ use Modules\Notification\Contracts\NotificationChannel;
 use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /**
- * Kênh email của Core (văn bản thuần; gửi qua mailer mặc định của Laravel).
+ * Kênh email của Core: gửi nội dung chữ của mẫu tin qua mailer mặc định của Laravel; bản HTML do Storefront thêm lúc gửi
+ * (`ApplyMailTheme`).
  */
 final class MailChannel implements NamedChannel, NotificationChannel
 {

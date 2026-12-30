@@ -101,6 +101,9 @@ return [
     'url_link_type' => [
         'custom_path' => 'Custom path',
     ],
+    'mail' => [
+        'open_link' => 'Open link',
+    ],
     'tabs' => [
         'storefront_builder' => 'Home page',
         'storefront_menus' => 'Menus',

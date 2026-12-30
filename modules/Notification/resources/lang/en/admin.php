@@ -45,6 +45,7 @@ return [
     ],
     'templates_index' => [
         'add_template' => 'Add template',
+        'mail_layout_hint' => 'Write plain text; the email gets your store logo and colours automatically. A line ending with a store link (e.g. View order: link) becomes a button, and lines starting with "- " become a list.',
         'available_variables_variable_hint' => 'Available variables: :variable_hint',
         'cancel' => 'Cancel',
         'channel' => 'Channel',
