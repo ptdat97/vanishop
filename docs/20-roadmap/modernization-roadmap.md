@@ -33,7 +33,7 @@ Cổng C và D độc lập với nhau.
 
 ## 3. P0 — trước mở bán mềm (Must Have)
 
-Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-5 và P0-7 cần P0-2 hoặc staging có trước.
+Cách làm và bảng ghi kết quả của phần còn lại: [gate-a-runbook](../18-operations/gate-a-runbook.md). Bắt đầu bằng P0-1 và P0-4 vì không phải chờ hạ tầng. P0-3, P0-5 và P0-7 cần P0-2 hoặc staging có trước.
 
 ### P0-1. Ghi bền lệnh hoàn tiền
 
@@ -259,7 +259,7 @@ Danh sách **không làm** ở [đánh giá §8](architecture-assessment.md#8-ki
 
 | Việc | Cần trước |
 |---|---|
-| Chọn nhà cung cấp hạ tầng và gói MySQL managed; xác nhận có PITR ≤ 5 phút, bản 8.4 và quyền tạo DB tạm | P0-2 |
+| Chọn gói máy chủ và MySQL managed ở Viettel Cloud; xác nhận có PITR ≤ 5 phút, bản 8.4 và quyền tạo DB tạm ([câu hỏi cho nhà cung cấp](../18-operations/gate-a-runbook.md#2-cần-có-trước-khi-bắt-đầu)) | P0-2 |
 | Người nhận cảnh báo và khung giờ trực | P0-5 |
 | Số khách mời tối đa lúc mở bán mềm | Cổng A |
 | Nhà cung cấp và ngân sách pentest | P1-8 |

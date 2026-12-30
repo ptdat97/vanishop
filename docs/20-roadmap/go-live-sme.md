@@ -56,7 +56,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 
 ### Giai đoạn 3 — Diễn tập end-to-end trên staging với nhân viên thật (1–2 tuần)
 
-Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm thu ở [kế hoạch production storefront](../14-storefront/ke-hoach-production.md#ma-trận-nghiệm-thu-staging)):
+Bản cho nhân viên cầm làm, có phiếu ghi kết quả: [staff-trial](../18-operations/staff-trial.md). Mỗi kịch bản lưu mã đơn và đối chiếu sổ (ma trận nghiệm thu ở [kế hoạch production storefront](../14-storefront/ke-hoach-production.md#ma-trận-nghiệm-thu-staging)):
 
 1. COD: đặt → CSKH xác nhận → đóng gói, xuất file gửi hãng → nhập mã vận đơn → bàn giao → "Đã giao" hàng loạt (G1) → nhập bảng kê COD → đối soát.
 2. Chuyển khoản: đặt → nhập file sao kê → khớp tự động; một dòng lệch vào đối soát.

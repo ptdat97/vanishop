@@ -95,7 +95,7 @@ Core chạy và kiểm thử được khi không có `custom/plugin`; phụ thu�
 | **15-security** | [security](15-security/security.md) |
 | **16-observability** | [observability](16-observability/observability.md) |
 | **17-testing** | [testing](17-testing/testing.md) |
-| **18-operations** | [operations](18-operations/operations.md) · [production](18-operations/production.md) · [staff-guide](18-operations/staff-guide.md) |
+| **18-operations** | [operations](18-operations/operations.md) · [production](18-operations/production.md) · [staff-guide](18-operations/staff-guide.md) · [dựng máy chủ và nghiệm thu mở bán mềm](18-operations/gate-a-runbook.md) · [nhân viên chạy thử](18-operations/staff-trial.md) |
 | **19-adr** | [Danh sách ADR](19-adr/README.md) |
 | **20-roadmap** | [roadmap](20-roadmap/roadmap.md) · [modernization-roadmap](20-roadmap/modernization-roadmap.md) · [architecture-assessment](20-roadmap/architecture-assessment.md) · [go-live-sme](20-roadmap/go-live-sme.md) · [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) · [db-refactor](20-roadmap/db-refactor.md) · [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) · [architecture-simplification](20-roadmap/architecture-simplification.md) |
 

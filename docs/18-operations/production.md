@@ -140,7 +140,7 @@ Deploy theo thư mục release + symlink (Deployer/Envoyer/script tương đươ
 
 ## 4. Cài đặt lần đầu: từ VPS trắng đến mở bán
 
-Cấu hình mẫu là **một VPS** chạy web, worker, cron, MySQL và Redis tuỳ chọn (`VANI_WEB_NODES=1`, [ADR-052](../19-adr/ADR-052-sme-load-targets.md)). Các bước viết cho **Ubuntu 24.04 LTS**; distro khác thì đổi lệnh cài gói cho phù hợp. Production và staging dùng MySQL managed ([ADR-060](../19-adr/ADR-060-launch-gates.md)): thay §4.4 bằng [§4.4a](#44a-mysql-managed-viettel-cloud).
+Cấu hình mẫu là **một VPS** chạy web, worker, cron, MySQL và Redis tuỳ chọn (`VANI_WEB_NODES=1`, [ADR-052](../19-adr/ADR-052-sme-load-targets.md)). Các bước viết cho **Ubuntu 24.04 LTS**; distro khác thì đổi lệnh cài gói cho phù hợp. Production và staging dùng MySQL managed ([ADR-060](../19-adr/ADR-060-launch-gates.md)): thay §4.4 bằng [§4.4a](#44a-mysql-managed-viettel-cloud). Trình tự từ lúc thuê máy tới lúc mở bán mềm, kèm bài đo và bảng nghiệm thu: [gate-a-runbook](gate-a-runbook.md).
 
 Gợi ý cấu hình máy: tối thiểu 2 vCPU, 4 GB RAM, 60 GB SSD khi MySQL cùng máy. Đặt `pm.max_children` theo RAM (§12). Chọn nhà cung cấp tại Việt Nam ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)).
 
@@ -323,8 +323,8 @@ Sau đó làm tiếp từ §4.5. **Nghiệm thu trước khi nhận đơn thật
 
 1. `vani:production:check --runtime` và `vani:security:check` không có lỗi.
 2. `backup:run` rồi `vani:backup:drill --fresh --with-files` đạt. Khi thiếu quyền `PROCESS`, `mysqldump` in lỗi "dump tablespaces" nhưng bản dump vẫn đủ.
-3. PITR: đặt một đơn đánh dấu, ghi giờ, đợi 5 phút rồi khôi phục ra **instance mới** tới ngay sau giờ đó và thấy đơn. Ghi RPO, RTO theo [diễn tập mất VPS](#diễn-tập-mất-vps-trước-khi-mở-bán).
-4. Đo tải mức mở bán mềm ([P0-3](../20-roadmap/modernization-roadmap.md#p0-3-đo-tải-mức-mở-bán-mềm)) với DB nháp, rồi tạo lại DB trống và để trống `VANI_LOAD_TEST_IPS`.
+3. PITR ra **instance mới**, đo RPO và RTO: [gate-a-runbook §5](gate-a-runbook.md#5-bước-3-đo-khôi-phục).
+4. Đo tải mức mở bán mềm trên DB nháp: [gate-a-runbook §4](gate-a-runbook.md#4-bước-2-đo-tải). Xong thì để trống `VANI_LOAD_TEST_IPS`.
 
 ### 4.5 Redis (tuỳ chọn)
 
@@ -450,7 +450,7 @@ php artisan backup:run && php artisan vani:backup:drill --fresh --with-files   #
 php artisan vani:alerts:check --dry-run                 # xem cảnh báo nào sẽ gửi
 ```
 
-- Đăng ký một dịch vụ giám sát ngoài gọi `/health` mỗi 1–5 phút (§12). Khi máy chủ chết, không còn gì trong máy tự gửi cảnh báo.
+- Đăng ký một dịch vụ giám sát ngoài gọi `/health` mỗi 1–5 phút (§12), kiểm cả nội dung `"status":"ok"`: cron chết thì `/health` vẫn trả HTTP 200 ([gate-a-runbook §6](gate-a-runbook.md#6-bước-5a-thử-cảnh-báo)). Khi máy chủ chết, không còn gì trong máy tự gửi cảnh báo.
 - Logrotate cho `/var/www/vanishop/shared/storage/logs/*.log`: `daily`, `rotate 14`, `compress`, `copytruncate`.
 
 ### 4.10 Cấu hình cửa hàng và đặt đơn thử
@@ -668,6 +668,8 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 - `--fresh --with-files` chạy backup đầy đủ (DB + `storage/app`) rồi diễn tập cả phần file: giải nén toàn bộ file (kiểm CRC — file hỏng/sai mật khẩu → không đạt) và đối chiếu số file với `storage/app` hiện tại. Bản chỉ có DB → cảnh báo "phần file chưa được diễn tập". Diễn tập quý nên dùng `--with-files`.
 
 ### Diễn tập mất VPS trước khi mở bán
+
+Cách bấm giờ và bảng ghi kết quả: [gate-a-runbook §5.3](gate-a-runbook.md#53-mất-máy-đo-rpo-và-rto).
 
 1. Chọn backup đã tải được từ nơi lưu ngoài VPS. Ghi SHA release và mốc bắt đầu của chuỗi binlog hoặc mốc PITR do dịch vụ MySQL quản lý cấp. Đo độ trễ bản sao binlog ngoài máy bằng giao dịch đánh dấu có thời gian commit.
 2. Trên VPS và MySQL độc lập, dựng cùng release từ artifact, phục hồi secret từ nơi lưu riêng, import bản gốc và replay đến điểm cắt đã chọn. Với MySQL tự quản, chuẩn bị sẵn `mysqlbinlog` tương thích trên máy dùng để khôi phục. Giữ mail và các tích hợp ở chế độ thử trong toàn bộ diễn tập. Khôi phục `storage/app` và kiểm các phiên bản object của media nếu dùng S3. [MySQL 8.4 PITR](https://dev.mysql.com/doc/refman/8.4/en/point-in-time-recovery.html)
