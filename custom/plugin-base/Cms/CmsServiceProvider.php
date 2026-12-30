@@ -27,6 +27,7 @@ use Plugin\Cms\Infrastructure\PolicyConsent;
 use Plugin\Cms\Infrastructure\PublishSchedule;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
+use Plugin\Cms\Persistence\PolicyVersion;
 use Plugin\Cms\Persistence\Post;
 use Plugin\Cms\Persistence\Translation;
 
@@ -44,6 +45,8 @@ final class CmsServiceProvider extends PluginServiceProvider
     public const string TAG_NAVIGATION = self::ID.':navigation';
 
     public const string TAG_PAGE = self::ID.':page:';
+
+    public const string TAG_POLICIES = self::ID.':policies';
 
     public const string TAG_POST = self::ID.':post:';
 
@@ -87,6 +90,7 @@ final class CmsServiceProvider extends PluginServiceProvider
 
             return $tags;
         });
+        $this->pageCacheModels([PolicyVersion::class], fn (): array => [self::TAG_POLICIES]);
         $this->pageCacheModels([Post::class], function (Post $post): array {
             $tags = [
                 self::TAG_POSTS,

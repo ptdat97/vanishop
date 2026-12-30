@@ -1,0 +1,62 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "GET /pages/{slug}/versions/{number}",
+    "type": "object",
+    "required": [
+        "data"
+    ],
+    "properties": {
+        "data": {
+            "type": "object",
+            "required": [
+                "slug",
+                "title",
+                "html",
+                "url",
+                "version",
+                "published_at",
+                "latest_url",
+                "urls"
+            ],
+            "properties": {
+                "slug": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "html": {
+                    "type": "string"
+                },
+                "url": {
+                    "type": "string"
+                },
+                "version": {
+                    "type": "integer"
+                },
+                "published_at": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "format": "date-time",
+                    "description": "ISO-8601 theo múi giờ cửa hàng."
+                },
+                "latest_url": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Trang này ở phiên bản đang áp dụng; null = đang xem bản đó, hoặc trang không còn trong bản đó."
+                },
+                "urls": {
+                    "type": "object",
+                    "description": "Cùng trang và phiên bản ở từng ngôn ngữ: mã ngôn ngữ → URL.",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            }
+        }
+    }
+}

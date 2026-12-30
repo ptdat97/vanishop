@@ -9,9 +9,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\PageSeo;
 use Plugin\Cms\Application\ContentQueries;
+use Plugin\Cms\Application\PolicyVersions;
+use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Infrastructure\ContentPresenter;
 use Plugin\Cms\Infrastructure\PublishSchedule;
 use Plugin\Cms\Persistence\Category;
@@ -26,7 +29,7 @@ final class StorefrontController
 {
     private const int PER_PAGE = 12;
 
-    public function __construct(private readonly ContentPresenter $presenter, private readonly PageSeo $seo, private readonly PublishSchedule $schedule, private readonly ContentQueries $contents) {}
+    public function __construct(private readonly ContentPresenter $presenter, private readonly PageSeo $seo, private readonly PublishSchedule $schedule, private readonly ContentQueries $contents, private readonly PolicyVersions $policies) {}
 
     public function page(Request $request, string $slug): View|RedirectResponse
     {
@@ -36,6 +39,21 @@ final class StorefrontController
         }
 
         return view('vani-cms::pages.page', ['page' => $this->presenter->page($page), 'preview' => ! $page->isPublic()]);
+    }
+
+    /** Đúng nội dung một phiên bản chính sách: form mở tài khoản mở trang này. Bản đang hiện ở /trang/{slug} mới là bản để index. */
+    public function policy(string $slug, int $number): View
+    {
+        $policy = $this->publishedPolicy($slug, $number);
+        $this->seo->alternates($policy['urls'], array_keys($policy['urls']));
+        $this->seo->noindex();
+
+        return view('vani-cms::pages.policy', ['policy' => $policy]);
+    }
+
+    public function apiPolicy(string $slug, int $number): JsonResponse
+    {
+        return response()->json(['data' => $this->publishedPolicy($slug, $number)]);
     }
 
     public function blog(): View
@@ -89,6 +107,16 @@ final class StorefrontController
         $post = $this->contents->publishedPost($slug, App::getLocale()) ?? abort(404);
 
         return response()->json(['data' => $this->presenter->post($post)]);
+    }
+
+    /**
+     * @return array{slug: string, title: string, html: string, url: string, version: int, published_at: string|null, latest_url: string|null, urls: array<string, string>}
+     */
+    private function publishedPolicy(string $slug, int $number): array
+    {
+        app(PageCacheTags::class)->add(CmsServiceProvider::TAG_POLICIES);
+
+        return $this->policies->document($number, $slug, App::getLocale()) ?? abort(404);
     }
 
     private function listing(?Category $category): View

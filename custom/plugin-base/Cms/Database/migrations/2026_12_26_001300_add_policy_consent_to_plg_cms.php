@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Modules\Catalog\Contracts\MediaDirectory;
 
 /*
  * Trang khách phải đồng ý khi mở tài khoản và các phiên bản đã công bố (ADR-062). Bảng phiên bản chỉ insert.
@@ -26,6 +27,7 @@ return new class extends Migration
 
     public function down(): void
     {
+        app(MediaDirectory::class)->releaseUsages('plg.cms.policy');
         Schema::dropIfExists('plg_cms_policy_versions');
         Schema::table('plg_cms_pages', function (Blueprint $table) {
             $table->dropColumn('requires_consent');

@@ -1,13 +1,18 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Testing\RegistrationConsentContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
+use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Plugin\Cms\Application\PolicyVersions;
 use Plugin\Cms\Infrastructure\PolicyConsent;
 use Plugin\Cms\Persistence\Page;
+use Plugin\Cms\Persistence\PolicyVersion;
+use Plugin\Cms\Persistence\Translation;
 
 require_once __DIR__.'/../../../../../modules/Customer/Tests/Feature/CustomerTestHelpers.php';
 
@@ -81,4 +86,67 @@ it('xem lại một phiên bản: người xem nội dung hoặc xem khách; cô
 
     $this->actingAs(StaffUser::factory()->withPermissions(['admin.access'])->create(), 'staff');
     $this->get("{$url}/1")->assertForbidden();
+});
+
+it('đã công bố thì khách đọc và đồng ý đúng bản đó, dù trang đã sửa hoặc ẩn; công bố tiếp mới sang bản mới', function () {
+    C::store();
+    $plugin = dirname(__DIR__, 2);
+    $documents = fn (): array => $this->getJson(H::API.'/store')->assertOk()->json('data.registration_consent.documents');
+    $page = policyPage(['body' => '<p>Đổi trả 7 ngày</p>']);
+    $other = policyPage(['slug' => 'bao-mat', 'title' => 'Bảo mật']);
+    app(PolicyVersions::class)->publish(null);
+    $first = url('/trang/dieu-khoan/v1');
+
+    $page->update(['title' => 'Điều khoản mới', 'body' => '<p>Đổi trả 30 ngày</p>']);
+    $other->update(['status' => 'draft']);
+    expect($documents())->toBe([['label' => 'Điều khoản', 'url' => $first], ['label' => 'Bảo mật', 'url' => url('/trang/bao-mat/v1')]]);
+    $this->get('/tai-khoan/dang-ky')->assertOk()->assertSee($first, false);
+    $this->get($first)->assertOk()->assertSee('Đổi trả 7 ngày')->assertDontSee('30 ngày')->assertSee('noindex', false)->assertDontSee('data-policy-outdated', false);
+    $this->get('/trang/dieu-khoan')->assertOk()->assertSee('Đổi trả 30 ngày');
+    $api = '/api/storefront/v1/x/vani-cms/pages/dieu-khoan/versions';
+    Api::assertResponse($this->getJson("{$api}/1"), $plugin, '/pages/{slug}/versions/{number}', 'GET')->assertOk()
+        ->assertJsonPath('data.html', '<p>Đổi trả 7 ngày</p>')->assertJsonPath('data.latest_url', null);
+    Api::assertResponse($this->getJson("{$api}/2"), $plugin, '/pages/{slug}/versions/{number}', 'GET')->assertNotFound();
+    $this->get('/trang/gioi-thieu/v1')->assertNotFound();
+
+    app(PolicyVersions::class)->publish(null);
+    expect($documents())->toBe([['label' => 'Điều khoản mới', 'url' => url('/trang/dieu-khoan/v2')]]);
+    $this->getJson("{$api}/1")->assertJsonPath('data.latest_url', url('/trang/dieu-khoan/v2'));
+    $this->getJson('/api/storefront/v1/x/vani-cms/pages/bao-mat/versions/1')->assertOk()->assertJsonPath('data.latest_url', null);
+
+    // Bỏ đánh dấu mọi trang: thôi hỏi ngay, không cần công bố lại.
+    Page::query()->update(['requires_consent' => false]);
+    $this->getJson(H::API.'/store')->assertJsonPath('data.registration_consent', null);
+});
+
+it('trang của một phiên bản có đường dẫn riêng theo ngôn ngữ', function () {
+    C::store();
+    $page = policyPage();
+    Translation::query()->create(['area' => Page::area(), 'content_type' => Page::contentType(), 'content_id' => $page->id, 'locale' => 'en', 'title' => 'Terms', 'slug' => 'terms', 'body' => 'Returns within 7 days']);
+    app(PolicyVersions::class)->publish(null);
+
+    $policy = app(PolicyVersions::class)->document(1, 'terms', 'en');
+    expect($policy['title'])->toBe('Terms')->and(array_keys($policy['urls']))->toEqualCanonicalizing(['vi', 'en'])
+        ->and($policy['urls']['vi'])->toEndWith('/trang/dieu-khoan/v1')->and($policy['urls']['en'])->toEndWith('/terms/v1')
+        ->and(app(PolicyVersions::class)->document(1, 'dieu-khoan', 'en'))->toBeNull();
+});
+
+it('ảnh trong phiên bản đã công bố không xoá được khỏi Thư viện ảnh, kể cả khi trang đã bỏ ảnh', function () {
+    Storage::fake('public');
+    C::store();
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'media.view', 'media.manage'])->create(), 'staff');
+    $image = $this->postJson('/admin/media/upload', ['images' => [UploadedFile::fake()->image('bang.jpg', 800, 600)]])->assertOk()->json('items.0');
+    $page = policyPage(['body' => "Bảng cỡ\n\n![](media:{$image['id']})"]);
+    app(PolicyVersions::class)->publish(null);
+    $page->update(['body' => 'Không còn ảnh']);
+
+    $this->postJson('/admin/media/items/delete', ['ids' => [$image['id']]])->assertOk()->assertJsonPath('in_use', 1);
+});
+
+it('phiên bản đã công bố không sửa, không xoá được', function () {
+    policyPage();
+    app(PolicyVersions::class)->publish(null);
+    $version = PolicyVersion::query()->sole();
+    expect(fn () => $version->update(['note' => 'sửa']))->toThrow(LogicException::class)
+        ->and(fn () => $version->delete())->toThrow(LogicException::class);
 });

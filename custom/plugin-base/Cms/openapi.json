@@ -59,6 +59,63 @@
                 }
             }
         },
+        "/pages/{slug}/versions/{number}": {
+            "get": {
+                "summary": "Một trang chính sách, đúng nội dung của phiên bản đã công bố",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "slug",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9-]+$"
+                        }
+                    },
+                    {
+                        "in": "path",
+                        "name": "number",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Nội dung nguyên văn (HTML đã làm sạch).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "schemas/policy.json"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Không có phiên bản, hoặc trang không nằm trong phiên bản đó",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Quá hạn mức request (rate limit)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../../../docs/api/schemas/integration/error.v1.json"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/categories": {
             "get": {
                 "summary": "Danh mục bài viết",

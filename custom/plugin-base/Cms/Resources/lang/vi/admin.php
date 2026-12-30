@@ -110,7 +110,7 @@ return [
         'edit_pages' => 'Mở danh sách trang',
         'no_documents' => 'Chưa đánh dấu trang nào, nên khách mở tài khoản không bị hỏi.',
         'never_published' => 'Chưa công bố phiên bản nào. Khách mở tài khoản lúc này được ghi là chưa rõ phiên bản.',
-        'has_changes' => 'Nội dung trên cửa hàng đã khác phiên bản :number. Công bố ngay để khách mới không bị ghi nhầm phiên bản cũ.',
+        'has_changes' => 'Nội dung trên cửa hàng đã khác phiên bản :number. Khách mới vẫn đọc và đồng ý theo phiên bản :number cho tới khi công bố bản mới.',
         'up_to_date' => 'Đang áp dụng phiên bản :number, nội dung không có thay đổi.',
         'note' => 'Ghi chú thay đổi',
         'note_hint' => 'Ghi đã đổi gì để sau này tra lại. Khách không thấy.',

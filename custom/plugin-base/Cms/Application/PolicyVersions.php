@@ -4,31 +4,73 @@ declare(strict_types=1);
 
 namespace Plugin\Cms\Application;
 
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Modules\Catalog\Contracts\MediaDirectory;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StoreClock;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\Cms\Infrastructure\CmsMedia;
 use Plugin\Cms\Infrastructure\Markdown;
 use Plugin\Cms\Persistence\Page;
+use Plugin\Cms\Persistence\PolicyVersion;
 
 /**
- * Trang khách phải đồng ý khi mở tài khoản và các phiên bản đã công bố. Bảng `plg_cms_policy_versions` chỉ insert: nội dung khách đã
- * đồng ý phải mở lại được nguyên văn.
+ * Trang khách phải đồng ý khi mở tài khoản và các phiên bản đã công bố.
  */
 final class PolicyVersions
 {
-    public function __construct(private readonly Markdown $markdown) {}
+    public function __construct(private readonly Markdown $markdown, private readonly MediaDirectory $media) {}
 
     /**
-     * Link các trang đang công khai, theo ngôn ngữ đang xem.
+     * Tài liệu khách phải đồng ý lúc này: nguyên văn phiên bản đã công bố, để nội dung khách đọc đúng là phiên bản được ghi. Chưa
+     * công bố thì là các trang đang hiện. Không còn trang nào được đánh dấu thì thôi hỏi, không cần công bố lại.
      *
-     * @return list<array{label: string, url: string}>
+     * @return array{version: int|null, documents: list<array{label: string, url: string}>}|null
      */
-    public function links(string $locale): array
+    public function required(string $locale): ?array
     {
-        return array_map(fn (Page $page): array => self::link($page, $locale), $this->pages($locale));
+        $pages = $this->pages($locale);
+        if ($pages === []) {
+            return null;
+        }
+        $version = $this->current();
+
+        return [
+            'version' => $version?->number,
+            'documents' => $version === null
+                ? array_map(fn (Page $page): array => self::link($page, $locale), $pages)
+                : array_map(fn (array $document): array => ['label' => $document['label'], 'url' => self::versionUrl($version->number, $document, $locale)], self::inLocale($version, $locale)),
+        ];
+    }
+
+    /**
+     * Một trang trong một phiên bản đã công bố, cho khách đọc lại. `urls`: cùng trang đó ở từng ngôn ngữ.
+     *
+     * @return array{slug: string, title: string, html: string, url: string, version: int, published_at: string|null, latest_url: string|null, urls: array<string, string>}|null
+     */
+    public function document(int $number, string $slug, string $locale): ?array
+    {
+        $version = PolicyVersion::query()->where('number', $number)->first();
+        $documents = $version === null ? [] : self::inLocale($version, $locale);
+        $position = array_find_key($documents, fn (array $document): bool => self::slug($document) === $slug);
+        if ($version === null || $position === null) {
+            return null;
+        }
+        $latest = $this->current();
+        $replacement = $latest === null || $latest->number === $number ? null
+            : array_find(self::inLocale($latest, $locale), fn (array $document): bool => self::slug($document) === $slug);
+        $urls = [];
+        foreach (array_intersect_key($version->documents, array_flip(StoreLocale::supported())) as $supported => $items) {
+            $urls[$supported] = self::versionUrl($number, $items[$position], $supported);
+        }
+
+        return [
+            'slug' => $slug, 'title' => $documents[$position]['label'], 'html' => $documents[$position]['html'],
+            'url' => self::versionUrl($number, $documents[$position], $locale), 'version' => $number, 'published_at' => StoreClock::iso($version->published_at),
+            'latest_url' => $replacement === null ? null : self::versionUrl($latest->number, $replacement, $locale), 'urls' => $urls,
+        ];
     }
 
     /**
@@ -52,9 +94,7 @@ final class PolicyVersions
 
     public function currentNumber(): ?int
     {
-        $number = $this->query()->max('number');
-
-        return $number === null ? null : (int) $number;
+        return $this->current()?->number;
     }
 
     /**
@@ -64,7 +104,7 @@ final class PolicyVersions
      */
     public function changed(array $documents): bool
     {
-        return $this->query()->orderByDesc('number')->value('content_hash') !== self::hash($documents);
+        return $this->current()?->content_hash !== self::hash($documents);
     }
 
     /** Công bố nội dung đang hiển thị thành phiên bản mới; null = chưa có trang nào, hoặc không khác phiên bản đang áp dụng. */
@@ -76,18 +116,18 @@ final class PolicyVersions
         }
 
         return DB::transaction(function () use ($documents, $note): ?int {
-            $latest = $this->query()->orderByDesc('number')->lockForUpdate()->first(['number', 'content_hash']);
+            $latest = PolicyVersion::query()->latest('number')->lockForUpdate()->first();
             $hash = self::hash($documents);
-            if ($latest !== null && $latest->content_hash === $hash) {
+            if ($latest?->content_hash === $hash) {
                 return null;
             }
-            $number = (int) ($latest->number ?? 0) + 1;
-            $this->query()->insert([
-                'number' => $number, 'documents' => json_encode($documents, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-                'content_hash' => $hash, 'note' => $note, 'published_at' => now(),
+            $version = PolicyVersion::query()->create([
+                'number' => ($latest->number ?? 0) + 1, 'documents' => $documents, 'content_hash' => $hash, 'note' => $note, 'published_at' => now(),
             ]);
+            // Bản cũ phải mở lại được đủ ảnh: Thư viện ảnh không cho xoá ảnh đang nằm trong một phiên bản.
+            $this->media->syncUsages(CmsMedia::POLICY, $version->id, 'body', RichText::mediaIds(implode('', array_column(array_merge(...array_values($documents)), 'html'))));
 
-            return $number;
+            return $version->number;
         });
     }
 
@@ -96,17 +136,14 @@ final class PolicyVersions
      */
     public function find(int $number): ?array
     {
-        $row = $this->query()->where('number', $number)->first();
+        $version = PolicyVersion::query()->where('number', $number)->first();
 
-        return $row === null ? null : [
-            'number' => (int) $row->number, 'note' => $row->note, 'published_at' => (string) StoreClock::format($row->published_at),
-            'documents' => (array) json_decode((string) $row->documents, true, 512, JSON_THROW_ON_ERROR),
-        ];
+        return $version === null ? null : [...self::summary($version), 'documents' => $version->documents];
     }
 
     public function exists(int $number): bool
     {
-        return $this->query()->where('number', $number)->exists();
+        return PolicyVersion::query()->where('number', $number)->exists();
     }
 
     /**
@@ -114,12 +151,44 @@ final class PolicyVersions
      */
     public function history(int $page, int $perPage): array
     {
-        $rows = $this->query()->orderByDesc('number')->forPage($page, $perPage)->get(['number', 'note', 'published_at']);
+        $versions = PolicyVersion::query()->latest('number')->forPage($page, $perPage)->get(['number', 'note', 'published_at']);
 
-        return [
-            'data' => $rows->map(fn (object $row): array => ['number' => (int) $row->number, 'note' => $row->note, 'published_at' => (string) StoreClock::format($row->published_at)])->values()->all(),
-            'total' => $this->query()->count(),
-        ];
+        return ['data' => array_values($versions->map(self::summary(...))->all()), 'total' => PolicyVersion::query()->count()];
+    }
+
+    private function current(): ?PolicyVersion
+    {
+        return PolicyVersion::query()->latest('number')->first();
+    }
+
+    /**
+     * @return array{number: int, note: string|null, published_at: string}
+     */
+    private static function summary(PolicyVersion $version): array
+    {
+        return ['number' => $version->number, 'note' => $version->note, 'published_at' => (string) StoreClock::format($version->published_at)];
+    }
+
+    /**
+     * Ngôn ngữ bật sau khi công bố chưa có trong phiên bản: dùng bản của ngôn ngữ mặc định.
+     *
+     * @return list<array{label: string, url: string, html: string}>
+     */
+    private static function inLocale(PolicyVersion $version, string $locale): array
+    {
+        return $version->documents[$locale] ?? $version->documents[StoreLocale::default()] ?? [];
+    }
+
+    /** @param  array{url: string, ...}  $document */
+    private static function slug(array $document): string
+    {
+        return Str::afterLast($document['url'], '/');
+    }
+
+    /** @param  array{url: string, ...}  $document */
+    private static function versionUrl(int $number, array $document, string $locale): string
+    {
+        return LocalizedUrls::route('storefront.p.vani-cms.policy', ['slug' => self::slug($document), 'number' => $number], $locale);
     }
 
     /**
@@ -136,11 +205,6 @@ final class PolicyVersions
     private static function link(Page $page, string $locale): array
     {
         return ['label' => (string) $page->text('title', $locale), 'url' => LocalizedUrls::route('storefront.p.vani-cms.page', $page->slugIn($locale), $locale)];
-    }
-
-    private function query(): Builder
-    {
-        return DB::table('plg_cms_policy_versions');
     }
 
     /**

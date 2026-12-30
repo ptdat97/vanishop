@@ -23,13 +23,9 @@ final class PolicyConsent implements RegistrationConsent
 
     public function requirement(string $locale): ?ConsentRequirement
     {
-        $links = $this->policies->links($locale);
-        if ($links === []) {
-            return null;
-        }
-        $number = $this->policies->currentNumber();
+        $required = $this->policies->required($locale);
 
-        return new ConsentRequirement($links, $number === null ? null : (string) $number);
+        return $required === null ? null : new ConsentRequirement($required['documents'], $required['version'] === null ? null : (string) $required['version']);
     }
 
     public function versionUrl(string $version): ?string

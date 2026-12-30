@@ -19,6 +19,8 @@ final class CmsMedia
 
     public const string PAGE = 'plg.cms.page';
 
+    public const string POLICY = 'plg.cms.policy';
+
     public function __construct(private readonly MediaDirectory $media, private readonly MediaUrls $urls) {}
 
     public function cover(Post $post): ?MediaData
