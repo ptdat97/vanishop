@@ -12,16 +12,18 @@ use Inertia\Response;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Shared\Http\ListPage;
 use Modules\Shared\Support\StoreLocale;
+use Plugin\Cms\Application\PolicyPlacements;
 use Plugin\Cms\Application\PolicyVersions;
 
 /**
- * Admin → Nội dung → Chính sách: công bố phiên bản các trang khách phải đồng ý, mở lại đúng bản khách đã đồng ý.
+ * Admin → Nội dung → Chính sách: công bố phiên bản các trang khách phải đồng ý, mở lại đúng bản khách đã đồng ý, báo trang thiếu link
+ * ở chân trang, form mở tài khoản hoặc trang thanh toán.
  */
 final class PolicyController
 {
     public function __construct(private readonly PolicyVersions $policies) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request, PolicyPlacements $placements): Response
     {
         Gate::authorize('cms.view');
         $documents = $this->policies->documents();
@@ -30,8 +32,9 @@ final class PolicyController
         $history = $this->policies->history($page, $perPage);
 
         return Inertia::render('Cms::Policies/Index', [
-            'urls' => ['index' => route('admin.plugins.vani-cms.policies.index'), 'pages' => route('admin.plugins.vani-cms.pages.index')],
+            'urls' => ['index' => route('admin.plugins.vani-cms.policies.index'), 'pages' => route('admin.plugins.vani-cms.pages.index'), 'menus' => Gate::allows('storefront.manage') ? route('admin.storefront.menus.edit') : null],
             'documents' => array_map(fn (array $document): array => ['label' => $document['label'], 'url' => $document['url']], $documents[StoreLocale::default()] ?? []),
+            'placements' => array_map(fn (array $page): array => [...$page, 'url' => route('admin.plugins.vani-cms.pages.edit', $page['id'])], $placements->all()),
             'current' => $this->policies->currentNumber(),
             'hasChanges' => $this->policies->changed($documents),
             'versions' => array_map(fn (array $version): array => [...$version, 'url' => route('admin.plugins.vani-cms.policies.show', $version['number'])], $history['data']),

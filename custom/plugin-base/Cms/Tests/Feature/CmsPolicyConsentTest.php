@@ -8,6 +8,7 @@ use Modules\Customer\Testing\RegistrationConsentContract;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 use Modules\Identity\Persistence\Models\StaffUser;
+use Modules\Storefront\Application\Menus\MenuRepository;
 use Plugin\Cms\Application\PolicyVersions;
 use Plugin\Cms\Infrastructure\PolicyConsent;
 use Plugin\Cms\Persistence\Page;
@@ -149,4 +150,35 @@ it('phiên bản đã công bố không sửa, không xoá được', function (
     $version = PolicyVersion::query()->sole();
     expect(fn () => $version->update(['note' => 'sửa']))->toThrow(LogicException::class)
         ->and(fn () => $version->delete())->toThrow(LogicException::class);
+});
+
+it('tab Chính sách báo trang thiếu một trong ba nơi; trang chỉ ở chân trang thì không coi là thiếu', function () {
+    C::store();
+    $full = policyPage(['show_in_footer' => true]);
+    policyPage(['slug' => 'gioi-thieu', 'title' => 'Giới thiệu', 'requires_consent' => false, 'show_in_footer' => true]);
+    $inMenus = policyPage(['slug' => 'bao-mat', 'title' => 'Bảo mật', 'requires_consent' => false]);
+    policyPage(['slug' => 'khong-noi-nao', 'title' => 'Không nơi nào', 'requires_consent' => false]);
+    $nhap = policyPage(['slug' => 'nhap', 'title' => 'Nháp', 'status' => 'draft']);
+    $menus = app(MenuRepository::class);
+    $item = fn (Page $page): array => ['link' => ['type' => 'page', 'value' => (string) $page->id]];
+    $menus->saveDraft('checkout', array_map($item, [$full, $inMenus, $nhap]));
+    $menus->publish('checkout');
+    $menus->saveDraft('footer_2', [$item($inMenus)]);
+    $menus->publish('footer_2');
+
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'cms.view'])->create(), 'staff');
+    $places = fn (): array => collect($this->get('/admin/plugins/vani-cms/policies')->assertOk()->inertiaProps('placements'))
+        ->mapWithKeys(fn (array $page): array => [$page['title'] => [$page['footer'], $page['registration'], $page['checkout'], $page['incomplete']]])->all();
+    // Trang thiếu đứng trước.
+    expect($places())->toBe([
+        'Bảo mật' => [true, false, true, true],
+        'Điều khoản' => [true, true, true, false],
+        'Giới thiệu' => [true, false, false, false],
+    ]);
+
+    $inMenus->update(['requires_consent' => true]);
+    expect(array_filter(array_column($places(), 3)))->toBe([]);
+    $menus->saveDraft('checkout', []);
+    $menus->publish('checkout');
+    expect(array_column($places(), 3))->toBe([true, true, false]);
 });
