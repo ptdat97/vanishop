@@ -8,7 +8,7 @@ import { useAdminForm } from '@admin/forms';
 import { useMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { Option } from '@admin/types';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import AmountChangeSummary from './AmountChangeSummary.vue';
 import { matchOf, searchVariants, useLinePreview, type VariantMatch } from './linePreview';
 import type { OrderLine, OrderView } from './types';
@@ -57,7 +57,8 @@ function addVariant(option: Option): void {
     const existing = form.lines.find((line) => line.variant_id === match.variant_id);
     if (existing) existing.quantity++;
     else form.lines.push({ ...match, quantity: 1 });
-    sku.value = '';
+    // Chờ ô nhận xong lựa chọn rồi mới xoá, nếu không ô vẫn giữ tên món vừa chọn.
+    void nextTick(() => (sku.value = ''));
     recalculate(0);
 }
 

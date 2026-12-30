@@ -7,7 +7,7 @@ import { useAdminForm } from '@admin/forms';
 import { useMoney } from '@admin/money';
 import { inputClass, primaryButton, secondaryButton } from '@admin/styles';
 import type { Option } from '@admin/types';
-import { computed, ref } from 'vue';
+import { computed, nextTick, ref } from 'vue';
 import AmountChangeSummary from './AmountChangeSummary.vue';
 import { matchOf, searchVariants, useLinePreview, type VariantMatch } from './linePreview';
 import type { OrderLine, OrderView } from './types';
@@ -57,7 +57,8 @@ function recalculate(delay?: number): void {
 function choose(option: Option): void {
     target.value = matchOf(option);
     form.variant_id = target.value.variant_id;
-    sku.value = '';
+    // Chờ ô nhận xong lựa chọn rồi mới xoá, nếu không ô vẫn giữ tên món vừa chọn.
+    void nextTick(() => (sku.value = ''));
     recalculate(0);
 }
 
