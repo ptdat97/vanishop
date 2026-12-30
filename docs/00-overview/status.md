@@ -52,7 +52,7 @@ Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extensi
 | Locale `vi` (mới cài chỉ tiếng Việt; bật `en` ở Admin → Cài đặt → Cửa hàng, test chạy `vi,en`), tiền `VND`, `APP_NAME=VaniShop` | Implemented | `.env`, `.env.example` |
 | Inertia v3 + Vue 3 + TypeScript 5.9 (Admin) | Implemented | `resources/js/admin.ts`; build + `vue-tsc` pass |
 | Bộ component Admin trên Reka UI ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) | Implemented | `AdminButton`, `AdminPanel`, `ProgressBar`, `PageHeader`, bảng, phân trang, ô nhập và hộp thoại dùng chung. `AdminUiTest` kiểm tra quy ước của trang module và plugin. |
-| CI | Implemented; `main` còn chờ [bản vá phụ thuộc](#ci-của-main) | `.github/workflows/ci.yml`; các job và bước: [testing §8](../17-testing/testing.md#8-ci) |
+| CI | Implemented; `main` chờ [một lượt đạt trên GitHub](#ci-của-main) | `.github/workflows/ci.yml`; các job và bước: [testing §8](../17-testing/testing.md#8-ci) |
 | Larastan | Implemented | Level 6, không còn baseline (2026-12-18, L51; chỗ cố ý kiểm dữ liệu plugin trả sai kiểu dùng `@phpstan-ignore` có lý do), CI chặn lỗi mới; type coverage 100% (CI `--min=100` từ 2026-12-03); `composer audit` trong CI (ADR-032) |
 | Redis, Horizon | Implemented (tuỳ chọn) | Horizon đã cài + cấu hình (hàng đợi ưu tiên, dashboard dưới Admin, quyền `system.monitor`); Redis lỗi thì gián đoạn, không chuyển về database ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). Mặc định vẫn là `database`; một web node không cần Redis ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)) |
 | Lưu trữ S3 tại VN, backup, metric | Partially Implemented | S3 (`VANI_MEDIA_DISK=s3`, disk `s3_backup`), backup hằng đêm + monitor, Pulse tự host, cảnh báo tự động qua email/plugin (0.3.30); đã diễn tập khôi phục trên staging Docker (2026-12-22), chưa trên hạ tầng thật (ADR-032) |
@@ -124,7 +124,7 @@ Mọi plugin có manifest, provider, README và test; mười plugin `bundled` t
 
 `main` đỏ từ 2026-12-28. Ngày 2026-12-30 đã sửa hết lỗi do code và test: 16 test, một test trình duyệt, Pint, PHPStan, độ phủ kiểu. Chạy trên máy dev: SQLite 2.925 đạt, trình duyệt 266 đạt, tranh chấp trên MySQL 37 đạt, bộ `vanishop-plugins` 1.019 đạt.
 
-**Còn chặn:** `composer audit` báo năm cảnh báo bảo mật công bố 26–29/12 ở bốn gói gián tiếp, đều đã có bản vá: `livewire/livewire` (nghiêm trọng, đi theo Pulse), `egulias/email-validator` (cao), `league/commonmark`, `nette/utils`. Cần Owner duyệt cập nhật `composer.lock`. CI chỉ được coi là xanh khi một lượt trên GitHub đạt đủ job.
+`composer audit` sạch từ 2026-12-30, sau khi cập nhật bốn gói gián tiếp có cảnh báo bảo mật (`livewire/livewire`, `egulias/email-validator`, `league/commonmark`, `nette/utils`; Owner duyệt). Còn chờ một lượt trên GitHub đạt đủ job mới coi là xanh.
 
 ## Production readiness
 
