@@ -65,7 +65,7 @@ Core chạy và kiểm thử được khi không có `custom/plugin`; phụ thu�
 | Cài, sửa, commit hoặc chạy test plugin tuỳ chọn | `README.md` của repo `vanishop-plugins` |
 | Đang viết plugin, cần **chữ ký chính xác + checklist** | [05-plugin/contracts](05-plugin/contracts/README.md) |
 | Tra extension point / hook public | [extension-point-catalog](04-extension/extension-point-catalog.md), `php artisan vani:plugin:hooks` |
-| So với hệ tham chiếu VaniCommerce: học gì, giữ gì | [reference-comparison](02-architecture/reference-comparison.md) (đọc lưu ý clean-room trước) |
+| So với VaniCommerce, các nền tảng mã nguồn mở và Shopify: học gì, giữ gì | [reference-comparison](02-architecture/reference-comparison.md) (đọc lưu ý clean-room trước) |
 | Chuyển một plugin từ `VaniCommerce/plugins/` sang | [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) (đặc tả → viết lại) |
 | Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
 | Vì sao đổi Style → Product, read model listing/facet, chỉ mục cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (đã xong) |

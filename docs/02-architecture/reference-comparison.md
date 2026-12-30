@@ -1,6 +1,6 @@
 # Đối chiếu với hệ tham chiếu: học gì, giữ gì
 
-> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md). §1–§5: hệ tham chiếu VaniCommerce. §6: các nền tảng mã nguồn mở khác (Shopware 6, Magento 2, Sylius, Bagisto — khảo sát 2026-12-10).
+> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md). §1–§5: hệ tham chiếu VaniCommerce. §6: các nền tảng mã nguồn mở khác (Shopware 6, Magento 2, Sylius, Bagisto — khảo sát 2026-12-10). §7: Shopify (2026-12-30, đề xuất chờ Owner duyệt).
 
 ## 0. Lưu ý clean-room (đọc trước)
 
@@ -69,7 +69,7 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 1. Viết thêm contract cho người viết plugin khi extension point tương ứng có plugin thật đầu tiên (`PromotionRule`, `NotificationChannel`, `Connector`).
 2. Giữ [system-map](system-map.md) đúng với code: đếm lại số liệu khi thêm module.
 3. Đặc tả chi tiết theo từng module cho bản v3 của hệ tham chiếu (2026-11-03), gồm hàm toàn cục và kế hoạch refactor: [reference-parity-refactor](../20-roadmap/reference-parity-refactor.md).
-4. Việc học từ các nền tảng khác: §6.4.
+4. Việc học từ các nền tảng khác: §6.4, §7.2.
 
 ## 6. Nền tảng mã nguồn mở khác: Shopware 6, Magento 2, Sylius, Bagisto (2026-12-10)
 
@@ -120,3 +120,73 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 | O2 | Định nghĩa điều kiện một lần, dùng lại ở nhiều nơi (khuyến mãi, phí giao, thanh toán, tự động hoá) | Shopware | **Chưa làm.** Điều kiện của `vani.workflow` để trong plugin. Chỉ đề xuất contract điều kiện dùng chung trong Core khi có nơi thứ hai thật sự cần (ADR riêng) | Planned |
 | O3 | Bộ lọc đã lưu của từng người trên lưới Admin | Magento, Shopware | Nhân viên ghim bộ lọc hàng đợi ("COD Hà Nội chờ xác nhận") ngay trên màn danh sách. Chỉ là UI Admin + một bảng nhỏ | **Implemented** (`staff_saved_filters`, module Identity) |
 | O4 | Test viết theo kịch bản nghiệp vụ đọc được | Sylius | Không thêm thư viện. Đặt tên và dựng test feature theo câu chuyện của nhân viên, như `tests/Feature/Operations/StaffedCheckpointsTest` | Áp dụng dần |
+
+## 7. Shopify (2026-12-30)
+
+> Trạng thái: **đề xuất, chờ Owner duyệt**. Chưa có code cho mục nào ở §7.2 và §7.3. Mục được duyệt thì chuyển thành đợt việc ở [roadmap](../20-roadmap/roadmap.md#việc-kế-tiếp), rồi ghi thiết kế vào tài liệu gốc của chủ đề.
+
+Shopify là dịch vụ đóng, nên chỉ đối chiếu theo **hành vi** trong tài liệu trợ giúp công khai (nguồn ở §7.5) và hiểu biết chung về sản phẩm; quy tắc clean-room và thước đo SME ở §6.1 vẫn áp dụng. Cột "VaniShop hiện có" đã đối chiếu với code ngày 2026-12-30.
+
+### 7.1 Đã có tương đương
+
+| Khái niệm | VaniShop |
+|---|---|
+| Nhãn đơn do nhân viên đặt, lọc theo nhãn, giao người phụ trách | `order_labels`, `OrderWork` |
+| Hẹn giờ hiện và gỡ sản phẩm | `products.published_from`, `published_to` |
+| Bộ lọc danh sách lưu theo nhân viên | `staff_saved_filters` (O3, §6.4) |
+| Tự động hoá theo sự kiện | `vani.workflow` (O1, §6.4) |
+| Bán nhiều thị trường, nhiều tiền tệ | [ADR-061](../19-adr/ADR-061-cross-border-markets.md) |
+| Bộ sưu tập tự động theo điều kiện | Catalog ([catalog-pricing](../03-domains/catalog-pricing.md)) |
+| Trường tuỳ chỉnh cho sản phẩm, dạng đơn giản | Thuộc tính Catalog kiểu chọn, chữ, có/không |
+| Chuyển hướng khi đổi đường dẫn | `slug_redirects` |
+
+### 7.2 Đề xuất làm trong Core
+
+Xếp theo lợi ích cho vận hành so với công sức.
+
+| # | Shopify làm gì | VaniShop hiện có | Đề xuất | Ưu tiên |
+|---|---|---|---|---|
+| S1 | Link mở sẵn giỏ gồm nhiều món, kèm mã giảm giá | Chỉ có link một sản phẩm (`?sku=`). Nhân viên tư vấn ba món phải gửi ba link và nhắc khách tự nhập mã | **Link giỏ dựng sẵn**: nhân viên chọn SKU, số lượng, mã giảm giá trong Admin rồi chép link | Cao |
+| S2 | Sửa giao diện trên bản nháp, xem trước rồi mới xuất bản | Bấm Lưu ở Builder trang chủ là khách thấy ngay. Menu đã có nháp, xuất bản và khôi phục | **Bản nháp trang chủ**: lưu nháp, xem trước, xuất bản, khôi phục bản cũ | Cao |
+| S3 | Danh sách việc cần làm khi mới mở cửa hàng, ngay trong Admin | `vani:production:check` chỉ chạy ở dòng lệnh và chỉ kiểm kỹ thuật. Trang Tổng quan chỉ có việc hằng ngày | **Hướng dẫn thiết lập** trên trang Tổng quan, tự ẩn khi xong | Vừa |
+| S4 | Xem trước sản phẩm chưa bán bằng link chia sẻ | Bài và trang CMS có link xem trước có chữ ký; sản phẩm thì không | **Link xem trước sản phẩm nháp** hoặc chưa tới giờ hiện, có hạn | Vừa |
+| S5 | Báo khi một khách đặt nhiều đơn gần nhau, để giữ lại và gom giao | Hàng đợi "Cần xác nhận" có số đơn theo SĐT, không chỉ ra đơn nào còn chưa giao | **Báo đơn khác cùng người nhận chưa giao** ở trang đơn và lúc tạo vận đơn | Vừa |
+| S6 | Nhóm khách tự cập nhật theo điều kiện mua hàng | Lọc khách theo nhóm, tag, trạng thái; không lọc theo hành vi mua | **Lọc khách** theo số đơn, tổng chi tiêu, lần mua gần nhất | Thấp |
+| S7 | Mua lại từ đơn cũ | Chưa có | Đã đặc tả ở [kế hoạch storefront](../14-storefront/ke-hoach-production.md#việc-sản-phẩm-còn-lại), giữ thứ tự "sau mở bán" | Thấp |
+
+Ràng buộc của từng mục:
+
+- **S1.** Khách vẫn tự đặt đơn, nên không trái [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6. Mở link chỉ hiện danh sách món với giá và tồn hiện tại; khách bấm nút mới thêm vào giỏ, vì yêu cầu GET không được đổi giỏ. Món đang có trong giỏ giữ nguyên. Link không mang giá và không giảm tay: chỉ dùng mã đã có, kiểm điều kiện như khi khách tự nhập. Món đã gỡ hoặc hết hàng thì nêu lý do, các món còn lại vẫn thêm được. Endpoint Storefront API có trước, trang Blade dùng cùng service.
+- **S2.** Dùng lại cách làm của menu thay vì dựng cơ chế mới. Bản nháp chỉ hiện qua đường xem trước dành cho nhân viên và không vào page cache. Hẹn giờ xuất bản để đợt sau.
+- **S3.** Mỗi việc tự kiểm từ dữ liệu thật, không có ô tự đánh dấu: thông tin cửa hàng, sản phẩm đang bán có giá và tồn, phương thức thanh toán, phí giao, trang chính sách, email gửi được. Module và plugin tự góp việc của mình như ô "Việc cần làm", nên cần một điểm mở rộng mới, duyệt cùng mục này. Core không biết quy định riêng của từng nước ([ADR-062](../19-adr/ADR-062-market-neutral-core.md)).
+- **S4.** Trang xem trước không vào page cache, không cho lập chỉ mục và không cho đặt mua.
+- **S5.** Đợt này chỉ báo và dẫn link, không gộp đơn. Một vận đơn chở nhiều đơn sẽ chạm tiền COD, đổi trả và trạng thái giao, nên cần ADR riêng khi có số liệu cho thấy đáng làm.
+- **S6.** Module Customer không đọc bảng đơn ([boundaries](../../.ai/architecture/boundaries.md)): số liệu mua hàng đi qua contract hoặc bộ lọc do Ordering góp vào. Kết hợp với bộ lọc đã lưu là có nhóm khách tự cập nhật, không cần ngôn ngữ truy vấn.
+
+Thứ tự đề nghị: S1 → S2 → S4 → S5 → S3 → S6. S4 đi ngay sau S2 vì dùng chung cách xử lý xem trước. S3 xếp sau vì chỉ có ích lúc mở cửa hàng mới; nếu sắp cài cho công ty khác thì đưa lên đầu.
+
+### 7.3 Để sau, ở plugin
+
+Plugin tuỳ chọn đang tạm dừng ([vision §2.1](../00-overview/vision.md#giai-đoạn-hiện-tại-tập-trung-core)), nên các mục dưới chỉ ghi lại.
+
+| Khái niệm | Vì sao chưa làm |
+|---|---|
+| Giới hạn số lượng mỗi khách được mua theo sản phẩm | Core đã có hook `vani.cart.validate_line` và giới hạn chung mỗi sản phẩm trong giỏ. Khi làm phải chốt cách nhận ra cùng một khách vãng lai |
+| Hoàn tiền vào số dư mua hàng (store credit) | Là tiền cửa hàng nợ khách: cần sổ ghi chỉ thêm, hạn dùng và quy tắc hoàn ngược. Đã ghi là phần thiếu ở [order §7](../09-order/order.md#7-returns-rma) |
+| Thẻ quà tặng | Cùng loại sổ với store credit, chỉ xét sau khi có sổ đó. Cần hỏi kế toán về thuế và hoá đơn trước |
+| Nội dung có cấu trúc dùng lại ở nhiều sản phẩm (hướng dẫn giặt, chất liệu) | Thuộc tính, bảng size và CMS đã đủ cho catalog thời trang nhỏ. Xét lại khi nhân viên phải chép cùng một đoạn vào nhiều sản phẩm |
+
+### 7.4 Không áp dụng
+
+| Khái niệm | Lý do |
+|---|---|
+| Nhân viên tạo đơn nháp rồi gửi khách thanh toán | Đơn chỉ do khách đặt ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6). S1 đáp ứng nhu cầu tư vấn mà không tạo đơn |
+| Kho ứng dụng, cài qua Admin | Plugin chỉ vào qua mã nguồn ([ADR-026](../19-adr/ADR-026-plugin-deploy-via-code.md)) |
+| Đẩy sản phẩm sang kênh quảng cáo và kênh bán khác | [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8 |
+| Trợ lý AI trong Admin | Đang đóng băng ([quyết định của Owner](../20-roadmap/reference-parity-refactor.md#7-quyết-định-của-owner-2026-11-03)) |
+| Ngôn ngữ truy vấn để lọc khách, báo cáo | Khó dùng với nhân viên SME; form lọc là đủ (S6) |
+| Ngôn ngữ mẫu riêng cho theme | Blade và slot đã đủ ([ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md)) |
+
+### 7.5 Nguồn
+
+Trang trợ giúp công khai, tra ngày 2026-12-30: [link giỏ hàng](https://help.shopify.com/en/manual/checkout-settings/cart-permalink), [nhóm khách theo điều kiện](https://help.shopify.com/en/manual/customers/customer-segmentation), [dữ liệu tuỳ chỉnh](https://help.shopify.com/en/manual/custom-data), [ví dụ tự động hoá: giữ đơn khi khách đặt nhiều đơn trong ngày](https://help.shopify.com/en/manual/shopify-flow/advanced-workflows/examples). Các hành vi còn lại (S2, S3, S4, S7, §7.3, §7.4) ghi theo hiểu biết chung, chưa tra lại từng trang; đối chiếu lại khi viết đặc tả.
