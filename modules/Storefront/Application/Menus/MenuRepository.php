@@ -96,6 +96,17 @@ final class MenuRepository
     }
 
     /**
+     * Mục đang bật và trong khung giờ hiển thị.
+     *
+     * @param  array<string, mixed>  $item
+     */
+    public static function isShown(array $item, string $now): bool
+    {
+        return ($item['enabled'] ?? true) && (($item['visible_from'] ?? null) === null || $now >= $item['visible_from'])
+            && (($item['visible_to'] ?? null) === null || $now < $item['visible_to']);
+    }
+
+    /**
      * Kiểm tra + chuẩn hoá rồi lưu nháp.
      *
      * @param  list<mixed>  $items

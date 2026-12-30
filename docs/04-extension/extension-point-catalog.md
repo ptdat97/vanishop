@@ -127,6 +127,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `ProductLinks` | Liên kết sản phẩm nhân viên nhập (phối cùng, tương tự…) của nhiều sản phẩm một lần: `forProducts`. **Implemented** | Catalog |
 | `MediaDirectory` | Dùng ảnh của Thư viện ảnh: tra URL theo id, khai báo nơi đang dùng (`syncUsages`). **Implemented** (0.3.29) | Catalog |
 | `MediaUploads` | Lưu ảnh do khách gửi (`store`: JPEG/PNG/WebP, giới hạn dung lượng của Core, chống trùng) vào thư mục hệ thống `_uploads/<plugin id>`, không hiện trong Thư viện ảnh; `discard` xoá khi không còn nơi dùng. **Implemented** (tham chiếu `vani.product-reviews`) | Catalog |
+| `MenuLinks` | Chỉ đọc: link đang hiện ở một vị trí menu đã xuất bản (`shownAt`), để plugin báo nội dung thiếu link. **Implemented** | Storefront |
 | `ProductCards` | Thẻ sản phẩm cho storefront theo id hoặc bộ lọc, cùng dạng lưới sản phẩm. Khối có thẻ cài thêm `PrefetchesProductCards` để Core dựng một lần. **Implemented** (0.3.43, 0.5.125) | Storefront |
 | `CustomerProductPrices` | Giá theo khách đang đăng nhập cho danh sách sản phẩm. **Implemented** | Storefront |
 | `SharedPageData` | Dữ liệu giống nhau ở mọi trang công khai (menu, mã giảm giá công khai): tính một lần, dùng tới lượt xoá cache trang kế tiếp hoặc mốc `PublicPageExpiry`. **Implemented** | Storefront |

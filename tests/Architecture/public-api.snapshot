@@ -2372,6 +2372,8 @@ interface Modules\Storefront\Contracts\LinkType
   search(string $query, string $locale, int $limit = 20): array
   accepts(string $value): bool
   resolve(array $values, string $locale): array
+interface Modules\Storefront\Contracts\MenuLinks
+  shownAt(string $location): array
 interface Modules\Storefront\Contracts\PageSeo
   alternates(array $urls, array $translated): void
   noindex(): void

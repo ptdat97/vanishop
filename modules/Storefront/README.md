@@ -25,6 +25,7 @@ Không có bảng riêng: cấu hình Builder trang chủ và menu lưu ở `set
 | `CustomerSignIn` | interface | plugin (experimental) |
 | `LinkResolver` | interface | plugin |
 | `LinkType` | interface | tag `vani.storefront.link_types`, plugin |
+| `MenuLinks` | interface | plugin, chỉ đọc |
 | `PageSeo` | interface | plugin |
 | `PrefetchesProductCards` | interface | plugin; khối khai báo trước sản phẩm (0.5.125) |
 | `ProductCards` | interface | plugin |

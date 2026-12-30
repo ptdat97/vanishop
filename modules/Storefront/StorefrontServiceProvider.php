@@ -40,6 +40,7 @@ use Modules\Storefront\Application\Links\LinkRegistry;
 use Modules\Storefront\Application\Links\ProductLinkType;
 use Modules\Storefront\Application\Links\RouteLinkType;
 use Modules\Storefront\Application\Links\UrlLinkType;
+use Modules\Storefront\Application\Menus\MenuLinkReader;
 use Modules\Storefront\Application\NativeCart;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\PageCache\PageCacheStore;
@@ -62,6 +63,7 @@ use Modules\Storefront\Contracts\CustomerProductPrices;
 use Modules\Storefront\Contracts\CustomerSignIn;
 use Modules\Storefront\Contracts\LinkResolver;
 use Modules\Storefront\Contracts\LinkType;
+use Modules\Storefront\Contracts\MenuLinks;
 use Modules\Storefront\Contracts\PageSeo;
 use Modules\Storefront\Contracts\ProductCards;
 use Modules\Storefront\Contracts\SharedPageData;
@@ -115,6 +117,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->app->bind(CurrentCart::class, NativeCart::class);
         // Ghi nhớ phân giải link/menu trong request hiện tại, không giữ qua request (kể cả Octane) để slug mới có hiệu lực ngay.
         $this->app->scoped(LinkResolver::class, LinkRegistry::class);
+        $this->app->bind(MenuLinks::class, MenuLinkReader::class);
         $this->app->bind(PageSeo::class, PageAlternates::class);
         $this->app->singleton(Themes::class, fn (Application $app): Themes => new Themes(
             (string) config('vanishop.storefront.themes_path'),

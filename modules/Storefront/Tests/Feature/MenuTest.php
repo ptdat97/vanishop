@@ -23,6 +23,8 @@ use Modules\Storefront\Application\Links\RouteLinkType;
 use Modules\Storefront\Application\Links\UrlLinkType;
 use Modules\Storefront\Application\Menus\MenuPresenter;
 use Modules\Storefront\Application\Menus\MenuRepository;
+use Modules\Storefront\Contracts\Data\LinkTarget;
+use Modules\Storefront\Contracts\MenuLinks;
 use Modules\Storefront\Testing\LinkTypeContract;
 use Tests\Support\JsonSchemaSubset;
 use Tests\Support\QueryLog;
@@ -367,4 +369,20 @@ it('cache trang bật: menu dựng một lần cho các trang; mục hẹn giờ
     $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
     auth('staff')->logout();
     expect($render('/')[0])->toContain('Menu mới')->not->toContain('Hè 2026');
+});
+
+it('MenuLinks: chỉ link của bản đã xuất bản đang hiện, mọi cấp; vị trí lạ hoặc chưa có menu thì rỗng', function () {
+    $link = fn (string $value): array => ['type' => 'url', 'value' => "https://example.com/{$value}"];
+    $values = fn (string $location): array => array_map(fn (LinkTarget $target): string => basename($target->value), app(MenuLinks::class)->shownAt($location));
+    $items = [
+        ($this->item)(['label' => ['vi' => 'Nhóm'], 'children' => [($this->item)(['link' => $link('con'), 'label' => ['vi' => 'Con']])]]),
+        ($this->item)(['link' => $link('mot'), 'label' => ['vi' => 'Một']]),
+        ($this->item)(['link' => $link('tat'), 'label' => ['vi' => 'Tắt'], 'enabled' => false, 'children' => [($this->item)(['link' => $link('con-cua-tat'), 'label' => ['vi' => 'X']])]]),
+        ($this->item)(['link' => $link('chua-toi'), 'label' => ['vi' => 'Chưa tới'], 'visible_from' => StoreClock::now()->modify('+1 day')->format('Y-m-d\TH:i')]),
+    ];
+    $this->put("{$this->url}/header", ['items' => $items])->assertSessionHasNoErrors();
+    expect($values('header'))->toBe([]);
+
+    $this->post("{$this->url}/header/publish")->assertSessionHasNoErrors();
+    expect($values('header'))->toBe(['con', 'mot'])->and($values('checkout'))->toBe([])->and($values('khong-co'))->toBe([]);
 });
