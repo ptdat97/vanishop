@@ -32,7 +32,7 @@ return [
     'batch_conflicts' => ':count ô không lưu vì tồn đã thay đổi sau khi mở trang (vd. vừa xuất kho) — đã tải lại số mới.',
     'default_created' => 'Đã tạo kho :name. Giờ có thể nhập tồn.',
     'default_exists' => 'Cửa hàng đã có kho.',
-    'import_reason' => 'Nhập CSV :file',
+    'import_reason' => 'Nhập file :file',
     'import_applied' => 'Đã nhập tồn: :updated dòng.',
     'import_conflicts' => ':count dòng bỏ qua vì tồn đã thay đổi sau khi xem trước.',
     'import_expired' => 'Phiên nhập đã hết hạn (30 phút). Vui lòng tải file lên lại.',

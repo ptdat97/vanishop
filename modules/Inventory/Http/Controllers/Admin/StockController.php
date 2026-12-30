@@ -243,13 +243,13 @@ final class StockController
     }
 
     /**
-     * Tải file CSV → trang xem trước chênh lệch (chưa ghi gì).
+     * Tải file .xlsx hoặc CSV → trang xem trước chênh lệch (chưa ghi gì).
      */
     public function import(Request $request, StockCsv $csv, StockQueries $queries): Response
     {
         Gate::authorize('inventory.adjust');
         $data = $request->validate([
-            'file' => ['required', 'file', 'max:2048', 'mimes:csv,txt'],
+            'file' => ['required', 'file', 'max:2048', 'extensions:xlsx,csv,txt'],
             'location_id' => ['nullable', 'integer'],
         ]);
         $location = isset($data['location_id']) ? collect($queries->locations())->firstWhere('id', (int) $data['location_id']) : null;

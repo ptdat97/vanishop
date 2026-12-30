@@ -14,9 +14,12 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\DurableCache;
+use Modules\Shared\Support\SimpleXlsx;
+use RuntimeException;
 
 /**
- * Nhập/xuất tồn kho bằng CSV trong Admin. File xuất mở được bằng Excel (UTF-8 BOM) và nhập lại được: cột bắt buộc
+ * Nhập tồn kho từ `.xlsx` hoặc CSV và xuất CSV trong Admin. File xuất mở được bằng Excel (UTF-8 BOM), lưu lại ở dạng nào
+ * trong hai dạng cũng nhập lại được: cột bắt buộc
  * `sku`, `on_hand`; cột `location` (mã kho) tuỳ chọn — thiếu thì dùng kho chọn khi nhập. Cột khác bị bỏ qua.
  *
  * Nhập hai bước: xem trước (so với tồn hiện tại, lưu tạm 30 phút theo token) → áp như kiểm kê; dòng mà tồn đã đổi sau
@@ -87,7 +90,7 @@ final class StockCsv
      */
     public function preview(string $path, string $fileName, ?Location $defaultLocation): array
     {
-        $rows = $this->read($path);
+        $rows = $this->read($path, strtolower(pathinfo($fileName, PATHINFO_EXTENSION)) === 'xlsx');
         $locations = collect($this->queries->locations())->keyBy('code');
         $variants = $this->variants->findBySkus(array_values(array_unique(array_map(fn (array $row): string => $row['sku'], $rows))));
         $levels = $variants === [] ? [] : $this->queries->levels(array_values(array_map(fn (VariantData $variant): int => $variant->id, $variants)));
@@ -203,32 +206,25 @@ final class StockCsv
     /**
      * @return list<array{line: int, sku: string, location: string, on_hand: ?int}>
      */
-    private function read(string $path): array
+    private function read(string $path, bool $spreadsheet): array
     {
-        $handle = fopen($path, 'rb');
-        if ($handle === false) {
-            throw ValidationException::withMessages(['file' => __('inventory::messages.import_unreadable')]);
-        }
-        $first = (string) fgets($handle);
-        $first = preg_replace('/^\xEF\xBB\xBF/', '', $first) ?? $first;
-        $delimiter = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
-        $header = array_map(fn (?string $cell): string => strtolower(trim((string) $cell)), str_getcsv($first, $delimiter, '"', ''));
-        $columns = ['sku' => array_search('sku', $header, true), 'on_hand' => array_search('on_hand', $header, true), 'location' => array_search('location', $header, true)];
-        if ($columns['sku'] === false || $columns['on_hand'] === false) {
-            fclose($handle);
-            throw ValidationException::withMessages(['file' => __('inventory::messages.import_header')]);
-        }
-
+        $columns = null;
         $rows = [];
-        $line = 1;
-        while (($cells = fgetcsv($handle, null, $delimiter, '"', '')) !== false) {
-            $line++;
+        foreach ($spreadsheet ? $this->spreadsheetCells($path) : $this->csvCells($path) as $line => $cells) {
+            if ($columns === null) {
+                $header = array_map(fn (?string $cell): string => strtolower(trim((string) $cell)), $cells);
+                $columns = ['sku' => array_search('sku', $header, true), 'on_hand' => array_search('on_hand', $header, true), 'location' => array_search('location', $header, true)];
+                if ($columns['sku'] === false || $columns['on_hand'] === false) {
+                    break;
+                }
+
+                continue;
+            }
             $sku = trim((string) ($cells[$columns['sku']] ?? ''));
             if ($sku === '') {
                 continue;
             }
             if (count($rows) >= self::MAX_ROWS) {
-                fclose($handle);
                 throw ValidationException::withMessages(['file' => __('inventory::messages.import_too_many', ['max' => self::MAX_ROWS])]);
             }
             $quantity = trim((string) ($cells[$columns['on_hand']] ?? ''));
@@ -238,8 +234,49 @@ final class StockCsv
                 'on_hand' => preg_match('/^\d{1,7}$/', $quantity) === 1 ? (int) $quantity : null,
             ];
         }
-        fclose($handle);
+        if ($columns === null || $columns['sku'] === false || $columns['on_hand'] === false) {
+            throw ValidationException::withMessages(['file' => __('inventory::messages.import_header')]);
+        }
 
         return $rows;
+    }
+
+    /**
+     * @return \Generator<int, list<string|null>> số dòng trong file => các ô
+     */
+    private function csvCells(string $path): \Generator
+    {
+        $handle = fopen($path, 'rb');
+        if ($handle === false) {
+            throw ValidationException::withMessages(['file' => __('inventory::messages.import_unreadable')]);
+        }
+        try {
+            $first = (string) fgets($handle);
+            $first = preg_replace('/^\xEF\xBB\xBF/', '', $first) ?? $first;
+            $delimiter = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
+            yield 1 => str_getcsv($first, $delimiter, '"', '');
+            for ($line = 2; ($cells = fgetcsv($handle, null, $delimiter, '"', '')) !== false; $line++) {
+                yield $line => $cells;
+            }
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * Sheet đầu của file `.xlsx`. Dòng trống không được đếm nên số dòng có thể nhỏ hơn số dòng hiện trong Excel.
+     *
+     * @return \Generator<int, list<string>>
+     */
+    private function spreadsheetCells(string $path): \Generator
+    {
+        try {
+            $rows = SimpleXlsx::read($path, self::MAX_ROWS + 1);
+        } catch (RuntimeException $exception) {
+            throw ValidationException::withMessages(['file' => $exception->getMessage()]);
+        }
+        foreach ($rows as $index => $cells) {
+            yield $index + 1 => $cells;
+        }
     }
 }

@@ -379,7 +379,7 @@ onBeforeUnmount(() => runTimer && clearTimeout(runTimer));
     <Offcanvas v-model:open="showImport" :title="t('inventory::admin.stock_index.import_csv')" :dirty="importForm.file !== null && !importForm.processing">
     <form id="stock-import-form" class="grid gap-3 text-sm" data-stock-import @submit.prevent="submitImport">
         <p>{{ t('inventory::admin.stock_index.csv_file_columns') }} <code>sku</code>, <code>on_hand</code> {{ t('inventory::admin.stock_index.optional') }} <code>location</code> {{ t('inventory::admin.stock_index.warehouse_code_export_csv_file') }}</p>
-        <FileInput v-model="importForm.file" accept=".csv,text/csv" :max-kb="2048" :label="t('inventory::admin.stock_index.choose_csv_file')" :progress="importForm.progress?.percentage ?? null" />
+        <FileInput v-model="importForm.file" accept=".xlsx,.csv" :max-kb="2048" :label="t('inventory::admin.stock_index.choose_csv_file')" :progress="importForm.progress?.percentage ?? null" />
         <Select v-model="importForm.location_id" :options="importLocations" :empty-label="t('inventory::admin.stock_index.warehouse_rows_without_location_column')" :empty-value="null" />
         <p v-for="(error, key) in importForm.errors" :key="key" class="text-red-600">{{ error }}</p>
     </form>

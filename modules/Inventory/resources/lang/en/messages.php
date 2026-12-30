@@ -31,7 +31,7 @@ return [
     'batch_conflicts' => ':count cells were not saved because stock changed after the page was opened (e.g. just shipped) — reloaded the new numbers.',
     'default_created' => 'Created warehouse :name. You can now enter stock.',
     'default_exists' => 'The store already has a location.',
-    'import_reason' => 'CSV import :file',
+    'import_reason' => 'File import :file',
     'import_applied' => 'Imported stock: :updated rows.',
     'import_conflicts' => ':count rows skipped because stock changed after the preview.',
     'import_expired' => 'The import session expired (30 minutes). Please upload the file again.',

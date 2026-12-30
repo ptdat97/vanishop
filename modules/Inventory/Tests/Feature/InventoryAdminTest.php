@@ -24,6 +24,7 @@ use Modules\Inventory\Persistence\Models\StockMovement;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\SimpleXlsx;
 use Tests\Support\QueryLog;
 
 require_once __DIR__.'/InventoryTestHelpers.php';
@@ -251,7 +252,7 @@ it('nhập CSV: xem trước (không ghi), áp dụng như kiểm kê, bỏ dòn
     $this->post("{$this->stockUrl}/import/{$preview['token']}")->assertRedirect()->assertSessionHasErrors('changes');
     expect(stockOnHand($this->hn, $this->s->id))->toBe(8)
         ->and(stockOnHand($this->hn, $this->m->id))->toBe(1)
-        ->and(StockMovement::query()->where('variant_id', $this->s->id)->latest('id')->value('reason'))->toBe('Nhập CSV kiem-ke.csv');
+        ->and(StockMovement::query()->where('variant_id', $this->s->id)->latest('id')->value('reason'))->toBe('Nhập file kiem-ke.csv');
     $this->post("{$this->stockUrl}/import/{$preview['token']}")->assertSessionHasErrors('business'); // dùng một lần
 
     $export = $this->get("{$this->stockUrl}/export?location=WH-HN")->assertOk()->streamedContent();
@@ -259,6 +260,29 @@ it('nhập CSV: xem trước (không ghi), áp dụng như kiểm kê, bỏ dòn
     $roundTrip = UploadedFile::fake()->createWithContent('ton-kho.csv', $export);
     $again = $this->post("{$this->stockUrl}/import", ['file' => $roundTrip])->assertOk()->viewData('page')['props']['preview'];
     expect($again['token'])->toBeNull()->and($again['summary'])->toBe(['same' => 2]);
+});
+
+it('nhập .xlsx: cùng cột với CSV, ô số của Excel đọc đúng; file hỏng hoặc thiếu cột báo lỗi', function () {
+    I::stock($this->hn, $this->s->id, 5);
+    $this->actingAs(T::staff(['admin.access', 'inventory.view', 'inventory.adjust']), 'staff');
+    $path = tempnam(sys_get_temp_dir(), 'ton').'.xlsx';
+    $upload = function (array $rows) use ($path): UploadedFile {
+        SimpleXlsx::write($path, $rows);
+
+        return new UploadedFile($path, 'ton.xlsx', null, null, true);
+    };
+
+    $preview = $this->post("{$this->stockUrl}/import", ['file' => $upload([
+        ['Tên', 'SKU', 'location', 'on_hand'], ['Đầm', $this->s->sku, 'WH-HN', 8], ['Đầm', $this->m->sku, 'wh-hn', '3'], ['Đầm', $this->m->sku, 'WH-HN', 2.5],
+    ])])->assertOk()->viewData('page')['props']['preview'];
+    expect(array_column($preview['lines'], 'status'))->toBe(['change', 'change', 'invalid']);
+    $this->post("{$this->stockUrl}/import/{$preview['token']}")->assertSessionHasNoErrors();
+    expect(stockOnHand($this->hn, $this->s->id))->toBe(8)->and(stockOnHand($this->hn, $this->m->id))->toBe(3);
+
+    $this->post("{$this->stockUrl}/import", ['file' => $upload([['sku'], [$this->s->sku]])])->assertSessionHasErrors('file');
+    $this->post("{$this->stockUrl}/import", ['file' => UploadedFile::fake()->createWithContent('hong.xlsx', 'không phải excel')])->assertSessionHasErrors('file');
+    $this->post("{$this->stockUrl}/import", ['file' => UploadedFile::fake()->createWithContent('ton.pdf', 'x')])->assertSessionHasErrors('file');
+    unlink($path);
 });
 
 it('cửa hàng chưa có kho: trang tồn cảnh báo, nút tạo Kho chính; lệnh ensure-location chạy lại an toàn', function () {

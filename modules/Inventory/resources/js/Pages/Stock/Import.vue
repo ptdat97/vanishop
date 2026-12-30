@@ -4,7 +4,7 @@ import ImportPreview, { type ImportPreviewData } from '@admin/Components/ImportP
 
 type Line = { line: number; sku: string; location: string; current: number | null; new: number | null; status: string };
 
-/** Xem trước nhập tồn CSV: chỉ dòng "Thay đổi" được ghi (như kiểm kê). */
+/** Xem trước nhập tồn từ file: chỉ dòng "Thay đổi" được ghi (như kiểm kê). */
 defineProps<{
     preview: ImportPreviewData<Line>;
     statusLabels: Record<string, string>;

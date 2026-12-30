@@ -23,6 +23,8 @@ Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ 
 
 **Đăng nhập bằng mã** gửi tới số điện thoại: Owner bật ở từng vai trò, rồi mỗi người vào **Hồ sơ của tôi** nhập số và mã để xác minh. Owner và người quản lý nhân viên luôn đăng nhập bằng email và mật khẩu. Mất điện thoại: báo Owner khoá tài khoản ngay; mở khoá xong phải xác minh lại số.
 
+**Email báo đăng nhập từ IP mới:** hệ thống gửi cho bạn mỗi khi tài khoản đăng nhập từ một địa chỉ mạng chưa từng dùng. Nếu là bạn (đổi Wi-Fi, dùng 4G) thì bỏ qua. Nếu không phải, báo Owner khoá tài khoản ngay rồi đặt lại mật khẩu theo link trong email.
+
 ## 2. Việc mỗi ngày
 
 Có đơn mới thì cửa hàng nhận email, bấm link trong email để mở đơn (Owner đặt địa chỉ nhận ở **Cài đặt** → **Đơn hàng & đổi trả** → **Email nhận báo đơn mới**). Ở cùng chỗ đó đặt được email nhận báo **yêu cầu đổi/trả** và **khoản hoàn chờ chuyển**; email báo **hàng sắp hết** đặt ở **Cài đặt** → **Tồn kho**.
@@ -142,6 +144,7 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 |---|---|---|
 | Nhập hàng mới | Tồn kho → phiếu nhập → tạo (dán danh sách SKU + số lượng) → **Nhập kho** | Phiếu đã nhập không sửa được; nhập sai thì sửa tồn trên lưới tồn (có ghi sổ biến động) |
 | Sửa tồn một SKU | Tồn kho → lưới tồn | Mỗi lần sửa ghi vào sổ biến động |
+| Sửa tồn nhiều SKU | Tồn kho → **Xuất CSV**, sửa cột `on_hand` bằng Excel → **Nhập từ file** (.xlsx hoặc CSV) | Có bước xem trước. SKU vừa có người mua hoặc sửa trong lúc đó thì bị bỏ qua, không ghi đè |
 | Kiểm kê | Tồn kho → **Kiểm kê** → chọn đúng kho, tạo phiên → nhập số đếm → **Áp dụng** | Hệ thống chỉ ghi phần chênh, hàng bán trong lúc đếm không bị ghi đè |
 | Xem lịch sử | Tồn kho → **Lịch sử** ở dòng SKU | Ai đổi, lúc nào, vì sao |
 | Đối soát | Tồn kho → đối soát | Hệ thống tự kiểm hằng đêm; dòng lệch cần quản lý xem |

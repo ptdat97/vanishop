@@ -64,11 +64,11 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | Context | Trạng thái | Còn thiếu |
 |---|---|---|
 | **Shared** | Completed | — |
-| **Identity** | Partial | SSO; gửi thông báo khi đăng nhập từ IP mới (đã ghi audit + log). Theo quyết định: không dùng 2FA (ADR-020), quyền không giới hạn theo kho |
+| **Identity** | Partial | SSO. Theo quyết định: không dùng 2FA (ADR-020), quyền không giới hạn theo kho |
 | **Extension** | Partial | Xuất metric `hook_duration_ms` (hiện chỉ đo trong request và cảnh báo hook chậm vào log); API còn giai đoạn `dev`, không sandbox plugin |
 | **Catalog** | Partial | Loại điều kiện bộ sưu tập tự động do plugin góp (L108), chuyển mã video (L24) |
 | **Pricing** | Completed | — (giá theo số lượng ngoài phạm vi, [ADR-033](../19-adr/ADR-033-out-of-scope.md)) |
-| **Inventory** | Partial | Nhập lưới tồn bằng `.xlsx` (mới nhận CSV; phiếu nhập và kiểm kê đã nhận `.xlsx`), counter Redis cho flash sale ([inventory](../08-inventory/inventory.md)) |
+| **Inventory** | Partial | Counter Redis cho flash sale ([inventory](../08-inventory/inventory.md)) |
 | **Cart** | Completed | — |
 | **Promotion** | Completed | — (kết quả campaign ở plugin `vani.reports`) |
 | **Checkout** | Completed | — (phí giao không tính VAT theo quyết định của Owner, 2026-12-30) |

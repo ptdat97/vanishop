@@ -51,7 +51,7 @@ it('nhập tồn CSV: ẩn dòng không đổi, bật lại để xem, áp dụn
     $this->actingAs(T::staff(['admin.access', 'inventory.view', 'inventory.adjust']), 'staff');
 
     $page = visit('/admin/inventory/stock');
-    $page->click('Nhập CSV')->attach('[data-stock-import] input[type="file"]', $path)->click('button[form="stock-import-form"]')
+    $page->click('Nhập từ file')->attach('[data-stock-import] input[type="file"]', $path)->click('button[form="stock-import-form"]')
         ->assertSee('Thay đổi: 1')->assertSee('KHONG-CO')->assertDontSee($skus->keys()->first())
         ->click('Ẩn dòng không đổi')->assertSee($skus->keys()->first())
         ->click('[data-apply]')->assertPathIs('/admin/inventory/stock')->assertNoJavaScriptErrors();
