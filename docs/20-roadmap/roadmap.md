@@ -1,6 +1,6 @@
 # Roadmap
 
-> Trạng thái: **Partially Implemented** (phiên bản và số liệu hiện tại: [status](../00-overview/status.md)). Các phase hardening 1–8, chuyển sang một cửa hàng, Storefront API-first, biến thể linh hoạt và điểm mở rộng v3 (X1–X7) đã hoàn tất; trọng tâm hiện tại là vận hành SME và các go-live gate chưa được xác minh. Backlog chi tiết ở [reference-parity-refactor §6](reference-parity-refactor.md).
+> Trạng thái: **Partially Implemented** (phiên bản và số liệu hiện tại: [status](../00-overview/status.md)). Các phase hardening 1–8, chuyển sang một cửa hàng, Storefront API-first, biến thể linh hoạt và điểm mở rộng v3 (X1–X7) đã hoàn tất; trọng tâm hiện tại là hoàn thiện Core ([việc kế tiếp](#việc-kế-tiếp)) và các go-live gate chưa được xác minh. Backlog chi tiết ở [reference-parity-refactor §6](reference-parity-refactor.md).
 >
 > **Phạm vi: một cửa hàng, một chủ sở hữu, một người bán** ([vision §2](../00-overview/vision.md#2-tầm-nhìn)). Phase 9 (ERP connector) **đóng băng**: không làm, không thiết kế thêm, không thêm extension point hay cột dữ liệu chuẩn bị cho nó. Chỉ mở lại khi Owner quyết định. Hạng mục **ngoài phạm vi** dự án (không phải đóng băng): [ADR-033](../19-adr/ADR-033-out-of-scope.md). Plugin được bật/tắt toàn cửa hàng theo ADR-028, không theo brand/location. Mỗi slice/phase xong phải cập nhật [status](../00-overview/status.md).
 
@@ -164,7 +164,20 @@ Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-0
 
 ### Việc kế tiếp
 
-Các hạng mục hardening Phase 1–8 ở trên đã hoàn tất; không còn là backlog đề xuất. API-first (16), biến thể linh hoạt (18) và EP v3 (20) đã xong. Ưu tiên hiện tại là đưa cửa hàng SME vào vận hành khi chưa dùng kết nối ngoài ([go-live-sme](go-live-sme.md)), các việc vận hành SME theo [reference-parity-refactor §6, L26](reference-parity-refactor.md) và go-live gates (§5). Extension API đã có version riêng (`1.58.0`) và vẫn ở giai đoạn `dev`; việc chưa hoàn tất là quyết định ổn định/compatibility policy, không phải thiếu versioning ([ADR-048](../19-adr/ADR-048-extension-api-version.md)).
+> **Tập trung hoàn thiện Core** (Owner, 2026-12-30 — [vision §2.1](../00-overview/vision.md#giai-đoạn-hiện-tại-tập-trung-core)). Owner **duyệt thứ tự dưới đây** ngày 2026-12-30. Mỗi đợt xong mới sang đợt sau.
+
+| Đợt | Việc | Vì sao | Xong khi |
+|---|---|---|---|
+| **1. CI xanh lại** | Sửa 16 test, định dạng `config/debugbar.php`, một lỗi PHPStan (`ThemeSettings::save()`), một test trình duyệt (`StorefrontMobileBudgetTest`); rà file thừa của `vendor:publish` ngày 2026-12-28. Nguyên nhân từng nhóm: [status — CI đang đỏ](../00-overview/status.md#ci-đang-đỏ) | `main` đỏ từ 2026-12-28 nên lỗi mới bị lẫn, và cổng deploy từ chối mọi bản | CI của Core đạt đủ job trên `main` |
+| **2. Core đủ cho khách và nhân viên** | a. Email giao dịch bằng HTML theo giao diện cửa hàng · b. Tin quảng cáo giữ qua đêm kiểm lại điều kiện trước khi gửi (L163) · c. Form đăng ký mở đúng bản chính sách đã công bố (L162), một chỗ báo thiếu link chính sách (L165) | Email là kênh báo khách duy nhất khi không có Zalo và hiện chỉ có chữ; b, c tránh gửi sai và ghi sai bản khách đã đồng ý | Có test cho từng việc; L162, L163 (1), L165 đóng |
+| **3. Tiền và đổi trả** | a. `GET /me/returns` cho tài khoản khách · b. Hoàn tiền hai bước, tắt mặc định | a là phần Storefront API còn thiếu; b chỉ làm khi cửa hàng tách người duyệt | Bất biến tiền giữ nguyên, có test hai chế độ của b |
+| **4. Cổng A trên hạ tầng thật** | P0-2, P0-3, P0-5, P0-6, P0-7 ([modernization-roadmap](modernization-roadmap.md#3-p0--trước-mở-bán-mềm-must-have)) | Phần code đã xong; còn máy chủ, người trực và nhân viên thật | Điều kiện cổng A đạt |
+
+Đợt 4 không phụ thuộc đợt 2 và 3: bắt đầu được ngay khi có hạ tầng. Trước cổng A phải cài `vanishop-plugins`, vì VAT, danh mục tỉnh/phường và quy định pháp luật Việt Nam nằm ở đó ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)).
+
+**Không làm:** VAT trên phí giao — Owner quyết 2026-12-30: phí giao không tính VAT ([giỏ hàng và checkout](../03-domains/cart-checkout.md)).
+
+**Chưa làm:** plugin tuỳ chọn mới, tách file lớn (L51, làm khi có việc chạm tới), chuyển mã video (L24), Admin API, Integration API.
 
 **Củng cố kiến trúc — xong 2026-11-17 (Core 0.5.0–0.5.8):** củng cố kiến trúc theo bốn trụ Core nhỏ, Domain rõ ràng, Module độc lập, Plugin ổn định; không thêm tính năng. Đợt K1 (ranh giới module có arch test) → K2 (ADR-048 version API mở rộng tách khỏi Core, mức ổn định) → K3 (contract test cho 21 tag còn thiếu, deprecation log, circuit breaker) → K4 (API vòng 0, tách Domain Payment/Returns/Fulfillment, controller mỏng) → K5 (tài liệu, quyết định giữ/chuyển plugin).
 

@@ -4,7 +4,7 @@
 >
 > **VaniShop** là một **microkernel thương mại** trên Laravel (Modular Monolith + DDD + API-first): lõi nhỏ giữ primitive, bất biến và extension point; **nghiệp vụ thêm bằng plugin** ([ADR-029](19-adr/ADR-029-commerce-microkernel.md)). Một bản cài đặt là **một cửa hàng thời trang**: một website, một giao diện, nhiều thương hiệu được xếp như nhóm sản phẩm trong catalog ([ADR-028](19-adr/ADR-028-single-store-brand-as-catalog.md)). Hỗ trợ storefront SSR và headless, ERP integration, và thêm nghiệp vụ mới (loyalty, hoá đơn điện tử, báo cáo…) **bằng plugin, không fork Core**. Những gì dự án không làm: [ADR-033](19-adr/ADR-033-out-of-scope.md).
 >
-> **Định hướng hiện tại** ([vision §2.1](00-overview/vision.md#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)): **bắt đầu từ mô hình SME** — ưu tiên số một là vận hành tối ưu, dễ thao tác; giữ sẵn các điểm mở rộng cần thiết để bật khi doanh nghiệp phát triển, không xây trước giao diện/quy trình của doanh nghiệp lớn.
+> **Định hướng hiện tại** ([vision §2.1](00-overview/vision.md#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)): **bắt đầu từ mô hình SME** — ưu tiên số một là vận hành tối ưu, dễ thao tác; giữ sẵn các điểm mở rộng cần thiết để bật khi doanh nghiệp phát triển, không xây trước giao diện/quy trình của doanh nghiệp lớn. Giai đoạn này **tập trung hoàn thiện Core** ([việc kế tiếp](20-roadmap/roadmap.md#việc-kế-tiếp)).
 >
 > Chủ sở hữu: 1 Owner vận hành 1 website bán hàng tại Việt Nam; các thương hiệu thời trang của Owner là thuộc tính sản phẩm (trang brand, bộ lọc brand), không phải storefront riêng. Mã nguồn viết mới 100% theo quy trình clean-room ([01-principles/clean-room-license.md](01-principles/clean-room-license.md)).
 
@@ -41,7 +41,7 @@
 | Repo | Vị trí khi chạy | Có gì | Tài liệu |
 |---|---|---|---|
 | `vanishop` (Core) | Thư mục gốc | `modules/`, theme, plugin hệ thống (`custom/plugin-base`) | `docs/` này |
-| `vanishop-plugins` | `custom/plugin` | Plugin tuỳ chọn, `CORE_REF` (bản Core đã test cùng) | `README.md` của repo (cài đặt, commit, kiểm thử, danh sách plugin); `README.md`, `SPEC.md` của từng plugin |
+| `vanishop-plugins` | `custom/plugin` | Plugin thị trường Việt Nam ([ADR-064](19-adr/ADR-064-market-plugins-optional.md)), plugin tuỳ chọn, `CORE_REF` (bản Core đã test cùng) | `README.md` của repo (cài đặt, commit, kiểm thử, danh sách plugin); `README.md`, `SPEC.md` của từng plugin |
 
 Core chạy và kiểm thử được khi không có `custom/plugin`; phụ thuộc chỉ đi một chiều, từ plugin tới Core. Quyết định: [ADR-063](19-adr/ADR-063-optional-plugins-separate.md). Test của mỗi bên: [testing §1](17-testing/testing.md). Deploy cặp Core + plugin: [production §4.6, §5](18-operations/production.md).
 

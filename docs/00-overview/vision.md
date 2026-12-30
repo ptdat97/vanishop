@@ -96,6 +96,15 @@ Cửa hàng bán lẻ trực tiếp cho người tiêu dùng (D2C/B2C — bán c
 | Ngôn ngữ, tiền tệ | Tiếng Việt, VND | Bật ngôn ngữ và thêm thị trường ở Admin ([§4](#4-không-nằm-trong-phạm-vi-non-goals)) |
 | Báo cáo | Báo cáo cơ bản trong Admin | Plugin báo cáo, dữ liệu sang ERP |
 
+### Giai đoạn hiện tại: tập trung Core
+
+> **Tập trung hoàn thiện Core.** (Owner, 2026-12-30)
+
+- **Core đứng một mình được:** cài, tạo dữ liệu demo, build và chạy test khi không có `custom/plugin` (thử 2026-12-30). Core gồm `modules/`, theme `vani-base` và sáu plugin hệ thống ở `custom/plugin-base`.
+- **Plugin tuỳ chọn tạm dừng phát triển thêm**; repo `vanishop-plugins` giữ nguyên. Core đổi hợp đồng thì ghi CHANGELOG, plugin cập nhật sau (R38).
+- **Không kéo plugin vào Core** để bù phần thiếu: Core vẫn trung lập thị trường ([ADR-062](../19-adr/ADR-062-market-neutral-core.md)). Mục tiêu G5 và G7 cho Việt Nam chỉ đạt khi cài kèm `vanishop-plugins`.
+- Thứ tự việc: [roadmap — việc kế tiếp](../20-roadmap/roadmap.md#việc-kế-tiếp).
+
 ## 2.2 Vận hành tại Việt Nam: có người ở mỗi chốt
 
 > **Quy trình tự động ở Việt Nam chưa hoàn thiện: COD là chính, khách đặt rồi bỏ, địa chỉ ghi tắt, hãng vận chuyển lấy hàng theo đợt, đổi trả thoả thuận qua tin nhắn. VaniShop thiết kế cho cửa hàng vận hành bằng người: hệ thống giữ đúng tồn, tiền, trạng thái và gom việc thành hàng đợi; con người quyết định ở ba chốt.** (Owner, 2026-11-15 — [ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md))

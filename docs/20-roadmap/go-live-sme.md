@@ -14,6 +14,8 @@
 
 ## 2. Ma trận plugin lúc mở bán
 
+Ma trận này cần repo `vanishop-plugins`. Giai đoạn hiện tại tập trung Core ([vision](../00-overview/vision.md#giai-đoạn-hiện-tại-tập-trung-core)); cài Core một mình chỉ có `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.cms`, `vani.storefront-extras`, `vani.tiptap-editor`, chưa đủ để mở bán ở Việt Nam.
+
 | Bật | Để sau go-live | Không cần |
 |---|---|---|
 | **Hệ thống:** `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn` | **Cần kết nối ngoài:** `vani.tracking-pixels` | `vani.warehouse` (cửa hàng một kho) |
