@@ -29,6 +29,14 @@ interface Returns
     public function forOrder(int $orderId): array;
 
     /**
+     * Yêu cầu đổi/trả của nhiều đơn, mới nhất trước, theo trang. Số truy vấn không tăng theo số yêu cầu.
+     *
+     * @param  list<int>  $orderIds
+     * @return array{data: list<ReturnView>, total: int}
+     */
+    public function ofOrders(array $orderIds, int $page = 1, int $perPage = 10): array;
+
+    /**
      * Số lượng còn trả được theo dòng (đã giao − đã/đang trả) và hạn trả — để storefront hiển thị form.
      *
      * @return array{lines: array<int, int>, deadline: ?string}

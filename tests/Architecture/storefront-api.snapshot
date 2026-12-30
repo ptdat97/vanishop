@@ -2788,6 +2788,9 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].returns[].lines[].order_line_id: integer
     $.data[].returns[].lines[].quantity: integer
     $.data[].returns[].number: string
+    $.data[].returns[].order: object
+    $.data[].returns[].order.id: string
+    $.data[].returns[].order.number: string
     $.data[].returns[].reason: string|null optional
     $.data[].returns[].reason_code: string|null optional
     $.data[].returns[].refund: object|null optional
@@ -3038,6 +3041,9 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -3284,6 +3290,9 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -3529,6 +3538,62 @@ GET /me/prices security[customerBearer,firstPartySession]
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+GET /me/returns security[customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: array
+    $.data[]: object
+    $.data[].attachments: array optional
+    $.data[].attachments[]: object
+    $.data[].attachments[].id: integer
+    $.data[].attachments[].url: string
+    $.data[].can_add_photos: boolean optional
+    $.data[].created_at: string (date-time) optional
+    $.data[].id: string
+    $.data[].lines: array
+    $.data[].lines[]: object
+    $.data[].lines[].name: string
+    $.data[].lines[].order_line_id: integer
+    $.data[].lines[].quantity: integer
+    $.data[].number: string
+    $.data[].order: object
+    $.data[].order.id: string
+    $.data[].order.number: string
+    $.data[].reason: string|null optional
+    $.data[].reason_code: string|null optional
+    $.data[].refund: object|null optional
+    $.data[].refund.amount: integer
+    $.data[].refund.currency: string
+    $.data[].refund.formatted: string
+    $.data[].resolution: string
+    $.data[].return_tracking_number: string|null optional
+    $.data[].status: string
+    $.data[].status_label: string
+    $.meta: object
+    $.meta.page: integer
+    $.meta.per_page: integer
+    $.meta.total: integer
+  401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
 GET /menus/{location} security[]
   200
     $: object
@@ -3736,6 +3801,9 @@ GET /orders/track security[]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -3982,6 +4050,9 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -4228,6 +4299,9 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -4549,6 +4623,9 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -4809,6 +4886,9 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -5112,6 +5192,9 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -5365,6 +5448,9 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional
@@ -5625,6 +5711,9 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.returns[].lines[].order_line_id: integer
     $.data.returns[].lines[].quantity: integer
     $.data.returns[].number: string
+    $.data.returns[].order: object
+    $.data.returns[].order.id: string
+    $.data.returns[].order.number: string
     $.data.returns[].reason: string|null optional
     $.data.returns[].reason_code: string|null optional
     $.data.returns[].refund: object|null optional

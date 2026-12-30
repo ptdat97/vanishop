@@ -297,4 +297,4 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 
 ## Giới hạn hiện tại
 
-Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có `/me/returns` cho khách đăng nhập, store credit, nhãn trả hàng của hãng, Admin API v1.
+Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có store credit, nhãn trả hàng của hãng, Admin API v1.

@@ -32,6 +32,13 @@ interface CustomerOrders
      */
     public function ofCustomer(int $customerId, int $page = 1, int $perPage = 10): array;
 
+    /**
+     * Mã công khai và số của mọi đơn của khách (kể cả đơn huỷ) — để module khác liệt kê dữ liệu gắn với đơn của khách.
+     *
+     * @return array<int, array{id: string, number: string}> order id => mã công khai, số đơn
+     */
+    public function references(int $customerId): array;
+
     public function showForCustomer(int $customerId, string $publicId): ?OrderDetail;
 
     /**

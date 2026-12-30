@@ -1,0 +1,141 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://vanishop.dev/schemas/storefront/return.v1.json",
+    "title": "Yêu cầu đổi/trả của khách",
+    "type": "object",
+    "required": [
+        "id",
+        "number",
+        "order",
+        "status",
+        "status_label",
+        "resolution",
+        "lines"
+    ],
+    "properties": {
+        "id": {
+            "type": "string"
+        },
+        "number": {
+            "type": "string"
+        },
+        "order": {
+            "type": "object",
+            "description": "Đơn chứa yêu cầu; `id` dùng với /me/orders/{order} và /orders/{order}/returns/{return}/….",
+            "required": [
+                "id",
+                "number"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "number": {
+                    "type": "string"
+                }
+            }
+        },
+        "status": {
+            "type": "string"
+        },
+        "status_label": {
+            "type": "string",
+            "description": "Nhãn trạng thái theo ngôn ngữ của request (0.5.165, G37)."
+        },
+        "reason_code": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "reason": {
+            "type": [
+                "string",
+                "null"
+            ],
+            "description": "Nhãn lý do theo ngôn ngữ của request (`reason_code` ∈ `vanishop.returns.reasons`)."
+        },
+        "resolution": {
+            "type": "string"
+        },
+        "return_tracking_number": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "attachments": {
+            "type": "array",
+            "description": "Ảnh đính kèm, link có chữ ký hết hạn sau 30 phút.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "url"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "url": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "can_add_photos": {
+            "type": "boolean",
+            "description": "Còn gửi thêm ảnh được (chờ duyệt/đã duyệt, chưa đủ 5 ảnh) — POST /orders/{order}/returns/{return}/photos."
+        },
+        "refund": {
+            "type": [
+                "object",
+                "null"
+            ],
+            "required": [
+                "amount",
+                "currency",
+                "formatted"
+            ],
+            "properties": {
+                "amount": {
+                    "type": "integer"
+                },
+                "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                },
+                "formatted": {
+                    "type": "string"
+                }
+            }
+        },
+        "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO-8601 theo múi giờ cửa hàng (vd. \"2026-11-12T11:29:00+07:00\"); client tự định dạng hiển thị."
+        },
+        "lines": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "required": [
+                    "order_line_id",
+                    "name",
+                    "quantity"
+                ],
+                "properties": {
+                    "order_line_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "integer"
+                    }
+                }
+            }
+        }
+    }
+}

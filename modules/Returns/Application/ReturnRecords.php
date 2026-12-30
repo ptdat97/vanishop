@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Modules\Returns\Application;
 
 use DateTimeImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
+use Modules\Catalog\Contracts\Data\VariantData;
 use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Ordering\Contracts\Data\OrderLineComponent;
+use Modules\Ordering\Contracts\Data\OrderLineData;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Returns\Contracts\Data\ReturnView;
@@ -25,6 +28,7 @@ use Modules\Returns\Persistence\Models\ReturnLine;
 use Modules\Returns\Persistence\Models\ReturnRequest;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Support\StoreClock;
+use stdClass;
 
 /**
  * Phần dùng chung của Returns: chuyển trạng thái theo máy trạng thái của Domain + sổ `return_events`, đồng bộ
@@ -42,9 +46,48 @@ final class ReturnRecords
 
     public function view(ReturnRequest $return): ReturnView
     {
-        $orderLines = collect($this->orders->lines($return->order_id))->keyBy('id');
-        $attachments = ReturnAttachment::query()->where('return_request_id', $return->id)->orderBy('id')->get();
-        $exchangeVariants = $return->resolution === 'exchange' ? $this->variants->find($return->lines()->pluck('exchange_variant_id')->filter()->unique()->values()->all()) : [];
+        return $this->views([$return])[0];
+    }
+
+    /**
+     * View theo lô: dòng đơn, dòng trả, ảnh, sổ sự kiện và mẫu đổi đọc một lần cho cả danh sách.
+     *
+     * @param  array<int, ReturnRequest>  $returns
+     * @return list<ReturnView>
+     */
+    public function views(array $returns): array
+    {
+        if ($returns === []) {
+            return [];
+        }
+        $ids = array_map(fn (ReturnRequest $return): int => $return->id, array_values($returns));
+        $orderLines = $this->orders->linesOf(array_values(array_unique(array_map(fn (ReturnRequest $return): int => $return->order_id, $returns))));
+        $lines = ReturnLine::query()->whereIn('return_request_id', $ids)->orderBy('id')->get()->groupBy('return_request_id');
+        $attachments = ReturnAttachment::query()->whereIn('return_request_id', $ids)->orderBy('id')->get()->groupBy('return_request_id');
+        $events = DB::table('return_events')->whereIn('return_request_id', $ids)->orderBy('id')->get()->groupBy('return_request_id');
+        $exchangeIds = $lines->flatten(1)->pluck('exchange_variant_id')->filter()->unique()->values()->all();
+        $exchangeVariants = $exchangeIds === [] ? [] : $this->variants->find($exchangeIds);
+
+        return array_map(fn (ReturnRequest $return): ReturnView => $this->toView(
+            $return,
+            $orderLines[$return->order_id] ?? [],
+            $lines->get($return->id, new Collection),
+            $attachments->get($return->id, new Collection),
+            $events->get($return->id, new Collection),
+            $exchangeVariants,
+        ), array_values($returns));
+    }
+
+    /**
+     * @param  list<OrderLineData>  $orderLines
+     * @param  Collection<int, ReturnLine>  $lines
+     * @param  Collection<int, ReturnAttachment>  $attachments
+     * @param  Collection<int, stdClass>  $events
+     * @param  array<int, VariantData>  $exchangeVariants
+     */
+    private function toView(ReturnRequest $return, array $orderLines, Collection $lines, Collection $attachments, Collection $events, array $exchangeVariants): ReturnView
+    {
+        $orderLines = collect($orderLines)->keyBy('id');
 
         return new ReturnView(
             id: $return->id,
@@ -59,7 +102,7 @@ final class ReturnRecords
             refundedAmount: $return->refunded_amount,
             currencyCode: $return->currency_code,
             createdAt: (string) StoreClock::iso($return->created_at),
-            lines: $return->lines()->get()->map(fn (ReturnLine $line): array => [
+            lines: $lines->map(fn (ReturnLine $line): array => [
                 'id' => $line->id, 'order_line_id' => $line->order_line_id, 'sku' => $orderLines[$line->order_line_id]->sku ?? '',
                 'name' => $orderLines[$line->order_line_id]->productName ?? '', 'quantity' => $line->quantity,
                 'refund_amount' => $line->refund_amount, 'condition' => $line->condition,
@@ -67,11 +110,11 @@ final class ReturnRecords
                 'components' => array_map(fn (array $item): array => [...$item, 'damaged_quantity' => match ($line->condition) {
                     ReturnCondition::Damaged->value => $item['quantity'], ReturnCondition::Partial->value => $line->damaged_components[$item['variant_id']] ?? 0, default => 0,
                 }], OrderLineComponent::items($orderLines[$line->order_line_id]->components ?? [], $line->quantity)),
-            ])->all(),
-            events: DB::table('return_events')->where('return_request_id', $return->id)->orderBy('id')->get()->map(fn (object $event): array => [
+            ])->values()->all(),
+            events: $events->map(fn (object $event): array => [
                 'from' => $event->from_status, 'to' => $event->to_status, 'note' => $event->note, 'source' => $event->source,
                 'at' => StoreClock::format((string) $event->created_at),
-            ])->all(),
+            ])->values()->all(),
             lockVersion: $return->lock_version,
             resolution: (string) $return->resolution,
             replacementOrderId: $return->replacement_order_id,
@@ -79,7 +122,7 @@ final class ReturnRecords
             attachments: $attachments->map(fn (ReturnAttachment $attachment): array => [
                 'id' => $attachment->id,
                 'url' => URL::temporarySignedRoute('returns.attachment', now()->addMinutes(30), ['attachment' => $attachment->id]),
-            ])->all(),
+            ])->values()->all(),
             acceptsAttachments: $return->status->acceptsAttachments() && $attachments->count() < Returns::MAX_ATTACHMENTS,
         );
     }

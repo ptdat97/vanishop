@@ -1262,6 +1262,7 @@ interface Modules\Ordering\Contracts\CustomerOrders
   cancel(string $publicId, string $accessToken, string $reason, ?string $reasonCode = NULL): Modules\Ordering\Contracts\Data\OrderDetail
   cancellationReasons(): array
   ofCustomer(int $customerId, int $page = 1, int $perPage = 10): array
+  references(int $customerId): array
   showForCustomer(int $customerId, string $publicId): ?Modules\Ordering\Contracts\Data\OrderDetail
   confirmReceived(string $publicId, string $accessToken, bool $waiveReturns = false): Modules\Ordering\Contracts\Data\OrderDetail
   confirmReceivedForCustomer(int $customerId, string $publicId, bool $waiveReturns = false): Modules\Ordering\Contracts\Data\OrderDetail
@@ -2014,6 +2015,7 @@ interface Modules\Returns\Contracts\Returns
   request(int $orderId, array $lines, string $reasonCode, ?string $note, string $source, array $exchanges = array (
 )): Modules\Returns\Contracts\Data\ReturnView
   forOrder(int $orderId): array
+  ofOrders(array $orderIds, int $page = 1, int $perPage = 10): array
   returnable(int $orderId): array
   exchangeable(int $orderId): bool
   cancel(int $orderId, string $returnPublicId, string $source): Modules\Returns\Contracts\Data\ReturnView

@@ -10,6 +10,7 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới — Storefront API `GET /me/returns`:** yêu cầu đổi/trả của khách đăng nhập từ mọi đơn, mới nhất trước, có phân trang. `returns[]` của đơn thêm `order {id, number}`; hai nơi dùng chung schema `return.v1.json`. Contract nội bộ thêm `CustomerOrders::references()` và `Returns::ofOrders()`. Plugin không cần sửa.
 - **Mới — `Storefront\Contracts\MenuLinks`** (`#[PluginApi]`, chỉ đọc): `shownAt($location)` trả các `LinkTarget` đang hiện ở một vị trí menu. `vani.cms` dùng để báo trang chính sách thiếu link. Plugin khác không cần sửa.
 - **Đổi hành vi — `vani.cms`, chính sách khi mở tài khoản:** đã công bố phiên bản thì `GET /store` → `registration_consent.documents[]` trả tên và link của bản đã công bố (`/trang/{slug}/v{số}`), không phải trang đang hiện. Thêm Storefront API `GET /x/vani-cms/pages/{slug}/versions/{number}`. Storefront ngoài tự vẽ trang chính sách thì dùng endpoint này.
 - **Mới — `Cart\Contracts\AbandonedCarts`** (`#[PluginApi]`, chỉ đọc): `isStillAbandoned($cartPublicId, $lastActivityAt)` nhận nguyên hai giá trị của event `CartAbandoned`; `false` khi khách đã sửa giỏ, bỏ hết hàng hoặc đặt đơn. Plugin đã cập nhật: `vani.abandoned-cart`.

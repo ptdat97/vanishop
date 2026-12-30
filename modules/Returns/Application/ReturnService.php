@@ -157,7 +157,17 @@ final class ReturnService implements Returns
 
     public function forOrder(int $orderId): array
     {
-        return ReturnRequest::query()->where('order_id', $orderId)->orderBy('id')->get()->map(fn (ReturnRequest $return): ReturnView => $this->records->view($return))->all();
+        return $this->records->views(ReturnRequest::query()->where('order_id', $orderId)->orderBy('id')->get()->all());
+    }
+
+    public function ofOrders(array $orderIds, int $page = 1, int $perPage = 10): array
+    {
+        if ($orderIds === []) {
+            return ['data' => [], 'total' => 0];
+        }
+        $paginator = ReturnRequest::query()->whereIn('order_id', $orderIds)->orderByDesc('id')->paginate($perPage, page: max(1, $page));
+
+        return ['data' => $this->records->views($paginator->items()), 'total' => $paginator->total()];
     }
 
     public function exchangeable(int $orderId): bool

@@ -61,6 +61,12 @@ final class CustomerOrderService implements CustomerOrders
         ];
     }
 
+    public function references(int $customerId): array
+    {
+        return Order::query()->where('customer_id', $customerId)->get(['id', 'public_id', 'number'])
+            ->mapWithKeys(fn (Order $order): array => [(int) $order->id => ['id' => (string) $order->public_id, 'number' => (string) $order->number]])->all();
+    }
+
     public function showForCustomer(int $customerId, string $publicId): ?OrderDetail
     {
         $order = $this->owned($customerId, $publicId);

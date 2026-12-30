@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Storefront\Http\Controllers\Api\AccountOrderController;
+use Modules\Storefront\Http\Controllers\Api\AccountReturnController;
 use Modules\Storefront\Http\Controllers\Api\AddressController;
 use Modules\Storefront\Http\Controllers\Api\BrandController;
 use Modules\Storefront\Http\Controllers\Api\CartController;
@@ -91,4 +92,5 @@ Route::middleware('vani.customer')->group(function () {
     Route::get('me/orders', [AccountOrderController::class, 'index'])->name('me.orders.index');
     Route::get('me/orders/{order}', [AccountOrderController::class, 'show'])->where('order', '[0-9A-Z]{26}')->name('me.orders.show');
     Route::post('me/orders/{order}/cancel', [AccountOrderController::class, 'cancel'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-cancel')->name('me.orders.cancel');
+    Route::get('me/returns', [AccountReturnController::class, 'index'])->name('me.returns.index');
 });

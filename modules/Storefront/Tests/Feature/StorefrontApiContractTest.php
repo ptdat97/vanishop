@@ -433,6 +433,7 @@ it('khách: đăng ký (link email), hồ sơ, mật khẩu, sổ địa chỉ, 
     $call('PUT', '/me/consents', '/me/consents', ['channel' => 'email', 'purpose' => 'marketing', 'granted' => true]);
     $order = $call('GET', '/me/orders', '/me/orders')->json('data.0.id');
     $call('GET', "/me/orders/{$order}", '/me/orders/{order}');
+    $call('GET', '/me/returns', '/me/returns');
     $call('GET', '/me/cart', '/me/cart');
     $call('GET', "/me/prices?variant_ids[]={$this->s->id}", '/me/prices');
     $call('GET', '/me/export', '/me/export');

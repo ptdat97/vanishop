@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
-use Illuminate\Support\Facades\App;
 use Modules\Fulfillment\Contracts\Data\ShipmentView;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Ordering\Contracts\CustomerOrders;
@@ -27,6 +26,7 @@ final class OrderPresenter
         private readonly Payments $payments,
         private readonly PaymentPresenter $paymentPresenter,
         private readonly CustomerOrders $orders,
+        private readonly ReturnPresenter $returnPresenter,
     ) {}
 
     /**
@@ -119,18 +119,7 @@ final class OrderPresenter
                 'status' => $shipment->status,
                 'events' => $shipment->events,
             ], array_filter($this->shipments->forOrder($order->id), fn (ShipmentView $shipment): bool => $shipment->status !== 'cancelled'))),
-            'returns' => array_map(fn (ReturnView $return): array => [
-                'id' => $return->publicId, 'number' => $return->number, 'status' => $return->status,
-                // Nhãn trạng thái theo ngôn ngữ request (0.5.165, G37) — cùng chữ trang đơn Blade.
-                'status_label' => __('storefront::messages.return_statuses.'.$return->status), 'reason_code' => $return->reasonCode,
-                'reason' => $this->returns->reasonLabel($return->reasonCode, App::getLocale()), 'resolution' => $return->resolution,
-                'return_tracking_number' => $return->returnTrackingNumber,
-                'attachments' => $return->attachments,
-                // Khách còn gửi thêm ảnh được (chờ duyệt/đã duyệt, chưa đủ 5 ảnh) — L16.
-                'can_add_photos' => $return->acceptsAttachments,
-                'refund' => $money($return->refundedAmount ?? $return->refundAmount), 'created_at' => $return->createdAt,
-                'lines' => array_map(fn (array $line): array => ['order_line_id' => $line['order_line_id'], 'name' => $line['name'], 'quantity' => $line['quantity']], $return->lines),
-            ], $this->returns->forOrder($order->id)),
+            'returns' => array_map(fn (ReturnView $return): array => $this->returnPresenter->present($return, ['id' => $order->publicId, 'number' => $order->number]), $this->returns->forOrder($order->id)),
             'returnable' => $this->returnable($order->id),
             // Khách xác nhận đã nhận hàng (0.3.78): confirmed_at, returns_waived, can_confirm.
             'receipt' => $order->receipt,
