@@ -74,6 +74,8 @@ return [
         'keys_help' => 'Thêm khóa ngẫu nhiên gồm 64 ký tự hexadecimal. Cấu hình cùng khóa đó dưới dạng bí mật máy chủ ở Next.js.',
     ],
     'storefront_service_provider' => [
+        'cart_links' => 'Link giỏ hàng',
+        'create_cart_links' => 'Tạo link giỏ hàng gửi khách',
         'content_design' => 'Nội dung & giao diện',
         'design_tokens_json' => 'Token giao diện (JSON)',
         'edit_storefront_design_home_page' => 'Sửa giao diện cửa hàng (trang chủ, menu, đầu & chân trang)',

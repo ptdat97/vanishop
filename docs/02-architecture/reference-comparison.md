@@ -123,7 +123,7 @@ Hệ tham chiếu mạnh hơn ở bốn điểm, VaniShop nên học:
 
 ## 7. Shopify (2026-12-30)
 
-> Trạng thái: **đề xuất, chờ Owner duyệt**. Chưa có code cho mục nào ở §7.2 và §7.3. Mục được duyệt thì chuyển thành đợt việc ở [roadmap](../20-roadmap/roadmap.md#việc-kế-tiếp), rồi ghi thiết kế vào tài liệu gốc của chủ đề.
+> Trạng thái: **Partially Implemented**. Owner duyệt **S1 và S6** ngày 2026-12-30. **S2, S3, S4, S5 không được duyệt**: giữ lại làm hồ sơ, không làm và không đề xuất lại khi chưa có nhu cầu mới. S1 đã xong ([cart-checkout §1](../03-domains/cart-checkout.md#link-giỏ-dựng-sẵn)); S6 đang làm. Chưa có code cho §7.3.
 
 Shopify là dịch vụ đóng, nên chỉ đối chiếu theo **hành vi** trong tài liệu trợ giúp công khai (nguồn ở §7.5) và hiểu biết chung về sản phẩm; quy tắc clean-room và thước đo SME ở §6.1 vẫn áp dụng. Cột "VaniShop hiện có" đã đối chiếu với code ngày 2026-12-30.
 
@@ -142,19 +142,19 @@ Shopify là dịch vụ đóng, nên chỉ đối chiếu theo **hành vi** tron
 
 ### 7.2 Đề xuất làm trong Core
 
-Xếp theo lợi ích cho vận hành so với công sức.
+Xếp theo lợi ích cho vận hành so với công sức. Cột "VaniShop hiện có" là lúc đề xuất.
 
-| # | Shopify làm gì | VaniShop hiện có | Đề xuất | Ưu tiên |
+| # | Shopify làm gì | VaniShop hiện có | Đề xuất | Owner quyết |
 |---|---|---|---|---|
-| S1 | Link mở sẵn giỏ gồm nhiều món, kèm mã giảm giá | Chỉ có link một sản phẩm (`?sku=`). Nhân viên tư vấn ba món phải gửi ba link và nhắc khách tự nhập mã | **Link giỏ dựng sẵn**: nhân viên chọn SKU, số lượng, mã giảm giá trong Admin rồi chép link | Cao |
-| S2 | Sửa giao diện trên bản nháp, xem trước rồi mới xuất bản | Bấm Lưu ở Builder trang chủ là khách thấy ngay. Menu đã có nháp, xuất bản và khôi phục | **Bản nháp trang chủ**: lưu nháp, xem trước, xuất bản, khôi phục bản cũ | Cao |
-| S3 | Danh sách việc cần làm khi mới mở cửa hàng, ngay trong Admin | `vani:production:check` chỉ chạy ở dòng lệnh và chỉ kiểm kỹ thuật. Trang Tổng quan chỉ có việc hằng ngày | **Hướng dẫn thiết lập** trên trang Tổng quan, tự ẩn khi xong | Vừa |
-| S4 | Xem trước sản phẩm chưa bán bằng link chia sẻ | Bài và trang CMS có link xem trước có chữ ký; sản phẩm thì không | **Link xem trước sản phẩm nháp** hoặc chưa tới giờ hiện, có hạn | Vừa |
-| S5 | Báo khi một khách đặt nhiều đơn gần nhau, để giữ lại và gom giao | Hàng đợi "Cần xác nhận" có số đơn theo SĐT, không chỉ ra đơn nào còn chưa giao | **Báo đơn khác cùng người nhận chưa giao** ở trang đơn và lúc tạo vận đơn | Vừa |
-| S6 | Nhóm khách tự cập nhật theo điều kiện mua hàng | Lọc khách theo nhóm, tag, trạng thái; không lọc theo hành vi mua | **Lọc khách** theo số đơn, tổng chi tiêu, lần mua gần nhất | Thấp |
-| S7 | Mua lại từ đơn cũ | Chưa có | Đã đặc tả ở [kế hoạch storefront](../14-storefront/ke-hoach-production.md#việc-sản-phẩm-còn-lại), giữ thứ tự "sau mở bán" | Thấp |
+| S1 | Link mở sẵn giỏ gồm nhiều món, kèm mã giảm giá | Chỉ có link một sản phẩm (`?sku=`). Nhân viên tư vấn ba món phải gửi ba link và nhắc khách tự nhập mã | **Link giỏ dựng sẵn**: nhân viên chọn SKU, số lượng, mã giảm giá trong Admin rồi chép link | ✅ Duyệt, xong |
+| S2 | Sửa giao diện trên bản nháp, xem trước rồi mới xuất bản | Bấm Lưu ở Builder trang chủ là khách thấy ngay. Menu đã có nháp, xuất bản và khôi phục | **Bản nháp trang chủ**: lưu nháp, xem trước, xuất bản, khôi phục bản cũ | Không duyệt |
+| S3 | Danh sách việc cần làm khi mới mở cửa hàng, ngay trong Admin | `vani:production:check` chỉ chạy ở dòng lệnh và chỉ kiểm kỹ thuật. Trang Tổng quan chỉ có việc hằng ngày | **Hướng dẫn thiết lập** trên trang Tổng quan, tự ẩn khi xong | Không duyệt |
+| S4 | Xem trước sản phẩm chưa bán bằng link chia sẻ | Bài và trang CMS có link xem trước có chữ ký; sản phẩm thì không | **Link xem trước sản phẩm nháp** hoặc chưa tới giờ hiện, có hạn | Không duyệt |
+| S5 | Báo khi một khách đặt nhiều đơn gần nhau, để giữ lại và gom giao | Hàng đợi "Cần xác nhận" có số đơn theo SĐT, không chỉ ra đơn nào còn chưa giao | **Báo đơn khác cùng người nhận chưa giao** ở trang đơn và lúc tạo vận đơn | Không duyệt |
+| S6 | Nhóm khách tự cập nhật theo điều kiện mua hàng | Lọc khách theo nhóm, tag, trạng thái; không lọc theo hành vi mua | **Lọc khách** theo số đơn, tổng chi tiêu, lần mua gần nhất | Duyệt |
+| S7 | Mua lại từ đơn cũ | Chưa có | Đã đặc tả ở [kế hoạch storefront](../14-storefront/ke-hoach-production.md#việc-sản-phẩm-còn-lại), giữ thứ tự "sau mở bán" | — |
 
-Ràng buộc của từng mục:
+Ràng buộc lúc đề xuất:
 
 - **S1.** Khách vẫn tự đặt đơn, nên không trái [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6. Mở link chỉ hiện danh sách món với giá và tồn hiện tại; khách bấm nút mới thêm vào giỏ, vì yêu cầu GET không được đổi giỏ. Món đang có trong giỏ giữ nguyên. Link không mang giá và không giảm tay: chỉ dùng mã đã có, kiểm điều kiện như khi khách tự nhập. Món đã gỡ hoặc hết hàng thì nêu lý do, các món còn lại vẫn thêm được. Endpoint Storefront API có trước, trang Blade dùng cùng service.
 - **S2.** Dùng lại cách làm của menu thay vì dựng cơ chế mới. Bản nháp chỉ hiện qua đường xem trước dành cho nhân viên và không vào page cache. Hẹn giờ xuất bản để đợt sau.
@@ -162,8 +162,6 @@ Ràng buộc của từng mục:
 - **S4.** Trang xem trước không vào page cache, không cho lập chỉ mục và không cho đặt mua.
 - **S5.** Đợt này chỉ báo và dẫn link, không gộp đơn. Một vận đơn chở nhiều đơn sẽ chạm tiền COD, đổi trả và trạng thái giao, nên cần ADR riêng khi có số liệu cho thấy đáng làm.
 - **S6.** Module Customer không đọc bảng đơn ([boundaries](../../.ai/architecture/boundaries.md)): số liệu mua hàng đi qua contract hoặc bộ lọc do Ordering góp vào. Kết hợp với bộ lọc đã lưu là có nhóm khách tự cập nhật, không cần ngôn ngữ truy vấn.
-
-Thứ tự đề nghị: S1 → S2 → S4 → S5 → S3 → S6. S4 đi ngay sau S2 vì dùng chung cách xử lý xem trước. S3 xếp sau vì chỉ có ích lúc mở cửa hàng mới; nếu sắp cài cho công ty khác thì đưa lên đầu.
 
 ### 7.3 Để sau, ở plugin
 

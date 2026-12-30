@@ -40,6 +40,16 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 | Cuối ngày | Cập nhật trạng thái giao/hoàn theo trang của hãng; xử lý **Sự cố giao hàng**, **Đổi/trả** | Hoàn tiền đang chờ; đối soát lệch |
 | Khi hãng gửi bảng kê COD | **Nhập bảng kê COD** | Kiểm tổng tiền về tài khoản |
 
+### Gửi khách link giỏ hàng
+
+Khi tư vấn qua tin nhắn, thay vì gửi từng sản phẩm:
+
+1. Mở **Link giỏ hàng** (nhóm Bán hàng), tìm từng món theo tên hoặc SKU, sửa số lượng (tối đa 10 món).
+2. Nhập mã giảm giá nếu có. Trang báo ngay nếu mã chưa dùng được cho các món này.
+3. Bấm **Chép link** rồi gửi cho khách.
+
+Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Link **không giữ giá và không giữ hàng**: khách mở muộn sẽ thấy giá và tình trạng hàng lúc đó. Đừng gửi mã chỉ dành cho nội bộ, vì ai có link cũng thấy mã.
+
 ## 3. Đơn COD — từ đặt hàng đến thu tiền
 
 1. **Xác nhận đơn** — Đơn hàng → Cần xác nhận. Gọi khách nếu cần, rồi **Xác nhận** (từng đơn, hoặc chọn nhiều rồi xác nhận hàng loạt). Đơn có nhãn rủi ro (SĐT hay bom hàng) cần gọi kỹ; SĐT trong danh sách đen bị chặn xác nhận.

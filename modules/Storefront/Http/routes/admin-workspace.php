@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Storefront\Http\Controllers\Admin\BuilderController;
 use Modules\Storefront\Http\Controllers\Admin\BuilderDraftController;
+use Modules\Storefront\Http\Controllers\Admin\CartLinkController;
 use Modules\Storefront\Http\Controllers\Admin\MaintenancePreviewController;
 use Modules\Storefront\Http\Controllers\Admin\MenuController;
 use Modules\Storefront\Http\Controllers\Admin\PageCacheController;
@@ -22,6 +23,10 @@ Route::put('menus/{location}', [MenuController::class, 'update'])->where('locati
 Route::post('menus/{location}/publish', [MenuController::class, 'publish'])->where('location', '[a-z][a-z0-9_]*')->name('menus.publish');
 Route::post('menus/{location}/discard', [MenuController::class, 'discard'])->where('location', '[a-z][a-z0-9_]*')->name('menus.discard');
 Route::post('menus/{location}/restore/{version}', [MenuController::class, 'restore'])->where(['location' => '[a-z][a-z0-9_]*', 'version' => '[0-9]+'])->name('menus.restore');
+
+Route::get('cart-links', [CartLinkController::class, 'index'])->name('cart-links.index');
+Route::get('cart-links/variants', [CartLinkController::class, 'variants'])->name('cart-links.variants');
+Route::post('cart-links/preview', [CartLinkController::class, 'preview'])->name('cart-links.preview');
 
 Route::get('theme-settings', [ThemeSettingsController::class, 'edit'])->name('theme-settings.edit');
 Route::put('theme-settings', [ThemeSettingsController::class, 'update'])->name('theme-settings.update');

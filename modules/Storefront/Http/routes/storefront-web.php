@@ -6,6 +6,7 @@ use Modules\Shared\Support\StoreLocale;
 use Modules\Storefront\Http\Controllers\Web\AccountController;
 use Modules\Storefront\Http\Controllers\Web\AccountSettingsController;
 use Modules\Storefront\Http\Controllers\Web\CartController;
+use Modules\Storefront\Http\Controllers\Web\CartLinkController;
 use Modules\Storefront\Http\Controllers\Web\CatalogController;
 use Modules\Storefront\Http\Controllers\Web\CheckoutController;
 use Modules\Storefront\Http\Controllers\Web\HomeController;
@@ -60,6 +61,9 @@ foreach (InstalledLocales::codes() as $locale) {
                 Route::post($p('cart.remove'), [CartController::class, 'remove'])->whereNumber('line')->name('cart.remove');
                 Route::post($p('cart.select'), [CartController::class, 'select'])->name('cart.select');
                 Route::middleware('throttle:vani-voucher')->post($p('cart.voucher'), [CartController::class, 'voucher'])->name('cart.voucher');
+                // Link giỏ dựng sẵn: mở link không đổi giỏ. Có kèm mã giảm giá nên lệnh thêm dùng giới hạn của ô mã.
+                Route::get($p('cart.link'), [CartLinkController::class, 'show'])->middleware('vani.read-only')->name('cart.link');
+                Route::middleware('throttle:vani-voucher')->post($p('cart.link'), [CartLinkController::class, 'add'])->name('cart.link.add');
 
                 Route::get($p('checkout'), [CheckoutController::class, 'show'])->middleware(['vani.checkout-sign-in', 'vani.read-only'])->name('checkout');
                 Route::middleware(['vani.checkout-sign-in', 'throttle:vani-checkout'])->post($p('checkout'), [CheckoutController::class, 'store'])->name('checkout.store');

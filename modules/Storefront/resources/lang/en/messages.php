@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'cart_link_added' => 'The items in the link are now in your cart.',
+    'cart_link_invalid' => 'This cart link is incomplete or invalid. Open the link the store sent you again.',
     'branding_image_invalid' => 'The selected image does not exist or is invalid.',
     'deletion_code_sent_email' => 'We sent a confirmation code to your email (valid for 5 minutes).',
     'deletion_code_sent_phone' => 'We sent a confirmation code to your phone (valid for 5 minutes).',

@@ -1622,6 +1622,167 @@
                 ]
             }
         },
+        "/cart-link": {
+            "get": {
+                "tags": [
+                    "Giỏ hàng"
+                ],
+                "summary": "Xem món của link giỏ dựng sẵn",
+                "description": "Link do nhân viên tạo ở Admin. Gửi nguyên `items` và `voucher` của link. Không tạo và không đổi giỏ.",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
+                        "name": "items",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 300,
+                            "description": "Tham số `items` của link: `<variant_id>:<số lượng>` cách nhau bằng dấu phẩy, tối đa 10 món."
+                        }
+                    },
+                    {
+                        "name": "voucher",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Món với giá và tình trạng hàng hiện tại.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/cart-link.json"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {},
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
+        "/carts/{cart}/link": {
+            "post": {
+                "tags": [
+                    "Giỏ hàng"
+                ],
+                "summary": "Thêm món của link vào giỏ",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
+                        "name": "cart",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id công khai của giỏ (`data.id` khi tạo giỏ).",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 64
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "items"
+                                ],
+                                "properties": {
+                                    "items": {
+                                        "type": "string",
+                                        "maxLength": 300,
+                                        "description": "Tham số `items` của link: `<variant_id>:<số lượng>` cách nhau bằng dấu phẩy, tối đa 10 món."
+                                    },
+                                    "voucher": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 64
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Giỏ + món bị bỏ qua.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/cart-link-added.json"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {
+                        "cartToken": []
+                    },
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ],
+                "description": "Chỉ thêm phần còn thiếu so với link nên gửi lặp không nhân đôi số lượng. Món không thêm được nằm ở `meta.rejected_items`, các món khác vẫn vào giỏ."
+            }
+        },
         "/carts/{cart}/vouchers": {
             "put": {
                 "tags": ["Giỏ hàng"],

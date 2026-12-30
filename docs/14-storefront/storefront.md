@@ -12,6 +12,7 @@
 > | Đổi/trả trên native (2026-10-08): partial `order-returns` trên `/tai-khoan/don-hang/{id}` và `/don-hang/{id}` (token đơn trong phiên) — danh sách yêu cầu + huỷ khi chờ duyệt, form chọn số lượng, trả hoàn tiền hoặc đổi size/màu cùng mẫu (size hết hàng bị khoá), lý do, ghi chú; `POST /don-hang/{id}/doi-tra`, `POST /don-hang/{id}/doi-tra/{return}/huy`. Đổi mẫu khác: qua CSKH | Implemented |
 > | Cache trang công khai (§5): mặc định `app` — trang không phiên, HTML cache trong ứng dụng, phần riêng của khách qua `/_vani/phien`; `cdn` thêm header cho CDN; `off` chạy có phiên — hiển thị như nhau | Implemented |
 > | Chọn dòng giỏ (ô chọn + "Chọn tất cả", `POST /gio-hang/chon`), nút "Mua ngay" ở PDP (`buy_now` → `/thanh-toan`), giỏ mini ở header (0.3.64) | Implemented |
+> | Link giỏ dựng sẵn `/gio-hang/link` ([cart-checkout](../03-domains/cart-checkout.md#link-giỏ-dựng-sẵn)) | Implemented |
 > | Purge CDN theo event | Không làm ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8) |
 > | Địa chỉ checkout | Nước có danh mục địa giới (Việt Nam: `vani.provinces-vn`): chọn vùng rồi thành phố (tỉnh, phường), JS tải cấp dưới theo vùng. Nước khác nhập tay thành phố, vùng, mã bưu chính. |
 

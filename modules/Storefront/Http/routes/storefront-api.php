@@ -6,6 +6,7 @@ use Modules\Storefront\Http\Controllers\Api\AccountReturnController;
 use Modules\Storefront\Http\Controllers\Api\AddressController;
 use Modules\Storefront\Http\Controllers\Api\BrandController;
 use Modules\Storefront\Http\Controllers\Api\CartController;
+use Modules\Storefront\Http\Controllers\Api\CartLinkController;
 use Modules\Storefront\Http\Controllers\Api\CategoryController;
 use Modules\Storefront\Http\Controllers\Api\CheckoutController;
 use Modules\Storefront\Http\Controllers\Api\CollectionController;
@@ -61,6 +62,9 @@ Route::middleware('vani.customer:optional')->group(function () {
         Route::put('carts/{cart}/market', [CartController::class, 'market'])->where('cart', '[0-9A-Z]{26}')->name('carts.market');
         Route::put('carts/{cart}/selection', [CartController::class, 'selection'])->where('cart', '[0-9A-Z]{26}')->name('carts.selection');
         Route::put('carts/{cart}/vouchers', [CartController::class, 'vouchers'])->where('cart', '[0-9A-Z]{26}')->middleware('throttle:vani-voucher')->name('carts.vouchers');
+        // Link giỏ dựng sẵn nhân viên gửi khách: xem món rồi thêm vào giỏ.
+        Route::get('cart-link', [CartLinkController::class, 'show'])->middleware('vani.read-only')->name('cart-link.show');
+        Route::post('carts/{cart}/link', [CartLinkController::class, 'add'])->where('cart', '[0-9A-Z]{26}')->middleware('throttle:vani-voucher')->name('carts.link');
 
         Route::post('checkout/{cart}/quote', [CheckoutController::class, 'quote'])->where('cart', '[0-9A-Z]{26}')->name('checkout.quote');
         Route::post('checkout/{cart}/orders', [CheckoutController::class, 'placeOrder'])->where('cart', '[0-9A-Z]{26}')->middleware('throttle:vani-checkout')->name('checkout.orders.store');
