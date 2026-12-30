@@ -96,7 +96,19 @@ it('không lưu: tìm kiếm có từ khoá, quá nhiều giá trị lọc, 404,
     $this->get('/thuong-hieu')->assertHeader('X-Vani-Cache', 'BYPASS');
 });
 
-it('đổi giá: trang cũ tới khi lô xoá chạy, sau lô thấy giá mới; plugin CDN nhận tag đã xoá', function () {
+it('đổi giá ít sản phẩm: trang thấy giá mới ngay, không chờ lô; plugin CDN nhận tag đã xoá', function () {
+    $sale = P::priceList(['type' => 'sale', 'priority' => 10, 'status' => 'inactive'], [$this->s->id => [250_000]]);
+    $this->get($this->product)->assertSee('300.000');
+
+    Event::fake([PageCacheTagsInvalidated::class]);
+    app(PriceListSchedule::class)->schedule($sale->id, null, null, true, 'sale');
+    Event::assertDispatched(PageCacheTagsInvalidated::class, fn (PageCacheTagsInvalidated $event): bool => in_array('product:'.$this->s->product_id, $event->tags, true));
+
+    $this->get($this->product)->assertHeader('X-Vani-Cache', 'MISS')->assertSee('250.000');
+});
+
+it('đổi giá hàng loạt (vượt ngưỡng tag): trang cũ tới khi lô xoá chạy, sau lô thấy giá mới; plugin CDN nhận tag đã xoá', function () {
+    config(['vanishop.storefront.page_cache.immediate_max_tags' => 0]);
     $sale = P::priceList(['type' => 'sale', 'priority' => 10, 'status' => 'inactive'], [$this->s->id => [250_000]]);
     $this->get($this->product)->assertSee('300.000');
 
@@ -109,6 +121,7 @@ it('đổi giá: trang cũ tới khi lô xoá chạy, sau lô thấy giá mới;
 });
 
 it('sau lô xoá, trang có sản phẩm đổi giá render lại với giá mới', function () {
+    config(['vanishop.storefront.page_cache.immediate_max_tags' => 0]);
     $sale = P::priceList(['type' => 'sale', 'priority' => 10, 'status' => 'inactive'], [$this->s->id => [250_000]]);
     $this->get($this->product);
 
@@ -227,6 +240,7 @@ it('đổi chế độ hiện giá xoá ngay toàn bộ, không chờ lô', func
 });
 
 it('không có cron: request thấy lô cuối quá hạn thì tự chạy lô sau khi trả response', function () {
+    config(['vanishop.storefront.page_cache.immediate_max_tags' => 0]);
     $sale = P::priceList(['type' => 'sale', 'priority' => 10, 'status' => 'inactive'], [$this->s->id => [250_000]]);
     $this->get($this->product);
     app(PriceListSchedule::class)->schedule($sale->id, null, null, true, 'sale');

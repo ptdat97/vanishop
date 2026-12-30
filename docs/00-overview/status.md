@@ -10,7 +10,7 @@
 
 Đánh giá mới nhất (2026-12-22): [architecture-assessment](../20-roadmap/architecture-assessment.md); việc tiếp theo: [modernization-roadmap](../20-roadmap/modernization-roadmap.md).
 
-- **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 150 test: 147 đạt, 1 bỏ qua, 2 đỏ ([CI đang đỏ](#ci-đang-đỏ), 2026-12-30). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
+- **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 150 test: 149 đạt, 1 bỏ qua (2026-12-30). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
 - **DDD thực dụng:** bounded context và contract tách theo nghiệp vụ; `PlaceOrder` là điều phối đồng bộ qua nhiều module trên cùng database. Không có căn cứ từ bộ architecture test hiện tại để kết luận cần viết lại ranh giới module.
 - **Microkernel và plugin:** 39 plugin (6 trong `custom/plugin-base/`, 33 trong `custom/plugin/`, repo `vanishop-plugins`) đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
 - **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 còn ở mức Designed. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
@@ -52,7 +52,7 @@ Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extensi
 | Locale `vi` (mới cài chỉ tiếng Việt; bật `en` ở Admin → Cài đặt → Cửa hàng, test chạy `vi,en`), tiền `VND`, `APP_NAME=VaniShop` | Implemented | `.env`, `.env.example` |
 | Inertia v3 + Vue 3 + TypeScript 5.9 (Admin) | Implemented | `resources/js/admin.ts`; build + `vue-tsc` pass |
 | Bộ component Admin trên Reka UI ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) | Implemented | `AdminButton`, `AdminPanel`, `ProgressBar`, `PageHeader`, bảng, phân trang, ô nhập và hộp thoại dùng chung. `AdminUiTest` kiểm tra quy ước của trang module và plugin. |
-| CI | Implemented, **đang đỏ từ 2026-12-28** ([lý do](#ci-đang-đỏ)) | `.github/workflows/ci.yml`; các job và bước: [testing §8](../17-testing/testing.md#8-ci) |
+| CI | Implemented; `main` còn chờ [bản vá phụ thuộc](#ci-của-main) | `.github/workflows/ci.yml`; các job và bước: [testing §8](../17-testing/testing.md#8-ci) |
 | Larastan | Implemented | Level 6, không còn baseline (2026-12-18, L51; chỗ cố ý kiểm dữ liệu plugin trả sai kiểu dùng `@phpstan-ignore` có lý do), CI chặn lỗi mới; type coverage 100% (CI `--min=100` từ 2026-12-03); `composer audit` trong CI (ADR-032) |
 | Redis, Horizon | Implemented (tuỳ chọn) | Horizon đã cài + cấu hình (hàng đợi ưu tiên, dashboard dưới Admin, quyền `system.monitor`); Redis lỗi thì gián đoạn, không chuyển về database ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). Mặc định vẫn là `database`; một web node không cần Redis ([ADR-052](../19-adr/ADR-052-sme-load-targets.md)) |
 | Lưu trữ S3 tại VN, backup, metric | Partially Implemented | S3 (`VANI_MEDIA_DISK=s3`, disk `s3_backup`), backup hằng đêm + monitor, Pulse tự host, cảnh báo tự động qua email/plugin (0.3.30); đã diễn tập khôi phục trên staging Docker (2026-12-22), chưa trên hạ tầng thật (ADR-032) |
@@ -120,18 +120,11 @@ Mọi plugin có manifest, provider, README và test; mười plugin `bundled` t
 | Concurrency test | Implemented: `tests/Concurrency` (12 file); phạm vi ở [testing §1](../17-testing/testing.md) |
 | Observability | Partially: correlation id, metric, `/health`, 13 điều kiện cảnh báo; chưa có tracing ([observability](../16-observability/observability.md)) |
 
-## CI đang đỏ
+## CI của main
 
-Đo 2026-12-30 trên SQLite: 2.905 đạt, 16 đỏ, 5 bỏ qua; kết quả như nhau khi có hay không có `custom/plugin`. Chưa thấy lỗi nào khách gặp phải trong nhóm này.
+`main` đỏ từ 2026-12-28. Ngày 2026-12-30 đã sửa hết lỗi do code và test: 16 test, một test trình duyệt, Pint, PHPStan, độ phủ kiểu. Chạy trên máy dev: SQLite 2.925 đạt, trình duyệt 266 đạt, tranh chấp trên MySQL 37 đạt, bộ `vanishop-plugins` 1.019 đạt.
 
-| Nhóm | Số | Nguyên nhân | Hướng sửa |
-|---|---|---|---|
-| Đổi dữ liệu rồi vẫn thấy bản cũ (`SeoShareTest`, `LocalizedSeoTest`, `ProductLinkTest`…) | 8 | Bản tối ưu truy vấn 2026-12-28 ghi nhớ sản phẩm trong một request. Test gửi nhiều request trong một tiến trình nên dùng lại bản nhớ; bỏ bản nhớ giữa các request thì cả 8 đạt | `Tests\TestCase::call()` bỏ bản nhớ như đang làm với giỏ |
-| Test chưa theo code mới (`MediaLibraryTest`, `CatalogIsolationTest`, `VariantSelectorTest`) | 4 | Cài đặt "Ảnh thay thế" chuyển sang giao diện, SEO thương hiệu lưu theo ngôn ngữ, đổi tên lớp CSS | Sửa test theo hành vi mới |
-| Cache trang khi đổi giá (`PageCacheTest`) | 2 | Đổi giá ít sản phẩm nay xoá cache ngay thay vì chờ lô mỗi phút | Owner giữ hành vi mới (2026-12-30); sửa test theo |
-| Luật view và bản dịch (`InlineScriptTest`, `TranslationKeysTest`) | 2 | File của `vendor:publish` (`resources/views/mcp`, `resources/views/vendor/mcp`, `errors/402`) | Gỡ file không dùng |
-
-Ngoài ra: Pint đỏ ở `config/debugbar.php`, khiến CI bỏ qua PHPStan, type coverage, build và `composer audit`; PHPStan báo một lỗi ở `ThemeSettings::save()`; `StorefrontMobileBudgetTest` đỏ vì tỉ lệ ảnh thẻ là 2:3 thay vì 3:4. Vài lượt CI không chạy vì thanh toán GitHub, không liên quan tới code.
+**Còn chặn:** `composer audit` báo năm cảnh báo bảo mật công bố 26–29/12 ở bốn gói gián tiếp, đều đã có bản vá: `livewire/livewire` (nghiêm trọng, đi theo Pulse), `egulias/email-validator` (cao), `league/commonmark`, `nette/utils`. Cần Owner duyệt cập nhật `composer.lock`. CI chỉ được coi là xanh khi một lượt trên GitHub đạt đủ job.
 
 ## Production readiness
 
@@ -143,7 +136,7 @@ Ngoài ra: Pint đỏ ở `config/debugbar.php`, khiến CI bỏ qua PHPStan, ty
 
 | Mức | Phát hiện / công việc | Bằng chứng và hành động |
 |---|---|---|
-| **P0** | CI của `main` phải xanh lại trước ([CI đang đỏ](#ci-đang-đỏ)). Phần code của các mục P0 đã xong; còn phần cần hạ tầng và người thật: MySQL managed có PITR (P0-2), đo tải 10 phút (P0-3), gắn cổng deploy (P0-4), giám sát từ bên ngoài (P0-5), nhân viên thật chạy đủ vòng đơn (P0-7). | Trạng thái từng mục: [modernization-roadmap](../20-roadmap/modernization-roadmap.md). |
+| **P0** | CI của `main` phải xanh lại trước ([CI của main](#ci-của-main)). Phần code của các mục P0 đã xong; còn phần cần hạ tầng và người thật: MySQL managed có PITR (P0-2), đo tải 10 phút (P0-3), gắn cổng deploy (P0-4), giám sát từ bên ngoài (P0-5), nhân viên thật chạy đủ vòng đơn (P0-7). | Trạng thái từng mục: [modernization-roadmap](../20-roadmap/modernization-roadmap.md). |
 | **P1** | Chưa có bằng chứng về load test staging, pentest/CSP, restore drill trên bucket/hạ tầng thật, pháp lý và hosting Việt Nam. | Go-live gates ở [roadmap §5](../20-roadmap/roadmap.md#5-go-live-gate); chỉ đánh dấu đạt sau khi lưu kết quả trên môi trường đích. |
 | **P2** | API Admin chưa có implementation; một số endpoint ghi Integration API còn thiếu. | Chỉ xây Admin/Integration API khi có client và yêu cầu vận hành cụ thể. |
 | **P2 / giới hạn đã biết** | Bridge domain event → Integration outbox chạy sau commit trong transaction riêng; process có thể dừng giữa hai bước. Reconciliation bù các loại event hỗ trợ nhưng không tạo tính nguyên tử với transaction nghiệp vụ. | Theo dõi/chạy `vani:integration:reconcile-orders`; không đổi ranh giới transaction nếu chưa có quyết định/ADR mới. |

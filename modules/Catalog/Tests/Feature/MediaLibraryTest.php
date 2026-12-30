@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
-use Modules\Catalog\Application\Media\EloquentMediaUrls;
 use Modules\Catalog\Application\Media\ImageCache;
 use Modules\Catalog\Contracts\MediaUrls;
 use Modules\Catalog\Persistence\Models\Brand;
@@ -18,6 +17,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Extension\Contracts\Data\FieldDefinition;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers;
 use Modules\Shared\Contracts\Settings;
+use Modules\Storefront\Application\Seo\StoreShare;
 
 require_once __DIR__.'/CatalogTestHelpers.php';
 require_once __DIR__.'/../../../Pricing/Tests/Feature/PricingTestHelpers.php';
@@ -106,16 +106,16 @@ it('ảnh chọn ở cấu hình kiểu media là "đang dùng" (không xoá đ�
     [$first, $second] = uploadTo('', [UploadedFile::fake()->image('thay-the.jpg', 600, 900), UploadedFile::fake()->image('chia-se.jpg', 1200, 630)]);
     $this->actingAs(T::staff(['admin.access', 'settings.manage', 'media.view', 'media.manage']), 'staff');
 
-    $this->put('/admin/settings', ['namespace' => 'core', 'values' => [EloquentMediaUrls::PLACEHOLDER_SETTING => $first['id']]])->assertSessionHasNoErrors();
+    $this->put('/admin/settings', ['namespace' => 'core', 'values' => [StoreShare::IMAGE_SETTING => $first['id']]])->assertSessionHasNoErrors();
     $this->postJson("{$this->base}/items/delete", ['ids' => [$first['id']]])->assertOk()->assertJsonPath('deleted', 0)->assertJsonPath('in_use', 1);
 
     // Đổi sang ảnh khác: ảnh mới đang dùng, ảnh cũ được thả.
-    $this->put('/admin/settings', ['namespace' => 'core', 'values' => [EloquentMediaUrls::PLACEHOLDER_SETTING => $second['id']]])->assertSessionHasNoErrors();
+    $this->put('/admin/settings', ['namespace' => 'core', 'values' => [StoreShare::IMAGE_SETTING => $second['id']]])->assertSessionHasNoErrors();
     $this->postJson("{$this->base}/items/delete", ['ids' => [$second['id']]])->assertOk()->assertJsonPath('in_use', 1);
     $this->postJson("{$this->base}/items/delete", ['ids' => [$first['id']]])->assertOk()->assertJsonPath('deleted', 1);
 
     // Bỏ cấu hình (về mặc định) → ảnh xoá được.
-    T::seed(fn () => app(Settings::class)->forget('core', EloquentMediaUrls::PLACEHOLDER_SETTING));
+    T::seed(fn () => app(Settings::class)->forget('core', StoreShare::IMAGE_SETTING));
     $this->postJson("{$this->base}/items/delete", ['ids' => [$second['id']]])->assertOk()->assertJsonPath('deleted', 1);
 });
 
@@ -210,10 +210,10 @@ it('ô chọn ảnh dùng chung: /admin/media/items trả ảnh theo id (giữ t
     $this->getJson("{$this->base}/items?ids[]={$a['id']}")->assertForbidden();
 });
 
-it('kiểu trường media: FieldDefinition nhận id ảnh; cấu hình "Ảnh thay thế" là ô chọn ảnh', function () {
+it('kiểu trường media: FieldDefinition nhận id ảnh; cấu hình "Ảnh khi chia sẻ link" là ô chọn ảnh', function () {
     $field = FieldDefinition::media('cover', 'Ảnh bìa', required: true);
     expect($field->rules())->toBe(['required', 'integer', 'min:1'])
-        ->and(collect(app(Settings::class)->definitions('core'))->firstWhere('key', EloquentMediaUrls::PLACEHOLDER_SETTING)?->type)->toBe('media');
+        ->and(collect(app(Settings::class)->definitions('core'))->firstWhere('key', StoreShare::IMAGE_SETTING)?->type)->toBe('media');
 });
 
 it('logo thương hiệu chọn từ Thư viện ảnh: khai báo đang dùng, storefront dùng bản thu nhỏ; xoá thương hiệu bỏ khai báo', function () {

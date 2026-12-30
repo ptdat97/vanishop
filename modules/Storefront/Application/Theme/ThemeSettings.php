@@ -25,6 +25,9 @@ final class ThemeSettings
     /** Chủ sở hữu ảnh trong Thư viện ảnh (id = crc32 mã theme): ảnh đang dùng ở đây thì không xoá được. */
     public const string MEDIA_OWNER = 'storefront.theme';
 
+    /** Logo và ảnh thay thế lưu ở cấu hình `core`: cùng chủ sở hữu (id = crc32 `namespace.key`) với cấu hình kiểu `media` của Catalog. */
+    private const string BRANDING_MEDIA_OWNER = 'setting';
+
     /** @var array<string, string> Form key => system setting key. */
     private const array BRANDING_SETTINGS = [
         'admin_logo' => 'admin.logo',
@@ -160,6 +163,7 @@ final class ThemeSettings
      * Lỗi có khoá `settings.<nhóm>.<trường>[.<ngôn ngữ>]`.
      *
      * @param  array<string, mixed>  $input
+     * @param  array<string, mixed>  $branding  id ảnh theo khoá của `BRANDING_SETTINGS`; khoá vắng mặt giữ nguyên
      *
      * @throws ValidationException
      */
@@ -220,7 +224,9 @@ final class ThemeSettings
         $this->settings->set('core', self::SETTING.$schema['theme'], $clean);
         foreach (self::BRANDING_SETTINGS as $field => $key) {
             if (array_key_exists($field, $validatedBranding)) {
-                $this->settings->set('core', $key, $validatedBranding[$field] === null ? null : (int) $validatedBranding[$field]);
+                $mediaId = $validatedBranding[$field] === null ? null : (int) $validatedBranding[$field];
+                $this->settings->set('core', $key, $mediaId);
+                $this->mediaDirectory->syncUsages(self::BRANDING_MEDIA_OWNER, crc32("core.{$key}"), mb_substr($key, -32), $mediaId === null ? [] : [$mediaId]);
             }
         }
         foreach ($images as $role => $mediaId) {

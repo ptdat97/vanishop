@@ -112,6 +112,8 @@ it('đầu/chân trang tối giản: tên cửa hàng, giỏ, link chính sách 
         ->assertDontSee('Chính sách đổi trả');
 
     $this->post('/admin/storefront/menus/checkout/publish')->assertSessionHasNoErrors();
+    // Phiên Admin và phiên cửa hàng tách nhau; test không gửi cookie nên request cửa hàng sau request Admin là khách mới.
+    $this->post('/gio-hang', ['variant_id' => $this->s->id, 'quantity' => 1]);
     $this->get('/thanh-toan')->assertOk()
         ->assertSee('data-checkout-header', false)
         ->assertSee('Chính sách đổi trả')

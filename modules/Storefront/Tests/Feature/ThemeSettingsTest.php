@@ -77,6 +77,27 @@ it('lưu logo Admin, logo storefront và ảnh thay thế trong trang Đầu & c
     expect(app(Settings::class)->get('core', 'admin.logo'))->toBe($image->id);
 });
 
+it('logo và ảnh thay thế đang chọn thì không xoá được khỏi Thư viện ảnh; đổi ảnh thì ảnh cũ xoá được', function (string $field) {
+    Storage::fake('public');
+    [$old, $new] = T::seed(fn () => array_map(
+        fn (string $name) => app(MediaLibrary::class)->store(UploadedFile::fake()->image($name, 600, $name === 'cu.png' ? 180 : 200)),
+        ['cu.png', 'moi.png'],
+    ));
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'storefront.manage', 'media.view', 'media.manage'])->create(), 'staff');
+    $choose = fn (?int $id) => $this->put($this->url, ['settings' => ($this->settings)(), 'branding' => [$field => $id]])->assertSessionHasNoErrors();
+    $delete = fn (int $id) => $this->postJson('/admin/media/items/delete', ['ids' => [$id]])->assertOk();
+
+    $choose($old->id);
+    $delete($old->id)->assertJsonPath('deleted', 0)->assertJsonPath('in_use', 1);
+
+    $choose($new->id);
+    $delete($old->id)->assertJsonPath('deleted', 1);
+    $delete($new->id)->assertJsonPath('in_use', 1);
+
+    $choose(null);
+    $delete($new->id)->assertJsonPath('deleted', 1);
+})->with(['admin_logo', 'storefront_logo', 'placeholder_image']);
+
 it('storefront: liên hệ, mạng xã hội, thanh toán, bản quyền theo ngôn ngữ trang; trống thì rơi về bản mặc định', function () {
     T::seed(fn () => app(ThemeSettings::class)->save(($this->settings)(['footer' => ['contact_address' => ['en' => '']]])));
 

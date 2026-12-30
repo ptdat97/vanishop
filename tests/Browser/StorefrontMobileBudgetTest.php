@@ -540,7 +540,7 @@ it('thẻ ảnh chuyển lớp khi hover desktop và bỏ lớp phụ khi dùng 
     $opacity = "getComputedStyle(document.querySelector('{$layer}')).opacity";
     $scale = "new DOMMatrix(getComputedStyle(document.querySelector('{$layer} img')).transform).a";
     visit($path)->assertPresent($layer.' img[loading=lazy]')->assertScript($opacity, '0')
-        ->assertScript("getComputedStyle(document.querySelector('{$card} .vani-product-card-media')).aspectRatio", '3 / 4')
+        ->assertScript("getComputedStyle(document.querySelector('{$card} .vani-product-card-media')).aspectRatio", '2 / 3')
         ->assertScript("getComputedStyle(document.querySelector('{$layer}')).transitionDuration", '0.42s')
         ->assertScript($scale, 1)
         ->hover($card)->wait(0.8)->assertScript($opacity, '1')

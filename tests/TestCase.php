@@ -7,6 +7,9 @@ use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Modules\Cart\Application\CartViewBuilder;
+use Modules\Catalog\Application\Products\ProductLinkService;
+use Modules\Catalog\Application\Products\StorefrontProductQuery;
+use Modules\Catalog\Contracts\CatalogLookup;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginAssets;
@@ -54,8 +57,8 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * Mỗi request production chạy trong tiến trình PHP-FPM sạch; test gửi nhiều request trong một tiến trình. Bỏ bộ nhớ
-     * theo request (giỏ đã dựng — `CartViewBuilder`, dữ liệu trang dùng chung — `SharedPageData`) trước mỗi request để request sau không dùng giỏ dựng ở request trước
-     * khi test sửa giá/tồn/giỏ thẳng trong DB.
+     * theo request (giỏ đã dựng, dữ liệu trang dùng chung, sản phẩm và liên kết đã tra) trước mỗi request để request sau
+     * không dùng dữ liệu của request trước khi test sửa giá/tồn/giỏ/sản phẩm thẳng trong DB.
      *
      * @param  array<string, mixed>  $parameters
      * @param  array<string, mixed>  $cookies
@@ -64,8 +67,13 @@ abstract class TestCase extends BaseTestCase
      */
     public function call($method, $uri, $parameters = [], $cookies = [], $files = [], $server = [], $content = null)
     {
-        $this->app->forgetInstance(CartViewBuilder::class);
-        $this->app->forgetInstance(SharedPageData::class);
+        foreach ([CartViewBuilder::class, SharedPageData::class, StorefrontProductQuery::class, ProductLinkService::class, CatalogLookup::class] as $memo) {
+            $this->app->forgetInstance($memo);
+        }
+        // Route giữ controller đã dựng (cùng các service nó nhận) qua mọi request của một app.
+        foreach ($this->app['router']->getRoutes() as $route) {
+            $route->flushController();
+        }
 
         return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
     }

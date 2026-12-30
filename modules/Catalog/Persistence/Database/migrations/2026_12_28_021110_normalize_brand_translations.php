@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Modules\Shared\Support\StoreLocale;
@@ -26,7 +27,7 @@ return new class extends Migration
 
         $locale = StoreLocale::default();
         DB::table('brands')->select(['id', 'name', 'description', 'meta_title', 'meta_description'])
-            ->orderBy('id')->chunkById(500, function ($brands) use ($locale): void {
+            ->orderBy('id')->chunkById(500, function (Collection $brands) use ($locale): void {
                 DB::table('brand_translations')->insert($brands->map(fn (object $brand): array => [
                     'brand_id' => $brand->id,
                     'locale' => $locale,
@@ -56,7 +57,7 @@ return new class extends Migration
 
         $locale = StoreLocale::default();
         DB::table('brand_translations')->where('locale', $locale)->orderBy('brand_id')
-            ->chunkById(500, function ($translations): void {
+            ->chunkById(500, function (Collection $translations): void {
                 foreach ($translations as $translation) {
                     DB::table('brands')->where('id', $translation->brand_id)->update([
                         'name' => $translation->name,
