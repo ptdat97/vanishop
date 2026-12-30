@@ -6,7 +6,7 @@ Bản tóm tắt để định hướng; chi tiết ở các link. Không ghi s�
 
 - **VaniShop**: microkernel thương mại cho **một cửa hàng thời trang** tại Việt Nam (một website, brand là dữ liệu catalog — [ADR-028](../../docs/19-adr/ADR-028-single-store-brand-as-catalog.md)). Viết mới clean-room thay VaniCommerce ([clean-room](../../docs/01-principles/clean-room-license.md)).
 - Định hướng: **SME trước, vận hành trước** (R36). Đang ở giai đoạn đưa SME vào vận hành không kết nối ngoài: [go-live-sme](../../docs/20-roadmap/go-live-sme.md).
-- Giai đoạn **dev** của API plugin (R38): đổi Core cho đúng, không giữ tương thích ngược với plugin trong repo — plugin cập nhật sau.
+- Giai đoạn **dev** của API plugin (R38): đổi Core cho đúng, không giữ tương thích ngược với plugin trong repo — plugin cập nhật sau. Cũng không giữ fallback bản cũ hay dữ liệu SQL cũ; ưu tiên API hiện đại của phiên bản đang cài, refactor tới thiết kế tốt nhất (R39).
 - **Bản nội bộ** (R39): không viết fallback cho dữ liệu/cấu hình/hành vi của phiên bản cũ; chỉ giữ fallback nghiệp vụ và hạ tầng lúc chạy (Redis → database, cấu hình → mặc định, xử lý ảnh lỗi → file tải lên…).
 
 ## Stack (xác nhận bằng `composer show --direct`, `package.json`)
