@@ -1,6 +1,6 @@
 # Đánh giá kiến trúc và đề xuất tinh gọn (2026-12)
 
-> Trạng thái: **Partially Implemented** — Owner chốt 2026-12-13 nguyên tắc "Laravel trước", đợt A, C, E ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) — cả ba đã xong; tiến độ ở [§6](#6-lộ-trình). Đợt B, D và luật R7 còn chờ quyết ([§8](#8-cần-owner-quyết-định)).
+> Trạng thái: **Partially Implemented** — Owner chốt 2026-12-13 nguyên tắc "Laravel trước", đợt A, C, E ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)) — cả ba đã xong; tiến độ ở [§6](#6-lộ-trình). **Rà soát lần 2 ngày 2026-12-30** tại `9d258b7c8` ở [§10](#10-rà-soát-lần-2-2026-12-30): đề xuất bỏ đợt D dạng hàng loạt, thay bằng bốn việc nhỏ. Đợt B, D và luật R7 còn chờ quyết ([§8](#8-cần-owner-quyết-định)). §2 đến §5 giữ nguyên như lúc đánh giá lần 1.
 
 ## 1. Kết luận ngắn
 
@@ -10,7 +10,7 @@ Nền móng đúng hướng và nên giữ: modular monolith, bất biến tiề
 
 ## 2. Hiện trạng bằng số
 
-Số lúc lập đánh giá, trước đợt C và E. Số hiện tại: [status](../00-overview/status.md).
+Số lúc lập đánh giá, trước đợt C và E. Số ngày 2026-12-30: [§10.1](#101-số-đo-lại).
 
 | Hạng mục | Số | Lệnh đếm lại |
 |---|---|---|
@@ -133,9 +133,9 @@ Mỗi đợt: không đổi hành vi, toàn bộ test xanh, commit riêng, hoàn
 | Đợt | Việc | Công sức | Rủi ro | Tiến độ |
 |---|---|---|---|---|
 | A — Nghi thức version | `contract_stage = dev`: bỏ bắt buộc tăng version Core/API/plugin; snapshot vẫn kiểm; CHANGELOG ghi vào "Chưa phát hành" | Nhỏ (test kiến trúc + docs) | Thấp | Xong (ADR-055 §3) |
-| B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp | Chờ quyết |
+| B — Tài liệu | [§5.4](#54-tài-liệu) | Nhỏ–vừa | Thấp | Chờ quyết; lần 2 đề xuất làm bản rút gọn ([§10.3](#103-đề-xuất)) |
 | C — Hook chưa dùng | Gỡ 15 hook ([ADR-055 §4](../19-adr/ADR-055-laravel-first-simplification.md)); `vani.order.after_create` thành Event, bỏ loại `action` hook | Vừa | Thấp — chỉ Loyalty dùng `after_create` | Xong: còn 85 hook (63 slot, 13 filter, 9 validate) |
-| D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc | Chờ quyết |
+| D — Interface một cài đặt | Theo từng module, đổi interface nội bộ (không `#[PluginApi]`) thành class cụ thể; sửa arch test R7 cho phép gọi class công khai | Lớn, chia theo module | Vừa — nhiều file, nhưng máy móc | Chờ quyết; lần 2 đề xuất **không làm hàng loạt** ([§10.3](#103-đề-xuất)) |
 | E — Gộp Tenancy vào Shared | Đổi namespace, binding, docs | Vừa | Thấp | Xong: 17 module; `ModuleBoundaryTest` C1 chặn module thương mại dùng `Shared\Persistence\Models` |
 
 Thứ tự đề xuất: A → B → C → E → D (D làm dần khi chạm module).
@@ -148,8 +148,8 @@ Modular monolith; plugin bật/tắt lúc chạy; `#[PluginApi]` và snapshot c�
 
 Đã chốt 2026-12-13 ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): nguyên tắc 1 của [§5.1](#51-nguyên-tắc), đợt A, đợt C (gỡ 15 hook), đợt E. Còn chờ:
 
-1. Nguyên tắc 2–3 của [§5.1](#51-nguyên-tắc) ("interface khi có lý do", ranh giới bằng arch test) có thay luật R7 hiện tại không.
-2. Đợt B và D: làm ngay hay để sau đợt go-live ([go-live-sme](go-live-sme.md)).
+1. Giữ R7 và bỏ đợt D dạng hàng loạt, như đề xuất ở [§10.3](#103-đề-xuất).
+2. Làm việc 1 (gỡ hợp đồng không ai gọi), việc 2 (ghi rõ điểm mở rộng chưa có bản cài đặt thật) và việc 3 (đợt B rút gọn).
 
 ## 9. Cách đếm interface một cài đặt
 
@@ -157,7 +157,7 @@ Modular monolith; plugin bật/tắt lúc chạy; `#[PluginApi]` và snapshot c�
 # Interface ở Contracts/ có ≤ 1 class cài đặt (không tính test)
 n=0; s=0; for f in $(grep -rln '^interface' modules/*/Contracts/*.php); do
   i=$(basename "$f" .php)
-  c=$(grep -rlE "implements[^{]*\b$i\b" modules custom/plugin --include='*.php' | grep -v /Tests/ | wc -l)
+  c=$(grep -rlE "implements[^{]*\b$i\b" modules custom --include='*.php' | grep -v /Tests/ | wc -l)
   [ "$c" -le 1 ] && s=$((s+1)); n=$((n+1))
 done; echo "interface=$n một_cài_đặt=$s"
 
@@ -166,3 +166,81 @@ cat modules/*/hooks.php | grep -oE "^\s*'vani\.[a-z_.]+'" | tr -d " '" | sort -u
   grep -rqF "$h" custom --exclude-dir=Tests || echo "$h"
 done   # rồi loại hook `internal` mà module Core khác đăng ký (vd. vani.admin.order.payment_methods)
 ```
+
+## 10. Rà soát lần 2 (2026-12-30)
+
+**Kết luận:** kiến trúc vẫn đúng hướng, ba đợt đã làm có tác dụng và không bị lùi lại. Chi phí nay không nằm ở nghi thức nữa mà ở **bề mặt hợp đồng tăng nhanh hơn số nơi dùng**. Không cần đợt refactor lớn trước mở bán; nên dọn phần thừa đã xác định và chặn phần thừa mới.
+
+### 10.1 Số đo lại
+
+Mốc so sánh là commit `3bb62bc4e` (2026-12-14, ngay sau đợt A, C, E). Số dòng đếm bằng lệnh ở [§2](#2-hiện-trạng-bằng-số), gồm cả file dịch.
+
+| Hạng mục | 2026-12-14 | 2026-12-30 | Nhận xét |
+|---|---|---|---|
+| Module Core | 17 | 17 | Giữ |
+| Dòng PHP Core | ~103.900 | ~132.000 | +27%; tăng nhiều nhất: Catalog +4.100, Ordering +3.500, Extension +3.200, Notification +2.700 |
+| Dòng PHP plugin (`custom/`) | ~35.000 | ~44.200 | +26% |
+| File trong `Contracts/` | 352 | 408 | +16% |
+| Interface / ≤ 1 cài đặt | 167 / 138 | 198 / 161 | Tỷ lệ gần như cũ (83% → 81%) |
+| Class `#[PluginApi]` | 226 | 255 | +13% |
+| Hook | 85 | 88 | +3 slot storefront; 10 filter/validate chưa có người đăng ký, đúng danh sách Owner cho giữ |
+| Dòng snapshot | ~9.100 | ~10.700 | |
+| Commit tăng Extension API | 50 trong 30 ngày | 0 | Đợt A đạt mục đích |
+
+Luật vẫn được test giữ: 0 controller tự truy vấn, `Domain/` không dùng framework, chiều phụ thuộc giữa module theo `ModuleBoundaryTest`. Module phụ thuộc nhiều nhất: Storefront (14), Returns (11), Checkout (10), Notification (10).
+
+Cũng đã lệch so với lần 1: Core và plugin tuỳ chọn nay ở **hai repo** ([ADR-063](../19-adr/ADR-063-optional-plugins-separate.md)), ghim nhau bằng `CORE_REF`. Vẫn một chủ nên lý do của ADR-055 §3 còn đúng.
+
+### 10.2 Phát hiện
+
+**a. Hợp đồng không ai gọi trong code chạy thật**
+
+| Hợp đồng | Tình trạng |
+|---|---|
+| `Catalog\Contracts\CatalogImporter` (kèm `ProductImporter`, `Data\ProductImport`, ~200 dòng) | Không nơi nào gọi, kể cả test. Nhập sản phẩm đi qua `ProductFile` |
+| `Integration\Contracts\Mappings` và bảng `integration_mappings` | Không nơi nào đọc hay ghi |
+| `Pricing\Contracts\PriceImporter`, `Inventory\Contracts\StockImporter` | Chỉ seeder demo (và một test) gọi |
+| `Fulfillment\Contracts\ShipmentBooking` | Chỉ test gọi qua interface; code dùng thẳng `FulfillmentService` |
+
+Hai event `ProductCreated` và `ConsentChanged` được phát nhưng không ai nghe, và không có `#[PluginApi]` nên plugin cũng không nghe được. ADR-055 §4 lại nêu `ProductCreated` là cách thay cho hook `vani.product.after_save`: muốn đúng thì phải mở event này cho plugin.
+
+**b. R26 có lỗ hổng.** Luật yêu cầu mỗi điểm mở rộng có một cài đặt tham chiếu thật. `ModuleBoundaryTest` chỉ kiểm bộ contract test *có được chạy*, nên bản giả trong test cũng qua. Mười một điểm mở rộng hiện **không có cài đặt nào ngoài test**, ở cả hai repo:
+
+- Đơn và tiền: `ConfirmationChannel`, `OrderStatusAction`, `PackingSlipTemplate`, `RefundPayout`, `FeeProvider`, `CartLineOption`.
+- Giao hàng, đăng nhập, cảnh báo: `CarrierAssignment`, `AuthProvider`, `AlertChannel`.
+- Kết nối ngoài: `Connector`, `InboundHandler` (kèm `Inbox`, chạy lệnh xử lý mỗi phút dù không có message).
+
+Nhóm interface năng lực của cổng online (`ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments`, `TracksRefunds`, `CapturesLater`, `HandlesReturn`, `CallbackResponder`) cũng chưa có plugin dùng, nhưng cần cho cổng C ([modernization-roadmap §2](modernization-roadmap.md#2-bốn-cổng)): giữ.
+
+**c. Interface nội bộ tốn ít hơn dự đoán.** 77 interface một cài đặt không thuộc API plugin và không phải điểm mở rộng. Từ 2026-12-14, 43 trong 294 commit chạm `modules/` có sửa một interface nội bộ (15%), phần lớn là thêm method cho tính năng mới, việc vẫn phải làm nếu dùng class. Đổi cả 77 sẽ sửa hàng trăm file, đúng lúc cần ổn định để mở bán.
+
+**d. Điểm nóng về kích thước.** 16 file trên 500 dòng. Năm controller Admin trên 400 dòng: `ProductController` (706), `OrderController` (612), `PriceListController` (510), `ShipmentController` (481), `ReturnController` (429). Hàm nghiệp vụ dài nhất: `PromotionEvaluator::evaluateRules` (154 dòng), `ProductFile::planProduct` (151), `ReservationService::hold` (140). Ba hàm này có test dày và đụng tiền, tồn: không tách chỉ vì dài.
+
+**e. Tài liệu (đợt B).**
+
+| Mục ở [§5.4](#54-tài-liệu) | Hiện nay |
+|---|---|
+| coding-conventions | Vẫn *Designed*, vẫn tự ghi lệch code |
+| Số đo cũ ở overview §7 | Vẫn còn số đo của 4 và 29 sản phẩm |
+| Vision mở đầu bằng đa kênh, ERP | Đã thêm định nghĩa một cửa hàng ở §2; §1 vẫn mở đầu bằng nhiều website, ERP/ODO |
+| Đánh dấu ADR | Phần lớn đã xong: 63 ADR, 4 *Superseded*, 1 *Rejected*, các ADR bị sửa đều có ghi chú |
+| Gộp tài liệu extension | Chưa. Ba trang đã khác vai (cơ chế, danh mục, vòng đời plugin): không cần gộp nữa |
+
+### 10.3 Đề xuất
+
+| # | Việc | Công sức | Rủi ro | Khi nào |
+|---|---|---|---|---|
+| 1 | Gỡ `CatalogImporter` và phần kèm theo, `Mappings` cùng bảng của nó. Seeder và test gọi thẳng class cho `PriceImporter`, `StockImporter`, `ShipmentBooking`. Quyết định `ProductCreated`: mở cho plugin hoặc gỡ | Nhỏ | Thấp; một migration xoá bảng, kiểm bảng trống trước khi xoá | Trước mở bán |
+| 2 | Sửa test R26 để đòi cài đặt ngoài test; điểm nào chưa có thì phải nằm trong danh sách ghi rõ lý do, danh sách chỉ được ngắn lại. Chưa gỡ điểm mở rộng nào ở bước này | Nhỏ | Không đổi hành vi | Trước mở bán |
+| 3 | Đợt B rút gọn: thay coding-conventions bằng trang dẫn sang `.ai/conventions/`; bỏ số đo cũ ở overview; viết lại vision §1 theo SME | Nhỏ | Không | Bất kỳ lúc nào |
+| 4 | Thêm arch test: `Contracts/` không nhận interface mới mà chỉ chính module đó dùng | Nhỏ | Thấp | Cùng việc 2 |
+| — | **Đợt D hàng loạt: không làm.** Giữ R7. Interface nội bộ chỉ đổi thành class khi đang sửa module đó và có lợi rõ | — | — | — |
+| — | Tách controller lớn | Vừa | Vừa | Khi có tính năng chạm tới, không mở đợt riêng |
+
+Danh sách ở việc 2 xem lại sau khi mở bán chính thức: điểm mở rộng nào vẫn không có người dùng thì gỡ khi còn ở giai đoạn `dev`, vì sau `stable` việc gỡ là thay đổi phá vỡ.
+
+### 10.4 Cách đo
+
+- Interface: script ở [§9](#9-cách-đếm-interface-một-cài-đặt). Số "≤ 1 cài đặt" chỉ tính khai báo `implements` trên cùng dòng, nên đọc như xấp xỉ.
+- Hợp đồng không ai gọi: với mỗi interface ở `Contracts/`, tìm nơi nhắc tên đầy đủ, rồi loại provider, chính class cài đặt, `Tests/`, `Testing/` và `database/`. Từng dòng ở bảng (a) đã đọc lại bằng tay.
+- Cách này không thấy lời gọi qua chuỗi ghép động, nên việc 1 phải chạy đủ bộ test của cả hai repo.
