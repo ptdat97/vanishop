@@ -22,6 +22,8 @@ return [
     'reset_body' => "Hi :name,\n\nA password reset was requested for your admin account. Open this link within :minutes minutes:\n:url\n\nIf you did not request it, ignore this email — your password stays the same.",
     'invite_subject' => ':store admin invitation',
     'invite_body' => "Hi :name,\n\nYou have been invited to manage :store. Set your password to get started (link valid for :hours hours):\n:url",
+    'new_ip_subject' => 'New IP address used to sign in to :store admin',
+    'new_ip_body' => "Hi :name,\n\nYour :store admin account was just signed in to from an IP address it has not used before.\n\nTime: :time (:timezone)\nIP address: :ip\n\nIf this was you, no action is needed. Your IP address usually changes when you use another network.\n\nIf this was not you, ask the store owner to lock your account right away, then reset your password at:\n:url",
     'profile_saved' => 'Profile saved.',
     'password_changed' => 'Password changed.',
     'current_password_wrong' => 'The current password is incorrect.',

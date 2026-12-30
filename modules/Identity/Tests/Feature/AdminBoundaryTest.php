@@ -1,7 +1,9 @@
 <?php
 
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Identity\Application\AdminPathSetting;
 use Modules\Identity\Application\RecordStaffLogin;
@@ -118,7 +120,11 @@ it('Admin dùng cookie phiên riêng giới hạn theo đường dẫn Admin', f
         ->and($storefrontCookies[config('session.cookie')]->getPath())->toBe('/');
 });
 
-it('ghi cảnh báo khi nhân viên đăng nhập từ IP mới', function () {
+it('ghi cảnh báo và gửi email cho nhân viên khi tài khoản đăng nhập từ IP mới', function () {
+    $sent = [];
+    Event::listen(MessageSending::class, function (MessageSending $event) use (&$sent): void {
+        $sent[] = [$event->message->getTo()[0]->getAddress(), (string) $event->message->getTextBody()];
+    });
     $staff = StaffUser::factory()->withPermissions(['admin.access'])->create(['password' => 'a-very-long-password']);
     $login = fn (string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])
         ->post('/admin/login', ['email' => $staff->email, 'password' => 'a-very-long-password']);
@@ -128,11 +134,14 @@ it('ghi cảnh báo khi nhân viên đăng nhập từ IP mới', function () {
     $login('10.0.0.1');
     $this->post('/admin/logout');
 
-    expect(AuditLog::query()->where('action', RecordStaffLogin::ACTION_NEW_IP)->count())->toBe(0);
+    expect(AuditLog::query()->where('action', RecordStaffLogin::ACTION_NEW_IP)->count())->toBe(0)->and($sent)->toBe([]);
 
     $login('10.0.0.99');
 
     $alert = AuditLog::query()->where('action', RecordStaffLogin::ACTION_NEW_IP)->sole();
     expect($alert->actor_id)->toBe($staff->id)
-        ->and($alert->changes)->toBe(['ip' => '10.0.0.99']);
+        ->and($alert->changes)->toBe(['ip' => '10.0.0.99'])
+        ->and($sent)->toHaveCount(1)
+        ->and($sent[0][0])->toBe($staff->email)
+        ->and($sent[0][1])->toContain('10.0.0.99')->toContain(route('admin.password.request'));
 });

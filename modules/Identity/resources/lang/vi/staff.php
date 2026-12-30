@@ -22,6 +22,8 @@ return [
     'reset_body' => "Chào :name,\n\nCó yêu cầu đặt lại mật khẩu quản trị cho tài khoản của bạn. Mở link sau trong :minutes phút:\n:url\n\nNếu không phải bạn yêu cầu, hãy bỏ qua email này — mật khẩu không đổi.",
     'invite_subject' => 'Lời mời quản trị :store',
     'invite_body' => "Chào :name,\n\nBạn được mời làm nhân viên quản trị :store. Đặt mật khẩu để bắt đầu (link có hiệu lực :hours giờ):\n:url",
+    'new_ip_subject' => 'Tài khoản quản trị :store vừa đăng nhập từ địa chỉ IP mới',
+    'new_ip_body' => "Chào :name,\n\nTài khoản quản trị :store của bạn vừa đăng nhập từ một địa chỉ IP chưa từng dùng.\n\nThời gian: :time (:timezone)\nĐịa chỉ IP: :ip\n\nNếu là bạn, không cần làm gì. IP thường đổi khi bạn dùng mạng khác.\n\nNếu không phải bạn, hãy báo chủ cửa hàng khoá tài khoản ngay, rồi đặt lại mật khẩu tại:\n:url",
     'profile_saved' => 'Đã lưu hồ sơ.',
     'password_changed' => 'Đã đổi mật khẩu.',
     'current_password_wrong' => 'Mật khẩu hiện tại không đúng.',

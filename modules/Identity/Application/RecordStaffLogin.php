@@ -11,10 +11,11 @@ use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Support\StoreClock;
 
 /**
- * Ghi nhận đăng nhập Admin: cập nhật last_login_at, audit, và cảnh báo khi đăng nhập từ IP chưa từng dùng
- * (kiểm soát bù trừ khi không có 2FA — ADR-020). Lần nhập sai cũng được ghi, để chủ cửa hàng biết có người dò mật khẩu.
+ * Ghi nhận đăng nhập Admin: cập nhật last_login_at, audit, và cảnh báo khi đăng nhập từ IP chưa từng dùng — ghi audit, log
+ * và gửi email cho chính nhân viên đó, người duy nhất biết lần đăng nhập có phải của mình không (kiểm soát bù trừ khi không có 2FA — ADR-020). Lần nhập sai cũng được ghi, để chủ cửa hàng biết có người dò mật khẩu.
  */
 final class RecordStaffLogin
 {
@@ -32,6 +33,7 @@ final class RecordStaffLogin
     public function __construct(
         private readonly AuditLogger $audit,
         private readonly CurrentContext $context,
+        private readonly StaffMail $mail,
     ) {}
 
     /** `$via`: cách đăng nhập khi không phải mật khẩu. */
@@ -53,8 +55,20 @@ final class RecordStaffLogin
             if (! $knownIp && ! $isFirstLogin) {
                 $this->audit->record(self::ACTION_NEW_IP, 'staff_user', $staff->id, ['ip' => $ip]);
                 Log::warning('Nhân viên đăng nhập Admin từ IP mới.', ['staff_id' => $staff->id, 'ip' => $ip]);
+                $this->warnStaff($staff, $ip);
             }
         });
+    }
+
+    /** Gửi sau khi trả lời: máy chủ thư chậm không làm chậm đăng nhập. */
+    private function warnStaff(StaffUser $staff, ?string $ip): void
+    {
+        $subject = __('identity::staff.new_ip_subject', ['store' => config('app.name')]);
+        $body = __('identity::staff.new_ip_body', [
+            'name' => $staff->name, 'store' => config('app.name'), 'ip' => $ip ?? '—',
+            'time' => StoreClock::format(now()), 'timezone' => StoreClock::timezone(), 'url' => route('admin.password.request'),
+        ]);
+        defer(fn () => $this->mail->send($staff, $subject, $body))->always();
     }
 
     /**
