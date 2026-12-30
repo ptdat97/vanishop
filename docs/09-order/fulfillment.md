@@ -13,7 +13,7 @@
 | Shipment, shipment line, trạng thái chuẩn hoá, lịch sử | Hãng vận chuyển kết nối API (plugin `ShippingCarrier`): không làm, [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8 |
 | `SourcingStrategy` mặc định `reserved_locations` | Sourcing nâng cao, ship-from-store |
 | Giao hàng tận nơi | Nhận tại cửa hàng (BOPIS): *Designed*, cần extension point `FulfillmentMethod` |
-| Carrier `manual` (nhập mã vận đơn); nhập bảng kê COD của hãng (`CodStatement`) | Phí giao cố định (`vani.shipping-flat-rate`) |
+| Carrier `manual` (nhập mã vận đơn); phí hãng thực tế theo kiện (`ShipmentFees`) | Phí giao cố định (`vani.shipping-flat-rate`); nhập bảng kê COD của hãng (`vani.cod-statement`) |
 | Xử lý nội bộ; chế độ `external` (hệ thống ngoài qua Integration API): *Designed*, §4 | Connector ODO (đóng băng) |
 
 ## 2. Contract
@@ -95,15 +95,11 @@ sequenceDiagram
 - `fulfillment_status` của đơn được **tính lại** từ các shipment sau mỗi thay đổi.
 - **Rà vận đơn không khớp đơn** (`vani:fulfillment:verify-shipments`, hằng ngày 03:55): huỷ vận đơn ở hãng và dựng lại vận đơn sau khi đổi size, sửa phí giao, thêm hàng hoặc đổi mẫu chạy sau commit, nên có thể mất khi tiến trình dừng đúng lúc đó. Lệnh báo đơn còn vận đơn chưa rời kho mà đơn đã huỷ hoặc hoàn tất, hàng trong vận đơn khác hàng trong đơn, hoặc tiền thu hộ khác số phải thu. Bỏ qua đơn vừa đổi trong 10 phút (`--grace`) và không xét tiền thu hộ khi đã có kiện rời kho. Kết quả ở Hệ thống → tác vụ vận hành và log. Chỉ báo, không tự sửa.
 
-### 3.2 Bảng kê COD và phí hãng (`CodStatement`, L42)
+### 3.2 Phí hãng và đối soát COD (L42)
 
-Giao hàng → **Nhập bảng kê COD** (.xlsx/.csv, quyền `payments.confirm`) → xem trước (chưa ghi gì) → áp dụng.
-
-- **Cột**: nhận theo tên tiêu đề (mã vận đơn, tiền thu hộ, phí — bỏ dấu, chữ thường). Tiêu đề riêng của hãng không nhận ra hoặc nhận sai → chọn cột ngay ở trang xem trước (`cod-statements/{token}/columns`, dùng lại file đã tải trong 30 phút). Khi áp dụng, cột khác cách nhận theo tên được nhớ theo **bộ tiêu đề** của file (`core` / `fulfillment.cod_statement_columns`, tối đa 50 mẫu) — file cùng mẫu của hãng lần sau tự đúng. Core không ghi cứng tên hãng.
-- **Phân loại dòng**: khớp (đã giao, đúng tiền → sổ đối soát `matched` + ghi đã thu nếu chưa); lệch tiền / không có vận đơn / chưa giao → hàng đợi "Đối soát lệch"; **kiện hoàn** (vận đơn đang hoàn/đã hoàn, thu hộ 0đ) → chỉ ghi phí, không vào hàng lệch (`returned`; không có phí → bỏ qua); mã trùng giữa các hãng, lặp trong file, số tiền không đọc được, đã đối soát → bỏ qua.
-- **Phí hãng** (`shipments.actual_carrier_fee`, `CarrierFees`): ghi lần đầu cho kiện khớp và kiện hoàn (cả kiện đã khớp ở lần nhập trước — `fee_only`). Phí khác số đã ghi: xem trước hiện cả hai, chỉ ghi đè khi nhân viên tích "ghi đè phí theo bảng kê" lúc áp dụng; phần thu hộ của dòng vẫn được đối soát. Kiện lệch/không có vận đơn: phí chỉ nằm trong ghi chú của dòng lệch.
-- **Sửa tay**: trang đơn → thẻ Giao hàng → "Sửa phí hãng" (kiện có mã vận đơn, `payments.confirm`; `shipments/{id}/carrier-fee`) — hãng báo lại, phụ phí vùng xa, bảng kê thiếu.
-- Mọi lần ghi đè/sửa phí ghi nhật ký `fulfillment.carrier_fee_adjusted` (cũ → mới, lý do, nguồn `staff` / `cod_statement`). Báo cáo lợi nhuận (`DeliveryStatistics`) đọc phí theo kiện.
+- **Phí hãng** (`shipments.actual_carrier_fee`, contract `ShipmentFees`): `record` chỉ ghi khi kiện chưa có phí, `adjust` sửa số đã ghi. Mọi lần sửa ghi nhật ký `fulfillment.carrier_fee_adjusted` (cũ → mới, lý do, nguồn `staff` hoặc id plugin). Báo cáo lợi nhuận (`DeliveryStatistics`) đọc phí theo kiện.
+- **Sửa tay**: trang đơn → thẻ Giao hàng → "Sửa phí hãng" (kiện có mã vận đơn, `payments.confirm`; `shipments/{id}/carrier-fee`).
+- **Đối soát COD**: kiện đã đối soát là dòng `matched` nguồn `Reconciliations::SOURCE_CARRIER_COD`, tham chiếu là mã vận đơn; tuổi COD đếm kiện đã giao chưa có dòng này. Đọc file bảng kê của hãng là việc của plugin `vani.cod-statement` (chọn cột, phân loại dòng: README của plugin).
 
 ## 4. Chế độ external (Designed — khi có ODO hoặc WMS)
 

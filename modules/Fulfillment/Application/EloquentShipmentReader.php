@@ -39,6 +39,22 @@ final class EloquentShipmentReader implements ShipmentReader
             ))->all();
     }
 
+    public function byTrackingNumbers(array $trackingNumbers): array
+    {
+        $result = [];
+        foreach (array_chunk(array_values(array_unique([...$trackingNumbers, ...array_map(mb_strtoupper(...), $trackingNumbers)])), 500) as $chunk) {
+            foreach (Shipment::query()->whereIn('tracking_number', $chunk)->get(['id', 'order_id', 'status', 'cod_amount', 'tracking_number', 'actual_carrier_fee']) as $shipment) {
+                $result[mb_strtoupper((string) $shipment->tracking_number)][$shipment->id] = ['id' => $shipment->id, 'order_id' => $shipment->order_id, 'status' => $shipment->status->value, 'cod_amount' => $shipment->cod_amount, 'carrier_fee' => $shipment->actual_carrier_fee];
+            }
+        }
+
+        return array_map(function (array $shipments): array {
+            ksort($shipments);
+
+            return array_values($shipments);
+        }, $result);
+    }
+
     public function statusChangesBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
     {
         $limit = max(1, min(ShipmentReader::MAX_BATCH, $limit));

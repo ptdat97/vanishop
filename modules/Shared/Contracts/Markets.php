@@ -9,6 +9,7 @@ use Modules\Shared\Contracts\Data\Market;
 /**
  * Đọc thị trường (ADR-061). Chỉ có thị trường mặc định đang bật thì cửa hàng chạy với một tiền tệ như trước.
  */
+#[PluginApi(PluginApi::EXPERIMENTAL)]
 interface Markets
 {
     /**

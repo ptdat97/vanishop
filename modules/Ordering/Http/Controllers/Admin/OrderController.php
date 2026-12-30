@@ -21,7 +21,6 @@ use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\StaffNames;
 use Modules\Ordering\Application\AdminQueries;
 use Modules\Ordering\Application\CancellationReasons;
-use Modules\Ordering\Application\CommercialInvoice;
 use Modules\Ordering\Application\CustomerStatusLabel;
 use Modules\Ordering\Application\LineVariantChoices;
 use Modules\Ordering\Application\OrderAdditions;
@@ -270,7 +269,6 @@ final class OrderController
                 : [],
             'customerHistory' => [...$reader->deliveryHistory((string) $order->customer_phone, $order->id), 'orders_url' => $contacts ? route('admin.orders.orders.index', ['q' => $detail->customer['phone']]) : null],
             'printUrl' => route('admin.orders.orders.print', ['ids' => [$order->id]]),
-            'commercialInvoiceUrl' => $contacts && CommercialInvoice::appliesTo($order->currency_code, $order->order_status) ? route('admin.orders.orders.commercial-invoice', $order->id) : null,
             'can' => [
                 'confirm' => $canManage && $order->awaitsConfirmation(),
                 'cancel' => Gate::allows('orders.cancel') && OrderPolicy::staffCanCancel($order->order_status, (string) $order->fulfillment_status),

@@ -62,6 +62,7 @@ const props = defineProps<{
         link?: {
             label: string;
             url: string;
+            new_tab?: boolean;
         };
         actions?: PanelAction[];
     }>;
@@ -82,8 +83,6 @@ const props = defineProps<{
     };
 
     printUrl: string;
-    /** Đơn quốc tế: hoá đơn thương mại kèm kiện hàng. */
-    commercialInvoiceUrl: string | null;
     timeline: TimelineEntry[];
 
     can: {
@@ -349,9 +348,6 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
         <a :href="printUrl" target="_blank" rel="noopener" :class="secondaryButton">
             {{ t('ordering::admin.orders_show.print_packing_slip') }}
         </a>
-        <a v-if="commercialInvoiceUrl" :href="commercialInvoiceUrl" target="_blank" rel="noopener" :class="secondaryButton">
-            {{ t('ordering::admin.orders_show.print_commercial_invoice') }}
-        </a>
 
         <button v-if="nextAction" type="button" :class="primaryButton" :disabled="actionPending" data-next-action
             @click="runAction(nextAction)">
@@ -455,7 +451,11 @@ useShortcut('p', () => window.open(props.printUrl, '_blank', 'noopener'), { labe
                     </button>
                 </div>
 
-                <Link v-if="panel.link" :href="panel.link.url"
+                <a v-if="panel.link?.new_tab" :href="panel.link.url" target="_blank" rel="noopener"
+                    class="mt-2 inline-block text-xs text-indigo-600 hover:underline">
+                    {{ panel.link.label }}
+                </a>
+                <Link v-else-if="panel.link" :href="panel.link.url"
                     class="mt-2 inline-block text-xs text-indigo-600 hover:underline">
                     {{ panel.link.label }}
                 </Link>

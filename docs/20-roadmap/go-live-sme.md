@@ -7,7 +7,7 @@
 | Mảng | Cách làm lúc mở bán | Module / plugin |
 |---|---|---|
 | Thanh toán | COD và chuyển khoản. Nhân viên xác nhận tiền về, hoặc nhập file sao kê ngân hàng để khớp tự động | `vani.cod`, `vani.bank-transfer`, `vani.bank-statement` |
-| Vận chuyển | Vận đơn nhập tay (`manual`), phí giao cố định có ngưỡng miễn phí. Xuất file gửi hãng, nhập mã vận đơn bằng file, cập nhật trạng thái hàng loạt (G1), nhập bảng kê COD của hãng | Fulfillment, `vani.shipping-flat-rate` |
+| Vận chuyển | Vận đơn nhập tay (`manual`), phí giao cố định có ngưỡng miễn phí. Xuất file gửi hãng, nhập mã vận đơn bằng file, cập nhật trạng thái hàng loạt (G1), nhập bảng kê COD của hãng | Fulfillment, `vani.cod-statement`, `vani.shipping-flat-rate` |
 | Thông báo | Chỉ email (SMTP). SMTP là hạ tầng bắt buộc: đăng ký, quên mật khẩu, lời mời nhân viên và cảnh báo đều cần email | Notification |
 | Đăng nhập khách | Email + mật khẩu | Customer |
 | Chống bom hàng COD | Danh sách đen SĐT, tín hiệu rủi ro, nhãn khi đơn hoàn về | `vani.cod-risk-guard` |
@@ -70,7 +70,7 @@ Bản cho nhân viên cầm làm, có phiếu ghi kết quả: [staff-trial](../
 
 | Kịch bản | Test tự động |
 |---|---|
-| 1. COD vận hành tay | `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php` — "vận hành tay COD (go-live SME kịch bản 1)": xuất file → nhập mã bằng file → bàn giao hàng loạt → "Đã giao" theo mã dán → bảng kê COD (một dòng khớp, một dòng lệch) → tự hoàn tất → `vani:inventory:verify` sạch |
+| 1. COD vận hành tay | `modules/Fulfillment/Tests/Feature/FulfillmentFlowTest.php` — "vận hành tay COD (go-live SME kịch bản 1)": xuất file → nhập mã bằng file → bàn giao hàng loạt → "Đã giao" theo mã dán → tự hoàn tất → `vani:inventory:verify` sạch. Bảng kê COD: `CodStatementTest` của `vani.cod-statement` |
 | 2. Chuyển khoản + sao kê | `custom/plugin/BankStatement/Tests/Feature/BankStatementTest.php` |
 | 3. Huỷ cả đơn, một phần, trả lượt mã | `modules/Ordering/Tests/Feature/PartialCancellation*Test.php`, `modules/Promotion/Tests/Feature/CustomerVouchersTest.php` |
 | 4. Đổi size, trả hoàn tiền, phí ship trả, hàng hoàn về | `modules/Returns/Tests/Feature/{ExchangeTest,ReturnFlowTest}.php`; hoàn về theo mã dán: `FulfillmentFlowTest` (G1) |

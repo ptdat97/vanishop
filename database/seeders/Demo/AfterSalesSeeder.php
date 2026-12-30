@@ -7,7 +7,7 @@ namespace Database\Seeders\Demo;
 use Closure;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
-use Modules\Fulfillment\Application\CodStatement;
+use Modules\Fulfillment\Application\CarrierFees;
 use Modules\Fulfillment\Application\FulfillmentService;
 use Modules\Fulfillment\Persistence\Models\Shipment;
 use Modules\Fulfillment\Persistence\Models\ShipmentLine;
@@ -17,6 +17,7 @@ use Modules\Ordering\Application\OrderWork;
 use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\RefundService;
+use Modules\Payment\Contracts\Reconciliations;
 use Modules\Returns\Application\ReturnService;
 use Modules\Returns\Domain\ReturnStatus;
 use Modules\Returns\Persistence\Models\ReturnRequest;
@@ -41,7 +42,8 @@ final class AfterSalesSeeder extends Seeder
         private readonly FulfillmentService $fulfillment,
         private readonly ReturnService $returns,
         private readonly RefundService $refunds,
-        private readonly CodStatement $codStatement,
+        private readonly CarrierFees $carrierFees,
+        private readonly Reconciliations $reconciliations,
     ) {}
 
     public function run(): void
@@ -94,7 +96,7 @@ final class AfterSalesSeeder extends Seeder
         }, labels: ['Giao lại']);
         $this->scenario(7, ['VS-V01-CRM-L' => 1], 'returned', 9, null, labels: ['Hoàn hàng']);
 
-        $this->importCodStatement();
+        $this->reconcileCod();
     }
 
     /**
@@ -172,21 +174,21 @@ final class AfterSalesSeeder extends Seeder
         }
     }
 
-    /** Sao kê hãng: ba vận đơn khớp tiền kèm phí, một vận đơn thiếu 20.000 ₫, một mã cửa hàng không có. */
-    private function importCodStatement(): void
+    /** Đối soát thu hộ với hãng: ba vận đơn khớp tiền kèm phí, một vận đơn thiếu 20.000 ₫, một mã cửa hàng không có. */
+    private function reconcileCod(): void
     {
         $shipments = Shipment::query()->where('status', 'delivered')->where('cod_amount', '>', 0)->where('tracking_number', 'like', 'DEMO%')->orderBy('id')->limit(4)->get();
         if ($shipments->isEmpty()) {
             return;
         }
-        $rows = [['Mã vận đơn', 'Tiền thu hộ', 'Phí']];
         foreach ($shipments as $position => $shipment) {
-            $rows[] = [(string) $shipment->tracking_number, (string) ($shipment->cod_amount - ($position === 3 ? 20_000 : 0)), '22000'];
+            $matched = $position !== 3;
+            $this->reconciliations->record(Reconciliations::SOURCE_CARRIER_COD, mb_strtoupper((string) $shipment->tracking_number), $matched, $shipment->order_id,
+                expected: $shipment->cod_amount, actual: $shipment->cod_amount - ($matched ? 0 : 20_000), note: $matched ? 'Khớp bảng kê của hãng' : 'Hãng trả thiếu 20.000 ₫');
+            if ($matched) {
+                $this->carrierFees->record($shipment->id, 22_000);
+            }
         }
-        $rows[] = ['DEMO-KHONG-RO-DON', '350000', '22000'];
-        $token = $this->codStatement->preview($rows, 'sao-ke-cod-demo.csv')['token'];
-        if ($token !== null) {
-            $this->codStatement->apply($token);
-        }
+        $this->reconciliations->record(Reconciliations::SOURCE_CARRIER_COD, 'DEMO-KHONG-RO-DON', false, actual: 350_000, note: 'Không có vận đơn này trong hệ thống');
     }
 }

@@ -912,9 +912,13 @@ interface Modules\Fulfillment\Contracts\ReturnPickup
 interface Modules\Fulfillment\Contracts\ReturnPickups
   carrierLabel(int $orderId): ?string
   book(int $orderId, string $returnNumber, int $itemCount): string
+interface Modules\Fulfillment\Contracts\ShipmentFees
+  record(int $shipmentId, int $fee): bool
+  adjust(int $shipmentId, int $fee, string $reason, string $source): bool
 interface Modules\Fulfillment\Contracts\ShipmentReader
   const MAX_BATCH = 1000
   forOrder(int $orderId): array
+  byTrackingNumbers(array $trackingNumbers): array
   statusChangesBetween(DateTimeInterface $from, DateTimeInterface $to, int $afterId = 0, int $limit = 500): array
 interface Modules\Fulfillment\Contracts\ShippingCarrier
   const CARRIERS_TAG = 'vani.shipping.carriers'
@@ -1292,7 +1296,7 @@ class Modules\Ordering\Contracts\Data\OrderLineData
   __construct(int $id, int $variantId, string $sku, string $productName, int $quantity, int $totalAmount = 0, array $variantOptions = array (
 ), ?string $brandName = NULL, array $options = array (
 ), int $unitAmount = 0, int $refundableFeeAmount = 0, int $subtotalAmount = 0, int $discountAmount = 0, int $taxRateBp = 0, int $taxAmount = 0, array $components = array (
-))
+), ?array $customs = NULL)
   stockQuantities(int $quantity): array
 class Modules\Ordering\Contracts\Data\OrderLineDraft
   __construct(int $variantId, string $sku, string $productName, array $variantOptions, ?string $imageUrl, int $quantity, int $unitAmount, ?int $compareAtAmount, int $subtotalAmount, int $discountAmount, int $totalAmount, int $taxRateBp, int $taxAmount, ?int $brandId = NULL, ?string $brandName = NULL, array $options = array (
@@ -1309,7 +1313,6 @@ class Modules\Ordering\Contracts\Data\OrderSettings
   const RETURN_WINDOW_DAYS = 'orders.return_window_days'
   const CONFIRM_RECEIPT_AFTER_DAYS = 'orders.confirm_receipt_after_days'
   const AGED_HOURS = 'orders.aged_hours'
-  const EXPORTER = 'orders.exporter'
 enum Modules\Ordering\Contracts\Data\OrderStatus
   const Pending = \Modules\Ordering\Contracts\Data\OrderStatus::Pending
   const Confirmed = \Modules\Ordering\Contracts\Data\OrderStatus::Confirmed
@@ -1680,6 +1683,7 @@ interface Modules\Payment\Contracts\QueriesStatus
 interface Modules\Payment\Contracts\ReceivesCallbacks
   verifyCallback(Illuminate\Http\Request $request): Modules\Payment\Contracts\Data\GatewayCallback
 interface Modules\Payment\Contracts\Reconciliations
+  const SOURCE_CARRIER_COD = 'cod_statement'
   record(string $source, string $reference, bool $matched, ?int $orderId = NULL, ?int $paymentId = NULL, ?int $expected = NULL, ?int $actual = NULL, ?string $note = NULL): bool
   recorded(string $source, array $references): array
   statuses(string $source, array $references): array
@@ -2276,6 +2280,12 @@ class Modules\Shared\Http\ListSort
   static fromRequest(Illuminate\Http\Request $request, array $columns): ?self
   apply(Illuminate\Contracts\Database\Query\Builder $query, string $idColumn = 'id'): Illuminate\Contracts\Database\Query\Builder
   toArray(): array
+class Modules\Shared\Support\AddressLines
+  static of(array $address, ?string $locale = NULL): array
+  static inline(array $address, ?string $locale = NULL): string
+  static levels(array $address): array
+class Modules\Shared\Support\DurableCache
+  static store(): Illuminate\Contracts\Cache\Repository
 class Modules\Shared\Support\LocalizedUrls
   static route(string $name, mixed $parameters = array (
 ), ?string $locale = NULL, bool $absolute = true): string

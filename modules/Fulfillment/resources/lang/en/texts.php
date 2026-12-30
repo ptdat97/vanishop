@@ -6,14 +6,6 @@ return [
     'carrier_webhook_controller' => [
         'status_status_not_standard' => 'Status [:status] is not standard.',
     ],
-    'cod_statement' => [
-        'fee_from_statement' => 'Fee from statement :file',
-        'carrier_fee_fee' => ' · carrier fee :fee',
-        'carrier_recorded_cod_amount_shipment' => 'Carrier recorded COD :amount, shipment :expected',
-        'matched_cod_statement' => 'Matched COD statement',
-        'shipment_does_not_exist_system' => 'This shipment does not exist in the system',
-        'statement_but_shipment_not_delivered' => 'In the statement but the shipment is not delivered yet',
-    ],
     'flows' => [
         'claim_lease' => 'Booking job: short transaction, lock the shipment, claim a lease against double booking',
         'push' => 'Push shipments to the carrier (checkpoint ②: button, bulk, on_create, plugin)',

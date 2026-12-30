@@ -27,7 +27,7 @@ final class OrderLineRecorder
     {
         $variantIds = array_values(array_unique(array_merge(...array_map(fn (OrderLineDraft $line): array => [$line->variantId, ...array_column($line->components, 'variantId')], $lines))));
         $unitCosts = (array) Hook::filter('vani.pricing.unit_costs', [], $variantIds);
-        // Đơn quốc tế: chụp dữ liệu hải quan lúc đặt cho hoá đơn thương mại (ADR-061 §8).
+        // Đơn quốc tế: chụp dữ liệu hải quan lúc đặt cho chứng từ xuất khẩu (ADR-061 §8).
         $customs = $order->currency_code === StoreCurrency::code() ? [] : $this->customs->forVariants(array_map(fn (OrderLineDraft $line): int => $line->variantId, $lines));
 
         $created = [];

@@ -107,7 +107,6 @@ final class ShipmentController
             ])->all(),
             'pagination' => ListPage::props($page),
             'canManage' => Gate::allows('fulfillment.manage'),
-            'codStatementUrl' => Gate::allows('payments.confirm') ? route('admin.fulfillment.cod-statements.preview') : null,
             // Cột/lọc/thao tác hàng loạt/công cụ tải file của plugin (EP v3 X1).
             'extensions' => $screen->listProps('shipment', $shipments->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $extensionFilters),
         ]);

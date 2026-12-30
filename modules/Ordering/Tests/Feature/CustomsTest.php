@@ -1,6 +1,5 @@
 <?php
 
-use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Contracts\CustomsDirectory;
 use Modules\Catalog\Persistence\Models\Variant;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
@@ -9,22 +8,21 @@ use Modules\Checkout\Contracts\Data\TotalsContext;
 use Modules\Checkout\Contracts\ShippingRateProvider;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Extension\Contracts\Extensions;
-use Modules\Ordering\Application\CommercialInvoice;
 use Modules\Ordering\Application\OrderCommands;
+use Modules\Ordering\Contracts\OrderReader;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Ordering\Persistence\Models\OrderLine;
 use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Tests\Feature\Fixtures\FakeOnlineGateway;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Contracts\MarketSetup;
-use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Domain\Money\ExchangeRate;
 use Modules\Shared\Domain\Money\Money;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
-| Dữ liệu hải quan (ADR-061 §8): thiếu thì không bán ra nước ngoài; đơn chụp lúc đặt; hoá đơn thương mại in từ bản chụp.
+| Dữ liệu hải quan (ADR-061 §8): thiếu thì không bán ra nước ngoài; đơn chụp lúc đặt.
 */
 final class CustomsTestShipping implements ShippingRateProvider
 {
@@ -94,29 +92,9 @@ it('đơn chụp dữ liệu hải quan lúc đặt; sửa sản phẩm sau đó
     P::customs([$this->s->id]);
     $order = ($this->order)();
     T::seed(fn () => $this->s->fresh()->product->update(['hs_code' => '999999']));
-    app(Settings::class)->set('core', 'orders.exporter', "Vani Co., Ltd\n1 Hang Bai, Hanoi, Vietnam");
 
-    expect($order->lines->sole()->meta['customs'])->toEqual(['hs_code' => '6204430000', 'origin_country' => 'VN', 'description' => "Women's woven dress, 100% silk", 'weight_gram' => 300]);
-    ($this->staff)();
-    $this->get("/admin/orders/orders/{$order->id}")->assertInertia(fn (Assert $page) => $page->where('commercialInvoiceUrl', route('admin.orders.orders.commercial-invoice', $order->id)));
-    $this->get(route('admin.orders.orders.commercial-invoice', $order->id))->assertOk()
-        ->assertSeeInOrder(['Commercial invoice', 'Vani Co., Ltd', 'Jane Doe', 'Austin, TX 78701', 'United States', 'DAP', "Women's woven dress, 100% silk", '6204430000', 'Vietnam', '0.600', '$25.50', '$51.00', 'Freight', '$15.00', 'Total', '$66.00'])
-        ->assertSee('payable by the consignee')->assertDontSee('999999')->assertDontSee('data-missing', false);
-});
-
-it('hoá đơn thương mại: chưa nhập người gửi thì cảnh báo; đơn trong nước không có; thiếu quyền xem khách thì bị chặn', function () {
-    P::customs([$this->s->id]);
-    $order = ($this->order)();
-    $url = route('admin.orders.orders.commercial-invoice', $order->id);
-    ($this->staff)();
-    $this->get($url)->assertOk()->assertSee('Chưa nhập người gửi');
-
-    $this->actingAs(T::staff(['admin.access', 'orders.view']), 'staff');
-    $this->get($url)->assertForbidden();
-
-    ($this->staff)();
-    $order->update(['currency_code' => 'VND']);
-    $this->get($url)->assertNotFound();
+    expect($order->lines->sole()->meta['customs'])->toEqual(['hs_code' => '6204430000', 'origin_country' => 'VN', 'description' => "Women's woven dress, 100% silk", 'weight_gram' => 300])
+        ->and(app(OrderReader::class)->lines($order->id)[0]->customs)->toEqual(['hs_code' => '6204430000', 'origin_country' => 'VN', 'description' => "Women's woven dress, 100% silk", 'weight_gram' => 300]);
 });
 
 it('đổi size một phần dòng: khối lượng trên chứng từ theo SKU mới, dòng còn lại giữ nguyên', function () {
@@ -127,19 +105,4 @@ it('đổi size một phần dòng: khối lượng trên chứng từ theo SKU 
     app(OrderCommands::class)->changeLineVariant($order->id, $order->lines->sole()->id, $this->m->id, 1, 'Khách đổi size', $order->fresh()->lock_version);
 
     expect($order->fresh()->lines->mapWithKeys(fn (OrderLine $line): array => [$line->variant_id => $line->meta['customs']['weight_gram']])->all())->toBe([$this->s->id => 300, $this->m->id => 450]);
-});
-
-it('hai thị trường cùng tiền tệ: hoá đơn thương mại theo thị trường của nước nhận', function () {
-    P::customs([$this->s->id]);
-    $setup = app(MarketSetup::class);
-    $other = $setup->create('USD', 'vi');
-    $setup->save($other, ['AU'], true);
-    $setup->prefer($other);
-    $order = ($this->order)(1);
-    $invoice = app(CommercialInvoice::class);
-
-    expect($invoice->market($order)->code)->toBe('intl');
-    // Nước nhận không còn thuộc thị trường nào: theo tiền tệ của đơn.
-    $setup->save('intl', [], false);
-    expect($invoice->market($order)->code)->toBe($other);
 });

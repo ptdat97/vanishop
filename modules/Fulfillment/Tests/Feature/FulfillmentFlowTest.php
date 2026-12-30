@@ -554,7 +554,7 @@ it('cập nhật trạng thái hàng loạt theo mã vận đơn dán từ hãng
         ->and(DB::table('shipment_events')->where('shipment_id', $shipments[0]->id)->where('status', 'returned')->value('description'))->toBe('Hãng báo hoàn');
 });
 
-it('vận hành tay COD (go-live SME kịch bản 1): xuất file gửi hãng → nhập mã bằng file → bàn giao → "Đã giao" theo mã dán → bảng kê COD → hoàn tất, sổ tồn khớp', function () {
+it('vận hành tay COD (go-live SME kịch bản 1): xuất file gửi hãng → nhập mã bằng file → bàn giao → "Đã giao" theo mã dán → hoàn tất, sổ tồn khớp', function () {
     ($this->place)();
     ($this->place)();
     [$matched, $short] = Order::query()->withoutGlobalScopes()->orderBy('id')->get()->all();
@@ -577,12 +577,6 @@ it('vận hành tay COD (go-live SME kịch bản 1): xuất file gửi hãng �
 
     $this->post("{$this->ship}/bulk-status", ['status' => 'delivered', 'tracking' => "VTP900\nVTP901"])
         ->assertSessionHas('success', 'Đã chuyển 2 vận đơn sang "Đã giao"; bỏ qua 0 vận đơn không chuyển được.');
-
-    $statement = UploadedFile::fake()->createWithContent('bang-ke.csv', "Mã vận đơn;Tiền thu hộ;Phí\nVTP900;330.000;22.000\nVTP901;300.000;22.000\n");
-    $preview = $this->post('/admin/fulfillment/cod-statements/preview', ['file' => $statement])->viewData('page')['props'];
-    $this->post($preview['urls']['apply'])->assertSessionHas('success');
-
-    expect(DB::table('reconciliation_entries')->orderBy('reference')->pluck('status', 'reference')->all())->toBe(['VTP900' => 'matched', 'VTP901' => 'mismatch']);
 
     $this->travel(8)->days();
     $this->artisan('vani:orders:complete-delivered')->assertSuccessful();

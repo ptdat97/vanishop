@@ -33,7 +33,7 @@
 | 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 30 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
 | 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, sửa đơn trước khi giao, huỷ, in phiếu | 27 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
 | 1 | Payment | Khoản thanh toán, callback cổng, hoàn tiền, đối soát | 13 route | thanh toán lại, trạng thái | [payment](../10-payment/payment.md) |
-| 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, đối soát COD | 19 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
+| 1 | Fulfillment | Vận đơn, đẩy lên hãng, webhook, phí hãng | 16 route | webhook hãng | [fulfillment](../09-order/fulfillment.md) |
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
 | 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, gửi lại tin lỗi, email thử | 7 route | — | [notification](../03-domains/notification.md) |
 | 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
@@ -193,7 +193,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Danh sách đơn | Lọc theo trạng thái/thanh toán, tìm số đơn hoặc SĐT, hàng đợi công việc ("Cần xác nhận"…), nhãn rủi ro | `orders` |
 | Lệnh từng đơn | Xác nhận, huỷ có lý do, huỷ một phần dòng, hoàn tất, ghi chú, đổi địa chỉ và số điện thoại trước khi giao, đổi size/màu dòng trước khi giao (L41), sửa phí giao, thêm hàng và đổi sang mẫu khác trước khi giao (L117), đổi trạng thái (ghi đè có kiểm soát), hành động trạng thái của plugin, gửi xác nhận qua kênh | `orders/{order}/confirm|cancel|cancel-lines|complete|notes|shipping-address|phone|change-variant|shipping-fee|lines|lines/{line}/replace|status|status-actions/{code}|confirmation/{channel}` |
 | Hàng loạt | Xác nhận, đổi trạng thái, gửi xác nhận, nhận việc | `orders/bulk-confirm|bulk-status|bulk-confirmation/{channel}|bulk-work` |
-| In & xuất | In phiếu giao (mẫu do plugin thay được), hoá đơn thương mại cho đơn quốc tế, xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/{order}/commercial-invoice`, `orders/export` |
+| In & xuất | In phiếu giao (mẫu do plugin thay được), xuất file đơn (quyền `orders.export`) | `orders/print`, `orders/export` |
 | Storefront | Xem đơn bằng token, tra cứu số đơn + SĐT (thông tin bị che), huỷ đơn, xác nhận đã nhận hàng, lịch sử đơn của tài khoản | `/orders/{order}`, `/orders/track`, `/orders/{order}/cancel|received`, `/me/orders*`; Blade `don-hang/{order}`, `tra-cuu-don`, `tai-khoan/don-hang*` |
 | Máy trạng thái | 4 chiều trạng thái (đơn, thanh toán, giao hàng, đổi trả), `order_events` chỉ thêm, snapshot dòng/giá/địa chỉ | — |
 
@@ -217,7 +217,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Đẩy lên hãng | Đặt chỗ, đẩy từng vận đơn/hàng loạt, tạo hàng loạt, bàn giao shipper hàng loạt (mặc định thủ công — ADR-046) | `shipments/{id}/book|push`, `shipments/bulk-create|bulk-push|bulk-hand-over` |
 | Mã vận đơn | Nhập mã theo file cho hãng không có API (xem trước rồi ghi), xuất danh sách | `shipments/import-tracking(/{token})`, `shipments/export` |
 | Webhook hãng | Nhận trạng thái, chỉ đi tiến (webhook cũ không làm lùi) | `api/shipping/{carrier}/webhook` |
-| Đối soát COD | Đọc bảng kê COD của hãng (chọn cột, nhớ theo mẫu file), xem trước, áp vào sổ đối soát của Payment; ghi/điều chỉnh phí hãng theo kiện (cả kiện hoàn), sửa tay trên trang đơn | `cod-statements/preview`, `cod-statements/{token}/columns`, `cod-statements/{token}/apply`, `shipments/{id}/carrier-fee` |
+| Phí hãng | Ghi và sửa phí hãng theo kiện, sửa tay trên trang đơn. Nhập bảng kê COD: plugin `vani.cod-statement` | `shipments/{id}/carrier-fee` |
 | Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |
 | Lịch | Hoàn tất đơn đã giao hết và hết hạn đổi trả (mỗi giờ) | `vani:orders:complete-delivered` |
 | Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancellationRecorded` (huỷ cả đơn hoặc một phần) → huỷ, dựng lại vận đơn; `OrderAmountChangeRecorded`, `OrderLineVariantChanged` → dựng lại vận đơn; `OrderRecipientChangeRecorded` → từ chối khi vận đơn đã đặt ở hãng; `OrderStatusOverridden` → tất toán | — |

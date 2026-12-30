@@ -22,6 +22,15 @@ interface ShipmentReader
     public function forOrder(int $orderId): array;
 
     /**
+     * Vận đơn theo mã của hãng, không phân biệt hoa thường — đối chiếu file của hãng. Một mã có thể ra nhiều vận đơn (kiện đã
+     * huỷ rồi đặt lại, hai hãng trùng mã). `carrier_fee` null = chưa ghi phí.
+     *
+     * @param  list<string>  $trackingNumbers
+     * @return array<string, list<array{id: int, order_id: int, status: string, cod_amount: int, carrier_fee: int|null}>> mã viết hoa => vận đơn theo id tăng dần (mã không có thì không có mặt)
+     */
+    public function byTrackingNumbers(array $trackingNumbers): array;
+
+    /**
      * Lần đổi trạng thái vận đơn Core ghi nhận trong [from, to), theo thứ tự ghi nhận, theo lô (keyset: gọi lại với `afterId` =
      * `event_id` cuối của lô trước; lô rỗng = hết) — cho plugin đối chiếu khi mất event `ShipmentStatusChanged`. Không gồm
      * tin của hãng đến trễ hoặc sai thứ tự mà Core đã bỏ qua. `at`: ISO-8601, giờ Core ghi nhận (không phải giờ hãng báo).

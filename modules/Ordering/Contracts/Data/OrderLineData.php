@@ -36,6 +36,8 @@ final readonly class OrderLineData
         public int $taxAmount = 0,
         /** @var list<OrderLineComponent> món của set (ADR-059); rỗng = SKU thường */
         public array $components = [],
+        /** @var array{hs_code: string, origin_country: string, description: string, weight_gram: int}|null dữ liệu hải quan một đơn vị, chụp lúc đặt đơn quốc tế; null = đơn trong nước hoặc SKU thiếu dữ liệu */
+        public ?array $customs = null,
     ) {}
 
     /**

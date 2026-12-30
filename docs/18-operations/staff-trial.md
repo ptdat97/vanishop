@@ -24,7 +24,7 @@ Cách làm từng việc nằm trong [hướng dẫn thao tác](staff-guide.md).
 2. Nhân viên xác nhận cả ba, in phiếu giao, xuất file cho hãng.
 3. Mở file vừa xuất, điền mã vận đơn tự đặt (`THU0001`, `THU0002`, `THU0003`), rồi nhập lại file đó.
 4. Bấm bàn giao cả ba. Dán mã để cập nhật: `THU0001` và `THU0002` **đã giao**; `THU0003` **giao không thành công**, rồi **đang hoàn**, rồi **đã hoàn về**. Huỷ đơn của `THU0003`.
-5. Tạo file Excel có ba cột **Mã vận đơn**, **Tiền thu hộ**, **Phí**. Ghi `THU0001` đúng số tiền, `THU0002` thiếu 10.000 đ. Nhập ở **Giao hàng** → **Nhập bảng kê COD**.
+5. Tạo file Excel có ba cột **Mã vận đơn**, **Tiền thu hộ**, **Phí**. Ghi `THU0001` đúng số tiền, `THU0002` thiếu 10.000 đ. Nhập ở **Giao hàng** → **Đối soát COD**.
 
 Đúng khi:
 

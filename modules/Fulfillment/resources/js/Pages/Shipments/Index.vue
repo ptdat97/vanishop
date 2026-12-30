@@ -7,7 +7,6 @@ import ExtensionFilters from '@admin/Components/Extensions/ExtensionFilters.vue'
 import ExtensionTools from '@admin/Components/Extensions/ExtensionTools.vue';
 import ListFilterBar from '@admin/Components/ListFilterBar.vue';
 import { extensionChips, filterChips } from '@admin/listFilters';
-import FileInput from '@admin/Components/FileInput.vue';
 import MoneyText from '@admin/Components/MoneyText.vue';
 import Offcanvas from '@admin/Components/Offcanvas.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
@@ -53,20 +52,11 @@ const props = defineProps<{
         can_cancel: boolean;
     }>;
     canManage: boolean;
-    /** Nhập bảng kê COD của hãng (A9) — null khi không có quyền xác nhận thanh toán. */
-    codStatementUrl: string | null;
     pagination: ListPageProps;
     sort: ListSortState | null;
     /** Cột/lọc/thao tác hàng loạt/công cụ của plugin (EP v3 X1). */
     extensions: ExtensionList;
 }>();
-
-// Bảng kê COD của hãng (A9): tải file → trang xem trước, chưa ghi gì.
-const showCodStatement = ref(false);
-const codStatementForm = useForm<{ file: File | null }>({ file: null });
-function submitCodStatement(): void {
-    if (props.codStatementUrl) codStatementForm.post(props.codStatementUrl, { forceFormData: true });
-}
 
 const filters = reactive({ ...props.filters });
 const ext = reactive<Record<string, string>>({ ...props.extensions.filterValues });
@@ -214,19 +204,7 @@ async function cancel(id: number): Promise<void> {
     <Head :title="t('fulfillment::admin.shipments_index.fulfilment')" />
     <PageHeader :title="t('fulfillment::admin.shipments_index.shipments')" :subtitle="t('fulfillment::admin.shipments_index.stock_deducted_once_every_shipment')">
         <button v-if="canManage" type="button" :class="secondaryButton" data-tracking-status-toggle @click="showTrackingStatus = !showTrackingStatus">{{ t('fulfillment::admin.shipments_index.bulk_status_by_tracking') }}</button>
-        <button v-if="codStatementUrl" type="button" :class="secondaryButton" data-cod-statement-toggle @click="showCodStatement = !showCodStatement">{{ t('fulfillment::admin.shipments_index.import_cod_statement') }}</button>
     </PageHeader>
-    <Offcanvas v-if="codStatementUrl" v-model:open="showCodStatement" :title="t('fulfillment::admin.shipments_index.import_cod_statement')" :dirty="codStatementForm.file !== null && !codStatementForm.processing">
-    <form id="cod-statement-form" class="grid gap-3 text-sm" data-cod-statement @submit.prevent="submitCodStatement">
-        <p>{{ t('fulfillment::admin.shipments_index.excel_xlsx_csv_file_carrier') }} <strong>{{ t('fulfillment::admin.shipments_index.tracking_number') }}</strong> {{ t('fulfillment::admin.shipments_index.text') }} <strong>{{ t('fulfillment::admin.shipments_index.cod_amount') }}</strong>{{ t('fulfillment::admin.shipments_index.column') }} <strong>{{ t('fulfillment::admin.shipments_index.fee') }}</strong> {{ t('fulfillment::admin.shipments_index.recorded_if_present_mismatched_rows') }}</p>
-        <FileInput v-model="codStatementForm.file" accept=".xlsx,.csv" :max-kb="5120" :label="t('fulfillment::admin.shipments_index.choose_file')" :progress="codStatementForm.progress?.percentage ?? null" />
-        <p v-for="(error, key) in codStatementForm.errors" :key="key" class="text-red-600">{{ error }}</p>
-    </form>
-        <template #footer>
-            <button type="submit" form="cod-statement-form" :class="primaryButton" :disabled="!codStatementForm.file || codStatementForm.processing">{{ t('fulfillment::admin.shipments_index.preview') }}</button>
-        </template>
-    </Offcanvas>
-
     <Offcanvas v-if="canManage" v-model:open="showTrackingStatus" :title="t('fulfillment::admin.shipments_index.bulk_status_by_tracking')" :dirty="trackingStatus.tracking.trim() !== '' && !trackingStatus.processing">
     <form id="tracking-status-form" class="grid gap-3 text-sm" data-tracking-status @submit.prevent="submitTrackingStatus">
         <p>{{ t('fulfillment::admin.shipments_index.bulk_status_tracking_help') }}</p>

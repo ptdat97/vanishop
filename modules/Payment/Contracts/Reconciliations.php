@@ -14,8 +14,11 @@ use Modules\Shared\Contracts\PluginApi;
 #[PluginApi(PluginApi::EXPERIMENTAL)]
 interface Reconciliations
 {
+    /** Nguồn chung cho đối soát thu hộ với hãng vận chuyển, tham chiếu là mã vận đơn viết hoa: báo cáo tuổi COD dựa vào nguồn này. */
+    public const string SOURCE_CARRIER_COD = 'cod_statement';
+
     /**
-     * @param  string  $source  id plugin
+     * @param  string  $source  id plugin, hoặc `SOURCE_CARRIER_COD`
      * @param  string  $reference  tham chiếu duy nhất trong nguồn (mã giao dịch ngân hàng, mã vận đơn…)
      * @return bool false khi dòng đã ghi trước đó
      */

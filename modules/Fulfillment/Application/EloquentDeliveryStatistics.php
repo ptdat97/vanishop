@@ -42,7 +42,7 @@ final class EloquentDeliveryStatistics implements DeliveryStatistics
             ->select(['id', 'order_id', 'carrier_code', 'tracking_number', 'cod_amount', 'delivered_at']);
         foreach ($delivered->lazyById(500)->chunk(500) as $shipments) {
             $references = $shipments->pluck('tracking_number')->filter()->map(fn (string $code): string => mb_strtoupper($code))->values()->all();
-            $matched = $this->reconciliations->matchedOrders(CodStatement::SOURCE, $references);
+            $matched = $this->reconciliations->matchedOrders(Reconciliations::SOURCE_CARRIER_COD, $references);
             foreach ($shipments as $shipment) {
                 if (($matched[mb_strtoupper((string) $shipment->tracking_number)] ?? null) === (int) $shipment->order_id) {
                     continue;

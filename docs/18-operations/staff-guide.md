@@ -40,7 +40,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 | Trước giờ hãng lấy hàng | **Chờ đóng gói**: in phiếu, đóng gói, xuất file cho hãng, nhập mã vận đơn | |
 | Khi shipper lấy hàng | **Đã bàn giao cho hãng** các đơn đã có mã | |
 | Cuối ngày | Cập nhật trạng thái giao/hoàn theo trang của hãng; xử lý **Sự cố giao hàng**, **Đổi/trả** | Hoàn tiền đang chờ; đối soát lệch |
-| Khi hãng gửi bảng kê COD | **Nhập bảng kê COD** | Kiểm tổng tiền về tài khoản |
+| Khi hãng gửi bảng kê COD | Giao hàng → **Đối soát COD** | Kiểm tổng tiền về tài khoản |
 
 ### Gửi khách link giỏ hàng
 
@@ -68,7 +68,7 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
    - "Đã giao" ghi nhận tiền COD đã thu trên đơn.
    - "Đã hoàn về" nhập lại hàng vào kho.
    - Mã không tìm thấy được báo lại để xử lý từng vận đơn.
-7. **Đối soát COD** — khi hãng gửi bảng kê: Giao hàng → **Nhập bảng kê COD** (file .xlsx/.csv có cột mã vận đơn, số tiền, phí) → xem trước → áp dụng. Dòng lệch số tiền vào mục đối soát ở **Thanh toán**. Vận đơn chưa ở "Đã giao" sẽ báo chưa giao — cập nhật bước 6 trước. Kiện hoàn (thu hộ 0đ) chỉ ghi phí hãng. File của hãng có tiêu đề lạ: chọn cột ngay ở trang xem trước rồi **Xem lại** — lần sau cùng mẫu tự nhận. Phí khác số đã ghi: tích **Ghi đè phí theo bảng kê** khi áp dụng, hoặc sửa từng kiện ở thẻ Giao hàng của trang đơn (**Sửa phí hãng**). Cuối ca, xem **Đơn đã giao còn thiếu ghi nhận COD** ở Tổng quan, đối chiếu theo mã kiện và nhập lại bảng kê đúng nếu cần. Xác nhận tiền hãng thực chuyển bằng chứng từ và đối chiếu tổng thu hộ, phí, số tiền về.
+7. **Đối soát COD** — khi hãng gửi bảng kê: Giao hàng → tab **Đối soát COD** (file .xlsx/.csv có cột mã vận đơn, số tiền, phí) → xem trước → áp dụng. Dòng lệch số tiền vào mục đối soát ở **Thanh toán**. Vận đơn chưa ở "Đã giao" sẽ báo chưa giao — cập nhật bước 6 trước. Kiện hoàn (thu hộ 0đ) chỉ ghi phí hãng. File của hãng có tiêu đề lạ: chọn cột ngay ở trang xem trước rồi **Xem lại** — lần sau cùng mẫu tự nhận. Phí khác số đã ghi: tích **Ghi đè phí theo bảng kê** khi áp dụng, hoặc sửa từng kiện ở thẻ Giao hàng của trang đơn (**Sửa phí hãng**). Cuối ca, xem **Đơn đã giao còn thiếu ghi nhận COD** ở Tổng quan, đối chiếu theo mã kiện và nhập lại bảng kê đúng nếu cần. Xác nhận tiền hãng thực chuyển bằng chứng từ và đối chiếu tổng thu hộ, phí, số tiền về.
 
 Đơn tự sang **Hoàn tất** khi mọi kiện đã giao và hết hạn đổi trả.
 

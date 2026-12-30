@@ -81,7 +81,7 @@ final class EloquentOrderReader implements OrderReader
             ->groupBy('order_line_id')->selectRaw('order_line_id, sum(amount) as amount')->pluck('amount', 'order_line_id');
         foreach (OrderLine::query()->with('components')->whereIn('order_id', array_keys($result))->orderBy('id')->get() as $line) {
             $result[(int) $line->order_id][] = new OrderLineData($line->id, $line->variant_id, $line->sku, $line->product_name, $line->quantity, $line->total_amount, (array) ($line->variant_options ?? []), $line->brand_name, (array) ($line->meta['options'] ?? []), $line->unit_amount, (int) ($refundableFees[$line->id] ?? 0),
-                $line->subtotal_amount, $line->discount_amount, $line->tax_rate_bp, $line->tax_amount, $line->componentData());
+                $line->subtotal_amount, $line->discount_amount, $line->tax_rate_bp, $line->tax_amount, $line->componentData(), $line->meta['customs'] ?? null);
         }
 
         return $result;

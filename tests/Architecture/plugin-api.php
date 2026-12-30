@@ -16,6 +16,10 @@ if (! defined('PLUGIN_PUBLIC_SUPPORT')) {
         'Modules\\Shared\\Http\\ListPage',
         // Sắp xếp theo cột của danh sách Admin (DataTable `sortable`, L100).
         'Modules\\Shared\\Http\\ListSort',
+        // Địa chỉ của đơn thành các dòng để in chứng từ (theo khuôn chung mọi nước).
+        'Modules\\Shared\\Support\\AddressLines',
+        // Dữ liệu tạm phải giữ tới khi hết hạn (bản xem trước khi nhập file), không mất khi cache:clear.
+        'Modules\\Shared\\Support\\DurableCache',
         'Modules\\Shared\\Support\\LocalizedUrls',
         'Modules\\Shared\\Support\\MoneyFormatter',
         // EP v3 X1: plugin đọc file tải lên qua adminTool (nhập sao kê, nhập tồn…).

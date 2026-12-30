@@ -129,7 +129,6 @@ return [
         'partial_cancellation' => 'Huỷ một phần',
         'placed' => 'Đặt hàng',
         'previous_orders' => 'Đơn trước',
-        'print_commercial_invoice' => 'In hoá đơn thương mại',
         'print_packing_slip' => 'In phiếu giao',
         'products' => 'Sản phẩm',
         'promotion' => 'Khuyến mãi',

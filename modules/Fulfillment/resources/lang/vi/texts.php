@@ -6,14 +6,6 @@ return [
     'carrier_webhook_controller' => [
         'status_status_not_standard' => 'Trạng thái [:status] không chuẩn.',
     ],
-    'cod_statement' => [
-        'fee_from_statement' => 'Phí theo bảng kê :file',
-        'carrier_fee_fee' => ' · phí hãng :fee',
-        'carrier_recorded_cod_amount_shipment' => 'Hãng ghi thu hộ :amount, vận đơn :expected',
-        'matched_cod_statement' => 'Khớp bảng kê COD',
-        'shipment_does_not_exist_system' => 'Không có vận đơn này trong hệ thống',
-        'statement_but_shipment_not_delivered' => 'Có trong bảng kê nhưng vận đơn chưa ở trạng thái đã giao',
-    ],
     'flows' => [
         'claim_lease' => 'Job đặt vận đơn: transaction ngắn, khoá vận đơn, giữ chỗ (lease) chống đặt trùng',
         'push' => 'Đẩy vận đơn lên hãng (chốt ②: nút, hàng loạt, on_create, plugin)',

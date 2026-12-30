@@ -15,6 +15,7 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\Flows;
 use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
+use Modules\Fulfillment\Application\CarrierFees;
 use Modules\Fulfillment\Application\CarrierRegistry;
 use Modules\Fulfillment\Application\Carriers\ManualCarrier;
 use Modules\Fulfillment\Application\EloquentDeliveryStatistics;
@@ -36,6 +37,7 @@ use Modules\Fulfillment\Console\CompleteDeliveredOrdersCommand;
 use Modules\Fulfillment\Console\VerifyShipmentsCommand;
 use Modules\Fulfillment\Contracts\DeliveryStatistics;
 use Modules\Fulfillment\Contracts\ReturnPickups;
+use Modules\Fulfillment\Contracts\ShipmentFees;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Fulfillment\Contracts\ShippingCarrier;
 use Modules\Fulfillment\Contracts\SourcingStrategy;
@@ -69,6 +71,7 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
         // Màn hình Admin của module mở cho plugin thêm cột/lọc/thao tác/công cụ (EP v3 X1).
         $this->app->make(AdminScreen::class)->declareResource('shipment');
         $this->app->bind(ShipmentReader::class, EloquentShipmentReader::class);
+        $this->app->bind(ShipmentFees::class, CarrierFees::class);
         $this->app->bind(DeliveryStatistics::class, EloquentDeliveryStatistics::class);
         $this->app->bind(ReturnPickups::class, ReturnPickupService::class);
         $this->app->make(Extensions::class)->tag([ManualCarrier::class], CarrierRegistry::CARRIERS_TAG);
@@ -95,6 +98,7 @@ final class FulfillmentServiceProvider extends ModuleServiceProvider
         // Menu đầy đủ như mọi mục khác, chỉ theo quyền (ADR-043, sửa đổi 2026-12-16). Việc giao hằng ngày vẫn làm trên danh sách
         // đơn + trang đơn; trang vận đơn là nơi tra cứu, xử lý giao không thành công.
         $navigation->add('fulfillment', 'fulfillment::texts.fulfillment_service_provider.fulfilment', 'admin.fulfillment.home', 'fulfillment.view', 60, group: 'sales');
+        $navigation->tab('fulfillment', 'shipments', 'fulfillment::admin.shipments_index.shipments', 'admin.fulfillment.shipments.index', 'fulfillment.view', 10);
 
         Event::listen(OrderConfirmed::class, CreateShipmentsOnConfirm::class);
         Event::listen(OrderCancellationRecorded::class, ApplyOrderCancellation::class);

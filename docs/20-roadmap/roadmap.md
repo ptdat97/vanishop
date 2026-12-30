@@ -184,7 +184,7 @@ Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-0
 
 **Củng cố kiến trúc — xong 2026-11-17 (Core 0.5.0–0.5.8):** củng cố kiến trúc theo bốn trụ Core nhỏ, Domain rõ ràng, Module độc lập, Plugin ổn định; không thêm tính năng. Đợt K1 (ranh giới module có arch test) → K2 (ADR-048 version API mở rộng tách khỏi Core, mức ổn định) → K3 (contract test cho 21 tag còn thiếu, deprecation log, circuit breaker) → K4 (API vòng 0, tách Domain Payment/Returns/Fulfillment, controller mỏng) → K5 (tài liệu, quyết định giữ/chuyển plugin).
 
-**Tách capability khỏi Core:** ngưỡng "sắp hết hàng" thống nhất, lượt xem và khối nội dung ra plugin đã xong; bảng kê COD (T4) tách sau khi mở bán: [core-plugin-extraction](core-plugin-extraction.md).
+**Tách capability khỏi Core:** ngưỡng "sắp hết hàng" thống nhất, lượt xem, khối nội dung, bảng kê COD và hoá đơn thương mại ra plugin đã xong; `Integration` ở lại Core: [core-plugin-extraction](core-plugin-extraction.md).
 
 Phase 9 đóng băng, không nằm trong backlog.
 
