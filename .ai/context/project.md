@@ -43,7 +43,6 @@ Theme storefront: `custom/theme/vani-base` (Blade + `window.vani.*`).
 
 ## Những điều hay hiểu sai
 
-- [coding-conventions §2](../../docs/01-principles/coding-conventions.md) (trạng thái *Designed*) mô tả `Application/Commands|Queries`, `toData()` mọi nơi, API Resource, shared prop `can`. **Code thật khác** — theo [conventions/backend](../conventions/backend.md).
 - Không có Eloquent API Resource; Storefront API trả mảng do Presenter/DTO của Application dựng ([api §2](../../docs/06-api/api.md#2-quy-ước-chung)).
 - Không có RBAC theo location; không có đa cửa hàng (ADR-028).
 - Một số arch test đỏ sẵn trên Windows do dấu phân cách đường dẫn — so với `git stash` trên HEAD sạch trước khi kết luận mình làm hỏng.

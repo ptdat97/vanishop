@@ -2,16 +2,15 @@
 
 Đo trên repo 2026-12-03. Khi viết mới, **làm giống file cùng loại trong cùng module** trước, rồi mới tới bảng này. Đếm lại bằng các lệnh ở cuối.
 
-## Khác với docs/01-principles/coding-conventions.md
+## Không dùng ở đây
 
-[coding-conventions §2](../../docs/01-principles/coding-conventions.md) (trạng thái *Designed*) mô tả thiết kế ban đầu. Code đã đi khác — **theo code**, đừng "sửa" code cho khớp tài liệu đó:
-
-| Tài liệu ghi | Code thật | Làm thế nào |
-|---|---|---|
-| `Application/Commands/<Verb><Noun>`, `Queries/`, một `handle()` | Không có thư mục nào như vậy. Use case ghi là `Application/*Service.php` (vd. `FulfillmentService`, `OrderTransitionService`) hoặc class use case đặt tên theo việc (`BulkShipmentStatus`, `OrderStatusChanger`); đọc cho Admin ở `Application/AdminQueries.php` | Thêm method vào service sẵn có của module; tách class riêng khi use case đủ lớn hoặc có nhiều nơi gọi |
-| Mọi controller validate bằng FormRequest + `toData()` | Khoảng một nửa controller validate inline `$request->validate([...])`; FormRequest dùng nhiều ở Storefront, Customer, Catalog. `toData()` chỉ ở một phần FormRequest | Theo cách của controller đang sửa. **Bắt buộc** FormRequest dùng chung khi một hành động có cả Blade và Storefront API (AF1 — `StorefrontApiFirstTest`) |
-| Props qua API Resource | Không có `JsonResource`. Admin: controller dựng mảng (thường từ `AdminQueries`); Storefront API: Presenter/DTO trong `Storefront\Application` | Không thêm API Resource |
-| Quyền UI qua shared prop `can` | Controller truyền cờ riêng (`'canManage' => Gate::allows('fulfillment.manage')`) | Truyền cờ quyền theo trang; server vẫn `Gate::authorize` |
+| Mẫu hay gặp | Code thật |
+|---|---|
+| `Application/Commands`, `Queries/`, một `handle()` | Use case ghi là `Application/*Service.php` (vd. `FulfillmentService`, `OrderTransitionService`) hoặc class đặt tên theo việc (`BulkShipmentStatus`); đọc cho Admin ở `Application/AdminQueries.php`. Thêm method vào service sẵn có; tách class riêng khi use case đủ lớn hoặc có nhiều nơi gọi |
+| Mọi controller có FormRequest + `toData()` | Khoảng một nửa controller validate inline `$request->validate([...])`: theo cách của controller đang sửa. **Bắt buộc** FormRequest dùng chung khi một hành động có cả Blade và Storefront API (AF1 — `StorefrontApiFirstTest`) |
+| API Resource (`JsonResource`) | Admin: controller dựng mảng, thường từ `AdminQueries`; Storefront API: Presenter/DTO trong `Storefront\Application` |
+| Shared prop `can` | Truyền cờ quyền theo trang (`'canManage' => Gate::allows('fulfillment.manage')`); server vẫn `Gate::authorize` |
+| Interface cho một class chỉ module mình gọi | Dùng thẳng class; `ModuleBoundaryTest` chặn interface nội bộ không có nơi dùng ngoài module |
 
 ## Mẫu đang dùng
 

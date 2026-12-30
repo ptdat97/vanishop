@@ -22,7 +22,6 @@ Mục tiêu: cấu trúc tốt hơn, **hành vi không đổi**. Đổi hành vi
 - Gọi chéo vào nội bộ module khác → qua `Contracts/` (thêm contract ở module đứng trước) hoặc Event.
 - Helper trùng → `modules/Shared` chỉ khi ≥ 2 module cần và không mang nghiệp vụ thương mại (vòng 0 không tham chiếu module thương mại).
 - **Không** đưa thêm tầng/khái niệm mới (Commands/Queries, Repository, API Resource, interface một implementation) — `.ai/conventions/backend.md`, `.ai/conventions/reuse.md`.
-- Không đổi `docs/01-principles/coding-conventions.md` thành lý do để viết lại code đang chạy.
 
 ## 3. Thực hiện và kiểm
 

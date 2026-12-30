@@ -4,13 +4,13 @@
 
 ## 1. Bối cảnh
 
-Owner kinh doanh thời trang với **nhiều thương hiệu** (ví dụ: công sở nữ, streetwear, trẻ em, phụ kiện). Hiện tại việc bán hàng có thể đang:
+Cửa hàng mục tiêu là một **shop thời trang SME bán thẳng cho người tiêu dùng**: vài nhân viên kiêm nhiều việc, một kho, COD là chính, giao qua nhiều hãng nhập tay. Có thể bán một hoặc vài thương hiệu. Khó khăn hằng ngày:
 
-- Rải trên nhiều website/nền tảng khác nhau (Haravan, Sapo, WooCommerce…), dữ liệu phân mảnh.
-- Bán thêm trên sàn (Shopee, Lazada, TikTok Shop) và cửa hàng vật lý với POS riêng. VaniShop không kết nối với sàn ([ADR-033](../19-adr/ADR-033-out-of-scope.md)).
-- Quản lý tồn kho, kế toán trên ERP; điều phối đơn/giao nhận trên **ODO** (kết nối ERP và ODO đang **đóng băng**, [roadmap](../20-roadmap/roadmap.md)).
+- Đơn từ website và tin nhắn xử lý rời rạc; dễ sót đơn, giao nhầm, bán quá số hàng còn.
+- Đối soát tiền thu hộ, chuyển khoản, đổi trả làm tay trên bảng tính.
+- Dữ liệu khách và đơn nằm trên nền tảng thuê, khó sửa theo cách làm của cửa hàng.
 
-Hệ quả: khách hàng bị tách, tồn kho không nhìn được toàn cục, đối soát COD và hoá đơn thủ công.
+Vì vậy ưu tiên là vận hành dễ và đúng tiền, đúng hàng trước ([§2.1](#21-định-hướng-giai-đoạn-bắt-đầu-từ-sme-mở-rộng-khi-doanh-nghiệp-lớn-lên)). Nhiều kho, cửa hàng vật lý và ERP là việc của giai đoạn sau: có điểm mở rộng để bật, không xây trước; kết nối ERP đang **đóng băng** ([roadmap](../20-roadmap/roadmap.md)). Không kết nối với sàn ([ADR-033](../19-adr/ADR-033-out-of-scope.md)).
 
 ## 2. Tầm nhìn
 

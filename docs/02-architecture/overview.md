@@ -146,50 +146,11 @@ Khe hở giữa commit nghiệp vụ và outbox, cơ chế bù: [consistency §2
 | Quan sát | Mọi flow truy vết được bằng correlation id ([observability](../16-observability/observability.md)) |
 | Bảo mật | OWASP ASVS L2; PCI-DSS SAQ-A ([security](../15-security/security.md)) |
 
-### Đo NFR lần 1 (2026-10-09)
+### Đo ở đâu
 
-Đo trên máy dev (`php artisan serve`, PHP 8.4, MySQL local, dữ liệu `DemoSeeder`: 4 sản phẩm / 18 variant / 30 giá), ApacheBench, header `X-Vani-Channel: web-lumiere` (lần đo trước slice 12; từ slice 12 không cần header kênh). Chạy lại bằng:
+Số đo của máy dev không dùng để kết luận năng lực. Nguồn hiện hành:
 
-```bash
-php artisan migrate:fresh --force && php artisan vani:install --no-migrate && php artisan db:seed --class=DemoSeeder   # DemoSeeder từ 2026-12-19: 22 mẫu và 5 set, khoảng 70 đơn
-php artisan serve --port=8899 &
-./scripts/bench/storefront-nfr.sh          # exit 0 = đạt, exit 1 = không đạt
-```
-
-| Endpoint | P50 | **P95** | Throughput | Kết quả |
-|---|---|---|---|---|
-| `GET /api/storefront/v1/categories` | 49 ms | **53 ms** | ~100 req/s | ✅ < 200 ms |
-| `GET /api/storefront/v1/products` | 91 ms | **120 ms** | ~52 req/s | ✅ < 200 ms |
-| `GET /api/storefront/v1/products/{slug}` (PDP) | 107 ms | **147 ms** | ~45 req/s | ✅ < 200 ms |
-
-(Mỗi endpoint 60 request, c=5. Số liệu thay đổi theo tải máy; script là nguồn chuẩn.)
-
-Cách đọc số liệu:
-- `php artisan serve` là **single-process**; throughput ~50 req/s là giới hạn của công cụ đo, **không phải** năng lực hệ thống. Mục tiêu 5.000 req/s phải đo lại trên staging khi có PHP-FPM + OPcache + CDN.
-- Storefront API giới hạn **240 req/phút/IP**; vượt ngưỡng trả `429` — rate limit cố ý, không phải lỗi. Vì vậy script mặc định 60 request/endpoint và **từ chối báo PASS khi có response không phải 2xx** (nếu không sẽ đo nhầm latency của lỗi). Cần tính lại tải khi đã đặt CDN.
-- Dữ liệu demo rất nhỏ; catalog thật (hàng chục nghìn SKU) cần đo lại vì listing có phân trang và facet.
-
-→ Mục "Load test đạt NFR" của [go-live gate](../20-roadmap/roadmap.md) **chưa đóng**: hiện mới xác nhận latency, chưa xác nhận tải.
-
-### Đo NFR lần 2 (2026-10-08) và kịch bản load test
-
-Đo latency trên dev qua Herd (nginx + PHP-FPM, `APP_DEBUG=true`, MySQL local, 29 sản phẩm / 94 variant), **không có CDN** — mỗi request đều render ở origin, nên đây là trường hợp xấu hơn "cache nóng". `./scripts/load/smoke-pages.sh` (ab, c=10; trang 200 request, API 60 request):
-
-| Endpoint | P50 | **P95** | Throughput | Kết quả |
-|---|---|---|---|---|
-| `GET /` | 61 ms | **91 ms** | ~143 req/s | ✅ < 300 ms |
-| `GET /danh-muc/{slug}` | 49 ms | **61 ms** | ~192 req/s | ✅ < 300 ms |
-| `GET /san-pham/{slug}` | 40 ms | **43 ms** | ~240 req/s | ✅ < 300 ms |
-| `GET /api/storefront/v1/products` | 54 ms | **58 ms** | ~170 req/s | ✅ < 200 ms |
-| `GET /api/storefront/v1/products/{slug}` | 40 ms | **43 ms** | ~232 req/s | ✅ < 200 ms |
-
-Load test tải (500 đơn/phút, 5.000 req/s qua CDN) chạy trên **staging** bằng k6: `scripts/load/storefront.js` — 3 kịch bản song song: `browse` (trang HTML + `/_vani/phien`), `api` (listing/PDP), `checkout` (tạo giỏ → thêm hàng → báo giá → đặt đơn COD). Ngưỡng: P95 trang < 300 ms, API < 200 ms, checkout < 1 s, lỗi < 1%.
-
-```bash
-# staging: VANI_LOAD_TEST_IPS=<IP máy k6>  (bỏ qua rate limit storefront; bị bỏ qua ở production, vani:security:check báo lỗi)
-k6 run -e BASE=https://staging.shop.vn -e ORDERS_PER_MIN=500 -e PAGE_RPS=200 -e API_RPS=50 -e DURATION=10m scripts/load/storefront.js
-```
-
-- 5.000 req/s là tải **qua CDN** — đo bằng k6 trỏ vào domain có CDN (tỷ lệ HIT là điều cần xem); `PAGE_RPS` trỏ thẳng origin để đo năng lực origin khi CDN MISS.
-- Đơn COD giữ hàng thật: seed tồn đủ lớn; sau khi chạy kiểm tra **0 oversell** (tồn không âm, `stock_levels.reserved` ≤ `on_hand`, đối soát tồn kho), rồi huỷ/dọn đơn load test.
-- Chưa chạy: cần môi trường staging (ADR-018) và cài k6 trên máy phát tải.
+- **Ngưỡng tải khi mở bán:** [ADR-052](../19-adr/ADR-052-sme-load-targets.md), [ADR-060](../19-adr/ADR-060-launch-gates.md).
+- **Số đo gần nhất** (Docker, chưa phải nghiệm thu) và việc còn lại: [modernization-roadmap P0-3](../20-roadmap/modernization-roadmap.md#p0-3-đo-tải-mức-mở-bán-mềm).
+- **Cách đo trên máy chủ thật:** [gate-a-runbook §4](../18-operations/gate-a-runbook.md#4-bước-2-đo-tải), kịch bản `scripts/load/storefront.js`.
+- **Đo nhanh độ trễ trên máy dev** khi nghi có hồi quy: `scripts/load/smoke-pages.sh`, `scripts/bench/storefront-nfr.sh`. Script báo không đạt khi có response ngoài 2xx (Storefront API giới hạn theo IP nên vượt ngưỡng sẽ nhận 429).
