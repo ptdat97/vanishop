@@ -92,6 +92,21 @@ it('chọn nhiều plugin rồi cài, kích hoạt, tắt và gỡ từ cùng m�
     $this->assertDatabaseMissing('plugins', ['id' => 'fixture.second']);
 });
 
+it('lọc plugin hệ thống và plugin bổ sung', function () {
+    $this->actingAs(T::staff(['admin.access', 'extension.plugins.view']), 'staff');
+    $root = FixturePlugins::write(['First' => ['id' => 'fixture.first', 'provider' => SchedulingPluginProvider::class]]);
+    $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($root));
+    app()->instance(ManifestRepository::class, new ManifestRepository(base_path('custom/plugin-base'), $root));
+
+    visit('/admin/plugins')
+        ->assertSee('vani.cod')->assertSee('fixture.first')
+        ->click('#plugin-origin')->click('[role="option"]:has-text("Bổ sung")')
+        ->assertSee('fixture.first')->assertDontSee('vani.cod')
+        ->click('#plugin-origin')->click('[role="option"]:has-text("Hệ thống")')
+        ->assertSee('vani.cod')->assertDontSee('fixture.first')
+        ->assertNoJavaScriptErrors();
+});
+
 it('thêm và thu hồi khóa storefront trong Admin mà không hiện lại giá trị', function () {
     $key = bin2hex(random_bytes(32));
     $id = substr(hash('sha256', $key), 0, 24);

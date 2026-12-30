@@ -172,6 +172,8 @@ async function runBulk(action: BulkAction): Promise<void> {
 
 const q = ref('');
 const kind = ref('');
+/** Hệ thống: `vani:install` tự cài và bật (manifest `bundled`); bổ sung: cửa hàng tự chọn. */
+const origin = ref('');
 const status = ref('');
 
 const shown = computed(() => {
@@ -190,9 +192,15 @@ const shown = computed(() => {
                     text.toLowerCase().includes(term),
                 )
             ) &&
+            (!origin.value || plugin.bundled === (origin.value === 'system')) &&
             (!kind.value || plugin.kind === kind.value) &&
             (!status.value || plugin.status === status.value),
     );
+});
+
+const origins = labelOptions({
+    system: t('extension::admin.plugins_index.system'),
+    optional: t('extension::admin.plugins_index.optional'),
 });
 
 const usedKinds = computed(() =>
@@ -250,6 +258,20 @@ const columns = [
                     t('extension::admin.plugins_index.name_id_description_author')
                 "
             />
+
+            <div class="w-48">
+                <Select
+                    id="plugin-origin"
+                    v-model="origin"
+                    :options="origins"
+                    :empty-label="
+                        t('extension::admin.plugins_index.all_origins')
+                    "
+                    :aria-label="
+                        t('extension::admin.plugins_index.origin')
+                    "
+                />
+            </div>
 
             <div class="w-48">
                 <Select
