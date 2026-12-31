@@ -158,7 +158,7 @@ Extension point public được đánh version theo **SemVer của API cho plugi
 | Mọi thay đổi của phần `experimental` (`#[PluginApi(PluginApi::EXPERIMENTAL)]`, hook `stability: experimental`); `experimental` → `stable` | Minor |
 | Sửa internal | Bất kỳ lúc nào |
 
-- Extension contract có thể khai báo `REQUIRED` (`at_least_one`/`exactly_one`): Core từ chối tắt implementation cuối cùng (Designed, [commerce-kernel §5](../02-architecture/commerce-kernel.md)).
+- Module sở hữu extension contract khai báo mức bắt buộc bằng `Extensions::requires()` (`Requirement::AtLeastOne`/`ExactlyOne`): Core từ chối tắt implementation cuối cùng (**Implemented**, [commerce-kernel §5](../02-architecture/commerce-kernel.md)).
 - Plugin khai báo `requires.extension_api: "^1.0"`. Loader từ chối bật plugin không tương thích (`incompatible_extension_api`) ([plugin-system](../05-plugin/plugin-system.md)). **Implemented** 0.5.1.
 - Deprecation: class `#[PluginApi(deprecated: '…')]`, hằng/method `#[\Deprecated]` (PHP), hook khoá `deprecated` trong `hooks.php`. Plugin nghe hook deprecated → log `vani.deprecation`; `vani:plugin:doctor` cảnh báo `deprecated_usage` (quét tĩnh, kèm file:dòng). **Implemented** 0.5.2.
 - Thực tế 0.4.x: một số thay đổi phá vỡ đã ra ở bản vá (0.4.21–0.4.27). Từ 0.5.1, mức tăng do `PluginApiSnapshotTest` kiểm tự động trên `extension_api`.

@@ -109,4 +109,4 @@ interface Notifier
 
 ## 7. Chưa có
 
-Mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.
+Chiến dịch marketing.
