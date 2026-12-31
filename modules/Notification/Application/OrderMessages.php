@@ -40,12 +40,13 @@ final class OrderMessages
     public function placed(OrderData $order): NotificationRequest
     {
         $exchange = $order->source === 'exchange';
+        $items = $this->items->forOrder($order->id);
 
         return $this->request($order, $exchange ? 'exchange_placed' : 'order_placed', "order_placed:{$order->id}", [
-            'items' => $this->items->forOrder($order->id),
+            'items' => $items->text,
             'payment_note' => $exchange ? '' : $this->awaitingPayment($order),
             ...($exchange ? ['original_order_number' => $this->originalNumber($order)] : []),
-        ]);
+        ], $items->images);
     }
 
     /** Lý do nhân viên ghi là nội bộ; chỉ nói khi đơn tự huỷ vì quá hạn thanh toán, việc khách không tự biết được. */
@@ -63,10 +64,12 @@ final class OrderMessages
      */
     public function updated(OrderData $order, string $changeId, string $kind, int $difference): NotificationRequest
     {
+        $items = $this->items->forOrder($order->id);
+
         return $this->request($order, 'order_updated', "order_updated:{$changeId}", [
             'change' => __("notification::messages.order_updated.changes.{$kind}", [], $this->locale($order)),
-            ...$this->changeVariables($order, $difference),
-        ]);
+            ...$this->changeVariables($order, $items, $difference),
+        ], $items->images);
     }
 
     /**
@@ -74,14 +77,14 @@ final class OrderMessages
      *
      * @return array{items: string, total_note: string, payment_note: string}
      */
-    private function changeVariables(OrderData $order, int $difference): array
+    private function changeVariables(OrderData $order, OrderItems $items, int $difference): array
     {
         $locale = $this->locale($order);
         $money = fn (int $amount): string => $this->money->format(Money::of($amount, $order->currencyCode), $locale);
         $text = fn (string $key, array $replace = []): string => __("notification::messages.order_updated.{$key}", $replace, $locale);
 
         return [
-            'items' => $this->items->forOrder($order->id),
+            'items' => $items->text,
             'total_note' => $difference === 0 ? '' : $text($difference > 0 ? 'total_increased' : 'total_decreased', ['amount' => $money(abs($difference))]),
             'payment_note' => match (true) {
                 $order->dueOnDelivery > 0 => $text('due_on_delivery', ['amount' => $money($order->dueOnDelivery)]),
@@ -122,10 +125,10 @@ final class OrderMessages
 
         return $this->request($order, $type === 'shipment_delivered' && $remaining['undelivered'] ? 'shipment_part_delivered' : $type, $key, [
             'carrier' => $shipment->carrierLabel, 'tracking_number' => (string) $shipment->trackingNumber,
-            'shipment_items' => $items,
-            'package_note' => $split ? __('notification::messages.shipment.package', ['items' => $items], $locale) : '',
+            'shipment_items' => $items->text,
+            'package_note' => $split ? __('notification::messages.shipment.package', ['items' => $items->text], $locale) : '',
             'remaining_note' => $remaining['coming'] ? __('notification::messages.shipment.remaining', [], $locale) : '',
-        ]);
+        ], $items->images);
     }
 
     /**
@@ -152,7 +155,9 @@ final class OrderMessages
     /** Hàng hoàn về đã bỏ khỏi đơn, phần đã giao là đơn cuối cùng. */
     public function settled(OrderData $order, string $settlementId, int $difference): NotificationRequest
     {
-        return $this->request($order, 'order_settled', "order_settled:{$settlementId}", $this->changeVariables($order, $difference));
+        $items = $this->items->forOrder($order->id);
+
+        return $this->request($order, 'order_settled', "order_settled:{$settlementId}", $this->changeVariables($order, $items, $difference), $items->images);
     }
 
     /** Hướng dẫn khách tự trả tiền (tài khoản, nội dung chuyển khoản, hạn trả). Cổng online không có hướng dẫn thì chỉ để nhân viên chép. */
@@ -192,12 +197,14 @@ final class OrderMessages
         }
         $text = fn (string $key, string $value): string => $value === '' ? '' : __("notification::messages.return_updated.{$key}", ['value' => $value], $this->locale($order));
 
+        $items = $this->items->forReturn($order->id, $return);
+
         return $this->request($order, "return_{$return->status}", "return_{$return->status}:{$return->id}", [
             'return_number' => $return->number,
-            'return_items' => implode("\n", array_map(fn (array $line): string => "- {$line['quantity']} × {$line['name']} ({$line['sku']})", $return->lines)),
+            'return_items' => $items->text,
             'return_address' => $return->status === 'approved' ? $text('address', $this->returnAddress->forOrder($order->id)) : '',
             'reject_reason' => $return->status === 'rejected' ? $text('reject_reason', trim((string) (array_last($return->events)['note'] ?? ''))) : '',
-        ]);
+        ], $items->images);
     }
 
     /** Đơn trả trước chưa có tiền: cửa hàng chưa chuẩn bị hàng, quá hạn thì đơn tự huỷ. */
@@ -224,8 +231,9 @@ final class OrderMessages
 
     /**
      * @param  array<string, string>  $extra
+     * @param  array<string, string>  $itemImages
      */
-    private function request(OrderData $order, string $type, string $key, array $extra = []): NotificationRequest
+    private function request(OrderData $order, string $type, string $key, array $extra = [], array $itemImages = []): NotificationRequest
     {
         $locale = $this->locale($order);
 
@@ -243,7 +251,7 @@ final class OrderMessages
             'import_duties_note' => $order->currencyCode === StoreCurrency::code() ? '' : __('notification::messages.import_duties_note', [], $locale),
             'order_url' => LocalizedUrls::route('storefront.track', ['number' => $order->number], $locale),
             ...$extra,
-        ]);
+        ], itemImages: $itemImages);
     }
 
     private function locale(OrderData $order): string

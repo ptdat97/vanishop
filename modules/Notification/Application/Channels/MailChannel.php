@@ -19,6 +19,9 @@ use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
  */
 final class MailChannel implements NamedChannel, NotificationChannel
 {
+    /** Ảnh từng món (`NotificationRequest::$itemImages`), đưa vào dữ liệu của `MessageSending` cho khung HTML. */
+    public const string ITEM_IMAGES = 'item_images';
+
     public function code(): string
     {
         return 'mail';
@@ -41,7 +44,7 @@ final class MailChannel implements NamedChannel, NotificationChannel
         }
 
         try {
-            Mail::raw((string) $message->body, function (Message $mail) use ($message): void {
+            Mail::send(['raw' => (string) $message->body], [self::ITEM_IMAGES => $message->meta[self::ITEM_IMAGES] ?? []], function (Message $mail) use ($message): void {
                 $mail->to((string) $message->recipient->email)->subject((string) $message->subject);
                 $mail->getHeaders()->addTextHeader('X-Vani-Notification', $message->idempotencyKey);
             });

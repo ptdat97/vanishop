@@ -47,7 +47,7 @@ final class AlertStaffOfNewOrder
             'customer_name' => $order->recipient['full_name'],
             'order_number' => $order->number,
             'total' => $money($order->totalAmount),
-            'items' => $this->items->forOrder($order->id),
+            'items' => $this->items->forOrder($order->id)->text,
             'payment_note' => $order->dueOnDelivery > 0
                 ? __('notification::messages.staff_order_placed.due_on_delivery', ['amount' => $money($order->dueOnDelivery)], $locale)
                 : __('notification::messages.staff_order_placed.'.($order->paymentStatus === 'paid' ? 'paid' : 'awaiting_payment'), [], $locale),

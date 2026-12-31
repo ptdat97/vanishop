@@ -16,6 +16,7 @@ final readonly class NotificationRequest
     /**
      * @param  string  $key  khoá idempotency của sự việc (vd. "order_placed:123"); cùng key + kênh chỉ gửi một lần
      * @param  array<string, scalar|null>  $variables  biến cho template: {{ order_number }}…
+     * @param  array<string, string>  $itemImages  ảnh từng món cho bản HTML của email: dòng danh sách trong nội dung (không có `- `) => URL ảnh. Mẫu tin vẫn chỉ là chữ; dòng không khớp thì không có ảnh
      */
     public function __construct(
         public string $type,
@@ -23,5 +24,6 @@ final readonly class NotificationRequest
         public Recipient $recipient,
         public array $variables,
         public string $category = self::TRANSACTIONAL,
+        public array $itemImages = [],
     ) {}
 }

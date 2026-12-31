@@ -91,7 +91,7 @@ it('lỗi tạm thời: thử lại một lần rồi mới chuyển kênh; kên
 it('mọi kênh đều lỗi: tin cuối ở trạng thái lỗi để nhân viên gửi lại', function () {
     ($this->oneByOne)(['mail', 'sms']);
     FakeSmsChannel::$results = [SendResult::permanent('blocked')];
-    Mail::shouldReceive('raw')->andThrow(new RuntimeException('smtp down'));
+    Mail::shouldReceive('send')->andThrow(new RuntimeException('smtp down'));
     Queue::fake();
     ($this->notify)();
     $run = fn (string $channel) => (new SendNotificationJob((int) NotificationLog::query()->where('channel', $channel)->value('id')))->handle(app(ChannelRegistry::class), app(CustomerMessages::class), app(DeliveryFallback::class));

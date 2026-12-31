@@ -36,6 +36,7 @@ flowchart LR
 - **Email HTML theo giao diện cửa hàng:** mẫu tin vẫn chỉ là chữ. Lúc gửi, `ApplyMailTheme` (Storefront, nghe `MessageSending` của Laravel) thêm bản HTML cho **mọi** email chỉ có chữ: tin đơn hàng, tài khoản, mã xác thực, thư nhân viên, tin của plugin. Email đã có HTML thì giữ nguyên; bản chữ luôn đi kèm; dựng HTML lỗi thì vẫn gửi bản chữ.
   - Khung (`storefront::mail.message`): logo cửa hàng (chưa đặt thì tên cửa hàng), màu và góc bo từ token theme (chỉ nhận màu hex và góc bo `px`), địa chỉ, điện thoại, email từ Đầu & chân trang theo ngôn ngữ của mẫu tin.
   - Nội dung (`MailBody`): dòng `- …` thành danh sách; dòng kết thúc bằng link tới host của cửa hàng (`Xem đơn (ghi chú): https://…`) thành nút, nhãn quá 30 ký tự thì giữ câu văn và nút ghi "Mở liên kết"; phần sau dòng chỉ có `—` là chữ nhỏ. Link ra ngoài cửa hàng không bao giờ thành nút, vì tên hay lý do khách nhập có thể chứa link.
+  - Ảnh món: tin về đơn, kiện hàng và đổi/trả gửi khách hiện ảnh lúc đặt cạnh tên món. Bên tạo tin truyền `NotificationRequest::$itemImages` (dòng danh sách, không có `- ` => URL ảnh); chỉ kênh `mail` lưu vào `meta.item_images` của nhật ký. Mẫu tin và bản chữ không có ảnh; dòng không khớp thì chỉ có chữ. Email báo nhân viên không kèm ảnh. Ảnh dùng định dạng của Thư viện ảnh: bật `vani.media-webp` thì Outlook cổ điển trên Windows không hiện được ảnh WebP.
 - **Link huỷ nhận tin (0.5.85):** tin `marketing` gửi qua email có biến `{{ unsubscribe_url }}` (`CustomerAccounts::unsubscribeUrl`). Mẫu không đặt biến này thì Core tự thêm một dòng cuối email (`notification::messages.unsubscribe_footer`), nên tin marketing của Core hay plugin đều không thiếu cách huỷ (Nghị định 91/2020).
 - Lỗi xếp hàng tin không làm hỏng nghiệp vụ (listener bắt lỗi, ghi log).
 
@@ -84,7 +85,7 @@ interface NamedChannel                   // tuỳ chọn: tên kênh hiện tron
 interface Notifier
 {
     /** @return list<string> kênh đã xếp hàng */
-    public function notify(NotificationRequest $request): array;  // type, key, Recipient, variables, category
+    public function notify(NotificationRequest $request): array;  // type, key, Recipient, variables, category, itemImages
 }
 ```
 
@@ -106,4 +107,4 @@ interface Notifier
 
 ## 7. Chưa có
 
-Ảnh sản phẩm trong email, xem trước email ở màn sửa mẫu, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.
+Xem trước email ở màn sửa mẫu, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.

@@ -1209,7 +1209,8 @@ class Modules\Inventory\Events\StockTransferShipped
 class Modules\Notification\Contracts\Data\NotificationRequest
   const TRANSACTIONAL = 'transactional'
   const MARKETING = 'marketing'
-  __construct(string $type, string $key, Modules\Notification\Contracts\Data\Recipient $recipient, array $variables, string $category = 'transactional')
+  __construct(string $type, string $key, Modules\Notification\Contracts\Data\Recipient $recipient, array $variables, string $category = 'transactional', array $itemImages = array (
+))
 class Modules\Notification\Contracts\Data\NotificationType
   __construct(string $code, string $label, array $variables = array (
 ), array $defaults = array (
@@ -1296,7 +1297,7 @@ class Modules\Ordering\Contracts\Data\OrderLineData
   __construct(int $id, int $variantId, string $sku, string $productName, int $quantity, int $totalAmount = 0, array $variantOptions = array (
 ), ?string $brandName = NULL, array $options = array (
 ), int $unitAmount = 0, int $refundableFeeAmount = 0, int $subtotalAmount = 0, int $discountAmount = 0, int $taxRateBp = 0, int $taxAmount = 0, array $components = array (
-), ?array $customs = NULL)
+), ?array $customs = NULL, ?string $imageUrl = NULL)
   stockQuantities(int $quantity): array
 class Modules\Ordering\Contracts\Data\OrderLineDraft
   __construct(int $variantId, string $sku, string $productName, array $variantOptions, ?string $imageUrl, int $quantity, int $unitAmount, ?int $compareAtAmount, int $subtotalAmount, int $discountAmount, int $totalAmount, int $taxRateBp, int $taxAmount, ?int $brandId = NULL, ?string $brandName = NULL, array $options = array (

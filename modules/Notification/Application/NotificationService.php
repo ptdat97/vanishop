@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Lang;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\Customers;
 use Modules\Extension\Facades\Hook;
+use Modules\Notification\Application\Channels\MailChannel;
 use Modules\Notification\Contracts\Data\NotificationRequest;
 use Modules\Notification\Contracts\Data\Recipient;
 use Modules\Notification\Contracts\NotificationCatalog;
@@ -185,6 +186,11 @@ final class NotificationService implements Notifier
             $body = rtrim($body)."\n\n—\n".__('notification::messages.unsubscribe_footer', ['url' => $variables['unsubscribe_url']], $request->recipient->locale ?? StoreLocale::default());
         }
 
+        $meta = $template->meta === null ? null : TemplateRenderer::renderArray($template->meta, $variables);
+        if ($channel->code() === 'mail' && $request->itemImages !== []) {
+            $meta[MailChannel::ITEM_IMAGES] = $request->itemImages;
+        }
+
         $inserted = DB::table('notification_logs')->insertOrIgnore([
             'idempotency_key' => $key,
             'group_key' => $group,
@@ -197,7 +203,7 @@ final class NotificationService implements Notifier
             'recipient' => $this->address($request->recipient, $channel->code()),
             'subject' => TemplateRenderer::render($template->subject, $variables),
             'body' => $body,
-            'meta' => $template->meta === null ? null : json_encode(TemplateRenderer::renderArray($template->meta, $variables), JSON_UNESCAPED_UNICODE),
+            'meta' => $meta === null ? null : json_encode($meta, JSON_UNESCAPED_UNICODE),
             'status' => match (true) {
                 $skipReason !== null => NotificationLog::SKIPPED,
                 $standby => NotificationLog::STANDBY,

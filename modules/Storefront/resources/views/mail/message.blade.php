@@ -28,8 +28,9 @@
 @endif
 @elseif ($block['type'] === 'list')
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;">
+@php($hasImages = array_intersect_key($images, array_flip($block['items'])) !== [])
 @foreach ($block['items'] as $item)
-<tr><td style="padding:10px 0;border-bottom:1px solid {{ $colors['border'] }};{{ $font }}font-size:16px;line-height:24px;color:#181816;word-break:break-word;">{{ $item }}</td></tr>
+<tr>@if ($hasImages)<td width="68" valign="top" style="width:68px;padding:10px 0;border-bottom:1px solid {{ $colors['border'] }};">@isset($images[$item])<img src="{{ $images[$item] }}" alt="" width="56" style="display:block;width:56px;height:auto;border:0;border-radius:{{ $radius }};">@endisset</td>@endif<td style="padding:10px 0;border-bottom:1px solid {{ $colors['border'] }};{{ $font }}font-size:16px;line-height:24px;color:#181816;word-break:break-word;">{{ $item }}</td></tr>
 @endforeach
 </table>
 @else

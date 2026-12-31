@@ -24,7 +24,7 @@ final class ApplyMailTheme
         }
 
         try {
-            $event->message->html($this->theme->html((string) $event->message->getSubject(), $text));
+            $event->message->html($this->theme->html((string) $event->message->getSubject(), $text, (array) ($event->data['item_images'] ?? [])));
         } catch (Throwable $exception) {
             report($exception);
         }

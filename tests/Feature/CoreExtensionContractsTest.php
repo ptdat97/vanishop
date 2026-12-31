@@ -79,7 +79,7 @@ NotificationChannelContract::define(
     fn () => new OutgoingMessage(1, 'order_placed:1:mail', 'order_placed', new Recipient(email: 'lan@example.com'), 'Tiêu đề', 'Nội dung', [], 1),
     new Recipient(phone: '+84912345678'),
     succeed: fn () => null,
-    failTemporarily: fn () => Mail::shouldReceive('raw')->andThrow(new TransportException('SMTP down')),
+    failTemporarily: fn () => Mail::shouldReceive('send')->andThrow(new TransportException('SMTP down')),
 );
 
 OtpSenderContract::define(

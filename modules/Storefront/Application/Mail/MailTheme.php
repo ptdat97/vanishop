@@ -33,7 +33,10 @@ final class MailTheme
         private readonly StoreShare $share,
     ) {}
 
-    public function html(string $subject, string $text): string
+    /**
+     * @param  array<string, mixed>  $itemImages  dòng danh sách trong `$text` (không có `- `) => URL ảnh món
+     */
+    public function html(string $subject, string $text, array $itemImages = []): string
     {
         $locale = App::getLocale();
         $tokens = $this->themes->tokens();
@@ -52,6 +55,7 @@ final class MailTheme
             'colors' => [...$colors, 'on_primary' => self::readableOn($colors['primary'])],
             'radius' => preg_match('/^\d{1,2}px$/', $tokens['radius'] ?? '') === 1 ? $tokens['radius'] : '8px',
             'blocks' => MailBody::blocks($text, self::storeHosts()),
+            'images' => array_filter(array_map(PageMeta::absoluteUrl(...), $itemImages)),
             'contacts' => array_values(array_filter(
                 [$footer['contact_address'] ?? null, $footer['contact_phone'] ?? null, $footer['contact_email'] ?? null],
                 fn (mixed $value): bool => is_string($value) && $value !== '',
