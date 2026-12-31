@@ -55,7 +55,7 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 | Tình huống | Cơ chế |
 |---|---|
 | Nhiều khách cùng mua SKU cuối | Pessimistic lock `SELECT … FOR UPDATE` trên `stock_levels`, khoá theo thứ tự `(location_id, variant_id)` tăng dần để tránh deadlock ([inventory](../08-inventory/inventory.md)) |
-| Flash sale | *Planned* — cổng chặn bằng counter Redis `DECRBY` trước khi vào transaction DB (chưa có; hiện chỉ dùng khoá dòng ở trên) |
+| Flash sale | Khoá dòng ở trên; counter Redis chặn trước [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật) |
 | Admin sửa cùng một bản ghi | Optimistic lock: cột `lock_version`, `UPDATE … WHERE id = ? AND lock_version = ?`, hoặc khoá dòng rồi so `lock_version`; lệch thì không ghi. Form Admin nhận lỗi ở trường `lock_version` (422); đơn và đổi/trả trả `409 order.stale`, `409 return.stale` |
 | Hai IPN đến cùng lúc | Unique `(gateway, gateway_transaction_id, type, status)` + khoá dòng `payments`; khác trạng thái có thể tiến triển payment state machine |
 | Nhiều lượt thanh toán của một đơn (thanh toán lại) cùng báo đã trả | Ghi nhận tiền và thanh toán lại khoá **mọi** dòng `payments` của đơn theo id tăng dần; lượt thắng huỷ lượt còn chờ, lượt về sau tự hoàn/huỷ giữ tiền |

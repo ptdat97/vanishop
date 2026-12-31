@@ -1,10 +1,10 @@
 # Fulfillment & Shipment
 
-> Trạng thái: **Partially Implemented (slice 9)**. Ở lại Core, làm gọn cho SME bằng giao diện: [ADR-043](../19-adr/ADR-043-fulfillment-stays-in-core.md). Vai trò ODO đang hoãn ([ADR-007](../19-adr/ADR-007-erp-integration.md)), nên chỉ có chế độ xử lý nội bộ.
+> Trạng thái: **Implemented** (slice 9). Ở lại Core, làm gọn cho SME bằng giao diện: [ADR-043](../19-adr/ADR-043-fulfillment-stays-in-core.md). Vai trò ODO đang hoãn ([ADR-007](../19-adr/ADR-007-erp-integration.md)), nên chỉ có chế độ xử lý nội bộ.
 >
 > **Đã có:** module `modules/Fulfillment`: `shipments` (theo location, carrier, mã vận đơn unique theo carrier, COD, `lock_version`), `shipment_lines`, `shipment_events` (append-only, unique `(shipment_id, event_id)` chống webhook trùng); trạng thái chuẩn hoá chỉ đi tiến (webhook cũ/sai thứ tự được lưu vết nhưng không làm lùi); `ShippingCarrier` (tag `vani.shipping.carriers`) + `CarrierCapabilities` (đặt tự động, webhook, huỷ); carrier Core `manual` (nhân viên nhập mã vận đơn, cập nhật trạng thái); `SourcingStrategy` mặc định **`reserved_locations`** (giao từ đúng kho đã giữ hàng lúc đặt, một vận đơn mỗi kho — thay cho `priority_first_fit`, vì Inventory đã chọn kho theo priority khi giữ hàng); đơn xác nhận → tự tạo vận đơn → đơn `processing` (`core.fulfillment.auto_create`; tạo vận đơn khoá dòng đơn trước — các lần tạo song song từ listener, nút, hàng loạt xếp hàng, lần sau bị từ chối `shipment.exists`; đơn vừa huỷ không có vận đơn); đặt vận đơn qua API hãng bằng job sau commit (`BookShipmentJob`, thử 3 lần → `booking_failed`); webhook chung `/api/shipping/{carrier}/webhook`; `fulfillment_status` của đơn tính lại sau mỗi thay đổi; **commit giữ hàng khi mọi vận đơn đã rời kho**; hàng hoàn về → nhập lại kho (`InventoryReturns`, movement `return`; gộp theo SKU — cùng SKU ở nhiều dòng đơn khác tuỳ chọn nhập đủ, một biến động mỗi SKU; chống trùng theo vận đơn + kho + SKU); giao thành công có COD → Payment ghi `cod_collected`; `vani:orders:complete-delivered` (mỗi giờ: giao hết + quá số ngày đổi trả ở Admin → `completed`); đơn huỷ → huỷ vận đơn chưa lấy hàng; Admin → Giao hàng (vận đơn chia tab hàng đợi kèm số đếm — `ShipmentQueue`: chờ đặt hãng, chờ bàn giao, đang giao, giao không thành, đang hoàn, rồi các trạng thái kết thúc; số đếm theo bộ lọc đơn/plugin, không theo tab — L116; nhập mã, cập nhật trạng thái, huỷ, tạo lại) + panel "Giao hàng" trên trang đơn; bộ contract test `ShippingCarrierContract`; E2E browse → giỏ → COD → giao → hoàn tất.
 >
-> **Chưa có:** `FulfillmentMethod` (chỉ có giao hàng; nhận tại cửa hàng là plugin), chuyển giữ hàng giữa kho khi sourcing khác kho đã giữ, chế độ `external` (Integration API), COD chia theo vận đơn khi một đơn giữ hàng ở nhiều kho (toàn bộ COD ở vận đơn đầu; tách kiện bằng tay thì COD đã theo giá trị từng kiện — 0.5.36), đổi địa chỉ đồng bộ sang hãng khi vận đơn đã đặt, in nhãn hàng loạt.
+> **Giới hạn đã biết** (nhận tại cửa hàng, chuyển hàng đã giữ giữa các kho, in nhãn hàng loạt: [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật)): chế độ `external` đang đóng băng; COD chưa chia theo vận đơn khi một đơn giữ hàng ở nhiều kho (toàn bộ COD ở vận đơn đầu; tách kiện bằng tay thì COD đã theo giá trị từng kiện — 0.5.36); đổi địa chỉ sau khi vận đơn đã đặt thì nhân viên báo hãng.
 
 ## 1. Trách nhiệm
 
@@ -12,9 +12,9 @@
 |---|---|
 | Shipment, shipment line, trạng thái chuẩn hoá, lịch sử | Hãng vận chuyển kết nối API (plugin `ShippingCarrier`): không làm, [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8 |
 | `SourcingStrategy` mặc định `reserved_locations` | Sourcing nâng cao, ship-from-store |
-| Giao hàng tận nơi | Nhận tại cửa hàng (BOPIS): *Designed*, cần extension point `FulfillmentMethod` |
+| Giao hàng tận nơi | Nhận tại cửa hàng: [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật) |
 | Carrier `manual` (nhập mã vận đơn); phí hãng thực tế theo kiện (`ShipmentFees`) | Phí giao cố định (`vani.shipping-flat-rate`); nhập bảng kê COD của hãng (`vani.cod-statement`) |
-| Xử lý nội bộ; chế độ `external` (hệ thống ngoài qua Integration API): *Designed*, §4 | Connector ODO (đóng băng) |
+| Xử lý nội bộ; chế độ `external` (hệ thống ngoài qua Integration API): đóng băng, §4 | Connector ODO (đóng băng) |
 
 ## 2. Contract
 
@@ -39,7 +39,7 @@ interface SourcingStrategy
 }
 ```
 
-Phí giao ở checkout là contract khác: `Checkout\Contracts\ShippingRateProvider` (plugin hãng thường cài cả hai, [shipping-carrier](../05-plugin/contracts/shipping-carrier.md)). `FulfillmentMethod` (nhận tại cửa hàng) là *Designed*, chưa có trong code ([store-omnichannel](../05-plugin/specs/store-omnichannel.md)).
+Phí giao ở checkout là contract khác: `Checkout\Contracts\ShippingRateProvider` (plugin hãng thường cài cả hai, [shipping-carrier](../05-plugin/contracts/shipping-carrier.md)). `FulfillmentMethod` (nhận tại cửa hàng) chưa có trong code và chưa cần ([store-omnichannel](../05-plugin/specs/store-omnichannel.md)).
 
 Trạng thái vận đơn chuẩn hoá: `created`, `picked_up`, `in_transit`, `out_for_delivery`, `delivered`, `failed_attempt`, `returning`, `returned`, `cancelled`.
 
@@ -101,7 +101,7 @@ sequenceDiagram
 - **Sửa tay**: trang đơn → thẻ Giao hàng → "Sửa phí hãng" (kiện có mã vận đơn, `payments.confirm`; `shipments/{id}/carrier-fee`).
 - **Đối soát COD**: kiện đã đối soát là dòng `matched` nguồn `Reconciliations::SOURCE_CARRIER_COD`, tham chiếu là mã vận đơn; tuổi COD đếm kiện đã giao chưa có dòng này. Đọc file bảng kê của hãng là việc của plugin `vani.cod-statement` (chọn cột, phân loại dòng: README của plugin).
 
-## 4. Chế độ external (Designed — khi có ODO hoặc WMS)
+## 4. Chế độ external (đóng băng — khi có ODO hoặc WMS)
 
 Đối tác nhận `order.confirmed` (webhook hoặc pull), rồi gửi `acknowledgements`, `fulfillments` qua Integration API ([integration-platform §4](../11-integration/integration-platform.md)). Core vẫn giữ [BB20](../07-database/database.md#2-danh-mục-bất-biến); shipment tham chiếu dòng đơn có thật.
 

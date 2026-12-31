@@ -101,7 +101,7 @@ final class CardGateway implements PaymentGateway, CapturesLater
 | Thu | Vận đơn rời kho (`picked_up`) → `capture()` (Admin → Cài đặt → Bán hàng & thuế → "Thu tiền thanh toán online đã giữ", mặc định `shipped`); hoặc nhân viên bấm "Thu tiền". Lỗi → giữ `authorized`, Core [gửi lại hoặc đưa vào đối soát](../../10-payment/payment.md) | Trả `GatewayResult` thành công + mã giao dịch; gọi lại cùng key trả cùng mã |
 | Huỷ đơn | `void()` → payment `cancelled`, không tạo hoàn tiền | Huỷ giữ tiền; Core có thể gọi lại cùng key, trả cùng kết quả |
 
-Cổng xác nhận thu bằng IPN `paid` sau đó cũng được: Core bỏ qua bản trùng. Hết hạn giữ tiền phía cổng (thường 7 ngày): Designed.
+Cổng xác nhận thu bằng IPN `paid` sau đó cũng được: Core bỏ qua bản trùng. Core chưa theo dõi hạn giữ tiền phía cổng (thường 7 ngày); xét lại khi bật cổng có giữ tiền ([không làm khi chưa có nhu cầu thật](../../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật)).
 
 ## 5. Lỗi thường gặp
 

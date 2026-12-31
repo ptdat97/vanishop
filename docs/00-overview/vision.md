@@ -103,6 +103,7 @@ Cửa hàng bán lẻ trực tiếp cho người tiêu dùng (D2C/B2C — bán c
 - **Core đứng một mình được:** cài, tạo dữ liệu demo, build và chạy test khi không có `custom/plugin` (thử 2026-12-30). Core gồm `modules/`, theme `vani-base` và sáu plugin hệ thống ở `custom/plugin-base`.
 - **Plugin tuỳ chọn tạm dừng phát triển thêm**; repo `vanishop-plugins` giữ nguyên. Core đổi hợp đồng thì ghi CHANGELOG, plugin cập nhật sau (R38).
 - **Không kéo plugin vào Core** để bù phần thiếu: Core vẫn trung lập thị trường ([ADR-062](../19-adr/ADR-062-market-neutral-core.md)). Mục tiêu G5 và G7 cho Việt Nam chỉ đạt khi cài kèm `vanishop-plugins`.
+- **Chọn việc theo cửa hàng cần gì** (Owner, 2026-12-31): chỉ mở việc khi thiếu nó thì cửa hàng không vận hành được, sai tiền, sai hàng hoặc sai luật; không đưa vào chỉ vì hệ khác có ([§6b](../20-roadmap/reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm)).
 - Thứ tự việc: [roadmap — việc kế tiếp](../20-roadmap/roadmap.md#việc-kế-tiếp).
 
 ## 2.2 Vận hành tại Việt Nam: có người ở mỗi chốt

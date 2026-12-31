@@ -13,7 +13,7 @@
 - **Modular Monolith:** 17 module chạy trong một ứng dụng Laravel, theo thứ tự ở `config/modules.php`. Ranh giới namespace, chiều phụ thuộc và quyền sở hữu bảng được kiểm tra bởi `tests/Architecture/ModuleBoundaryTest.php`; bộ `tests/Architecture` có 150 test: 149 đạt, 1 bỏ qua (2026-12-30). Đây là bằng chứng tĩnh, không chứng minh mọi luồng runtime hay triển khai production.
 - **DDD thực dụng:** bounded context và contract tách theo nghiệp vụ; `PlaceOrder` là điều phối đồng bộ qua nhiều module trên cùng database. Không có căn cứ từ bộ architecture test hiện tại để kết luận cần viết lại ranh giới module.
 - **Microkernel và plugin:** 41 plugin (6 trong `custom/plugin-base/`, 35 trong `custom/plugin/`, repo `vanishop-plugins`) đăng ký implementation qua manifest, contract và extension point. Plugin chạy trong cùng process PHP và có quyền của ứng dụng; đây **không phải sandbox** hay hệ thống tải plugin của bên thứ ba an toàn. Extension API còn ở giai đoạn `dev`.
-- **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 còn ở mức Designed. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
+- **API-first có giới hạn rõ:** Storefront API v1 được dùng chung với storefront native; Integration API v1 có một phần endpoint đọc/ghi; Admin API v1 chưa có code, đang đóng băng. Vì vậy không mô tả toàn bộ sản phẩm là API-first.
 - **Database, transaction và concurrency:** MySQL/InnoDB là mục tiêu production; checkout và tồn kho dùng transaction/row locks, còn worker outbox dùng `FOR UPDATE SKIP LOCKED`. Cache và queue mặc định là database; Redis/Horizon dùng khi có nhiều web node, không có dự phòng: Redis lỗi thì gián đoạn ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)); không có Redis counter cho flash sale. Các cơ chế này có test concurrency, nhưng tải production chưa được đo.
 - **Ranh giới event/outbox:** event nghiệp vụ được dispatch sau commit; listener Integration sau đó ghi event feed và fan-out outbox trong transaction riêng. Đây không phải transactional outbox nguyên tử với transaction đặt đơn. Nếu process dừng giữa hai bước, reconciliation định kỳ bù các event thuộc phạm vi hỗ trợ; xem [consistency](../02-architecture/consistency.md) và [integration-platform](../11-integration/integration-platform.md).
 - **Phân loại hoàn thiện:** `Completed` nghĩa là hoàn tất trong phạm vi một cửa hàng đã chốt (bán trong nước bằng VND; bán ra nước ngoài theo [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), không có nghĩa mọi tính năng thương mại đã có. Không có module nào được xếp `Needs Refactor` chỉ dựa trên bằng chứng hiện có; các giới hạn cụ thể và việc còn thiếu được ghi ở bảng module, backlog và P0/P1/P2 bên dưới.
@@ -22,7 +22,11 @@
 
 Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), [roadmap §2](../20-roadmap/roadmap.md) và git history.
 
-**Chưa xong** (backlog [§6b](../20-roadmap/reference-parity-refactor.md)): L24, L37, L41, L47 (chạy đủ tải staging), L51 (phần còn lại của rà soát kiến trúc), L68, L76, L77, L108, L110, L117 (sửa đơn đã xong; còn đơn quốc tế, webhook), L160 (Zalo chưa chạy với tài khoản thật). Kết nối dịch vụ ngoài chưa dùng đã bỏ hẳn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); Admin API đóng băng theo Owner.
+**Trước khi mở bán:** máy chủ và MySQL thật, diễn tập khôi phục, đo tải, giám sát, rà bảo mật, nhân viên chạy đủ vòng đơn, nội dung chính sách và dữ liệu SKU — [modernization-roadmap](../20-roadmap/modernization-roadmap.md), [go-live-sme](../20-roadmap/go-live-sme.md).
+
+**Code cửa hàng còn cần, theo điều kiện:** giới hạn số tin quảng cáo mỗi khách trước khi gửi quảng cáo thường xuyên (L163); gửi thử Zalo nếu cửa hàng dùng Zalo (L160). Chi tiết: [§6b](../20-roadmap/reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm).
+
+**Không phải việc còn mở:** ý tưởng chưa ai cần ([không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật)); Admin API, AI, mở rộng Integration, ERP và ODO (Owner đóng băng); hạng mục đã loại ([ADR-033](../19-adr/ADR-033-out-of-scope.md)).
 
 ## Thang trạng thái
 
@@ -59,29 +63,29 @@ Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extensi
 
 ## Theo bounded context
 
-Tính năng đã có: [module-features](module-features.md). Contract, bảng và bất biến: `modules/<Tên>/README.md`. Bảng này chỉ ghi mức hoàn thiện và phần còn thiếu.
+Tính năng đã có: [module-features](module-features.md). Contract, bảng và bất biến: `modules/<Tên>/README.md`. Bảng này chỉ ghi phần **cửa hàng còn cần**; ý tưởng chưa có nhu cầu nằm ở danh sách [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật).
 
 | Context | Trạng thái | Còn thiếu |
 |---|---|---|
 | **Shared** | Completed | — |
-| **Identity** | Partial | SSO. Theo quyết định: không dùng 2FA (ADR-020), quyền không giới hạn theo kho |
-| **Extension** | Partial | Xuất metric `hook_duration_ms` (hiện chỉ đo trong request và cảnh báo hook chậm vào log); API còn giai đoạn `dev`, không sandbox plugin |
-| **Catalog** | Partial | Loại điều kiện bộ sưu tập tự động do plugin góp (L108), chuyển mã video (L24) |
+| **Identity** | Completed | — (không dùng 2FA theo ADR-020; quyền không giới hạn theo kho) |
+| **Extension** | Completed | — (API còn giai đoạn `dev`; không sandbox plugin, vì plugin chỉ do đội nội bộ viết) |
+| **Catalog** | Completed | — |
 | **Pricing** | Completed | — (giá theo số lượng ngoài phạm vi, [ADR-033](../19-adr/ADR-033-out-of-scope.md)) |
-| **Inventory** | Partial | Counter Redis cho flash sale ([inventory](../08-inventory/inventory.md)) |
+| **Inventory** | Completed | — |
 | **Cart** | Completed | — |
 | **Promotion** | Completed | — (kết quả campaign ở plugin `vani.reports`) |
 | **Checkout** | Completed | — (phí giao không tính VAT theo quyết định của Owner, 2026-12-30) |
-| **Ordering** | Partial | Sửa đơn quốc tế, webhook sửa đơn (L117) |
-| **Fulfillment** | Partial | Nhận tại cửa hàng (`FulfillmentMethod`, Designed), chuyển giữ hàng giữa kho, chế độ external, hãng thật (plugin, chưa chốt hãng) |
-| **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
-| **Payment** | Partial | Hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
-| **Customer** | Partial | Ngày sinh, giới tính chưa dùng để lọc khách ([customer](../03-domains/customer.md)) |
-| **Notification** | Partial | Chiến dịch marketing, giới hạn số tin quảng cáo mỗi khách (L163) ([notification §7](../03-domains/notification.md)) |
-| **Integration** | Partial (đóng băng) | Một số endpoint ghi; connector thật ([integration-platform](../11-integration/integration-platform.md)) |
-| **Storefront** | Partial | L24, L68 ([storefront](../14-storefront/storefront.md)) |
-| **Reporting** (plugin `vani.reports`) | Partial | Báo cáo khách hàng, `vani.advanced-reports` |
-| **Content** (plugin `vani.cms`) | Partial | Thẻ bài viết |
+| **Ordering** | Completed | — |
+| **Fulfillment** | Completed | — (giao tận nơi, xử lý nội bộ, vận đơn nhập tay hoặc bằng file) |
+| **Returns** | Completed | — (đổi hàng hoặc hoàn tiền) |
+| **Payment** | Completed | — (COD, chuyển khoản; cổng online chuẩn bị theo [P1-8](../20-roadmap/modernization-roadmap.md#p1-8-chuẩn-bị-cổng-thanh-toán-online)) |
+| **Customer** | Completed | — |
+| **Notification** | Partial | Giới hạn số tin quảng cáo mỗi khách (L163), cần trước khi gửi quảng cáo thường xuyên |
+| **Integration** | Đóng băng | Không mở rộng, không tính là việc còn thiếu ([ADR-007](../19-adr/ADR-007-erp-integration.md)) |
+| **Storefront** | Completed | — |
+| **Reporting** (plugin `vani.reports`) | Completed | — |
+| **Content** (plugin `vani.cms`) | Completed | — |
 
 ## API
 
@@ -92,7 +96,7 @@ Danh sách endpoint và hợp đồng: [api](../06-api/api.md) và `docs/api/ope
 | `/api/storefront/v1` | Implemented; storefront native dùng chung service, đủ cặp cho mỗi trang mua hàng. |
 | `/api/payments/{gateway}/callback`, `/api/shipping/{carrier}/webhook` | Implemented |
 | `/api/integration/v1` | Partially Implemented (đóng băng) |
-| `/api/admin/v1` | Designed |
+| `/api/admin/v1` | Chưa có (đóng băng) |
 | Route Admin (web, Inertia) | Implemented dưới `/{đường dẫn Admin}`; theo module ở [module-features](module-features.md) |
 
 ## Database

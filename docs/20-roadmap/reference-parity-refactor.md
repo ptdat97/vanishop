@@ -417,45 +417,56 @@ Thứ tự trong một đợt theo nguyên tắc của roadmap: **Correctness �
 
 > Kết nối dịch vụ ngoài (vận chuyển, đăng nhập mạng xã hội, OTP, dịch máy…): **không làm** từ 2026-12-25 ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Admin API (§3.19) vẫn đóng băng.
 
-## 6b. Giới hạn còn lại — để xử lý sau (Owner, 2026-11-05)
+## 6b. Việc cửa hàng còn cần, và việc không làm
 
-Chỉ giữ mục **còn mở hoặc làm dở**; mục đóng thì gỡ khỏi bảng, chi tiết ở [CHANGELOG-extension](../04-extension/CHANGELOG-extension.md), tài liệu gốc của chủ đề và git history. Số L không dùng lại; số tiếp theo: **L167**.
+Viết lại 2026-12-31 (Owner): danh sách theo **cửa hàng cần gì**, không theo hệ khác có gì. Một việc chỉ được coi là còn mở khi thiếu nó thì cửa hàng không vận hành được, sai tiền, sai hàng hoặc sai luật. Ý tưởng khác không ghi vào đây; khi rà soát, không báo mục [không làm](#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật) là phần thiếu.
 
-Đã đóng (rà lại 2026-12-25): mọi số từ L1 đến L149 không có trong các bảng dưới. L162, L165 đóng 2026-12-30: form đăng ký mở đúng bản chính sách đã công bố, tab Chính sách báo trang thiếu link ([roadmap](roadmap.md) đợt 2). L166 đóng 2026-12-26: địa chỉ một khuôn cho mọi nước ([ADR-062](../19-adr/ADR-062-market-neutral-core.md) mục 8). L161 đóng 2026-12-26: file dữ liệu cá nhân có phần của module và plugin ([customer](../03-domains/customer.md)). L159 đóng 2026-12-25: khách và nhân viên đăng nhập được bằng mã. L4, L11, L25, L48 đóng 2026-12-25: phần còn lại cần dịch vụ ngoài, không làm ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). L150 đóng 2026-12-25: không giao một phần kiện, khách liên hệ CSKH ([ADR-033](../19-adr/ADR-033-out-of-scope.md)). L155 đóng 2026-12-25: màn Nhật ký thao tác ([security §3](../15-security/security.md#3-audit-log)). L157 đóng 2026-12-25: ẩn danh khách xoá cả nhật ký gửi tin ([notification §5](../03-domains/notification.md#5-dữ-liệu)). L156 đóng 2026-12-25: gỡ tính năng nhân viên tạo đơn hộ ([ADR-033](../19-adr/ADR-033-out-of-scope.md)). L151 đóng 2026-12-25: thẻ "Nhắn khách" ở trang đơn ([notification §6](../03-domains/notification.md#6-admin)). L154 đóng 2026-12-25: mã QR ở trang đơn chuyển khoản ([payment §5](../10-payment/payment.md#5-cod-và-chuyển-khoản-thủ-công-core)). L153 đóng 2026-12-25: email báo đơn mới ([notification §3](../03-domains/notification.md)), số đếm Tổng quan tự cập nhật. L152 đóng 2026-12-25: mỗi đơn lưu một tài khoản nhận tiền hoàn ([payment §5](../10-payment/payment.md#5-cod-và-chuyển-khoản-thủ-công-core)). L27 đóng vì đã có trong code: địa chỉ theo quốc gia (`Countries::addressFormat()`, [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), chuẩn hoá chữ bỏ dấu dùng được cho mọi ngôn ngữ chữ Latinh. L143 đóng 2026-12-25: chênh lệch với cổng vào "Đối soát lệch". L142 đóng 2026-12-25: cảnh báo và số đo lệch tồn chỉ tính phiên đối soát mới nhất. L104 đóng 2026-12-25: thao tác hàng loạt, nhập/xuất file và trang Tổng quan đã rà xong. L141 đóng: controller plugin không tự truy vấn, test R9/D4 kiểm cả plugin.
+Việc trước khi mở bán (máy chủ, nhân viên chạy thử, nội dung, pháp lý) nằm ở [modernization-roadmap](modernization-roadmap.md) và [go-live-sme](go-live-sme.md). Số L không dùng lại; số tiếp theo: **L167**.
 
-### Chờ bên ngoài: hạ tầng thật, hoặc phụ thuộc chưa duyệt
+### Còn mở
 
-| # | Giới hạn | Nơi | Hướng xử lý |
+| # | Cửa hàng cần | Khi nào | Cách làm |
 |---|---|---|---|
-| L24 🟡 | Page builder kiểm loại và sự tồn tại của tệp; Core đọc kích thước khung MP4/WebM. Poster tự động: trình duyệt chụp khung hình khi tải video lên Thư viện (0.5.98); video Thư viện dùng được trong gallery sản phẩm, PDP hiện video có poster | Catalog, `vani.storefront-extras`, theme | Còn chuyển mã video (cần ffmpeg — Owner chưa duyệt phụ thuộc) và poster cho video tải qua API/nhập file |
-| L47 🟡 | Kịch bản k6 yêu cầu origin chỉ định và tách lượt duyệt khỏi lượt ghi. Khi bật checkout, đo số đơn thực, tỷ lệ thành công và lượt checkout bị rớt. | Vận hành | Chạy đủ tải 500 đơn/phút trên staging và đối soát tồn trước go-live; số đo tạm trên Docker: [P1-6](modernization-roadmap.md#p1-6-đo-tải-mức-chính-thức) ([operations §9](../18-operations/operations.md)). |
-| L68 🟡 | Trang dùng ảnh cắt theo điểm lấy nét ghi tag theo ảnh. Đổi hoặc đặt lại điểm lấy nét làm mới URL trong HTML và Storefront API. Thẻ gợi ý vẫn mang tag sản phẩm vì plugin khan hiếm hiển thị số tồn chính xác. | Catalog, Storefront | Chờ số liệu hit/miss của cửa hàng thật để đánh giá ngưỡng vô hiệu hoá theo tồn. |
-| L77 (2026-11-28, Core 0.5.114) | Đăng ký mà SĐT đang thuộc hồ sơ khách vãng lai khác nhưng khách chỉ chứng minh email: tài khoản tạo **chưa có SĐT** (không lấy SĐT/lịch sử đơn chưa chứng minh); đơn của hồ sơ SĐT đó chưa về tài khoản. | Customer | Khách yêu cầu thì nhân viên gộp hồ sơ ở Admin → Khách hàng. Cách khác: chọn xác minh OTP, khách chứng minh SĐT qua `vani.zalo-zns` |
-| L160 (2026-12-25) | `vani.zalo-zns` chưa chạy với Official Account thật. Còn phải kiểm: chữ ký webhook, địa chỉ cấp quyền, giờ cấm gửi (22 giờ–7 giờ) có áp cho tin đơn hàng và mã xác thực không. Nếu có, tin gửi tối hết lượt thử lại (khoảng 80 phút) sẽ báo lỗi. | `vani.zalo-zns` | Có OA, ứng dụng và mẫu được duyệt thì gửi thử ở chế độ thử nghiệm |
+| L47 | Biết máy chủ chịu được lượng đơn lúc cao điểm | Trước mở bán chính thức | Chạy đủ tải 500 đơn/phút trên staging và đối soát tồn; số đo tạm trên Docker: [P1-6](modernization-roadmap.md#p1-6-đo-tải-mức-chính-thức) ([operations §9](../18-operations/operations.md)) |
+| L163 | Không gửi quá số tin quảng cáo được phép cho một khách | Trước khi gửi quảng cáo thường xuyên | Chốt mức mỗi 24 giờ theo nghị định thay thế NĐ 91/2020, rồi chặn ở Notification |
+| L160 | Tin Zalo tới được khách | Chỉ khi cửa hàng dùng Zalo | Có OA, ứng dụng và mẫu được duyệt thì gửi thử `vani.zalo-zns`. Kiểm chữ ký webhook, địa chỉ cấp quyền, giờ cấm gửi (22 giờ–7 giờ) có áp cho tin đơn hàng và mã xác thực không; nếu có, tin gửi tối hết lượt thử lại (khoảng 80 phút) sẽ báo lỗi |
 
-### Chờ Owner chọn phạm vi hoặc nhu cầu thật
+### Không làm, chỉ xét lại khi cửa hàng gặp nhu cầu thật
 
-| # | Giới hạn | Nơi | Hướng xử lý |
-|---|---|---|---|
-| L37 🟡 | Đơn đặt trước giao từng phần và thu COD theo giá trị từng kiện. Dashboard và trang đơn báo SKU quá ngày dự kiến theo múi giờ cửa hàng; CSKH xử lý thủ công. | Inventory, Fulfillment, `vani.preorder` | Còn quy tắc cọc một phần qua `Payments` khi Owner mở luồng này. |
-| L41 🟡 | Có thẻ kho theo SKU và kho, hàng đợi sự cố giao hàng và phí hãng của kiện COD đã khớp. Reports có báo cáo tuổi COD đã giao chờ đối soát theo hãng, gợi ý nhập lại và hàng bán chậm (0.5.97). | Inventory, Fulfillment, Ordering, plugin | Sửa đơn trước giao: đổi size/màu cùng mẫu đến khi hàng rời kho (2026-12-18, [order §2.3](../09-order/order.md)); sửa phí giao, thêm hàng, đổi mẫu khác (2026-12-25) — L117. Còn giá vốn bình quân, nhãn/giao việc hàng loạt và báo cáo khách/tồn kho. Đơn mua nhiều bước (nhận một phần) và danh bạ nhà cung cấp: **Owner hoãn 2026-11-27 — chưa cần**, phiếu nhập nhanh (ô nhà cung cấp tự do) đủ dùng. Đề xuất ghi ở [plugin spec `vani.purchasing`](../05-plugin/specs/purchasing.md). |
-| L76 🟡 | Phát mã cho nhóm/tag tra khách đã nhận trong từng lô 500 và khoá mã mẫu khi phát. Mỗi mã vẫn chọn một loại phạm vi. | vani.coupon-code | ✅ Phạm vi bộ sưu tập/thương hiệu so theo id, đổi slug mã vẫn chạy (2026-12-23). Rule OR nhiều loại phạm vi chờ nhu cầu SME. |
-| L108 (2026-12-16) | Plugin chưa góp được loại điều kiện bộ sưu tập tự động (P2 — `CollectionConditionProvider`; Core giữ validation/truy vấn/cache) | Catalog, plugin | Contract cung cấp điều kiện trên read model khi có plugin cần |
-| L110 🟡 (2026-12-18) | Cài đặt bảng Admin (ẩn/hiện cột, mật độ dòng) lưu trong localStorage theo nhân viên trên từng trình duyệt — đổi máy thì về mặc định. Phiên kiểm kê lớn (`Counts/Show`): nay vẽ dần 200 dòng mỗi lần khi cuộn tới cuối (kèm nút "Hiện thêm") và có ô tìm SKU/tên — mỗi lần quét tải lại chỉ vẽ lại phần đang hiện; không dùng `useVirtualList` vì bảng dùng chung `DataTable`, dòng có ô nhập, cao không cố định. ✅ Ma trận biến thể vẽ dần 60 dòng mỗi lần, dòng có lỗi luôn hiện (2026-12-25; `useProgressiveRows`, `ShowMoreRows` dùng chung) | Shared (Admin UI), Inventory, Catalog | Lưu cài đặt bảng ở server khi cần đồng bộ nhiều máy (hoãn — dùng nội bộ) |
-| L117 (2026-12-18) | Sửa đơn trước giao: đổi size/màu cùng mẫu (giữ giá) và ✅ sửa phí giao kèm phần tăng/giảm tiền dùng chung (2026-12-25, [order §2.4](../09-order/order.md)); ✅ thêm sản phẩm/tăng số lượng (2026-12-25, order §2.5); ✅ đổi sang mẫu khác (2026-12-25, order §2.6). `vani.loyalty` tính lại điểm theo từng lần sửa. Sửa đơn chưa hỗ trợ đơn quốc tế và chưa phát webhook riêng. ✅ Khách nhận tin `order_updated` sau mỗi lần sửa hàng hoặc tiền (2026-12-25). Hoá đơn điện tử nhân viên lập tay trước khi giao không tự đổi theo đơn sửa sau đó (lập khi giao xong, mặc định, thì đúng): phải huỷ hoặc thay thế hoá đơn bằng tay. ✅ Đổi size chuyển lượt dùng suất giá theo, huỷ sau đó hoàn đúng (2026-12-23). Suất đặt riêng cho từng size vẫn tính vào size lúc mua. Đổi size chưa phát webhook Integration riêng (`order.line_variant_changed`, Integration đang đóng băng) | Ordering, Payment, Pricing, Integration | Sửa đơn xong; còn đơn quốc tế, webhook |
-| L163 (2026-12-26; (1) xong 2026-12-30) | Tin quảng cáo giữ qua đêm: (1) ✅ bên tạo tin kiểm lại điều kiện trước khi gửi (`RelevanceCheck`: nhắc giỏ, yêu thích, điểm sắp hết hạn); (2) khung giờ theo múi giờ cửa hàng, chưa theo múi giờ của khách ở nước ngoài; (3) chưa giới hạn số tin quảng cáo mỗi khách trong 24 giờ. | Notification, plugin | (2) cần khi bán ra nước ngoài; (3) chốt mức theo nghị định thay thế NĐ 91/2020 |
-| L164 (2026-12-26) | Tên, mã số thuế và địa chỉ của cửa hàng nhập ở hai nơi: cài đặt của `vani.compliance-vn` (`company_name.<ngôn ngữ>`, `registration_number`, `company_address.<ngôn ngữ>`) và cấu hình hoá đơn điện tử (`issuer_name`, `issuer_tax_code`, `issuer_address`). Sửa một nơi thì nơi kia vẫn giữ thông tin cũ. | `vani.compliance-vn`, `vani.einvoice` | Một chỗ nhập thông tin pháp nhân, hai plugin cùng đọc |
+| Việc | Cửa hàng đang làm thế nào | Xét lại khi |
+|---|---|---|
+| Ghim vị trí sản phẩm trong danh mục | Mẫu mới tự đứng đầu; nhóm hàng muốn đẩy thì dùng bộ sưu tập | Nhân viên thường xuyên cần xếp tay |
+| Chuyển mã video (L24) | Tải MP4/WebM đã xuất sẵn; ảnh bìa tự chụp khi tải lên Thư viện | Video tải lên không chạy được trên máy khách |
+| Điều kiện bộ sưu tập do plugin góp (L108) | Điều kiện sẵn có của Core, thêm/loại tay theo mã | Có plugin cần |
+| Bộ đếm Redis cho flash sale | Khoá dòng trong MySQL, không bán vượt tồn | Đo tải thật không đạt |
+| Duyệt hai bước cho chỉnh tồn, khuyến mãi, xuất dữ liệu khách | Phân quyền theo vai trò và nhật ký thao tác; riêng hoàn tiền đã có hai bước | Nhiều người cùng giữ các quyền này |
+| Sửa đơn quốc tế (L117) | Huỷ đơn, khách đặt lại | Đơn quốc tế phải sửa thường xuyên |
+| Nhận tại cửa hàng, tồn theo từng cửa hàng | Chỉ giao tận nơi | Có cửa hàng vật lý nhận khách |
+| Chuyển hàng đã giữ giữa các kho | Bán từ một kho | Bán từ nhiều kho |
+| Store credit | Đổi hàng hoặc hoàn tiền | Kế toán duyệt cách ghi số dư khách |
+| Nhãn trả hàng của hãng | Khách tự gửi, hoặc nhân viên đặt hãng tới lấy | Lượng trả hàng nhiều |
+| Cọc một phần (L37) | Trả đủ trước hoặc COD | Bán hàng đặt trước giá trị cao |
+| Hết hạn giữ tiền phía cổng | Chưa dùng cổng thanh toán giữ tiền | Bật cổng có giữ tiền |
+| Lọc khách theo ngày sinh, giới tính | Lọc theo nhóm, tag, số đơn, chi tiêu, lần mua gần nhất | Có chương trình sinh nhật |
+| Công cụ chiến dịch marketing; khung giờ gửi theo múi giờ khách (L163) | Khuyến mãi trên website, email nhắc giỏ | Gửi quảng cáo thường xuyên, hoặc bán đều ra nước ngoài |
+| Giá vốn bình quân, đơn mua nhiều bước, in nhãn hàng loạt (L41) | Phiếu nhập nhanh, giá vốn nhập tay (`vani.cost-price`); đề xuất cũ ở [`vani.purchasing`](../05-plugin/specs/purchasing.md) | Nhập hàng nhiều đợt cho một đơn mua |
+| Báo cáo khách hàng, báo cáo nâng cao | Báo cáo của `vani.reports`, xuất file | Có câu hỏi kinh doanh mà báo cáo hiện có không trả lời được |
+| Một mã giảm giá áp nhiều loại phạm vi (L76) | Tạo nhiều mã | Nhân viên thấy bất tiện |
+| Lưu cài đặt bảng Admin theo tài khoản (L110) | Lưu theo trình duyệt | Nhân viên hay đổi máy |
+| Đăng nhập nhân viên bằng SSO | Email và mật khẩu, hoặc mã | Công ty đã có hệ thống tài khoản chung |
+| Tracing, xuất số đo thời gian hook | Mã truy vết trong log, cảnh báo hook chậm, Pulse | Có sự cố không lần ra được từ log |
+| Tinh chỉnh cache thẻ gợi ý theo tồn (L68) | Làm mới theo sản phẩm | Số liệu thật cho thấy cache trượt nhiều |
 
-### Làm dần khi sửa tới file
+Đóng băng theo Owner: Admin API (§3.19), AI và agent (§3.18), phần mở rộng của Integration kèm webhook sửa đơn, kết nối ERP và ODO ([ADR-007](../19-adr/ADR-007-erp-integration.md)). Đã loại khỏi dự án: [ADR-033](../19-adr/ADR-033-out-of-scope.md).
 
-| # | Giới hạn | Nơi | Hướng xử lý |
-|---|---|---|---|
-| L51 🟡 (rà soát kiến trúc 2026-11-25; P0–P2 xong ở 0.5.82–0.5.84; số đo code cập nhật 2026-12-25) | Còn lại từ báo cáo: controller/Vue lớn (`ProductController` 704 dòng, `PriceListController` 489, `modules/Storefront/.../Design/Builder.vue` 670, `modules/Catalog/.../VariantMatrixEditor.vue` 915); đã xong 2026-12-18: PHPStan level 6, baseline về 0; trang đơn Admin tách thẻ (`Orders/Show.vue` 2083 → 431 dòng, thẻ con ở `Ordering/resources/js/Components/OrderShow/`), props thẻ trạng thái/lịch sử chuyển sang `Application/OrderShowData` (`OrderController` 678 → 552); 16 hook khai báo `vani.service.*` chưa có plugin dùng, giữ theo quyết định Owner; R10 (không đặt logic nghiệp vụ trong giao diện) chỉ kiểm bằng review. | Admin, Storefront, Catalog, Pricing, Ordering, Extension | Tách dần khi có tính năng chạm tới file, không refactor riêng; rà lại các hook `vani.service.*` khi Owner muốn thu gọn API cho plugin; thêm test grep cho R10 nếu gặp vi phạm thật. |
+### Giới hạn đã biết
 
-### Phần nhỏ còn sót của mục đã đóng
+Biết để không ngạc nhiên; không phải việc phải làm.
 
-Biết để không ngạc nhiên; chỉ làm khi có nhu cầu.
-
+- L51: file lớn (`Orders/Index.vue`, `VariantMatrixEditor.vue`, `ProductFile.php`, `ProductController`) tách dần khi có việc chạm tới, không refactor riêng. R10 chỉ kiểm bằng review.
+- L77: khách đăng ký bằng email với SĐT đang thuộc hồ sơ khách vãng lai khác thì tài khoản chưa có SĐT và chưa thấy đơn cũ. Khách yêu cầu thì nhân viên gộp hồ sơ ở Admin → Khách hàng.
+- L117: hoá đơn điện tử lập trước khi giao không tự đổi theo đơn sửa sau đó; huỷ hoặc thay thế bằng tay. Lập khi giao xong (mặc định) thì đúng. Suất giá đặt riêng cho từng size vẫn tính vào size lúc mua.
+- L164: tên, mã số thuế và địa chỉ pháp nhân nhập ở hai nơi (`vani.compliance-vn` và cấu hình `vani.einvoice`). Sửa một nơi thì phải sửa cả nơi kia.
 - L42: phí hãng của dòng bảng kê không có vận đơn chỉ nằm trong ghi chú dòng lệch.
 - L43: dữ liệu COD cũ thiếu mốc kết quả không tính vào tỷ lệ COD.
 - L59, L67: URL catalog, plugin và bài CMS tới giờ xuất bản vào sitemap theo thời hạn cache, chậm nhất khoảng 2 giờ.
@@ -465,6 +476,10 @@ Biết để không ngạc nhiên; chỉ làm khi có nhu cầu.
 - L109: cần chỉ mục trường → bộ sưu tập khi số bộ sưu tập lên hàng nghìn.
 - L130: rà thẻ GTM của cửa hàng trước khi chuyển CSP sang chặn.
 - L138: cache ở store `database` vẫn đọc từng khoá, khoảng 15 lần mỗi trang chưa có cache.
+
+### Mục đã đóng
+
+Đã đóng (rà lại 2026-12-25): mọi số từ L1 đến L149 không có ở trên. L162, L165 đóng 2026-12-30: form đăng ký mở đúng bản chính sách đã công bố, tab Chính sách báo trang thiếu link ([roadmap](roadmap.md) đợt 2). L166 đóng 2026-12-26: địa chỉ một khuôn cho mọi nước ([ADR-062](../19-adr/ADR-062-market-neutral-core.md) mục 8). L161 đóng 2026-12-26: file dữ liệu cá nhân có phần của module và plugin ([customer](../03-domains/customer.md)). L159 đóng 2026-12-25: khách và nhân viên đăng nhập được bằng mã. L4, L11, L25, L48 đóng 2026-12-25: phần còn lại cần dịch vụ ngoài, không làm ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). L150 đóng 2026-12-25: không giao một phần kiện, khách liên hệ CSKH ([ADR-033](../19-adr/ADR-033-out-of-scope.md)). L155 đóng 2026-12-25: màn Nhật ký thao tác ([security §3](../15-security/security.md#3-audit-log)). L157 đóng 2026-12-25: ẩn danh khách xoá cả nhật ký gửi tin ([notification §5](../03-domains/notification.md#5-dữ-liệu)). L156 đóng 2026-12-25: gỡ tính năng nhân viên tạo đơn hộ ([ADR-033](../19-adr/ADR-033-out-of-scope.md)). L151 đóng 2026-12-25: thẻ "Nhắn khách" ở trang đơn ([notification §6](../03-domains/notification.md#6-admin)). L154 đóng 2026-12-25: mã QR ở trang đơn chuyển khoản ([payment §5](../10-payment/payment.md#5-cod-và-chuyển-khoản-thủ-công-core)). L153 đóng 2026-12-25: email báo đơn mới ([notification §3](../03-domains/notification.md)), số đếm Tổng quan tự cập nhật. L152 đóng 2026-12-25: mỗi đơn lưu một tài khoản nhận tiền hoàn ([payment §5](../10-payment/payment.md#5-cod-và-chuyển-khoản-thủ-công-core)). L27 đóng vì đã có trong code: địa chỉ theo quốc gia (`Countries::addressFormat()`, [ADR-061](../19-adr/ADR-061-cross-border-markets.md)), chuẩn hoá chữ bỏ dấu dùng được cho mọi ngôn ngữ chữ Latinh. L143 đóng 2026-12-25: chênh lệch với cổng vào "Đối soát lệch". L142 đóng 2026-12-25: cảnh báo và số đo lệch tồn chỉ tính phiên đối soát mới nhất. L104 đóng 2026-12-25: thao tác hàng loạt, nhập/xuất file và trang Tổng quan đã rà xong. L141 đóng: controller plugin không tự truy vấn, test R9/D4 kiểm cả plugin.
 
 ## 7. Quyết định của Owner (2026-11-03)
 

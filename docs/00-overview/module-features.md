@@ -298,4 +298,4 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 
 ## Giới hạn hiện tại
 
-Thiếu so với tài liệu thiết kế, đã ghi ở [status](status.md): chưa có store credit, nhãn trả hàng của hãng, Admin API v1.
+Phần cửa hàng còn cần: [status](status.md#việc-còn-mở). Store credit, nhãn trả hàng của hãng: [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật); Admin API v1 đang đóng băng.

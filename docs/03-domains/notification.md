@@ -107,6 +107,6 @@ interface Notifier
 
 **Chép tin cho khách (L151):** trang đơn có thẻ "Nhắn khách" (quyền `customers.pii`): nút chép tin đã điền sẵn để dán vào Zalo, Messenger, SMS, cho khách không để email. Nội dung là mẫu `mail` đang bật, dựng bằng đúng biến và filter của tin tự gửi (`OrderMessages`). Chỉ hiện tin hợp tình trạng đơn: chưa giao → đã nhận đơn, và lần sửa gần nhất nếu có; đã giao cho hãng → đang giao/đã giao theo từng kiện; đã huỷ → tin huỷ; hàng hoàn → không có. Đơn trả trước chưa giao có thêm tin nhắc thanh toán hoặc đã nhận tiền; yêu cầu đổi/trả và khoản hoàn gần nhất có tin theo trạng thái lúc đó. Tắt mẫu thì mất nút. Chép không ghi vào nhật ký gửi.
 
-## 7. Chưa có
+## 7. Còn cần
 
-Chiến dịch marketing.
+Giới hạn số tin quảng cáo mỗi khách trong 24 giờ, trước khi gửi quảng cáo thường xuyên (L163). Công cụ chiến dịch marketing: [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật).

@@ -1,6 +1,6 @@
 # Plugin spec: Store Omnichannel (`vani.store-omnichannel`)
 
-> Trạng thái: **Planned** (đợt P2). Đây là yêu cầu đầu vào cho plugin.
+> Trạng thái: **Chưa cần** — [không làm khi chưa có nhu cầu thật](../../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật). Đây là yêu cầu đầu vào cho plugin khi có cửa hàng vật lý.
 
 ## Core cung cấp sẵn
 

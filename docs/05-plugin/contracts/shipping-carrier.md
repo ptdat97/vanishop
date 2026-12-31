@@ -94,4 +94,4 @@ interface ShippingCarrier
 
 - Carrier của vận đơn theo lựa chọn của khách (2026-10-02): `FulfillmentService::createForOrder()` dùng carrier có `code()` = `shippingMethod.source` của đơn (dịch vụ = `shippingMethod.code`, truyền tới `ShipmentData::$serviceCode`) nếu carrier đang bật; phí không gắn hãng (`vani.shipping-flat-rate`) hoặc carrier đã tắt → hãng mặc định ở Admin → Cài đặt (`core.fulfillment.default_carrier`). Nhân viên chỉ định carrier vẫn được ưu tiên.
 - **Không có plugin hãng vận chuyển kết nối API** ([ADR-033](../../19-adr/ADR-033-out-of-scope.md) mục 8): nhân viên xuất file cho hãng rồi nhập mã vận đơn. Contract test chạy với carrier `manual` của Core và `FakeApiCarrier` trong test Fulfillment; `CarrierAssignment` có mẫu `FakeCarrierAssignment`.
-- `FulfillmentMethod` (nhận tại cửa hàng): Designed.
+- `FulfillmentMethod` (nhận tại cửa hàng): [không làm khi chưa có nhu cầu thật](../../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật).

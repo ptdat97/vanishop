@@ -1,6 +1,6 @@
 # Observability
 
-> Trạng thái: **Partially Implemented** (Core 0.3.30). Đã có: correlation id ghi vào mọi dòng log; metric tối thiểu qua contract `Shared\Contracts\Metrics` (ghi vào Pulse), thẻ Pulse "Thương mại"; health check tổng hợp `GET /health`; cảnh báo tự động `vani:alerts:check` (§7). Chưa có: tracing, Prometheus/Grafana.
+> Trạng thái: **Partially Implemented** (Core 0.3.30). Đã có: correlation id ghi vào mọi dòng log; metric tối thiểu qua contract `Shared\Contracts\Metrics` (ghi vào Pulse), thẻ Pulse "Thương mại"; health check tổng hợp `GET /health`; cảnh báo tự động `vani:alerts:check` (§7). Tracing, Prometheus/Grafana: [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật).
 
 ## 1. Mục tiêu
 
@@ -83,7 +83,9 @@ Công cụ: Laravel Pulse (dashboard ứng dụng) + Prometheus/Grafana tự hos
 
 ## 5. Tracing
 
-- OpenTelemetry (PHP SDK) là tuỳ chọn; span cho HTTP request, query DB, job, lời gọi HTTP ra ngoài; `trace_id` = `correlation_id` để nối log với trace.
+Chưa có code, [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật). Hướng làm khi cần:
+
+- OpenTelemetry (PHP SDK); span cho HTTP request, query DB, job, lời gọi HTTP ra ngoài; `trace_id` = `correlation_id` để nối log với trace.
 - Bật sampling 10% ở production, 100% với request lỗi.
 
 ## 6. Audit và event log

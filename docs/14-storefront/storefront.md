@@ -1,6 +1,6 @@
 # Storefront
 
-> Trạng thái: **Partially Implemented** — các luồng mở bán đã có; còn L24, L68. Nghiệm thu theo môi trường: [kế hoạch production](ke-hoach-production.md).
+> Trạng thái: **Partially Implemented** — các luồng mở bán đã có, còn nghiệm thu trên hạ tầng thật. Nghiệm thu theo môi trường: [kế hoạch production](ke-hoach-production.md).
 >
 > | Phần | Trạng thái |
 > |---|---|
