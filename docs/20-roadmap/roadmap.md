@@ -158,7 +158,7 @@ Ký hiệu: ✅ có code + test · 🟡 một phần · ⬜ chưa làm.
 
 ### Phase 9. ERP connector — ❄️ đóng băng (2026-10-08)
 
-Không làm trong mục tiêu hiện tại (một cửa hàng, một người bán). Ghi lại để mở lại sau: chỉ làm khi contract tích hợp ổn định (Phase 4, 6) và Owner chốt ERP. Connector là plugin qua `Connector`/`InboundHandler`/`ExternalReferences`/`Mappings`, không đưa SDK hay logic ERP vào Core ([erp-integration](../11-integration/erp-integration.md)).
+Không làm trong mục tiêu hiện tại (một cửa hàng, một người bán). Ghi lại để mở lại sau: chỉ làm khi contract tích hợp ổn định (Phase 4, 6) và Owner chốt ERP. Connector là plugin qua `Connector`/`InboundHandler`/`ExternalReferences`, không đưa SDK hay logic ERP vào Core ([erp-integration](../11-integration/erp-integration.md)).
 
 Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-033-out-of-scope.md), 2026-10-10).
 
@@ -196,7 +196,7 @@ Phase 9 đóng băng, không nằm trong backlog.
 - [ ] Plugin P1 hoạt động trên staging với tài khoản sandbox thật.
 - [ ] Load test đạt NFR ([overview §7](../02-architecture/overview.md)); concurrency test pass. Giai đoạn SME: ngưỡng theo [ADR-052](../19-adr/ADR-052-sme-load-targets.md) (Accepted 2026-12-03). → **Một phần** (2026-10-08): latency đạt ở origin không CDN (`scripts/load/smoke-pages.sh`); kịch bản k6 `scripts/load/storefront.js` + bỏ qua rate limit cho IP phát tải (`VANI_LOAD_TEST_IPS`, chặn ở production) — chờ staging để chạy tải 500 đơn/phút.
 - [ ] Observability: dashboard, cảnh báo khẩn, correlation id xuyên suốt ([observability](../16-observability/observability.md)). → **Một phần**: correlation id trong mọi dòng log; metric tối thiểu + thẻ Pulse "Thương mại" + `GET /health` (0.3.25). Cảnh báo tự động qua email/plugin (0.3.30). Còn thiếu: tracing, gọi điện on-call.
-- [ ] Bảo mật: pentest, đường dẫn Admin bí mật + kiểm soát bù trừ của ADR-020, secret scan, backup/restore đã diễn tập ([security](../15-security/security.md), [operations](../18-operations/operations.md)). → **Một phần**: header bảo mật + `vani:security:check` (2026-10-08); diễn tập khôi phục tự động `vani:backup:drill` + cảnh báo quá hạn (2026-10-08, cần chạy lại trên production/staging với bucket thật); secret scan trong CI (2026-12-22). Còn: pentest bên thứ ba, CSP.
+- [ ] Bảo mật: pentest, đường dẫn Admin bí mật + kiểm soát bù trừ của ADR-020, secret scan, backup/restore đã diễn tập ([security](../15-security/security.md), [operations](../18-operations/operations.md)). → **Một phần**: header bảo mật + `vani:security:check` (2026-10-08); diễn tập khôi phục tự động `vani:backup:drill` + cảnh báo quá hạn (2026-10-08, cần chạy lại trên production/staging với bucket thật); secret scan trong CI (2026-12-22). CSP ở chế độ chỉ báo cáo (2026-12-22). Còn: pentest bên thứ ba, chuyển CSP sang chặn.
 - [ ] Pháp lý: một pháp nhân vận hành website bán hàng ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)), thông báo/đăng ký với Bộ Công Thương, chính sách, consent ([vietnam-localization](../03-domains/vietnam-localization.md)).
 - [ ] Staging/production đặt tại VN tại nhà cung cấp Owner chọn ([ADR-018](../19-adr/ADR-018-infrastructure-vietnam.md)).
 

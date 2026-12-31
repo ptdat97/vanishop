@@ -41,7 +41,7 @@ VaniShop ưu tiên mô hình SME trước: giao diện quản trị đơn giản
 
 ## Trạng thái hiện tại
 
-Snapshot source ngày 2026-12-25: Core `0.5.248`, Extension API `1.110.0`, 17 module và 39 plugin (33 plugin ở repo `vanishop-plugins`). Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
+Snapshot source ngày 2026-12-31: Core `0.5.248`, Extension API `1.110.0`, 17 module và 41 plugin (35 plugin ở repo `vanishop-plugins`). Extension API vẫn ở giai đoạn `dev`; API Admin v1 chưa triển khai, Integration API v1 mới có một phần endpoint. Plugin chạy cùng process PHP, không phải sandbox.
 
 **Chưa sẵn sàng mở bán production.** Còn cần xác minh tích hợp được chọn trên sandbox/OA thật, load test staging, pentest/CSP, diễn tập khôi phục trên hạ tầng/bucket thực, điều kiện pháp lý và hosting. Tình trạng theo module/plugin, P0/P1/P2 và bằng chứng nằm trong [docs/00-overview/status.md](docs/00-overview/status.md); lịch sử API plugin ở [CHANGELOG-extension](docs/04-extension/CHANGELOG-extension.md).
 
@@ -351,7 +351,7 @@ git clone https://github.com/ptdat97/vanishop.git
 cd vanishop
 ```
 
-Repo này gồm Core và 6 plugin hệ thống, chạy được một mình. 33 plugin khác (báo cáo, khuyến mãi, nhiều kho…) nằm ở repo `vanishop-plugins` ([ADR-063](docs/19-adr/ADR-063-optional-plugins-separate.md)), gồm cả VAT, danh mục tỉnh/phường, số điện thoại và quy định pháp luật của Việt Nam: cửa hàng ở Việt Nam cần repo này ([ADR-064](docs/19-adr/ADR-064-market-plugins-optional.md)). Cần chúng thì clone vào `custom/plugin` trước khi cài dependencies:
+Repo này gồm Core và 6 plugin hệ thống, chạy được một mình. 35 plugin khác (báo cáo, khuyến mãi, nhiều kho…) nằm ở repo `vanishop-plugins` ([ADR-063](docs/19-adr/ADR-063-optional-plugins-separate.md)), gồm cả VAT, danh mục tỉnh/phường, số điện thoại và quy định pháp luật của Việt Nam: cửa hàng ở Việt Nam cần repo này ([ADR-064](docs/19-adr/ADR-064-market-plugins-optional.md)). Cần chúng thì clone vào `custom/plugin` trước khi cài dependencies:
 
 ```bash
 git clone https://github.com/ptdat97/vanishop-plugins.git custom/plugin
