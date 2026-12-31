@@ -98,7 +98,7 @@ Cột Đợt ghi ✅ nghĩa là plugin đã có mã nguồn.
 | `vani.tracking-pixels` ✅ (GA4, Meta, GTM; server-side Meta CAPI + GA4 MP; đồng ý cookie; Storefront API cho storefront ngoài — 1.2.1) | Slot storefront, `StorefrontEnricher`, `OrderPlaced`, sự kiện `vani:cart-updated` | **Implemented** 2026-10-14 |
 | ~~`vani.search-meilisearch`~~ ⛔ đã gỡ 2026-11-12 | — | Không cần: dự án tìm kiếm bằng SQL (provider `database`) |
 | `vani.search-algolia` / `vani.search-elastic` | — (không có extension point tìm kiếm từ 0.5.63) | Không làm — dự án chỉ tìm bằng SQL |
-| `vani.recommendation` ✅ (thường mua cùng, tương tự, gợi ý mua kèm trong giỏ, đã xem gần đây, đang thịnh hành, dành cho bạn; báo cáo lượt bấm từng khối — 0.1.0, thay `vani.recently-viewed`, xem `vanishop-plugins/Recommendation/README.md`) | `ProductLinks`, `OrderStatistics`, `ProductCards`, slot storefront, `StorefrontBlock`, `ReportProvider` | **Implemented** |
+| `vani.recommendation` ✅ (gợi ý mua kèm trong giỏ từ sản phẩm liên kết, đã xem gần đây — 0.1.0, thay `vani.recently-viewed`, xem `vanishop-plugins/Recommendation/README.md`) | `ProductLinks`, `ProductCards`, slot storefront | **Implemented** |
 
 ### Tích hợp hệ thống
 | Plugin | Contract | Đợt |
