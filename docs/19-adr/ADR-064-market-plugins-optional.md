@@ -19,7 +19,7 @@ ADR-062 đưa luật từng nước ra khỏi Core, nhưng bốn plugin của Vi
 **Thư mục quyết định loại plugin; bỏ trường `bundled` của manifest.** Plugin trong `custom/plugin-base` là plugin hệ thống, `vani:install` tự cài và bật. Mọi plugin trong `custom/plugin` là plugin bổ sung, cùng một cơ chế, cài theo `VANI_INSTALL_PLUGINS` hoặc bật ở Admin.
 
 - Lý do: một cờ mang hai nghĩa (thuộc hệ thống, tự cài) nên plugin trong `custom/plugin` vẫn hiện nhãn "Hệ thống".
-- Đánh đổi: cửa hàng mới ở Việt Nam phải ghi bốn plugin thị trường vào `VANI_INSTALL_PLUGINS`. Danh sách mở bán trong `.env.example` đã có sẵn. Quên `vani.tax-vn-vat` thì đơn không có VAT.
+- Đánh đổi: cửa hàng mới ở Việt Nam phải ghi bốn plugin thị trường vào `VANI_INSTALL_PLUGINS`. Danh sách mở bán trong `.env.example` đã có sẵn. Quên `vani.tax-vn-vat` thì đơn không có VAT; `vani:plugin:doctor` cảnh báo `tax_calculator_inactive`.
 - Cửa hàng đang chạy không đổi: plugin đã cài giữ nguyên trạng thái.
 
 ## Alternatives

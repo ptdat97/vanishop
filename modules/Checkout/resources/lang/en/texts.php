@@ -28,6 +28,7 @@ return [
         'shipping_fee' => 'Shipping fee',
         'store_s_taxcalculator_if_chosen' => 'The store\'s TaxCalculator. If the chosen implementation is not active (plugin disabled) → the default, then `none`.',
         'tax_calculation' => 'Tax calculation',
+        'tax_calculator_inactive' => 'The chosen tax calculation (:codes) is not active because the plugin that provides it is not enabled: orders may carry no tax. Enable the tax plugin, or choose again in Settings → Sales & tax.',
     ],
     'replacement_order_service' => [
         'compensation_returned_goods_reference' => 'Compensation for returned goods (:reference)',

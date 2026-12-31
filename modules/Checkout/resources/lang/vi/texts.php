@@ -28,6 +28,7 @@ return [
         'shipping_fee' => 'Phí giao hàng',
         'store_s_taxcalculator_if_chosen' => 'TaxCalculator của cửa hàng. Implementation đã chọn không có hiệu lực (plugin tắt) → mặc định, rồi `none`.',
         'tax_calculation' => 'Cách tính thuế',
+        'tax_calculator_inactive' => 'Cách tính thuế đã chọn (:codes) không có hiệu lực vì plugin cung cấp chưa bật: đơn có thể không có thuế. Bật plugin thuế, hoặc chọn lại ở Cài đặt → Bán hàng & thuế.',
     ],
     'replacement_order_service' => [
         'compensation_returned_goods_reference' => 'Bù giá trị hàng trả (:reference)',

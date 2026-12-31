@@ -71,7 +71,13 @@ final class CheckoutServiceProvider extends ModuleServiceProvider
 
             return $misplaced === [] ? null : __('checkout::texts.checkout_service_provider.misplaced_calculators', ['calculators' => implode(', ', $misplaced)]);
         });
-        $this->app->bind(TaxCalculator::class, fn (Application $app): TaxCalculator => new ConfiguredTaxCalculator(
+        $this->app->make(Extensions::class)->doctorCheck('tax_calculator_inactive', function (): ?string {
+            $codes = $this->app->make(ConfiguredTaxCalculator::class)->inactiveCodes();
+
+            return $codes === [] ? null : __('checkout::texts.checkout_service_provider.tax_calculator_inactive', ['codes' => implode(', ', $codes)]);
+        });
+        $this->app->bind(TaxCalculator::class, ConfiguredTaxCalculator::class);
+        $this->app->bind(ConfiguredTaxCalculator::class, fn (Application $app): ConfiguredTaxCalculator => new ConfiguredTaxCalculator(
             $app->make(Extensions::class), $app->make(Settings::class), (string) config('vanishop.tax.calculator', NoTax::CODE),
         ));
     }
