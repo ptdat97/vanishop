@@ -39,6 +39,12 @@ it('liên kết hai chiều: mọi sản phẩm trong nhóm thấy nhau trên PD
     $this->getJson('/api/storefront/v1/products/ao')->assertJsonPath('data.links.0.name', 'Sản phẩm tương tự');
 });
 
+it('dán nhiều mã một lần: sản phẩm hiện theo đúng thứ tự đã gõ', function () {
+    $this->post(($this->url)($this->shirt), ['link_type_id' => $this->crossSell->id, 'product_codes' => ['SKIRT', 'PANTS'], 'one_way' => true])->assertSessionHasNoErrors();
+
+    expect(linkedSlugs('ao', 'cross-sell'))->toBe(['vay', 'quan']);
+});
+
 it('liên kết một chiều: chỉ sản phẩm gốc thấy các sản phẩm được gợi ý', function () {
     $this->post(($this->url)($this->shirt), ['link_type_id' => $this->crossSell->id, 'product_codes' => ['PANTS'], 'one_way' => true])->assertSessionHasNoErrors();
 

@@ -45,7 +45,7 @@ final class ProductLinkService
         }
 
         $current = $this->linkedProductIds($product->id)[$type->id] ?? [];
-        $new = array_values(array_diff($targets->map(fn (mixed $id): int => (int) $id)->values()->all(), [...$current, $product->id]));
+        $new = array_values(array_diff(array_map(fn (string $code): int => (int) $targets[$code], $codes), [...$current, $product->id]));
         if (count($current) + count($new) > self::MAX_LINKS_PER_TYPE) {
             throw ValidationException::withMessages(['product_codes' => __('catalog::messages.too_many_links', ['max' => self::MAX_LINKS_PER_TYPE])]);
         }
