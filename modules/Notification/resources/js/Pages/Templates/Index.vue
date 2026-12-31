@@ -4,11 +4,14 @@ import DataTable from '@admin/Components/DataTable.vue';
 import PageHeader from '@admin/Components/PageHeader.vue';
 import Select from '@admin/Components/Select.vue';
 import { confirmAction } from '@admin/confirm';
+import { HttpError, postJson } from '@admin/http';
 import { useAdminForm, useLeaveGuard } from '@admin/forms';
 import { dangerButton, inputClass, primaryButton, secondaryButton } from '@admin/styles';
+import { toast } from '@admin/toast';
 import { useStoreLocales } from '@admin/locales';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, onMounted, ref } from 'vue';
+import TemplatePreview, { type Preview } from '../../Components/TemplatePreview.vue';
 
 type Template = {
     id: number;
@@ -92,15 +95,39 @@ onMounted(() => {
     form.reset();
 });
 
-function submit(): void {
-    let meta: Record<string, unknown> | null = null;
+/** Tham số kênh đã đọc từ ô JSON; `undefined` khi JSON sai (đã báo lỗi ở ô). */
+function parseMeta(): Record<string, unknown> | null | undefined {
+    metaError.value = null;
     try {
-        meta = form.meta_json.trim() === '' ? null : JSON.parse(form.meta_json);
-        metaError.value = null;
+        return form.meta_json.trim() === '' ? null : JSON.parse(form.meta_json);
     } catch {
         metaError.value = t('notification::admin.templates_index.invalid_json');
-        return;
+        return undefined;
     }
+}
+
+const preview = ref<Preview | null>(null);
+const previewOpen = ref(false);
+const previewing = ref(false);
+const hasContent = computed(() => form.body.trim() !== '' || form.meta_json.trim() !== '');
+
+async function showPreview(): Promise<void> {
+    const meta = parseMeta();
+    if (meta === undefined || previewing.value) return;
+    previewing.value = true;
+    try {
+        preview.value = await postJson<Preview>(`${props.baseUrl}/preview`, { type: form.type, channel: form.channel, locale: form.locale, subject: form.subject, body: form.body, meta });
+        previewOpen.value = true;
+    } catch (error) {
+        toast(error instanceof HttpError ? error.message : t('notification::admin.templates_index.preview_failed'), 'error');
+    } finally {
+        previewing.value = false;
+    }
+}
+
+function submit(): void {
+    const meta = parseMeta();
+    if (meta === undefined) return;
     form.transform((data) => ({
         ...data,
         meta,
@@ -169,9 +196,11 @@ async function remove(template: Template): Promise<void> {
         <label class="flex items-center gap-2"><input v-model="form.active" type="checkbox" /> {{ t('notification::admin.templates_index.use') }}</label>
         <div class="flex gap-2">
             <button type="submit" :class="primaryButton" :disabled="form.processing">{{ t('notification::admin.templates_index.save') }}</button>
+            <button type="button" data-preview :class="secondaryButton" :disabled="!hasContent || previewing" @click="showPreview">{{ t('notification::admin.templates_index.preview') }}</button>
             <button type="button" :class="secondaryButton" @click="((editing = null), (creating = false))">{{ t('notification::admin.templates_index.cancel') }}</button>
         </div>
     </form>
+    <TemplatePreview v-model:open="previewOpen" :preview="preview" />
 
     <DataTable :columns="columns" :rows="templates" :row-class="() => 'align-top'" :row-click="can.manage ? open : undefined" :empty-text="t('notification::admin.templates_index.no_message_templates_yet')">
         <template #cell-type="{ row }">

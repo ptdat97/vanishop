@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application\Mail;
 
 use Illuminate\Support\Facades\App;
+use Modules\Notification\Contracts\MailLayout;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Storefront\Application\Seo\PageMeta;
@@ -16,7 +17,7 @@ use Modules\Storefront\Application\Theme\ThemeSettings;
  * Bản HTML của email theo giao diện cửa hàng: logo, màu, góc bo từ token theme; liên hệ từ Đầu & chân trang. Mẫu tin vẫn chỉ
  * là chữ ({@see MailBody}), nên nhân viên sửa mẫu không đụng tới HTML.
  */
-final class MailTheme
+final class MailTheme implements MailLayout
 {
     /** Trình đọc email không hiểu biến CSS: token không phải mã hex thì dùng màu này. */
     private const array COLORS = [
@@ -33,9 +34,6 @@ final class MailTheme
         private readonly StoreShare $share,
     ) {}
 
-    /**
-     * @param  array<string, mixed>  $itemImages  dòng danh sách trong `$text` (không có `- `) => URL ảnh món
-     */
     public function html(string $subject, string $text, array $itemImages = []): string
     {
         $locale = App::getLocale();

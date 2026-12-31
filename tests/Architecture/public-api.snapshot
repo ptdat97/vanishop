@@ -1227,6 +1227,9 @@ class Modules\Notification\Contracts\Data\SendResult
   static permanent(string $error): self
   isSent(): bool
   isRetryable(): bool
+interface Modules\Notification\Contracts\MailLayout
+  html(string $subject, string $text, array $itemImages = array (
+)): string
 interface Modules\Notification\Contracts\NamedChannel
   label(): string
 interface Modules\Notification\Contracts\NotificationCatalog

@@ -28,6 +28,12 @@ final class OrderMessages
     /** Lý do huỷ do hệ thống ghi khi đơn trả trước hết hạn thanh toán. */
     private const string PAYMENT_TIMEOUT = 'payment_timeout';
 
+    /** Loại tin kèm ảnh từng món. */
+    public const array WITH_IMAGES = [
+        'order_placed', 'exchange_placed', 'order_updated', 'order_settled', 'shipment_shipped', 'shipment_delivered', 'shipment_part_delivered',
+        'return_requested', 'return_approved', 'return_received', 'return_resolved', 'return_rejected',
+    ];
+
     public function __construct(
         private readonly OrderReader $orders,
         private readonly OrderItemsText $items,

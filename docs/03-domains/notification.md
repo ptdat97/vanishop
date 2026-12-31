@@ -101,10 +101,12 @@ interface Notifier
 
 `/{admin}/notifications/templates` (quyền `notifications.view` / `notifications.manage`, cấp Owner): danh sách, thêm/sửa/xoá mẫu tin (khoá lạc quan, không trùng loại × kênh × locale, audit). `/{admin}/notifications/logs`: nhật ký gửi, người nhận đã che.
 
+**Xem trước mẫu tin:** nút ở form sửa mẫu (quyền `notifications.manage`) dựng nội dung đang gõ, chưa lưu và không gửi. Email hiện trong đúng khung của cửa hàng (contract `MailLayout`, Storefront cung cấp), xem được khổ máy tính và điện thoại; kênh khác hiện chữ và tham số của kênh. Dữ liệu mẫu (`SampleVariables`) là khách và đơn bịa cùng sản phẩm đang bán, không đọc đơn thật. Biến chỉ có ở một số đơn vẫn được điền. Biến không thuộc loại tin thì để trống như lúc gửi và được báo; biến của plugin hiện `[tên_biến]`, tên kết thúc bằng `_url` thì là link cửa hàng. Không có dòng huỷ nhận tin mà Core tự thêm vào tin quảng cáo.
+
 **Gửi lại tin lỗi:** chọn tin ở nhật ký rồi bấm Gửi lại (quyền `notifications.manage`, tối đa 100 tin một lần, có audit). Dùng lại nội dung và khoá idempotency cũ; tin không ở trạng thái lỗi bị bỏ qua, tin marketing được kiểm consent lần nữa. Tổng quan có ô "Tin gửi khách bị lỗi" đếm 7 ngày gần nhất.
 
 **Chép tin cho khách (L151):** trang đơn có thẻ "Nhắn khách" (quyền `customers.pii`): nút chép tin đã điền sẵn để dán vào Zalo, Messenger, SMS, cho khách không để email. Nội dung là mẫu `mail` đang bật, dựng bằng đúng biến và filter của tin tự gửi (`OrderMessages`). Chỉ hiện tin hợp tình trạng đơn: chưa giao → đã nhận đơn, và lần sửa gần nhất nếu có; đã giao cho hãng → đang giao/đã giao theo từng kiện; đã huỷ → tin huỷ; hàng hoàn → không có. Đơn trả trước chưa giao có thêm tin nhắc thanh toán hoặc đã nhận tiền; yêu cầu đổi/trả và khoản hoàn gần nhất có tin theo trạng thái lúc đó. Tắt mẫu thì mất nút. Chép không ghi vào nhật ký gửi.
 
 ## 7. Chưa có
 
-Xem trước email ở màn sửa mẫu, mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.
+Mẫu tin do plugin khai báo (`notificationTemplates()`), chiến dịch marketing.

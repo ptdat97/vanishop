@@ -63,4 +63,14 @@ return [
         'address' => 'Return address: :value',
         'reject_reason' => 'Reason: :value',
     ],
+    // Sample data for the template preview.
+    'sample' => [
+        'customer_name' => 'Jane Smith',
+        'product' => 'Silk dress',
+        'carrier' => 'Delivery company',
+        'bank' => 'Store bank',
+        'address' => '12 Nguyen Trai, Hanoi',
+        'return_reason' => 'Does not fit',
+        'reject_reason' => 'The item has been worn.',
+    ],
 ];

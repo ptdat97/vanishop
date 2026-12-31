@@ -63,4 +63,14 @@ return [
         'address' => 'Địa chỉ nhận hàng trả: :value',
         'reject_reason' => 'Lý do: :value',
     ],
+    // Dữ liệu mẫu cho xem trước mẫu tin.
+    'sample' => [
+        'customer_name' => 'Nguyễn Thị Lan',
+        'product' => 'Đầm lụa',
+        'carrier' => 'Đơn vị vận chuyển',
+        'bank' => 'Ngân hàng của cửa hàng',
+        'address' => '12 Nguyễn Trãi, Hà Nội',
+        'return_reason' => 'Không vừa size',
+        'reject_reason' => 'Sản phẩm đã qua sử dụng.',
+    ],
 ];

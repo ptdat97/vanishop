@@ -24,6 +24,7 @@ Mẫu tin theo loại × kênh × ngôn ngữ, gửi bất đồng bộ idempote
 | `NotificationChannel` | interface | tag `vani.notification.channels`, plugin |
 | `NamedChannel` | interface | tuỳ chọn cho kênh, plugin |
 | `Notifier` | interface | plugin |
+| `MailLayout` | interface | giữa module; Storefront cung cấp khung HTML của email |
 
 ---
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Notification\Http\Controllers\Admin;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,6 +18,7 @@ use Modules\Notification\Application\FailedNotifications;
 use Modules\Notification\Application\MarketingWindow;
 use Modules\Notification\Application\SendNotificationJob;
 use Modules\Notification\Application\TemplateAdmin;
+use Modules\Notification\Application\TemplatePreview;
 use Modules\Notification\Contracts\Data\NotificationType;
 use Modules\Notification\Contracts\NotificationCatalog;
 use Modules\Notification\Persistence\Models\NotificationLog;
@@ -75,6 +77,15 @@ final class NotificationController
         $admin->create($request->validate($this->rules(creating: true)));
 
         return back()->with('success', __('notification::messages.saved'));
+    }
+
+    /** Dựng mẫu đang soạn với dữ liệu mẫu; không lưu, không gửi. */
+    public function preview(Request $request, TemplatePreview $preview): JsonResponse
+    {
+        Gate::authorize('notifications.manage');
+        $data = $request->validate($this->rules(creating: true));
+
+        return response()->json($preview->render($data['type'], $data['channel'], $data['locale'] ?? StoreLocale::default(), $data['subject'] ?? null, $data['body'] ?? null, $data['meta'] ?? null));
     }
 
     public function update(Request $request, NotificationTemplate $template, TemplateAdmin $admin): RedirectResponse

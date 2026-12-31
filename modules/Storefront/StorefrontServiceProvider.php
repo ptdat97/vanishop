@@ -20,6 +20,7 @@ use Illuminate\View\View as ViewInstance;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Notification\Contracts\MailLayout;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\PageCacheTags;
@@ -40,6 +41,7 @@ use Modules\Storefront\Application\Links\LinkRegistry;
 use Modules\Storefront\Application\Links\ProductLinkType;
 use Modules\Storefront\Application\Links\RouteLinkType;
 use Modules\Storefront\Application\Links\UrlLinkType;
+use Modules\Storefront\Application\Mail\MailTheme;
 use Modules\Storefront\Application\Menus\MenuLinkReader;
 use Modules\Storefront\Application\NativeCart;
 use Modules\Storefront\Application\NativeCustomerSignIn;
@@ -119,6 +121,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         // Ghi nhớ phân giải link/menu trong request hiện tại, không giữ qua request (kể cả Octane) để slug mới có hiệu lực ngay.
         $this->app->scoped(LinkResolver::class, LinkRegistry::class);
         $this->app->bind(MenuLinks::class, MenuLinkReader::class);
+        $this->app->bind(MailLayout::class, MailTheme::class);
         $this->app->bind(PageSeo::class, PageAlternates::class);
         $this->app->singleton(Themes::class, fn (Application $app): Themes => new Themes(
             (string) config('vanishop.storefront.themes_path'),

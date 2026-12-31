@@ -77,7 +77,7 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Returns** | Partial | Store credit, nhãn trả hàng ([order §7](../09-order/order.md#7-returns-rma)) |
 | **Payment** | Partial | Hết hạn giữ tiền phía cổng ([payment](../10-payment/payment.md)) |
 | **Customer** | Partial | Ngày sinh, giới tính chưa dùng để lọc khách ([customer](../03-domains/customer.md)) |
-| **Notification** | Partial | Xem trước mẫu tin, chiến dịch marketing, giới hạn số tin quảng cáo mỗi khách (L163) ([notification §7](../03-domains/notification.md)) |
+| **Notification** | Partial | Chiến dịch marketing, giới hạn số tin quảng cáo mỗi khách (L163) ([notification §7](../03-domains/notification.md)) |
 | **Integration** | Partial (đóng băng) | Một số endpoint ghi; connector thật ([integration-platform](../11-integration/integration-platform.md)) |
 | **Storefront** | Partial | L24, L68 ([storefront](../14-storefront/storefront.md)) |
 | **Reporting** (plugin `vani.reports`) | Partial | Báo cáo khách hàng, `vani.advanced-reports` |
