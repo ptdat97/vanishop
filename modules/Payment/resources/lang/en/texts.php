@@ -11,7 +11,7 @@ return [
         'reject_refund' => 'Reject refund',
         'reject_refund_reason' => 'Reason for rejecting',
         'supplement' => ':label (extra)',
-        'awaiting_payout' => ' (awaiting payout',
+        'awaiting_payout' => 'Awaiting payout',
         'capture' => 'Capture',
         'cash_collected' => 'Cash collected',
         'cod_collected' => 'COD collected',

@@ -10,6 +10,7 @@ use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Ordering\Application\OrderCommands;
+use Modules\Ordering\Application\OrderQueries;
 use Modules\Ordering\Contracts\Data\OrderStatus;
 use Modules\Ordering\Contracts\OrderTransitionRejected;
 use Modules\Ordering\Contracts\OrderTransitions;
@@ -17,6 +18,7 @@ use Modules\Ordering\Events\OrderCancellationRecorded;
 use Modules\Ordering\Events\OrderCancelled;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Payment\Application\GatewayRegistry;
+use Modules\Payment\Application\Listeners\OrderPaymentPanel;
 use Modules\Payment\Application\PaymentLabels;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\ReconciliationLedger;
@@ -332,6 +334,10 @@ it('chuyển khoản thủ công: hướng dẫn chuyển khoản, nhân viên x
         ->and($payment->fresh()->refunded_amount)->toBe(100_000)
         ->and(DB::table('refunds')->value('status'))->toBe('requested')
         ->and(($this->orderRow)()->payment_status)->toBe('partially_refunded');
+
+    // Chưa chuyển cho khách thì trang đơn không ghi "đã hoàn".
+    $rows = fn (): array => collect(app(OrderPaymentPanel::class)(app(OrderQueries::class)->detail(($this->orderRow)()))['rows'])->pluck('value', 'label')->all();
+    expect($rows())->toHaveKey('Chờ chuyển trả')->not->toHaveKey('Đã hoàn');
 
     $refundId = DB::table('refunds')->value('id');
     $number = ($this->orderRow)()->number;

@@ -132,6 +132,7 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 - **Thanh toán** → khoản của đơn → **Hoàn tiền** (số tiền ≤ số đã thu).
 - Không có cổng online nên hoàn tiền luôn là thủ công: chuyển khoản cho khách bằng ngân hàng → quay lại bấm **Đã chuyển trả**, ghi mã giao dịch chuyển trả.
 - Tài khoản của khách hiện ngay dưới khoản hoàn ở **Thanh toán** → **Chờ hoàn tiền thủ công**. Chưa có thì hỏi khách rồi nhập ở trang đơn, thẻ **Thanh toán** → **Nhập tài khoản nhận tiền hoàn**. Không ghi số tài khoản vào ghi chú đơn.
+- Nhãn **Hoàn toàn bộ** / **Hoàn một phần** là số tiền phải hoàn so với số đã thu, chưa có nghĩa là khách đã nhận tiền. Còn dòng **Chờ chuyển trả** ở thẻ **Thanh toán** của đơn thì chưa chuyển.
 - Kiểm danh sách hoàn tiền đang chờ mỗi cuối ngày.
 
 **Cần người khác duyệt (tuỳ chọn).** Bật ở **Cài đặt** → **Đơn hàng & đổi trả** → **Hoàn tiền cần người khác duyệt**. Trước khi bật, cần ít nhất hai người: một người tạo khoản hoàn, một người có quyền **Duyệt hoàn tiền**. Người tạo không tự duyệt được, kể cả Owner.

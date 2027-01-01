@@ -27,7 +27,7 @@ return [
     ],
     'cancellation_unclassified' => 'Unclassified',
     'order_status' => ['pending' => 'Pending', 'confirmed' => 'Confirmed', 'processing' => 'Processing', 'completed' => 'Completed', 'cancelled' => 'Cancelled'],
-    'payment_status' => ['unpaid' => 'Unpaid', 'authorized' => 'Authorized', 'paid' => 'Paid', 'partially_refunded' => 'Partially refunded', 'refunded' => 'Refunded', 'cod_pending' => 'COD pending', 'cod_collected' => 'COD collected', 'failed' => 'Failed', 'voided' => 'Voided'],
+    'payment_status' => ['unpaid' => 'Unpaid', 'authorized' => 'Authorized', 'paid' => 'Paid', 'partially_refunded' => 'Partially refunded', 'refunded' => 'Full refund', 'cod_pending' => 'COD pending', 'cod_collected' => 'COD collected', 'failed' => 'Failed', 'voided' => 'Voided'],
     'fulfillment_status' => ['unfulfilled' => 'Unfulfilled', 'allocated' => 'Awaiting carrier', 'partially_shipped' => 'Partially shipped', 'shipped' => 'Shipping', 'delivered' => 'Delivered', 'returned_to_sender' => 'Returned to sender'],
     'return_status' => ['none' => 'None', 'requested' => 'Requested', 'in_progress' => 'In progress', 'partially_returned' => 'Partially returned', 'returned' => 'Returned'],
     // Lịch sử đơn: lý do dạng mã do hệ thống ghi (OrderShowData::reason).

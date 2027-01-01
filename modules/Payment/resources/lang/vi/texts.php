@@ -11,7 +11,7 @@ return [
         'reject_refund' => 'Từ chối hoàn tiền',
         'reject_refund_reason' => 'Lý do từ chối',
         'supplement' => ':label (thu thêm)',
-        'awaiting_payout' => ' (chờ chuyển trả ',
+        'awaiting_payout' => 'Chờ chuyển trả',
         'capture' => 'Thu tiền',
         'cash_collected' => 'Đã thu tiền ',
         'cod_collected' => 'Đã thu COD',

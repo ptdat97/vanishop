@@ -45,8 +45,13 @@ final class OrderPaymentPanel
             $rows[] = ['label' => $payment->isSupplement() ? __('payment::texts.order_payment_panel.supplement', ['label' => $label]) : $label, 'value' => ($labels[$payment->status->value] ?? $payment->status->value).' · '.$money($payment->amount)];
             $pendingRefunds = Refund::query()->where('payment_id', $payment->id)->whereIn('status', ['requested', 'paying_out'])->get();
             $refundsWaiting = $refundsWaiting || $pendingRefunds->isNotEmpty();
-            if ($payment->refunded_amount > 0) {
-                $rows[] = ['label' => __('payment::texts.order_payment_panel.refunded'), 'value' => $money($payment->refunded_amount).($pendingRefunds->isNotEmpty() ? __('payment::texts.order_payment_panel.awaiting_payout').$money((int) $pendingRefunds->sum('amount')).')' : '')];
+            // `refunded_amount` tính từ lúc có lệnh hoàn: phần chưa chuyển cho khách để riêng, không gọi là "đã hoàn".
+            $awaitingPayout = (int) $pendingRefunds->sum('amount');
+            if ($payment->refunded_amount > $awaitingPayout) {
+                $rows[] = ['label' => __('payment::texts.order_payment_panel.refunded'), 'value' => $money($payment->refunded_amount - $awaitingPayout)];
+            }
+            if ($awaitingPayout > 0) {
+                $rows[] = ['label' => __('payment::texts.order_payment_panel.awaiting_payout'), 'value' => $money($awaitingPayout)];
             }
 
             if (Gate::allows('payments.confirm') && $this->payments->canConfirmManually($payment)) {
