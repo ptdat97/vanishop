@@ -38,7 +38,7 @@ const backHref = computed(() => (props.backUrl ? rememberedListUrl(props.backUrl
             </Link>
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    <h1 class="text-xl leading-8 font-semibold text-slate-900 sm:text-2xl">{{ title }}</h1>
+                    <h1 class="font-display text-xl leading-8 font-semibold text-slate-900 sm:text-2xl">{{ title }}</h1>
                     <div v-if="$slots.badges" class="flex flex-wrap items-center gap-1.5" data-page-badges>
                         <slot name="badges" />
                     </div>

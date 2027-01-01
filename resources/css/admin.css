@@ -13,8 +13,9 @@
  * - Chữ trên nền trắng và nền trang: slate-500 trở lên, indigo/emerald/amber/red-600 trở lên đạt tương phản AA (≥ 4.5:1).
  */
 @theme {
-    /* Inter: @font-face + preload do `@fonts('inter')`. */
+    /* Inter cho nội dung, Anivele (font thương hiệu, chung storefront) cho tiêu đề: @font-face + preload do `@fonts(…)`. */
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Anivele', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
     --color-slate-50: #f8fafc;
     --color-slate-100: #f1f4f8;

@@ -210,7 +210,7 @@ function logout(): void {
         >
             <div class="flex min-h-[69px] items-center justify-between border-b border-slate-200 px-5 py-3">
                 <img v-if="page.props.app.logo" :src="page.props.app.logo" :alt="page.props.app.name" class="max-h-10 max-w-40 object-contain object-left" />
-                <div v-else class="text-lg font-semibold text-slate-900">{{ page.props.app.name }}</div>
+                <div v-else class="font-display text-lg font-semibold text-slate-900">{{ page.props.app.name }}</div>
                 <button v-if="mobileNavigationOpen" type="button" class="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 md:hidden" 
                     :aria-label="t('shared::admin.layout.close_menu')" @click="closeMobileNavigation">
                     {{ t('shared::admin.layout.close') }}
