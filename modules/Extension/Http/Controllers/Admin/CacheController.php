@@ -9,35 +9,32 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
-use Modules\Extension\Application\Operations\CacheMaintenance;
+use Modules\Extension\Application\Settings\CacheMaintenance;
 use Modules\Extension\Contracts\SettingPermissions;
 
 /**
- * Admin → Hệ thống → Tác vụ vận hành → Bộ nhớ đệm. Xem: `system.monitor`; làm mới từng phần: `system.cache.clear`; xoá toàn bộ
- * (nút này cũng có ở trang Cài đặt): `settings.manage`.
+ * Admin → Cài đặt → Bộ nhớ đệm. Xem và làm mới từng phần: `settings.cache` (hoặc `settings.manage`); xoá toàn bộ chỉ `settings.manage`.
  */
 final class CacheController
 {
-    public const string CLEAR_PERMISSION = 'system.cache.clear';
-
     public function index(CacheMaintenance $cache): Response
     {
-        Gate::authorize('system.monitor');
+        abort_unless(Gate::any([SettingPermissions::ALL, SettingPermissions::CACHE]), 403);
 
-        return Inertia::render('Extension::Operations/Cache', [
-            'baseUrl' => route('admin.operations.cache.index'),
+        return Inertia::render('Extension::Settings/Cache', [
+            'backUrl' => route('admin.settings.index'),
+            'baseUrl' => route('admin.settings.cache.index'),
             'clearAllUrl' => Gate::allows(SettingPermissions::ALL) ? route('admin.settings.cache.clear') : null,
             'clearAllBlocked' => $cache->clearAllBlocked(),
-            'canClear' => Gate::allows(self::CLEAR_PERMISSION),
             'labels' => __('extension::labels'),
             'status' => $cache->status(),
             'groups' => $cache->rows(),
         ]);
     }
 
-    public function clear(Request $request, CacheMaintenance $cache): RedirectResponse
+    public function clearParts(Request $request, CacheMaintenance $cache): RedirectResponse
     {
-        Gate::authorize(self::CLEAR_PERMISSION);
+        abort_unless(Gate::any([SettingPermissions::ALL, SettingPermissions::CACHE]), 403);
         $data = $request->validate([
             'keys' => ['required', 'array', 'list', 'min:1', 'max:50'],
             'keys.*' => ['required', 'string', 'max:64', 'distinct'],
@@ -51,7 +48,7 @@ final class CacheController
 
     public function clearPage(Request $request, CacheMaintenance $cache): RedirectResponse
     {
-        Gate::authorize(self::CLEAR_PERMISSION);
+        abort_unless(Gate::any([SettingPermissions::ALL, SettingPermissions::CACHE]), 403);
         $data = $request->validate(['url' => ['required', 'string', 'max:2048']]);
 
         return back()->with('success', __('extension::messages.cache_page_cleared', ['path' => $cache->clearPage($data['url'])]));
@@ -59,7 +56,7 @@ final class CacheController
 
     public function applyPending(CacheMaintenance $cache): RedirectResponse
     {
-        Gate::authorize(self::CLEAR_PERMISSION);
+        abort_unless(Gate::any([SettingPermissions::ALL, SettingPermissions::CACHE]), 403);
 
         return back()->with('success', __('extension::messages.cache_pending_applied', ['count' => $cache->applyPending()]));
     }

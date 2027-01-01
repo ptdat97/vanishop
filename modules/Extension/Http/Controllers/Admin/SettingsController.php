@@ -30,15 +30,13 @@ final class SettingsController
         abort_unless($this->admin->canOpenAny(), 403);
 
         return Inertia::render('Extension::Settings/Index', [
-            'system' => $this->withMarkets(array_map(fn (array $group): array => [
+            'system' => $this->withPages(array_map(fn (array $group): array => [
                 ...$this->groupLink($group['group']),
                 'description' => __("extension::texts.setting_groups.{$group['group']->value}.description"),
                 'labels' => $group['labels'],
                 'count' => $group['count'],
                 'customized' => $group['customized'],
             ], $this->manageableGroups())),
-            // Nút "Xoá cache" (CacheController) — chỉ quyền cài đặt cao nhất.
-            'clearCacheUrl' => Gate::allows(SettingPermissions::ALL) ? route('admin.settings.cache.clear') : null,
         ]);
     }
 
@@ -98,24 +96,39 @@ final class SettingsController
     }
 
     /**
-     * Thị trường và tỷ giá có trang riêng (MarketController), không phải nhóm cấu hình khoá–giá trị. Đứng trước nhóm "Khác".
+     * Trang riêng trong Cài đặt, không phải nhóm cấu hình khoá–giá trị: thị trường và tỷ giá (MarketController), bộ nhớ
+     * đệm (CacheController). Đứng trước nhóm "Khác".
      *
      * @param  list<array<string, mixed>>  $groups
      * @return list<array<string, mixed>>
      */
-    private function withMarkets(array $groups): array
+    private function withPages(array $groups): array
     {
-        if (! $this->admin->canManageMarkets()) {
-            return $groups;
+        $pages = [];
+        if ($this->admin->canManageMarkets()) {
+            $pages[] = $this->pageLink('markets', route('admin.settings.markets'), ['countries', 'rate']);
+        }
+        if ($this->admin->canManageCache()) {
+            $pages[] = $this->pageLink('cache', route('admin.settings.cache.index'), Gate::allows(SettingPermissions::ALL) ? ['page', 'parts', 'all'] : ['page', 'parts']);
         }
         $other = array_search('system:'.SettingGroup::Other->value, array_column($groups, 'code'), true);
-        array_splice($groups, $other === false ? count($groups) : $other, 0, [[
-            'code' => 'markets', 'icon' => 'markets', 'title' => __('extension::texts.markets.title'), 'url' => route('admin.settings.markets'),
-            'description' => __('extension::texts.markets.description'), 'labels' => [__('extension::texts.markets.countries'), __('extension::texts.markets.rate')],
-            'count' => 0, 'customized' => 0,
-        ]]);
+        array_splice($groups, $other === false ? count($groups) : $other, 0, $pages);
 
         return $groups;
+    }
+
+    /**
+     * @param  list<string>  $labels  khoá chữ trong `extension::texts.<code>`, dùng cho ô tìm
+     * @return array<string, mixed>
+     */
+    private function pageLink(string $code, string $url, array $labels): array
+    {
+        return [
+            'code' => $code, 'icon' => $code, 'title' => __("extension::texts.{$code}.title"), 'url' => $url,
+            'description' => __("extension::texts.{$code}.description"),
+            'labels' => array_map(static fn (string $label): string => __("extension::texts.{$code}.{$label}"), $labels),
+            'count' => 0, 'customized' => 0,
+        ];
     }
 
     /**

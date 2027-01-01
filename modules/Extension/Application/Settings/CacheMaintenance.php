@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Extension\Application\Operations;
+namespace Modules\Extension\Application\Settings;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
@@ -22,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 /**
- * Admin → Hệ thống → Tác vụ vận hành → Bộ nhớ đệm: trạng thái cache và các cách làm mới, từ một trang tới toàn bộ. Mọi lần
+ * Admin → Cài đặt → Bộ nhớ đệm: trạng thái cache và các cách làm mới, từ một trang tới toàn bộ. Mọi lần
  * xoá đều ghi nhật ký thao tác.
  */
 final class CacheMaintenance
@@ -96,7 +96,7 @@ final class CacheMaintenance
             }
         }
         if ($cleared !== []) {
-            $this->audit->record('operations.cache_cleared', 'cache', null, ['cache_groups' => $cleared]);
+            $this->audit->record('settings.cache_parts_cleared', 'cache', null, ['cache_groups' => $cleared]);
         }
 
         return $result;
@@ -110,7 +110,7 @@ final class CacheMaintenance
         $path = $this->publicPath(trim($url));
         $this->ensureHealthy();
         $this->pages->invalidateNow(PagePathTag::for($path));
-        $this->audit->record('operations.cache_page_cleared', 'cache', null, ['path' => $path]);
+        $this->audit->record('settings.cache_page_cleared', 'cache', null, ['path' => $path]);
 
         return $path;
     }
@@ -126,7 +126,7 @@ final class CacheMaintenance
 
             throw ValidationException::withMessages(['business' => __('extension::messages.cache_pending_failed')]);
         }
-        $this->audit->record('operations.cache_pending_applied', 'cache', null, ['count' => $count]);
+        $this->audit->record('settings.cache_pending_applied', 'cache', null, ['count' => $count]);
 
         return $count;
     }

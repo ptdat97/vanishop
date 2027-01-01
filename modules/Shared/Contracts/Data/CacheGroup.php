@@ -8,7 +8,7 @@ use Closure;
 use InvalidArgumentException;
 
 /**
- * Một phần cache nhân viên xoá riêng được ở Admin → Hệ thống → Tác vụ vận hành → Bộ nhớ đệm. Chỉ khai dữ liệu **tính lại
+ * Một phần cache nhân viên xoá riêng được ở Admin → Cài đặt → Bộ nhớ đệm. Chỉ khai dữ liệu **tính lại
  * được** ở lượt đọc kế tiếp; token, phiên, bản xem trước (store `durable`) không khai ở đây.
  *
  * `clear` bỏ dữ liệu đã nhớ **và** cache trang dựng từ dữ liệu đó — nhân viên bấm xong là khách thấy bản mới. Phải xong trong

@@ -33,6 +33,7 @@ return [
     'permissions' => [
         'plugin_settings' => 'Edit settings of plugin :plugin',
         'settings_appearance' => 'Edit system settings: Appearance',
+        'settings_cache' => 'Refresh parts of the cache',
         'settings_inventory' => 'Edit system settings: Inventory & shipping',
         'settings_mail' => 'Edit system settings: Outgoing email',
         'settings_markets' => 'Edit markets and exchange rates',
@@ -188,7 +189,6 @@ return [
         'nav' => 'Operation tasks',
         'tab_tasks' => 'Tasks',
         'tab_failed_jobs' => 'Failed jobs',
-        'tab_cache' => 'Cache',
         'run_permission' => 'Run operation tasks now (System → Operation tasks)',
         'skipped_overlapping' => 'Skipped: the task is already running.',
         'skipped_plugin_inactive' => 'Skipped: the plugin of this task is disabled.',
@@ -213,8 +213,8 @@ return [
         'plugin_doctor' => ['label' => 'Diagnose plugins', 'description' => 'Finds plugins with missing dependencies, incompatibilities or pending upgrades. Reports only. Run after a release; upgrade plugins from the Plugins page.'],
         'finish_draining' => ['label' => 'Finish stopping plugins', 'description' => 'Disables stopping plugins that have no pending transactions left.'],
     ],
+    'cache' => ['title' => 'Cache', 'description' => 'Refresh the store when shoppers still see old content.', 'page' => 'Refresh one page', 'parts' => 'Refresh by part', 'all' => 'Clear cache'],
     'cache_groups' => [
         'plugins' => ['label' => 'Enabled plugins', 'description' => 'Reads which plugins are enabled from the database again, then rebuilds every page. Use when a plugin was turned on or off but the store did not change.'],
-        'permission' => 'Refresh parts of the cache (System → Operations → Cache)',
     ],
 ];

@@ -841,25 +841,28 @@ Tác vụ nhân viên dùng khi có sự cố:
 - Lượt chạy bằng dòng lệnh trên máy chủ cũng được ghi nhận, với nguồn *Lịch / dòng lệnh*.
 - **Tab Việc nền bị lỗi:** việc trong hàng đợi đã hết lần thử (bảng `failed_jobs`), dùng được với cả queue `database` lẫn Redis. Sửa nguyên nhân rồi bấm *Chạy lại*, hoặc *Bỏ khỏi danh sách*. Quyền như trên; hai thao tác đều ghi nhật ký.
   - Job khai `$tries = 1` (nhập file, sửa tồn hàng loạt…) không chạy lại được từ đây vì có thể đã ghi một phần. Kiểm tra dữ liệu rồi làm lại ở màn hình ban đầu; không dùng `php artisan queue:retry` hay nút Retry của Horizon cho các job này.
-- **Tab Bộ nhớ đệm:** dùng khi khách vẫn thấy nội dung cũ quá vài phút sau khi sửa. Chọn cách ảnh hưởng ít nhất đủ dùng, vì trang được dựng lại ở lượt xem kế tiếp nên cửa hàng chậm hơn trong ít phút.
-
-  | Tình huống | Cách làm |
-  |---|---|
-  | Một trang sai (giá, ảnh, chữ) | *Làm mới một trang*: dán địa chỉ trang. Mọi bộ lọc, phân trang, thị trường của trang đó cùng dựng lại; mỗi ngôn ngữ có địa chỉ riêng |
-  | Một loại trang sai | Chọn *Trang chủ*, *Trang sản phẩm*, *Trang danh mục và tìm kiếm*, *Trang nội dung*, *Dữ liệu cho ứng dụng ngoài* hoặc *Sitemap* |
-  | Đã lưu cài đặt, bật/tắt plugin mà cửa hàng chưa đổi; vừa khôi phục hoặc sửa thẳng database | *Cài đặt và thị trường*, *Danh sách plugin đang bật* |
-  | Số đếm hoặc bộ lọc sản phẩm sai | *Bộ lọc và số đếm sản phẩm*. Vẫn sai thì chạy tác vụ *Dựng lại danh sách sản phẩm* |
-  | Trang báo làm mới tự động đang trễ | *Áp dụng ngay*, rồi kiểm tra cron (§6) |
-  | Không rõ nguyên nhân | *Xoá toàn bộ*: như `php artisan cache:clear`, không đụng phiên, giỏ, token và ảnh thu nhỏ |
-
-  - Quyền: xem cần `system.monitor`; làm mới cần `system.cache.clear`, không cần quyền sửa cài đặt; *Xoá toàn bộ* cần `settings.manage`. Mọi lần làm mới đều ghi nhật ký thao tác.
-  - Kho cache hỏng thì trang báo đỏ và từ chối thao tác, không báo nhầm là đã xong.
-  - Chế độ `cdn` không có plugin xoá CDN theo tag: khách còn thấy bản cũ tới hết `s-maxage` cộng `stale-while-revalidate`. Cần ngay thì xoá ở trang quản lý CDN.
-  - Storefront ngoài nhận webhook theo tag dữ liệu. Cần làm mới hết trang của nó thì chọn *Mọi trang cửa hàng*.
 - Lượt *Chạy ngầm* cần worker của queue `bulk` (§6). Một node: chương trình `vanishop-queue-bulk`. Lệnh `php artisan queue:work` không có `--queue` chỉ nhận queue `default`. Nhiều node (Horizon): `supervisor-bulk` trong `config/horizon.php`. Khi lượt chạy tay chờ quá 2 phút, trang hiện cảnh báo theo queue đang dùng. Với queue `database`, cảnh báo kèm lệnh `php artisan queue:work --queue=bulk --timeout=620`. Với `redis`, cảnh báo nhắc kiểm tra `horizon:status`, chương trình `vanishop-horizon`, `horizon:continue` khi Horizon đang tạm dừng, và kèm lệnh `php artisan horizon`. Sau 30 phút ở *Đang chờ*, có thể bấm chạy lại.
 - Trong Horizon, job `RunOperationTaskJob` có tag `operation-task:<mã tác vụ>` và `staff:<id>`. Tag hiện ở chi tiết job. Trang *Failed Jobs* tìm được theo tag. Muốn theo dõi mọi lượt của một tác vụ, thêm tag đó ở *Monitoring*, vì Horizon chỉ lưu danh sách job theo tag cho tag đang theo dõi.
 - Tiến trình không giới hạn thời gian tự tách khỏi nhóm tiến trình của worker (`posix_setsid`). Vì vậy `horizon:terminate`, Horizon thu nhỏ worker, `supervisorctl stop` hay Ctrl+C ở terminal đều không dừng nó. Nó chạy trên máy của worker đã nhận job, và đầu ra ghi vào `storage` của máy đó. Lịch sử trong Admin vẫn có phần cuối đầu ra.
 - Module và plugin khai tác vụ qua `Shared\Contracts\OperationTasks` hoặc `PluginServiceProvider::operationTasks()` ([plugin-system](../05-plugin/plugin-system.md)).
+
+### Làm mới bộ nhớ đệm trong Admin
+
+Màn hình **Admin → Cài đặt → Bộ nhớ đệm** dùng khi khách vẫn thấy nội dung cũ quá vài phút sau khi sửa. Chọn cách ảnh hưởng ít nhất đủ dùng, vì trang được dựng lại ở lượt xem kế tiếp nên cửa hàng chậm hơn trong ít phút.
+
+| Tình huống | Cách làm |
+|---|---|
+| Một trang sai (giá, ảnh, chữ) | *Làm mới một trang*: dán địa chỉ trang. Mọi bộ lọc, phân trang, thị trường của trang đó cùng dựng lại; mỗi ngôn ngữ có địa chỉ riêng |
+| Một loại trang sai | Chọn *Trang chủ*, *Trang sản phẩm*, *Trang danh mục và tìm kiếm*, *Trang nội dung*, *Dữ liệu cho ứng dụng ngoài* hoặc *Sitemap* |
+| Đã lưu cài đặt, bật/tắt plugin mà cửa hàng chưa đổi; vừa khôi phục hoặc sửa thẳng database | *Cài đặt và thị trường*, *Danh sách plugin đang bật* |
+| Số đếm hoặc bộ lọc sản phẩm sai | *Bộ lọc và số đếm sản phẩm*. Vẫn sai thì chạy tác vụ *Dựng lại danh sách sản phẩm* |
+| Trang báo làm mới tự động đang trễ | *Áp dụng ngay*, rồi kiểm tra cron (§6) |
+| Không rõ nguyên nhân | *Xoá toàn bộ*: như `php artisan cache:clear`, không đụng phiên, giỏ, token và ảnh thu nhỏ |
+
+- Quyền: xem và làm mới cần `settings.cache`, không cần quyền sửa cài đặt; *Xoá toàn bộ* cần `settings.manage`. Mọi lần làm mới đều ghi nhật ký thao tác.
+- Kho cache hỏng thì trang báo đỏ và từ chối thao tác, không báo nhầm là đã xong.
+- Chế độ `cdn` không có plugin xoá CDN theo tag: khách còn thấy bản cũ tới hết `s-maxage` cộng `stale-while-revalidate`. Cần ngay thì xoá ở trang quản lý CDN.
+- Storefront ngoài nhận webhook theo tag dữ liệu. Cần làm mới hết trang của nó thì chọn *Mọi trang cửa hàng*.
 
 ### Tra cứu lệnh
 

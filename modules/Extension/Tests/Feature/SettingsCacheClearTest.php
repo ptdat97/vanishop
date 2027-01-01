@@ -2,29 +2,19 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
-use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
 use Modules\Shared\Support\DurableCache;
 
 /*
-| Admin → Cài đặt → "Xoá cache": quyền settings.manage; xoá store mặc định (cache trang, cài đặt…), giữ store durable,
+| Admin → Cài đặt → Bộ nhớ đệm → Xoá cache (quyền: SettingsCacheTest): xoá store mặc định (cache trang, cài đặt…), giữ store durable,
 | báo CDN xoá toàn bộ cache trang; Redis cache dùng chung database với phiên/queue thì từ chối.
 */
 
 beforeEach(function () {
     config(['cache.durable_store' => 'durable']);
     $this->as = fn (array $permissions) => $this->actingAs(T::staff(['admin.access', ...$permissions]), 'staff');
-});
-
-it('chỉ settings.manage thấy và dùng được nút', function () {
-    ($this->as)(['settings.seo']);
-    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('clearCacheUrl', null));
-    $this->post('/admin/settings/cache/clear')->assertForbidden();
-
-    ($this->as)(['settings.manage']);
-    $this->get('/admin/settings')->assertInertia(fn (Assert $page) => $page->where('clearCacheUrl', route('admin.settings.cache.clear')));
 });
 
 it('xoá store mặc định, giữ store durable, phát event xoá toàn bộ cache trang, có audit', function () {

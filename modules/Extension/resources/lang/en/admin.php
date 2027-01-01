@@ -122,11 +122,6 @@ return [
         'yes' => 'Yes',
     ],
     'settings_index' => [
-        'cache' => 'Cache',
-        'cache_hint' => 'Clears the page cache, settings, counts, menus and sitemap. Everything is rebuilt on its next view, so pages are slightly slower for a moment. Orders, carts, sign-in sessions, tokens and thumbnails are not affected. Changes normally show within about a minute — use this only when a page still shows old content.',
-        'clear_cache' => 'Clear cache',
-        'clear_cache_confirm' => 'Clear the whole cache?',
-        'clear_cache_message' => 'The store rebuilds pages and data on their next view.',
         'choose_group_view_edit_settings' => 'Choose a group to view and edit.',
         'count_customized' => ':count customised|:count customised',
         'count_settings' => ':count setting|:count settings',
@@ -212,7 +207,7 @@ return [
         'dismiss' => 'Remove from list',
         'dismiss_confirm' => 'Remove :count selected jobs? They will not be carried out and cannot be restored.',
     ],
-    'operations_cache' => [
+    'settings_cache' => [
         'title' => 'Cache',
         'subtitle' => 'Admin changes normally show in the store within about a minute. Refresh only when shoppers still see old content.',
         'store_ok' => 'Cache store is working',
@@ -243,6 +238,9 @@ return [
         'refresh_warning' => 'Pages are rebuilt on their next view, so the store is slower for a few minutes. Avoid busy hours.',
         'empty' => 'There is nothing to refresh yet.',
         'all_title' => 'Clear everything',
+        'all_hint' => 'Clears the page cache, settings, counts, menus and sitemap. Everything is rebuilt on its next view, so pages are slightly slower for a moment. Orders, carts, sign-in sessions, tokens and thumbnails are not affected. Changes normally show within about a minute — use this only when a page still shows old content.',
+        'all_submit' => 'Clear cache',
+        'all_confirm' => 'Clear the whole cache?',
     ],
     'operations_show' => [
         'run_mode' => 'When run now',

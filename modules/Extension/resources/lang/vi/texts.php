@@ -33,6 +33,7 @@ return [
     'permissions' => [
         'plugin_settings' => 'Sửa cài đặt của plugin :plugin',
         'settings_appearance' => 'Sửa Cài đặt hệ thống: Giao diện',
+        'settings_cache' => 'Làm mới bộ nhớ đệm từng phần',
         'settings_inventory' => 'Sửa Cài đặt hệ thống: Kho & giao hàng',
         'settings_mail' => 'Sửa Cài đặt hệ thống: Email gửi đi',
         'settings_markets' => 'Sửa thị trường và tỷ giá',
@@ -188,7 +189,6 @@ return [
         'nav' => 'Tác vụ vận hành',
         'tab_tasks' => 'Tác vụ',
         'tab_failed_jobs' => 'Việc nền bị lỗi',
-        'tab_cache' => 'Bộ nhớ đệm',
         'run_permission' => 'Chạy ngay tác vụ vận hành (Hệ thống → Tác vụ vận hành)',
         'skipped_overlapping' => 'Bỏ qua: tác vụ đang chạy.',
         'skipped_plugin_inactive' => 'Bỏ qua: plugin của tác vụ đã tắt.',
@@ -213,8 +213,8 @@ return [
         'plugin_doctor' => ['label' => 'Chẩn đoán plugin', 'description' => 'Tìm plugin thiếu phụ thuộc, không tương thích hoặc cần nâng cấp. Chỉ báo, không tự sửa. Chạy sau khi cập nhật phiên bản; plugin cần nâng cấp thì bấm Nâng cấp ở trang Plugin.'],
         'finish_draining' => ['label' => 'Hoàn tất ngừng plugin', 'description' => 'Tắt các plugin đang ngừng đã xử lý hết giao dịch dở dang.'],
     ],
+    'cache' => ['title' => 'Bộ nhớ đệm', 'description' => 'Làm mới cửa hàng khi khách vẫn thấy nội dung cũ.', 'page' => 'Làm mới một trang', 'parts' => 'Làm mới từng phần', 'all' => 'Xoá cache'],
     'cache_groups' => [
         'plugins' => ['label' => 'Danh sách plugin đang bật', 'description' => 'Đọc lại plugin nào đang bật từ cơ sở dữ liệu, rồi dựng lại mọi trang. Dùng khi vừa bật hoặc tắt plugin mà cửa hàng chưa đổi.'],
-        'permission' => 'Làm mới từng phần cache (Hệ thống → Tác vụ vận hành → Bộ nhớ đệm)',
     ],
 ];

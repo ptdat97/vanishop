@@ -148,3 +148,20 @@ it('tạo khóa storefront trong trình duyệt, sao chép và lưu cùng một 
         ->assertNoJavaScriptErrors();
     expect($page->script("document.querySelector('{$input}').value"))->toBe('');
 });
+
+it('thẻ Bộ nhớ đệm: làm mới một trang, làm mới phần đã chọn, địa chỉ sai báo ngay tại ô', function () {
+    visit('/admin/settings')
+        ->click('[data-settings-card="cache"]')
+        ->assertPathIs('/admin/settings/cache')
+        ->assertSee('Kho cache hoạt động')
+        ->fill('input[name="url"]', 'https://cua-hang-khac.example/')->click('[data-cache-page]')
+        ->assertSee('Địa chỉ này không thuộc cửa hàng.')
+        ->fill('input[name="url"]', '/')->click('[data-cache-page]')
+        ->assertSee('Đã làm mới trang /.')
+        ->click('input[aria-label="Chọn Trang sản phẩm"]')
+        ->click('[data-cache-refresh]')
+        ->assertSeeIn('[data-confirm-details]', 'Trang sản phẩm')
+        ->click('[role="alertdialog"] button[type="submit"]')
+        ->assertSee('Đã làm mới: Trang sản phẩm.')
+        ->assertNoJavaScriptErrors();
+});

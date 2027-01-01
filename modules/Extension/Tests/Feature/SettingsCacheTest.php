@@ -1,12 +1,13 @@
 <?php
 
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
-use Modules\Extension\Application\Operations\CacheGroupRegistry;
+use Modules\Extension\Application\Settings\CacheGroupRegistry;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
@@ -20,14 +21,14 @@ use Modules\Shared\Contracts\Settings;
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
 /*
-| Admin → Hệ thống → Tác vụ vận hành → Bộ nhớ đệm: nhân viên làm mới một trang, từng phần, áp dụng thay đổi đang chờ.
+| Admin → Cài đặt → Bộ nhớ đệm: nhân viên làm mới một trang, từng phần, áp dụng thay đổi đang chờ.
 */
 
 beforeEach(function () {
     config(['vanishop.storefront.page_cache.mode' => 'app', 'cache.durable_store' => 'durable']);
     ['s' => $this->s] = C::store();
     $this->product = '/san-pham/'.$this->s->product->slug;
-    $this->url = '/admin/operations/cache';
+    $this->url = '/admin/settings/cache';
     $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
     $this->as = fn (array $permissions) => $this->actingAs(T::staff(['admin.access', ...$permissions]), 'staff');
     $this->view = function (string $path): TestResponse {
@@ -43,42 +44,56 @@ beforeEach(function () {
     };
 });
 
-it('xem cần system.monitor, làm mới cần system.cache.clear, xoá toàn bộ cần settings.manage', function () {
-    ($this->as)([]);
+it('xem và làm mới từng phần cần settings.cache, xoá toàn bộ cần settings.manage', function () {
+    ($this->as)(['system.monitor', 'settings.seo']);
     $this->get($this->url)->assertForbidden();
-
-    ($this->as)(['system.monitor']);
-    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->component('Extension::Operations/Cache')
-        ->where('canClear', false)->where('clearAllUrl', null)->where('status.healthy', true)->where('status.late', false)
-        ->where('groups', fn (mixed $groups): bool => collect($groups)->pluck('key')->all() === ['pages.all', 'pages.home', 'pages.product', 'pages.listing', 'pages.content', 'pages.api', 'pages.sitemap', 'settings', 'plugins', 'catalog.listing']));
-    $this->post("{$this->url}/clear", ['keys' => ['pages.all']])->assertForbidden();
+    $this->post("{$this->url}/parts", ['keys' => ['pages.all']])->assertForbidden();
     $this->post("{$this->url}/page", ['url' => '/'])->assertForbidden();
     $this->post("{$this->url}/pending")->assertForbidden();
 
-    ($this->as)(['system.monitor', 'system.cache.clear', 'settings.manage']);
-    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->where('canClear', true)->where('clearAllUrl', route('admin.settings.cache.clear')));
+    ($this->as)(['settings.cache']);
+    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->component('Extension::Settings/Cache')
+        ->where('clearAllUrl', null)->where('status.healthy', true)->where('status.late', false)
+        ->where('groups', fn (mixed $groups): bool => collect($groups)->pluck('key')->all() === ['pages.all', 'pages.home', 'pages.product', 'pages.listing', 'pages.content', 'pages.api', 'pages.sitemap', 'settings', 'plugins', 'catalog.listing']));
+    $this->post("{$this->url}/clear")->assertForbidden();
+
+    ($this->as)(['settings.manage']);
+    $this->get($this->url)->assertInertia(fn (Assert $page) => $page->where('clearAllUrl', route('admin.settings.cache.clear')));
+    $this->post("{$this->url}/parts", ['keys' => ['pages.all']])->assertSessionHas('success');
+});
+
+it('trang Cài đặt có thẻ Bộ nhớ đệm theo quyền; chỉ có quyền này vẫn mở được Cài đặt', function () {
+    $codes = fn (Closure $check): Closure => fn (Assert $page) => $page->where('system', fn (mixed $system): bool => $check(collect($system)->pluck('code')));
+    ($this->as)(['settings.cache']);
+    $this->get('/admin/settings')->assertInertia($codes(fn (Collection $codes): bool => $codes->all() === ['cache']));
+
+    ($this->as)(['settings.seo']);
+    $this->get('/admin/settings')->assertInertia($codes(fn (Collection $codes): bool => $codes->doesntContain('cache')));
+
+    ($this->as)(['settings.manage']);
+    $this->get('/admin/settings')->assertInertia($codes(fn (Collection $codes): bool => $codes->contains('cache')));
 });
 
 it('làm mới một trang: mọi biến thể của trang đó dựng lại, trang khác giữ nguyên', function (Closure $url) {
     ($this->warm)($this->product, $this->product.'?sku=1', '/thuong-hieu');
-    ($this->as)(['system.cache.clear']);
+    ($this->as)(['settings.cache']);
 
     $this->post("{$this->url}/page", ['url' => $url->call($this)])->assertSessionHasNoErrors()->assertSessionHas('success');
 
     ($this->view)($this->product)->assertHeader('X-Vani-Cache', 'MISS');
     ($this->view)($this->product.'?sku=1')->assertHeader('X-Vani-Cache', 'MISS');
     ($this->view)('/thuong-hieu')->assertHeader('X-Vani-Cache', 'HIT');
-    expect(AuditLog::query()->where('action', 'operations.cache_page_cleared')->sole()->changes['path'])->toBe($this->product);
+    expect(AuditLog::query()->where('action', 'settings.cache_page_cleared')->sole()->changes['path'])->toBe($this->product);
 })->with([
     'địa chỉ đầy đủ kèm tham số theo dõi' => [fn () => url($this->product).'/?utm_source=zalo#anh'],
     'chỉ đường dẫn' => [fn () => $this->product],
 ]);
 
 it('từ chối địa chỉ ngoài cửa hàng, trang không có cache, trang không tồn tại', function (string $url, string $message) {
-    ($this->as)(['system.cache.clear']);
+    ($this->as)(['settings.cache']);
 
     $this->post("{$this->url}/page", ['url' => $url])->assertSessionHasErrors(['url' => __("extension::messages.{$message}")]);
-    expect(AuditLog::query()->where('action', 'operations.cache_page_cleared')->exists())->toBeFalse();
+    expect(AuditLog::query()->where('action', 'settings.cache_page_cleared')->exists())->toBeFalse();
 })->with([
     ['https://cua-hang-khac.example/san-pham/ao', 'cache_page_other_site'],
     ['/gio-hang', 'cache_page_not_public'],
@@ -90,16 +105,16 @@ it('từ chối địa chỉ ngoài cửa hàng, trang không có cache, trang k
 it('làm mới một loại trang: chỉ loại đó dựng lại', function (string $group, string $changed) {
     $pages = ['home' => '/', 'product' => $this->product, 'listing' => '/tim-kiem', 'api' => '/api/storefront/v1/products/'.$this->s->product->slug];
     ($this->warm)(...array_values($pages));
-    ($this->as)(['system.cache.clear']);
+    ($this->as)(['settings.cache']);
 
-    $this->post("{$this->url}/clear", ['keys' => [$group]])->assertSessionHasNoErrors()->assertSessionHas('success');
+    $this->post("{$this->url}/parts", ['keys' => [$group]])->assertSessionHasNoErrors()->assertSessionHas('success');
 
     auth('staff')->logout();
     $this->flushSession();
     foreach ($pages as $kind => $path) {
         expect([$kind, ($this->view)($path)->headers->get('X-Vani-Cache')])->toBe([$kind, $kind === $changed ? 'MISS' : 'HIT']);
     }
-    expect(AuditLog::query()->where('action', 'operations.cache_cleared')->sole()->changes['cache_groups'])->toBe([$group]);
+    expect(AuditLog::query()->where('action', 'settings.cache_parts_cleared')->sole()->changes['cache_groups'])->toBe([$group]);
 })->with([['pages.home', 'home'], ['pages.product', 'product'], ['pages.api', 'api']]);
 
 it('làm mới dữ liệu đã nhớ: đọc lại từ database và dựng lại trang', function () {
@@ -112,9 +127,9 @@ it('làm mới dữ liệu đã nhớ: đọc lại từ database và dựng l�
     // Sửa thẳng database (khôi phục bản sao lưu, sửa tay): cache không tự biết.
     DB::table('settings')->where('key', 'store.name')->update(['value' => json_encode('Tên mới')]);
     DB::table('plugins')->where('id', 'vani.wishlist')->update(['status' => 'enabled']);
-    ($this->as)(['system.cache.clear']);
+    ($this->as)(['settings.cache']);
 
-    $this->post("{$this->url}/clear", ['keys' => ['settings', 'plugins', 'catalog.listing']])->assertSessionHas('success');
+    $this->post("{$this->url}/parts", ['keys' => ['settings', 'plugins', 'catalog.listing']])->assertSessionHas('success');
 
     app()->forgetScopedInstances();
     expect(app(Settings::class)->get('core', 'store.name'))->toBe('Tên mới')->and(app(PluginActivation::class)->isActive('vani.wishlist'))->toBeTrue();
@@ -124,13 +139,13 @@ it('làm mới dữ liệu đã nhớ: đọc lại từ database và dựng l�
 it('một phần lỗi không chặn phần khác và không báo là đã xong', function () {
     app(CacheGroups::class)->define(new CacheGroup('test.broken', 'Phần hỏng', 'x', CacheGroup::DATA, fn () => throw new RuntimeException('hỏng')));
     ($this->warm)($this->product);
-    ($this->as)(['system.cache.clear']);
+    ($this->as)(['settings.cache']);
 
-    $this->post("{$this->url}/clear", ['keys' => ['test.broken', 'pages.all']])->assertSessionHas('error', __('extension::messages.cache_groups_failed', ['groups' => 'Phần hỏng']));
+    $this->post("{$this->url}/parts", ['keys' => ['test.broken', 'pages.all']])->assertSessionHas('error', __('extension::messages.cache_groups_failed', ['groups' => 'Phần hỏng']));
 
     ($this->view)($this->product)->assertHeader('X-Vani-Cache', 'MISS');
-    expect(AuditLog::query()->where('action', 'operations.cache_cleared')->sole()->changes['cache_groups'])->toBe(['pages.all']);
-    $this->post("{$this->url}/clear", ['keys' => ['khong.co']])->assertSessionHasErrors('keys');
+    expect(AuditLog::query()->where('action', 'settings.cache_parts_cleared')->sole()->changes['cache_groups'])->toBe(['pages.all']);
+    $this->post("{$this->url}/parts", ['keys' => ['khong.co']])->assertSessionHasErrors('keys');
 });
 
 it('lịch máy chủ dừng: thấy cảnh báo và số thay đổi đang chờ, áp dụng ngay được', function () {
@@ -138,7 +153,7 @@ it('lịch máy chủ dừng: thấy cảnh báo và số thay đổi đang ch�
     app(PageCacheInvalidator::class)->invalidate('product:'.$this->s->product_id);
     app(BatchedPageCacheInvalidator::class)->flushBuffer();
     Cache::put(BatchedPageCacheInvalidator::PROCESSED_AT_KEY, now()->subMinutes(10)->getTimestamp(), 3600);
-    ($this->as)(['system.monitor', 'system.cache.clear']);
+    ($this->as)(['settings.cache']);
 
     $this->get($this->url)->assertInertia(fn (Assert $page) => $page->where('status.pending', 1)->where('status.late', true));
     $this->post("{$this->url}/pending")->assertSessionHas('success', __('extension::messages.cache_pending_applied', ['count' => 1]));
@@ -148,11 +163,11 @@ it('lịch máy chủ dừng: thấy cảnh báo và số thay đổi đang ch�
 });
 
 it('kho cache hỏng: trang vẫn mở và báo hỏng, thao tác báo lỗi thay vì báo đã xong', function () {
-    ($this->as)(['system.monitor', 'system.cache.clear']);
+    ($this->as)(['settings.cache']);
     config(['cache.stores.hong' => ['driver' => 'database', 'table' => 'bang_khong_co', 'connection' => null], 'cache.default' => 'hong']);
 
     $this->get($this->url)->assertOk()->assertInertia(fn (Assert $page) => $page->where('status.healthy', false)->where('status.store', 'hong'));
-    $this->post("{$this->url}/clear", ['keys' => ['pages.all']])->assertSessionHasErrors('business');
+    $this->post("{$this->url}/parts", ['keys' => ['pages.all']])->assertSessionHasErrors('business');
     $this->post("{$this->url}/page", ['url' => $this->product])->assertSessionHasErrors('business');
 });
 

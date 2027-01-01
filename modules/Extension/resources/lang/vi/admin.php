@@ -122,11 +122,6 @@ return [
         'yes' => 'Có',
     ],
     'settings_index' => [
-        'cache' => 'Bộ nhớ đệm',
-        'cache_hint' => 'Xoá cache trang, cài đặt, số đếm, menu, sitemap. Mọi thứ được dựng lại ở lượt xem kế tiếp nên trang chậm hơn một chút. Không ảnh hưởng đơn hàng, giỏ, phiên đăng nhập, token và ảnh thu nhỏ. Thay đổi bình thường tự hiện sau khoảng 1 phút — chỉ cần nút này khi trang vẫn hiển thị nội dung cũ.',
-        'clear_cache' => 'Xoá cache',
-        'clear_cache_confirm' => 'Xoá toàn bộ cache?',
-        'clear_cache_message' => 'Cửa hàng sẽ dựng lại trang và dữ liệu ở lượt xem kế tiếp.',
         'choose_group_view_edit_settings' => 'Chọn một nhóm để xem và chỉnh sửa.',
         'count_customized' => ':count mục đã chỉnh',
         'count_settings' => ':count mục',
@@ -212,7 +207,7 @@ return [
         'dismiss' => 'Bỏ khỏi danh sách',
         'dismiss_confirm' => 'Bỏ :count việc đã chọn? Các việc này sẽ không được thực hiện và không khôi phục được.',
     ],
-    'operations_cache' => [
+    'settings_cache' => [
         'title' => 'Bộ nhớ đệm',
         'subtitle' => 'Thay đổi trong Admin thường tự hiện ở cửa hàng sau khoảng 1 phút. Chỉ làm mới khi khách vẫn thấy nội dung cũ.',
         'store_ok' => 'Kho cache hoạt động',
@@ -243,6 +238,9 @@ return [
         'refresh_warning' => 'Trang được dựng lại ở lượt xem kế tiếp nên cửa hàng chậm hơn trong ít phút. Tránh làm lúc đang đông khách.',
         'empty' => 'Chưa có phần nào làm mới được.',
         'all_title' => 'Xoá toàn bộ',
+        'all_hint' => 'Xoá cache trang, cài đặt, số đếm, menu, sitemap. Mọi thứ được dựng lại ở lượt xem kế tiếp nên trang chậm hơn một chút. Không ảnh hưởng đơn hàng, giỏ, phiên đăng nhập, token và ảnh thu nhỏ. Thay đổi bình thường tự hiện sau khoảng 1 phút — chỉ cần nút này khi trang vẫn hiển thị nội dung cũ.',
+        'all_submit' => 'Xoá cache',
+        'all_confirm' => 'Xoá toàn bộ cache?',
     ],
     'operations_show' => [
         'run_mode' => 'Khi bấm Chạy ngay',

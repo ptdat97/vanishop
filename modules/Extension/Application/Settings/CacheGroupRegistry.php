@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Modules\Extension\Application\Operations;
+namespace Modules\Extension\Application\Settings;
 
 use LogicException;
 use Modules\Shared\Contracts\CacheGroups;

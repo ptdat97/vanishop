@@ -77,13 +77,13 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 |---|---|---|
 | Quản lý plugin | Danh sách, chi tiết, cài/bật/tắt/nâng cấp/gỡ, thao tác hàng loạt (cả nâng cấp), trang cài đặt plugin (secret mã hoá), icon | `plugins`, `plugins/{plugin}/install|enable|disable|upgrade|uninstall|settings`, `plugins/bulk` |
 | CLI plugin | Cài, bật, tắt, gỡ, nâng cấp, seed, cache manifest, chẩn đoán, liệt kê hook, kiểm tra sức khoẻ | `vani:plugin:*`, `vani:flows`, `vani:install` |
-| Cài đặt | "Cài đặt hệ thống" theo nhóm (nơi duy nhất đặt cấu hình kinh doanh, vận hành); khoá storefront ngoài, xoá cache (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/{group}`, `settings/cache/clear`, `settings/storefront-keys/{id}` |
+| Cài đặt | "Cài đặt hệ thống" theo nhóm (nơi duy nhất đặt cấu hình kinh doanh, vận hành); khoá storefront ngoài (cấu hình plugin ở trang plugin `plugins/{plugin}/settings`) | `settings`, `settings/{group}`, `settings/storefront-keys/{id}` |
 | Thị trường | Thêm, sửa, xoá thị trường với tiền tệ bất kỳ; chọn thị trường ưu tiên theo ngôn ngữ; nhập tỷ giá | `settings/markets*` |
+| Bộ nhớ đệm | Trạng thái cache; làm mới một trang, từng loại trang, từng phần dữ liệu; áp dụng thay đổi đang chờ; xoá toàn bộ | `settings/cache`, `settings/cache/page`, `settings/cache/parts`, `settings/cache/pending`, `settings/cache/clear` |
 | Báo cáo | Khung báo cáo do plugin cung cấp (`ReportProvider`), xem + xuất file | `reports`, `reports/{key}`, `reports/{key}/export` |
 | Mở rộng Admin | Nút hành động/công cụ của plugin trên tài nguyên Core, widget dashboard, menu Admin, trang tài khoản khách của plugin | `extensions/{resource}/actions|tools/{plugin}/{key}` |
 | Tác vụ vận hành | Danh sách tác vụ do Core/plugin khai báo (dựng lại chỉ mục, sửa số đang giữ, sao lưu và diễn tập khôi phục, chẩn đoán plugin…), chạy tay, xem lần chạy, cảnh báo khi hàng đợi bận | `operations`, `operations/run`, `operations/{task}` |
 | Việc nền bị lỗi | Việc trong hàng đợi đã hết lần thử: xem lỗi, chạy lại, bỏ khỏi danh sách | `operations/failed-jobs`, `operations/failed-jobs/retry|dismiss` |
-| Bộ nhớ đệm | Trạng thái cache; làm mới một trang, từng loại trang, từng phần dữ liệu; áp dụng thay đổi đang chờ; xoá toàn bộ | `operations/cache`, `operations/cache/clear|page|pending`, `settings/cache/clear` |
 | An toàn | Circuit breaker khi plugin lỗi, plugin không tương thích `requires.*` không được nạp, xả dần plugin bị tắt | `vani:plugin:health` (15 phút), `vani:plugin:finish-draining` (5 phút) |
 
 ## Vòng 1 — Commerce Core

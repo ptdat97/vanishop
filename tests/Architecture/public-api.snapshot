@@ -848,6 +848,7 @@ interface Modules\Extension\Contracts\SettingActions
 class Modules\Extension\Contracts\SettingPermissions
   const ALL = 'settings.manage'
   const MARKETS = 'settings.markets'
+  const CACHE = 'settings.cache'
   static forGroup(Modules\Shared\Contracts\Data\SettingGroup $group): string
   static forPlugin(string $pluginId): string
 interface Modules\Extension\Contracts\StorefrontToasts
