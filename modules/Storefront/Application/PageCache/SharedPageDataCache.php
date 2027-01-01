@@ -12,8 +12,8 @@ use Modules\Storefront\Contracts\PublicPageExpiry;
 use Modules\Storefront\Contracts\SharedPageData;
 
 /**
- * `SharedPageData` trên store cache trang, khoá theo thị trường và generation (mỗi lượt xoá cache đổi generation). Ghi nhớ thêm trong
- * request. Đăng ký `scoped`.
+ * `SharedPageData` trên store cache trang, khoá theo thị trường; hiệu lực theo tag ghi trong lúc tính (`PageCacheStore::shared`). Ghi nhớ
+ * thêm trong request. Đăng ký `scoped`.
  */
 final class SharedPageDataCache implements SharedPageData
 {
@@ -54,7 +54,7 @@ final class SharedPageDataCache implements SharedPageData
             return $entry['value'];
         }
 
-        $generation = $this->store->renderGeneration();
+        $start = $this->store->renderGeneration();
         $uncacheable = $this->tags->uncacheableReason();
         [[$value, $expiresAt], $tags] = $this->tags->capture(fn (): array => PublicPageExpiry::capture(request(), $compute));
         self::assertPlain($value, $key);
@@ -66,7 +66,7 @@ final class SharedPageDataCache implements SharedPageData
         $this->memo[$key] = $entry;
         $ttl = min((int) config('vanishop.storefront.page_cache.ttl', 3600), ($expiresAt ?? PHP_INT_MAX) - $now);
         if ($ttl > 0) {
-            $this->store->putShared($key, $entry, $ttl, $generation);
+            $this->store->putShared($key, $entry, $ttl, $start);
         }
 
         return $value;

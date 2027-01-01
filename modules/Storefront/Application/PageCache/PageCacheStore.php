@@ -24,14 +24,22 @@ use Throwable;
  * hoặc bảng `cache`) chứa được nhiều trang hơn, đọc từ store ít byte hơn; giải nén ~0,1 ms. base64 vì store `database` trên
  * MySQL lưu vào cột văn bản (byte nhị phân không hợp lệ utf8mb4). Bản lưu không đúng định dạng = không có cache.
  *
+ * @phpstan-type RenderStart array{generation: mixed, everything: ?string, at: int}
+ * @phpstan-type Shared array{value: mixed, tags: list<string>, expires_at: ?int}
  * @phpstan-type Entry array{content: string, status: int, headers: array<string, string>, tags: list<string>, versions: array<string, string>, stored_at: int, expires_at: int}
  */
 final class PageCacheStore
 {
-    /** Mốc đổi nội dung theo lịch, nhớ theo generation (`nextScheduledChange`). */
-    private const string SCHEDULE_KEY = 'vani:page-cache:schedule:';
+    /** Tag của dữ liệu dùng chung phải tính lại sau **mọi** lượt xoá cache trang, không theo tag dữ liệu (giỏ mini). */
+    public const string ANY_CHANGE = '~';
 
-    /** Dữ liệu dựng trang dùng chung (`SharedPageData`), theo generation. */
+    /** Mốc đổi nội dung theo lịch (`nextScheduledChange`). */
+    private const string SCHEDULE_KEY = 'vani:page-cache:schedule';
+
+    /** Đổi lịch bảng giá hoặc khung giờ sản phẩm luôn xoá `catalog:listing` (`PriceChanged`, `ProductListingProjected`). */
+    private const array SCHEDULE_TAGS = [PageCacheTags::EVERYTHING, PageCacheTags::CATALOG_LISTING];
+
+    /** Dữ liệu dựng trang dùng chung (`SharedPageData`). */
     private const string SHARED_KEY = 'vani:page-cache:shared:';
 
     private const string ENCODING = 'deflate-base64';
@@ -40,10 +48,8 @@ final class PageCacheStore
 
     private bool $failed = false;
 
-    /** Thế hệ đọc lúc bắt đầu render (`generation()`), dùng lại cho mọi dữ liệu dùng chung của lượt đó. */
-    private mixed $generation = null;
-
-    private bool $generationRead = false;
+    /** @var RenderStart|null Mốc bắt đầu render (`generation()`), dùng lại cho mọi dữ liệu dùng chung của lượt đó. */
+    private ?array $start = null;
 
     public function __construct(private readonly Cache $cache, private readonly PageCacheTagVersions $versions) {}
 
@@ -93,22 +99,61 @@ final class PageCacheStore
     }
 
     /**
-     * Thế hệ hiện tại ở store (đọc mới) — gọi ngay trước khi render.
+     * Mốc bắt đầu render: giờ, thế hệ và phiên bản của tag mọi trang ở store (đọc mới) — gọi ngay trước khi render.
+     *
+     * @return RenderStart
      */
-    public function generation(): mixed
+    public function generation(): array
     {
-        $this->generationRead = true;
+        $at = now()->getTimestamp();
 
-        return $this->generation = $this->guard(fn (): mixed => $this->cache->get(PageCacheTagVersions::GENERATION_KEY), null);
+        [$versions, $extra] = $this->guard(fn (): array => $this->versions->current([PageCacheTags::EVERYTHING], [PageCacheTagVersions::GENERATION_KEY]), [[], []]);
+
+        return $this->start = ['generation' => $extra[PageCacheTagVersions::GENERATION_KEY] ?? null, 'everything' => $versions[PageCacheTags::EVERYTHING] ?? null, 'at' => $at];
     }
 
     /**
-     * Thế hệ của lượt render đang chạy: đọc store một lần. Có lượt xoá giữa chừng thì thế hệ này cũ đi — dữ liệu lưu theo nó
-     * không còn ai đọc, và `put()` (luôn đọc mới) từ chối lưu trang.
+     * Mốc của lượt render đang chạy: đọc store một lần. Có lượt xoá giữa chừng thì `put()`, `putShared()` (luôn đọc mới) từ
+     * chối lưu dữ liệu mang tag vừa xoá.
+     *
+     * @return RenderStart
      */
-    public function renderGeneration(): mixed
+    public function renderGeneration(): array
     {
-        return $this->generationRead ? $this->generation : $this->generation();
+        return $this->start ?? $this->generation();
+    }
+
+    /**
+     * Có lượt xoá nào chạm các tag này từ lúc bắt đầu render không.
+     *
+     * @param  list<string>  $tags
+     * @param  RenderStart  $start
+     */
+    public function changedSince(array $tags, array $start): bool
+    {
+        return $this->guard(fn (): bool => $this->versionsSince($tags, $start) === null, true);
+    }
+
+    /**
+     * Phiên bản hiện tại của các tag, null = một tag đã bị xoá từ lúc bắt đầu render (bản dựng có thể đọc dữ liệu cũ).
+     *
+     * @param  list<string>  $tags
+     * @param  RenderStart  $start
+     * @return array<string, string>|null
+     */
+    private function versionsSince(array $tags, array $start): ?array
+    {
+        $versions = $this->versions->current($tags)[0];
+        // Xoá toàn bộ, hoặc store bị xoá trắng giữa chừng (phiên bản vừa được tạo lại).
+        if (($versions[PageCacheTags::EVERYTHING] ?? $start['everything']) !== $start['everything']) {
+            return null;
+        }
+        // Chỉ khi có tag xoá sát giờ bắt đầu mới đọc thế hệ: không đổi = các lượt xoá đó xong trước khi render.
+        if (PageCacheTagVersions::rotatedSince($versions, $start['at'], $start['generation']) && $this->cache->get(PageCacheTagVersions::GENERATION_KEY) !== $start['generation']) {
+            return null;
+        }
+
+        return $versions;
     }
 
     /**
@@ -116,24 +161,25 @@ final class PageCacheStore
      */
     public function forgetGeneration(): void
     {
-        [$this->generation, $this->generationRead] = [null, false];
+        $this->start = null;
     }
 
     /**
      * @param  list<string>  $tags
      * @param  array<string, string>  $headers
+     * @param  RenderStart  $start
      */
-    public function put(string $key, string $content, int $status, array $headers, array $tags, int $expiresAt, mixed $generation): bool
+    public function put(string $key, string $content, int $status, array $headers, array $tags, int $expiresAt, array $start): bool
     {
         $tags = array_values(array_unique([PageCacheTags::EVERYTHING, ...$tags]));
 
-        return $this->guard(function () use ($key, $content, $status, $headers, $tags, $expiresAt, $generation): bool {
+        return $this->guard(function () use ($key, $content, $status, $headers, $tags, $expiresAt, $start): bool {
             if ($expiresAt <= now()->getTimestamp()) {
                 return false;
             }
 
-            [$versions] = $this->versions->current($tags);
-            if ($this->cache->get(PageCacheTagVersions::GENERATION_KEY) !== $generation) {
+            $versions = $this->versionsSince($tags, $start);
+            if ($versions === null) {
                 return false;
             }
 
@@ -152,53 +198,79 @@ final class PageCacheStore
 
     /**
      * Mốc đổi nội dung theo lịch chung mọi trang (bảng giá bắt đầu/kết thúc, khung giờ bán sản phẩm): tính một lần rồi dùng
-     * lại cho các lượt render sau tới khi mốc qua hoặc có lượt xoá cache. Đổi lịch luôn kéo theo xoá cache (`PriceChanged`,
-     * `ProductListingProjected`) → generation đổi → tính lại. Store lỗi = tính mỗi lần.
+     * lại cho các lượt render sau tới khi mốc qua hoặc lịch có thể đã đổi ({@see self::SCHEDULE_TAGS}). Store lỗi = tính mỗi lần.
      *
      * @param  Closure(): ?int  $compute  Unix timestamp, null = không có mốc
      */
     public function nextScheduledChange(int $now, int $maxTtl, Closure $compute): ?int
     {
-        $key = self::SCHEDULE_KEY.md5(serialize($this->renderGeneration()));
-        $cached = $this->guard(fn (): mixed => $this->cache->get($key), null);
-        if (is_array($cached) && array_key_exists('at', $cached) && ($cached['from'] ?? PHP_INT_MAX) <= $now && ($cached['until'] ?? 0) > $now) {
+        // Phiên bản đọc **trước** khi tính: lịch đổi trong lúc tính thì mốc này không còn ai dùng.
+        [$versions, $extra] = $this->guard(fn (): array => $this->versions->current(self::SCHEDULE_TAGS, [self::SCHEDULE_KEY]), [[], []]);
+        $cached = $extra[self::SCHEDULE_KEY] ?? null;
+        if (is_array($cached) && array_key_exists('at', $cached) && ($cached['versions'] ?? null) === $versions
+            && ($cached['from'] ?? PHP_INT_MAX) <= $now && ($cached['until'] ?? 0) > $now) {
             return $cached['at'] === null ? null : (int) $cached['at'];
         }
 
         $at = $compute();
         $until = min($at ?? PHP_INT_MAX, $now + max(1, $maxTtl));
         $ttl = $until - now()->getTimestamp();
-        if ($ttl > 0) {
-            $this->guard(fn (): bool => $this->cache->put($key, ['at' => $at, 'from' => $now, 'until' => $until], $ttl), false);
+        if ($ttl > 0 && $versions !== []) {
+            $this->guard(fn (): bool => $this->cache->put(self::SCHEDULE_KEY, ['at' => $at, 'from' => $now, 'until' => $until, 'versions' => $versions], $ttl), false);
         }
 
         return $at;
     }
 
     /**
-     * @return array{value: mixed, tags: list<string>, expires_at: ?int}|null
+     * Dữ liệu dùng chung còn hiệu lực. Có tag thì theo phiên bản tag như trang đã cache; không ghi tag nào, hoặc ghi
+     * {@see self::ANY_CHANGE}, thì theo thế hệ: lượt xoá bất kỳ cũng làm tính lại.
+     *
+     * @return Shared|null
      */
     public function shared(string $key): ?array
     {
-        $entry = $this->guard(fn (): mixed => $this->cache->get(self::sharedKey($key, $this->renderGeneration())), null);
+        return $this->guard(function () use ($key): ?array {
+            $entry = $this->cache->get(self::sharedKey($key));
+            if (! is_array($entry) || ! array_key_exists('value', $entry) || ! is_array($entry['tags'] ?? null) || ! array_key_exists('expires_at', $entry)) {
+                return null;
+            }
+            $valid = self::followsAnyChange($entry['tags'])
+                ? array_key_exists('generation', $entry) && $entry['generation'] === $this->renderGeneration()['generation']
+                : ($entry['versions'] ?? null) === $this->versions->current([PageCacheTags::EVERYTHING, ...$entry['tags']])[0];
 
-        return is_array($entry) && array_key_exists('value', $entry) && is_array($entry['tags'] ?? null) && array_key_exists('expires_at', $entry) ? $entry : null;
+            return $valid ? ['value' => $entry['value'], 'tags' => $entry['tags'], 'expires_at' => $entry['expires_at']] : null;
+        }, null);
     }
 
     /**
-     * Lưu theo generation đọc **trước** khi tính: có lượt xoá trong lúc tính thì bản này không còn ai đọc.
+     * Có lượt xoá chạm dữ liệu này trong lúc tính thì bản lưu không ai đọc (theo thế hệ) hoặc không được lưu (theo tag).
      *
-     * @param  array{value: mixed, tags: list<string>, expires_at: ?int}  $entry
+     * @param  Shared  $entry
+     * @param  RenderStart  $start  mốc lấy **trước** khi tính
      */
-    public function putShared(string $key, array $entry, int $ttl, mixed $generation): void
+    public function putShared(string $key, array $entry, int $ttl, array $start): void
     {
-        $this->guard(fn (): bool => $this->cache->put(self::sharedKey($key, $generation), $entry, $ttl), false);
+        $this->guard(function () use ($key, $entry, $ttl, $start): bool {
+            if (self::followsAnyChange($entry['tags'])) {
+                return $this->cache->put(self::sharedKey($key), $entry + ['generation' => $start['generation']], $ttl);
+            }
+            $versions = $this->versionsSince([PageCacheTags::EVERYTHING, ...$entry['tags']], $start);
+
+            return $versions !== null && $this->cache->put(self::sharedKey($key), $entry + ['versions' => $versions], $ttl);
+        }, false);
+    }
+
+    /** @param  list<string>  $tags */
+    private static function followsAnyChange(array $tags): bool
+    {
+        return $tags === [] || in_array(self::ANY_CHANGE, $tags, true);
     }
 
     /** Mã bản build trong khoá: lúc deploy, bản cũ và bản mới cùng chạy không đọc dữ liệu dựng bằng code của nhau. */
-    private static function sharedKey(string $key, mixed $generation): string
+    private static function sharedKey(string $key): string
     {
-        return self::SHARED_KEY.md5($key.'|'.PageCacheKey::build().'|'.serialize($generation));
+        return self::SHARED_KEY.md5($key.'|'.PageCacheKey::build());
     }
 
     /**

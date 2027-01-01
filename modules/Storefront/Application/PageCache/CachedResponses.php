@@ -99,17 +99,18 @@ final class CachedResponses
     {
         // Tìm kiếm, lọc nhiều: chỉ tính hạn và kiểm tra generation nếu kết quả có thể lưu ở CDN.
         $cdn = $this->allowsCdn($request, $api);
-        $generation = $cdn ? $this->store->generation() : null;
+        $start = $cdn ? $this->store->generation() : null;
         $startedAt = now()->getTimestamp();
         $response = $this->render($request, $next, $api);
+        $tags = $this->collectedTags($request, $api);
         $shareable = $this->unshareableReason($request, $response) === null;
         $expiresAt = null;
-        if ($shareable && $cdn) {
+        if ($shareable && $start !== null) {
             $expiresAt = $this->expiresAt($request, $startedAt);
-            $shareable = $this->store->generation() === $generation && ! $this->store->failed();
+            $shareable = ! $this->store->changedSince($tags, $start) && ! $this->store->failed();
         }
 
-        return $this->finish($request, $response, 'BYPASS', $reason, $shareable, $api, $this->collectedTags($request, $api), $expiresAt);
+        return $this->finish($request, $response, 'BYPASS', $reason, $shareable, $api, $tags, $expiresAt);
     }
 
     /**
@@ -117,7 +118,7 @@ final class CachedResponses
      */
     private function renderAndStore(Request $request, Closure $next, string $key, bool $owner, bool $api): array
     {
-        $generation = $this->store->generation();
+        $start = $this->store->generation();
         $startedAt = now()->getTimestamp();
         $response = $this->render($request, $next, $api);
         $tags = $this->collectedTags($request, $api);
@@ -130,7 +131,7 @@ final class CachedResponses
         $expiresAt = $owner ? $this->expiresAt($request, $startedAt) : null;
         $stored = $expiresAt !== null && ! $this->store->failed() && $this->store->put(
             $key, (string) $response->getContent(), $response->getStatusCode(),
-            array_filter(['Content-Type' => (string) $response->headers->get('Content-Type')]), $tags, $expiresAt, $generation,
+            array_filter(['Content-Type' => (string) $response->headers->get('Content-Type')]), $tags, $expiresAt, $start,
         );
         $reason = match (true) {
             $stored => null,

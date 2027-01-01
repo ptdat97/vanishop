@@ -9,7 +9,7 @@ namespace Modules\Shared\Contracts;
  * công khai. Cache trang lưu HTML kèm các tag này; dữ liệu đổi thì {@see PageCacheInvalidator} xoá theo tag.
  *
  * Quy ước tên tag: `product:{id}`, `category:{id}`, `collection:{id}`, `brand:{id}`, `catalog:listing` (danh sách không cố
- * định theo danh mục — mới nhất, tìm kiếm, tất cả sản phẩm), `catalog:taxonomy` (cây danh mục, danh sách thương hiệu, thuộc
+ * định theo danh mục — mới nhất, tìm kiếm, tất cả sản phẩm), `stock:{id}` ({@see self::STOCK}), `catalog:taxonomy` (cây danh mục, danh sách thương hiệu, thuộc
  * tính lọc), `catalog:products` (trang có quá nhiều sản phẩm: bất kỳ sản phẩm nào đổi), `builder:{vùng}`, `menu:{vị trí}`, `settings:{namespace}`; cache trang tự thêm `pages:{loại}` và `path:{băm}`. Plugin dùng tiền tố mã plugin (`vani.cms:page:12`).
  *
  * Khối hoặc slot có nội dung phụ thuộc request (vị trí khách, A/B, giờ thực, cookie) gọi `uncacheable()`: trang đó không
@@ -29,6 +29,13 @@ interface PageCacheTags
 
     /** Có ở mọi trang đã cache: xoá tag này là xoá toàn bộ cache trang. */
     public const string EVERYTHING = '*';
+
+    /**
+     * Tiền tố `stock:{product id}`: nội dung dựa vào **số tồn** ở mức cao hơn ngưỡng sắp hết của cửa hàng
+     * (`LowStockThresholds::storeDefault()`), vd. "đủ 10 sản phẩm cho combo". Đơn hàng làm đổi số tồn mà không đổi nhãn
+     * còn hàng/sắp hết/hết hàng chỉ xoá tag này, không xoá `product:{id}`.
+     */
+    public const string STOCK = 'stock:';
 
     /** Tín hiệu vô hiệu hoá cache URL sitemap; không gắn vào tag của response trang. */
     public const string SITEMAP = 'storefront:sitemap';

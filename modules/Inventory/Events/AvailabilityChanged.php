@@ -18,6 +18,8 @@ final readonly class AvailabilityChanged implements ShouldDispatchAfterCommit
 
     /**
      * @param  list<int>  $variantIds
+     * @param  list<int>  $plentiful  SKU trong `$variantIds` còn trên ngưỡng sắp hết của cửa hàng cả trước lẫn sau thay đổi:
+     *                                nhãn còn hàng khách thấy không đổi. Rỗng = không biết, coi như có đổi.
      */
-    public function __construct(public array $variantIds) {}
+    public function __construct(public array $variantIds, public array $plentiful = []) {}
 }

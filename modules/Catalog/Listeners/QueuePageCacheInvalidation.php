@@ -19,7 +19,7 @@ use Modules\Shared\Contracts\PageCacheTags;
  * | Event | Tag |
  * |---|---|
  * | `ProductListingProjected`, `ProductUpdated`, `ProductArchived`, `PriceChanged` | `product:{id}`, `category:{id}` (gồm cha), `collection:{id}`, `brand:{id}` chứa sản phẩm, `catalog:listing` |
- * | `AvailabilityChanged` | `product:{id}` (trang sản phẩm và mọi thẻ của sản phẩm) |
+ * | `AvailabilityChanged` | `stock:{id}` (nơi dựa vào số tồn); `product:{id}` (trang sản phẩm và mọi thẻ) khi nhãn còn hàng có thể đổi |
  *
  * Có `product:{id}` thì kèm `catalog:products` (trang quá nhiều sản phẩm dùng tag này thay cho từng sản phẩm). Nhóm sản
  * phẩm **vừa rời** (danh mục, bộ sưu tập, thương hiệu cũ): ProductListingProjector xoá, vì read model ở đây đã là nhóm mới.
@@ -37,7 +37,7 @@ final class QueuePageCacheInvalidation
             $event instanceof ProductListingProjected => $this->listingChanged($event->productIds),
             $event instanceof ProductUpdated, $event instanceof ProductArchived => $this->listingChanged([$event->productId]),
             $event instanceof PriceChanged => $this->listingChanged($this->productsOf($event->variantIds), immediate: true),
-            $event instanceof AvailabilityChanged => $this->invalidateTags($this->productTags($this->productsOf($event->variantIds)), immediate: true),
+            $event instanceof AvailabilityChanged => $this->stockChanged($event),
         };
     }
 
@@ -55,6 +55,17 @@ final class QueuePageCacheInvalidation
             ->pluck('brand_id')->map(fn (mixed $id): string => 'brand:'.$id)->all();
 
         $this->invalidateTags([PageCacheTags::CATALOG_LISTING, ...$this->productTags($productIds), ...$scopes, ...$brands], $immediate);
+    }
+
+    /**
+     * Hầu hết đơn hàng không đổi nhãn còn hàng/sắp hết/hết hàng: trang giữ nguyên, chỉ nơi dựa vào số tồn phải dựng lại.
+     */
+    private function stockChanged(AvailabilityChanged $event): void
+    {
+        $visible = $this->productsOf(array_values(array_diff($event->variantIds, $event->plentiful)));
+        $products = $event->plentiful === [] ? $visible : $this->productsOf($event->variantIds);
+
+        $this->invalidateTags([...$this->productTags($visible), ...array_map(fn (int $id): string => PageCacheTags::STOCK.$id, $products)], immediate: true);
     }
 
     /**

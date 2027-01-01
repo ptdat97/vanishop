@@ -9,8 +9,10 @@ use Illuminate\Support\Carbon;
 use Modules\Cart\Contracts\Carts;
 use Modules\Customer\Contracts\CustomerSessions;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\PageCache\ContentSchedule;
+use Modules\Storefront\Application\PageCache\PageCacheStore;
 use Modules\Storefront\Contracts\PublicPageExpiry;
 use Modules\Storefront\Contracts\SharedPageData;
 
@@ -27,6 +29,7 @@ final class CustomerSessionState
         private readonly CurrentContext $context,
         private readonly SharedPageData $shared,
         private readonly ContentSchedule $schedule,
+        private readonly PageCacheTags $pageTags,
     ) {}
 
     /**
@@ -69,6 +72,8 @@ final class CustomerSessionState
         $customerId = $request->attributes->get(CustomerSessions::REQUEST_ATTRIBUTE)?->id;
 
         return $this->shared->remember("storefront:mini-cart:{$key->publicId}:{$revision}:".($customerId ?? 'guest').":{$locale}", function () use ($request): array {
+            // Dòng giỏ phụ thuộc giá, tồn và khuyến mãi của mọi sản phẩm trong giỏ: lượt xoá nào cũng dựng lại.
+            $this->pageTags->add(PageCacheStore::ANY_CHANGE);
             $next = $this->schedule->nextChange(now()->getTimestamp());
             if ($next !== null) {
                 PublicPageExpiry::limit($request, Carbon::createFromTimestamp($next));

@@ -108,7 +108,7 @@ Cửa hàng và cấu hình (gộp từ Tenancy):
 | Read model | `product_listing` + `product_facet_values` cho listing/facet; dựng lại toàn bộ | `vani:catalog:rebuild-listing` |
 | Beacon lượt xem | Lọc trùng cùng người xem 30 phút, chỉ mẫu đang bán → event `ProductViewed`; đếm và thống kê ở plugin `vani.product-views` (0.5.183) | `POST /api/storefront/v1/products/views` |
 | Beacon từ khoá | Lọc trùng 30 phút, bỏ email và số điện thoại → event `ProductsSearched`; thống kê ở plugin `vani.search-terms` | `POST /api/storefront/v1/search/terms` |
-| Phản ứng event | `ProductUpdated`/`ProductArchived`/`PriceChanged`/`AvailabilityChanged` → xếp hàng xoá page cache | — |
+| Phản ứng event | `ProductUpdated`/`ProductArchived`/`PriceChanged`/`AvailabilityChanged` → xếp hàng xoá page cache (tồn: chỉ SKU có thể đổi nhãn còn hàng) | — |
 
 ### Pricing
 

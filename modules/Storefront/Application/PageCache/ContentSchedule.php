@@ -9,7 +9,7 @@ use Modules\Pricing\Contracts\PriceListSchedule;
 
 /**
  * Mốc đổi nội dung theo lịch chung mọi trang (bảng giá bắt đầu/kết thúc, khung giờ bán sản phẩm) — hạn của bản cache trang
- * và của dữ liệu nhớ dựng từ giá (giỏ mini). Nhớ theo generation của cache trang (`PageCacheStore::nextScheduledChange`).
+ * và của dữ liệu nhớ dựng từ giá (giỏ mini). Nhớ giữa các trang (`PageCacheStore::nextScheduledChange`).
  */
 final class ContentSchedule
 {

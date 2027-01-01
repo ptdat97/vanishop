@@ -1149,7 +1149,8 @@ class Modules\Inventory\Contracts\StockUnavailable extends Modules\Shared\Domain
   errorCode(): string
   details(): array
 class Modules\Inventory\Events\AvailabilityChanged
-  __construct(array $variantIds)
+  __construct(array $variantIds, array $plentiful = array (
+))
   static dispatch(...$arguments)
   static dispatchIf($boolean, ...$arguments)
   static dispatchUnless($boolean, ...$arguments)
@@ -2215,6 +2216,7 @@ interface Modules\Shared\Contracts\PageCacheTags
   const CATALOG_PRODUCTS = 'catalog:products'
   const CATALOG_TAXONOMY = 'catalog:taxonomy'
   const EVERYTHING = '*'
+  const STOCK = 'stock:'
   const SITEMAP = 'storefront:sitemap'
   add(string ...$tags): void
   products(iterable $productIds): void

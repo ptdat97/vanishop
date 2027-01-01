@@ -58,6 +58,15 @@ Cửa hàng SME thường chạy một VPS, không có CDN. Làm sao để trang
 
 Gom theo lô làm người vận hành tưởng lỗi: sửa giá hay kéo thả Builder rồi tải lại trang vẫn thấy bản cũ (~1 phút có cron, hơn 2 phút khi không có cron). Nay **request web của nhân viên (actor `staff`) gom ≤ `page_cache.immediate_max_tags` (200) tag thì xoá ngay**, trước khi gửi response (trang mở ngay sau redirect không trúng bản cũ). Vẫn gom theo lô: thao tác Admin nhiều tag (sửa hàng loạt, nhập file lớn), job, lệnh console, request của khách (đặt hàng làm đổi tồn).
 
+## Sửa đổi §4 — chỉ xoá phần khách thấy đổi (Owner yêu cầu 2027-01-01)
+
+Trước đó mỗi đơn hàng làm trang sản phẩm, mọi trang chứa sản phẩm đó và cả nhóm catalog ở storefront headless dựng lại, dù nhãn còn hàng không đổi; một lượt xoá bất kỳ còn bỏ luôn menu, mã giảm giá, chiến dịch đã nhớ của cả cửa hàng. Nay, cho cả HTML và Storefront API:
+
+- **Đơn hàng giữ/xuất/nhả tồn:** SKU còn trên ngưỡng sắp hết của cửa hàng cả trước lẫn sau, ở ngay một kho giao online (hoặc sản phẩm không theo dõi tồn), thì không xoá trang và không gửi webhook cho headless. Inventory báo các SKU này ở `AvailabilityChanged::$plentiful`. Không chắc thì vẫn xoá: cách tính tồn của plugin, kho không giao online, set ([ADR-059](ADR-059-set-sku-components.md)), nhập/kiểm/điều chỉnh tồn.
+- **Nội dung cần số tồn chính xác hơn nhãn** ghi thêm tag `stock:{id sản phẩm}` (`PageCacheTags::STOCK`), tag này bị xoá ở mọi thay đổi tồn. Đang dùng: trang sản phẩm có ngưỡng sắp hết riêng cao hơn ngưỡng cửa hàng, combo có món cần nhiều hơn ngưỡng. Webhook headless không mang tag này; bản ở headless của hai trường hợp đó hết hạn theo TTL của nó.
+- **Dữ liệu dùng chung** (`SharedPageData`) có ghi tag trong lúc tính thì chỉ tính lại khi tag đó (hoặc toàn bộ) bị xoá. Không ghi tag nào thì như trước: lượt xoá nào cũng tính lại.
+- **Bản render dở** chỉ bị bỏ khi tag của chính nó bị xoá từ lúc bắt đầu render, không còn bỏ vì lượt xoá ở trang khác. Phiên bản tag mang giờ xoá và thế hệ của lượt xoá để nhận ra việc này; thừa 5 giây cho lệch đồng hồ giữa các máy.
+
 ## Đợt 4 — Storefront API (Owner duyệt 2026-11-27, 0.5.102)
 
 - Chỉ cache **khách vãng lai**: có `Authorization` hoặc khách đăng nhập qua phiên cùng nguồn → `BYPASS` (`authorized`, `signed_in`), `private, no-store`. Khi ẩn giá, khách đã đăng nhập thấy giá nên không dùng bản chung.
@@ -87,7 +96,7 @@ Chưa xử lý (chấp nhận): không hỗ trợ Octane — dự án không dù
 - Contract: `Shared\Contracts\PageCacheTags`, `PageCacheInvalidator`, event `Shared\Events\PageCacheTagsInvalidated` (đều `experimental`). Plugin: `PluginServiceProvider::pageCacheModels()`.
 - Nguồn tag: `CatalogReader` (Catalog tự ghi cho dữ liệu nó trả ra), `Settings`, Builder, menu. Bảng event → tag: `Catalog\Listeners\QueuePageCacheInvalidation` (sản phẩm, giá, tồn) + model event của danh mục/thương hiệu/bộ sưu tập/thuộc tính/tuỳ chọn; `Storefront\Listeners\InvalidatePageCacheOnSettingChange` (cài đặt, Builder, menu, xoá ngay).
 - Ngoài §3: hạn bản cache ngắn lại tới mốc **lịch bảng giá** (`PriceListSchedule::nextChangeAfter`), **khung giờ sản phẩm** (`Catalog\Contracts\PublicationSchedule`) và khung giờ mục menu — sale hẹn giờ hiện đúng lúc, không chờ tới 1 giờ.
-- Render bắt đầu trước một lô xoá mà lưu sau lô thì bỏ (khoá "thế hệ" đổi mỗi lần xoá) — tránh lưu HTML đọc dữ liệu cũ với phiên bản tag mới.
+- Render bắt đầu trước một lượt xoá chạm tag của trang mà lưu sau lượt đó thì bỏ (khoá "thế hệ" đổi mỗi lần xoá) — tránh lưu HTML đọc dữ liệu cũ với phiên bản tag mới.
 - Tìm kiếm có từ khoá, quá 4 giá trị lọc: không lưu trong ứng dụng; chế độ `cdn` vẫn cho CDN cache như trước.
 - Lookbook ghi tag danh sách và từng lookbook. Combo và bảng size ghi tag khi tra dữ liệu, kể cả kết quả rỗng. Banner và điểm nổi bật của CMS ghi tag theo danh mục và sản phẩm. Trang/bài CMS ghi tag theo ID; danh sách bài viết ghi tag bộ sưu tập kể cả khi rỗng; chuyên mục ghi tag theo ID. Menu trang CMS ghi tag riêng; chỉ thay đổi trường ảnh hưởng menu mới vô hiệu hoá tag này. Lưu/xoá CMS không còn dùng tag toàn cục.
 - Ảnh cắt theo điểm lấy nét mang tag `media:{id}`. Thay đổi hàng đang về phát `AvailabilityChanged` sau commit, kể cả khi chỉ đổi ngày dự kiến.

@@ -19,6 +19,7 @@ use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\Data\ResolvedPrice;
 use Modules\Pricing\Contracts\PriceResolver;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\RichText;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\MoneyFormatter;
@@ -49,6 +50,7 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         private readonly ProductCardBatch $batch,
         private readonly LowStockThresholds $lowStock,
         private readonly CurrentContext $context,
+        private readonly PageCacheTags $pageTags,
     ) {}
 
     /** Trần số thẻ dựng trước cho một trang (30 khối × tối đa 24 sản phẩm thì phần vượt dựng khi khối cần). */
@@ -210,6 +212,10 @@ final class ProductViews implements CustomerProductPrices, ProductCards
         $resolved = array_intersect_key($prices, array_flip($activeIds));
         $stock = array_intersect_key($this->stock(array_keys($prices)), $resolved);
         $lowStock = $this->lowStock->forProduct((int) $product['id'], array_values(array_filter((array) ($product['breadcrumb'] ?? []), 'is_array')));
+        // Ngưỡng riêng cao hơn ngưỡng cửa hàng: nhãn đổi cả khi tồn còn trên ngưỡng cửa hàng.
+        if ($lowStock > $this->lowStock->storeDefault()) {
+            $this->pageTags->add(PageCacheTags::STOCK.(int) $product['id']);
+        }
         $hidden = $this->visibility->hidden();
 
         $foreign = $this->foreignCurrency();

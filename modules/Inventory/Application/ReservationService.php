@@ -47,6 +47,7 @@ final class ReservationService implements InventoryReservation
         private readonly VariantDirectory $variants,
         private readonly Metrics $metrics,
         private readonly BackorderService $backorders,
+        private readonly PlentifulStock $plentiful,
     ) {}
 
     public function reserve(ReservationRequest $request): array
@@ -148,6 +149,7 @@ final class ReservationService implements InventoryReservation
             $records = $this->ledger->lock($pairs);
         }
 
+        $before = $this->plentiful->levels($records);
         $reserved = [];
         $take = function (int $locationId, int $variantId, int $quantity, ?int $setVariantId) use ($key, $expiresAt, $records, $topUpLocation, $backorders, &$reserved): void {
             $record = $records["{$locationId}:{$variantId}"];
@@ -228,7 +230,7 @@ final class ReservationService implements InventoryReservation
         }
 
         event(new StockReserved($key, $variantIds));
-        event(new AvailabilityChanged($variantIds));
+        event(new AvailabilityChanged($variantIds, $this->plentiful->among($variantIds, $before, $records)));
 
         return $reserved;
     }
@@ -322,6 +324,7 @@ final class ReservationService implements InventoryReservation
                 return;
             }
             $managesOnHand = Location::query()->findOrFail($locationId)->managesOnHand();
+            $before = $this->plentiful->levels($locked['records']);
             $committed = [];
             foreach ($locked['rows'] as $row) {
                 $owner = (int) $row->set_variant_id;
@@ -341,8 +344,9 @@ final class ReservationService implements InventoryReservation
                 $committed[(int) $row->variant_id] = true;
             }
             if ($committed !== []) {
-                event(new StockCommitted($key, array_keys($committed)));
-                event(new AvailabilityChanged(array_keys($committed)));
+                $changed = array_keys($committed);
+                event(new StockCommitted($key, $changed));
+                event(new AvailabilityChanged($changed, $this->plentiful->among($changed, $before, $locked['records'])));
             }
         }, attempts: 3);
     }
@@ -363,6 +367,7 @@ final class ReservationService implements InventoryReservation
             if ($locked === null) {
                 return;
             }
+            $before = $this->plentiful->levels($locked['records']);
             $rows = $locked['rows']->sortByDesc('id')->values();
             // Nhả tối đa `$quantity` từ các dòng giữ theo thứ tự cho trước; trả số đã nhả.
             $releaseFrom = function (Collection $from, int $quantity) use ($locked, $key, $reason): int {
@@ -405,7 +410,8 @@ final class ReservationService implements InventoryReservation
                     $remaining -= $count;
                 }
             }
-            event(new AvailabilityChanged($rows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all()));
+            $changed = $rows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
+            event(new AvailabilityChanged($changed, $this->plentiful->among($changed, $before, $locked['records'])));
         }, attempts: 3);
     }
 
@@ -431,6 +437,7 @@ final class ReservationService implements InventoryReservation
                 return;
             }
             ['records' => $records] = $locked;
+            $before = $this->plentiful->levels($records);
             $rows = $locked['rows']->sortBy(fn (StockReservation $row): array => [$row->location_id, $row->variant_id])->values();
             $managesOnHand = Location::query()->whereIn('id', $rows->pluck('location_id'))->get()->mapWithKeys(fn (Location $location): array => [$location->id => $location->managesOnHand()]);
 
@@ -445,9 +452,9 @@ final class ReservationService implements InventoryReservation
                 $row->update(['status' => $to, 'release_reason' => $reason]);
             }
 
-            $variantIds = $rows->pluck('variant_id')->unique()->values()->all();
+            $variantIds = $rows->pluck('variant_id')->map(fn (mixed $id): int => (int) $id)->unique()->values()->all();
             event($to === ReservationStatus::Committed ? new StockCommitted($key, $variantIds) : new StockReleased($key, $variantIds));
-            event(new AvailabilityChanged($variantIds));
+            event(new AvailabilityChanged($variantIds, $this->plentiful->among($variantIds, $before, $records)));
         }, attempts: 3);
     }
 

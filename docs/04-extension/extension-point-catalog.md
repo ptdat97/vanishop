@@ -129,7 +129,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `MenuLinks` | Chỉ đọc: link đang hiện ở một vị trí menu đã xuất bản (`shownAt`), để plugin báo nội dung thiếu link. **Implemented** | Storefront |
 | `ProductCards` | Thẻ sản phẩm cho storefront theo id hoặc bộ lọc, cùng dạng lưới sản phẩm. Khối có thẻ cài thêm `PrefetchesProductCards` để Core dựng một lần. **Implemented** (0.3.43, 0.5.125) | Storefront |
 | `CustomerProductPrices` | Giá theo khách đang đăng nhập cho danh sách sản phẩm. **Implemented** | Storefront |
-| `SharedPageData` | Dữ liệu giống nhau ở mọi trang công khai (menu, mã giảm giá công khai): tính một lần, dùng tới lượt xoá cache trang kế tiếp hoặc mốc `PublicPageExpiry`. **Implemented** | Storefront |
+| `SharedPageData` | Dữ liệu giống nhau ở mọi trang công khai (menu, mã giảm giá công khai): tính một lần, dùng tới khi tag ghi **trong lúc tính** (`PageCacheTags`) bị xoá hoặc tới mốc `PublicPageExpiry`; không ghi tag nào thì lượt xoá cache bất kỳ cũng tính lại. **Implemented** | Storefront |
 | `Campaigns` | Đọc chiến dịch, `sync` chiến dịch của plugin (experimental). **Implemented** | Promotion |
 | `Customers` | Tra/tạo hồ sơ khách. **Implemented** | Customer |
 | `Notifier` | Gửi một tin theo loại trên mọi kênh đang bật; idempotent theo khoá, tin marketing cần consent. **Implemented** | Notification |

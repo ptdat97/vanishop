@@ -55,6 +55,7 @@ Reservation (authority: VaniShop)  ──►  ATS  ──►  Checkout
 - Giữ hàng ghi theo món: `stock_reservations.variant_id` = món, `set_variant_id` = set khách mua. Trong một đơn, set giữ trước SKU lẻ. Thiếu hàng → `StockUnavailable` mang id set.
 - Nhả một phần nhả trọn bộ theo từng kho, theo thành phần đã chụp trên dòng đơn.
 - Tồn của món đổi → `SpreadAvailabilityToSets` phát thêm `AvailabilityChanged` cho các set chứa món đó.
+- `AvailabilityChanged::$plentiful`: SKU vẫn trên ngưỡng sắp hết cả trước lẫn sau khi giữ/xuất/nhả nên nhãn còn hàng không đổi; cache trang bỏ qua ([ADR-051](../19-adr/ADR-051-tagged-page-cache.md)). Nơi cần số tồn (listing, lưới tồn, báo có hàng lại) dùng `$variantIds` như cũ.
 
 Mọi đường nhập tồn (điều chỉnh, kiểm kê, phiếu nhập, chuyển kho, tồn an toàn, ô tồn ở ma trận) từ chối SKU set; nhập file báo dòng "Set không có tồn riêng"; hệ thống ngoài gửi tồn cho SKU set thì bỏ qua, không hỏng lô. Lưới tồn chỉ liệt kê SKU nằm trong kho; cột tồn ở danh sách sản phẩm hiện số bộ bán được.
 

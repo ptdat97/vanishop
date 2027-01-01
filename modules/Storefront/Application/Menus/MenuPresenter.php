@@ -60,7 +60,11 @@ final class MenuPresenter
 
         // Menu giống nhau ở mọi trang: dựng một lần cho các trang MISS sau (§6b L91) — link (danh mục, bộ sưu tập, sản phẩm,
         // trang nội dung) và ảnh không tra lại ở mỗi trang.
-        $menus = $this->shared->remember('storefront:menu:'.implode(',', $missing).":{$locale}", fn (): array => $this->build($missing, $locale));
+        $menus = $this->shared->remember('storefront:menu:'.implode(',', $missing).":{$locale}", function () use ($missing, $locale): array {
+            $this->pageTags->add(...array_map(fn (string $location): string => 'menu:'.$location, $missing));
+
+            return $this->build($missing, $locale);
+        });
         foreach ($missing as $location) {
             $this->memo["{$locale}|{$location}"] = $menus[$location];
         }

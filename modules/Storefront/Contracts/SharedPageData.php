@@ -9,10 +9,11 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Dữ liệu dựng trang công khai giống nhau ở mọi trang và mọi khách (menu, danh sách mã giảm giá công khai…): tính một lần,
- * các lượt dựng trang sau (cache trang MISS) dùng lại tới khi có lượt xoá cache trang bất kỳ, tới mốc `PublicPageExpiry`
+ * các lượt dựng trang sau (cache trang MISS) dùng lại tới khi tag ghi trong lúc tính bị xoá, tới mốc `PublicPageExpiry`
  * đặt trong lúc tính, hoặc hết hạn tối đa của cache trang (§6b L91).
  *
  * Tag (`PageCacheTags::add`) và mốc `PublicPageExpiry` ghi trong lúc tính được lưu kèm và ghi lại cho trang dùng lại.
+ * **Nên ghi tag**: không ghi tag nào thì lượt xoá cache trang bất kỳ cũng làm tính lại, kể cả của dữ liệu không liên quan.
  * Điều kiện như với trang đã cache: dữ liệu đổi thì phải xoá cache trang theo tag (`PageCacheInvalidator`). Gọi
  * `PageCacheTags::uncacheable()` trong lúc tính = không nhớ. Cache trang tắt (`off`) hoặc store lỗi: không đọc/ghi
  * cache giữa các request; dữ liệu an toàn vẫn được ghi nhớ trong request hiện tại.
