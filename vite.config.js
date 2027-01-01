@@ -21,12 +21,9 @@ export default defineConfig({
     plugins: [
         vuedraggableWithoutEval,
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js', 'custom/theme/vani-base/js/checkout.js', 'modules/Ordering/resources/js/print.js', 'modules/Extension/resources/js/install.js'],
+            input: ['resources/js/admin.ts', 'custom/theme/vani-base/css/app.css', 'custom/theme/vani-base/js/app.js', 'custom/theme/vani-base/js/checkout.js', 'modules/Ordering/resources/js/print.js', 'modules/Extension/resources/js/install.js'],
             refresh: ['resources/views/**', 'modules/**/resources/**', 'custom/**'],
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
                 // Admin: Inter (SIL OFL 1.1) — `@fonts('inter')` trong resources/views/admin.blade.php. Bunny tải về lúc build,
                 // phục vụ từ public/build (trình duyệt không gọi ra ngoài). Chỉ preload bản thường; các độ đậm khác tải khi cần.
                 bunny('Inter', {
