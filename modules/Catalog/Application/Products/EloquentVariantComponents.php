@@ -16,6 +16,9 @@ use Modules\Shared\Context\ReadOnlyRequest;
  */
 final class EloquentVariantComponents implements VariantComponents, VariantUsage
 {
+    /** Khoá nhớ theo SKU trong `ReadOnlyRequest`. */
+    private const string MEMO = 'catalog.set_components:';
+
     public function __construct(private readonly ReadOnlyRequest $readOnly) {}
 
     public function of(array $variantIds): array
@@ -25,7 +28,11 @@ final class EloquentVariantComponents implements VariantComponents, VariantUsage
         }
 
         // Trang sản phẩm vừa tính tồn vừa in "Set gồm": đọc một lần trong request chỉ đọc.
-        return array_filter($this->readOnly->rememberMany('catalog.set_components:', array_values(array_unique($variantIds)), $this->load(...)));
+        $ids = array_values(array_unique($variantIds));
+        $components = $this->readOnly->rememberMany(self::MEMO, $ids, $this->load(...));
+        $this->readOnly->carry(self::MEMO, $components + array_fill_keys($ids, null));
+
+        return array_filter($components);
     }
 
     /**
@@ -43,6 +50,12 @@ final class EloquentVariantComponents implements VariantComponents, VariantUsage
         }
 
         return $result;
+    }
+
+    /** Thành phần set vừa đổi trong request: lần đọc sau phải đọc mới. */
+    public function forget(): void
+    {
+        $this->readOnly->forget(self::MEMO);
     }
 
     public function setsContaining(array $componentVariantIds): array

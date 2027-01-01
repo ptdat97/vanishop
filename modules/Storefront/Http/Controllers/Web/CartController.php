@@ -14,6 +14,7 @@ use Modules\Cart\Contracts\CartLineUpdater;
 use Modules\Cart\Contracts\Carts;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Cart\Contracts\Data\CartView;
+use Modules\Shared\Context\ReadOnlyRequest;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Application\CartPresenter;
 use Modules\Storefront\Application\CartVoucher;
@@ -49,6 +50,7 @@ final class CartController
         private readonly CartPresenter $presenter,
         private readonly CartVoucher $voucher,
         private readonly CheckoutPresenter $checkout,
+        private readonly ReadOnlyRequest $readOnly,
     ) {}
 
     public function show(Request $request): View|JsonResponse
@@ -245,6 +247,16 @@ final class CartController
         ?CartView $cartView = null,
         ?CartKey $cartKey = null,
     ): JsonResponse {
+        // Giỏ đã ghi xong: phần dựng phản hồi chỉ đọc, như GET trang giỏ — khuyến mãi, mã và thành phần set tra một lần.
+        return $this->readOnly->run(fn (): JsonResponse => $this->render($change, $message, $redirect, $changes, $cartView, $cartKey), afterWrite: true);
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $change
+     * @param  list<array<string, mixed>>  $changes
+     */
+    private function render(?array $change, ?string $message, ?string $redirect, array $changes, ?CartView $cartView, ?CartKey $cartKey): JsonResponse
+    {
         if ($cartView === null) {
             $cartView = $this->cart->current();
             $cartKey = $cartView === null ? null : $this->cart->key();

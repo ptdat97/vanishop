@@ -131,6 +131,7 @@ final class VariantComponentEditor
     private function write(Variant $set, array $components, ?int $discountPercent): void
     {
         DB::table('variants')->where('id', $set->id)->update(['set_discount_percent' => $discountPercent]);
+        $this->components->forget();
         DB::table('variant_components')->where('variant_id', $set->id)->delete();
         $position = 0;
         foreach ($components as $componentId => $quantity) {

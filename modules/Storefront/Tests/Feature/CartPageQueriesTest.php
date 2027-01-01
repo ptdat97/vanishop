@@ -92,11 +92,38 @@ it('xóa dòng giỏ bằng AJAX không đọc lại cùng truy vấn', function
 
     $this->assertDatabaseMissing('cart_lines', ['id' => $lineId]);
     $this->assertDatabaseHas('cart_lines', ['id' => $remainingLineId, 'variant_id' => $m->id]);
-    expect($count('carts'))->toBe(2)
+    expect($count('carts'))->toBe(1)
         ->and($count('prices'))->toBe(1)
         ->and($count('stock_levels'))->toBe(1)
-        ->and($duplicates->every(fn (string $sql): bool => str_contains($sql, 'from "carts"')))->toBeTrue();
+        ->and($duplicates->all())->toBe([]);
 });
+
+it('sửa giỏ bằng AJAX có khuyến mãi tự động: không truy vấn nào lặp', function (string $action) {
+    ['s' => $s, 'm' => $m] = C::store();
+    C::promotion(['name' => 'Tự động'], []);
+    $lineId = $this->postJson('/gio-hang', ['variant_id' => $s->id, 'quantity' => 1])->assertOk()->json('cart.lines.0.id');
+    [$url, $body] = match ($action) {
+        'add' => ['/gio-hang', ['variant_id' => $m->id, 'quantity' => 1]],
+        'update' => ["/gio-hang/{$lineId}", ['quantity' => 2]],
+        'select' => ['/gio-hang/chon', ['lines' => [$lineId]]],
+    };
+
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $response = $this->postJson($url, $body, ['X-Vani-Cart-View' => 'page'])->assertOk();
+    $duplicates = collect(QueryLog::entries())
+        ->countBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
+        ->filter(fn (int $count): bool => $count > 1)
+        ->keys()->map(fn (string $key): string => unserialize($key)[0])->values()->all();
+
+    // Thêm món: kiểm giỏ còn mở, rồi khoá giỏ (SQLite không có FOR UPDATE nên hai câu trông giống nhau).
+    expect($duplicates)->toBe($action === 'add' ? ['select * from "carts" where "public_id" = ? limit 1'] : [])
+        ->and(cartQueryCounter()('carts'))->toBe($action === 'add' ? 2 : 1)
+        ->and(cartQueryCounter()('promotions'))->toBe(1)
+        ->and($response->json('voucher'))->toBeNull()
+        ->and($response->json('page_html'))->toContain('data-');
+})->with(['add', 'update', 'select']);
 
 it('đổi số lượng và thêm vào giỏ bằng AJAX (khách đăng nhập): dựng giỏ một lần, không đọc lại giỏ của khách', function (string $action) {
     H::fakeOtp();

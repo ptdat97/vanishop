@@ -18,6 +18,9 @@ final class ReadOnlyRequest
     /** @var array<string, mixed> */
     private array $memo = [];
 
+    /** @var array<string, array<string, mixed>> tiền tố => giá trị theo khoá đầy đủ */
+    private array $carried = [];
+
     public function active(): bool
     {
         return $this->active;
@@ -27,14 +30,17 @@ final class ReadOnlyRequest
      * @template T
      *
      * @param  Closure(): T  $run
+     * @param  bool  $afterWrite  dùng lại giá trị vừa `carry()` ở bước ghi của chính request này; mặc định bắt đầu trống
      * @return T
      */
-    public function run(Closure $run): mixed
+    public function run(Closure $run, bool $afterWrite = false): mixed
     {
         if ($this->active) {
             return $run();
         }
         $this->active = true;
+        $this->memo = $afterWrite ? array_merge(...array_values($this->carried)) : [];
+        $this->carried = [];
         try {
             return $run();
         } finally {
@@ -93,9 +99,27 @@ final class ReadOnlyRequest
         return $found;
     }
 
+    /**
+     * Ngoài phạm vi: giữ lượt đọc gần nhất của `$prefix` cho `run(afterWrite: true)` trong cùng request (POST sửa giỏ xong rồi
+     * dựng phản hồi). Chỉ giữ một lượt mỗi tiền tố nên job đọc nhiều lượt không phình bộ nhớ. Nơi ghi dữ liệu đó phải `forget()`.
+     *
+     * @param  array<int|string, mixed>  $values  id => giá trị, `null` = đã đọc và không có
+     */
+    public function carry(string $prefix, array $values): void
+    {
+        if ($this->active) {
+            return;
+        }
+        $this->carried[$prefix] = [];
+        foreach ($values as $id => $value) {
+            $this->carried[$prefix][$prefix.$id] = $value;
+        }
+    }
+
     /** Bỏ giá trị đã nhớ có khoá bắt đầu bằng `$prefix` (dữ liệu vừa ghi trong request). */
     public function forget(string $prefix): void
     {
+        unset($this->carried[$prefix]);
         foreach (array_keys($this->memo) as $key) {
             if (str_starts_with($key, $prefix)) {
                 unset($this->memo[$key]);

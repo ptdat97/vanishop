@@ -198,7 +198,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
     public function removeLineWithDetails(CartKey $key, int $lineId): CartRemoval
     {
-        return DB::transaction(function () use ($key, $lineId): CartRemoval {
+        [$cart, $removal] = DB::transaction(function () use ($key, $lineId): array {
             $cart = $this->findLocked($key);
             $this->assertOpen($cart);
             $locale = $this->locale();
@@ -213,8 +213,11 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
             $this->touch($cart);
             $view = $this->views->withoutLine($cart, $before, $lineId, $locale, $now);
 
-            return new CartRemoval($view, $removedLine);
+            return [$cart, new CartRemoval($view, $removedLine)];
         }, attempts: 3);
+        $this->readOnly->carry(self::MEMO, [$cart->public_id => $cart]);
+
+        return $removal;
     }
 
     public function merge(CartKey $source, CartKey $target): CartView
@@ -407,7 +410,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
      */
     private function mutate(CartKey $key, \Closure $change): CartView
     {
-        return DB::transaction(function () use ($key, $change): CartView {
+        [$cart, $view] = DB::transaction(function () use ($key, $change): array {
             $this->guarded = [];
             // Khoá và kiểm quyền trong cùng một lần đọc (giỏ không tồn tại / sai token → CartRejected::notFound).
             $cart = $this->findLocked($key);
@@ -417,11 +420,15 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
             try {
                 // SKU vừa kiểm ở guard (cùng transaction, cùng thời điểm): không tra lại catalog/giá/tồn của SKU đó.
-                return $this->views->build($cart, $this->locale(), $this->now(), $this->guarded);
+                return [$cart, $this->views->build($cart, $this->locale(), $this->now(), $this->guarded)];
             } finally {
                 $this->guarded = [];
             }
         }, attempts: 3);
+        // Phản hồi dựng ngay sau thao tác dùng lại giỏ vừa ghi, không đọc lại.
+        $this->readOnly->carry(self::MEMO, [$cart->public_id => $cart]);
+
+        return $view;
     }
 
     /**
