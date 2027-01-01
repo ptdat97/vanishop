@@ -28,6 +28,12 @@ final class BackupRestoreDrill
     /** Bảng nghiệp vụ đối chiếu số dòng. */
     public const array TABLES = ['orders', 'order_lines', 'payments', 'refunds', 'customers', 'products', 'variants', 'prices', 'stock_levels', 'stock_movements', 'promotions', 'integration_events', 'plugins', 'settings'];
 
+    /** Thư mục tạm riêng cho một lượt; nằm ngoài `storage/app` để lượt backup chạy cùng lúc không gom file tạm. */
+    public static function temporaryDirectory(): string
+    {
+        return storage_path('framework/backup-drill-'.bin2hex(random_bytes(4)));
+    }
+
     /**
      * @return array{status: 'ok'|'failed', backup: string, details: array<string, mixed>}
      */
@@ -39,7 +45,7 @@ final class BackupRestoreDrill
         $base = (array) config("database.connections.{$connection}");
         $suffix = '_drill_'.now()->format('YmdHis').'_'.bin2hex(random_bytes(4));
         $drillDb = substr($base['database'], 0, 64 - strlen($suffix)).$suffix;
-        $workDir = storage_path('app/backup-drill-'.bin2hex(random_bytes(4)));
+        $workDir = self::temporaryDirectory();
         $details = ['drill_database' => $drillDb, 'tables' => [], 'anomalies' => []];
         $backup = '';
         $backupAt = null;
@@ -159,8 +165,7 @@ final class BackupRestoreDrill
                 $entries[] = $name;
             }
         }
-        $live = count(array_filter(File::allFiles(storage_path('app'), true), fn (mixed $file): bool => ! str_contains($file->getPathname(), 'backup-drill-')
-            && ! str_contains($file->getPathname(), '/'.config('backup.backup.name').'/')));
+        $live = count(array_filter(File::allFiles(storage_path('app'), true), fn (mixed $file): bool => ! str_contains($file->getPathname(), '/'.config('backup.backup.name').'/')));
         $details['files'] = ['archived' => count($entries), 'live' => $live];
 
         if ($entries === []) {

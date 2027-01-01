@@ -1,11 +1,15 @@
 <?php
 
 use App\Observability\AlertRules;
+use App\Observability\BackupRestoreDrill;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Spatie\Backup\Events\BackupManifestWasCreated;
 
 /*
 | Go-live gate: diễn tập khôi phục backup — nạp bản mới nhất vào DB tạm, đối chiếu, xoá DB tạm, ghi bằng chứng; cảnh báo
@@ -56,6 +60,32 @@ it('--with-files: backup đầy đủ → giải nén và đếm được phần
         File::delete($fixture);
     }
 })->skip(fn () => DB::getDriverName() !== 'mysql', 'Cần MySQL');
+
+it('backup:run chạy xen giữa lúc diễn tập đang backup → cả hai đều xong, không để lại thư mục tạm', function () {
+    $other = null;
+    $default = config('backup.backup.temporary_directory');
+    Event::listen(BackupManifestWasCreated::class, function () use (&$other, $default): void {
+        if ($other === null) {
+            $other = -1; // chỉ chen một lần, không lặp với chính lượt backup này
+            config(['backup.backup.temporary_directory' => $default]); // ngoài thực tế là tiến trình khác, dùng cấu hình gốc
+            $other = Artisan::call('backup:run', ['--only-db' => true, '--disable-notifications' => true, '--filename' => 'other.zip']);
+        }
+    });
+
+    $this->artisan('vani:backup:drill', ['--fresh' => true])->expectsOutputToContain('Diễn tập khôi phục đạt.')->assertSuccessful();
+
+    expect($other)->toBe(0)
+        ->and(Storage::disk('local')->exists(config('backup.backup.name').'/other.zip'))->toBeTrue()
+        ->and(File::glob(storage_path('framework/backup-drill-*')))->toBe([]);
+})->skip(fn () => DB::getDriverName() !== 'mysql', 'Cần MySQL');
+
+it('thư mục tạm của backup và diễn tập nằm ngoài vùng được backup', function () {
+    foreach ([config('backup.backup.temporary_directory'), BackupRestoreDrill::temporaryDirectory()] as $directory) {
+        foreach (config('backup.backup.source.files.include') as $included) {
+            expect($directory)->not->toStartWith($included.'/');
+        }
+    }
+});
 
 it('backup hỏng hoặc không có backup → không đạt, mã thoát 1, vẫn ghi kết quả', function () {
     $this->artisan('vani:backup:drill')->expectsOutputToContain('Không có bản backup')->assertFailed();

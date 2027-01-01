@@ -40,6 +40,8 @@ return [
                     base_path('vendor'),
                     base_path('node_modules'),
                     storage_path('framework'),
+                    // Thư mục tạm của bản trước 2027-01: có thể còn file dở nếu backup từng bị ngắt.
+                    storage_path('app/backup-temp'),
                 ],
 
                 /*
@@ -176,7 +178,7 @@ return [
         /*
          * The directory where the temporary files will be stored.
          */
-        'temporary_directory' => storage_path('app/backup-temp'),
+        'temporary_directory' => storage_path('framework/backup-temp'),
 
         /*
          * The password to be used for archive encryption.

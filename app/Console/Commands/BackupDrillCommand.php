@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Observability\BackupRestoreDrill;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 /**
@@ -28,7 +29,7 @@ final class BackupDrillCommand extends Command
         if ($this->option('fresh')) {
             $filename = now()->format('Y-m-d-H-i-s').'-drill-'.Str::ulid().'.zip';
             $backupOptions = ['--disable-notifications' => true, '--filename' => $filename, '--only-db' => ! $this->option('with-files')];
-            if ($this->call('backup:run', $backupOptions) !== self::SUCCESS) {
+            if ($this->freshBackup($backupOptions) !== self::SUCCESS) {
                 $this->error('backup:run lỗi — không diễn tập.');
 
                 return self::FAILURE;
@@ -63,5 +64,24 @@ final class BackupDrillCommand extends Command
         $this->info('Diễn tập khôi phục đạt.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * `backup:run` xoá thư mục tạm của nó lúc bắt đầu và khi xong, nên dùng chung với lượt backup khác thì hai bên xoá file của nhau.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function freshBackup(array $options): int
+    {
+        $shared = config('backup.backup.temporary_directory');
+        $own = BackupRestoreDrill::temporaryDirectory();
+        config(['backup.backup.temporary_directory' => $own]);
+
+        try {
+            return $this->call('backup:run', $options);
+        } finally {
+            config(['backup.backup.temporary_directory' => $shared]);
+            File::deleteDirectory($own);
+        }
     }
 }
