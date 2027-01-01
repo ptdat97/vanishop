@@ -187,7 +187,7 @@ if (
 
 /**
  * Ảnh phóng to chung: vùng `[data-vani-lightbox]` chứa các `<a href=ảnh-lớn data-pswp-width data-pswp-height>`.
- * Trước khi thư viện tải xong: liên kết mở ảnh lớn. `children`: chọn liên kết thuộc lightbox (gallery sản phẩm bỏ slide đang ẩn).
+ * Thư viện tải ở lần bấm đầu; tải lỗi thì liên kết mở ảnh lớn. `children`: chọn liên kết thuộc lightbox (gallery sản phẩm bỏ slide đang ẩn).
  */
 function mountLightbox(PhotoSwipeLightbox, gallery, onChange, PhotoSwipe = null, children = 'a[data-pswp-width]') {
     const lightbox = new PhotoSwipeLightbox({
@@ -207,12 +207,29 @@ function mountLightbox(PhotoSwipeLightbox, gallery, onChange, PhotoSwipe = null,
     return lightbox;
 }
 
-const lightboxes = [...document.querySelectorAll('[data-vani-lightbox]')];
-if (lightboxes.length) {
-    loadVendor('photoswipe')
-        .then((PhotoSwipeLightbox) => lightboxes.forEach((gallery) => mountLightbox(PhotoSwipeLightbox, gallery)))
-        .catch(() => {});
-}
+// Nghe ở document để vùng chèn sau (vd. đánh giá xem thêm) cũng mở được. Sau lần mở đầu, lightbox của vùng tự nhận các lần bấm sau.
+const mountedLightboxes = new WeakSet();
+let loadingLightbox = false;
+document.addEventListener('click', async (event) => {
+    const link = event.target.closest?.('[data-vani-lightbox] a[data-pswp-width]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const gallery = link.closest('[data-vani-lightbox]');
+    if (mountedLightboxes.has(gallery)) return;
+    event.preventDefault();
+    if (loadingLightbox) return;
+    loadingLightbox = true;
+    try {
+        const [PhotoSwipeLightbox, { default: PhotoSwipe }] = await Promise.all([loadVendor('photoswipe'), import('photoswipe')]);
+        const lightbox = mountLightbox(PhotoSwipeLightbox, gallery, null, PhotoSwipe);
+        mountedLightboxes.add(gallery);
+        const pointer = event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : null;
+        lightbox.loadAndOpen([...gallery.querySelectorAll('a[data-pswp-width]')].indexOf(link), { gallery }, pointer);
+    } catch {
+        window.location.assign(link.href);
+    } finally {
+        loadingLightbox = false;
+    }
+});
 
 mountProduct({ loadVendor, mountLightbox });
 mountVariantPickers();
