@@ -84,6 +84,7 @@ final class SecurityCheckCommand extends Command
             ['warning', 'Backup chỉ lưu trên disk local — đặt VANI_BACKUP_DISKS=s3_backup (bucket riêng, khác vùng)', array_diff((array) config('backup.backup.destination.disks'), ['local']) === []],
             ['warning', 'VANI_ALERT_EMAILS trống — cảnh báo tự động chỉ ghi log', (array) config('vanishop.alerts.mail_to') === []],
             ['warning', 'VANI_HOOKS_STRICT đang bật — lỗi kiểu dữ liệu của hook sẽ ném exception thay vì ghi log', (bool) config('vanishop.hooks.strict')],
+            ['error', 'QUEUE_CONNECTION='.config('queue.default').' không có trong config/queue.php — request có xếp job (đặt đơn) sẽ lỗi 500; dùng database hoặc redis', config('queue.connections.'.config('queue.default')) === null],
             ...$this->redisChecks(),
         ];
     }

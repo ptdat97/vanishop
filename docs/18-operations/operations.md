@@ -52,6 +52,8 @@ Ba nhóm worker (`config/horizon.php`). Một web node dùng `queue:work`: một
 
 IPN thanh toán xử lý ngay trong request callback. Hàng giữ hết hạn, thanh toán quá hạn và gửi outbox tích hợp do lịch chạy mỗi phút, không qua queue.
 
+Job phát giữa transaction DB: với `database`, dòng job được ghi cùng transaction; với `redis`, kết nối đặt `after_commit` nên job chỉ vào queue sau khi commit. Cả hai trường hợp, transaction bị huỷ thì job không chạy.
+
 Job phải **idempotent**, có `tries`, `backoff`, `timeout`; việc không được chạy trùng dùng `ShouldBeUnique` hoặc `WithoutOverlapping`.
 
 ## 4. Scheduler

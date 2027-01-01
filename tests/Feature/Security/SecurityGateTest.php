@@ -84,6 +84,14 @@ it('vani:security:check: một web node (ADR-052) không khuyên Redis cho queue
         ->assertSuccessful();
 });
 
+it('vani:security:check: QUEUE_CONNECTION trỏ tới kết nối không khai báo → lỗi', function () {
+    config(['queue.default' => 'file']);
+    $this->artisan('vani:security:check')->expectsOutputToContain('QUEUE_CONNECTION=file không có trong config/queue.php')->assertFailed();
+
+    config(['queue.default' => 'database']);
+    $this->artisan('vani:security:check')->doesntExpectOutputToContain('không có trong config/queue.php');
+});
+
 it('IP máy load test bỏ qua rate limit storefront ngoài production; ở production vẫn bị giới hạn', function () {
     config(['vanishop.load_test.bypass_ips' => ['10.0.0.9']]);
     $track = fn (string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])->getJson('/api/storefront/v1/orders/track?number=X&phone=0912345678');

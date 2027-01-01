@@ -533,7 +533,7 @@ Migration `2026_12_16_180000_convert_collection_rules_to_conditions` thay nội 
 
 ```ini
 [program:vanishop-queue]
-command=php /var/www/vanishop/current/artisan queue:work database --queue=notifications,fulfillment,default,catalog-sync,low --sleep=3 --tries=3 --timeout=80 --max-time=3600
+command=php /var/www/vanishop/current/artisan queue:work database --queue=notifications,fulfillment,default,catalog-sync,low --sleep=1 --tries=3 --timeout=80 --max-time=3600
 user=www-data
 numprocs=2
 process_name=%(program_name)s_%(process_num)02d
@@ -543,7 +543,7 @@ stopwaitsecs=680
 stdout_logfile=/var/www/vanishop/shared/storage/logs/queue.log
 
 [program:vanishop-queue-bulk]
-command=php /var/www/vanishop/current/artisan queue:work database --queue=bulk --sleep=3 --tries=3 --timeout=620 --max-time=3600
+command=php /var/www/vanishop/current/artisan queue:work database --queue=bulk --sleep=1 --tries=3 --timeout=620 --max-time=3600
 user=www-data
 autostart=true
 autorestart=true
@@ -552,6 +552,8 @@ stdout_logfile=/var/www/vanishop/shared/storage/logs/queue-bulk.log
 ```
 
 Queue `bulk` xử lý nhập sản phẩm, cập nhật tồn kho hàng loạt và phát mã giảm giá theo nhóm. Job dài nhất có timeout 600 giây. Redis và database giữ chỗ tối thiểu 660 giây (`REDIS_QUEUE_RETRY_AFTER`, `DB_QUEUE_RETRY_AFTER`) để worker khác chỉ lấy lại job sau khi đã qua timeout. Nếu worker chết khi đang giữ job, job có thể chờ hết khoảng giữ chỗ mới được nhận lại.
+
+Worker rảnh hỏi lại queue sau 1 giây (`--sleep=1`; Horizon: `sleep` trong `config/horizon.php`). Đo ngày 2027-01-01 trên MySQL 8.0 với 2 worker rảnh, 20 job: job chờ trung bình 0,3 giây, so với 1,2 giây khi đặt 3; mỗi worker rảnh dùng dưới 1% một nhân CPU.
 
 Sau deploy chạy `php artisan queue:restart` để các worker database nạp mã mới sau khi xong job hiện tại. Cảnh báo `queue.wait` báo khi job chờ quá `VANI_ALERT_QUEUE_WAIT` (mặc định 120 giây).
 

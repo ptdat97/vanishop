@@ -12,6 +12,8 @@ $workerDefaults = [
     'memory' => 128,
     'tries' => 3,
     'timeout' => 80,
+    // Giây nghỉ khi queue trống; cùng giá trị với `queue:work --sleep` ở docs/18-operations/production.md §6.
+    'sleep' => 1,
 ];
 
 return [

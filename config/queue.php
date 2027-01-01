@@ -71,7 +71,9 @@ return [
             'queue' => env('REDIS_QUEUE', 'default'),
             'retry_after' => max(660, (int) env('REDIS_QUEUE_RETRY_AFTER', 660)),
             'block_for' => null,
-            'after_commit' => false,
+            // Redis nằm ngoài transaction DB: job phát giữa transaction chờ commit mới vào queue, rollback thì bỏ.
+            // Kết nối `database` để false vì dòng job được ghi cùng transaction.
+            'after_commit' => true,
         ],
 
         'deferred' => [
