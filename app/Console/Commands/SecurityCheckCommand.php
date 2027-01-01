@@ -68,6 +68,7 @@ final class SecurityCheckCommand extends Command
             ['error', 'SESSION_SECURE_COOKIE phải bật (cookie chỉ gửi qua HTTPS)', config('session.secure') !== true],
             ['error', 'Đường dẫn Admin đang là mặc định "admin" — đổi ở Admin → Đường dẫn Admin hoặc php artisan vani:admin-path (ADR-020)', trim((string) config('vanishop.admin.path'), '/') === 'admin'],
             ['error', 'Email không gửi thật: chưa đặt SMTP ở Admin → Cài đặt → Email gửi đi và MAIL_MAILER đang là log/array', app(MailSettings::class)->smtp() === null && in_array((string) config('mail.mailers.vani.fallback'), ['log', 'array'], true)],
+            ['error', 'VANI_LIVE_DELIVERY đang tắt — bỏ qua SMTP ở Admin, không gửi tin và mã qua kênh của plugin', ! config('vanishop.live_delivery')],
             ['error', 'VANI_PLUGINS_SAFE_MODE đang bật — không plugin nào được nạp (mất thanh toán/giao hàng)', (bool) config('vanishop.plugins.safe_mode')],
             ['error', 'VANI_OTP_LOG_SENDER đang bật — mã OTP bị ghi ra log', (bool) config('vanishop.customer.otp.log_sender')],
             ['error', 'VANI_LOAD_TEST_IPS phải trống ở production (bỏ qua rate limit cho IP phát tải)', (array) config('vanishop.load_test.bypass_ips') !== []],

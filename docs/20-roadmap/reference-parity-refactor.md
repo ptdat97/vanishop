@@ -429,7 +429,7 @@ Việc trước khi mở bán (máy chủ, nhân viên chạy thử, nội dung,
 |---|---|---|---|
 | L47 | Biết máy chủ chịu được lượng đơn lúc cao điểm | Trước mở bán chính thức | Chạy đủ tải 500 đơn/phút trên staging và đối soát tồn; số đo tạm trên Docker: [P1-6](modernization-roadmap.md#p1-6-đo-tải-mức-chính-thức) ([operations §9](../18-operations/operations.md)) |
 | L163 | Không gửi quá số tin quảng cáo được phép cho một khách | Trước khi gửi quảng cáo thường xuyên | Chốt mức mỗi 24 giờ theo nghị định thay thế NĐ 91/2020, rồi chặn ở Notification |
-| L160 | Tin Zalo tới được khách | Chỉ khi cửa hàng dùng Zalo | Có OA, ứng dụng và mẫu được duyệt thì gửi thử `vani.zalo-zns`. Kiểm chữ ký webhook, địa chỉ cấp quyền, giờ cấm gửi (22 giờ–7 giờ) có áp cho tin đơn hàng và mã xác thực không; nếu có, tin gửi tối hết lượt thử lại (khoảng 80 phút) sẽ báo lỗi |
+| L160 | Tin Zalo tới được khách | Chỉ khi cửa hàng dùng Zalo | Có OA, ứng dụng và mẫu được duyệt thì gửi thử `vani.zalo-zns` (ngoài production phải đặt `VANI_LIVE_DELIVERY=true`). Kiểm chữ ký webhook, địa chỉ cấp quyền, giờ cấm gửi (22 giờ–7 giờ) có áp cho tin đơn hàng và mã xác thực không; nếu có, tin gửi tối hết lượt thử lại (khoảng 80 phút) sẽ báo lỗi |
 
 ### Không làm, chỉ xét lại khi cửa hàng gặp nhu cầu thật
 

@@ -71,6 +71,8 @@
              LOG_CHANNEL=single php artisan test … -->
         <env name="LOG_CHANNEL" value="null"/>
         <env name="MAIL_MAILER" value="array"/>
+        <!-- Test kiểm đường gửi như production; test riêng tắt cờ này. -->
+        <env name="VANI_LIVE_DELIVERY" value="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

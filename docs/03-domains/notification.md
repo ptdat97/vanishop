@@ -39,6 +39,7 @@ flowchart LR
   - Ảnh món: tin về đơn, kiện hàng và đổi/trả gửi khách hiện ảnh lúc đặt cạnh tên món. Bên tạo tin truyền `NotificationRequest::$itemImages` (dòng danh sách, không có `- ` => URL ảnh); chỉ kênh `mail` lưu vào `meta.item_images` của nhật ký. Mẫu tin và bản chữ không có ảnh; dòng không khớp thì chỉ có chữ. Email báo nhân viên không kèm ảnh. Ảnh dùng định dạng của Thư viện ảnh: bật `vani.media-webp` thì Outlook cổ điển trên Windows không hiện được ảnh WebP.
 - **Link huỷ nhận tin (0.5.85):** tin `marketing` gửi qua email có biến `{{ unsubscribe_url }}` (`CustomerAccounts::unsubscribeUrl`). Mẫu không đặt biến này thì Core tự thêm một dòng cuối email (`notification::messages.unsubscribe_footer`), nên tin marketing của Core hay plugin đều không thiếu cách huỷ (Nghị định 91/2020).
 - Lỗi xếp hàng tin không làm hỏng nghiệp vụ (listener bắt lỗi, ghi log).
+- **Chỉ production gửi tin thật** (`vanishop.live_delivery`, đặt bằng `VANI_LIVE_DELIVERY` trong `.env`; không đặt thì theo `APP_ENV`). Khi tắt: email bỏ qua SMTP nhập ở Admin và đi theo `MAIL_*`; kênh ngoài email không được gọi, nhật ký ghi bỏ qua (`delivery.not_live`), kênh dự phòng nhận thay nếu có; mã xác thực không đi qua kênh của plugin. Nhờ vậy bản thử chạy trên DB chép từ cửa hàng thật không nhắn nhầm khách. Cờ không chặn webhook của Integration.
 
 ## 3. Loại tin của Core
 

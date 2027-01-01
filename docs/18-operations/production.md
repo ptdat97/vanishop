@@ -62,6 +62,7 @@ Bắt đầu từ `.env.example`, đổi/thêm các giá trị sau. **Sau khi `c
 | `DB_DUMP_GTID_PURGED` | `OFF` khi MySQL bật GTID | Mặc định `AUTO`: `backup:run` lỗi vì tài khoản ứng dụng không có quyền `RELOAD` |
 | `BACKUP_ARCHIVE_PASSWORD` | Chuỗi mạnh | File backup chứa dữ liệu khách |
 | `MAIL_*` | SMTP/dịch vụ email thật — hoặc để chủ shop tự đặt SMTP ở Admin → Cài đặt → Email gửi đi (ưu tiên hơn `.env`, có nút gửi thử) | Email đơn hàng, cảnh báo backup, cảnh báo vận hành |
+| `VANI_LIVE_DELIVERY` | Không đặt | Mặc định chỉ `APP_ENV=production` gửi tin thật ([notification §2](../03-domains/notification.md#2-luồng-gửi)). Bản sao của production (diễn tập khôi phục) đặt `false`. `vani:security:check` báo lỗi khi production đang tắt |
 | `VANI_ALERT_EMAILS` | Email người trực, phân tách dấu phẩy | Nhận cảnh báo tự động (`vani:alerts:check`) và email kết quả sao lưu, dọn, kiểm bản sao lưu; trống = chỉ ghi log và hiện trên Tổng quan Admin |
 | Khóa máy chủ storefront (Admin → Cài đặt → Giao diện) | Khóa ngẫu nhiên 64 ký tự hex | Dùng cho lượt đọc công khai từ máy chủ Next.js. Chỉ toàn quyền cài đặt thêm hoặc thu hồi. VaniShop lưu hash và thời điểm dùng gần nhất. |
 | URL storefront ngoài (Admin → Cài đặt → Giao diện) | Origin công khai dùng HTTPS nếu có storefront ngoài | Khi chọn Headless, dùng cho link trong API, email và chuyển hướng sau thanh toán |
@@ -738,7 +739,7 @@ docker compose exec -u www-data app php artisan vani:production:check --runtime
 - Máy đang có `.env` của dev: clone repo ra thư mục riêng (vd. `../vanishop-staging`) và đặt `COMPOSE_PROJECT_NAME`, vì compose đọc `.env` cùng thư mục. `APP_PORT=127.0.0.1:8080` để máy khác trong mạng không vào được.
 - Cổng: web `APP_PORT` (mặc định 8080), Mailpit `MAILPIT_PORT` (8025). Tên miền + HTTPS: đặt reverse proxy (Caddy, Nginx) trước cổng web và `VANI_TRUSTED_PROXIES`.
 - `vani:security:check` trên staging báo lỗi `APP_ENV`/`APP_URL`/`VANI_LOAD_TEST_IPS` là đúng (staging không phải production); các kiểm tra còn lại phải sạch.
-- Email: compose ép `MAIL_MAILER=smtp` tới Mailpit. Không đặt SMTP thật ở Admin → Cài đặt → Email gửi đi trên staging — cấu hình Admin thắng `.env`.
+- Email: compose ép `MAIL_MAILER=smtp` tới Mailpit. SMTP nhập ở Admin → Cài đặt → Email gửi đi không được dùng trên staging, kênh tin của plugin cũng không gửi, trừ khi đặt `VANI_LIVE_DELIVERY=true`.
 - Dữ liệu nằm ở volume `mysql` và `storage` (ảnh, backup `storage/app`). `docker compose down -v` xoá hết.
 - Lần khởi động đầu (DB chưa migrate) entrypoint báo `optimize` lỗi — bình thường; `restart app` sau `vani:install`.
 

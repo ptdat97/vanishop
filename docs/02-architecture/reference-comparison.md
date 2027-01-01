@@ -1,6 +1,6 @@
 # Đối chiếu với hệ tham chiếu: học gì, giữ gì
 
-> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md). §1–§5: hệ tham chiếu VaniCommerce. §6: các nền tảng mã nguồn mở khác (Shopware 6, Magento 2, Sylius, Bagisto — khảo sát 2026-12-10). §7: Shopify (2026-12-30, Owner đã duyệt S1 và S6). §8: Shopware 6 đọc theo mã nguồn (2027-01-01, Owner duyệt W1 và W2, chưa có code).
+> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md). §1–§5: hệ tham chiếu VaniCommerce. §6: các nền tảng mã nguồn mở khác (Shopware 6, Magento 2, Sylius, Bagisto — khảo sát 2026-12-10). §7: Shopify (2026-12-30, Owner đã duyệt S1 và S6). §8: Shopware 6 đọc theo mã nguồn (2027-01-01, Owner duyệt W1 và W2; W1 đã có code).
 
 ## 0. Lưu ý clean-room (đọc trước)
 
@@ -191,17 +191,17 @@ Trang trợ giúp công khai, tra ngày 2026-12-30: [link giỏ hàng](https://h
 
 ## 8. Shopware 6, đọc theo mã nguồn (2027-01-01)
 
-> Trạng thái: **Designed**. Owner duyệt **W1 và W2** ngày 2027-01-01, chưa có code. **W3 và W4 chưa duyệt làm**: chỉ xét lại khi cửa hàng gặp nhu cầu thật ([§6b](../20-roadmap/reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm)).
+> Trạng thái: **Partially Implemented**. Owner duyệt **W1 và W2** ngày 2027-01-01: W1 đã xong, W2 chưa có code. **W3 và W4 chưa duyệt làm**: chỉ xét lại khi cửa hàng gặp nhu cầu thật ([§6b](../20-roadmap/reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm)).
 
 ### 8.1 Cách khảo sát
 
-Khác §6 (chỉ đọc tài liệu công khai), lần này Owner yêu cầu xem trực tiếp `~/Ecommerce/shopware/src/Core` (MIT). Phiên nghiên cứu chỉ ghi khái niệm và hành vi bằng lời; không chép code, tên class, tên bảng hay chuỗi. Theo [clean-room §3](../01-principles/clean-room-license.md#3-quy-trình-clean-room), phiên đã đọc không viết code cho W1–W4: người code chỉ đọc mục này. Cột "VaniShop hiện có" đối chiếu bằng cách đọc code, chưa chạy thử.
+Khác §6 (chỉ đọc tài liệu công khai), lần này Owner yêu cầu xem trực tiếp `~/Ecommerce/shopware/src/Core` (MIT). Phiên nghiên cứu chỉ ghi khái niệm và hành vi bằng lời; không chép code, tên class, tên bảng hay chuỗi. Theo [clean-room §3](../01-principles/clean-room-license.md#3-quy-trình-clean-room), phiên đã đọc không viết code cho W1–W4: người code chỉ đọc mục này. Riêng W1 là ngoại lệ do Owner cho phép ([clean-room §7](../01-principles/clean-room-license.md#7-lưu-trữ-mã-nguồn-tham-khảo)). Cột "VaniShop hiện có" đối chiếu bằng cách đọc code, chưa chạy thử.
 
 ### 8.2 Đề xuất
 
 | # | Shopware làm gì | VaniShop hiện có | Đề xuất | Owner quyết |
 |---|---|---|---|---|
-| W1 | Chuyển bản sao dữ liệu sang chế độ thử, trong đó tắt gửi mail | SMTP nhập ở Admin nằm trong DB và thắng `.env`. Chép DB thật sang bản thử cùng `APP_KEY` thì email vẫn tới khách, dù đặt `MAIL_MAILER=log` | **Chặn gửi tin thật ngoài production** (§8.3) | ✅ Duyệt, chưa làm |
+| W1 | Chuyển bản sao dữ liệu sang chế độ thử, trong đó tắt gửi mail | SMTP nhập ở Admin nằm trong DB và thắng `.env`. Chép DB thật sang bản thử cùng `APP_KEY` thì email vẫn tới khách, dù đặt `MAIL_MAILER=log` | **Chặn gửi tin thật ngoài production** (§8.3) | ✅ Duyệt, xong |
 | W2 | Khách đổi cách thanh toán sau khi đặt, khi đơn chưa trả | `Payments::retry()` chỉ nhận cổng online. Khách chọn chuyển khoản rồi muốn trả khi nhận hàng phải huỷ và đặt lại | **Chuyển đơn chưa trả từ chuyển khoản sang COD** (§8.4) | ✅ Duyệt, chưa làm |
 | W3 | Ẩn hàng xả kho đã hết khỏi danh sách | Danh mục và tìm kiếm không lọc theo tồn. Bộ lọc size tính cả SKU đã hết | Ô lọc "Còn hàng" dùng cột `product_listing.in_stock`. Cột này theo sản phẩm; lọc đúng từng size phải thiết kế riêng | Chờ nhu cầu |
 | W4 | Tính khoảng ngày giao theo phương thức giao và ngày hàng về | `ShippingOption` chỉ có mã, tên, phí | Một ô chữ ở cài đặt phí giao ("2–4 ngày làm việc"), hiện ở checkout và trang đơn. Không tính ngày | Chờ nhu cầu |
@@ -209,6 +209,8 @@ Khác §6 (chỉ đọc tài liệu công khai), lần này Owner yêu cầu xem
 Mua lại từ đơn cũ giữ theo S7 (§7.2).
 
 ### 8.3 Đặc tả W1: chặn gửi tin thật ngoài production
+
+> **Implemented** (2027-01-01): `vanishop.live_delivery`, biến `VANI_LIVE_DELIVERY`. Mô tả hiện hành: [notification §2](../03-domains/notification.md#2-luồng-gửi).
 
 **Mục tiêu:** bản chạy thử dùng dữ liệu chép từ cửa hàng thật không gửi được email, tin Zalo hay mã xác thực cho khách, kể cả khi người dựng quên chỉnh cấu hình.
 
@@ -226,7 +228,7 @@ Mua lại từ đơn cũ giữ theo S7 (§7.2).
 - Admin → Cài đặt → Email gửi đi hiện một dòng báo khi cờ tắt: SMTP ở đây không được dùng trên bản này.
 - Cần thử Zalo thật (L160) thì bật cờ trong `.env` của bản thử, trên DB không có khách thật.
 
-**Ngoài phạm vi:** webhook của Integration, webhook làm mới cache của storefront ngoài, tracking phía máy chủ; không thêm lệnh ẩn danh dữ liệu. Quy định không chép dữ liệu khách chưa ẩn danh ([operations §1](../18-operations/operations.md)) vẫn giữ: W1 là lớp chặn thứ hai. W1 không bảo vệ được bản sao chạy với `APP_ENV=production`.
+**Ngoài phạm vi:** webhook của Integration, webhook làm mới cache của storefront ngoài, tracking phía máy chủ; không thêm lệnh ẩn danh dữ liệu. Quy định không chép dữ liệu khách chưa ẩn danh ([operations §1](../18-operations/operations.md)) vẫn giữ: W1 là lớp chặn thứ hai. Bản sao chạy với `APP_ENV=production` phải đặt `VANI_LIVE_DELIVERY=false`.
 
 **Ảnh hưởng vận hành:** bước chạy thử trong [gate-a-runbook](../18-operations/gate-a-runbook.md) dùng `APP_ENV=staging` nhưng cần email thật tới nhân viên. Runbook phải ghi rõ: đặt SMTP trong `.env`, không dựa vào SMTP ở Admin. Sửa cùng commit với code.
 

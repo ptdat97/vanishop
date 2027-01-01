@@ -26,6 +26,7 @@ return [
         'test_subject' => '[:store] Test email',
         'transport' => 'Sending method',
         'transport_help' => '"Server configuration" uses MAIL_* in .env. Choose SMTP to use the store\'s email account below.',
+        'transport_ignored' => 'Test copy: the SMTP settings here are ignored and email uses MAIL_* in .env. To send for real, set VANI_LIVE_DELIVERY=true in .env.',
         'transport_server' => 'Server configuration (.env)',
         'transport_smtp' => 'Store SMTP',
         'username' => 'SMTP username',

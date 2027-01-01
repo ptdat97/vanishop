@@ -173,7 +173,7 @@ final class NotificationController
     /** Lý do nhường kênh khác hiện bằng chữ; lỗi của nhà cung cấp giữ nguyên. */
     private function error(?string $error): ?string
     {
-        if (in_array($error, [DeliveryFallback::NOT_NEEDED, MarketingWindow::WAITING, SendNotificationJob::OUTDATED], true)) {
+        if (in_array($error, [DeliveryFallback::NOT_NEEDED, MarketingWindow::WAITING, SendNotificationJob::OUTDATED, SendNotificationJob::NOT_LIVE], true)) {
             return __('notification::labels.log_error')[$error];
         }
         if ($error !== null && str_starts_with($error, DeliveryFallback::REPLACED)) {

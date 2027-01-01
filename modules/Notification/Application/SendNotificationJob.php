@@ -32,6 +32,9 @@ final class SendNotificationJob implements ShouldQueue
     /** Bên tạo tin báo điều kiện của tin không còn đúng (`RelevanceCheck`). */
     public const string OUTDATED = 'notification.outdated';
 
+    /** Bản không gửi tin thật (`vanishop.live_delivery`): kênh ngoài email không được gọi. */
+    public const string NOT_LIVE = 'delivery.not_live';
+
     public int $tries = 5;
 
     /** @var list<int> */
@@ -54,7 +57,8 @@ final class SendNotificationJob implements ShouldQueue
 
             return;
         }
-        $reason = app(NotificationService::class)->skipReason($log->category, $log->channel, $log->customer_id, $log->recipient);
+        $reason = app(NotificationService::class)->skipReason($log->category, $log->channel, $log->customer_id, $log->recipient)
+            ?? ($log->channel !== 'mail' && ! config('vanishop.live_delivery') ? self::NOT_LIVE : null);
         if ($reason !== null) {
             $log->update(['status' => NotificationLog::SKIPPED, 'error' => $reason]);
             $fallback->promote($log);

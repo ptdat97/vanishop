@@ -185,6 +185,12 @@ return [
         'backup_drill_days' => (int) env('VANI_ALERT_BACKUP_DRILL_DAYS', 100),
     ],
 
+    // Gửi tin thật tới khách. Không đặt thì chỉ production gửi: bản thử chạy trên DB chép từ cửa hàng thật không dùng SMTP
+    // nhập ở Admin, kênh tin và kênh gửi mã của plugin. Chỉ đặt ở .env, không lưu DB, vì DB là thứ bị chép.
+    'live_delivery' => in_array(env('VANI_LIVE_DELIVERY'), [null, ''], true)
+        ? env('APP_ENV', 'production') === 'production'
+        : filter_var(env('VANI_LIVE_DELIVERY'), FILTER_VALIDATE_BOOL),
+
     // Load test (scripts/load): IP máy phát tải được bỏ qua rate limit storefront — chỉ staging/dev, bị bỏ qua ở production.
     'load_test' => [
         'bypass_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('VANI_LOAD_TEST_IPS', ''))))),

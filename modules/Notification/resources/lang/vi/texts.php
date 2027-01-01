@@ -26,6 +26,7 @@ return [
         'test_subject' => '[:store] Email thử',
         'transport' => 'Cách gửi email',
         'transport_help' => '"Theo máy chủ" dùng cấu hình MAIL_* trong .env. Chọn SMTP để dùng tài khoản email của cửa hàng bên dưới.',
+        'transport_ignored' => 'Bản chạy thử: không dùng SMTP nhập ở đây, email gửi theo MAIL_* trong .env. Muốn gửi thật, đặt VANI_LIVE_DELIVERY=true trong .env.',
         'transport_server' => 'Theo cấu hình máy chủ (.env)',
         'transport_smtp' => 'SMTP của cửa hàng',
         'username' => 'Tài khoản SMTP',

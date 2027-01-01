@@ -41,7 +41,7 @@ final class MailSettings
         $text = fn (string $key): string => "notification::texts.mail_settings.{$key}";
         $mail = SettingGroup::Mail;
         foreach ([
-            new SettingDefinition('core', self::TRANSPORT, $text('transport'), 'select', self::SERVER, options: [self::SERVER => $text('transport_server'), self::SMTP => $text('transport_smtp')], help: $text('transport_help'), group: $mail),
+            new SettingDefinition('core', self::TRANSPORT, $text('transport'), 'select', self::SERVER, options: [self::SERVER => $text('transport_server'), self::SMTP => $text('transport_smtp')], help: $text(config('vanishop.live_delivery') ? 'transport_help' : 'transport_ignored'), group: $mail),
             new SettingDefinition('core', self::HOST, $text('host'), help: $text('host_help'), rules: ['max:255'], group: $mail),
             new SettingDefinition('core', self::PORT, $text('port'), 'int', 587, help: $text('port_help'), rules: ['min:1', 'max:65535'], group: $mail),
             new SettingDefinition('core', self::ENCRYPTION, $text('encryption'), 'select', 'tls', options: ['tls' => $text('encryption_tls'), 'ssl' => $text('encryption_ssl'), 'none' => $text('encryption_none')], group: $mail),
@@ -56,11 +56,16 @@ final class MailSettings
 
     /**
      * SMTP của cửa hàng khi đã chọn SMTP và có máy chủ; null = gửi theo cấu hình máy chủ (`.env`).
+     * Bản không gửi tin thật (`vanishop.live_delivery`) luôn theo `.env`, kể cả khi DB chép từ cửa hàng thật có sẵn SMTP.
      *
      * @return array{host: string, port: int, encryption: string, username: string, password: string}|null
      */
     public function smtp(): ?array
     {
+        if (! config('vanishop.live_delivery')) {
+            return null;
+        }
+
         $host = trim((string) $this->settings->get('core', self::HOST));
         if ($this->settings->get('core', self::TRANSPORT) !== self::SMTP || $host === '') {
             return null;

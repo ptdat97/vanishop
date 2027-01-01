@@ -196,7 +196,7 @@ Coi như mất cả máy chủ và máy DB. Người làm chỉ được dùng: 
 1. Chạy k6 `ORDERS_PER_MIN=30 PAGE_RPS=1 API_RPS=1 DURATION=20m` để có đơn đều mỗi 2 giây.
 2. Sau ít nhất 10 phút, tắt máy chủ từ trang nhà cung cấp. Ghi giờ này là **T0**. Dừng k6.
 3. Ngay lập tức yêu cầu khôi phục MySQL ra **instance mới** tới mốc mới nhất nhà cung cấp cho chọn. Không đợi thêm: đợi thì số đo đẹp hơn sự cố thật.
-4. Trong lúc chờ, tạo máy mới từ ảnh ở §3, cài release cùng SHA ([production §4.6](production.md#46-thư-mục-release-mã-nguồn-và-env)), lấy `.env` từ kho bí mật. Dùng tên miền phụ (ví dụ `khoi-phuc.ten-mien`) cho `APP_URL` và chứng chỉ HTTPS, để trống `VANI_LOAD_TEST_IPS`, giữ `MAIL_MAILER=log`. **Chưa bật worker và cron.**
+4. Trong lúc chờ, tạo máy mới từ ảnh ở §3, cài release cùng SHA ([production §4.6](production.md#46-thư-mục-release-mã-nguồn-và-env)), lấy `.env` từ kho bí mật. Dùng tên miền phụ (ví dụ `khoi-phuc.ten-mien`) cho `APP_URL` và chứng chỉ HTTPS, để trống `VANI_LOAD_TEST_IPS`, giữ `MAIL_MAILER=log` và đặt `VANI_LIVE_DELIVERY=false` để SMTP và kênh tin lưu trong DB không gửi tới khách. **Chưa bật worker và cron.**
 5. Khôi phục `storage/app` từ bản backup trong bucket. Ảnh trên S3 thì mở thử vài ảnh.
 6. Trỏ `.env` tới instance mới, chạy `optimize`, `vani:plugin:doctor`, `vani:catalog:search-index --repair`. Lấy mốc cuối còn lại:
 
@@ -229,7 +229,7 @@ Trước đó, dựng DB chạy thử từ dữ liệu thật đã nhập ở b�
 mysqldump --single-transaction --no-tablespaces --set-gtid-purged=OFF vanishop | mysql vanishop_trial
 ```
 
-Đổi `.env` sang `DB_DATABASE=vanishop_trial`, bỏ `MAIL_MAILER=log`, đặt `VANI_ALERT_EMAILS`, xoá `VANI_LOAD_TEST_IPS`, làm các lệnh đổi DB ở §3 rồi chạy `vani:catalog:search-index --repair`. Hai DB dùng chung thư mục ảnh: dặn nhân viên không xoá ảnh trong Thư viện.
+Đổi `.env` sang `DB_DATABASE=vanishop_trial`, thay `MAIL_MAILER=log` bằng SMTP thật (`MAIL_MAILER=smtp` và `MAIL_*`; `APP_ENV=staging` không dùng SMTP nhập ở Admin), đặt `VANI_ALERT_EMAILS`, xoá `VANI_LOAD_TEST_IPS`, làm các lệnh đổi DB ở §3 rồi chạy `vani:catalog:search-index --repair`. Hai DB dùng chung thư mục ảnh: dặn nhân viên không xoá ảnh trong Thư viện.
 
 Cấu hình dịch vụ giám sát ngoài gọi `https://ten-mien/health` mỗi 1–5 phút, **không gửi `X-Health-Token`**, và báo khi một trong hai điều xảy ra:
 
@@ -267,7 +267,7 @@ Người kỹ thuật:
 
 ## 8. Bước 6: chuyển sang mở bán
 
-1. `.env`: `APP_ENV=production`, `DB_DATABASE=vanishop`, `VANI_LOAD_TEST_IPS` để trống, SMTP thật, `VANI_ALERT_EMAILS`. Làm các lệnh đổi DB ở §3.
+1. `.env`: `APP_ENV=production`, `DB_DATABASE=vanishop`, `VANI_LOAD_TEST_IPS` để trống, bỏ `VANI_LIVE_DELIVERY` nếu đã đặt, SMTP thật, `VANI_ALERT_EMAILS`. Làm các lệnh đổi DB ở §3.
 2. Kiểm `vanishop` chỉ có dữ liệu thật: không đơn thử, tồn đúng số kiểm kê, sửa những gì nhân viên phát hiện sai khi chạy thử.
 3. Kiểm đường dẫn Admin đã khác `admin` (`vani:admin-path`), bật HSTS, thu hồi tài khoản tạm.
 4. Chạy và lưu đầu ra:

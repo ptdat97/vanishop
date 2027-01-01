@@ -41,6 +41,7 @@ it('vani:security:check: cấu hình production chuẩn → qua; mỗi lỗi ngh
     'cookie' => [['session.secure' => null], 'SESSION_SECURE_COOKIE'],
     'admin path' => [['vanishop.admin.path' => 'admin'], 'vani:admin-path'],
     'mail log' => [['mail.mailers.vani.fallback' => 'log'], 'Email không gửi thật'],
+    'không gửi tin thật' => [['vanishop.live_delivery' => false], 'VANI_LIVE_DELIVERY'],
     'safe mode' => [['vanishop.plugins.safe_mode' => true], 'SAFE_MODE'],
     'load test ips' => [['vanishop.load_test.bypass_ips' => ['10.0.0.9']], 'VANI_LOAD_TEST_IPS'],
     'headless thiếu URL storefront (G35)' => [['vanishop.storefront.mode' => 'headless'], 'cần VANI_STOREFRONT_URL'],
