@@ -124,7 +124,7 @@ it('layout: biểu tượng giỏ mở offcanvas, khung dialog, URL cho window.v
     $html = $this->get('/tim-kiem')->assertOk()->getContent();
 
     expect($html)->toContain('data-vani-cart-open aria-haspopup="dialog"')
-        ->toContain('data-lucide="shopping-bag"')
+        ->toContain('data-lucide="handbag"')
         ->toContain('aria-label="Giỏ hàng"')
         ->toContain('<dialog id="vani-cart-drawer" class="vani-drawer vani-offcanvas"')
         ->toContain('data-vani-offcanvas-cart')
