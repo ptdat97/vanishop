@@ -10,7 +10,7 @@
 @php($tabs = [
     ['key' => 'search', 'label' => __('theme::common.search'), 'icon' => 'search', 'url' => vani_route('storefront.search'),
         'attributes' => ['data-vani-drawer-open' => 'vani-search-drawer', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-search-drawer']],
-    ['key' => 'cart', 'label' => __('theme::common.cart'), 'icon' => 'shopping-bag', 'url' => vani_route('storefront.cart'),
+    ['key' => 'cart', 'label' => __('theme::common.cart'), 'icon' => 'handbag', 'url' => vani_route('storefront.cart'),
         'attributes' => ['data-vani-cart-open' => true, 'aria-haspopup' => 'dialog']],
     ['key' => 'account', 'label' => __('theme::common.account'), 'icon' => 'user-round', 'url' => $shell['account']['url'], 'attributes' => ['data-vani-account' => true, 'data-vani-account-login-open' => true, 'data-vani-drawer-open' => 'vani-account-login', 'aria-haspopup' => 'dialog', 'aria-controls' => 'vani-account-login']],
 ])

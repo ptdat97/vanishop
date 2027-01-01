@@ -9,7 +9,7 @@
         </div>
         <div class="flex shrink-0 justify-end px-3 sm:px-6 lg:w-full lg:max-w-[34rem] lg:px-10">
             <a href="{{ vani_route('storefront.cart') }}" class="vani-header-action text-primary" aria-label="{{ __('theme::checkout.return_to_cart') }}" title="{{ __('theme::checkout.return_to_cart') }}">
-                <i data-lucide="shopping-bag" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
+                <i data-lucide="handbag" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
             </a>
         </div>
     </div>
