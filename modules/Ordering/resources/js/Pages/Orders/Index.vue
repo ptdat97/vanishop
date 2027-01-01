@@ -282,7 +282,7 @@ const actionableStageSet = computed(
 
 const queueTabClass = (active: boolean) =>
     active
-        ? 'border-slate-900 font-medium text-slate-900'
+        ? 'border-indigo-600 font-medium text-indigo-700'
         : 'border-transparent text-slate-600 hover:text-slate-900';
 
 function openStage(stage: string): void {

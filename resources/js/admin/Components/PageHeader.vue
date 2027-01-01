@@ -21,7 +21,7 @@ const backHref = computed(() => (props.backUrl ? rememberedListUrl(props.backUrl
 
 <template>
     <div
-        class="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-slate-200 pb-4"
+        class="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3"
         data-page-header
     >
         <header class="flex min-w-0 flex-[1_1_12rem] items-start gap-3" data-page-info>
@@ -29,7 +29,7 @@ const backHref = computed(() => (props.backUrl ? rememberedListUrl(props.backUrl
                 v-if="backUrl"
                 :href="backHref"
                 :class="actionFocusClass"
-                class="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 hover:border-slate-900 hover:text-slate-900"
+                class="mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 shadow-xs hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900"
                 :aria-label="t('shared::admin.layout.back')"
                 :title="t('shared::admin.layout.back')"
                 data-page-back
@@ -38,7 +38,7 @@ const backHref = computed(() => (props.backUrl ? rememberedListUrl(props.backUrl
             </Link>
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                    <h1 class="font-display text-2xl leading-tight tracking-[0.01em] text-slate-900">{{ title }}</h1>
+                    <h1 class="text-xl leading-8 font-semibold text-slate-900 sm:text-2xl">{{ title }}</h1>
                     <div v-if="$slots.badges" class="flex flex-wrap items-center gap-1.5" data-page-badges>
                         <slot name="badges" />
                     </div>

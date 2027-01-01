@@ -28,7 +28,7 @@ const groups = computed(() =>
 <template>
     <Dialog v-model:open="open" :title="t('shared::admin.shortcuts.title')">
         <section v-for="group in groups" :key="group.key" class="mb-4 last:mb-0">
-            <h3 class="mb-2 text-[11px] font-medium tracking-[0.08em] text-slate-500 uppercase">{{ group.label }}</h3>
+            <h3 class="mb-2 text-xs font-medium text-slate-500">{{ group.label }}</h3>
             <dl class="divide-y divide-slate-100 rounded border border-slate-200 bg-white">
                 <div v-for="shortcut in group.items" :key="shortcut.id" class="flex items-center justify-between gap-4 px-3 py-2 text-sm">
                     <dt class="text-slate-700">{{ shortcut.label }}</dt>

@@ -29,7 +29,7 @@ const emit = defineEmits<{
 <template>
     <nav class="mb-4 flex gap-1 overflow-x-auto border-b border-slate-200 text-sm" :aria-label="label" data-status-tabs>
         <button v-for="tab in tabs" :key="tab.key" type="button" class="flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2"
-            :class="tab.key === active ? 'border-slate-900 font-medium text-slate-900' : 'border-transparent text-slate-600 hover:text-slate-900'"
+            :class="tab.key === active ? 'border-indigo-600 font-medium text-indigo-700' : 'border-transparent text-slate-600 hover:text-slate-900'"
             :aria-current="tab.key === active ? 'page' : undefined" :data-status-tab="tab.key || 'all'"
             @click="tab.key !== active && emit('select', tab.key)">
             {{ tab.label }}

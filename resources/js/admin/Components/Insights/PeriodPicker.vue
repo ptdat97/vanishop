@@ -32,7 +32,7 @@ watch(
 );
 const presetOptions = computed(() => Object.entries(props.presets).map(([value, label]) => ({ value, label })));
 const baseUrl = computed(() => page.url.split('?')[0]);
-const active = (preset: string): string => (props.period.preset === preset ? 'border-slate-900 text-slate-900' : '');
+const active = (preset: string): string => (props.period.preset === preset ? '!border-indigo-600 !bg-indigo-50 !text-indigo-700' : '');
 
 function choose(preset: string): void {
     const query = preset === 'custom' ? { preset, start: start.value, end: end.value } : { preset };

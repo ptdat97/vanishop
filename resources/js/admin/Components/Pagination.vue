@@ -60,7 +60,7 @@ const perPageChoices = computed(() => (perPageOptions.value ?? []).map((value) =
                         <PaginationListItem
                             v-if="entry.type === 'page'"
                             :value="entry.value"
-                            :class="[item, entry.value === current ? 'border-slate-900 bg-slate-900 text-white' : inactiveItem]"
+                            :class="[item, entry.value === current ? 'border-indigo-600 bg-indigo-600 text-white' : inactiveItem]"
                         >
                             {{ entry.value }}
                         </PaginationListItem>

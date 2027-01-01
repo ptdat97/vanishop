@@ -8,5 +8,5 @@ const money = useMoney(() => props.currency);
 </script>
 
 <template>
-    <span class="tabular-nums">{{ money(amount) }}</span>
+    <span class="whitespace-nowrap tabular-nums">{{ money(amount) }}</span>
 </template>

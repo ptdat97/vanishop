@@ -24,7 +24,7 @@ import {
 defineProps<{ columns: Array<{ key: string; label: string }>; hidden: string[]; density: TableDensity }>();
 const emit = defineEmits<{ toggle: [key: string, visible: boolean]; density: [density: TableDensity]; reset: [] }>();
 
-const labelClass = 'px-2 pt-2 pb-1 text-[11px] font-medium tracking-[0.08em] text-slate-500 uppercase';
+const labelClass = 'px-2 pt-2 pb-1 text-xs font-medium text-slate-500';
 </script>
 
 <template>

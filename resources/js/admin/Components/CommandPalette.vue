@@ -157,7 +157,7 @@ useShortcut('mod+k', () => (open.value = !open.value), { label: t('shared::admin
                 />
                 <div :id="listId" role="listbox" class="min-h-0 flex-1 overflow-y-auto p-1" :aria-busy="loading || undefined">
                     <div v-for="section in sections" :key="section.label" role="group" :aria-label="section.label">
-                        <div class="px-3 pt-2 pb-1 text-[11px] font-medium tracking-[0.08em] text-slate-500 uppercase" aria-hidden="true">{{ section.label }}</div>
+                        <div class="px-3 pt-2 pb-1 text-xs font-medium text-slate-500" aria-hidden="true">{{ section.label }}</div>
                         <div
                             v-for="item in section.items"
                             :id="`${listId}-${item.index}`"

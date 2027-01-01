@@ -225,10 +225,10 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
         :aria-label="t('shared::admin.data_table.data_table_scroll_horizontally_see')"
         tabindex="0"
         :aria-busy="busy || undefined"
-        :class="[bare ? '' : panelClass, busy ? 'pointer-events-none opacity-60' : '']"
+        :class="[bare ? 'rounded-t-lg' : panelClass, busy ? 'pointer-events-none opacity-60' : '']"
     >
         <table class="vani-table w-full text-sm">
-            <thead :data-phone-head="headUseful" class="border-b border-slate-200 bg-slate-50 text-left text-[11px] tracking-[0.08em] text-slate-500 uppercase">
+            <thead :data-phone-head="headUseful" class="border-b border-slate-200 bg-slate-50 text-left text-xs text-slate-600">
                 <tr>
                     <th v-if="canSelect" data-cell="select" class="sticky left-0 z-20 w-8 bg-slate-50 px-2" :class="pad">
                         <label><input type="checkbox" :checked="allSelected" :aria-label="t('shared::admin.data_table.select_all_current_page')" @change="toggleAll" /></label>
@@ -237,7 +237,7 @@ function handleRowMouseDown(event: MouseEvent, row: Row): void {
                         <button
                             v-if="column.sortable"
                             type="button"
-                            class="inline-flex items-center gap-1 rounded tracking-[inherit] uppercase hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                            class="inline-flex items-center gap-1 rounded hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-600"
                             :class="sort?.key === column.key ? 'text-slate-900' : ''"
                             :title="t('shared::admin.data_table.sort_label', { label: column.label })"
                             @click="emit('sort', nextSort(sort, column.key))"

@@ -316,7 +316,7 @@ async function destroy(): Promise<void> {
             <div class="min-w-0 space-y-6 lg:col-span-2">
                 <div class="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
                     <div class="flex gap-2 text-sm">
-                        <button v-for="option in locales" :key="option.code" type="button" class="rounded px-2 py-1" :class="locale === option.code ? 'bg-slate-900 text-white' : 'bg-slate-100'" @click="locale = option.code">
+                        <button v-for="option in locales" :key="option.code" type="button" class="rounded px-2 py-1" :class="locale === option.code ? 'bg-indigo-600 text-white' : 'bg-slate-100'" @click="locale = option.code">
                             {{ option.label }}
                         </button>
                     </div>

@@ -56,7 +56,7 @@ async function remove(filter: SavedFilter): Promise<void> {
             v-for="filter in saved.items"
             :key="filter.id"
             class="inline-flex max-w-full items-center rounded-full border pr-1"
-            :class="isActive(filter) ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white text-slate-700'"
+            :class="isActive(filter) ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700'"
             :data-saved-filter="filter.name"
         >
             <button type="button" class="min-w-0 truncate py-0.5 pr-1 pl-2.5 font-medium max-sm:py-2" :aria-current="isActive(filter) ? 'page' : undefined" :disabled="disabled || busy" data-saved-filter-open @click="open(filter)">{{ filter.name }}</button>

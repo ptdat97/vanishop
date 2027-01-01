@@ -16,7 +16,7 @@ function submit(): void {
 <template>
     <Head :title="title" />
     <div class="flex min-h-screen items-center justify-center px-4">
-        <form class="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6" @submit.prevent="submit">
+        <form class="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm" @submit.prevent="submit">
             <h1 class="text-lg font-semibold">{{ title }}</h1>
             <div>
                 <label for="email" class="mb-1 block text-sm font-medium">Email</label>
@@ -33,7 +33,7 @@ function submit(): void {
                 <label for="password_confirmation" class="mb-1 block text-sm font-medium">{{ t('identity::admin.auth_set_password.confirm_password') }}</label>
                 <input id="password_confirmation" v-model="form.password_confirmation" type="password" autocomplete="new-password" required class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
             </div>
-            <button type="submit" :disabled="form.processing" class="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-50">{{ t('identity::admin.auth_set_password.set_password') }}</button>
+            <button type="submit" :disabled="form.processing" class="w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">{{ t('identity::admin.auth_set_password.set_password') }}</button>
         </form>
     </div>
 </template>

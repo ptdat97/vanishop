@@ -17,13 +17,13 @@ export type ChartPalette = {
 
 /** Chuỗi chạy test (node) không có CSS: màu mặc định gần với token. */
 export const FALLBACK_PALETTE: ChartPalette = {
-    primary: '#9c7a3a',
-    primarySoft: '#f1e8d4',
-    muted: '#a29e94',
-    grid: '#e7e5df',
-    text: '#57534b',
+    primary: '#3b82f6',
+    primarySoft: '#dbeafe',
+    muted: '#94a3b8',
+    grid: '#e2e8f0',
+    text: '#475569',
     font: 'sans-serif',
-    slices: ['#9c7a3a', '#3d6a43', '#9a6a14', '#57534b', '#d0b47c', '#9f2a24', '#c6d6bc'],
+    slices: ['#3b82f6', '#047857', '#b45309', '#475569', '#93c5fd', '#d01f1f', '#a7f3d0'],
 };
 
 /** Số lượng nhãn trục trở lên thì cho phép kéo/zoom ngang bằng chuột hoặc chạm. */

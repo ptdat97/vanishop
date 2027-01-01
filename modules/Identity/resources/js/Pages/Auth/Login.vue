@@ -58,14 +58,14 @@ function use(next: 'password' | 'phone'): void {
 }
 
 const inputClass = 'w-full rounded-md border border-slate-300 px-3 py-2 text-sm';
-const submitClass = 'w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white disabled:opacity-50';
+const submitClass = 'w-full rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50';
 const linkClass = 'block w-full text-center text-sm text-indigo-600 hover:underline disabled:text-slate-500 disabled:no-underline';
 </script>
 
 <template>
     <Head :title="t('identity::admin.auth_login.sign')" />
     <div class="flex min-h-screen items-center justify-center px-4">
-        <div class="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6">
+        <div class="w-full max-w-sm space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
             <h1 class="text-lg font-semibold">{{ t('identity::admin.auth_login.admin_sign') }}</h1>
             <p v-if="notice" class="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ notice }}</p>
 

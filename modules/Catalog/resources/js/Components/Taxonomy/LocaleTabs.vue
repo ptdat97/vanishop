@@ -8,7 +8,7 @@ const locale = defineModel<string>({ required: true });
 
 <template>
     <div v-if="locales.length > 1" class="flex gap-2 text-sm" data-locale-tabs>
-        <button v-for="option in locales" :key="option.code" type="button" class="rounded px-2 py-1" :class="locale === option.code ? 'bg-slate-900 text-white' : 'bg-slate-100'" @click="locale = option.code">
+        <button v-for="option in locales" :key="option.code" type="button" class="rounded px-2 py-1" :class="locale === option.code ? 'bg-indigo-600 text-white' : 'bg-slate-100'" @click="locale = option.code">
             {{ option.label }}
         </button>
     </div>

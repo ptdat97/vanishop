@@ -198,7 +198,7 @@ function logout(): void {
         <aside
             id="admin-navigation"
             ref="navigationAside"
-            class="fixed inset-y-0 left-0 z-50 h-dvh w-64 shrink-0 overflow-y-auto bg-slate-900 text-slate-300 transition-transform md:sticky md:top-0 md:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 h-dvh w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white text-slate-700 transition-transform md:sticky md:top-0 md:translate-x-0"
             :class="mobileNavigationOpen ? 'translate-x-0' : '-translate-x-full'"
             :role="isMobileViewport && mobileNavigationOpen ? 'dialog' : undefined"
             :aria-modal="isMobileViewport && mobileNavigationOpen ? 'true' : undefined"
@@ -208,10 +208,10 @@ function logout(): void {
             @keydown.esc.stop.prevent="closeMobileNavigation"
             @keydown.tab="trapMobileNavigationFocus"
         >
-            <div class="flex items-center justify-between border-b border-white/10 px-5 py-5">
+            <div class="flex min-h-[69px] items-center justify-between border-b border-slate-200 px-5 py-3">
                 <img v-if="page.props.app.logo" :src="page.props.app.logo" :alt="page.props.app.name" class="max-h-10 max-w-40 object-contain object-left" />
-                <div v-else class="font-display text-lg tracking-[0.14em] text-white uppercase">{{ page.props.app.name }}</div>
-                <button v-if="mobileNavigationOpen" type="button" class="rounded-md px-2 py-1 text-slate-400 hover:bg-white/10 hover:text-white md:hidden" 
+                <div v-else class="text-lg font-semibold text-slate-900">{{ page.props.app.name }}</div>
+                <button v-if="mobileNavigationOpen" type="button" class="rounded-md px-2 py-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 md:hidden" 
                     :aria-label="t('shared::admin.layout.close_menu')" @click="closeMobileNavigation">
                     {{ t('shared::admin.layout.close') }}
                 </button>
@@ -221,34 +221,34 @@ function logout(): void {
                     <Link
                         v-if="entry.type === 'link'"
                         :href="entry.item.url"
-                        class="group flex items-center gap-3 border-l-2 px-3 py-2 text-sm transition-colors"
-                        :class="isCurrent(entry.item.key, entry.item.url) ? 'border-indigo-300 bg-white/10 font-medium text-white' : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'"
+                        class="group flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors"
+                        :class="isCurrent(entry.item.key, entry.item.url) ? 'bg-indigo-50 font-medium text-indigo-700 no-underline' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'"
                         :aria-current="isCurrent(entry.item.key, entry.item.url) ? 'page' : undefined"
                         @click="closeMobileNavigation"
                     >
-                        <Icon :name="entry.icon" class="size-4.5 shrink-0" :class="isCurrent(entry.item.key, entry.item.url) ? 'text-indigo-300' : 'text-slate-400 group-hover:text-white'" />
+                        <Icon :name="entry.icon" class="size-4.5 shrink-0" :class="isCurrent(entry.item.key, entry.item.url) ? 'text-indigo-600' : 'text-slate-500 group-hover:text-slate-700'" />
                         <span class="min-w-0">{{ entry.item.label }}</span>
                     </Link>
                     <div v-else>
                         <button
                             type="button"
-                            class="group flex w-full items-center gap-3 border-l-2 border-transparent px-3 py-2 text-left text-sm transition-colors"
-                            :class="entry.items.some((item) => isCurrent(item.key, item.url)) ? 'font-medium text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
+                            class="group flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-colors"
+                            :class="entry.items.some((item) => isCurrent(item.key, item.url)) ? 'font-medium text-slate-900 hover:bg-slate-100' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'"
                             :aria-expanded="isGroupOpen(entry.key)"
                             :aria-controls="`nav-group-${entry.key}`"
                             @click="toggleGroup(entry.key)"
                         >
-                            <Icon :name="entry.icon" class="size-4.5 shrink-0" :class="entry.items.some((item) => isCurrent(item.key, item.url)) ? 'text-indigo-300' : 'text-slate-400 group-hover:text-white'" />
+                            <Icon :name="entry.icon" class="size-4.5 shrink-0" :class="entry.items.some((item) => isCurrent(item.key, item.url)) ? 'text-indigo-600' : 'text-slate-500 group-hover:text-slate-700'" />
                             <span class="min-w-0 flex-1">{{ entry.label }}</span>
-                            <Icon name="chevron-right" class="size-4 shrink-0 text-slate-500 transition-transform" :class="isGroupOpen(entry.key) ? 'rotate-90' : ''" />
+                            <Icon name="chevron-right" class="size-4 shrink-0 text-slate-400 transition-transform" :class="isGroupOpen(entry.key) ? 'rotate-90' : ''" />
                         </button>
-                        <div v-show="isGroupOpen(entry.key)" :id="`nav-group-${entry.key}`" class="mt-0.5 mb-1 ml-5.5 flex flex-col gap-0.5 border-l border-white/10 pl-2">
+                        <div v-show="isGroupOpen(entry.key)" :id="`nav-group-${entry.key}`" class="mt-0.5 mb-1 ml-5.5 flex flex-col gap-0.5 border-l border-slate-200 pl-2">
                             <Link
                                 v-for="item in entry.items"
                                 :key="item.key"
                                 :href="item.url"
-                                class="border-l-2 px-3 py-1.5 text-sm transition-colors"
-                                :class="isCurrent(item.key, item.url) ? 'border-indigo-300 bg-white/10 font-medium text-white' : 'border-transparent text-slate-400 hover:bg-white/5 hover:text-white'"
+                                class="rounded-md px-3 py-1.5 text-sm transition-colors"
+                                :class="isCurrent(item.key, item.url) ? 'bg-indigo-50 font-medium text-indigo-700 no-underline' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'"
                                 :aria-current="isCurrent(item.key, item.url) ? 'page' : undefined"
                                 @click="closeMobileNavigation"
                             >
@@ -258,12 +258,12 @@ function logout(): void {
                     </div>
                 </template>
             </nav>
-            <div class="space-y-3 border-t border-white/10 px-5 py-4 text-sm md:hidden" data-mobile-account>
+            <div class="space-y-3 border-t border-slate-200 px-5 py-4 text-sm md:hidden" data-mobile-account>
                 <LocaleSwitcher />
-                <a href="/" target="_blank" rel="noopener noreferrer" class="block text-slate-300 hover:text-white">{{ t('shared::admin.layout.view_store') }}</a>
-                <Link v-if="page.props.urls.profile" :href="page.props.urls.profile" class="block text-slate-300 hover:text-white" @click="closeMobileNavigation">{{ staff?.name }}</Link>
-                <span v-else class="block text-slate-400">{{ staff?.name }}</span>
-                <button type="button" class="text-slate-300 hover:text-white" @click="logout">{{ t('shared::admin.layout.sign_out') }}</button>
+                <a href="/" target="_blank" rel="noopener noreferrer" class="block text-slate-600 hover:text-slate-900">{{ t('shared::admin.layout.view_store') }}</a>
+                <Link v-if="page.props.urls.profile" :href="page.props.urls.profile" class="block text-slate-600 hover:text-slate-900" @click="closeMobileNavigation">{{ staff?.name }}</Link>
+                <span v-else class="block text-slate-500">{{ staff?.name }}</span>
+                <button type="button" class="text-slate-600 hover:text-slate-900" @click="logout">{{ t('shared::admin.layout.sign_out') }}</button>
             </div>
         </aside>
         <div class="flex min-w-0 flex-1 flex-col">
@@ -271,7 +271,7 @@ function logout(): void {
                 <button
                     ref="mobileNavigationButton"
                     type="button"
-                    class="rounded-md border border-slate-300 px-3 py-2 text-slate-800 hover:border-slate-900 md:hidden"
+                    class="rounded-md border border-slate-300 px-3 py-2 text-slate-700 hover:border-slate-400 hover:bg-slate-50 md:hidden"
                     aria-controls="admin-navigation"
                     :aria-expanded="mobileNavigationOpen"
                     @click="openMobileNavigation"
@@ -280,7 +280,7 @@ function logout(): void {
                 </button>
                 <button
                     type="button"
-                    class="flex items-center gap-3 rounded-md border border-slate-300 px-3 py-1.5 text-slate-500 hover:border-slate-900 hover:text-slate-900 max-md:flex-1 max-md:py-2 md:mr-auto md:min-w-64"
+                    class="flex items-center gap-3 rounded-md border border-slate-300 bg-slate-50 px-3 py-1.5 text-slate-500 hover:border-slate-400 hover:text-slate-900 max-md:flex-1 max-md:py-2 md:mr-auto md:min-w-64"
                     data-open-command-palette
                     @click="paletteOpen = true"
                 >

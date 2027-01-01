@@ -13,8 +13,8 @@ defineProps<{ tabs: NavigationTab[] }>();
             v-for="tab in tabs"
             :key="tab.key"
             :href="tab.url"
-            class="-mb-px shrink-0 border-b-2 px-3 py-2 whitespace-nowrap"
-            :class="tab.current ? 'border-slate-900 font-medium text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'"
+            class="shrink-0 border-b-2 px-3 py-2 whitespace-nowrap"
+            :class="tab.current ? 'border-indigo-600 font-medium text-indigo-700 no-underline' : 'border-transparent text-slate-500 hover:text-slate-800'"
             :aria-current="tab.current ? 'page' : undefined"
             :data-module-tab="tab.key"
         >

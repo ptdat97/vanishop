@@ -50,7 +50,7 @@ const days = computed(() => {
 });
 
 function chipClass(active: boolean): string {
-    return active ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900';
+    return active ? 'border-indigo-600 bg-indigo-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900';
 }
 </script>
 

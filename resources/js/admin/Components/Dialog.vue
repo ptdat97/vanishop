@@ -119,7 +119,7 @@ defineExpose({ close });
             >
                 <header class="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
                     <div class="min-w-0 flex-1">
-                        <h2 :id="titleId" class="truncate font-display text-lg text-slate-900">{{ title }}</h2>
+                        <h2 :id="titleId" class="truncate text-lg font-semibold text-slate-900">{{ title }}</h2>
                         <p v-if="subtitle" class="truncate text-xs text-slate-500">{{ subtitle }}</p>
                     </div>
                     <slot name="actions" />
