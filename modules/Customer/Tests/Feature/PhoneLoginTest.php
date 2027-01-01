@@ -123,6 +123,7 @@ it('số thuộc tài khoản chưa xác minh số: từ chối; đăng nhập e
 });
 
 it('trang web: nhập số, nhập mã, vào tài khoản với phiên mới; xin lại quá sớm thì báo số giây', function () {
+    $this->freezeSecond(); // số giây chờ đếm theo đồng hồ: máy chậm một giây thì còn 59
     H::requireTerms();
     $this->get('/tai-khoan/dang-nhap')->assertOk()->assertSee('data-vani-phone-login', false);
     $page = '/tai-khoan/dang-nhap/so-dien-thoai';
