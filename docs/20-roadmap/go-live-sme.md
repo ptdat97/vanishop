@@ -35,7 +35,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 |---|---|---|
 | O1 | Duyệt ma trận plugin §2, phí giao và ngưỡng miễn phí, tài khoản nhận chuyển khoản, hạn đổi trả, trần khuyến mãi. **Đã duyệt 2026-12-03:** ma trận §2 (bật `vani.wishlist`); phí giao 30.000 đ, miễn phí từ 300.000 đ; đổi trả 7 ngày; trần khuyến mãi 50%. Danh sách plugin ghi sẵn ở `.env.example` (`VANI_INSTALL_PLUGINS`); phí giao, đổi trả, trần khuyến mãi đặt ở Admin → Cài đặt, mặc định đúng các mức đã duyệt. Còn: tài khoản nhận chuyển khoản — Owner nhập ở Admin → Cài đặt → `vani.bank-transfer` | 🟡 còn tài khoản CK |
 | O2 | Nội dung chính sách giao hàng, thanh toán, đổi trả, bảo mật; thông tin pháp nhân, liên hệ | ⬜ |
-| O3 | Phân vai nhân viên theo 4 vai trò mẫu (Vận hành đơn, Marketing, Nội dung, Phân tích dữ liệu); quyết định ai giữ các quyền ngoài vai trò mẫu: hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự ([staff-guide §1](../18-operations/staff-guide.md#1-vai-trò-và-quyền)). **Đã duyệt 2026-12-03:** hoàn tiền, sửa giá, đổi trạng thái ngoài thứ tự chỉ Owner giữ; nhân viên dùng 4 vai trò mẫu | ✅ 2026-12-03 |
+| O3 | Phân vai nhân viên theo 4 vai trò mẫu (Vận hành đơn, Marketing, Nội dung, Phân tích dữ liệu); quyết định ai giữ các quyền ngoài vai trò mẫu: hoàn tiền, sửa giá, đổi trạng thái đơn ngoài thứ tự ([hướng dẫn nhân viên §1](../../modules/Extension/resources/guides/vi/1-staff.md#1-vai-trò-và-quyền)). **Đã duyệt 2026-12-03:** hoàn tiền, sửa giá, đổi trạng thái ngoài thứ tự chỉ Owner giữ; nhân viên dùng 4 vai trò mẫu | ✅ 2026-12-03 |
 | O4 | **Ngưỡng tải cho SME** — [ADR-052](../19-adr/ADR-052-sme-load-targets.md): đỉnh đơn dự kiến do Owner chốt × 3 (sàn 30 đơn/phút), giữ p95 và 0 oversell, CDN không bắt buộc, khả dụng 99,5%. Đã chốt **500 đơn/phút** (bằng NFR gốc). Trang 200 req/s, API 50 req/s (Owner chốt 2026-12-03) | ✅ 2026-12-03 (Accepted) |
 
 ### Giai đoạn 1 — Hoàn thiện cho vận hành tay (1–2 tuần, dev)
@@ -45,7 +45,7 @@ Ký hiệu: ✅ xong · ⬜ chưa làm.
 | G1 | Cập nhật trạng thái vận đơn hàng loạt: chọn nhiều hoặc dán mã vận đơn (`shipments/bulk-status`) | Trước đây chỉ đổi được từng vận đơn; nhập mã vận đơn không đổi trạng thái; bảng kê COD báo `not_delivered` khi vận đơn chưa `delivered` — thu COD, đối soát, tự hoàn tất đơn phụ thuộc thao tác từng đơn. Chi tiết: [fulfillment](../09-order/fulfillment.md) | ✅ 2026-12-03 |
 | G2 | Nhập đủ khối lượng SKU. Không cần code: Catalog → Sản phẩm lọc được "SKU chưa nhập khối lượng (đang dùng mặc định)"; xuất/nhập file sản phẩm có cột "Khối lượng (g)". Làm cùng giai đoạn 2. | Phí giao và file gửi hãng | ⬜ (nhập dữ liệu) |
 | G3 | Sửa tài liệu lệch code ghi ở [module-features](../00-overview/module-features.md) | Tránh hiểu sai khi vận hành | ✅ 2026-12-03 |
-| G4 | Hướng dẫn thao tác theo vai trò, theo ba chốt có người ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)): [staff-guide](../18-operations/staff-guide.md) | Đào tạo nhân viên | ✅ 2026-12-03 |
+| G4 | Hướng dẫn thao tác theo vai trò, theo ba chốt có người ([ADR-046](../19-adr/ADR-046-staffed-operations-vietnam.md)): [hướng dẫn nhân viên](../../modules/Extension/resources/guides/vi/1-staff.md) | Đào tạo nhân viên | ✅ 2026-12-03 |
 
 ### Giai đoạn 2 — Dữ liệu thật (song song giai đoạn 1)
 
@@ -78,7 +78,7 @@ Bản cho nhân viên cầm làm, có phiếu ghi kết quả: [staff-trial](../
 | 6. Chặn danh sách đen | `custom/plugin/CodRiskGuard/Tests/Feature/CodRiskGuardTest.php` (chặn ở lệnh xác nhận, mọi nguồn đơn) |
 | 7. Concurrency | `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest --group=concurrency tests/Concurrency` — 18/18 đạt trên MySQL local; chạy lại trên DB kiểm thử staging theo release |
 
-**Chạy thử trên staging Docker (2026-12-23)** — trình duyệt tự động làm theo [hướng dẫn nhân viên](../18-operations/staff-guide.md) bằng tài khoản "Vận hành đơn", dữ liệu demo. Chưa thay được nhân viên thật thao tác. Staging đã khôi phục về dữ liệu trước buổi chạy, các đơn dưới đây không còn.
+**Chạy thử trên staging Docker (2026-12-23)** — trình duyệt tự động làm theo [hướng dẫn nhân viên](../../modules/Extension/resources/guides/vi/1-staff.md) bằng tài khoản "Vận hành đơn", dữ liệu demo. Chưa thay được nhân viên thật thao tác. Staging đã khôi phục về dữ liệu trước buổi chạy, các đơn dưới đây không còn.
 
 | Kịch bản | Kết quả |
 |---|---|

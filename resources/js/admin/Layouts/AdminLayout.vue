@@ -30,6 +30,7 @@ const ICONS: Record<string, IconName> = {
     plugins: 'puzzle',
     system: 'server-cog',
     settings: 'settings',
+    guide: 'book-open',
 };
 const FALLBACK_ICON: IconName = 'blocks';
 

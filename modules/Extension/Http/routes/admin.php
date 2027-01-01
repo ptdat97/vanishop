@@ -5,6 +5,7 @@ use Modules\Extension\Http\Controllers\Admin\AdminActionController;
 use Modules\Extension\Http\Controllers\Admin\AdminToolController;
 use Modules\Extension\Http\Controllers\Admin\CacheController;
 use Modules\Extension\Http\Controllers\Admin\FailedJobController;
+use Modules\Extension\Http\Controllers\Admin\GuideController;
 use Modules\Extension\Http\Controllers\Admin\MarketController;
 use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Controllers\Admin\PluginController;
@@ -49,6 +50,8 @@ Route::post('extensions/{resource}/actions/{plugin}/{key}', AdminActionControlle
     ->where(['resource' => '[a-z_]+', 'plugin' => '[a-z0-9.-]+', 'key' => '[a-z0-9_.-]+'])
     ->name('extensions.action');
 Route::get('search', SearchController::class)->middleware('throttle:120,1,admin-search')->name('search');
+Route::get('guide', [GuideController::class, 'index'])->name('guide.index');
+Route::get('guide/{section}', [GuideController::class, 'show'])->where('section', '[a-z0-9-]+')->name('guide.show');
 Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
 Route::get('reports/{key}', [ReportController::class, 'show'])->where('key', '[a-z0-9_-]+')->name('reports.show');
 Route::get('reports/{key}/export', [ReportController::class, 'export'])->where('key', '[a-z0-9_-]+')->name('reports.export');

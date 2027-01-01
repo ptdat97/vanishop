@@ -15,6 +15,7 @@ return [
         'since_since' => ' (since :since)',
     ],
     'extension_service_provider' => [
+        'guide' => 'Guide',
         'edit_scoped_settings_core_plugins' => 'Edit scoped settings (Core and plugins)',
         'install_enable_disable_plugins' => 'Install/enable/disable plugins',
         'overview' => 'Overview',

@@ -4,7 +4,7 @@
 
 Bạn sẽ làm thử một vòng bán hàng đầy đủ, trước khi có khách thật. Mục đích là tìm chỗ khó dùng hoặc sai, không phải chấm điểm bạn. Bí ở đâu thì ghi lại ở đó: đó là kết quả có ích nhất.
 
-Cách làm từng việc nằm trong [hướng dẫn thao tác](staff-guide.md). Mở sẵn trang đó khi làm.
+Cách làm từng việc nằm trong [hướng dẫn thao tác](../../modules/Extension/resources/guides/vi/1-staff.md). Mở sẵn trang đó khi làm, hoặc mở **Hướng dẫn** ở cuối menu Admin.
 
 ## 1. Trước khi bắt đầu
 
@@ -96,7 +96,7 @@ Dùng hai đơn đã giao ở kịch bản 1.
 
 ## 3. Làm như một ngày bán thật
 
-Sau khi xong sáu kịch bản, dành trọn một buổi làm theo [việc mỗi ngày](staff-guide.md#2-việc-mỗi-ngày). Hai người đặt đơn ngẫu nhiên, một người xử lý, có ít nhất 20 đơn. Làm một phần trên điện thoại. Cuối buổi, **Tổng quan** không còn việc nào mà bạn không giải thích được.
+Sau khi xong sáu kịch bản, dành trọn một buổi làm theo [việc mỗi ngày](../../modules/Extension/resources/guides/vi/1-staff.md#2-việc-mỗi-ngày). Hai người đặt đơn ngẫu nhiên, một người xử lý, có ít nhất 20 đơn. Làm một phần trên điện thoại. Cuối buổi, **Tổng quan** không còn việc nào mà bạn không giải thích được.
 
 ## 4. Khi gặp vấn đề
 

@@ -488,7 +488,7 @@ php artisan vani:alerts:check --dry-run                 # xem cảnh báo nào s
 1. Admin → Cài đặt → Cửa hàng: tên shop, thông tin pháp lý, múi giờ.
 2. Admin → Cài đặt → Email gửi đi: SMTP, rồi bấm gửi thử. Đặt email nhận báo **đơn mới**, **yêu cầu đổi/trả**, **khoản hoàn chờ chuyển** ở Đơn hàng & đổi trả và **hàng sắp hết** ở Tồn kho.
 3. Thanh toán và giao hàng ở Admin → Plugin: bật cổng, phí giao. Chuyển khoản: chọn ngân hàng, nhập tài khoản, đặt một đơn thử rồi **quét mã QR bằng ứng dụng ngân hàng thật**, kiểm đúng tên chủ tài khoản, số tiền, mã đơn trước khi mở bán.
-4. Mời nhân viên theo vai trò ([staff-guide](staff-guide.md)).
+4. Mời nhân viên theo vai trò ([hướng dẫn nhân viên](../../modules/Extension/resources/guides/vi/1-staff.md), xem trong Admin → **Hướng dẫn**).
 5. Nhập dữ liệu thật: danh mục, sản phẩm, tồn kho.
 6. Chạy `php artisan vani:media:cache --warm` để tạo trước ảnh thu nhỏ.
 7. Đặt một đơn COD với sản phẩm thử, kiểm tra email và trạng thái đơn, rồi huỷ đơn (checklist §10).
@@ -815,15 +815,7 @@ Container chạy thêm Horizon (worker `queue:work database` vẫn chạy nhưng
 
 Lệnh vận hành (nhóm 14.3–14.7, trừ lệnh cần tham số nhập tay) hiện ở **Admin → Hệ thống → Tác vụ vận hành**, giống trang Index Management của Magento. Mọi lệnh chạy theo lịch đều có ở đây, trừ `auth:clear-resets`, `horizon:snapshot`, `vani:pulse:digest`. Lệnh cài đặt và kiểm tra bản phát hành (14.1), bật/gỡ plugin (14.2) và lệnh dev (14.8) không có trong danh sách: plugin, đường dẫn Admin và nhân viên có màn hình Admin riêng, phần còn lại chỉ chạy bằng dòng lệnh.
 
-Tác vụ nhân viên dùng khi có sự cố:
-
-| Tình huống | Tác vụ |
-|---|---|
-| Đối soát tồn báo lệch số đang giữ | *Sửa số đang giữ* (`vani:inventory:verify --repair-reserved`). Lệch tồn thực tế thì phải kiểm kê |
-| Plugin bật lại sau khi tắt lâu hơn 7 ngày | *Bù điểm bị sót*, *Chuyển nốt dữ liệu hồ sơ đã gộp*: chạy ngay xét 90 ngày |
-| Vừa cập nhật phiên bản | *Chẩn đoán plugin*, rồi bấm Nâng cấp ở trang Plugin |
-| Nghi mất kết nối cổng thanh toán, hãng vận chuyển | *Kiểm tra kết nối plugin* |
-| Cảnh báo sao lưu, hoặc đến kỳ diễn tập mỗi quý | *Kiểm tra bản sao lưu*, *Sao lưu*, *Diễn tập khôi phục* (cần quyền tạo DB tạm, §9) |
+Gặp tình huống nào thì chạy tác vụ nào: [hướng dẫn hệ thống §2](../../modules/Extension/resources/guides/vi/2-system.md#2-tác-vụ-vận-hành) (Admin → Hướng dẫn).
 
 - **Danh sách tác vụ:** mỗi dòng có nhóm, lịch chạy (đọc từ scheduler), lần chạy gần nhất, thời gian chạy và nguồn chạy. Nguồn chạy là *Lịch / dòng lệnh* hoặc *Nhân viên*. Trạng thái gồm *Bình thường*, *Đang chờ*, *Đang chạy*, *Lỗi*, *Trễ lịch*, *Bị ngắt* và *Chưa chạy*:
   - *Trễ lịch*: lượt theo lịch đã đến hạn hơn 10 phút mà chưa chạy, thường do cron dừng hoặc khoá `withoutOverlapping` còn sót (§6).
@@ -850,14 +842,7 @@ Tác vụ nhân viên dùng khi có sự cố:
 
 Màn hình **Admin → Cài đặt → Bộ nhớ đệm** dùng khi khách vẫn thấy nội dung cũ quá vài phút sau khi sửa. Chọn cách ảnh hưởng ít nhất đủ dùng, vì trang được dựng lại ở lượt xem kế tiếp nên cửa hàng chậm hơn trong ít phút.
 
-| Tình huống | Cách làm |
-|---|---|
-| Một trang sai (giá, ảnh, chữ) | *Làm mới một trang*: dán địa chỉ trang. Mọi bộ lọc, phân trang, thị trường của trang đó cùng dựng lại; mỗi ngôn ngữ có địa chỉ riêng |
-| Một loại trang sai | Chọn *Trang chủ*, *Trang sản phẩm*, *Trang danh mục và tìm kiếm*, *Trang nội dung*, *Dữ liệu cho ứng dụng ngoài* hoặc *Sitemap* |
-| Đã lưu cài đặt, bật/tắt plugin mà cửa hàng chưa đổi; vừa khôi phục hoặc sửa thẳng database | *Cài đặt và thị trường*, *Danh sách plugin đang bật* |
-| Số đếm hoặc bộ lọc sản phẩm sai | *Bộ lọc và số đếm sản phẩm*. Vẫn sai thì chạy tác vụ *Dựng lại danh sách sản phẩm* |
-| Trang báo làm mới tự động đang trễ | *Áp dụng ngay*, rồi kiểm tra cron (§6) |
-| Không rõ nguyên nhân | *Xoá toàn bộ*: như `php artisan cache:clear`, không đụng phiên, giỏ, token và ảnh thu nhỏ |
+Chọn phần nào theo tình huống: [hướng dẫn hệ thống §5](../../modules/Extension/resources/guides/vi/2-system.md#5-bộ-nhớ-đệm) (Admin → Hướng dẫn).
 
 - Quyền: xem và làm mới cần `settings.cache`, không cần quyền sửa cài đặt; *Xoá toàn bộ* cần `settings.manage`. Mọi lần làm mới đều ghi nhật ký thao tác.
 - Kho cache hỏng thì trang báo đỏ và từ chối thao tác, không báo nhầm là đã xong.

@@ -1,8 +1,12 @@
 # Hướng dẫn thao tác cho nhân viên cửa hàng
 
-> Trạng thái: **Implemented** — mô tả màn hình Admin hiện có, cho cửa hàng vận hành **không kết nối ngoài**: COD, chuyển khoản, hãng vận chuyển nhập tay, thông báo qua email ([go-live-sme](../20-roadmap/go-live-sme.md)). Tên menu, hàng đợi và nút ghi đúng như trên giao diện tiếng Việt. Khi bật cổng thanh toán online hoặc hãng có API, một số bước tay ở đây sẽ tự động.
+> Trạng thái: **Implemented** — mô tả màn hình Admin hiện có, cho cửa hàng vận hành **không kết nối ngoài**: COD, chuyển khoản, hãng vận chuyển nhập tay, thông báo qua email ([go-live-sme](../../../../../docs/20-roadmap/go-live-sme.md)). Tên menu, hàng đợi và nút ghi đúng như trên giao diện tiếng Việt. Khi bật cổng thanh toán online hoặc hãng có API, một số bước tay ở đây sẽ tự động.
+>
+> File này là nguồn của trang **Hướng dẫn** trong Admin: mỗi mục `##` là một trang, dòng `<!-- admin: … -->` liệt kê route các màn hình dẫn tới từ mục đó.
 
 ## 1. Vai trò và quyền
+
+<!-- admin: admin.staff.index, admin.staff.roles.index, admin.audit.index -->
 
 Owner tạo tài khoản ở **Nhân viên** và chọn vai trò. Có 4 vai trò mẫu; Owner có thể tạo vai trò riêng từ đó.
 
@@ -26,6 +30,8 @@ Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ 
 **Email báo đăng nhập từ IP mới:** hệ thống gửi cho bạn mỗi khi tài khoản đăng nhập từ một địa chỉ mạng chưa từng dùng. Nếu là bạn (đổi Wi-Fi, dùng 4G) thì bỏ qua. Nếu không phải, báo Owner khoá tài khoản ngay rồi đặt lại mật khẩu theo link trong email.
 
 ## 2. Việc mỗi ngày
+
+<!-- admin: admin.dashboard, admin.orders.home, admin.fulfillment.home, admin.storefront.cart-links.index, admin.customers.index -->
 
 Có đơn mới thì cửa hàng nhận email, bấm link trong email để mở đơn (Owner đặt địa chỉ nhận ở **Cài đặt** → **Đơn hàng & đổi trả** → **Email nhận báo đơn mới**). Ở cùng chỗ đó đặt được email nhận báo **yêu cầu đổi/trả** và **khoản hoàn chờ chuyển**; email báo **hàng sắp hết** đặt ở **Cài đặt** → **Tồn kho**.
 
@@ -58,6 +64,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 
 ## 3. Đơn COD — từ đặt hàng đến thu tiền
 
+<!-- admin: admin.orders.home, admin.fulfillment.home, admin.payment.home, admin.notifications.logs -->
+
 1. **Xác nhận đơn** — Đơn hàng → Cần xác nhận. Gọi khách nếu cần, rồi **Xác nhận** (từng đơn, hoặc chọn nhiều rồi xác nhận hàng loạt). Đơn có nhãn rủi ro (SĐT hay bom hàng) cần gọi kỹ; SĐT trong danh sách đen bị chặn xác nhận.
    Sau khi xác nhận, hệ thống tự tạo vận đơn nháp và đơn sang **Chờ đóng gói**.
 2. **Đóng gói** — Chờ đóng gói → chọn đơn → in phiếu giao → đóng gói.
@@ -80,6 +88,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 
 ## 4. Đơn chuyển khoản
 
+<!-- admin: admin.payment.home, admin.orders.home -->
+
 - Khách thấy số tài khoản, số tiền, mã đơn và mã QR điền sẵn (khi cửa hàng đã chọn ngân hàng ở cài đặt plugin chuyển khoản). Quét QR **không** tự xác nhận đơn: vẫn phải thấy tiền về rồi mới bấm xác nhận.
 - Khách đổi ý được: khi chưa trả và còn hạn, trang đơn có nút **Chuyển sang trả khi nhận hàng**. Đơn chuyển sang **Cần xác nhận**, làm tiếp như đơn COD (mục 3).
 - Tiền chuyển khoản về sau khi khách đã đổi: vào **Thanh toán**, bấm **Xác nhận đã nhận tiền** ở khoản chuyển khoản đã huỷ của đơn. Vận đơn chưa đặt ở hãng tự về thu hộ 0 đ. Đã đặt ở hãng thì hệ thống từ chối: huỷ vận đơn rồi xác nhận lại, hoặc nhờ hãng bỏ thu hộ. Không kịp thì hoàn lại khoản chuyển khoản cho khách.
@@ -89,6 +99,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 - Đơn quá hạn thanh toán tự huỷ và trả hàng về kho.
 
 ## 5. Sửa và huỷ đơn
+
+<!-- admin: admin.orders.home -->
 
 **Sửa đơn** — làm được khi hàng **chưa rời kho**, mở trang đơn:
 
@@ -114,6 +126,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 
 ## 6. Đổi / trả
 
+<!-- admin: admin.returns.home, admin.orders.home -->
+
 1. Khách gửi yêu cầu trên web (trang đơn), hoặc CSKH tạo hộ từ trang đơn khi khách gọi. Khách muốn hoàn tiền thì hỏi luôn ngân hàng, số và tên chủ tài khoản, nhập vào ô **Tài khoản nhận tiền hoàn**. Khách có email được báo khi yêu cầu được nhận, duyệt, từ chối, khi hàng về tới cửa hàng và khi tiền đã hoàn. Lý do từ chối bạn ghi được gửi cho khách. Tin duyệt có địa chỉ gửi hàng về lấy từ kho nhận hàng trả, nên hãy điền địa chỉ kho trước.
 2. **Đổi/trả** → yêu cầu "Chờ duyệt" → **Duyệt** hoặc **Từ chối** (ghi lý do). Duyệt được nhiều yêu cầu một lúc.
 3. Khi hàng về: **Xác nhận đã nhận hàng**, ghi tình trạng từng món — món bán lại được tự nhập kho, món hư hỏng không nhập.
@@ -129,6 +143,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 
 ## 7. Hoàn tiền (Owner / quản lý)
 
+<!-- admin: admin.payment.home, admin.settings.index -->
+
 - **Thanh toán** → khoản của đơn → **Hoàn tiền** (số tiền ≤ số đã thu).
 - Không có cổng online nên hoàn tiền luôn là thủ công: chuyển khoản cho khách bằng ngân hàng → quay lại bấm **Đã chuyển trả**, ghi mã giao dịch chuyển trả.
 - Tài khoản của khách hiện ngay dưới khoản hoàn ở **Thanh toán** → **Chờ hoàn tiền thủ công**. Chưa có thì hỏi khách rồi nhập ở trang đơn, thẻ **Thanh toán** → **Nhập tài khoản nhận tiền hoàn**. Không ghi số tài khoản vào ghi chú đơn.
@@ -143,6 +159,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 
 ## 8. Tồn kho
 
+<!-- admin: admin.inventory.stock.index, admin.inventory.receipts.index, admin.inventory.counts.index, admin.inventory.reconciliations.index -->
+
 | Việc | Ở đâu | Ghi chú |
 |---|---|---|
 | Nhập hàng mới | Tồn kho → phiếu nhập → tạo (dán danh sách SKU + số lượng) → **Nhập kho** | Phiếu đã nhập không sửa được; nhập sai thì sửa tồn trên lưới tồn (có ghi sổ biến động) |
@@ -154,6 +172,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 | Đơn đã đóng còn giữ hàng | Tồn kho → đối soát → mở phiên → **Nhả hàng** (đơn đã huỷ) hoặc **Trừ kho** (đơn đã giao, hoàn tất) | Chỉ nhả khi hàng còn trong kho. Đơn không có nút thì đếm hàng thực tế rồi báo quản lý. Mọi lần bấm đều có nhật ký |
 
 ## 9. Khi có sự cố
+
+<!-- admin: admin.dashboard, admin.inventory.stock.index, admin.pricing.explain, admin.audit.index -->
 
 | Dấu hiệu | Việc làm |
 |---|---|

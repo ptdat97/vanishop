@@ -169,6 +169,17 @@ return [
         'save_before_action' => 'Save your changes before trying.',
         'settings_title' => 'Settings: :title',
     ],
+    'guide' => [
+        'title' => 'Guide',
+        'subtitle' => 'How to do each task in the admin and handle incidents.',
+        'search' => 'Search the guide',
+        'contents' => 'Contents',
+        'no_match' => 'No section matches. Try a shorter word.',
+        'screens' => 'Open screen',
+        'previous' => 'Previous section',
+        'next' => 'Next section',
+        'other_language' => 'The guide has not been translated into your language yet.',
+    ],
     'operations_index' => [
         'queue_stalled' => 'Tasks have been queued for over :minutes minutes without running: no worker is processing the bulk queue. Servers: check the vanishop-queue-bulk supervisor program. Local development: run the command below.',
         'queue_stalled_horizon' => 'Tasks have been queued for over :minutes minutes without running: Horizon is not processing the bulk queue. Servers: check php artisan horizon:status, the vanishop-horizon supervisor program and supervisor-bulk in config/horizon.php; if Horizon is paused, run horizon:continue. Local development: run the command below.',

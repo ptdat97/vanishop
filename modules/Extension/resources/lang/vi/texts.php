@@ -15,6 +15,7 @@ return [
         'since_since' => ' (từ :since)',
     ],
     'extension_service_provider' => [
+        'guide' => 'Hướng dẫn',
         'edit_scoped_settings_core_plugins' => 'Sửa cấu hình theo phạm vi (Core và plugin)',
         'install_enable_disable_plugins' => 'Cài/bật/tắt plugin',
         'overview' => 'Tổng quan',

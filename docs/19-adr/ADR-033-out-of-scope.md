@@ -43,7 +43,7 @@ VaniShop là phần mềm cho **một Owner, một website, một người bán*
 
 7. **Khách không nhận một phần kiện lúc giao.** Khách muốn giữ vài món và trả phần còn lại thì liên hệ CSKH; vận đơn chỉ có "đã giao" hoặc "hoàn về" cả kiện.
    - **Không làm**: thao tác "Giao một phần" trên vận đơn, chia tiền COD theo món khách giữ (đóng L150).
-   - **Vẫn giữ**: đổi/trả một phần đơn sau khi giao, tách vận đơn trước khi bàn giao. Cách CSKH xử lý: [hướng dẫn nhân viên §6](../18-operations/staff-guide.md#6-đổi--trả).
+   - **Vẫn giữ**: đổi/trả một phần đơn sau khi giao, tách vận đơn trước khi bàn giao. Cách CSKH xử lý: [hướng dẫn nhân viên §6](../../modules/Extension/resources/guides/vi/1-staff.md#6-đổi--trả).
    - Không thuộc danh sách ScopeTest chặn. Mở lại cần Owner quyết định.
 
 ### Bổ sung 2026-12-25 — Bỏ các kết nối dịch vụ ngoài chưa dùng (Owner)

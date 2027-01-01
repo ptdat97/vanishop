@@ -262,6 +262,8 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $navigation->tab('operations', 'failed-jobs', 'extension::texts.operations.tab_failed_jobs', 'admin.operations.failed-jobs.index', 'system.monitor', 20);
         $navigation->add('settings', 'extension::texts.extension_service_provider.settings', 'admin.settings.index', 'admin.access', 840, when: fn (): bool => $this->app->make(SettingsAdmin::class)->canOpenAny(), group: 'system');
 
+        $navigation->add('guide', 'extension::texts.extension_service_provider.guide', 'admin.guide.index', 'admin.access', 950);
+
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));
         if (! $this->app->routesAreCached()) {
             Route::group([], $this->modulePath('Http/routes/install.php'));

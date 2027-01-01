@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Blocks, Calendar, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, CircleAlert, CircleCheck, Folder, Folders, Info, LayoutDashboard, Megaphone, Palette, Play, Puzzle, ServerCog, Settings, Shirt, ShoppingBag, Star, TriangleAlert, Users, X } from 'lucide';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Blocks, BookOpen, Calendar, ChartColumn, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronsUpDown, ChevronUp, CircleAlert, CircleCheck, Folder, Folders, Info, LayoutDashboard, Megaphone, Palette, Play, Puzzle, ServerCog, Settings, Shirt, ShoppingBag, Star, TriangleAlert, Users, X } from 'lucide';
 
 const icons = {
     'arrow-down': ArrowDown,
@@ -8,6 +8,7 @@ const icons = {
     'arrow-up': ArrowUp,
     'arrow-up-right': ArrowUpRight,
     blocks: Blocks,
+    'book-open': BookOpen,
     calendar: Calendar,
     'chart-column': ChartColumn,
     check: Check,
