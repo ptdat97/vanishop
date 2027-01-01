@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Modules\Extension\Application\Setup\EnvFile;
 use Modules\Identity\Persistence\Models\StaffUser;
@@ -9,6 +10,7 @@ use Modules\Shared\Support\InstallState;
 
 beforeEach(function (): void {
     $this->connection = config('database.default');
+    $this->mysql = config('database.connections.mysql');
     $this->sandbox = sys_get_temp_dir().'/vanishop-install-'.bin2hex(random_bytes(6));
     foreach (['storage/framework', 'storage/app', 'storage/logs', 'public/build'] as $directory) {
         File::ensureDirectoryExists("{$this->sandbox}/{$directory}");
@@ -26,7 +28,12 @@ beforeEach(function (): void {
 });
 
 afterEach(function (): void {
-    // Bước kiểm database đổi kết nối mặc định sang MySQL người cài nhập.
+    // Bước kiểm database đổi kết nối mặc định và cấu hình `mysql` sang máy chủ người cài nhập. Bộ test chạy trên MySQL dùng
+    // chính kết nối đó: không trả lại thì bước dọn sau test nối vào máy chủ không có thật.
+    if (config('database.connections.mysql') !== $this->mysql) {
+        config(['database.connections.mysql' => $this->mysql]);
+        DB::purge('mysql');
+    }
     config(['database.default' => $this->connection]);
     File::deleteDirectory($this->sandbox);
 });
