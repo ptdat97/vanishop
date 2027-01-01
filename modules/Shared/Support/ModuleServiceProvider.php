@@ -37,6 +37,12 @@ abstract class ModuleServiceProvider extends ServiceProvider
         $this->app->tag($models, PruneModelsCommand::TAG);
     }
 
+    /** Lệnh `vani:*` chỉ cần ở dòng lệnh, và ở trang cài đặt `/install` vì trang đó gọi chúng ngay trong request. */
+    protected function needsCommands(): bool
+    {
+        return $this->app->runningInConsole() || InstallState::isOpen();
+    }
+
     /**
      * Nạp các tài nguyên có trong module (bỏ qua thư mục không tồn tại).
      */

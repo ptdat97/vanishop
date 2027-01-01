@@ -17,12 +17,17 @@ use Modules\Identity\Persistence\Models\StaffUser;
  */
 final class CreateStaffCommand extends Command
 {
-    protected $signature = 'vani:staff:create-owner {email} {name} {--password= : Mật khẩu (bỏ trống sẽ hỏi)}';
+    protected $signature = 'vani:staff:create-owner {email} {name} {--password= : Mật khẩu (bỏ trống sẽ hỏi)} {--skip-existing : Email đã có thì giữ nguyên tài khoản, không báo lỗi}';
 
     protected $description = 'Tạo nhân viên có vai trò owner_admin (toàn quyền, phạm vi Owner)';
 
     public function handle(): int
     {
+        if ($this->option('skip-existing') && StaffUser::query()->where('email', $this->argument('email'))->exists()) {
+            $this->info('Tài khoản '.$this->argument('email').' đã có, giữ nguyên.');
+
+            return self::SUCCESS;
+        }
         $password = $this->option('password') ?: $this->secret('Mật khẩu');
 
         $validator = Validator::make(

@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Modules\Extension\Http\Middleware\RedirectToInstaller;
 use Modules\Identity\Http\Middleware\AdminGate;
 use Modules\Identity\Http\Middleware\ConfigureAdminSession;
 use Modules\Identity\Http\Middleware\ResolveStaffContext;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(AssignCorrelationId::class);
         $middleware->append(SecurityHeaders::class);
+        $middleware->append(RedirectToInstaller::class);
         // Phải chạy trước StartSession để Admin dùng cookie phiên riêng (ADR-020).
         // Chế độ headless (G35): route web `storefront.*` trả 404 — Blade tắt, storefront ngoài phục vụ khách.
         $middleware->web(prepend: [ConfigureAdminSession::class], append: [StorefrontWebMode::class]);

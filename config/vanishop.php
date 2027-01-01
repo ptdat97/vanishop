@@ -75,7 +75,7 @@ return [
     | Đường dẫn gốc dành riêng của storefront — đường dẫn Admin không được trùng.
     */
     'reserved_paths' => [
-        'api', 'tai-khoan', 'up', 'build', 'storage', 'sitemap.xml', 'robots.txt', 'favicon.ico',
+        'api', 'tai-khoan', 'up', 'install', 'build', 'storage', 'sitemap.xml', 'robots.txt', 'favicon.ico',
         'danh-muc', 'bo-suu-tap', 'thuong-hieu', 'tim-kiem', 'san-pham', 'gio-hang', 'thanh-toan', 'don-hang', 'p', 'tra-cuu-don', 'cache', '_vani',
         // Tiền tố ngôn ngữ không mặc định (ADR-038).
         'en',

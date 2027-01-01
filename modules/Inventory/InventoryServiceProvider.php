@@ -176,7 +176,7 @@ final class InventoryServiceProvider extends ModuleServiceProvider
             $tasks->define(new OperationTask('inventory.sync-stock-grid', 'vani:inventory:sync-stock-grid', 'inventory::texts.operations.sync_grid.label', 'inventory::texts.operations.sync_grid.description', OperationTask::INVENTORY));
         });
 
-        if ($this->app->runningInConsole()) {
+        if ($this->needsCommands()) {
             $this->commands([EnsureDefaultLocationCommand::class, ReleaseExpiredReservationsCommand::class, NoticeLowStockCommand::class, VerifyStockCommand::class, SyncStockGridCommand::class]);
         }
 

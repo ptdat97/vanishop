@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Modules\Extension\Application\ActiveOtpSenders;
 use Modules\Extension\Application\Admin\AdminExtensions;
@@ -73,6 +74,7 @@ use Modules\Extension\Console\PluginSeedCommand;
 use Modules\Extension\Console\PluginUninstallCommand;
 use Modules\Extension\Console\PluginUpgradeCommand;
 use Modules\Extension\Console\RefreshMigrationsCommand;
+use Modules\Extension\Console\SetupCommand;
 use Modules\Extension\Contracts\AccountPages;
 use Modules\Extension\Contracts\AdminScreen;
 use Modules\Extension\Contracts\ContentSources;
@@ -253,10 +255,13 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $navigation->add('settings', 'extension::texts.extension_service_provider.settings', 'admin.settings.index', 'admin.access', 840, when: fn (): bool => $this->app->make(SettingsAdmin::class)->canOpenAny(), group: 'system');
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));
+        if (! $this->app->routesAreCached()) {
+            Route::group([], $this->modulePath('Http/routes/install.php'));
+        }
         $this->bootModuleResources();
         $this->persistLoaderFailures();
 
-        if ($this->app->runningInConsole()) {
+        if ($this->needsCommands()) {
             Event::listen(DatabaseRefreshed::class, fn (DatabaseRefreshed $event) => $this->clearRemovedPluginCache($event->database));
             Event::listen(CommandFinished::class, function (CommandFinished $event): void {
                 if ($event->exitCode === 0 && in_array($event->command, ['migrate:rollback', 'migrate:reset'], true) && ! $event->input->getOption('pretend')) {
@@ -275,6 +280,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
             });
             $this->commands([
                 InstallCommand::class,
+                SetupCommand::class,
                 PluginCacheCommand::class,
                 PluginHealthCommand::class,
                 PluginListCommand::class,

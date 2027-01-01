@@ -160,6 +160,31 @@ Thứ tự thực hiện:
 | 9 | Kiểm tra, giám sát, backup | §4.9 |
 | 10 | Cấu hình cửa hàng trong Admin, đặt đơn thử | §4.10 |
 
+### 4.0 Ba cách cài nhanh
+
+Cả ba hỏi cùng một bộ thông tin (tên shop, địa chỉ, database, chủ shop), tự sinh `.env`, tạo bảng, cài plugin, tạo tài khoản chủ shop và đổi đường dẫn Admin. Không sửa file nào bằng tay. Các bước chi tiết từ §4.1 dành cho người muốn tự làm từng phần.
+
+| Máy của bạn | Dùng | Trình cài lo cả máy chủ |
+|---|---|---|
+| cPanel, hosting, hoặc VPS đã có web server | Trang `/install` trên trình duyệt | Không |
+| VPS Ubuntu 24.04 trắng | `sudo bash scripts/install.sh` | Có: PHP, Nginx, MySQL, HTTPS, worker, cron |
+| Máy đã có PHP và MySQL, quen dòng lệnh | `php artisan vani:setup` | Không |
+
+**Trang `/install`:**
+
+1. Tạo một database **MySQL 8** trống và một tài khoản có toàn quyền trên đó. MariaDB không dùng được (chỉ mục tìm kiếm cần bộ tách từ `ngram`); nhiều gói cPanel chạy MariaDB, hãy hỏi nhà cung cấp trước khi mua.
+2. Chọn PHP 8.4 có đủ extension (§4.2) và bật SSL cho tên miền.
+3. Tải mã nguồn lên, kèm `vendor/` và `public/build/` nếu hosting không chạy được Composer và npm. Cửa hàng ở Việt Nam tải cả `custom/plugin` (§4.7) **trước** khi cài.
+4. Trỏ document root của tên miền vào thư mục `public`, không trỏ vào thư mục mã nguồn.
+5. Mở tên miền, điền form, bấm **Cài đặt**. Bị ngắt giữa chừng thì mở lại và nhập đúng thông tin database cũ để cài tiếp.
+6. Thêm ba lệnh cron trang cuối in ra, cất file `.env`, điền tài khoản gửi email ở Admin → Cài đặt → Email gửi đi.
+
+Bản vừa tải lên mà chưa cài thì **ai mở tên miền trước cũng cài được**, nên cài ngay sau khi tải lên. Cài xong, trang tự đóng (404) và ghi dấu `storage/app/vanishop-installed`; giữ file này để trang không mở lại khi mất `.env`. Cron và sao lưu cần PHP dòng lệnh cho phép `proc_open`.
+
+**`scripts/install.sh`:** lấy mã nguồn về VPS rồi chạy script từ thư mục đó bằng root; script hỏi những gì còn thiếu. Chạy không cần hỏi: xem các cờ ở đầu file. Bị ngắt thì chạy lại để cài tiếp. Cập nhật bản mới về sau theo §5.
+
+**`vani:setup`:** hỏi từng mục, hoặc nhận qua tham số (§14.1).
+
 ### 4.1 Hệ điều hành
 
 Đăng nhập bằng root lần đầu:
@@ -833,10 +858,11 @@ Cột **Lịch** ghi lệnh mà scheduler tự chạy, theo giờ cửa hàng (�
 | Lệnh | Tham số | Lịch | Việc làm / khi dùng |
 |---|---|---|---|
 | `vani:install` | `--no-migrate` | | Dừng nếu release thiếu mã của plugin đang bật. Chạy `migrate --force`, cài và bật plugin hệ thống (COD, chuyển khoản, phí giao, trang nội dung, trình soạn thảo, khối trang chủ), cài plugin trong `VANI_INSTALL_PLUGINS`, tạo "Kho chính". Chạy lại an toàn: lần đầu (§4.7) và mỗi lần deploy (§5) |
+| `vani:setup` | `--domain=`, `--name=`, `--owner-email=`, `--db-name=`, `--db-user=`…, `--force` | | Cài cửa hàng mới từ dòng lệnh (§4.0): ghi `.env`, chạy `vani:install`, tạo chủ shop, đổi đường dẫn Admin, dựng cache. Mật khẩu qua câu hỏi ẩn hoặc biến `VANI_SETUP_DB_PASSWORD`, `VANI_SETUP_OWNER_PASSWORD`. Từ chối khi `.env` đã có `APP_KEY`; `--force` để cài tiếp, giữ các khoá đã sinh |
 | `vani:production:check` | `--runtime`, `--json` | | Kiểm tra mức sẵn sàng của release: bảo mật, DB/cache, migration, plugin (gồm plugin đã cài mà thiếu mã nguồn), manifest Vite (gồm trang Admin của mọi plugin); cảnh báo khi chưa nhập mô tả và ảnh chia sẻ link. `--runtime` kiểm thêm scheduler, outbox, queue worker. *Mã thoát 1* khi lỗi (§10) |
 | `vani:security:check` | | | Kiểm tra cấu hình bảo mật/vận hành theo chuẩn production: `APP_DEBUG`, `APP_URL`, Redis `noeviction`, `VANI_LOAD_TEST_IPS`… *Mã thoát 1* khi lỗi |
 | `vani:admin-path` | `{path?}`, `--reset` | | Không có tham số: in đường dẫn Admin hiện tại (dùng khi quên). Có `path`: đổi đường dẫn, làm đăng xuất mọi nhân viên (§5 lưu ý 9). `--reset`: về `admin` |
-| `vani:staff:create-owner` | `{email} {name}`, `--password=` | | Tạo nhân viên vai trò `owner_admin`. Bỏ trống `--password` thì lệnh hỏi, tránh lộ mật khẩu trong lịch sử shell |
+| `vani:staff:create-owner` | `{email} {name}`, `--password=`, `--skip-existing` | | Tạo nhân viên vai trò `owner_admin`. Bỏ trống `--password` thì lệnh hỏi, tránh lộ mật khẩu trong lịch sử shell |
 | `vani:staff:reset-password` | `{email}` | | In link đặt lại mật khẩu cho nhân viên Admin. Tài khoản chưa kích hoạt thì in lời mời mới. Dùng khi email không gửi được |
 
 ### 14.2 Plugin

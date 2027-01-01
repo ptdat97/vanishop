@@ -9,6 +9,7 @@ use Modules\Extension\Application\Plugins\PluginDoctor;
 use Modules\Extension\Application\Plugins\PluginLoader;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Application\Plugins\PluginOperationFailed;
+use Modules\Shared\Support\InstallState;
 
 /**
  * Dựng hệ thống mới (ADR-029): migrate + cài/bật plugin hệ thống (`custom/plugin-base`), rồi các plugin cửa hàng chọn sẵn ở
@@ -61,6 +62,11 @@ final class InstallCommand extends Command
         $errors = array_filter($doctor->diagnose(), fn (array $issue): bool => $issue['level'] === PluginDoctor::ERROR);
         foreach ($errors as $issue) {
             $this->warn("[{$issue['plugin']}] {$issue['code']}: {$issue['message']}");
+        }
+
+        // Cửa hàng cài từ trước khi có trang `/install` cũng được khoá trang đó ở lần deploy kế tiếp.
+        if ($this->laravel->isProduction() && ! InstallState::isOpen()) {
+            InstallState::finish();
         }
 
         $this->line('Tiếp theo: php artisan vani:staff:create-owner');

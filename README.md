@@ -343,6 +343,14 @@ Các thành phần như Redis, Horizon, S3-compatible storage và CDN có thể 
 
 ## Cài đặt
 
+**Cài cửa hàng để bán** ([hướng dẫn](docs/18-operations/production.md#40-ba-cách-cài-nhanh)): không cần sửa mã nguồn hay viết `.env`.
+
+- **cPanel, hosting hoặc VPS có sẵn web server:** trỏ tên miền vào thư mục `public`, mở trên trình duyệt và điền form ở `/install`.
+- **VPS Ubuntu 24.04 trắng:** `sudo bash scripts/install.sh`, lo cả máy chủ.
+- **Dòng lệnh:** `php artisan vani:setup`.
+
+Các bước dưới đây dành cho máy phát triển.
+
 ### 1. Clone repository
 
 ```bash

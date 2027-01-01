@@ -124,7 +124,7 @@ final class IdentityServiceProvider extends ModuleServiceProvider
         $this->loadAdminSectionRoutes('audit', $this->modulePath('Http/routes/admin-audit.php'));
         $this->bootModuleResources();
 
-        if ($this->app->runningInConsole()) {
+        if ($this->needsCommands()) {
             $this->commands([CreateStaffCommand::class, ResetStaffPasswordCommand::class, AdminPathCommand::class, ArchiveAuditCommand::class]);
         }
         // Lưu trữ nhật ký thao tác (db-refactor G3).
