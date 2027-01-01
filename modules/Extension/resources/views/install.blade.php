@@ -1,9 +1,10 @@
 {{-- Trang cài đặt: đứng riêng, không dùng theme, Vite hay phiên vì cửa hàng chưa có cấu hình. --}}
 @php
+    // Mỗi lượt ghi đè file log của nó: luôn xem được lỗi lượt gần nhất mà file không phình.
     $cron = [
-        "cd {$root} && {$php} artisan schedule:run >/dev/null 2>&1",
-        "cd {$root} && {$php} artisan queue:work database --queue=notifications,fulfillment,default,catalog-sync,low --tries=3 --timeout=80 --stop-when-empty --max-time=55 >/dev/null 2>&1",
-        "cd {$root} && {$php} artisan queue:work database --queue=bulk --tries=3 --timeout=620 --stop-when-empty --max-time=55 >/dev/null 2>&1",
+        "cd {$root} && {$php} artisan schedule:run >storage/logs/cron-schedule.log 2>&1",
+        "cd {$root} && {$php} artisan queue:work database --queue=notifications,fulfillment,default,catalog-sync,low --tries=3 --timeout=80 --stop-when-empty --max-time=55 >storage/logs/cron-queue.log 2>&1",
+        "cd {$root} && {$php} artisan queue:work database --queue=bulk --tries=3 --timeout=620 --stop-when-empty --max-time=55 >storage/logs/cron-queue-bulk.log 2>&1",
     ];
     $text = [
         'running' => __('extension::install.running'),
@@ -76,7 +77,7 @@
             <div class="notice bad" id="insecure" hidden>{{ __('extension::install.insecure') }}</div>
             @if ($resuming)<div class="notice">{{ __('extension::install.resuming') }}</div>@endif
             @unless ($hasPlugins)<div class="notice">{{ __('extension::install.no_plugins') }}</div>@endunless
-            @unless ($canRunProcesses)<div class="notice">{{ __('extension::install.no_processes') }}</div>@endunless
+            @if ($cliProblem !== null)<div class="notice">{{ $cliProblem }}</div>@endif
 
             <form id="form">
                 <section>

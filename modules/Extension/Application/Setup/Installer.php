@@ -24,7 +24,7 @@ use Throwable;
  */
 final class Installer
 {
-    private const array EXTENSIONS = ['pdo_mysql', 'mbstring', 'intl', 'bcmath', 'zip', 'curl', 'dom', 'gd', 'fileinfo', 'openssl'];
+    public const array EXTENSIONS = ['pdo_mysql', 'mbstring', 'intl', 'bcmath', 'zip', 'curl', 'dom', 'gd', 'fileinfo', 'openssl'];
 
     private readonly EnvFile $env;
 
@@ -94,7 +94,8 @@ final class Installer
     }
 
     /**
-     * Kiểm database rồi ghi `.env`. Chạy lại thì giữ APP_KEY và các khoá đã sinh.
+     * Kiểm database rồi ghi `.env`. Chạy lại thì giữ APP_KEY, các khoá đã sinh và hạ tầng đã chọn sau khi cài (Redis, Horizon,
+     * Pulse, log): ghi đè về `database` thì Horizon vẫn chạy mà không còn nhận việc.
      *
      * @param  list<string>  $plugins
      * @param  array<string, string>  $extra  biến ghi thêm
@@ -109,14 +110,16 @@ final class Installer
         $this->checkDatabase($input, resuming: $this->isConfigured());
 
         $keep = fn (string $key, string $generated): string => ($current[$key] ?? '') !== '' ? $current[$key] : $generated;
+        // `.env` chép từ `.env.example` mà chưa cài thì chưa phải lựa chọn của người vận hành.
+        $choose = fn (string $key, string $default): string => $this->isConfigured() ? $keep($key, $default) : $default;
         $values = [
             'APP_NAME' => $input->storeName,
             'APP_ENV' => 'production',
             'APP_KEY' => $keep('APP_KEY', 'base64:'.base64_encode(Encrypter::generateKey((string) config('app.cipher')))),
             'APP_DEBUG' => 'false',
             'APP_URL' => $input->url,
-            'LOG_STACK' => 'json',
-            'LOG_LEVEL' => 'info',
+            'LOG_STACK' => $choose('LOG_STACK', 'json'),
+            'LOG_LEVEL' => $choose('LOG_LEVEL', 'info'),
             'DB_CONNECTION' => 'mysql',
             'DB_HOST' => $input->dbHost,
             'DB_PORT' => $input->dbPort,
@@ -124,16 +127,16 @@ final class Installer
             'DB_DATABASE' => $input->dbName,
             'DB_USERNAME' => $input->dbUser,
             'DB_PASSWORD' => $input->dbPassword,
-            'SESSION_DRIVER' => 'database',
+            'SESSION_DRIVER' => $choose('SESSION_DRIVER', 'database'),
             'SESSION_SECURE_COOKIE' => str_starts_with($input->url, 'https://') ? 'true' : 'false',
-            'CACHE_STORE' => 'database',
-            'QUEUE_CONNECTION' => 'database',
+            'CACHE_STORE' => $choose('CACHE_STORE', 'database'),
+            'QUEUE_CONNECTION' => $choose('QUEUE_CONNECTION', 'database'),
             'VANI_INSTALL_PLUGINS' => implode(',', $plugins),
             'VANI_ALERT_EMAILS' => $keep('VANI_ALERT_EMAILS', $input->ownerEmail),
             'VANI_HEALTH_TOKEN' => $keep('VANI_HEALTH_TOKEN', Str::random(48)),
             'BACKUP_ARCHIVE_PASSWORD' => $keep('BACKUP_ARCHIVE_PASSWORD', Str::random(48)),
             // Pulse ghi thẳng MySQL ở mỗi request khi không có Redis (production §2).
-            'PULSE_ENABLED' => 'false',
+            'PULSE_ENABLED' => $choose('PULSE_ENABLED', 'false'),
             ...$extra,
         ];
         $sender = 'no-reply@'.parse_url($input->url, PHP_URL_HOST);

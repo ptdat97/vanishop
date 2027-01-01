@@ -63,13 +63,23 @@ Hai chương trình chạy nền trên máy chủ lo việc này. Nhân viên kh
 
 Việc đang chờ không bị mất: chương trình chạy lại thì tự xử lý tiếp. Không bấm lại nhiều lần.
 
-**Cho người quản trị máy chủ:**
+**Cho người quản trị máy chủ, VPS:**
 
 ```bash
 supervisorctl status                 # vanishop-queue và vanishop-queue-bulk phải RUNNING (nhiều máy: vanishop-horizon)
 supervisorctl restart vanishop-queue:* vanishop-queue-bulk
 crontab -u www-data -l               # phải có dòng schedule:run chạy mỗi phút
 ```
+
+**Cho người quản trị máy chủ, cPanel:** mở **cPanel → Cron Jobs**, phải có đủ ba dòng chạy mỗi phút. Mỗi dòng ghi kết quả lượt gần nhất vào một file trong `vanishop/storage/logs`, mở bằng File Manager:
+
+| File | Dòng cron | Bình thường thấy |
+|---|---|---|
+| `cron-schedule.log` | `schedule:run` | Tên các tác vụ kèm `DONE`, hoặc không có lệnh nào đến hạn |
+| `cron-queue.log` | `queue:work` nhiều hàng đợi | Trống, hoặc tên việc kèm `DONE` |
+| `cron-queue-bulk.log` | `queue:work --queue=bulk` | Như trên |
+
+Giờ sửa file không đổi mỗi phút là cron không chạy: kiểm tra đường dẫn PHP trong dòng cron. File có `proc_open` hoặc `command not found` thì gửi nguyên dòng đó cho nhà cung cấp hosting. Cửa hàng cài từ trước có dòng cron kết thúc bằng `/dev/null` thì đổi phần đó thành đường dẫn file ở trên để xem được lỗi.
 
 Lệnh `php artisan queue:work` không kèm `--queue` chỉ nhận hàng đợi `default`, nên tác vụ bấm trong Admin vẫn đứng chờ. Trên máy thử, chạy worker cho mọi hàng đợi:
 

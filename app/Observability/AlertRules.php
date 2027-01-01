@@ -108,7 +108,7 @@ final class AlertRules
                 $list = implode(', ', array_map(fn (string $queue, int $seconds): string => "{$queue} ~{$seconds}s", array_keys($slow), $slow));
                 $hint = $this->queueWait->driver() === 'redis'
                     ? 'Kiểm tra Horizon (worker còn chạy? đã horizon:terminate sau deploy?).'
-                    : 'Kiểm tra queue worker (supervisor queue:work còn chạy? đã queue:restart sau deploy?).';
+                    : 'Kiểm tra queue worker. VPS: supervisor queue:work còn chạy? đã queue:restart sau deploy? cPanel: cron queue:work còn chạy? xem storage/logs/cron-queue.log.';
 
                 return $this->incident(Alert::CRITICAL, 'Queue chờ quá lâu', "{$list}. {$hint}");
             },
@@ -120,7 +120,7 @@ final class AlertRules
 
                 $list = implode(', ', array_map(fn (string $queue, int $seconds): string => "{$queue} ~{$seconds}s", array_keys($overdue), $overdue));
 
-                return $this->incident(Alert::HIGH, 'Job đã nhận chạy quá hạn', "{$list}. Kiểm tra log supervisor, lần thử của job và cấu hình retry_after.");
+                return $this->incident(Alert::HIGH, 'Job đã nhận chạy quá hạn', "{$list}. Kiểm tra log worker (VPS: supervisor; cPanel: storage/logs/cron-queue*.log), lần thử của job và cấu hình retry_after.");
             },
             'integration.outbox_backlog' => function () use ($config): ?array {
                 $backlog = DB::table('integration_outbox')->whereIn('status', ['pending', 'processing'])->count();

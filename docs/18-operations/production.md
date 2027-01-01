@@ -179,7 +179,7 @@ Cả ba hỏi cùng một bộ thông tin (tên shop, địa chỉ, database, ch
 5. Mở tên miền, điền form, bấm **Cài đặt**. Bị ngắt giữa chừng thì mở lại và nhập đúng thông tin database cũ để cài tiếp.
 6. Thêm ba lệnh cron trang cuối in ra, cất file `.env`, điền tài khoản gửi email ở Admin → Cài đặt → Email gửi đi.
 
-Bản vừa tải lên mà chưa cài thì **ai mở tên miền trước cũng cài được**, nên cài ngay sau khi tải lên. Cài xong, trang tự đóng (404) và ghi dấu `storage/app/vanishop-installed`; giữ file này để trang không mở lại khi mất `.env`. Cron và sao lưu cần PHP dòng lệnh cho phép `proc_open`.
+Bản vừa tải lên mà chưa cài thì **ai mở tên miền trước cũng cài được**, nên cài ngay sau khi tải lên. Cài xong, trang tự đóng (404) và ghi dấu `storage/app/vanishop-installed`; giữ file này để trang không mở lại khi mất `.env`. Cron và sao lưu cần PHP dòng lệnh cho phép `proc_open`; trang cài đặt tự hỏi PHP dòng lệnh và báo nếu sai phiên bản, thiếu extension hoặc bị chặn. Hosting chặn hàm `pcntl` thì worker và lịch vẫn chạy (`bootstrap/signals.php`) nhưng không tự ngắt được việc bị treo. Ba lệnh cron ghi kết quả lượt gần nhất vào `storage/logs/cron-schedule.log`, `cron-queue.log`, `cron-queue-bulk.log`.
 
 **`scripts/package.sh`:** đóng gói commit hiện tại, nên `.env`, ảnh và file chưa commit không lọt vào gói. Cần git, PHP 8.4, Composer, npm, zip trên máy đóng gói. Cờ: `--output`, `--no-plugins`. Gói dành cho lần cài mới; cập nhật cửa hàng đang chạy cũng dùng gói này nhưng theo [§5.3](#53-cập-nhật-trên-cpanel), không giải nén đè và cần dòng lệnh.
 
@@ -363,6 +363,46 @@ apt -y install redis-server
 ```
 
 Trong `/etc/redis/redis.conf` đặt `bind 127.0.0.1 -::1`, `requirepass <mật khẩu>`, `maxmemory 512mb` và `maxmemory-policy noeviction` vì instance này giữ queue/session (§1 "Bố trí Redis"). Chạy `systemctl restart redis-server`, sau đó đặt `REDIS_PASSWORD` trong `.env`. `vani:security:check` báo lỗi nếu policy sai.
+
+#### Chuyển từ queue `database` sang Redis + Horizon
+
+Làm khi có từ hai web node, hoặc khi đo tải cho thấy MySQL nghẽn vì queue, cache. Một node chưa cần: Redis dừng thì cửa hàng lỗi 500 ([ADR-056](../19-adr/ADR-056-redis-without-fallback.md)). Chọn lúc vắng khách. Worker cũ luôn đọc queue `database` (lệnh ghi rõ `queue:work database`), nên cho chạy song song với Horizon tới khi hết việc cũ.
+
+1. Cài và cấu hình Redis như trên. Admin → Tác vụ vận hành → **Việc nền bị lỗi**: xử lý hết danh sách, vì việc cũ bấm *Chạy lại* vẫn về queue `database`.
+2. Sửa `.env`:
+
+   ```dotenv
+   REDIS_PASSWORD=...
+   QUEUE_CONNECTION=redis
+   CACHE_STORE=redis                # cache ở DB 1, queue ở DB 0 (REDIS_CACHE_DB khác REDIS_DB)
+   HORIZON_PRIMARY_PROCESSES=2      # VPS 4 GB; mặc định 6, mỗi tiến trình khoảng 85 MB
+   PULSE_ENABLED=true
+   PULSE_INGEST_DRIVER=redis
+   ```
+
+   `SESSION_DRIVER` để `database` cũng được; đổi sang `redis` thì nhân viên và khách phải đăng nhập lại.
+3. Tạo `/etc/supervisor/conf.d/vanishop-horizon.conf` với chương trình `vanishop-horizon` ở [§6](#6-tiến-trình-nền). Để riêng file vì `scripts/install.sh` ghi lại `vanishop.conf` khi chạy lại.
+4. Nạp cấu hình mới:
+
+   ```bash
+   cd /var/www/vanishop/current
+   php artisan optimize && php artisan vani:security:check
+   sudo systemctl reload php8.4-fpm
+   sudo supervisorctl reread && sudo supervisorctl update          # mở Horizon
+   sudo supervisorctl restart vanishop-queue:* vanishop-queue-bulk:*   # worker cũ nạp cấu hình mới, làm nốt việc trong database
+   ```
+
+   Dùng `supervisorctl restart`, không dùng `queue:restart`: lệnh đó báo qua cache, mà worker cũ còn đọc cache cũ.
+5. Chờ queue `database` về 0 ở mọi hàng, kể cả việc hẹn giờ:
+
+   ```bash
+   php artisan queue:monitor database:notifications,database:fulfillment,database:default,database:catalog-sync,database:low,database:bulk
+   ```
+
+6. Tắt worker cũ: `sudo supervisorctl stop vanishop-queue:* vanishop-queue-bulk:*`, rồi đặt `autostart=false` cho hai chương trình đó trong `vanishop.conf` để chúng không mở lại khi khởi động máy.
+7. Kiểm tra: `php artisan vani:production:check --runtime` (mục `queue_worker` đạt), đặt một đơn thử và xem email. Từ nay deploy dùng `horizon:terminate` thay `queue:restart`.
+
+Quay lại `database`: làm ngược, trả ba biến về `database`, chờ Horizon xử lý hết việc rồi mới tắt. Chạy lại `vani:setup --force` giữ nguyên các lựa chọn này.
 
 ### 4.6 Thư mục release, mã nguồn và `.env`
 

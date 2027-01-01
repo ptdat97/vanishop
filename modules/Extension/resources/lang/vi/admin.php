@@ -181,7 +181,7 @@ return [
         'other_language' => 'Hướng dẫn chưa có bản dịch cho ngôn ngữ bạn đang dùng.',
     ],
     'operations_index' => [
-        'queue_stalled' => 'Tác vụ chờ quá :minutes phút mà chưa chạy: chưa có worker xử lý queue bulk. Máy chủ: kiểm tra chương trình supervisor vanishop-queue-bulk. Máy dev: chạy lệnh dưới đây.',
+        'queue_stalled' => 'Tác vụ chờ quá :minutes phút mà chưa chạy: chưa có worker xử lý queue bulk. VPS: kiểm tra chương trình supervisor vanishop-queue-bulk. cPanel: kiểm tra dòng cron có --queue=bulk và file storage/logs/cron-queue-bulk.log. Máy dev: chạy lệnh dưới đây.',
         'queue_stalled_horizon' => 'Tác vụ chờ quá :minutes phút mà chưa chạy: Horizon chưa xử lý queue bulk. Máy chủ: kiểm tra php artisan horizon:status, chương trình supervisor vanishop-horizon và supervisor-bulk trong config/horizon.php; Horizon đang tạm dừng thì chạy horizon:continue. Máy dev: chạy lệnh dưới đây.',
         'title' => 'Tác vụ vận hành',
         'subtitle' => 'Lệnh chạy nền giữ dữ liệu cửa hàng đúng: lịch chạy, lần chạy gần nhất và chạy ngay khi cần.',

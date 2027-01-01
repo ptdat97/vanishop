@@ -33,6 +33,7 @@ final class ProductionCheckCommand extends Command
                 : ['status' => 'fail', 'detail' => 'Chạy vani:security:check để xem lỗi cấu hình.']),
             'plugins' => $this->probe(fn (): array => $this->plugins($doctor)),
             'assets' => $this->probe($this->assets(...)),
+            'command_line' => $this->commandLine(),
             'backup_destination' => $this->backupDestination(),
             'page_cache' => $this->probe($this->pageCache(...)),
             'pulse' => $this->probe($this->pulse(...)),
@@ -73,6 +74,22 @@ final class ProductionCheckCommand extends Command
         }
 
         return $status === 'fail' ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * PHP dòng lệnh: hosting hay chặn `proc_open` (lịch chạy và sao lưu cần) hoặc không có pcntl (không ngắt được việc treo).
+     *
+     * @return array{status: string, detail: string}
+     */
+    private function commandLine(): array
+    {
+        $blocked = array_map(trim(...), explode(',', (string) ini_get('disable_functions')));
+
+        return match (true) {
+            ! function_exists('proc_open') => ['status' => 'fail', 'detail' => 'PHP dòng lệnh chặn proc_open: tác vụ định kỳ và sao lưu không chạy. Nhờ nhà cung cấp mở.'],
+            ! extension_loaded('pcntl') || array_intersect(['pcntl_async_signals', 'pcntl_signal', 'pcntl_alarm'], $blocked) !== [] => ['status' => 'warning', 'detail' => 'PHP dòng lệnh không dùng được pcntl: worker vẫn chạy nhưng không tự ngắt việc bị treo.'],
+            default => $this->passed(),
+        };
     }
 
     /** @return array{status: string, detail: string} */
@@ -212,7 +229,7 @@ final class ProductionCheckCommand extends Command
                 ? $this->passed()
                 : ['status' => 'fail', 'detail' => 'Horizon chưa chạy hoặc đang tạm dừng: job trên Redis không được xử lý. Xem horizon:status.'],
             'database' => $this->databaseWorker($queues),
-            default => ['status' => 'fail', 'detail' => 'Cần QUEUE_CONNECTION=database (một web node, supervisor queue:work) hoặc redis (Horizon).'],
+            default => ['status' => 'fail', 'detail' => 'Cần QUEUE_CONNECTION=database (một web node, queue:work) hoặc redis (Horizon).'],
         };
     }
 
@@ -224,7 +241,7 @@ final class ProductionCheckCommand extends Command
 
         return $slow === []
             ? $this->passed()
-            : ['status' => 'fail', 'detail' => 'Job chờ quá '.$limit.'s ('.implode(', ', array_keys($slow)).'): queue:work chưa chạy hoặc chưa queue:restart sau deploy.'];
+            : ['status' => 'fail', 'detail' => 'Job chờ quá '.$limit.'s ('.implode(', ', array_keys($slow)).'): queue:work (supervisor, hoặc cron trên cPanel) chưa chạy hoặc chưa queue:restart sau deploy.'];
     }
 
     /**

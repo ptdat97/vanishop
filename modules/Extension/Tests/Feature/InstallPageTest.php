@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Modules\Extension\Application\Setup\CommandLinePhp;
 use Modules\Extension\Application\Setup\EnvFile;
+use Modules\Extension\Application\Setup\Installer;
+use Modules\Extension\Application\Setup\SetupInput;
+use Modules\Extension\Application\Setup\SetupProblem;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Support\InstallState;
 
@@ -109,3 +114,33 @@ it('ghi .env giữ chú thích và đọc lại đúng ký tự đặc biệt', 
     expect($env->values())->toMatchArray([...$values, 'KHAC' => 'giu'])
         ->and(File::get($this->env))->toStartWith("# Ghi chú\n");
 });
+
+it('chạy lại trình cài giữ Redis và Horizon đã chọn; lần đầu thì dùng database dù .env.example ghi khác', function (): void {
+    config(['app.key' => '']);
+    $mysql = ['db_host' => $this->mysql['host'], 'db_port' => (string) $this->mysql['port'], 'db_name' => $this->mysql['database'], 'db_user' => $this->mysql['username'], 'db_password' => (string) $this->mysql['password']];
+    File::put($this->env, "APP_KEY=\nDB_DATABASE={$mysql['db_name']}\nQUEUE_CONNECTION=sync\nPULSE_ENABLED=true\n");
+    $write = fn () => $this->app->make(Installer::class)->configure(SetupInput::from([...$this->form, ...$mysql]), []);
+    $read = fn (): array => (new EnvFile($this->env, base_path('.env.example')))->values();
+
+    // Database test có sẵn bảng: lần đầu bị từ chối, `.env` giữ nguyên.
+    expect($write)->toThrow(SetupProblem::class)->and($read()['QUEUE_CONNECTION'])->toBe('sync');
+
+    File::put($this->env, "APP_KEY=base64:abc\nQUEUE_CONNECTION=redis\nCACHE_STORE=redis\nPULSE_ENABLED=true\n");
+    $write();
+
+    expect($read())->toMatchArray(['QUEUE_CONNECTION' => 'redis', 'CACHE_STORE' => 'redis', 'PULSE_ENABLED' => 'true', 'SESSION_DRIVER' => 'database', 'APP_KEY' => 'base64:abc']);
+})->skip(fn (): bool => config('database.default') !== 'mysql', 'Cần MySQL thật.');
+
+it('trang cài đặt báo PHP dòng lệnh sai phiên bản, thiếu extension hoặc chặn proc_open', function (string $answer, ?string $message): void {
+    Process::fake(['*' => Process::result($answer)]);
+
+    $problem = $this->app->make(CommandLinePhp::class)->problem('/opt/php/bin/php');
+
+    $message === null ? expect($problem)->toBeNull() : expect($problem)->toContain($message);
+})->with([
+    'đạt' => [fn (): string => json_encode(['version' => PHP_VERSION, 'extensions' => get_loaded_extensions(), 'processes' => true]), null],
+    'phiên bản cũ' => ['{"version":"8.1.2","extensions":[],"processes":true}', '8.1.2'],
+    'thiếu extension' => [fn (): string => json_encode(['version' => PHP_VERSION, 'extensions' => ['zip'], 'processes' => true]), 'intl'],
+    'chặn proc_open' => [fn (): string => json_encode(['version' => PHP_VERSION, 'extensions' => get_loaded_extensions(), 'processes' => false]), 'proc_open'],
+    'không trả lời' => ['lỗi lạ', '/opt/php/bin/php'],
+]);

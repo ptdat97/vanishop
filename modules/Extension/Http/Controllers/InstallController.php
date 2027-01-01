@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Vite;
+use Modules\Extension\Application\Setup\CommandLinePhp;
 use Modules\Extension\Application\Setup\Installer;
 use Modules\Extension\Application\Setup\InstallerBusy;
 use Modules\Extension\Application\Setup\SetupInput;
@@ -24,7 +25,7 @@ final class InstallController
 {
     private const array STEPS = ['configure', 'database', 'finish'];
 
-    public function show(Request $request, Installer $installer): Response
+    public function show(Request $request, Installer $installer, CommandLinePhp $commandLine): Response
     {
         $this->open($request);
         $problems = $installer->requirements();
@@ -42,7 +43,7 @@ final class InstallController
                 'adminPath' => Installer::suggestAdminPath(),
                 'resuming' => $installer->isConfigured(),
                 'hasPlugins' => $installer->recommendedPlugins() !== [],
-                'canRunProcesses' => function_exists('proc_open'),
+                'cliProblem' => $commandLine->problem($this->phpCommand()),
                 'root' => base_path(),
                 'php' => $this->phpCommand(),
             ])

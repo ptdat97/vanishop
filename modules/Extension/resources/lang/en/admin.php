@@ -181,7 +181,7 @@ return [
         'other_language' => 'The guide has not been translated into your language yet.',
     ],
     'operations_index' => [
-        'queue_stalled' => 'Tasks have been queued for over :minutes minutes without running: no worker is processing the bulk queue. Servers: check the vanishop-queue-bulk supervisor program. Local development: run the command below.',
+        'queue_stalled' => 'Tasks have been queued for over :minutes minutes without running: no worker is processing the bulk queue. VPS: check the vanishop-queue-bulk supervisor program. cPanel: check the cron line with --queue=bulk and storage/logs/cron-queue-bulk.log. Local development: run the command below.',
         'queue_stalled_horizon' => 'Tasks have been queued for over :minutes minutes without running: Horizon is not processing the bulk queue. Servers: check php artisan horizon:status, the vanishop-horizon supervisor program and supervisor-bulk in config/horizon.php; if Horizon is paused, run horizon:continue. Local development: run the command below.',
         'title' => 'Operation tasks',
         'subtitle' => 'Background commands that keep store data correct: schedule, last run and run now when needed.',
