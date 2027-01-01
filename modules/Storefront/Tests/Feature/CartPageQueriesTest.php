@@ -121,8 +121,8 @@ it('sửa giỏ bằng AJAX có khuyến mãi tự động: không truy vấn n�
         ->filter(fn (int $count): bool => $count > 1)
         ->keys()->map(fn (string $key): string => unserialize($key)[0])->values()->all();
 
-    // Thêm món: kiểm giỏ còn mở, rồi khoá giỏ (SQLite không có FOR UPDATE nên hai câu trông giống nhau).
-    expect($duplicates)->toBe($action === 'add' ? ['select * from "carts" where "public_id" = ? limit 1'] : [])
+    // Thêm món: kiểm giỏ còn mở, rồi khoá giỏ. SQLite không có FOR UPDATE nên hai câu trông giống nhau; MySQL thì khác nhau.
+    expect($duplicates)->toBe($action === 'add' && DB::getDriverName() === 'sqlite' ? ['select * from "carts" where "public_id" = ? limit 1'] : [])
         ->and(cartQueryCounter()('carts'))->toBe($action === 'add' ? 2 : 1)
         ->and(cartQueryCounter()('promotions'))->toBe(1)
         ->and($response->json('voucher'))->toBeNull()
