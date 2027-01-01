@@ -82,4 +82,18 @@ final class OrderController
 
         return redirect()->to(LocalizedUrls::route('storefront.order', $order))->with('status', $payment->actionError ?? __('storefront::messages.payment_restarted'));
     }
+
+    /** Khách đổi đơn chuyển khoản chưa trả sang trả khi nhận hàng. Quyền như trang đơn. */
+    public function switchToCod(Request $request, string $order, Session $session, CustomerOrders $orders, Payments $payments): RedirectResponse
+    {
+        $stored = (array) $session->get("vani.orders.{$order}", []);
+        $customer = $request->attributes->get(CustomerSessions::REQUEST_ATTRIBUTE);
+        $detail = $orders->show($order, (string) ($stored['token'] ?? ''))
+            ?? ($customer === null ? null : $orders->showForCustomer((int) $customer->id, $order));
+        abort_if($detail === null, 404);
+
+        $payments->switchToCod($detail->id);
+
+        return redirect()->to(LocalizedUrls::route('storefront.order', $order))->with('status', __('storefront::messages.switched_to_cod'));
+    }
 }

@@ -572,6 +572,17 @@ it('thanh toán online lỗi: thanh toán lại khớp schema', function () {
     expect($retried->json('data.expires_at'))->toEndWith(StoreClock::now()->format('P'));
 });
 
+it('đổi chuyển khoản sang trả khi nhận hàng khớp schema', function () {
+    T::seed(fn () => app(Settings::class)->set('vani.bank-transfer', 'account_number', '0123456789'));
+    $created = $this->postJson("{$this->api}/carts")->assertCreated();
+    $cart = $created->json('data.id');
+    $headers = ['X-Vani-Cart-Token' => $created->json('meta.token')];
+    $this->postJson("{$this->api}/carts/{$cart}/lines", ['variant_id' => $this->s->id, 'quantity' => 1], $headers)->assertOk();
+    $placed = $this->postJson("{$this->api}/checkout/{$cart}/orders", C::orderPayload(['payment_method' => 'manual_bank_transfer', 'expected_total' => 330_000]), [...$headers, 'Idempotency-Key' => 'sf-contract-cod'])->assertCreated();
+
+    assertStorefrontContract($this->postJson("{$this->api}/orders/{$placed->json('data.id')}/payment/cod", [], ['X-Vani-Order-Token' => $placed->json('data.access_token')])->assertOk(), '/orders/{order}/payment/cod', 'POST');
+});
+
 it('phản hồi lỗi khớp error.v1 với đúng mã: 401, 404, 409, 422, 400 idempotency', function () {
     $created = $this->postJson("{$this->api}/carts")->assertCreated();
     $cart = $created->json('data.id');

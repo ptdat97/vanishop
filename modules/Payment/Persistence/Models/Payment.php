@@ -28,6 +28,9 @@ use Modules\Payment\Domain\RefundRules;
  */
 final class Payment extends Model
 {
+    /** Khoá `meta`: mã công khai của khoản chuyển khoản mà khoản thu khi giao này thay thế. */
+    public const string REPLACES_TRANSFER = 'replaces_transfer';
+
     /**
      * Liệt kê cột thay vì `$guarded`: `$guarded` khiến Eloquent đọc danh sách cột từ CSDL ở lần gán đầu tiên của mỗi
      * tiến trình — mỗi request đặt hàng thêm một truy vấn information_schema (§6b L95).
@@ -44,6 +47,14 @@ final class Payment extends Model
     public function isSupplement(): bool
     {
         return ($this->meta['supplement'] ?? false) === true;
+    }
+
+    /** Khoản thu khi giao thay cho khoản chuyển khoản khách đã đổi (`Payments::switchToCod()`); truyền khoản cũ để hỏi đúng cặp. */
+    public function replacesTransfer(?self $transfer = null): bool
+    {
+        $replaced = $this->meta[self::REPLACES_TRANSFER] ?? null;
+
+        return $replaced !== null && ($transfer === null || $replaced === $transfer->public_id);
     }
 
     /** Số còn tạo được khoản hoàn: đã thu, trừ phần đã hoàn và phần đang chờ duyệt. */

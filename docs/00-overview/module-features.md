@@ -205,7 +205,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Hoàn tiền | Tạo hoàn tiền (≤ số đã thu), đánh dấu đã chuyển trả, chi trả qua kênh plugin (`RefundPayout`); tuỳ chọn người khác duyệt trước khi hoàn | `payments/{payment}/refunds`, `refunds/{refund}/approve|reject|complete`, `refunds/{refund}/payout/{channel}` |
 | Đối soát lệch | Số tiền lệch không ghi nhận mà vào sổ đối soát; xử lý từng dòng/hàng loạt | `reconciliation/{entry}/resolve`, `reconciliation/bulk-resolve` |
 | Cổng thanh toán | Callback/IPN chung, Return URL chung; cổng là plugin (COD, chuyển khoản) | `api/payments/{gateway}/callback`, `_vani/payments/{gateway}/return` |
-| Storefront | Xem trạng thái, thanh toán lại đơn chưa trả | `GET /payments/{payment}`, `POST /orders/{order}/payment/retry`; Blade `don-hang/{order}/thanh-toan` |
+| Storefront | Xem trạng thái, thanh toán lại đơn chưa trả, đổi chuyển khoản sang trả khi nhận hàng | `GET /payments/{payment}`, `POST /orders/{order}/payment/retry`, `POST /orders/{order}/payment/cod`; Blade `don-hang/{order}/thanh-toan`, `don-hang/{order}/tra-khi-nhan-hang` |
 | Lịch | Huỷ khoản quá hạn (mỗi phút), tra cứu trạng thái cổng (mỗi phút), xử lý hoàn tiền đang chờ (5 phút), gửi lại lệnh thu/huỷ khoản giữ tiền (5 phút), so khoản đã thu với cổng (21:00) | `vani:payment:expire|reconcile|refunds|authorizations|verify` |
 | Phản ứng event | `OrderCancellationRecorded`, `OrderAmountChangeRecorded` (trong transaction của đơn) → tất toán, đổi số phải thu; `ShipmentStatusChanged` → thu khoản đã uỷ quyền khi hàng rời kho. COD: Fulfillment gọi `Payments::collectCod` khi giao xong | — |
 
@@ -285,6 +285,7 @@ Chỉ liệt kê listener đăng ký trong `*ServiceProvider.php` của Core (l�
 | `OrderLineVariantChanged` (Ordering) | Fulfillment → dựng lại vận đơn · Notification → tin đơn được sửa |
 | `OrderAmountChangeRecorded` (Ordering, trong transaction sửa đơn) | Payment → đổi số phải thu, thu thêm hoặc hoàn · Fulfillment → dựng lại vận đơn khi tiền thu hộ đổi |
 | `OrderRecipientChangeRecorded` (Ordering, trong transaction sửa đơn) | Fulfillment → từ chối đổi số điện thoại, địa chỉ khi vận đơn đã đặt ở hãng |
+| `LateTransferRecorded` (Payment, trong transaction xác nhận tiền) | Fulfillment → dựng lại vận đơn thu hộ 0 đ, từ chối khi vận đơn đã đặt ở hãng |
 | `OrderAmountChanged` (Ordering) | Customer → số liệu · Notification → tin đơn được sửa |
 | `OrderStatusOverridden` (Ordering) | Fulfillment → tất toán theo trạng thái mới |
 | `ShipmentStatusChanged` (Fulfillment) | Payment → thu khoản uỷ quyền · Notification → tin giao hàng |

@@ -4,6 +4,7 @@
 return [
     'actions' => [
         'payment.retried' => 'Switched payment method',
+        'payment.switched_to_cod' => 'Switched to cash on delivery',
         'payment.confirmed_manually' => 'Confirmed payment manually',
         'payment.cod_collected_manually' => 'Recorded COD collection',
         'payment.reconciliation_resolved' => 'Resolved reconciliation entry',

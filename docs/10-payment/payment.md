@@ -73,6 +73,24 @@ sequenceDiagram
 
 Reservation online được giữ đến khi hết hạn thanh toán cộng 10 phút dự phòng. Khi payment được ủy quyền hoặc thu thành công, Inventory xoá hạn tự nhả hàng trong cùng transaction (đã tự nhả thì giữ lại, xem bảng trên); hàng chỉ được commit khi mọi vận đơn rời kho.
 
+### 4.1 Đổi chuyển khoản sang trả khi nhận hàng
+
+**Implemented.** Khách bấm "Chuyển sang trả khi nhận hàng" ở trang đơn, hoặc gọi `POST /orders/{order}/payment/cod`. Chỉ một chiều, không chọn cổng. `Payments::switchToCod()` kiểm lại mọi điều kiện trong khoá:
+
+- Đơn còn `pending`, chưa khoản nào từng thu hoặc đang giữ tiền; khoản hiện tại thuộc cổng `manualConfirmation`, còn `pending`, chưa quá hạn.
+- Có cổng `collectsOnDelivery` nhận đơn này: đang bật, đúng tiền tệ, `isAvailable()` với số tiền, nơi giao và phương thức giao của đơn. Bước này **không** gọi filter `vani.checkout.payment_methods`; giới hạn COD phải nằm ở `isAvailable()` của cổng.
+- Hàng của đơn còn được giữ. Hàng đã nhả thì từ chối, không tự giữ lại.
+
+Trong một transaction: huỷ khoản chuyển khoản, tạo khoản COD cùng số tiền và không có hạn, đơn đổi `payment_method` và `payment_status = cod_pending`, bỏ hạn giữ hàng. Giá, khuyến mãi và tổng tiền giữ nguyên. Đơn vào hàng đợi "Cần xác nhận"; `OrderPlaced` không phát lại nên `vani.cod` không tự xác nhận. Gửi lặp thì trả lại khoản đã đổi.
+
+| Tình huống | Kết quả |
+|---|---|
+| Nhân viên xác nhận tiền, hoặc lệnh hết hạn chạy cùng lúc | Bên khoá các khoản của đơn trước thắng |
+| Tiền chuyển khoản thấy sau khi đã đổi | Nhân viên bấm "Xác nhận đã nhận tiền" trên khoản chuyển khoản đã huỷ: đơn `paid`, `payment_method` về chuyển khoản, khoản COD bị huỷ. Vận đơn chưa đặt ở hãng được dựng lại với thu hộ 0 đ trong cùng transaction (`LateTransferRecorded`) |
+| Như trên, nhưng vận đơn đã đặt ở hãng hoặc đã rời kho | Từ chối (`shipment.cod_already_booked`), không ghi nhận gì. Nhân viên huỷ vận đơn rồi xác nhận lại, hoặc nhờ hãng bỏ thu hộ, hoặc hoàn tay |
+| Như trên, nhưng tổng đơn đã sửa sau khi đổi | Không có nút xác nhận, vì số đã chuyển khác tổng đơn mới |
+| Nhập sao kê (`vani.bank-statement`) gặp khoản này | Không tự khớp; dòng nằm ở "Đối soát lệch" để nhân viên xử lý |
+
 ## 5. COD và chuyển khoản thủ công (Core)
 
 - **Đơn tách nhiều kiện (0.5.36, L37):** COD thu theo giá trị từng kiện. Mỗi kiện giao thành công ghi một giao dịch `cod_collected` (idempotent theo vận đơn) với số kỳ vọng của kiện (`Payments::collectCod(..., $expected)`); cộng dồn đủ tổng khoản thanh toán mới chuyển `paid` / đơn `cod_collected`. Số hãng báo khác số của kiện (hoặc khác phần còn phải thu khi không truyền `$expected`) → "Đối soát lệch", không ghi nhận.
@@ -132,4 +150,4 @@ Bộ test kiểm tra: mã cổng hợp lệ; `initiate` idempotent; callback đ�
 
 - Contract test `PaymentGateway`: chữ ký sai bị từ chối, callback trùng idempotent, `refund` với cùng idempotency key chỉ hoàn một lần.
 - Feature: COD end-to-end; online paid; hết hạn thanh toán; IPN muộn; hoàn tiền một phần.
-- Concurrency: hai IPN cùng giao dịch đến đồng thời → một lần ghi nhận; lượt cũ và lượt thanh toán lại cùng báo đã trả → đơn thu một lần, lượt còn lại tự hoàn.
+- Concurrency: hai IPN cùng giao dịch đến đồng thời → một lần ghi nhận; lượt cũ và lượt thanh toán lại cùng báo đã trả → đơn thu một lần, lượt còn lại tự hoàn; đổi sang COD cùng lúc với xác nhận tiền, với lệnh hết hạn, và bấm đổi nhiều lần → mỗi đơn một kết cục.

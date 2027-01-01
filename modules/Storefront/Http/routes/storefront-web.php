@@ -71,6 +71,7 @@ foreach (InstalledLocales::codes() as $locale) {
 
             Route::get($p('order'), [OrderController::class, 'show'])->name('order');
             Route::middleware('throttle:10,1,order-pay')->post($p('order.pay'), [OrderController::class, 'pay'])->name('order.pay');
+            Route::middleware('throttle:10,1,order-pay')->post($p('order.cod'), [OrderController::class, 'switchToCod'])->name('order.cod');
             Route::middleware('throttle:10,1,order-received')->post($p('order.received'), [OrderController::class, 'received'])->name('order.received');
             // Đổi/trả (khách): quyền theo token đơn trong phiên hoặc tài khoản sở hữu đơn.
             Route::middleware('throttle:10,1,order-returns')->group(function () use ($p): void {

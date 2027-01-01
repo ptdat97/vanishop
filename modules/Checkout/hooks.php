@@ -35,7 +35,7 @@ return [
         'since' => '0.1',
         'transaction' => true,
         'args' => ['methods' => 'list<array{code: string, label: string}>', 'totals' => 'Modules\\Checkout\\Contracts\\Data\\Totals'],
-        'description' => 'Ẩn/hiện phương thức thanh toán (vd. tắt COD cho đơn lớn).',
+        'description' => 'Ẩn/hiện phương thức thanh toán ở checkout (vd. tắt COD cho đơn lớn). Không chạy khi khách đổi đơn đã đặt từ chuyển khoản sang trả khi nhận hàng: giới hạn cần áp cả ở đó thì đặt trong `isAvailable()` của cổng.',
     ],
     'vani.checkout.shipping_options' => [
         'type' => 'filter',

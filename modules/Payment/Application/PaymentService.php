@@ -11,7 +11,10 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Inventory\Contracts\InventoryReservation;
 use Modules\Ordering\Contracts\Data\PlacedOrder;
+use Modules\Ordering\Contracts\OrderReader;
+use Modules\Ordering\Contracts\OrderTransitions;
 use Modules\Payment\Contracts\Data\CallbackOutcome;
 use Modules\Payment\Contracts\Data\GatewayCallback;
 use Modules\Payment\Contracts\Data\PaymentContext;
@@ -19,6 +22,7 @@ use Modules\Payment\Contracts\Data\PaymentData;
 use Modules\Payment\Contracts\Data\PaymentView;
 use Modules\Payment\Contracts\Data\ReturnResult;
 use Modules\Payment\Contracts\HandlesReturn;
+use Modules\Payment\Contracts\PaymentGateway;
 use Modules\Payment\Contracts\PaymentRejected;
 use Modules\Payment\Contracts\Payments;
 use Modules\Payment\Contracts\RefundPayout;
@@ -44,19 +48,15 @@ final class PaymentService implements Payments
         private readonly PaymentRecords $records,
         private readonly PaymentSettlement $settlement,
         private readonly RefundService $refunds,
+        private readonly CodOffer $codOffer,
+        private readonly OrderReader $orders,
+        private readonly OrderTransitions $transitions,
+        private readonly InventoryReservation $inventory,
     ) {}
 
     public function availableMethods(PaymentContext $context): array
     {
-        $methods = [];
-        foreach ($this->gateways->all() as $gateway) {
-            // Cổng đang ngừng (plugin draining) → không nhận thanh toán mới; cổng lỗi khi kiểm tra → ẩn (không hỏng checkout).
-            if ($this->extensions->acceptsNewTransactions($gateway) && $this->extensions->call($gateway, fn (): bool => $gateway->capabilities()->acceptsCurrency($context->amount->currency->code) && $gateway->isAvailable($context), false, 'payment.is_available')) {
-                $methods[] = ['code' => $gateway->code(), 'label' => $gateway->label()];
-            }
-        }
-
-        return $methods;
+        return array_values(array_map(fn (PaymentGateway $gateway): array => ['code' => $gateway->code(), 'label' => $gateway->label()], $this->gateways->available($context)));
     }
 
     public function paymentTtl(string $gatewayCode): ?int
@@ -214,6 +214,49 @@ final class PaymentService implements Payments
         return $this->initiate($publicId);
     }
 
+    public function switchToCod(int $orderId): PaymentView
+    {
+        $publicId = DB::transaction(function () use ($orderId): string {
+            $this->records->lockOrderPayments($orderId);
+            $this->transitions->lock($orderId);
+            // Đọc lại trong khoá đơn: lần bấm trùng vừa chạy xong đã tạo khoản COD mà lần khoá đầu chưa thấy.
+            $payments = $this->records->lockOrderPayments($orderId);
+            $current = $payments->last() ?? throw PaymentRejected::notFound();
+            $order = $this->orders->find($orderId) ?? throw PaymentRejected::notFound();
+            if ($current->replacesTransfer() && $current->status === PaymentStatus::Pending) {
+                return $current->public_id;
+            }
+            $settled = $payments->contains(fn (Payment $payment): bool => $payment->status->everCollected() || $payment->status === PaymentStatus::Authorized);
+            if ($settled || ! $this->codOffer->awaitsTransfer($current, $order)) {
+                throw PaymentRejected::cannotSwitchToCod();
+            }
+            if ($current->expires_at !== null && ! $current->expires_at->isFuture()) {
+                throw PaymentRejected::expired();
+            }
+            $gateway = $this->codOffer->gatewayFor($current, $order) ?? throw PaymentRejected::codUnavailable();
+            // Hàng giữ đã tự nhả thì có thể đã bán cho khách khác: từ chối, không tự giữ lại.
+            $this->inventory->retain($order->reservationKey);
+            if ($this->inventory->reservedLines($order->reservationKey) === []) {
+                throw PaymentRejected::cannotSwitchToCod();
+            }
+
+            $current->update(['status' => $current->status->transitionTo(PaymentStatus::Cancelled), 'lock_version' => $current->lock_version + 1]);
+            $this->records->recordTransaction($current, 'retry_cancel', "cod:{$current->public_id}", null, 'ok', []);
+            $next = Payment::query()->create([
+                'public_id' => (string) Str::ulid(), 'order_id' => $orderId, 'gateway_code' => $gateway->code(),
+                'amount' => $current->amount, 'currency_code' => $current->currency_code, 'status' => PaymentStatus::Pending, 'expires_at' => null,
+                'meta' => array_filter([Payment::REPLACES_TRANSFER => $current->public_id, 'client_ip' => $current->meta['client_ip'] ?? null]),
+            ]);
+            $this->transitions->setPaymentMethod($orderId, $gateway->code(), 'switched_to_cod', 'customer');
+            $this->transitions->setPaymentStatus($orderId, 'cod_pending', 'switched_to_cod', 'customer');
+            $this->audit->record('payment.switched_to_cod', 'payment', $next->id, ['from' => $current->public_id, 'gateway' => $gateway->code()]);
+
+            return $next->public_id;
+        }, attempts: 3);
+
+        return $this->initiate($publicId);
+    }
+
     /**
      * Callback đã xác minh chữ ký. Trả false nếu là bản trùng (đã xử lý trước đó).
      */
@@ -235,6 +278,11 @@ final class PaymentService implements Payments
     public function confirmManually(int $paymentId, string $note): void
     {
         $this->settlement->confirmManually($paymentId, $note);
+    }
+
+    public function canConfirmManually(Payment $payment): bool
+    {
+        return $this->settlement->canConfirmManually($payment);
     }
 
     public function collectCod(int $orderId, int $amount, string $shipmentReference, ?int $expected = null): void

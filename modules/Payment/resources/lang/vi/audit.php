@@ -4,6 +4,7 @@
 return [
     'actions' => [
         'payment.retried' => 'Đổi cách thanh toán',
+        'payment.switched_to_cod' => 'Đổi sang trả khi nhận hàng',
         'payment.confirmed_manually' => 'Xác nhận đã nhận tiền',
         'payment.cod_collected_manually' => 'Ghi nhận đã thu COD',
         'payment.reconciliation_resolved' => 'Xử lý dòng đối soát lệch',

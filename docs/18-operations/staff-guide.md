@@ -81,6 +81,8 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 ## 4. Đơn chuyển khoản
 
 - Khách thấy số tài khoản, số tiền, mã đơn và mã QR điền sẵn (khi cửa hàng đã chọn ngân hàng ở cài đặt plugin chuyển khoản). Quét QR **không** tự xác nhận đơn: vẫn phải thấy tiền về rồi mới bấm xác nhận.
+- Khách đổi ý được: khi chưa trả và còn hạn, trang đơn có nút **Chuyển sang trả khi nhận hàng**. Đơn chuyển sang **Cần xác nhận**, làm tiếp như đơn COD (mục 3).
+- Tiền chuyển khoản về sau khi khách đã đổi: vào **Thanh toán**, bấm **Xác nhận đã nhận tiền** ở khoản chuyển khoản đã huỷ của đơn. Vận đơn chưa đặt ở hãng tự về thu hộ 0 đ. Đã đặt ở hãng thì hệ thống từ chối: huỷ vận đơn rồi xác nhận lại, hoặc nhờ hãng bỏ thu hộ. Không kịp thì hoàn lại khoản chuyển khoản cho khách.
 - Đơn chưa trả tiền nằm ở **Chờ thanh toán**, không vào Cần xác nhận và không có nút **Xác nhận đơn**. Khách quen muốn nhận hàng trước, trả tiền sau: chủ shop đổi trạng thái đơn ở thẻ **Trạng thái đơn**, có ghi lý do.
 - Khi tiền về: Thanh toán → khoản của đơn → **Xác nhận đã nhận tiền** (ghi mã giao dịch vào ghi chú). Đơn tự sang xác nhận và Chờ đóng gói.
 - Nhiều giao dịch: trên trang **Thanh toán** dùng công cụ nhập sao kê ngân hàng — hệ thống khớp theo số đơn và số tiền (nội dung thiếu dấu gạch như `VN2612000053` vẫn nhận); dòng không khớp vào **Đối soát lệch** để xử lý tay, nhập lại file không tự khớp lại dòng đó.

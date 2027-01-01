@@ -30,6 +30,7 @@ use Modules\Payment\Domain\AuthorizationCommandStatus;
 use Modules\Payment\Domain\CodRules;
 use Modules\Payment\Domain\PaymentAmount;
 use Modules\Payment\Domain\PaymentStatus;
+use Modules\Payment\Events\LateTransferRecorded;
 use Modules\Payment\Events\PaymentAuthorized;
 use Modules\Payment\Events\PaymentCaptured;
 use Modules\Payment\Events\PaymentFailed;
@@ -147,18 +148,44 @@ final class PaymentSettlement
     {
         DB::transaction(function () use ($paymentId, $note): void {
             $payment = $this->lockWithSiblings($paymentId);
-            $gateway = $this->gateways->get($payment->gateway_code);
             if ($payment->status->everCollected()) {
                 return;
             }
-            if ($gateway === null || ! $gateway->capabilities()->manualConfirmation || ! $payment->status->canConfirmManually()) {
+            if (! $this->canConfirmManually($payment)) {
                 throw PaymentRejected::invalidState($payment->status->value);
+            }
+            $cod = $this->codReplacing($payment);
+            if ($cod !== null && $this->codTransactions($cod)->isNotEmpty()) {
+                throw PaymentRejected::codPartlyCollected();
             }
 
             $this->records->recordTransaction($payment, 'confirm', "manual:{$payment->public_id}", $payment->amount, GatewayPaymentStatus::Paid->value, ['note' => $note]);
             $this->capture($payment, Money::of($payment->amount, $payment->currency_code), 'staff');
+            if ($cod !== null) {
+                // Tiền về sau khi khách đổi sang trả khi nhận hàng: khoản COD vừa bị huỷ, vận đơn phải về thu hộ 0 đ.
+                $this->transitions->setPaymentMethod($payment->order_id, $payment->gateway_code, 'late_transfer', 'staff');
+                event(new LateTransferRecorded($payment->order_id));
+            }
             $this->audit->record('payment.confirmed_manually', 'payment', $payment->id, ['amount' => $payment->amount, 'note' => $note]);
         }, attempts: 3);
+    }
+
+    /** Hiện nút "Xác nhận đã nhận tiền" ở Admin. */
+    public function canConfirmManually(Payment $payment): bool
+    {
+        return ($this->gateways->get($payment->gateway_code)?->capabilities()->manualConfirmation ?? false)
+            && ($payment->status->canConfirmManually() || $this->codReplacing($payment) !== null);
+    }
+
+    /**
+     * Khoản thu khi giao đang chờ đã thay khoản chuyển khoản này. Số tiền khác (đơn đã sửa sau khi đổi) → null: xác nhận số cũ
+     * sẽ ghi đơn đã trả đủ trong khi chưa đủ.
+     */
+    private function codReplacing(Payment $transfer): ?Payment
+    {
+        return $transfer->status !== PaymentStatus::Cancelled ? null
+            : Payment::query()->where('order_id', $transfer->order_id)->where('status', PaymentStatus::Pending)->get()
+                ->first(fn (Payment $payment): bool => $payment->replacesTransfer($transfer) && $payment->amount === $transfer->amount);
     }
 
     /**

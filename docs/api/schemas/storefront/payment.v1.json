@@ -9,6 +9,7 @@
         "amount",
         "action",
         "retryable",
+        "switchable_to_cod",
         "order"
     ],
     "properties": {
@@ -115,6 +116,10 @@
         },
         "retryable": {
             "type": "boolean"
+        },
+        "switchable_to_cod": {
+            "type": "boolean",
+            "description": "Khách đổi được sang trả khi nhận hàng bằng `POST /orders/{order}/payment/cod`."
         },
         "order": {
             "type": "object",

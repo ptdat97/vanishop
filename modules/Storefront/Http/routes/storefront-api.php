@@ -85,6 +85,7 @@ Route::middleware('vani.customer:optional')->group(function () {
     Route::post('orders/{order}/returns/{return}/cancel', [OrderController::class, 'cancelReturn'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1,order-return-cancel')->name('orders.returns.cancel');
     Route::post('orders/{order}/received', [OrderController::class, 'confirmReceived'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-received')->name('orders.received');
     Route::post('orders/{order}/payment/retry', [OrderController::class, 'retryPayment'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-pay')->name('orders.payment.retry');
+    Route::post('orders/{order}/payment/cod', [OrderController::class, 'switchToCod'])->where('order', '[0-9A-Z]{26}')->middleware('throttle:10,1,order-pay')->name('orders.payment.cod');
     Route::post('orders/{order}/returns/{return}/photos', [OrderController::class, 'addReturnPhotos'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1,order-return-photos')->name('orders.returns.photos');
     Route::post('orders/{order}/returns/{return}/shipped', [OrderController::class, 'markReturnShipped'])->where(['order' => '[0-9A-Z]{26}', 'return' => '[0-9A-Z]{26}'])->middleware('throttle:10,1,order-return-shipped')->name('orders.returns.shipped');
 });

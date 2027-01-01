@@ -81,6 +81,7 @@ return [
     'return_photos_added' => 'Đã gửi thêm ảnh cho yêu cầu đổi/trả.',
     'return_shipped' => 'Đã ghi nhận bạn gửi hàng về. Cửa hàng sẽ báo khi nhận được.',
     'payment_restarted' => 'Đã tạo lại yêu cầu thanh toán. Làm theo hướng dẫn bên dưới.',
+    'switched_to_cod' => 'Đã đổi sang trả khi nhận hàng. Cửa hàng sẽ xác nhận đơn trước khi giao.',
     'order_received' => 'Cảm ơn bạn đã xác nhận nhận hàng.',
     'payment_return_paid' => 'Thanh toán thành công. Cảm ơn bạn!',
     'payment_return_pending' => 'Đang chờ cổng thanh toán xác nhận. Trạng thái đơn sẽ cập nhật trong giây lát.',

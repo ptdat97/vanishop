@@ -79,6 +79,12 @@ final class FulfillmentRejected extends BusinessRuleViolation
         return new self('shipment.recipient_already_booked', 409, __('fulfillment::messages.recipient_already_booked'));
     }
 
+    /** Xác nhận tiền chuyển khoản về muộn khi hãng đã nhận vận đơn có thu hộ. */
+    public static function codAlreadyBooked(): self
+    {
+        return new self('shipment.cod_already_booked', 409, __('fulfillment::messages.cod_already_booked'));
+    }
+
     public function errorCode(): string
     {
         return $this->code_;

@@ -2356,6 +2356,71 @@
                 ]
             }
         },
+        "/orders/{order}/payment/cod": {
+            "post": {
+                "tags": ["Đơn hàng"],
+                "summary": "Đổi chuyển khoản sang trả khi nhận hàng",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    },
+                    {
+                        "name": "order",
+                        "in": "path",
+                        "required": true,
+                        "description": "Id công khai của đơn (ULID).",
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[0-9A-Z]{26}$"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Khoản thu khi giao đã thay khoản chuyển khoản; gửi lặp trả lại khoản đó.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "../schemas/storefront/responses/payment.json"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Conflict"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    },
+                    "429": {
+                        "$ref": "#/components/responses/RateLimited"
+                    }
+                },
+                "security": [
+                    {
+                        "orderToken": []
+                    },
+                    {
+                        "customerBearer": []
+                    },
+                    {
+                        "firstPartySession": []
+                    }
+                ]
+            }
+        },
         "/orders/{order}/returns/form": {
             "get": {
                 "tags": ["Đơn hàng"],

@@ -30,6 +30,7 @@ return [
     'split_done' => 'Đã tách vận đơn: phần giao sau là vận đơn mới ở "Chờ đóng gói". Đẩy phần có hàng lên hãng như thường.',
     'split_invalid' => 'Chọn số lượng cần giao sau cho ít nhất một dòng, và để lại ít nhất một món giao trước.',
     'booking_in_progress' => 'Vận đơn đang được đặt với hãng, vui lòng đợi vài giây rồi tải lại.',
+    'cod_already_booked' => 'Vận đơn đã đặt ở hãng và hãng vẫn thu hộ. Hãy huỷ vận đơn rồi xác nhận lại. Nếu hàng đã giao cho hãng, nhờ hãng bỏ thu hộ hoặc hoàn lại khoản chuyển khoản cho khách.',
     'recipient_already_booked' => 'Vận đơn đã đặt ở hãng với thông tin người nhận cũ. Hãy huỷ vận đơn, sửa đơn rồi tạo lại vận đơn.',
     'created' => 'Đã tạo vận đơn.',
     'booked' => 'Đã ghi nhận mã vận đơn.',

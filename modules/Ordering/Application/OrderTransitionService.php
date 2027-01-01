@@ -127,6 +127,20 @@ final class OrderTransitionService implements OrderTransitions
         }, attempts: 3);
     }
 
+    public function setPaymentMethod(int $orderId, string $paymentMethod, string $reason, string $source): void
+    {
+        DB::transaction(function () use ($orderId, $paymentMethod, $reason, $source): void {
+            $order = Order::query()->whereKey($orderId)->lockForUpdate()->firstOrFail();
+            if ($order->payment_method === $paymentMethod) {
+                return;
+            }
+
+            $from = $order->payment_method;
+            $order->update(['payment_method' => $paymentMethod, 'lock_version' => $order->lock_version + 1]);
+            $this->record($order->id, 'payment_method_changed', $from, $paymentMethod, $reason, $source);
+        }, attempts: 3);
+    }
+
     public function setSupplementDue(int $orderId, int $amount): void
     {
         if ($amount < 0) {

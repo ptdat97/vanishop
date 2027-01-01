@@ -1905,6 +1905,7 @@ POST /checkout/{cart}/orders security[cartToken,customerBearer,firstPartySession
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_status: string
     $.data.total: object
@@ -2937,6 +2938,7 @@ GET /me/orders security[customerBearer,firstPartySession]
     $.data[].payment|0.order.number: string
     $.data[].payment|0.retryable: boolean
     $.data[].payment|0.status: string
+    $.data[].payment|0.switchable_to_cod: boolean
     $.data[].payment|1: null
     $.data[].payment_method: string
     $.data[].payment_method_label: string|null
@@ -3190,6 +3192,7 @@ GET /me/orders/{order} security[customerBearer,firstPartySession]
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -3439,6 +3442,7 @@ POST /me/orders/{order}/cancel security[customerBearer,firstPartySession]
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -3950,6 +3954,7 @@ GET /orders/track security[]
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -4199,6 +4204,7 @@ GET /orders/{order} security[orderToken,customerBearer,firstPartySession]
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -4448,6 +4454,7 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -4596,6 +4603,68 @@ POST /orders/{order}/cancel security[orderToken,customerBearer,firstPartySession
     $.error.correlation_id: string|null optional
     $.error.details: object|array optional
     $.error.message: string
+POST /orders/{order}/payment/cod security[orderToken,customerBearer,firstPartySession]
+  200
+    $: object
+    $.data: object
+    $.data.action: object|null
+    $.data.action.instruction_labels: object|null
+    $.data.action.instruction_labels{}: string
+    $.data.action.instructions: object|null optional
+    $.data.action.instructions{}: string
+    $.data.action.qr: string|null optional
+    $.data.action.qr_image: string|null
+    $.data.action.type: string
+    $.data.action.url: string|null optional
+    $.data.amount: object
+    $.data.amount.amount: integer
+    $.data.amount.currency: string
+    $.data.amount.formatted: string
+    $.data.error: string|null optional
+    $.data.expires_at: string|null (date-time) optional
+    $.data.id: string
+    $.data.method: string
+    $.data.order: object
+    $.data.order.id: string
+    $.data.order.number: string
+    $.data.retryable: boolean
+    $.data.status: string
+    $.data.switchable_to_cod: boolean
+  401
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  409
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
 POST /orders/{order}/payment/retry security[orderToken,customerBearer,firstPartySession]
   200
     $: object
@@ -4622,6 +4691,7 @@ POST /orders/{order}/payment/retry security[orderToken,customerBearer,firstParty
     $.data.order.number: string
     $.data.retryable: boolean
     $.data.status: string
+    $.data.switchable_to_cod: boolean
   401
     $: object closed
     $.error: object closed
@@ -4772,6 +4842,7 @@ POST /orders/{order}/received security[orderToken,customerBearer,firstPartySessi
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -5035,6 +5106,7 @@ POST /orders/{order}/returns security[orderToken,customerBearer,firstPartySessio
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -5341,6 +5413,7 @@ POST /orders/{order}/returns/{return}/cancel security[orderToken,customerBearer,
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -5597,6 +5670,7 @@ POST /orders/{order}/returns/{return}/photos security[orderToken,customerBearer,
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -5860,6 +5934,7 @@ POST /orders/{order}/returns/{return}/shipped security[orderToken,customerBearer
     $.data.payment|0.order.number: string
     $.data.payment|0.retryable: boolean
     $.data.payment|0.status: string
+    $.data.payment|0.switchable_to_cod: boolean
     $.data.payment|1: null
     $.data.payment_method: string
     $.data.payment_method_label: string|null
@@ -6066,6 +6141,7 @@ GET /payments/{payment} security[]
     $.data.order.number: string
     $.data.retryable: boolean
     $.data.status: string
+    $.data.switchable_to_cod: boolean
   404
     $: object closed
     $.error: object closed

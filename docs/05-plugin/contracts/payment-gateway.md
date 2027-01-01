@@ -35,6 +35,7 @@ Cổng không có khả năng nào thì không cài interface đó (COD, chuyể
 | Bước | Core | Plugin |
 |---|---|---|
 | Liệt kê phương thức ở checkout | Gọi `isAvailable()` của mọi cổng bật trong scope, **bọc lỗi** (`Extensions::call`, circuit breaker 5 lỗi/phút → bỏ qua 5 phút); rồi hook `vani.checkout.payment_methods` | Trả `false` khi thiếu cấu hình, ngoài hạn mức số tiền, health check lỗi |
+| Khách đổi chuyển khoản sang trả khi nhận hàng | Chọn cổng `collectsOnDelivery` đầu tiên có `isAvailable()` đúng với đơn đã đặt; **không** gọi hook `vani.checkout.payment_methods` ([payment §4.1](../../10-payment/payment.md#41-đổi-chuyển-khoản-sang-trả-khi-nhận-hàng)) | Mọi giới hạn COD (số tiền, nơi giao) nằm trong `isAvailable()` |
 | Tạo payment | Trong transaction đặt hàng | — |
 | Khởi tạo thanh toán | Gọi `initiate()` **sau commit**; trả `payment.action` cho client | Trả `PaymentInitiation`: `none` / `redirect(url)` / `qr(qrPayload)` / `instructions([...])`. **Idempotent**: gọi lại cho cùng payment trả cùng kết quả |
 | Callback/IPN | Route chung `/api/payments/{code}/callback` (GET/POST, 600/phút/IP, không phiên/CSRF) → gọi `verifyCallback()` nếu cổng `ReceivesCallbacks`, không thì 404 | **Chỉ xác minh chữ ký + chuẩn hoá**, không ghi DB |

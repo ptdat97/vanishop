@@ -27,6 +27,12 @@ interface OrderTransitions
     public function setPaymentStatus(int $orderId, string $paymentStatus, string $reason, string $source): void;
 
     /**
+     * Đổi cách thanh toán của đơn (khách chuyển sang trả khi nhận hàng, hoặc tiền chuyển khoản về sau đó) — gọi bởi Payment.
+     * Ghi order_events.
+     */
+    public function setPaymentMethod(int $orderId, string $paymentMethod, string $reason, string $source): void;
+
+    /**
      * Phần đơn đã trả trước còn phải thu thêm khi giao (tổng đơn tăng sau khi trả, L117), 0 = không còn — gọi bởi Payment.
      */
     public function setSupplementDue(int $orderId, int $amount): void;

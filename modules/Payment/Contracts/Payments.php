@@ -90,7 +90,17 @@ interface Payments
     public function retry(int $orderId, ?string $gatewayCode = null): PaymentView;
 
     /**
-     * Nhân viên xác nhận đã nhận tiền (chuyển khoản thủ công). Idempotent.
+     * Khách đổi đơn chuyển khoản chưa trả sang trả khi nhận hàng: huỷ khoản chuyển khoản, tạo khoản thu khi giao cùng số tiền,
+     * bỏ hạn giữ hàng. Đơn vẫn chờ nhân viên xác nhận. Gọi lại thì trả khoản đã đổi. Đơn không còn chờ, đã thu, quá hạn, hết
+     * hàng giữ hoặc cổng thu khi giao không nhận đơn này → PaymentRejected.
+     *
+     * @throws PaymentRejected
+     */
+    public function switchToCod(int $orderId): PaymentView;
+
+    /**
+     * Nhân viên xác nhận đã nhận tiền (chuyển khoản thủ công). Idempotent. Nhận cả khoản chuyển khoản mà khách đã đổi sang trả
+     * khi nhận hàng, khi khoản thu khi giao chưa thu và cùng số tiền; vận đơn đã đặt ở hãng thì bị từ chối.
      */
     public function confirmManually(int $paymentId, string $note): void;
 

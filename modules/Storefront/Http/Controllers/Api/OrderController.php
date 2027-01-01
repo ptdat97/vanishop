@@ -125,6 +125,15 @@ final class OrderController
     }
 
     /**
+     * Đổi đơn chuyển khoản chưa trả sang trả khi nhận hàng (`payment.switchable_to_cod`). Trả khoản thanh toán mới; gửi lặp
+     * trả lại khoản đó.
+     */
+    public function switchToCod(Request $request, string $order, Payments $payments, PaymentPresenter $paymentPresenter): JsonResponse
+    {
+        return response()->json(['data' => $paymentPresenter->present($payments->switchToCod($this->authorized($request, $order)->id))]);
+    }
+
+    /**
      * Khách xác nhận đã nhận hàng (0.3.78, §3.11-1); `waive_returns` = không đổi trả đơn này.
      */
     public function confirmReceived(OrderReceivedRequest $request, string $order): JsonResponse

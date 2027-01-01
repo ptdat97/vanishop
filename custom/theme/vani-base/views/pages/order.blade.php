@@ -52,6 +52,18 @@
         </x-theme::alert>
     @endif
 
+    @if ($payment['switchable_to_cod'] ?? false)
+        {{-- Đổi chuyển khoản sang trả khi nhận hàng: mở ra mới thấy số tiền và nút xác nhận. Không cần JS. --}}
+        <details class="mb-6 rounded-theme bg-subtle p-4 text-sm" data-switch-to-cod>
+            <summary class="cursor-pointer font-medium text-foreground">{{ __('theme::order.switch_to_cod') }}</summary>
+            <form action="{{ vani_route('storefront.order.cod', $order['id']) }}" method="post" class="mt-3">
+                @csrf
+                <p class="mb-3">{{ __('theme::order.switch_to_cod_hint', ['amount' => $payment['amount']['formatted'] ?? '']) }}</p>
+                <x-theme::button type="submit" size="sm">{{ __('theme::order.switch_to_cod_confirm') }}</x-theme::button>
+            </form>
+        </details>
+    @endif
+
     <x-vani::hook-slot name="vani.storefront.order.before_summary" :args="[$order]" />
     @include('theme::partials.order-summary')
     @include('theme::partials.order-receipt')

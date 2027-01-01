@@ -68,6 +68,7 @@ return [
     'return_photos_added' => 'Your photos have been added to the return request.',
     'return_shipped' => 'Thanks — we have noted that you shipped the items back. We will let you know when they arrive.',
     'payment_restarted' => 'A new payment request has been created. Follow the instructions below.',
+    'switched_to_cod' => 'Switched to cash on delivery. We will confirm your order before shipping it.',
     'order_received' => 'Thanks for confirming you received your order.',
     'payment_return_paid' => 'Payment successful. Thank you!',
     'payment_return_pending' => 'Waiting for the payment gateway to confirm. Your order status will update shortly.',

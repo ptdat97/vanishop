@@ -43,6 +43,24 @@ final class PaymentRejected extends BusinessRuleViolation
         return new self('payment.expired', 409, __('payment::messages.expired'));
     }
 
+    /** Đổi sang trả khi nhận hàng: đơn không còn chờ, đã thu tiền hoặc hàng giữ đã nhả. */
+    public static function cannotSwitchToCod(): self
+    {
+        return new self('payment.cannot_switch_to_cod', 409, __('payment::messages.cannot_switch_to_cod'));
+    }
+
+    /** Không có cổng thu khi giao nào nhận đơn này (tắt, vượt số tiền tối đa, nơi giao). */
+    public static function codUnavailable(): self
+    {
+        return new self('payment.cod_unavailable', 422, __('payment::messages.cod_unavailable'));
+    }
+
+    /** Tiền chuyển khoản về sau khi đơn đã đổi sang trả khi nhận hàng, mà khoản thu khi giao đã thu một phần. */
+    public static function codPartlyCollected(): self
+    {
+        return new self('payment.cod_partly_collected', 409, __('payment::messages.cod_partly_collected'));
+    }
+
     public static function captureFailed(string $gatewayMessage): self
     {
         return new self('payment.capture_failed', 502, __('payment::messages.capture_failed'), ['gateway_message' => $gatewayMessage]);

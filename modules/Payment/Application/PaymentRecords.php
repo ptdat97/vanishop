@@ -38,6 +38,7 @@ final class PaymentRecords
         private readonly GatewayRegistry $gateways,
         private readonly OrderReader $orders,
         private readonly Reconciliations $reconciliations,
+        private readonly CodOffer $codOffer,
     ) {}
 
     /**
@@ -143,6 +144,7 @@ final class PaymentRecords
             actionError: $actionError,
             retryable: $payment->status->canRetry()
                 && ($payment->expires_at === null || $payment->expires_at->isFuture()) && $this->online($payment->gateway_code),
+            switchableToCod: $this->codOffer->open($payment, $order),
         );
     }
 }

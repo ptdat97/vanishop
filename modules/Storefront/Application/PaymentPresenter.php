@@ -37,6 +37,7 @@ final class PaymentPresenter
             ],
             'error' => $view->actionError,
             'retryable' => $view->retryable,
+            'switchable_to_cod' => $view->switchableToCod,
             'order' => ['id' => $view->orderPublicId, 'number' => $view->orderNumber],
         ];
     }

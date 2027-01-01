@@ -90,8 +90,7 @@ final class PaymentController
                 'refunded_amount' => $payment->refunded_amount,
                 'created_at' => StoreClock::format($payment->created_at),
                 'expires_at' => StoreClock::format($payment->expires_at),
-                'can_confirm' => in_array($payment->status, [PaymentStatus::Pending, PaymentStatus::Failed, PaymentStatus::Expired], true)
-                    && ($gateways->get($payment->gateway_code)?->capabilities()->manualConfirmation ?? false),
+                'can_confirm' => $service->canConfirmManually($payment),
                 'can_collect' => $service->canCollectCodManually($payment),
                 'can_capture' => $payment->status === PaymentStatus::Authorized && $gateways->get($payment->gateway_code) instanceof CapturesLater,
                 'can_refund' => $payment->status->hasCollected() && $payment->refundable() > 0,

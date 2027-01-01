@@ -22,5 +22,7 @@ final readonly class PaymentView
         public ?string $actionError = null,
         /** Khách bấm "Thanh toán lại" được (0.3.75): đang chờ/lỗi, còn hạn, cổng online. */
         public bool $retryable = false,
+        /** Khách đổi được sang trả khi nhận hàng (`Payments::switchToCod()`): chuyển khoản chưa trả, còn hạn, cổng thu khi giao nhận đơn này. */
+        public bool $switchableToCod = false,
     ) {}
 }

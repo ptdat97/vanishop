@@ -195,14 +195,14 @@ Trang trợ giúp công khai, tra ngày 2026-12-30: [link giỏ hàng](https://h
 
 ### 8.1 Cách khảo sát
 
-Khác §6 (chỉ đọc tài liệu công khai), lần này Owner yêu cầu xem trực tiếp `~/Ecommerce/shopware/src/Core` (MIT). Phiên nghiên cứu chỉ ghi khái niệm và hành vi bằng lời; không chép code, tên class, tên bảng hay chuỗi. Theo [clean-room §3](../01-principles/clean-room-license.md#3-quy-trình-clean-room), phiên đã đọc không viết code cho W1–W4: người code chỉ đọc mục này. Riêng W1 là ngoại lệ do Owner cho phép ([clean-room §7](../01-principles/clean-room-license.md#7-lưu-trữ-mã-nguồn-tham-khảo)). Cột "VaniShop hiện có" đối chiếu bằng cách đọc code, chưa chạy thử.
+Khác §6 (chỉ đọc tài liệu công khai), lần này Owner yêu cầu xem trực tiếp `~/Ecommerce/shopware/src/Core` (MIT). Phiên nghiên cứu chỉ ghi khái niệm và hành vi bằng lời; không chép code, tên class, tên bảng hay chuỗi. Theo [clean-room §3](../01-principles/clean-room-license.md#3-quy-trình-clean-room), phiên đã đọc không viết code cho W1–W4: người code chỉ đọc mục này. Riêng W1 và W2 là ngoại lệ do Owner cho phép ([clean-room §7](../01-principles/clean-room-license.md#7-lưu-trữ-mã-nguồn-tham-khảo)). Cột "VaniShop hiện có" đối chiếu bằng cách đọc code, chưa chạy thử.
 
 ### 8.2 Đề xuất
 
 | # | Shopware làm gì | VaniShop hiện có | Đề xuất | Owner quyết |
 |---|---|---|---|---|
 | W1 | Chuyển bản sao dữ liệu sang chế độ thử, trong đó tắt gửi mail | SMTP nhập ở Admin nằm trong DB và thắng `.env`. Chép DB thật sang bản thử cùng `APP_KEY` thì email vẫn tới khách, dù đặt `MAIL_MAILER=log` | **Chặn gửi tin thật ngoài production** (§8.3) | ✅ Duyệt, xong |
-| W2 | Khách đổi cách thanh toán sau khi đặt, khi đơn chưa trả | `Payments::retry()` chỉ nhận cổng online. Khách chọn chuyển khoản rồi muốn trả khi nhận hàng phải huỷ và đặt lại | **Chuyển đơn chưa trả từ chuyển khoản sang COD** (§8.4) | ✅ Duyệt, chưa làm |
+| W2 | Khách đổi cách thanh toán sau khi đặt, khi đơn chưa trả | `Payments::retry()` chỉ nhận cổng online. Khách chọn chuyển khoản rồi muốn trả khi nhận hàng phải huỷ và đặt lại | **Chuyển đơn chưa trả từ chuyển khoản sang COD** (§8.4) | ✅ Duyệt, xong |
 | W3 | Ẩn hàng xả kho đã hết khỏi danh sách | Danh mục và tìm kiếm không lọc theo tồn. Bộ lọc size tính cả SKU đã hết | Ô lọc "Còn hàng" dùng cột `product_listing.in_stock`. Cột này theo sản phẩm; lọc đúng từng size phải thiết kế riêng | Chờ nhu cầu |
 | W4 | Tính khoảng ngày giao theo phương thức giao và ngày hàng về | `ShippingOption` chỉ có mã, tên, phí | Một ô chữ ở cài đặt phí giao ("2–4 ngày làm việc"), hiện ở checkout và trang đơn. Không tính ngày | Chờ nhu cầu |
 
@@ -241,13 +241,15 @@ Mua lại từ đơn cũ giữ theo S7 (§7.2).
 
 ### 8.4 Đặc tả W2: chuyển đơn chưa trả từ chuyển khoản sang COD
 
+> **Implemented** (2027-01-01): `Payments::switchToCod()`. Mô tả hiện hành: [payment §4.1](../10-payment/payment.md#41-đổi-chuyển-khoản-sang-trả-khi-nhận-hàng).
+
 **Mục tiêu:** khách đổi ý vẫn giữ được đơn, giá, mã giảm giá và hàng đang giữ.
 
 **Điều kiện (kiểm lại ở máy chủ khi bấm)**
 
 - Đơn còn `pending`, chưa có khoản nào từng thu hoặc đang giữ tiền.
 - Khoản hiện tại thuộc cổng xác nhận tay (`manualConfirmation`), còn `pending` và chưa quá hạn.
-- Có cổng thu khi giao (`collectsOnDelivery`) đang bật, nhận tiền tệ của đơn và `isAvailable()` với ngữ cảnh của chính đơn (số tiền, nơi giao). Filter `vani.checkout.payment_methods` cũng phải được tôn trọng.
+- Có cổng thu khi giao (`collectsOnDelivery`) đang bật, nhận tiền tệ của đơn và `isAvailable()` với ngữ cảnh của chính đơn (số tiền, nơi giao). Filter `vani.checkout.payment_methods` không gọi ở bước này (Owner chốt): filter cần `Totals` của checkout và chưa plugin nào dùng.
 - Chỉ một chiều. Không đổi COD sang chuyển khoản, không thêm lựa chọn cổng.
 
 **Khi khách xác nhận**, trong một transaction, khoá các khoản của đơn theo cùng thứ tự với `retry()`:
@@ -266,12 +268,12 @@ Mua lại từ đơn cũ giữ theo S7 (§7.2).
 |---|---|
 | Nhân viên xác nhận đã nhận tiền cùng lúc khách bấm chuyển | Bên giữ khoá trước thắng. Đã thu thì lượt chuyển bị từ chối |
 | Lệnh hết hạn thanh toán chạy cùng lúc | Chỉ một trong hai xảy ra: đơn bị huỷ, hoặc thành COD |
-| Khách đã chuyển khoản trước đó, tiền thấy sau khi đổi | Xác nhận trên khoản cũ: đơn `paid`, khoản COD bị huỷ (cơ chế lượt thắng hiện có). **Vận đơn đã tạo phải về thu hộ 0 đ, hoặc báo nhân viên nếu đã giao hãng**; hiện chưa kiểm phần này |
+| Khách đã chuyển khoản trước đó, tiền thấy sau khi đổi | Nhân viên xác nhận trên khoản cũ: đơn `paid`, khoản COD bị huỷ, vận đơn chưa đặt ở hãng dựng lại với thu hộ 0 đ. Vận đơn đã đặt ở hãng hoặc rời kho → từ chối |
 
-**Cần chốt khi bắt đầu code**
+**Đã chốt khi code**
 
-- `Ordering` chưa có lệnh đổi phương thức thanh toán của đơn, và điều kiện phương thức khả dụng nằm ở `Checkout`, sau `Payment` trong thứ tự phụ thuộc. Đề xuất: `Checkout` điều phối; `Ordering` và `Payment` mỗi bên thêm một lệnh vào contract. Theo [contract-changes](../../.ai/workflows/contract-changes.md).
-- Event mới cho việc đổi phương thức: chỉ thêm khi có nơi nghe (tin báo khách, Integration).
+- `Payment` điều phối, không phải `Checkout`: bỏ filter thì mọi điều kiện đều nằm trong tầm của `Payment`. `Ordering` thêm `OrderTransitions::setPaymentMethod()`.
+- Event mới chỉ có `LateTransferRecorded` (trong transaction, `Fulfillment` nghe). Không có tin báo khách hay event tích hợp cho việc đổi phương thức.
 
 **Xong khi có test:** đường chính, từng điều kiện từ chối, gửi lặp, hai tình huống chạy đồng thời (MySQL, `tests/Concurrency`), tiền về muộn khi đã có vận đơn, và khách không mở được đơn của người khác.
 

@@ -13,7 +13,6 @@ use Modules\Payment\Application\GatewayRegistry;
 use Modules\Payment\Application\PaymentService;
 use Modules\Payment\Application\RefundAccountBook;
 use Modules\Payment\Application\RefundApprovals;
-use Modules\Payment\Domain\PaymentStatus;
 use Modules\Payment\Domain\RefundStatus;
 use Modules\Payment\Persistence\Models\Payment;
 use Modules\Payment\Persistence\Models\Refund;
@@ -50,8 +49,7 @@ final class OrderPaymentPanel
                 $rows[] = ['label' => __('payment::texts.order_payment_panel.refunded'), 'value' => $money($payment->refunded_amount).($pendingRefunds->isNotEmpty() ? __('payment::texts.order_payment_panel.awaiting_payout').$money((int) $pendingRefunds->sum('amount')).')' : '')];
             }
 
-            if (Gate::allows('payments.confirm') && ($gateway?->capabilities()->manualConfirmation ?? false)
-                && in_array($payment->status, [PaymentStatus::Pending, PaymentStatus::Failed, PaymentStatus::Expired], true)) {
+            if (Gate::allows('payments.confirm') && $this->payments->canConfirmManually($payment)) {
                 $actions[] = ['key' => "{$payment->id}-confirm", 'label' => __('payment::texts.order_payment_panel.confirm_money_received'), 'url' => "{$base}/{$payment->id}/confirm", 'primary' => true, 'tone' => 'primary',
                     'fields' => [['key' => 'note', 'label' => __('payment::texts.order_payment_panel.note_bank_transaction_id_checked'), 'required' => true]]];
             }
