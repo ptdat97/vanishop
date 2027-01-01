@@ -7,12 +7,12 @@ namespace Modules\Shared\Application;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Events\SettingChanged;
 use Modules\Shared\Persistence\Models\SettingRecord;
+use Modules\Shared\Support\VersionedCache;
 use Throwable;
 
 /**
@@ -45,11 +45,7 @@ final class DatabaseSettings implements Settings
      */
     public static function invalidate(Cache $cache): void
     {
-        try {
-            $cache->forever(self::VERSION_KEY, Str::random(16));
-        } catch (Throwable) {
-            // Chưa có store (lúc cài đặt) — không có gì để bỏ.
-        }
+        VersionedCache::rotateVersion($cache, self::VERSION_KEY);
     }
 
     public function get(string $namespace, string $key, mixed $default = null): mixed
@@ -126,11 +122,7 @@ final class DatabaseSettings implements Settings
     private function cachedRows(string $namespace): array
     {
         try {
-            $version = $this->version ?? $this->cache->get(self::VERSION_KEY);
-            if (! is_string($version)) {
-                $this->cache->add(self::VERSION_KEY, Str::random(16));
-                $version = (string) $this->cache->get(self::VERSION_KEY);
-            }
+            $version = $this->version ?? VersionedCache::version($this->cache, self::VERSION_KEY);
             $this->version = $version;
 
             return $this->cache->remember("vani:settings:{$version}:{$namespace}", self::TTL_SECONDS, fn (): array => $this->rows($namespace));
@@ -144,8 +136,9 @@ final class DatabaseSettings implements Settings
      */
     private function rows(string $namespace): array
     {
-        return SettingRecord::query()->where('namespace', $namespace)->get(['key', 'value', 'encrypted'])
-            ->map(fn (SettingRecord $row): array => ['key' => (string) $row->key, 'value' => (string) $row->value, 'encrypted' => (bool) $row->encrypted])
+        // Query builder, không Eloquent: đường dẫn Admin đọc cài đặt trước khi Eloquent có kết nối (callback `booting`).
+        return DB::table('settings')->where('namespace', $namespace)->get(['key', 'value', 'encrypted'])
+            ->map(fn (object $row): array => ['key' => (string) $row->key, 'value' => (string) $row->value, 'encrypted' => (bool) $row->encrypted])
             ->values()->all();
     }
 

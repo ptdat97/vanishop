@@ -60,7 +60,7 @@ custom/plugin/<Name>/                  # namespace Plugin\<Name>\
 | `vani:plugin:doctor [--json]` | — | Báo version chờ nâng, migration chờ, plugin lỗi, thiếu manifest/provider, không tương thích; exit 1 khi có lỗi |
 | `vani:plugin:uninstall <id> [--purge]` | Đã tắt; không còn plugin phụ thuộc đã cài | Mặc định **giữ bảng**. `--purge`: chạy `down()` theo thứ tự ngược |
 
-Sau mỗi thay đổi trạng thái: dựng lại `bootstrap/cache/vanishop-plugins.php`, xoá cache trạng thái bật (`vani:plugins:enabled`). Plugin `installed`/`disabled` vẫn được `register()` (để route Admin cấu hình, webhook chạy được) nhưng listener/implementation **không có hiệu lực**. Plugin `failed` không được nạp.
+Sau mỗi thay đổi trạng thái: dựng lại `bootstrap/cache/vanishop-plugins.php`, đổi phiên bản cache trạng thái bật (`vani:plugins:state`). Plugin `installed`/`disabled` vẫn được `register()` (để route Admin cấu hình, webhook chạy được) nhưng listener/implementation **không có hiệu lực**. Plugin `failed` không được nạp.
 
 Plugin chỉ vào hệ thống qua **mã nguồn + CI**, không upload qua Admin ([ADR-026](../../19-adr/ADR-026-plugin-deploy-via-code.md)).
 

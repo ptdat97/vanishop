@@ -111,7 +111,7 @@ Lưu trữ trạng thái: `plugins(id, version, status, installed_at, last_error
 
 Plugin hiện được **bật/tắt ở phạm vi toàn cửa hàng**. Không có scope `brand`/`channel`, bảng `plugin_scopes` hay tham số `--scope` ([ADR-028](../19-adr/ADR-028-single-store-brand-as-catalog.md)).
 
-Danh sách plugin đang bật được cache trong **cache store dùng chung** (`vani:plugins:enabled`, xoá mỗi khi install/enable/disable/failed), nên request/job không truy vấn bảng `plugins`. Production nhiều server phải dùng store dùng chung (`database`/`redis`), không dùng `file`/`array`. Trong một request/job, danh sách implementation của mỗi tag được ghi nhớ.
+Danh sách plugin đang bật được cache trong **cache store dùng chung** (`vani:plugins:state`, kèm phiên bản đổi mỗi khi install/enable/disable/failed), nên request/job không truy vấn bảng `plugins`. Production nhiều server phải dùng store dùng chung (`database`/`redis`), không dùng `file`/`array`. Trong một request/job, danh sách implementation của mỗi tag được ghi nhớ.
 
 ## 5. CLI
 

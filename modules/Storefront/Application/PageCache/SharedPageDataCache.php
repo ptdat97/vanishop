@@ -55,15 +55,14 @@ final class SharedPageDataCache implements SharedPageData
         }
 
         $generation = $this->store->renderGeneration();
-        $before = $this->tags->tags();
         $uncacheable = $this->tags->uncacheableReason();
-        [$value, $expiresAt] = PublicPageExpiry::capture(request(), $compute);
+        [[$value, $expiresAt], $tags] = $this->tags->capture(fn (): array => PublicPageExpiry::capture(request(), $compute));
         self::assertPlain($value, $key);
         if ($uncacheable === null && $this->tags->uncacheableReason() !== null) {
             return $value;
         }
 
-        $entry = ['value' => $value, 'tags' => array_values(array_diff($this->tags->tags(), $before)), 'expires_at' => $expiresAt];
+        $entry = ['value' => $value, 'tags' => $tags, 'expires_at' => $expiresAt];
         $this->memo[$key] = $entry;
         $ttl = min((int) config('vanishop.storefront.page_cache.ttl', 3600), ($expiresAt ?? PHP_INT_MAX) - $now);
         if ($ttl > 0) {

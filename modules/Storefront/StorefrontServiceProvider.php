@@ -123,7 +123,8 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->app->bind(MenuLinks::class, MenuLinkReader::class);
         $this->app->bind(MailLayout::class, MailTheme::class);
         $this->app->bind(PageSeo::class, PageAlternates::class);
-        $this->app->singleton(Themes::class, fn (Application $app): Themes => new Themes(
+        // Scoped vì giữ `Settings` (cũng scoped): singleton làm worker dùng mãi theme và màu của job đầu tiên.
+        $this->app->scoped(Themes::class, fn (Application $app): Themes => new Themes(
             (string) config('vanishop.storefront.themes_path'),
             $app->make(Settings::class),
             Themes::BASE,

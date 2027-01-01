@@ -195,9 +195,10 @@ final class PageCacheStore
         $this->guard(fn (): bool => $this->cache->put(self::sharedKey($key, $generation), $entry, $ttl), false);
     }
 
+    /** Mã bản build trong khoá: lúc deploy, bản cũ và bản mới cùng chạy không đọc dữ liệu dựng bằng code của nhau. */
     private static function sharedKey(string $key, mixed $generation): string
     {
-        return self::SHARED_KEY.md5($key.'|'.serialize($generation));
+        return self::SHARED_KEY.md5($key.'|'.PageCacheKey::build().'|'.serialize($generation));
     }
 
     /**

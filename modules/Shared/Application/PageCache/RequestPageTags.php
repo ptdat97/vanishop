@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Shared\Application\PageCache;
 
+use Closure;
 use Modules\Shared\Contracts\PageCacheTags;
 
 /**
@@ -38,6 +39,29 @@ final class RequestPageTags implements PageCacheTags
     public function reset(): void
     {
         [$this->tags, $this->uncacheable] = [[], null];
+    }
+
+    /**
+     * Chạy `$run` với bộ tag riêng: trả kết quả và **mọi** tag `$run` ghi, kể cả tag trang đã có từ trước; tag của trang vẫn
+     * là tag của cả hai. Dùng khi lưu dữ liệu để dùng lại ở trang khác (giống `PublicPageExpiry::capture()`).
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $run
+     * @return array{0: T, 1: list<string>}
+     */
+    public function capture(Closure $run): array
+    {
+        $outer = $this->tags;
+        $this->tags = [];
+        try {
+            $result = $run();
+            $own = $this->tags();
+        } finally {
+            $this->tags = $outer + $this->tags;
+        }
+
+        return [$result, $own];
     }
 
     public function uncacheable(string $reason): void

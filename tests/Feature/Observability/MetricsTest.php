@@ -169,7 +169,7 @@ it('thẻ Cache của Pulse bỏ khoá mọi request đều đọc, vẫn ghi kh
     $recorder = app(CacheInteractions::class);
     foreach ([
         'vani:page-cache:processed-at', 'vani:page-cache:tag:product:1', 'vani:page:0a1b2c', 'vani:settings:version',
-        'vani:settings:AbCdEfGh12345678:core', 'vani:plugins:enabled', 'vani:plugin-breaker:vani.cod:open',
+        'vani:settings:AbCdEfGh12345678:core', 'vani:plugins:state', 'vani:plugins:state:version', 'vani:admin-path:state', 'vani:plugin-breaker:vani.cod:open',
         'catalog:listing:version', 'vani:recent:42',
     ] as $key) {
         $recorder->record(new CacheHit('array', $key, 1));

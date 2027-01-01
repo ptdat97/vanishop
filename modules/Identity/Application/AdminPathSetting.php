@@ -13,6 +13,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Support\AdminPath;
 use Modules\Shared\Support\InstalledLocales;
 use Modules\Shared\Support\RouteCache;
+use Modules\Shared\Support\VersionedCache;
 use Throwable;
 
 /**
@@ -27,7 +28,7 @@ final class AdminPathSetting
 
     public const string SETTING = 'security.admin_path';
 
-    private const string CACHE_KEY = 'vani:admin-path';
+    private const string CACHE_KEY = 'vani:admin-path:state';
 
     private const int TTL_SECONDS = 86400;
 
@@ -38,7 +39,7 @@ final class AdminPathSetting
     {
         try {
             // Hạn 1 ngày làm lưới an toàn khi sót chỗ xoá cache (§6b L61).
-            $path = Cache::remember(self::CACHE_KEY, self::TTL_SECONDS, fn (): string => (string) ($this->settings->get('core', self::SETTING) ?? self::DEFAULT));
+            $path = VersionedCache::remember(Cache::store(), self::CACHE_KEY, self::TTL_SECONDS, fn (): string => (string) ($this->settings->get('core', self::SETTING) ?? self::DEFAULT));
         } catch (Throwable) {
             return self::DEFAULT;
         }
@@ -73,7 +74,7 @@ final class AdminPathSetting
         } else {
             $this->settings->set('core', self::SETTING, $path);
         }
-        Cache::forget(self::CACHE_KEY);
+        VersionedCache::rotate(Cache::store(), self::CACHE_KEY);
         app(AuditLogger::class)->record('identity.admin_path.changed', 'staff', $actorId ?? 0, ['from' => $previous, 'to' => $path]);
 
         RouteCache::rebuildIfCached();

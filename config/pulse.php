@@ -149,7 +149,8 @@ return [
                 '/^vani:page:/',
                 '/^vani:page-cache:/',
                 '/^vani:settings:/',
-                '/^vani:plugins:enabled$/',
+                '/^vani:plugins:state(:version)?$/',
+                '/^vani:admin-path:state(:version)?$/',
                 '/^vani:plugin-breaker:/',
             ],
             'groups' => [

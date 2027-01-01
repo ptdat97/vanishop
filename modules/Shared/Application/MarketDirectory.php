@@ -6,13 +6,13 @@ namespace Modules\Shared\Application;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Modules\Shared\Contracts\Data\Market;
 use Modules\Shared\Contracts\Markets;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Persistence\Models\MarketRecord;
 use Modules\Shared\Support\StoreCurrency;
 use Modules\Shared\Support\StoreLocale;
+use Modules\Shared\Support\VersionedCache;
 use RuntimeException;
 use Throwable;
 
@@ -99,11 +99,7 @@ final class MarketDirectory implements Markets
 
     public static function invalidate(Cache $cache): void
     {
-        try {
-            $cache->forever(self::VERSION_KEY, Str::random(16));
-        } catch (Throwable) {
-            // Chưa có store (lúc cài đặt) — không có gì để bỏ.
-        }
+        VersionedCache::rotateVersion($cache, self::VERSION_KEY);
     }
 
     /**
@@ -112,11 +108,7 @@ final class MarketDirectory implements Markets
     private function cachedRows(): array
     {
         try {
-            $version = $this->cache->get(self::VERSION_KEY);
-            if (! is_string($version)) {
-                $this->cache->add(self::VERSION_KEY, Str::random(16));
-                $version = (string) $this->cache->get(self::VERSION_KEY);
-            }
+            $version = VersionedCache::version($this->cache, self::VERSION_KEY);
 
             return $this->cache->remember("vani:markets:{$version}", self::TTL_SECONDS, fn (): array => $this->rows());
         } catch (Throwable) {

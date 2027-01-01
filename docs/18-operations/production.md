@@ -518,6 +518,7 @@ php artisan vani:production:check       # mã thoát 1 → dừng deploy và xem
 ln -sfn releases/<mới> current          # chuyển traffic
 sudo systemctl reload php8.4-fpm        # xoá OPcache của bản cũ
 php artisan horizon:terminate           # nhiều node (Horizon); một node: php artisan queue:restart
+php artisan vani:page-cache:invalidate --all   # sau khi chuyển traffic (lưu ý 14)
 # Sau khi worker khởi động lại, kiểm tra từ release đang phục vụ (queue_worker: Horizon chạy, hoặc job queue database không chờ quá VANI_ALERT_QUEUE_WAIT):
 php artisan vani:production:check --runtime
 curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
@@ -544,6 +545,7 @@ curl -fsS -H "X-Health-Token: $TOKEN" https://ten-mien/health
 11. **Không đổi `APP_KEY`** trên hệ thống đang chạy: secret plugin lưu mã hoá trong Cấu hình sẽ không đọc được.
 12. **Upload ảnh tối đa 10 MB/ảnh**: đặt `client_max_body_size` (Nginx) và `upload_max_filesize`/`post_max_size` (PHP) ≥ 12M, lớn hơn nếu upload nhiều ảnh một lần. **Video** (Thư viện ảnh, 0.3.91) giới hạn riêng `VANI_MEDIA_MAX_VIDEO_KB` (mặc định 100 MB): Nginx/PHP phải ≥ giới hạn này, nếu không request bị chặn trước khi tới ứng dụng. Mẫu ở §4.2 và §7 đã đủ cho cả video.
 13. **Đóng băng deploy** 48 giờ trước và trong các đợt sale lớn ([operations §9](operations.md)).
+14. **Xoá cache trang sau khi chuyển `current`.** `php artisan optimize` đã xoá một lần, nhưng lúc đó bản cũ còn phục vụ nên CDN có thể lưu lại HTML của bản cũ, trỏ tới file JS/CSS mà bản mới không có. Lần xoá thứ hai chạy khi chỉ còn bản mới trả trang.
 
 ### Nâng qua migration đổi định dạng bộ sưu tập
 
@@ -683,7 +685,7 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 
 ## 8. Rollback
 
-- Giữ 5 release gần nhất. Mỗi thư mục release chứa sẵn cặp Core + plugin của nó nên hai bên lùi cùng nhau; không lùi riêng `custom/plugin`. Rollback = trỏ `current` về release trước, `php artisan optimize` trong release đó, reload PHP-FPM, `horizon:terminate`.
+- Giữ 5 release gần nhất. Mỗi thư mục release chứa sẵn cặp Core + plugin của nó nên hai bên lùi cùng nhau; không lùi riêng `custom/plugin`. Rollback = trỏ `current` về release trước, `php artisan optimize` trong release đó, reload PHP-FPM, `horizon:terminate`, rồi `php artisan vani:page-cache:invalidate --all` (§5 lưu ý 14).
 - Chỉ rollback binary khi release đích đã được kiểm với schema và dữ liệu đang có. Release đi qua chuyển đổi dữ liệu không tương thích dùng mốc cutover và phương án phục hồi ở [quy trình bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 - Plugin vừa bật gây lỗi: `vani:plugin:disable <id>`. Còn giao dịch dở (thanh toán chờ, vận đơn đang giao) thì lệnh từ chối: dùng `--drain` (ngừng nhận giao dịch mới, tự tắt khi xong) hoặc `--force --yes` (tắt ngay, có audit).
 

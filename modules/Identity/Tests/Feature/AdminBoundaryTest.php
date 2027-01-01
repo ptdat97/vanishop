@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Cache;
@@ -10,6 +11,7 @@ use Modules\Identity\Application\RecordStaffLogin;
 use Modules\Identity\Persistence\Models\AuditLog;
 use Modules\Identity\Persistence\Models\StaffUser;
 use Modules\Shared\Contracts\Settings;
+use Modules\Shared\Support\VersionedCache;
 
 /**
  * Đặt biến môi trường cho lần boot kế tiếp. Repository env của Laravel là static và nhớ các biến nó đã nạp
@@ -35,7 +37,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
-    Cache::store('file')->forget('vani:admin-path');
+    Cache::store('file')->deleteMultiple(['vani:admin-path:state', 'vani:admin-path:state:version']);
     // Trả lại đúng giá trị trước test (phpunit.xml đặt `array`) — bỏ hẳn biến thì test sau đọc CACHE_STORE của .env.
     setBootEnv('CACHE_STORE', $this->bootCacheStore);
 });
@@ -43,7 +45,8 @@ afterEach(function () {
 it('khởi động dùng đường dẫn Admin đã lưu: route Admin, Horizon, Pulse dưới đường dẫn mới', function () {
     // SQLite in-memory không sống qua refreshApplication → đặt sẵn giá trị đã lưu vào cache (đường đọc lúc khởi động).
     setBootEnv('CACHE_STORE', 'file');
-    Cache::store('file')->forever('vani:admin-path', 'quan-tri-7f3k');
+    VersionedCache::rotate(Cache::store('file'), 'vani:admin-path:state'); // tiến trình khác có thể đã ghi
+    VersionedCache::remember(Cache::store('file'), 'vani:admin-path:state', 3600, fn (): string => 'quan-tri-7f3k');
     $this->refreshApplication();
     $this->withoutVite(); // app mới: tắt Vite lại như TestCase::setUp (không phụ thuộc public/build)
     $this->artisan('migrate', ['--force' => true])->assertSuccessful(); // DB in-memory của app mới trống; trang 404 đọc bảng settings
@@ -56,9 +59,23 @@ it('khởi động dùng đường dẫn Admin đã lưu: route Admin, Horizon, 
         ->and(config('pulse.path'))->toBe('quan-tri-7f3k/system/pulse');
 });
 
+it('cache trống lúc khởi động: vẫn đọc được đường dẫn đã lưu dù Eloquent chưa có kết nối', function () {
+    app(Settings::class)->set('core', AdminPathSetting::SETTING, 'quan-tri-7f3k');
+    Cache::flush();
+    app()->forgetScopedInstances();
+    Model::unsetConnectionResolver(); // callback `booting` chạy trước DatabaseServiceProvider::boot()
+
+    try {
+        expect(app(AdminPathSetting::class)->current())->toBe('quan-tri-7f3k');
+    } finally {
+        Model::setConnectionResolver(app('db'));
+    }
+});
+
 it('giá trị đã lưu không hợp lệ hoặc trùng đường dẫn dành riêng → dùng mặc định "admin"', function () {
     setBootEnv('CACHE_STORE', 'file');
-    Cache::store('file')->forever('vani:admin-path', 'api');
+    VersionedCache::rotate(Cache::store('file'), 'vani:admin-path:state'); // tiến trình khác có thể đã ghi
+    VersionedCache::remember(Cache::store('file'), 'vani:admin-path:state', 3600, fn (): string => 'api');
     $this->refreshApplication();
 
     expect(config('vanishop.admin.path'))->toBe('admin');

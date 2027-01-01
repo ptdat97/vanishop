@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Support\LocalizedUrls;
 use Modules\Storefront\Contracts\LinkType;
+use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Persistence\Category;
 
 /**
@@ -50,6 +52,7 @@ final class ArticleCategoryLinkType implements LinkType
     public function resolve(array $values, string $locale): array
     {
         $ids = array_map('intval', array_filter($values, $this->accepts(...)));
+        app(PageCacheTags::class)->add(...array_map(fn (int $id): string => CmsServiceProvider::TAG_CATEGORY.$id, array_values($ids)));
 
         return $ids === [] ? [] : Category::query()->withTexts($locale)->whereIn('id', $ids)->get()
             ->mapWithKeys(fn (Category $category): array => [(string) $category->id => ['url' => LocalizedUrls::route('storefront.p.vani-cms.post', $category->slugIn($locale), $locale), 'label' => (string) $category->text('name', $locale)]])

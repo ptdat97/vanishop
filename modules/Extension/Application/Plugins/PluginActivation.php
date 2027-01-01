@@ -8,13 +8,14 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Cache;
 use Modules\Extension\Domain\Plugin\PluginStatus;
 use Modules\Extension\Persistence\Models\PluginRecord;
+use Modules\Shared\Support\VersionedCache;
 
 /**
  * Plugin có đang bật không. Plugin bật/tắt cho cả cửa hàng (ADR-028) — không có phạm vi brand/kênh.
  */
 final class PluginActivation
 {
-    private const string CACHE_KEY = 'vani:plugins:enabled';
+    private const string CACHE_KEY = 'vani:plugins:state';
 
     private const int TTL_SECONDS = 86400;
 
@@ -50,11 +51,11 @@ final class PluginActivation
     }
 
     /**
-     * Gọi khi trạng thái plugin đổi (PluginManager): xoá cache dùng chung.
+     * Gọi khi trạng thái plugin đổi (PluginManager): bỏ cache dùng chung. Đổi trạng thái không chạy trong transaction (có migration).
      */
     public static function forgetCache(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        VersionedCache::rotate(Cache::store(), self::CACHE_KEY);
     }
 
     /** Tăng mỗi lần flush — ScopedExtensions dùng để biết kết quả `tagged()` đã ghi nhớ có còn đúng. */
@@ -76,7 +77,7 @@ final class PluginActivation
 
         try {
             // Hạn 1 ngày làm lưới an toàn: sót một chỗ forgetCache() thì tối đa một ngày sau tự đọc lại DB (§6b L61).
-            $ids = Cache::remember(self::CACHE_KEY, self::TTL_SECONDS, fn (): array => PluginRecord::query()
+            $ids = VersionedCache::remember(Cache::store(), self::CACHE_KEY, self::TTL_SECONDS, fn (): array => PluginRecord::query()
                 ->whereIn('status', [PluginStatus::Enabled, PluginStatus::Draining])
                 ->get(['id', 'status'])
                 ->mapWithKeys(fn (PluginRecord $record): array => [(string) $record->id => $record->status->value])

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Storefront\Contracts\LinkType;
 use Plugin\Cms\Persistence\Content;
 
@@ -19,6 +20,9 @@ abstract class ContentLinkType implements LinkType
 
     /** @return Builder<covariant Content> */
     abstract protected function query(): Builder;
+
+    /** Tiền tố tag cache trang của nội dung (`CmsServiceProvider::TAG_*`). */
+    abstract protected function pageTag(): string;
 
     abstract protected function url(string $slug, string $locale): string;
 
@@ -53,6 +57,8 @@ abstract class ContentLinkType implements LinkType
         if ($ids === []) {
             return [];
         }
+        // Cả nội dung chưa công khai: link hiện lại khi đăng.
+        app(PageCacheTags::class)->add(...array_map(fn (int $id): string => $this->pageTag().$id, array_values($ids)));
         $missing = array_values(array_filter($ids, fn (int $id): bool => ! array_key_exists("{$locale}|{$id}", $this->resolved)));
         if ($missing !== []) {
             // Menu trỏ tới nội dung hẹn giờ: mục hiện đúng lúc đăng.

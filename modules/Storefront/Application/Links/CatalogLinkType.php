@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Storefront\Application\Links;
 
 use Modules\Catalog\Contracts\CatalogLookup;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Storefront\Contracts\LinkType;
 
 /**
@@ -12,7 +13,7 @@ use Modules\Storefront\Contracts\LinkType;
  */
 abstract class CatalogLinkType implements LinkType
 {
-    public function __construct(protected readonly CatalogLookup $catalog) {}
+    public function __construct(protected readonly CatalogLookup $catalog, private readonly PageCacheTags $pageTags) {}
 
     /** @return 'category'|'collection'|'brand'|'product' */
     abstract protected function kind(): string;
@@ -50,6 +51,12 @@ abstract class CatalogLinkType implements LinkType
     public function resolve(array $values, string $locale): array
     {
         $ids = array_map('intval', array_filter($values, $this->accepts(...)));
+        // Trang hiện link đổi theo tên, slug, trạng thái của đối tượng; đối tượng đang ẩn cũng ghi để link hiện lại khi mở.
+        if ($this->kind() === 'product') {
+            $this->pageTags->products($ids);
+        } elseif ($ids !== []) {
+            $this->pageTags->add(PageCacheTags::CATALOG_TAXONOMY);
+        }
         $resolved = [];
         foreach ($this->catalog->visible($this->kind(), $ids, $locale) as $id => $item) {
             $resolved[(string) $id] = ['url' => $this->url($item['slug'], $locale), 'label' => $item['name']];

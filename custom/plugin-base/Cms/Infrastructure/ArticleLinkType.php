@@ -6,6 +6,7 @@ namespace Plugin\Cms\Infrastructure;
 
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Shared\Support\LocalizedUrls;
+use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Persistence\Post;
 
 final class ArticleLinkType extends ContentLinkType
@@ -23,6 +24,11 @@ final class ArticleLinkType extends ContentLinkType
     protected function query(): Builder
     {
         return Post::query();
+    }
+
+    protected function pageTag(): string
+    {
+        return CmsServiceProvider::TAG_POST;
     }
 
     protected function url(string $slug, string $locale): string
