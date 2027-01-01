@@ -181,9 +181,9 @@ Cả ba hỏi cùng một bộ thông tin (tên shop, địa chỉ, database, ch
 
 Bản vừa tải lên mà chưa cài thì **ai mở tên miền trước cũng cài được**, nên cài ngay sau khi tải lên. Cài xong, trang tự đóng (404) và ghi dấu `storage/app/vanishop-installed`; giữ file này để trang không mở lại khi mất `.env`. Cron và sao lưu cần PHP dòng lệnh cho phép `proc_open`.
 
-**`scripts/package.sh`:** đóng gói commit hiện tại, nên `.env`, ảnh và file chưa commit không lọt vào gói. Cần git, PHP 8.4, Composer, npm, zip trên máy đóng gói. Cờ: `--output`, `--no-plugins`. Gói dành cho lần cài mới; cập nhật cửa hàng đang chạy theo §5, cần dòng lệnh để chạy `vani:install`.
+**`scripts/package.sh`:** đóng gói commit hiện tại, nên `.env`, ảnh và file chưa commit không lọt vào gói. Cần git, PHP 8.4, Composer, npm, zip trên máy đóng gói. Cờ: `--output`, `--no-plugins`. Gói dành cho lần cài mới; cập nhật cửa hàng đang chạy cũng dùng gói này nhưng theo [§5.3](#53-cập-nhật-trên-cpanel), không giải nén đè và cần dòng lệnh.
 
-**`scripts/install.sh`:** lấy mã nguồn về VPS rồi chạy script từ thư mục đó bằng root; script hỏi những gì còn thiếu. Chạy không cần hỏi: xem các cờ ở đầu file. Bị ngắt thì chạy lại để cài tiếp. Cập nhật bản mới về sau theo §5.
+**`scripts/install.sh`:** lấy mã nguồn về VPS rồi chạy script từ thư mục đó bằng root; script hỏi những gì còn thiếu. Chạy không cần hỏi: xem các cờ ở đầu file. Bị ngắt thì chạy lại để cài tiếp. Cập nhật bản mới về sau theo [§5.2](#52-cập-nhật-trên-vps).
 
 **`vani:setup`:** hỏi từng mục, hoặc nhận qua tham số (§14.1).
 
@@ -497,6 +497,166 @@ Các lần cập nhật sau dùng quy trình deploy §5.
 
 ## 5. Quy trình mỗi lần deploy
 
+Mục này dành cho **cập nhật** cửa hàng đang chạy. Cài lần đầu: [§4.0](#40-ba-cách-cài-nhanh).
+
+| Máy chủ | Làm theo | Gián đoạn |
+|---|---|---|
+| VPS có bố cục `current` → `releases/` (cài bằng `scripts/install.sh` hoặc §4) | [§5.1](#51-chuẩn-bị-gói-trên-máy-của-bạn) rồi [§5.2](#52-cập-nhật-trên-vps) | Không, nếu migration tương thích |
+| cPanel, hosting | [§5.1](#51-chuẩn-bị-gói-trên-máy-của-bạn) rồi [§5.3](#53-cập-nhật-trên-cpanel) | Vài phút ở chế độ bảo trì |
+| VPS lấy mã nguồn bằng git ngay trên máy chủ | [§5.4](#54-vps-dựng-bản-mới-từ-git-trên-máy-chủ) | Không, nếu migration tương thích |
+
+Trước khi làm, với cả ba cách:
+
+- Đọc các thay đổi mới trong [CHANGELOG](../04-extension/CHANGELOG-extension.md) và các [lưu ý](#lưu-ý-khi-deploy). Bản mới đổi định dạng dữ liệu mà bản cũ không đọc được thì theo [deploy bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
+- Có bản sao lưu database mới, đã tải được về nơi khác. Migration không tự lùi khi quay về mã cũ.
+- Không chạy tay `php artisan queue:work` để thay worker. Trên VPS, supervisor giữ worker chạy; trên cPanel, cron mở worker mỗi phút ([§6](#6-tiến-trình-nền)).
+
+### 5.1 Chuẩn bị gói trên máy của bạn
+
+Gói zip có sẵn thư viện PHP và giao diện đã build, nên máy chủ không cần Composer, Node hay git. Cùng một gói dùng cho cả VPS và cPanel. Máy đóng gói cần git, PHP 8.4, Composer, npm, zip.
+
+```bash
+git checkout --detach "$(cat custom/plugin/CORE_REF)"   # cặp Core + plugin đã qua CI cùng nhau
+scripts/ci/deploy-gate.sh && bash scripts/package.sh     # in ra đường dẫn vanishop-<ngày>-<commit>.zip
+```
+
+Cổng deploy không đạt thì không đóng gói (lưu ý 0). Đóng gói xong chạy `git checkout main` để trở lại nhánh làm việc. Cửa hàng không dùng plugin tuỳ chọn: bỏ dòng đầu, thêm `--core-only` cho `deploy-gate.sh` và `--no-plugins` cho `package.sh`. Cửa hàng đang bật plugin tuỳ chọn mà gói thiếu chúng thì `vani:install` dừng trước khi đổi database.
+
+### 5.2 Cập nhật trên VPS
+
+**1. Tải gói lên**, từ máy của bạn:
+
+```bash
+scp vanishop-<ngày>-<commit>.zip <tài-khoản>@<ip-máy-chủ>:/tmp/
+```
+
+**2. Dựng bản mới cạnh bản đang chạy.** SSH vào máy chủ, chuyển sang user `deploy` (`sudo -u deploy -H bash`). Khách vẫn dùng bản cũ trong suốt bước này.
+
+```bash
+BASE=/var/www/vanishop
+REL=$BASE/releases/$(date +%Y%m%d-%H%M%S)
+mkdir -p $REL.tmp && unzip -q /tmp/vanishop-<ngày>-<commit>.zip -d $REL.tmp && mv $REL.tmp/vanishop $REL && rmdir $REL.tmp
+cd $REL
+
+ln -sfn ../../shared/.env .env
+rm -rf storage && ln -s ../../shared/storage storage
+rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
+ln -sfn ../storage/app/public public/storage       # ảnh tải lên khi VANI_MEDIA_DISK=public; thiếu thì ảnh 404
+mkdir -p public/plugins
+setfacl -R -m u:www-data:rwX,u:deploy:rwX,d:u:www-data:rwX,d:u:deploy:rwX bootstrap/cache public/plugins
+```
+
+`rm -rf storage` chỉ xoá thư mục trống đi kèm gói. Chỉ chạy trong thư mục bản mới, không chạy trong `current` hay `shared`.
+
+**3. Cập nhật database và kiểm tra**, vẫn trong thư mục bản mới:
+
+```bash
+php artisan backup:run --only-db        # sao lưu ngay trước khi đổi database
+php artisan migrate:status | grep Pending   # xem trước migration Core sắp chạy; không in gì là không có
+php artisan vani:install
+php artisan vani:plugin:doctor          # báo upgrade_pending hoặc migrations_pending thì chạy dòng dưới cho từng plugin
+php artisan vani:plugin:upgrade <id>
+php artisan optimize                    # bắt buộc (lưu ý 1)
+php artisan vani:production:check
+```
+
+Lệnh nào báo lỗi thì **dừng ở đây**: `current` chưa đổi, khách vẫn dùng bản cũ. Riêng lỗi `backup_destination` có từ trước do chưa đặt nơi sao lưu ngoài máy chủ: xử lý theo [§9](#9-sao-lưu--khôi-phục), bản mới không gây ra lỗi này.
+
+**4. Chuyển khách sang bản mới.** Hai dòng `sudo` chạy bằng tài khoản có quyền sudo, hoặc bằng `deploy` nếu đã cấp quyền hẹp (§4.8).
+
+```bash
+ln -sfn releases/$(basename $REL) $BASE/current     # user deploy
+sudo systemctl reload php8.4-fpm                    # bỏ mã cũ trong OPcache
+php artisan queue:restart                           # worker làm nốt việc dở rồi nạp mã mới; dùng Horizon: horizon:terminate
+php artisan vani:page-cache:invalidate --all        # lưu ý 14
+```
+
+**5. Kiểm tra** sau khoảng một phút:
+
+```bash
+php artisan vani:production:check --runtime
+sudo supervisorctl status                           # mọi dòng vanishop phải RUNNING
+```
+
+Mở trang chủ, một sản phẩm có ảnh, trang thanh toán và Admin. Cron không cần khởi động lại vì trỏ vào `current`. Xong thì xoá file zip trong `/tmp`, giữ 5 bản gần nhất trong `releases/`.
+
+**Bản mới lỗi:** làm theo [§8](#8-rollback).
+
+### 5.3 Cập nhật trên cPanel
+
+Cần **cPanel → Terminal** hoặc SSH; hosting không có cả hai thì hỏi nhà cung cấp, vì cập nhật phải chạy lệnh. **Không giải nén gói mới đè lên `vanishop` đang chạy**: file đã bỏ ở bản mới vẫn còn lại và có thể gây lỗi.
+
+Các lệnh dưới đây giả định mã nguồn ở `~/vanishop` như trang cài đặt hướng dẫn. Dùng đúng chương trình PHP trong các dòng cron đã thêm lúc cài; lệnh `php` của Terminal có thể là phiên bản khác:
+
+```bash
+crontab -l | grep artisan                           # xem đường dẫn PHP, vd. /opt/cpanel/ea-php84/root/usr/bin/php
+PHP=/opt/cpanel/ea-php84/root/usr/bin/php
+$PHP -v                                             # phải là 8.4
+```
+
+**1. Tải gói lên và giải nén sang thư mục riêng.** Tải zip vào thư mục home bằng File Manager, rồi:
+
+```bash
+cd ~
+mkdir vanishop-moi && unzip -q vanishop-<ngày>-<commit>.zip -d vanishop-moi
+ls vanishop-moi/vanishop/custom/plugin              # cửa hàng dùng plugin tuỳ chọn thì phải có
+```
+
+**2. Sao lưu database:** cPanel → Backup → tải bản MySQL về máy.
+
+**3. Bật bảo trì và chờ việc nền xong:**
+
+```bash
+(cd vanishop && $PHP artisan down --retry=60)
+ps -u "$USER" -o etime,args | grep '[a]rtisan'      # chạy lại tới khi không còn dòng nào quá 1 phút (cột đầu là phút:giây)
+```
+
+Khi đang bảo trì, cron vẫn mở worker mỗi phút; các worker này không nhận việc và tự thoát trong một phút, nên luôn thấy vài dòng mới là bình thường. Dòng chạy lâu hơn là việc đang làm dở, ví dụ nhập file, có thể mất tới 10 phút.
+
+**4. Đổi thư mục.** Chép nguyên khối; `&&` giúp dừng ngay khi có lỗi. `.env` phải có ở bản mới trước khi đổi, nếu không trang `/install` sẽ mở ra cho người lạ.
+
+```bash
+N=vanishop-moi/vanishop
+cp -p vanishop/.env $N/.env &&
+  ln -s ../storage/app/public $N/public/storage &&
+  { [ ! -d vanishop/public/cache ] || { rm -rf $N/public/cache && mv vanishop/public/cache $N/public/cache; }; } &&
+  rm -rf $N/storage && mv vanishop/storage $N/storage &&
+  mv vanishop vanishop-cu && mv $N vanishop && rmdir vanishop-moi
+```
+
+Ảnh, log, phiên bảo trì nằm trong `storage` nên đi theo sang bản mới. Tên thư mục giữ nguyên `vanishop`, nên Document Root và cron không phải sửa.
+
+**5. Cập nhật database và mở lại cửa hàng:**
+
+```bash
+cd ~/vanishop
+$PHP artisan vani:install
+$PHP artisan vani:plugin:doctor                     # báo upgrade_pending hoặc migrations_pending thì chạy dòng dưới cho từng plugin
+$PHP artisan vani:plugin:upgrade <id>
+$PHP artisan optimize                               # bắt buộc (lưu ý 1)
+$PHP artisan vani:production:check
+$PHP artisan up
+$PHP artisan vani:page-cache:invalidate --all
+```
+
+`vani:install` hoặc `optimize` báo lỗi thì chưa chạy `up`: sửa, hoặc quay lui như dưới đây. `vani:production:check` báo lỗi `backup_destination` khi chưa đặt nơi sao lưu ngoài máy chủ; lỗi này không chặn cập nhật nhưng cần xử lý theo [§9](#9-sao-lưu--khôi-phục).
+
+**6. Kiểm tra** trang chủ, một sản phẩm có ảnh, trang thanh toán và Admin. Sau vài phút mở **Hệ thống → Tác vụ vận hành**: không có nhiều tác vụ *Trễ lịch* là cron đã chạy bản mới. Trang vẫn hiện bản cũ thì vào MultiPHP Manager chọn lại PHP 8.4 để PHP nạp lại mã. Ổn định vài ngày thì xoá `vanishop-cu` và file zip.
+
+**Quay lui** khi bản mới lỗi:
+
+```bash
+cd ~
+(cd vanishop && $PHP artisan down)
+[ ! -d vanishop/public/cache ] || mv vanishop/public/cache vanishop-cu/public/cache
+mv vanishop/storage vanishop-cu/storage && mv vanishop vanishop-loi && mv vanishop-cu vanishop
+cd vanishop && $PHP artisan optimize && $PHP artisan up && $PHP artisan vani:page-cache:invalidate --all
+```
+
+Lệnh `down` không chạy được thì vẫn làm tiếp các dòng sau. Cách này chỉ đưa **mã nguồn** về bản cũ. Nếu bước 5 đã chạy migration mà bản cũ không đọc được thì phải nạp lại bản sao lưu ở bước 2, và **mất các đơn phát sinh sau đó**: đối chiếu đơn trước khi nạp ([§8](#8-rollback)).
+
+### 5.4 VPS: dựng bản mới từ git trên máy chủ
+
 Thứ tự quan trọng. CI chạy test, pint, phpstan và build asset ([testing §8](../17-testing/testing.md)). Trên candidate, xem `php artisan migrate:status` trước khi chạy `vani:install`. Chỉ dùng trình tự dưới đây nếu release đang phục vụ và worker cũ đọc được dữ liệu sau tất cả migration Core và plugin. Khi nâng qua bước đổi định dạng collection, thực hiện [deploy bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 
 ```bash
@@ -507,6 +667,7 @@ composer install --no-dev --optimize-autoloader --no-interaction
 ln -sfn ../../shared/.env .env
 rm -rf storage && ln -s ../../shared/storage storage
 rm -rf public/cache && ln -s ../../../shared/public-cache public/cache
+ln -sfn ../storage/app/public public/storage    # ảnh tải lên khi VANI_MEDIA_DISK=public
 mkdir -p public/plugins && setfacl -R -m u:www-data:rwX,u:deploy:rwX,d:u:www-data:rwX,d:u:deploy:rwX bootstrap/cache public/plugins
 
 php artisan vani:install                # dừng trước migrate nếu thiếu mã của plugin đang bật; dừng nếu migrate lỗi; sau đó mới cài plugin hệ thống còn thiếu
@@ -686,6 +847,7 @@ Mặc định `VANI_PAGE_CACHE=app`: trang công khai chạy không phiên, HTML
 ## 8. Rollback
 
 - Giữ 5 release gần nhất. Mỗi thư mục release chứa sẵn cặp Core + plugin của nó nên hai bên lùi cùng nhau; không lùi riêng `custom/plugin`. Rollback = trỏ `current` về release trước, `php artisan optimize` trong release đó, reload PHP-FPM, `horizon:terminate`, rồi `php artisan vani:page-cache:invalidate --all` (§5 lưu ý 14).
+- cPanel: quay lui bằng thư mục `vanishop-cu` theo [§5.3](#53-cập-nhật-trên-cpanel).
 - Chỉ rollback binary khi release đích đã được kiểm với schema và dữ liệu đang có. Release đi qua chuyển đổi dữ liệu không tương thích dùng mốc cutover và phương án phục hồi ở [quy trình bảo trì](#nâng-qua-migration-đổi-định-dạng-bộ-sưu-tập).
 - Plugin vừa bật gây lỗi: `vani:plugin:disable <id>`. Còn giao dịch dở (thanh toán chờ, vận đơn đang giao) thì lệnh từ chối: dùng `--drain` (ngừng nhận giao dịch mới, tự tắt khi xong) hoặc `--force --yes` (tắt ngay, có audit).
 

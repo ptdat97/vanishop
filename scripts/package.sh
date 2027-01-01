@@ -103,6 +103,9 @@ CÀI VANISHOP LÊN CPANEL
    Làm ngay sau bước 4: khi chưa cài, ai mở trang trước cũng cài được.
 6. Thêm ba lệnh cron mà trang cuối in ra (cPanel → Cron Jobs, chạy mỗi phút).
 7. Tải file vanishop/.env về cất ở nơi an toàn, xoá file zip trên hosting.
+
+ĐÃ CÓ CỬA HÀNG ĐANG CHẠY: không giải nén gói này đè lên thư mục vanishop.
+Làm theo docs/18-operations/production.md §5.3 trong mã nguồn.
 TXT
 
 say 'Nén'
