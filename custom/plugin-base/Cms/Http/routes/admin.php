@@ -5,7 +5,7 @@ use Plugin\Cms\Http\Controllers\Admin\CategoryController;
 use Plugin\Cms\Http\Controllers\Admin\ContentController;
 use Plugin\Cms\Http\Controllers\Admin\PolicyController;
 
-Route::redirect('/', 'pages')->name('index');
+Route::get('/', [ContentController::class, 'home'])->name('index');
 foreach (['pages', 'posts'] as $kind) {
     Route::get($kind, [ContentController::class, 'index'])->defaults('kind', $kind)->name("{$kind}.index");
     Route::get("{$kind}/create", [ContentController::class, 'create'])->defaults('kind', $kind)->name("{$kind}.create");

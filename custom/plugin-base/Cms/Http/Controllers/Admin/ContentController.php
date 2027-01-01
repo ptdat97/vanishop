@@ -47,6 +47,14 @@ final class ContentController
         private readonly ContentQueries $contents,
     ) {}
 
+    /** Địa chỉ gốc của plugin mở danh sách trang. */
+    public function home(): RedirectResponse
+    {
+        Gate::authorize('cms.view');
+
+        return redirect()->route('admin.plugins.vani-cms.pages.index');
+    }
+
     public function index(Request $request, string $kind): Response
     {
         Gate::authorize('cms.view');

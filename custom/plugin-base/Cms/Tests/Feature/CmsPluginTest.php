@@ -91,6 +91,11 @@ it('trang nội dung: Markdown → HTML, bỏ HTML thô và link javascript:, SE
     $this->get('/trang/khong-co')->assertNotFound();
 });
 
+it('địa chỉ gốc của plugin trong Admin mở danh sách trang', function () {
+    $this->actingAs($this->editor, 'staff')->get($this->admin)->assertRedirect("{$this->admin}/pages");
+    $this->get("{$this->admin}/pages")->assertOk();
+});
+
 it('xem trước bản nháp bằng link ký (noindex), link sai chữ ký → 404', function () {
     cmsPage(['slug' => 'nhap', 'status' => 'draft', 'published_at' => null, 'title' => 'Bản nháp']);
 
