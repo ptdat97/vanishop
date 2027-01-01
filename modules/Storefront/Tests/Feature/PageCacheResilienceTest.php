@@ -16,6 +16,7 @@ use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\PageCacheInvalidator;
+use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
 use Modules\Storefront\Application\PageCache\PageCacheStore;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -107,7 +108,8 @@ it('CDN không giữ phản hồi đang render khi cache bị xoá', function (b
     View::composer('theme::layouts.app', function () use (&$firstRender): void {
         if ($firstRender) {
             $firstRender = false;
-            app(PageCacheInvalidator::class)->invalidateNow('product:'.$this->s->product_id);
+            // Sản phẩm đổi luôn xoá kèm tag danh sách: trang tìm kiếm chưa có sản phẩm đó cũng phải dựng lại.
+            app(PageCacheInvalidator::class)->invalidateNow('product:'.$this->s->product_id, PageCacheTags::CATALOG_LISTING);
         }
     });
 
