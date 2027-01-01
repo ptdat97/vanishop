@@ -72,4 +72,7 @@ return [
         'search_index' => ['label' => 'Check product search', 'description' => 'Compares search results with product data and rebuilds the index if they differ. Run right after restoring data from a backup.'],
         'warm_media' => ['label' => 'Warm image thumbnails', 'description' => 'Generates every image size ahead so shoppers do not wait on first view. Runs in the background with no time limit. Several servers: run on each one.'],
     ],
+    'cache_groups' => [
+        'listing' => ['label' => 'Product filters and counts', 'description' => 'Recounts products for each filter, then rebuilds pages that show categories or brands. Use when counts or filters are wrong.'],
+    ],
 ];

@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response as IlluminateResponse;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Shared\Application\PageCache\PagePathTag;
 use Modules\Shared\Application\PageCache\RequestPageTags;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
@@ -108,7 +109,7 @@ final class CachedResponses
             $shareable = $this->store->generation() === $generation && ! $this->store->failed();
         }
 
-        return $this->finish($request, $response, 'BYPASS', $reason, $shareable, $api, $this->collectedTags(), $expiresAt);
+        return $this->finish($request, $response, 'BYPASS', $reason, $shareable, $api, $this->collectedTags($request, $api), $expiresAt);
     }
 
     /**
@@ -119,7 +120,7 @@ final class CachedResponses
         $generation = $this->store->generation();
         $startedAt = now()->getTimestamp();
         $response = $this->render($request, $next, $api);
-        $tags = $this->collectedTags();
+        $tags = $this->collectedTags($request, $api);
 
         $reason = $this->unshareableReason($request, $response);
         if ($reason !== null) {
@@ -158,9 +159,9 @@ final class CachedResponses
     /**
      * @return list<string>
      */
-    private function collectedTags(): array
+    private function collectedTags(Request $request, bool $api): array
     {
-        return [PageCacheTags::EVERYTHING, ...$this->tags->tags((int) config('vanishop.storefront.page_cache.max_product_tags', 200))];
+        return [PageCacheTags::EVERYTHING, PageKind::of($request, $api)->tag(), PagePathTag::for($request->getPathInfo()), ...$this->tags->tags((int) config('vanishop.storefront.page_cache.max_product_tags', 200))];
     }
 
     /**

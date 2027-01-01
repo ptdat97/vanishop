@@ -21,8 +21,11 @@ use Modules\Extension\Contracts\Extensions;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Notification\Contracts\MailLayout;
+use Modules\Shared\Contracts\CacheGroups;
+use Modules\Shared\Contracts\Data\CacheGroup;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
+use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Contracts\PageCacheTags;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Events\PageCacheTagsInvalidated;
@@ -46,6 +49,7 @@ use Modules\Storefront\Application\Menus\MenuLinkReader;
 use Modules\Storefront\Application\NativeCart;
 use Modules\Storefront\Application\NativeCustomerSignIn;
 use Modules\Storefront\Application\PageCache\PageCacheStore;
+use Modules\Storefront\Application\PageCache\PageKind;
 use Modules\Storefront\Application\PageCache\SharedPageDataCache;
 use Modules\Storefront\Application\PopularSearches;
 use Modules\Storefront\Application\PriceVisibility;
@@ -278,6 +282,14 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin-home.php'));
         $this->loadAdminSectionRoutes('storefront', $this->modulePath('Http/routes/admin-workspace.php'));
         Event::listen(MessageSending::class, ApplyMailTheme::class);
+        $this->callAfterResolving(CacheGroups::class, function (CacheGroups $groups): void {
+            foreach (PageKind::cases() as $kind) {
+                $groups->define(new CacheGroup("pages.{$kind->value}", "storefront::texts.cache_groups.{$kind->value}.label", "storefront::texts.cache_groups.{$kind->value}.description", CacheGroup::PAGES,
+                    fn () => $this->app->make(PageCacheInvalidator::class)->invalidateNow(...$kind->invalidates())));
+            }
+            $groups->define(new CacheGroup('pages.sitemap', 'storefront::texts.cache_groups.sitemap.label', 'storefront::texts.cache_groups.sitemap.description', CacheGroup::PAGES,
+                fn () => $this->app->make(PageCacheInvalidator::class)->invalidateNow(PageCacheTags::SITEMAP)));
+        });
         // Cache trang (ADR-051): cấu hình đổi → tag; tag đã xoá → sitemap, storefront headless.
         Event::listen(SettingChanged::class, InvalidatePageCacheOnSettingChange::class);
         Event::listen(PageCacheTagsInvalidated::class, function (PageCacheTagsInvalidated $event): void {

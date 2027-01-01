@@ -111,4 +111,12 @@ return [
         'storefront_menus' => 'Menus',
         'storefront_theme_settings' => 'Header & footer',
     ],
+    'cache_groups' => [
+        'home' => ['label' => 'Home page', 'description' => 'Rebuilds the home page in every language and market.'],
+        'product' => ['label' => 'Product pages', 'description' => 'Rebuilds every product detail page. If only one product is wrong, use Refresh one page.'],
+        'listing' => ['label' => 'Category and search pages', 'description' => 'Rebuilds category, brand, collection and product list pages.'],
+        'content' => ['label' => 'Content pages', 'description' => 'Rebuilds about, policy and news pages, and pages added by plugins.'],
+        'api' => ['label' => 'Data for external apps', 'description' => 'Refreshes the Storefront API data served to mobile apps or a separate website.'],
+        'sitemap' => ['label' => 'Sitemap', 'description' => 'Regenerates the sitemap for Google on its next read.'],
+    ],
 ];

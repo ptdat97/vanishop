@@ -111,4 +111,12 @@ return [
         'storefront_menus' => 'Menu',
         'storefront_theme_settings' => 'Đầu & chân trang',
     ],
+    'cache_groups' => [
+        'home' => ['label' => 'Trang chủ', 'description' => 'Dựng lại trang chủ ở mọi ngôn ngữ và thị trường.'],
+        'product' => ['label' => 'Trang sản phẩm', 'description' => 'Dựng lại mọi trang chi tiết sản phẩm. Chỉ một sản phẩm sai thì dùng ô Làm mới một trang.'],
+        'listing' => ['label' => 'Trang danh mục và tìm kiếm', 'description' => 'Dựng lại trang danh mục, thương hiệu, bộ sưu tập và danh sách sản phẩm.'],
+        'content' => ['label' => 'Trang nội dung', 'description' => 'Dựng lại trang giới thiệu, chính sách, tin tức và trang riêng của plugin.'],
+        'api' => ['label' => 'Dữ liệu cho ứng dụng ngoài', 'description' => 'Làm mới dữ liệu Storefront API trả cho ứng dụng di động hoặc website riêng.'],
+        'sitemap' => ['label' => 'Sitemap', 'description' => 'Tạo lại sitemap cho Google ở lượt đọc kế tiếp.'],
+    ],
 ];

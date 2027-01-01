@@ -37,6 +37,7 @@ use Modules\Catalog\Application\Products\ProductLinkService;
 use Modules\Catalog\Application\Products\ProductListPrices;
 use Modules\Catalog\Application\Products\ProductViewBeacon;
 use Modules\Catalog\Application\Products\StorefrontProductQuery;
+use Modules\Catalog\Application\Search\ListingCacheVersion;
 use Modules\Catalog\Application\Search\ProductListingProjector;
 use Modules\Catalog\Application\Search\SearchTermBeacon;
 use Modules\Catalog\Application\StorefrontCatalog;
@@ -98,6 +99,8 @@ use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Inventory\Events\AvailabilityChanged;
 use Modules\Pricing\Events\PriceChanged;
+use Modules\Shared\Contracts\CacheGroups;
+use Modules\Shared\Contracts\Data\CacheGroup;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
@@ -198,6 +201,13 @@ final class CatalogServiceProvider extends ModuleServiceProvider
             $schedule->command('vani:catalog:refresh-collections')->dailyAt('03:20')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:catalog:search-index --repair')->dailyAt('03:25')->withoutOverlapping()->onOneServer();
         });
+        $this->callAfterResolving(CacheGroups::class, fn (CacheGroups $groups) => $groups->define(new CacheGroup(
+            'catalog.listing', 'catalog::texts.cache_groups.listing.label', 'catalog::texts.cache_groups.listing.description', CacheGroup::DATA,
+            function (): void {
+                $this->app->make(ListingCacheVersion::class)->bump();
+                $this->app->make(PageCacheInvalidator::class)->invalidateNow(PageCacheTags::CATALOG_TAXONOMY, PageCacheTags::CATALOG_LISTING);
+            },
+        )));
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('catalog.rebuild-listing', 'vani:catalog:rebuild-listing', 'catalog::texts.operations.rebuild_listing.label', 'catalog::texts.operations.rebuild_listing.description', OperationTask::CATALOG));
             $tasks->define(new OperationTask('catalog.refresh-collections', 'vani:catalog:refresh-collections', 'catalog::texts.operations.refresh_collections.label', 'catalog::texts.operations.refresh_collections.description', OperationTask::CATALOG, manualCommand: 'vani:catalog:refresh-collections --all'));

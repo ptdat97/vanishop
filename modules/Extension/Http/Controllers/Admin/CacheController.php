@@ -5,49 +5,70 @@ declare(strict_types=1);
 namespace Modules\Extension\Http\Controllers\Admin;
 
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+use Modules\Extension\Application\Operations\CacheMaintenance;
 use Modules\Extension\Contracts\SettingPermissions;
-use Modules\Identity\Contracts\AuditLogger;
-use Modules\Shared\Contracts\PageCacheInvalidator;
-use Modules\Shared\Support\RedisCacheDatabase;
 
 /**
- * Admin → Cài đặt → "Xoá cache": xoá store cache mặc định như `php artisan cache:clear` (cache trang, cài đặt, số đếm,
- * menu, sitemap — đều tính lại được) rồi phát event xoá toàn bộ cache trang cho plugin CDN (ADR-051). Không đụng store
- * `durable` (token, bản xem trước nhập file, hàng đợi xoá cache trang) và ảnh thu nhỏ (Thư viện ảnh có nút riêng).
+ * Admin → Hệ thống → Tác vụ vận hành → Bộ nhớ đệm. Xem: `system.monitor`; làm mới từng phần: `system.cache.clear`; xoá toàn bộ
+ * (nút này cũng có ở trang Cài đặt): `settings.manage`.
  */
 final class CacheController
 {
-    public function __invoke(PageCacheInvalidator $pageCache, AuditLogger $audit): RedirectResponse
+    public const string CLEAR_PERMISSION = 'system.cache.clear';
+
+    public function index(CacheMaintenance $cache): Response
     {
-        Gate::authorize(SettingPermissions::ALL);
-        if (self::sharesRedisWithAppData()) {
-            throw ValidationException::withMessages(['business' => __('extension::messages.cache_shares_redis_database')]);
-        }
-        // Store durable trùng store mặc định: xoá cache là mất token, bản xem trước nhập file.
-        if ((string) config('cache.durable_store', 'durable') === (string) config('cache.default')) {
-            throw ValidationException::withMessages(['business' => __('extension::messages.cache_shares_durable_store')]);
-        }
+        Gate::authorize('system.monitor');
 
-        Cache::store()->flush();
-        $pageCache->flush();
-        $audit->record('settings.cache_cleared', 'settings', 'cache', ['store' => (string) config('cache.default')]);
-
-        return back()->with('success', __('extension::messages.cache_cleared'));
+        return Inertia::render('Extension::Operations/Cache', [
+            'baseUrl' => route('admin.operations.cache.index'),
+            'clearAllUrl' => Gate::allows(SettingPermissions::ALL) ? route('admin.settings.cache.clear') : null,
+            'clearAllBlocked' => $cache->clearAllBlocked(),
+            'canClear' => Gate::allows(self::CLEAR_PERMISSION),
+            'labels' => __('extension::labels'),
+            'status' => $cache->status(),
+            'groups' => $cache->rows(),
+        ]);
     }
 
-    /**
-     * Store Redis dùng chung database với phiên/queue: xoá cache (FLUSHDB) sẽ xoá cả phiên đăng nhập và job.
-     */
-    private static function sharesRedisWithAppData(): bool
+    public function clear(Request $request, CacheMaintenance $cache): RedirectResponse
     {
-        $store = (array) config('cache.stores.'.config('cache.default'), []);
-        if (($store['driver'] ?? null) !== 'redis') {
-            return false;
-        }
+        Gate::authorize(self::CLEAR_PERMISSION);
+        $data = $request->validate([
+            'keys' => ['required', 'array', 'list', 'min:1', 'max:50'],
+            'keys.*' => ['required', 'string', 'max:64', 'distinct'],
+        ]);
+        $result = $cache->clear($data['keys']);
 
-        return RedisCacheDatabase::sharesWithDefault((string) ($store['connection'] ?? 'default'));
+        return $result['failed'] === []
+            ? back()->with('success', __('extension::messages.cache_groups_cleared', ['groups' => implode(', ', $result['cleared'])]))
+            : back()->with('error', __('extension::messages.cache_groups_failed', ['groups' => implode(', ', $result['failed'])]));
+    }
+
+    public function clearPage(Request $request, CacheMaintenance $cache): RedirectResponse
+    {
+        Gate::authorize(self::CLEAR_PERMISSION);
+        $data = $request->validate(['url' => ['required', 'string', 'max:2048']]);
+
+        return back()->with('success', __('extension::messages.cache_page_cleared', ['path' => $cache->clearPage($data['url'])]));
+    }
+
+    public function applyPending(CacheMaintenance $cache): RedirectResponse
+    {
+        Gate::authorize(self::CLEAR_PERMISSION);
+
+        return back()->with('success', __('extension::messages.cache_pending_applied', ['count' => $cache->applyPending()]));
+    }
+
+    public function clearAll(CacheMaintenance $cache): RedirectResponse
+    {
+        Gate::authorize(SettingPermissions::ALL);
+        $cache->clearAll();
+
+        return back()->with('success', __('extension::messages.cache_cleared'));
     }
 }

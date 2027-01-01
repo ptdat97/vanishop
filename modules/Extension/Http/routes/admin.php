@@ -37,7 +37,7 @@ Route::post('settings/markets/{market}/rates', [MarketController::class, 'addRat
 Route::get('settings/{group}', [SettingsController::class, 'system'])->where('group', '[a-z]+')->name('settings.system');
 Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
 Route::delete('settings/storefront-keys/{id}', [SettingsController::class, 'revokeStorefrontKey'])->where('id', '[a-f0-9]{24}')->name('settings.storefront-key.revoke');
-Route::post('settings/cache/clear', CacheController::class)->name('settings.cache.clear');
+Route::post('settings/cache/clear', [CacheController::class, 'clearAll'])->name('settings.cache.clear');
 Route::post('extensions/{resource}/tools/{plugin}/{key}', AdminToolController::class)
     ->where(['resource' => '[a-z_]+', 'plugin' => '[a-z0-9.-]+', 'key' => '[a-z0-9_.-]+'])
     ->name('extensions.tool');
@@ -53,4 +53,8 @@ Route::post('operations/run', [OperationTaskController::class, 'run'])->name('op
 Route::get('operations/failed-jobs', [FailedJobController::class, 'index'])->name('operations.failed-jobs.index');
 Route::post('operations/failed-jobs/retry', [FailedJobController::class, 'retry'])->name('operations.failed-jobs.retry');
 Route::post('operations/failed-jobs/dismiss', [FailedJobController::class, 'dismiss'])->name('operations.failed-jobs.dismiss');
+Route::get('operations/cache', [CacheController::class, 'index'])->name('operations.cache.index');
+Route::post('operations/cache/clear', [CacheController::class, 'clear'])->name('operations.cache.clear');
+Route::post('operations/cache/page', [CacheController::class, 'clearPage'])->name('operations.cache.page');
+Route::post('operations/cache/pending', [CacheController::class, 'applyPending'])->name('operations.cache.pending');
 Route::get('operations/{task}', [OperationTaskController::class, 'show'])->where('task', '[a-z0-9][a-z0-9._-]*')->name('operations.show');

@@ -2061,6 +2061,8 @@ class Modules\Shared\Contracts\AlertNotification extends Illuminate\Notification
   __construct(Modules\Shared\Contracts\Data\Alert $alert)
   via(object $notifiable): array
   toMail(object $notifiable): Illuminate\Notifications\Messages\MailMessage
+interface Modules\Shared\Contracts\CacheGroups
+  define(Modules\Shared\Contracts\Data\CacheGroup $group): void
 class Modules\Shared\Contracts\Data\Alert
   const CRITICAL = 'critical'
   const HIGH = 'high'
@@ -2070,6 +2072,14 @@ class Modules\Shared\Contracts\Data\Alert
   const RESOLVED = 'resolved'
   __construct(string $key, string $severity, string $state, string $title, string $detail, DateTimeImmutable $since)
   subject(): string
+class Modules\Shared\Contracts\Data\CacheGroup
+  const PAGES = 'pages'
+  const DATA = 'data'
+  const SECTIONS = array (
+  0 => 'pages',
+  1 => 'data',
+)
+  __construct(string $key, string $label, string $description, string $section, Closure $clear)
 class Modules\Shared\Contracts\Data\Market
   __construct(string $code, string $currencyCode, string $defaultLocale, array $countries, bool $isDefault, bool $isActive)
 class Modules\Shared\Contracts\Data\OperationTask

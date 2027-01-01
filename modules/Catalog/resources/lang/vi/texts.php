@@ -72,4 +72,7 @@ return [
         'search_index' => ['label' => 'Kiểm tra tìm kiếm sản phẩm', 'description' => 'So kết quả tìm kiếm với dữ liệu sản phẩm, sai thì dựng lại chỉ mục. Chạy ngay sau khi khôi phục dữ liệu từ bản sao lưu.'],
         'warm_media' => ['label' => 'Tạo trước ảnh thu nhỏ', 'description' => 'Tạo sẵn mọi kích thước ảnh để khách không phải chờ ở lần xem đầu. Chạy nền, không giới hạn thời gian. Nhiều máy chủ: chạy trên từng máy.'],
     ],
+    'cache_groups' => [
+        'listing' => ['label' => 'Bộ lọc và số đếm sản phẩm', 'description' => 'Đếm lại số sản phẩm của từng bộ lọc, rồi dựng lại các trang có danh mục, thương hiệu. Dùng khi số đếm hoặc bộ lọc sai.'],
+    ],
 ];

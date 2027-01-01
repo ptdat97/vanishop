@@ -59,4 +59,8 @@ return [
         'backup_clean' => ['label' => 'Dọn bản sao lưu cũ', 'description' => 'Xoá bản sao lưu quá thời hạn giữ. Bản mới nhất luôn được giữ lại.'],
         'backup_drill' => ['label' => 'Diễn tập khôi phục', 'description' => 'Tạo một bản sao lưu đầy đủ, nạp vào cơ sở dữ liệu tạm rồi so với dữ liệu thật; không đụng dữ liệu đang chạy. Nên chạy mỗi quý, ngoài giờ cao điểm. Chạy nền, không giới hạn thời gian.'],
     ],
+    'cache_groups' => [
+        'pages_all' => ['label' => 'Mọi trang cửa hàng', 'description' => 'Dựng lại mọi trang khách xem, menu và sitemap. Dùng khi nhiều trang cùng hiện nội dung cũ.'],
+        'settings' => ['label' => 'Cài đặt và thị trường', 'description' => 'Đọc lại cài đặt, tiền tệ, thị trường từ cơ sở dữ liệu, rồi dựng lại mọi trang. Dùng khi đã lưu cài đặt mà cửa hàng chưa đổi.'],
+    ],
 ];

@@ -39,6 +39,8 @@ use Modules\Shared\Console\PruneModelsCommand;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Context\ReadOnlyRequest;
+use Modules\Shared\Contracts\CacheGroups;
+use Modules\Shared\Contracts\Data\CacheGroup;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\OtpAudience;
 use Modules\Shared\Contracts\ExchangeRates;
@@ -173,6 +175,16 @@ final class SharedServiceProvider extends ModuleServiceProvider
             // Dọn dữ liệu cũ của mọi model đã khai `prunableModels()` (module và plugin đang bật).
             $schedule->command('model:prune')->dailyAt('03:30')->withoutOverlapping()->onOneServer();
             $schedule->command('vani:page-cache:invalidate')->everyMinute()->withoutOverlapping()->onOneServer();
+        });
+        $this->callAfterResolving(CacheGroups::class, function (CacheGroups $groups): void {
+            $groups->define(new CacheGroup('pages.all', 'shared::texts.cache_groups.pages_all.label', 'shared::texts.cache_groups.pages_all.description', CacheGroup::PAGES,
+                fn () => $this->app->make(PageCacheInvalidator::class)->flush()));
+            $groups->define(new CacheGroup('settings', 'shared::texts.cache_groups.settings.label', 'shared::texts.cache_groups.settings.description', CacheGroup::DATA,
+                function (): void {
+                    DatabaseSettings::invalidate($this->app->make(Repository::class));
+                    MarketDirectory::invalidate($this->app->make(Repository::class));
+                    $this->app->make(PageCacheInvalidator::class)->flush();
+                }));
         });
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('page-cache.invalidate', 'vani:page-cache:invalidate', 'shared::texts.operations.page_cache.label', 'shared::texts.operations.page_cache.description', OperationTask::CATALOG, manualCommand: 'vani:page-cache:invalidate --all', run: OperationTask::RUN_NOW));

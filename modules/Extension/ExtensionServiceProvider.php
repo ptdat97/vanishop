@@ -29,6 +29,7 @@ use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
 use Modules\Extension\Application\Flows\FlowRegistry;
 use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
+use Modules\Extension\Application\Operations\CacheGroupRegistry;
 use Modules\Extension\Application\Operations\OperationRunRecorder;
 use Modules\Extension\Application\Operations\OperationSchedules;
 use Modules\Extension\Application\Operations\OperationTaskRegistry;
@@ -87,6 +88,7 @@ use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Extension\Contracts\StorefrontToasts;
 use Modules\Extension\Domain\Plugin\DependencyResolver;
 use Modules\Extension\Facades\Hook;
+use Modules\Extension\Http\Controllers\Admin\CacheController;
 use Modules\Extension\Http\Controllers\Admin\OperationTaskController;
 use Modules\Extension\Http\Middleware\EnsurePluginActive;
 use Modules\Extension\Persistence\Models\OperationTaskRun;
@@ -94,10 +96,13 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditLogger;
 use Modules\Identity\Contracts\PermissionRegistry;
+use Modules\Shared\Contracts\CacheGroups;
+use Modules\Shared\Contracts\Data\CacheGroup;
 use Modules\Shared\Contracts\Data\OperationTask;
 use Modules\Shared\Contracts\Data\SettingGroup;
 use Modules\Shared\Contracts\OperationTasks;
 use Modules\Shared\Contracts\OtpSenders;
+use Modules\Shared\Contracts\PageCacheInvalidator;
 use Modules\Shared\Support\CompiledPhpFiles;
 use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\RouteCache;
@@ -205,6 +210,9 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->singleton(OperationTaskRegistry::class);
         $this->app->alias(OperationTaskRegistry::class, OperationTasks::class);
         $this->app->singleton(OperationSchedules::class);
+        // Phần cache xoá riêng được (Admin → Tác vụ vận hành → Bộ nhớ đệm), module tự khai.
+        $this->app->singleton(CacheGroupRegistry::class);
+        $this->app->alias(CacheGroupRegistry::class, CacheGroups::class);
         $this->app->singleton(OperationRunRecorder::class);
 
         // Nạp plugin đã cài: đặt ở register() để provider của plugin được boot cùng vòng với Core.
@@ -252,6 +260,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $navigation->add('operations', 'extension::texts.operations.nav', 'admin.operations.index', 'system.monitor', 825, group: 'system');
         $navigation->tab('operations', 'tasks', 'extension::texts.operations.tab_tasks', 'admin.operations.index', 'system.monitor', 10, routes: ['admin.operations.*']);
         $navigation->tab('operations', 'failed-jobs', 'extension::texts.operations.tab_failed_jobs', 'admin.operations.failed-jobs.index', 'system.monitor', 20);
+        $navigation->tab('operations', 'cache', 'extension::texts.operations.tab_cache', 'admin.operations.cache.index', 'system.monitor', 30);
         $navigation->add('settings', 'extension::texts.extension_service_provider.settings', 'admin.settings.index', 'admin.access', 840, when: fn (): bool => $this->app->make(SettingsAdmin::class)->canOpenAny(), group: 'system');
 
         $this->loadAdminRoutes($this->modulePath('Http/routes/admin.php'));
@@ -305,6 +314,14 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
     {
         $this->prunableModels([OperationTaskRun::class]);
         $permissions->register(OperationTaskController::RUN_PERMISSION, 'extension::texts.operations.run_permission');
+        $permissions->register(CacheController::CLEAR_PERMISSION, 'extension::texts.cache_groups.permission');
+        $this->callAfterResolving(CacheGroups::class, fn (CacheGroups $groups) => $groups->define(new CacheGroup(
+            'plugins', 'extension::texts.cache_groups.plugins.label', 'extension::texts.cache_groups.plugins.description', CacheGroup::DATA,
+            function (): void {
+                PluginActivation::forgetCache();
+                $this->app->make(PageCacheInvalidator::class)->flush();
+            },
+        )));
         $this->callAfterResolving(OperationTasks::class, function (OperationTasks $tasks): void {
             $tasks->define(new OperationTask('plugins.health', 'vani:plugin:health', 'extension::texts.operations.plugin_health.label', 'extension::texts.operations.plugin_health.description', OperationTask::MONITORING));
             $tasks->define(new OperationTask('plugins.doctor', 'vani:plugin:doctor', 'extension::texts.operations.plugin_doctor.label', 'extension::texts.operations.plugin_doctor.description', OperationTask::MONITORING));

@@ -59,4 +59,8 @@ return [
         'backup_clean' => ['label' => 'Clean old backups', 'description' => 'Deletes backups past their retention period. The latest backup is always kept.'],
         'backup_drill' => ['label' => 'Restore drill', 'description' => 'Creates a full backup, loads it into a temporary database and compares it with live data; live data is not touched. Run every quarter, outside peak hours. Runs in the background with no time limit.'],
     ],
+    'cache_groups' => [
+        'pages_all' => ['label' => 'All store pages', 'description' => 'Rebuilds every page shoppers see, menus and the sitemap. Use when many pages show old content.'],
+        'settings' => ['label' => 'Settings and markets', 'description' => 'Reads settings, currencies and markets from the database again, then rebuilds every page. Use when saved settings do not show in the store.'],
+    ],
 ];

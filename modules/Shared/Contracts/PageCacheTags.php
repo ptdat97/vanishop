@@ -10,7 +10,7 @@ namespace Modules\Shared\Contracts;
  *
  * Quy ước tên tag: `product:{id}`, `category:{id}`, `collection:{id}`, `brand:{id}`, `catalog:listing` (danh sách không cố
  * định theo danh mục — mới nhất, tìm kiếm, tất cả sản phẩm), `catalog:taxonomy` (cây danh mục, danh sách thương hiệu, thuộc
- * tính lọc), `catalog:products` (trang có quá nhiều sản phẩm: bất kỳ sản phẩm nào đổi), `builder:{vùng}`, `menu:{vị trí}`, `settings:{namespace}`. Plugin dùng tiền tố mã plugin (`vani.cms:page:12`).
+ * tính lọc), `catalog:products` (trang có quá nhiều sản phẩm: bất kỳ sản phẩm nào đổi), `builder:{vùng}`, `menu:{vị trí}`, `settings:{namespace}`; cache trang tự thêm `pages:{loại}` và `path:{băm}`. Plugin dùng tiền tố mã plugin (`vani.cms:page:12`).
  *
  * Khối hoặc slot có nội dung phụ thuộc request (vị trí khách, A/B, giờ thực, cookie) gọi `uncacheable()`: trang đó không
  * được lưu. Ngoài request trang công khai (Admin, job, API), ghi tag không có tác dụng.
