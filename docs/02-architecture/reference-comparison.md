@@ -1,6 +1,6 @@
 # Đối chiếu với hệ tham chiếu: học gì, giữ gì
 
-> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md). §1–§5: hệ tham chiếu VaniCommerce. §6: các nền tảng mã nguồn mở khác (Shopware 6, Magento 2, Sylius, Bagisto — khảo sát 2026-12-10). §7: Shopify (2026-12-30, đề xuất chờ Owner duyệt).
+> Trạng thái: **Designed** (tài liệu nghiên cứu). Phần "áp dụng" được hiện thực hoá bằng các tài liệu và ADR dẫn link bên dưới; trạng thái code nằm ở [status](../00-overview/status.md). §1–§5: hệ tham chiếu VaniCommerce. §6: các nền tảng mã nguồn mở khác (Shopware 6, Magento 2, Sylius, Bagisto — khảo sát 2026-12-10). §7: Shopify (2026-12-30, Owner đã duyệt S1 và S6). §8: Shopware 6 đọc theo mã nguồn (2027-01-01, Owner duyệt W1 và W2, chưa có code).
 
 ## 0. Lưu ý clean-room (đọc trước)
 
@@ -188,3 +188,91 @@ Plugin tuỳ chọn đang tạm dừng ([vision §2.1](../00-overview/vision.md#
 ### 7.5 Nguồn
 
 Trang trợ giúp công khai, tra ngày 2026-12-30: [link giỏ hàng](https://help.shopify.com/en/manual/checkout-settings/cart-permalink), [nhóm khách theo điều kiện](https://help.shopify.com/en/manual/customers/customer-segmentation), [dữ liệu tuỳ chỉnh](https://help.shopify.com/en/manual/custom-data), [ví dụ tự động hoá: giữ đơn khi khách đặt nhiều đơn trong ngày](https://help.shopify.com/en/manual/shopify-flow/advanced-workflows/examples). Các hành vi còn lại (S2, S3, S4, S7, §7.3, §7.4) ghi theo hiểu biết chung, chưa tra lại từng trang; đối chiếu lại khi viết đặc tả.
+
+## 8. Shopware 6, đọc theo mã nguồn (2027-01-01)
+
+> Trạng thái: **Designed**. Owner duyệt **W1 và W2** ngày 2027-01-01, chưa có code. **W3 và W4 chưa duyệt làm**: chỉ xét lại khi cửa hàng gặp nhu cầu thật ([§6b](../20-roadmap/reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm)).
+
+### 8.1 Cách khảo sát
+
+Khác §6 (chỉ đọc tài liệu công khai), lần này Owner yêu cầu xem trực tiếp `~/Ecommerce/shopware/src/Core` (MIT). Phiên nghiên cứu chỉ ghi khái niệm và hành vi bằng lời; không chép code, tên class, tên bảng hay chuỗi. Theo [clean-room §3](../01-principles/clean-room-license.md#3-quy-trình-clean-room), phiên đã đọc không viết code cho W1–W4: người code chỉ đọc mục này. Cột "VaniShop hiện có" đối chiếu bằng cách đọc code, chưa chạy thử.
+
+### 8.2 Đề xuất
+
+| # | Shopware làm gì | VaniShop hiện có | Đề xuất | Owner quyết |
+|---|---|---|---|---|
+| W1 | Chuyển bản sao dữ liệu sang chế độ thử, trong đó tắt gửi mail | SMTP nhập ở Admin nằm trong DB và thắng `.env`. Chép DB thật sang bản thử cùng `APP_KEY` thì email vẫn tới khách, dù đặt `MAIL_MAILER=log` | **Chặn gửi tin thật ngoài production** (§8.3) | ✅ Duyệt, chưa làm |
+| W2 | Khách đổi cách thanh toán sau khi đặt, khi đơn chưa trả | `Payments::retry()` chỉ nhận cổng online. Khách chọn chuyển khoản rồi muốn trả khi nhận hàng phải huỷ và đặt lại | **Chuyển đơn chưa trả từ chuyển khoản sang COD** (§8.4) | ✅ Duyệt, chưa làm |
+| W3 | Ẩn hàng xả kho đã hết khỏi danh sách | Danh mục và tìm kiếm không lọc theo tồn. Bộ lọc size tính cả SKU đã hết | Ô lọc "Còn hàng" dùng cột `product_listing.in_stock`. Cột này theo sản phẩm; lọc đúng từng size phải thiết kế riêng | Chờ nhu cầu |
+| W4 | Tính khoảng ngày giao theo phương thức giao và ngày hàng về | `ShippingOption` chỉ có mã, tên, phí | Một ô chữ ở cài đặt phí giao ("2–4 ngày làm việc"), hiện ở checkout và trang đơn. Không tính ngày | Chờ nhu cầu |
+
+Mua lại từ đơn cũ giữ theo S7 (§7.2).
+
+### 8.3 Đặc tả W1: chặn gửi tin thật ngoài production
+
+**Mục tiêu:** bản chạy thử dùng dữ liệu chép từ cửa hàng thật không gửi được email, tin Zalo hay mã xác thực cho khách, kể cả khi người dựng quên chỉnh cấu hình.
+
+**Hành vi**
+
+- Một cờ cấu hình "được gửi thật", đặt bằng `.env`, không có trong Admin. Không đặt thì bằng đúng `app()->isProduction()`. Cờ không lưu ở DB, vì DB chính là thứ bị chép.
+- Khi cờ tắt:
+
+  | Đường gửi | Xử lý |
+  |---|---|
+  | Email (mọi loại: đơn hàng, tài khoản, nhân viên, cảnh báo) | `SettingsMailTransport` bỏ qua SMTP của Admin, dùng `MAIL_MAILER` trong `.env` |
+  | Kênh tin của plugin (`NotificationChannel` khác `mail`) | `SendNotificationJob` không gọi kênh, ghi nhật ký `skipped` kèm lý do riêng, không thử lại |
+  | Mã xác thực (`OtpSender` của plugin) | `ActiveOtpSenders` không trả về bên gửi của plugin. Email và bản ghi log của dev giữ nguyên |
+
+- Admin → Cài đặt → Email gửi đi hiện một dòng báo khi cờ tắt: SMTP ở đây không được dùng trên bản này.
+- Cần thử Zalo thật (L160) thì bật cờ trong `.env` của bản thử, trên DB không có khách thật.
+
+**Ngoài phạm vi:** webhook của Integration, webhook làm mới cache của storefront ngoài, tracking phía máy chủ; không thêm lệnh ẩn danh dữ liệu. Quy định không chép dữ liệu khách chưa ẩn danh ([operations §1](../18-operations/operations.md)) vẫn giữ: W1 là lớp chặn thứ hai. W1 không bảo vệ được bản sao chạy với `APP_ENV=production`.
+
+**Ảnh hưởng vận hành:** bước chạy thử trong [gate-a-runbook](../18-operations/gate-a-runbook.md) dùng `APP_ENV=staging` nhưng cần email thật tới nhân viên. Runbook phải ghi rõ: đặt SMTP trong `.env`, không dựa vào SMTP ở Admin. Sửa cùng commit với code.
+
+**Xong khi có test:**
+
+1. Ngoài production, Admin đã nhập SMTP → thư đi theo `.env`.
+2. Production → thư đi theo SMTP của Admin như hiện nay.
+3. Cờ tắt → kênh plugin không được gọi, nhật ký có lý do; mã xác thực không đi qua plugin.
+4. Bật cờ ở staging → cả ba đường gửi như production.
+
+### 8.4 Đặc tả W2: chuyển đơn chưa trả từ chuyển khoản sang COD
+
+**Mục tiêu:** khách đổi ý vẫn giữ được đơn, giá, mã giảm giá và hàng đang giữ.
+
+**Điều kiện (kiểm lại ở máy chủ khi bấm)**
+
+- Đơn còn `pending`, chưa có khoản nào từng thu hoặc đang giữ tiền.
+- Khoản hiện tại thuộc cổng xác nhận tay (`manualConfirmation`), còn `pending` và chưa quá hạn.
+- Có cổng thu khi giao (`collectsOnDelivery`) đang bật, nhận tiền tệ của đơn và `isAvailable()` với ngữ cảnh của chính đơn (số tiền, nơi giao). Filter `vani.checkout.payment_methods` cũng phải được tôn trọng.
+- Chỉ một chiều. Không đổi COD sang chuyển khoản, không thêm lựa chọn cổng.
+
+**Khi khách xác nhận**, trong một transaction, khoá các khoản của đơn theo cùng thứ tự với `retry()`:
+
+1. Huỷ khoản chuyển khoản, tạo khoản COD cùng số tiền, không có hạn.
+2. Đơn ghi phương thức mới, trạng thái thanh toán `cod_pending`, thêm dòng lịch sử `order_events`. Tổng tiền, giá, khuyến mãi không tính lại.
+3. Bỏ hạn tự nhả của hàng đang giữ (`InventoryReservation::retain`). Hàng đã bị nhả thì từ chối, không tự giữ lại.
+
+Đơn vẫn `pending` và vào hàng đợi "Cần xác nhận". Không phát lại `OrderPlaced`, nên `vani.cod` không tự xác nhận đơn này; nhân viên xác nhận, và hook `vani.order.before_confirm` vẫn chặn số trong danh sách đen.
+
+**Giao diện và API:** nút "Chuyển sang trả khi nhận hàng" ở trang đơn, có bước xác nhận nêu số tiền phải trả. Storefront API có endpoint riêng và đơn trả về cờ cho biết có chuyển được không; Blade dùng cùng service ([ADR-044](../19-adr/ADR-044-storefront-api-first.md)). Quyền truy cập như `payment/retry`. Gửi lặp thì trả kết quả hiện tại, không tạo khoản thứ hai.
+
+**Tình huống phải xử lý**
+
+| Tình huống | Kết quả |
+|---|---|
+| Nhân viên xác nhận đã nhận tiền cùng lúc khách bấm chuyển | Bên giữ khoá trước thắng. Đã thu thì lượt chuyển bị từ chối |
+| Lệnh hết hạn thanh toán chạy cùng lúc | Chỉ một trong hai xảy ra: đơn bị huỷ, hoặc thành COD |
+| Khách đã chuyển khoản trước đó, tiền thấy sau khi đổi | Xác nhận trên khoản cũ: đơn `paid`, khoản COD bị huỷ (cơ chế lượt thắng hiện có). **Vận đơn đã tạo phải về thu hộ 0 đ, hoặc báo nhân viên nếu đã giao hãng**; hiện chưa kiểm phần này |
+
+**Cần chốt khi bắt đầu code**
+
+- `Ordering` chưa có lệnh đổi phương thức thanh toán của đơn, và điều kiện phương thức khả dụng nằm ở `Checkout`, sau `Payment` trong thứ tự phụ thuộc. Đề xuất: `Checkout` điều phối; `Ordering` và `Payment` mỗi bên thêm một lệnh vào contract. Theo [contract-changes](../../.ai/workflows/contract-changes.md).
+- Event mới cho việc đổi phương thức: chỉ thêm khi có nơi nghe (tin báo khách, Integration).
+
+**Xong khi có test:** đường chính, từng điều kiện từ chối, gửi lặp, hai tình huống chạy đồng thời (MySQL, `tests/Concurrency`), tiền về muộn khi đã có vận đơn, và khách không mở được đơn của người khác.
+
+### 8.5 Không áp dụng
+
+Ngoài §6.3: máy trạng thái sửa được trong Admin, kiểu dữ liệu tự định nghĩa lúc chạy, bản sao có phiên bản của đơn. Lý do: bảng chuyển trạng thái cố định và bảng có cột rõ ràng dễ kiểm và dễ test hơn cho một cửa hàng. Form liên hệ, tự dọn ảnh không dùng, bản tin cho khách vãng lai và đăng nhập thay khách: chưa có nhu cầu.
