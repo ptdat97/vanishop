@@ -174,12 +174,14 @@ Cả ba hỏi cùng một bộ thông tin (tên shop, địa chỉ, database, ch
 
 1. Tạo một database **MySQL 8** trống và một tài khoản có toàn quyền trên đó. MariaDB không dùng được (chỉ mục tìm kiếm cần bộ tách từ `ngram`); nhiều gói cPanel chạy MariaDB, hãy hỏi nhà cung cấp trước khi mua.
 2. Chọn PHP 8.4 có đủ extension (§4.2) và bật SSL cho tên miền.
-3. Tải mã nguồn lên, kèm `vendor/` và `public/build/` nếu hosting không chạy được Composer và npm. Cửa hàng ở Việt Nam tải cả `custom/plugin` (§4.7) **trước** khi cài.
-4. Trỏ document root của tên miền vào thư mục `public`, không trỏ vào thư mục mã nguồn.
+3. Trên máy của bạn, chạy `bash scripts/package.sh` để có file zip kèm sẵn thư viện và giao diện đã build. Tải lên thư mục home của hosting (không để trong `public_html`) rồi giải nén, được thư mục `vanishop`. Cửa hàng ở Việt Nam clone `custom/plugin` (§4.7) **trước** khi đóng gói.
+4. Trỏ document root của tên miền vào `vanishop/public`, không trỏ vào thư mục mã nguồn. Hosting không cho đổi document root của tên miền chính thì nhờ nhà cung cấp.
 5. Mở tên miền, điền form, bấm **Cài đặt**. Bị ngắt giữa chừng thì mở lại và nhập đúng thông tin database cũ để cài tiếp.
 6. Thêm ba lệnh cron trang cuối in ra, cất file `.env`, điền tài khoản gửi email ở Admin → Cài đặt → Email gửi đi.
 
 Bản vừa tải lên mà chưa cài thì **ai mở tên miền trước cũng cài được**, nên cài ngay sau khi tải lên. Cài xong, trang tự đóng (404) và ghi dấu `storage/app/vanishop-installed`; giữ file này để trang không mở lại khi mất `.env`. Cron và sao lưu cần PHP dòng lệnh cho phép `proc_open`.
+
+**`scripts/package.sh`:** đóng gói commit hiện tại, nên `.env`, ảnh và file chưa commit không lọt vào gói. Cần git, PHP 8.4, Composer, npm, zip trên máy đóng gói. Cờ: `--output`, `--no-plugins`. Gói dành cho lần cài mới; cập nhật cửa hàng đang chạy theo §5, cần dòng lệnh để chạy `vani:install`.
 
 **`scripts/install.sh`:** lấy mã nguồn về VPS rồi chạy script từ thư mục đó bằng root; script hỏi những gì còn thiếu. Chạy không cần hỏi: xem các cờ ở đầu file. Bị ngắt thì chạy lại để cài tiếp. Cập nhật bản mới về sau theo §5.
 

@@ -27,6 +27,9 @@ _ide_helper.php
 # Plugin tuỳ chọn: repo vanishop-plugins, clone vào đây (ADR-063)
 /custom/plugin
 
+# Gói cài đặt (scripts/package.sh)
+/vanishop-*.zip
+
 # Log, cache công cụ, kết quả test
 *.log
 .php-cs-fixer.cache
