@@ -121,7 +121,7 @@ Flow tối thiểu (chạy mỗi PR vào `main`, trên MySQL):
 
 ## 8. CI
 
-Các job chạy song song, độc lập ([ci.yml](../../.github/workflows/ci.yml)): `secret scan`, `quality`, `sqlite` (2 phần), `mysql` (3 phần), `redis` (2 phần), `concurrency + migration`, `browser` (2 phần). Bộ chính chia bằng `pest --shard=i/n`; bộ trình duyệt chia theo thời gian: `StorefrontAcceptanceTest` một phần, các file còn lại một phần. CI chạy sau khi commit đã lên `main`, nên commit đỏ bị chặn ở bước deploy ([production §5](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy)).
+Các job chạy song song, độc lập ([ci.yml](../../.github/workflows/ci.yml)): `secret scan`, `quality`, `sqlite` (2 phần), `mysql` (3 phần), `redis` (2 phần), `concurrency + migration`, `horizon`, `browser` (2 phần). Bộ chính chia bằng `pest --shard=i/n`; bộ trình duyệt chia theo thời gian: `StorefrontAcceptanceTest` một phần, các file còn lại một phần. CI chạy sau khi commit đã lên `main`, nên commit đỏ bị chặn ở bước deploy ([production §5](../18-operations/production.md#5-quy-trình-mỗi-lần-deploy)).
 
 | Job | Kiểm gì |
 |---|---|
@@ -129,8 +129,9 @@ Các job chạy song song, độc lập ([ci.yml](../../.github/workflows/ci.yml
 | `quality` | [clean-room](../01-principles/clean-room-license.md), giấy phép, Pint, Larastan level 6, type coverage 100%, `composer audit`, `npm audit`, vue-tsc, `test:dnd`, `test:admin`, build |
 | `sqlite`, `mysql`, `redis` | Bộ chính (module, plugin, Architecture, Feature) trên SQLite, MySQL 8.4, và với cache + session ở Redis |
 | `concurrency + migration` | Group `concurrency`, group `mysql`, rollback rồi migrate lại, `vani:docs:schema --check`, vòng đời plugin trên MySQL 8.4 |
+| `horizon` | Group `horizon`: tiến trình `php artisan horizon` thật với Redis và MySQL — job ở cả sáu queue, job lỗi, dừng êm khi deploy |
 | `browser` | Group `browser` trên Chromium |
 
-Bộ chính bỏ qua các group `browser`, `concurrency`, `mysql`, `performance` (nhóm cuối chỉ chạy tay); type coverage và quét khoá cũng là lệnh riêng. Chạy bộ chính đạt chưa có nghĩa CI đạt. Lệnh từng bước: [commands](../../.ai/context/commands.md).
+Bộ chính bỏ qua các group `browser`, `concurrency`, `mysql`, `horizon`, `performance` (nhóm cuối chỉ chạy tay); type coverage và quét khoá cũng là lệnh riêng. Chạy bộ chính đạt chưa có nghĩa CI đạt. Lệnh từng bước: [commands](../../.ai/context/commands.md).
 
 Mục tiêu coverage: ≥ 80% cho `Domain/` và `Application/` của Inventory, Checkout, Ordering, Payment, Promotion, Fulfillment.

@@ -205,6 +205,42 @@ jobs:
           DB_PASSWORD: ''
           VANI_MIGRATION_TEST_DATABASE: vanishop_migration_test_ci
 
+  horizon:
+    name: horizon
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: vanishop_testing
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+      redis:
+        image: redis:7.4
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+
+      - name: Job chạy qua Horizon thật (mọi queue, job lỗi, dừng êm khi deploy)
+        run: vendor/bin/pest --compact --group=horizon --fail-on-skipped
+        env:
+          DB_CONNECTION: mysql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: vanishop_testing
+          DB_USERNAME: root
+          DB_PASSWORD: ''
+          REDIS_HOST: 127.0.0.1
+          REDIS_CLIENT: phpredis
+
   browser:
     name: browser
     runs-on: ubuntu-latest

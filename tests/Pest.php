@@ -25,6 +25,9 @@ pest()->extend(TestCase::class)->in(__DIR__.'/Architecture', __DIR__.'/Concurren
 // (FULLTEXT không thấy dòng chưa commit) — `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing php artisan test --group=mysql`.
 pest()->extend(TestCase::class)->group('mysql')->in(__DIR__.'/Mysql');
 
+// Job qua Redis và tiến trình Horizon thật: nhóm `horizon`, không chạy mặc định, cần MySQL và Redis.
+pest()->extend(TestCase::class)->group('horizon')->in(__DIR__.'/Horizon');
+
 /**
  * Test dựa vào tìm chữ trên sản phẩm vừa tạo chỉ chạy trên SQLite: trên MySQL tìm kiếm dùng FULLTEXT, mà InnoDB không
  * đưa dòng chưa commit (transaction của RefreshDatabase) vào chỉ mục. Đường FULLTEXT được kiểm ở tests/Mysql.
