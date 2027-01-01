@@ -8,6 +8,7 @@ import { isMac } from '@admin/useShortcut';
 import AdminButton from '../Components/AdminButton.vue';
 import CommandPalette from '../Components/CommandPalette.vue';
 import ConfirmDialog from '../Components/ConfirmDialog.vue';
+import Icon, { type IconName } from '../Components/Icon.vue';
 import LocaleSwitcher from '../Components/LocaleSwitcher.vue';
 import ModuleTabs from '../Components/ModuleTabs.vue';
 import ShortcutHelp from '../Components/ShortcutHelp.vue';
@@ -15,7 +16,22 @@ import Toaster from '../Components/Toaster.vue';
 import BulkResultDialog from '../Components/BulkResultDialog.vue';
 import type { NavigationItem, SharedProps } from '../types';
 
-type NavigationEntry = { type: 'link'; item: NavigationItem } | { type: 'group'; key: string; label: string; items: NavigationItem[] };
+type NavigationEntry = { type: 'link'; icon: IconName; item: NavigationItem } | { type: 'group'; key: string; label: string; icon: IconName; items: NavigationItem[] };
+
+/** Biểu tượng mục cấp 1: theo khoá nhóm, hoặc khoá mục không thuộc nhóm. Plugin luôn nằm trong một nhóm nên không cần khai. */
+const ICONS: Record<string, IconName> = {
+    dashboard: 'layout-dashboard',
+    sales: 'shopping-bag',
+    catalog: 'shirt',
+    customers: 'users',
+    marketing: 'megaphone',
+    reports: 'chart-column',
+    content: 'palette',
+    plugins: 'puzzle',
+    system: 'server-cog',
+    settings: 'settings',
+};
+const FALLBACK_ICON: IconName = 'blocks';
 
 const OPEN_GROUPS_KEY = 'vani.admin.navigation.open';
 
@@ -31,7 +47,7 @@ let mobileViewportQuery: MediaQueryList | null = null;
 
 /**
  * Sidebar dạng accordion: server đã xếp mục theo thứ tự, mục cùng nhóm đi liền nhau; nhóm chỉ có
- * một mục hiện như link thường.
+ * một mục hiện như link thường, giữ biểu tượng của nhóm.
  */
 const entries = computed<NavigationEntry[]>(() => {
     const labels = Object.fromEntries((page.props.navigationGroups ?? []).map((group) => [group.key, group.label]));
@@ -39,17 +55,17 @@ const entries = computed<NavigationEntry[]>(() => {
     const groups: Record<string, Extract<NavigationEntry, { type: 'group' }>> = {};
     for (const item of page.props.navigation) {
         if (item.group === null || labels[item.group] === undefined) {
-            result.push({ type: 'link', item });
+            result.push({ type: 'link', icon: ICONS[item.key] ?? FALLBACK_ICON, item });
             continue;
         }
         if (groups[item.group] === undefined) {
-            groups[item.group] = { type: 'group', key: item.group, label: labels[item.group], items: [] };
+            groups[item.group] = { type: 'group', key: item.group, label: labels[item.group], icon: ICONS[item.group] ?? FALLBACK_ICON, items: [] };
             result.push(groups[item.group]);
         }
         groups[item.group].items.push(item);
     }
 
-    return result.map((entry) => (entry.type === 'group' && entry.items.length === 1 ? { type: 'link', item: entry.items[0] } : entry));
+    return result.map((entry) => (entry.type === 'group' && entry.items.length === 1 ? { type: 'link', icon: entry.icon, item: entry.items[0] } : entry));
 });
 
 function readOpenGroups(): string[] {
@@ -182,7 +198,7 @@ function logout(): void {
         <aside
             id="admin-navigation"
             ref="navigationAside"
-            class="fixed inset-y-0 left-0 z-50 h-dvh w-60 shrink-0 overflow-y-auto bg-slate-900 text-slate-300 transition-transform md:sticky md:top-0 md:translate-x-0"
+            class="fixed inset-y-0 left-0 z-50 h-dvh w-64 shrink-0 overflow-y-auto bg-slate-900 text-slate-300 transition-transform md:sticky md:top-0 md:translate-x-0"
             :class="mobileNavigationOpen ? 'translate-x-0' : '-translate-x-full'"
             :role="isMobileViewport && mobileNavigationOpen ? 'dialog' : undefined"
             :aria-modal="isMobileViewport && mobileNavigationOpen ? 'true' : undefined"
@@ -205,28 +221,28 @@ function logout(): void {
                     <Link
                         v-if="entry.type === 'link'"
                         :href="entry.item.url"
-                        class="border-l-2 px-3 py-2 text-sm transition-colors"
+                        class="group flex items-center gap-3 border-l-2 px-3 py-2 text-sm transition-colors"
                         :class="isCurrent(entry.item.key, entry.item.url) ? 'border-indigo-300 bg-white/10 font-medium text-white' : 'border-transparent text-slate-300 hover:bg-white/5 hover:text-white'"
                         :aria-current="isCurrent(entry.item.key, entry.item.url) ? 'page' : undefined"
                         @click="closeMobileNavigation"
                     >
-                        {{ entry.item.label }}
+                        <Icon :name="entry.icon" class="size-4.5 shrink-0" :class="isCurrent(entry.item.key, entry.item.url) ? 'text-indigo-300' : 'text-slate-400 group-hover:text-white'" />
+                        <span class="min-w-0">{{ entry.item.label }}</span>
                     </Link>
                     <div v-else>
                         <button
                             type="button"
-                            class="flex w-full items-center justify-between border-l-2 border-transparent px-3 py-2 text-left text-sm transition-colors"
+                            class="group flex w-full items-center gap-3 border-l-2 border-transparent px-3 py-2 text-left text-sm transition-colors"
                             :class="entry.items.some((item) => isCurrent(item.key, item.url)) ? 'font-medium text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'"
                             :aria-expanded="isGroupOpen(entry.key)"
                             :aria-controls="`nav-group-${entry.key}`"
                             @click="toggleGroup(entry.key)"
                         >
-                            <span>{{ entry.label }}</span>
-                            <svg class="h-4 w-4 text-slate-500 transition-transform" :class="isGroupOpen(entry.key) ? 'rotate-90' : ''" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.17 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
-                            </svg>
+                            <Icon :name="entry.icon" class="size-4.5 shrink-0" :class="entry.items.some((item) => isCurrent(item.key, item.url)) ? 'text-indigo-300' : 'text-slate-400 group-hover:text-white'" />
+                            <span class="min-w-0 flex-1">{{ entry.label }}</span>
+                            <Icon name="chevron-right" class="size-4 shrink-0 text-slate-500 transition-transform" :class="isGroupOpen(entry.key) ? 'rotate-90' : ''" />
                         </button>
-                        <div v-show="isGroupOpen(entry.key)" :id="`nav-group-${entry.key}`" class="mt-0.5 mb-1 ml-4 flex flex-col gap-0.5 border-l border-white/10 pl-2">
+                        <div v-show="isGroupOpen(entry.key)" :id="`nav-group-${entry.key}`" class="mt-0.5 mb-1 ml-5.5 flex flex-col gap-0.5 border-l border-white/10 pl-2">
                             <Link
                                 v-for="item in entry.items"
                                 :key="item.key"
