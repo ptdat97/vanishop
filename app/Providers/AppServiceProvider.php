@@ -55,11 +55,10 @@ class AppServiceProvider extends ServiceProvider
             }
             // Luật số điện thoại của cửa hàng theo cấu hình; plugin của luật đó không bật → số trong nước ghép mã gọi nước.
             $configured = (string) config('vanishop.locale.phone_policy', InternationalPhonePolicy::CODE);
-            $policy = $extensions->select(PhoneNumberPolicy::TAG, $configured, InternationalPhonePolicy::CODE) ?? new InternationalPhonePolicy;
 
-            return $policy instanceof InternationalPhonePolicy && $configured !== InternationalPhonePolicy::CODE
-                ? new InternationalPhonePolicy((string) config('vanishop.locale.calling_code') ?: null)
-                : $policy;
+            // Không ghi log ở đây (chạy mỗi request): `vani:plugin:doctor` báo `phone_policy_inactive`.
+            return $extensions->select(PhoneNumberPolicy::TAG, $configured)
+                ?? new InternationalPhonePolicy((string) config('vanishop.locale.calling_code') ?: null);
         });
     }
 
@@ -110,6 +109,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(Extensions::class)->tag([OpenAlertsWidget::class], DashboardWidget::TAG);
         $this->app->make(Extensions::class)->tag([InternationalPhonePolicy::class], PhoneNumberPolicy::TAG);
         $this->app->make(Extensions::class)->requires(PhoneNumberPolicy::TAG, Requirement::ExactlyOne, 'shared::texts.app_service_provider.phone_number_format');
+        $this->app->make(Extensions::class)->doctorCheck('phone_policy_inactive', function (): ?string {
+            $configured = (string) config('vanishop.locale.phone_policy', InternationalPhonePolicy::CODE);
+
+            return $this->app->make(Extensions::class)->select(PhoneNumberPolicy::TAG, $configured) !== null
+                ? null
+                : __('shared::texts.app_service_provider.phone_policy_inactive', ['code' => $configured]);
+        });
         // Counter thương mại từ domain event (sau commit) — Phase 6 observability.
         foreach (RecordCommerceMetrics::listeners() as $event => $method) {
             Event::listen($event, [RecordCommerceMetrics::class, $method]);

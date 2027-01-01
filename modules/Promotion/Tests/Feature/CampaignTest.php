@@ -7,6 +7,9 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Application\Plugins\PluginActivation;
+use Modules\Extension\Domain\Plugin\PluginStatus;
+use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Pricing\Contracts\Data\ManagedPriceList;
 use Modules\Pricing\Contracts\Data\PricingContext;
 use Modules\Pricing\Contracts\ManagedPriceLists;
@@ -168,6 +171,22 @@ it('campaign do plugin quản lý: sync ghi lịch xuống bảng giá của plu
 
     $campaigns->remove('vani.pricing-campaign', '3');
     expect(Campaign::query()->whereKey($id)->exists())->toBeFalse();
+});
+
+it('plugin quản lý đang tắt: campaign và khuyến mãi của plugin mở ở trang chỉ xem của Core', function () {
+    Route::get('/admin/test-plugin/deals/{key}', fn () => 'ok')->name('test.deals.edit');
+    app('router')->getRoutes()->refreshNameLookups();
+    $id = app(Campaigns::class)->sync('vani.cod', '3', new ManagedCampaign('Flash sale', 'draft', now()->addDay()->getTimestamp(), now()->addDays(2)->getTimestamp(), editRoute: 'test.deals.edit'));
+    T::seed(fn () => $this->promotion->update(['managed_by' => 'vani.cod', 'managed_key' => '3', 'managed_route' => 'test.deals.edit']));
+    expect($this->promotion->managedUrl())->toBe(url('/admin/test-plugin/deals/3'));
+
+    PluginRecord::query()->updateOrCreate(['id' => 'vani.cod'], ['version' => '1.0.0', 'status' => PluginStatus::Disabled]);
+    PluginActivation::forgetCache();
+    app(PluginActivation::class)->flush();
+
+    $this->get("{$this->base}/{$id}/edit")->assertOk();
+    $this->get($this->base)->assertInertia(fn (Assert $page) => $page->where('campaigns.0.edit_url', url("{$this->base}/{$id}/edit")));
+    expect($this->promotion->managedUrl())->toBeNull();
 });
 
 it('danh sách campaign đếm bảng giá theo từng campaign, số truy vấn không tăng theo số campaign', function () {

@@ -17,6 +17,7 @@ return [
     ],
     'app_service_provider' => [
         'phone_number_format' => 'Phone number format',
+        'phone_policy_inactive' => 'The selected phone number policy (:code) has no effect because the plugin providing it is not enabled: domestic numbers are still accepted but prefixes are not checked. Enable the plugin, or set VANI_PHONE_POLICY=international.',
         'view_operations_dashboard_queues_performance' => 'View the operations dashboard (queues, performance)',
     ],
     'external_calls' => [

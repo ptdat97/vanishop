@@ -17,6 +17,7 @@ return [
     ],
     'app_service_provider' => [
         'phone_number_format' => 'Định dạng số điện thoại',
+        'phone_policy_inactive' => 'Luật số điện thoại đã chọn (:code) không có hiệu lực vì plugin cung cấp chưa bật: vẫn nhận số trong nước nhưng không kiểm đầu số. Bật plugin, hoặc đặt VANI_PHONE_POLICY=international.',
         'view_operations_dashboard_queues_performance' => 'Xem dashboard vận hành (queue, hiệu năng)',
     ],
     'external_calls' => [

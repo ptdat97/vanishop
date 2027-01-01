@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Pricing\Domain\PriceListType;
 use Modules\Shared\Domain\Schedule\WeeklySchedule;
 use Modules\Shared\Support\StoreClock;
@@ -69,10 +70,11 @@ final class PriceList extends Model
         return $this->managed_by !== null;
     }
 
-    /** Màn hình sửa của plugin; route không còn (plugin tắt) → null. */
+    /** Màn hình sửa của plugin; plugin tắt (route vẫn đăng ký nhưng trả 404) hoặc không còn route → null. */
     public function managedUrl(): ?string
     {
         return $this->managed_route !== null && $this->managed_key !== null && Route::has($this->managed_route)
+            && (app(PluginDirectory::class)->find((string) $this->managed_by)->enabled ?? true)
             ? route($this->managed_route, [$this->managed_key])
             : null;
     }

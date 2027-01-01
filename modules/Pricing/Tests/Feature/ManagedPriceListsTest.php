@@ -4,7 +4,11 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia as Assert;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
+use Modules\Extension\Application\Plugins\PluginActivation;
+use Modules\Extension\Domain\Plugin\PluginStatus;
+use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Pricing\Application\PriceListWorkspace;
 use Modules\Pricing\Contracts\Data\ManagedPriceList;
 use Modules\Pricing\Contracts\Data\PricingContext;
@@ -99,4 +103,20 @@ it('ListPriceReader: giá niêm yết theo variant, không lẫn giá sale đang
 
     expect($reader->forVariants([$this->s->id, $this->m->id, 999_999]))->toBe([$this->s->id => 300_000, $this->m->id => 200_000])
         ->and($reader->listId())->toBe(PriceList::query()->where('code', 'base')->value('id'));
+});
+
+it('plugin quản lý đang tắt: Admin không đưa link sang màn hình của plugin, mở bảng giá ở trang của Core', function () {
+    $id = $this->managed->sync('vani.cod', '7', new ManagedPriceList('Flash sale', ManagedPriceList::TYPE_SALE, true, [$this->s->id => 200_000], priority: 30, editRoute: 'test.campaigns.edit'));
+    $this->actingAs(T::staff(['admin.access', 'pricing.view', 'pricing.manage']), 'staff');
+    $url = "/admin/pricing/price-lists/{$id}";
+    $this->get("{$url}/edit")->assertRedirect('/admin/test-plugin/campaigns/7');
+
+    PluginRecord::query()->updateOrCreate(['id' => 'vani.cod'], ['version' => '1.0.0', 'status' => PluginStatus::Disabled]);
+    PluginActivation::forgetCache();
+    app(PluginActivation::class)->flush();
+
+    $this->get("{$url}/edit")->assertRedirect("{$url}/prices");
+    $this->get("{$url}/prices")->assertInertia(fn (Assert $page) => $page->where('managed.url', null)->where('managed.plugin_enabled', false));
+    $this->get('/admin/pricing/price-lists')->assertInertia(fn (Assert $page) => $page
+        ->where('priceLists', fn (mixed $lists): bool => collect($lists)->firstWhere('id', $id)['managed'] === ['owner' => 'vani.cod', 'url' => null]));
 });

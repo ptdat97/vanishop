@@ -95,7 +95,7 @@ Core không ghi cứng các giá trị dưới đây — tất cả nằm trong 
 | Nhóm | Khoá | Mặc định |
 |---|---|---|
 | Thị trường | `locale.default` (`VANI_LOCALE`), `locale.supported` (`VANI_LOCALES`, phân tách dấu phẩy; Admin → Cài đặt → Cửa hàng bật/tắt thì thay), `locale.labels` | `vi`; chỉ `vi` (bật `en` khi bán tiếng Anh; test chạy `vi,en`) |
-| | `locale.phone_policy` (`VANI_PHONE_POLICY`) | `vn` (plugin `vani.phone-vn`; tắt → vẫn nhận `0912…`, không kiểm đầu số) |
+| | `locale.phone_policy` (`VANI_PHONE_POLICY`) | `vn` (plugin `vani.phone-vn`; tắt → vẫn nhận `0912…`, không kiểm đầu số, `vani:plugin:doctor` báo `phone_policy_inactive`) |
 | | `locale.country`, `locale.calling_code` | `VN`; `84` (đổi cùng nhau) |
 | | `locale.timezone` (Admin → Cài đặt → Cửa hàng đặt thì thay), `locale.formats.*` | `Asia/Ho_Chi_Minh`; `d/m/Y`, `d/m/Y H:i`… |
 | | `locale.money.*` (dấu phân cách, ký hiệu), `currency` (`VANI_CURRENCY`) | `1.250.000 ₫`; `VND` |
