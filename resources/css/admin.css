@@ -1,3 +1,4 @@
+
 @import 'tailwindcss';
 
 @source '../js/admin';
@@ -6,61 +7,111 @@
 @source '../../custom/plugin/*/Resources/js';
 
 /*
- * Admin — bảng điều khiển bán hàng: nền xám mát, khung trắng bo góc có bóng nhẹ, màu nhấn xanh dương, trạng thái màu rõ. Tách
- * riêng khỏi phong cách thời trang của storefront. Trang module/plugin dùng class Tailwind thường (`slate`, `indigo`,
- * `rounded-lg`, `shadow`…); token dưới đây quyết định màu của các class đó nên mọi trang đổi theo, không phải sửa từng trang.
- * - `indigo` là màu nhấn (xanh dương); `slate` là trung tính mát.
- * - Chữ trên nền trắng và nền trang: slate-500 trở lên, indigo/emerald/amber/red-600 trở lên đạt tương phản AA (≥ 4.5:1).
+ * VaniShop Admin Design System
+ * Modern Commerce Dashboard
+ *
+ * Neutral surfaces + Indigo primary + Semantic status colors.
+ * Independent from storefront brand/theme.
  */
+
 @theme {
-    /* Inter cho nội dung, Anivele (font thương hiệu, chung storefront) cho tiêu đề: @font-face + preload do `@fonts(…)`. */
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Anivele', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
+    /* ================================================
+       NEUTRAL — Main UI surfaces and typography
+       ================================================ */
+
     --color-slate-50: #f8fafc;
-    --color-slate-100: #f1f4f8;
-    --color-slate-200: #e2e8f0;
-    --color-slate-300: #cbd5e1;
-    --color-slate-400: #94a3b8;
-    --color-slate-500: #5b6b81;
+    --color-slate-100: #f1f3f6;
+    --color-slate-200: #e5e7eb;
+    --color-slate-300: #d1d5db;
+    --color-slate-400: #9ca3af;
+    --color-slate-500: #64748b;
     --color-slate-600: #475569;
     --color-slate-700: #334155;
     --color-slate-800: #1e293b;
-    --color-slate-900: #0f172a;
-    --color-slate-950: #020617;
+    --color-slate-900: #111827;
+    --color-slate-950: #090e1a;
 
-    /* Màu nhấn: 600 cho nút chính, liên kết, mục đang chọn. */
-    --color-indigo-50: #eff6ff;
-    --color-indigo-100: #dbeafe;
-    --color-indigo-200: #bfdbfe;
-    --color-indigo-300: #93c5fd;
-    --color-indigo-400: #60a5fa;
-    --color-indigo-500: #3b82f6;
-    --color-indigo-600: #2563eb;
-    --color-indigo-700: #1d4ed8;
-    --color-indigo-800: #1e40af;
-    --color-indigo-900: #1e3a8a;
+    /* ================================================
+       PRIMARY — VaniShop Admin Indigo
+       ================================================ */
+
+    --color-indigo-50: #eef2ff;
+    --color-indigo-100: #e0e7ff;
+    --color-indigo-200: #c7d2fe;
+    --color-indigo-300: #a5b4fc;
+    --color-indigo-400: #818cf8;
+    --color-indigo-500: #5969c5;
+    --color-indigo-600: #3347a8;
+    --color-indigo-700: #293b91;
+    --color-indigo-800: #243477;
+    --color-indigo-900: #202e61;
+
+    /* ================================================
+       SUCCESS — Emerald
+       ================================================ */
 
     --color-emerald-50: #ecfdf5;
     --color-emerald-100: #d1fae5;
     --color-emerald-200: #a7f3d0;
+    --color-emerald-300: #6ee7b7;
+    --color-emerald-400: #34d399;
+    --color-emerald-500: #10b981;
     --color-emerald-600: #047857;
-    --color-emerald-700: #046c4e;
+    --color-emerald-700: #047857;
     --color-emerald-800: #065f46;
+    --color-emerald-900: #064e3b;
+
+    /* ================================================
+       WARNING — Amber
+       ================================================ */
+
     --color-amber-50: #fffbeb;
     --color-amber-100: #fef3c7;
     --color-amber-200: #fde68a;
+    --color-amber-300: #fcd34d;
+    --color-amber-400: #fbbf24;
+    --color-amber-500: #d97706;
     --color-amber-600: #b45309;
-    --color-amber-700: #a14a08;
-    --color-amber-800: #854108;
-    --color-amber-900: #6b3410;
+    --color-amber-700: #92400e;
+    --color-amber-800: #78350f;
+    --color-amber-900: #713f12;
+
+    /* ================================================
+       DANGER — Red
+       ================================================ */
+
     --color-red-50: #fef2f2;
     --color-red-100: #fee2e2;
     --color-red-200: #fecaca;
     --color-red-300: #fca5a5;
-    --color-red-600: #d01f1f;
-    --color-red-700: #b91c1c;
-    --color-red-800: #991b1b;
+    --color-red-400: #f87171;
+    --color-red-500: #ef4444;
+    --color-red-600: #b91c1c;
+    --color-red-700: #991b1b;
+    --color-red-800: #7f1d1d;
+    --color-red-900: #450a0a;
+
+    /* ================================================
+       INFO — Blue
+       ================================================ */
+
+    --color-blue-50: #eff6ff;
+    --color-blue-100: #dbeafe;
+    --color-blue-200: #bfdbfe;
+    --color-blue-300: #93c5fd;
+    --color-blue-400: #60a5fa;
+    --color-blue-500: #3b82f6;
+    --color-blue-600: #0369a1;
+    --color-blue-700: #075985;
+    --color-blue-800: #0c4a6e;
+    --color-blue-900: #082f49;
+
+    /* ================================================
+       RADIUS — Consistent component geometry
+       ================================================ */
 
     --radius-sm: 4px;
     --radius: 6px;
@@ -68,11 +119,30 @@
     --radius-lg: 10px;
     --radius-xl: 12px;
     --radius-2xl: 16px;
-    --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.05);
-    --shadow-sm: 0 1px 3px rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.06);
-    --shadow-lg: 0 10px 24px -6px rgb(15 23 42 / 0.16), 0 2px 6px -2px rgb(15 23 42 / 0.08);
-    --shadow-xl: 0 18px 36px -10px rgb(15 23 42 / 0.22), 0 4px 10px -4px rgb(15 23 42 / 0.08);
-    --shadow-2xl: 0 28px 56px -14px rgb(15 23 42 / 0.3);
+
+    /* ================================================
+       SHADOW — Subtle enterprise dashboard depth
+       ================================================ */
+
+    --shadow-xs: 0 1px 2px rgb(15 23 42 / 0.04);
+
+    --shadow-sm:
+        0 1px 2px rgb(15 23 42 / 0.04),
+        0 1px 3px rgb(15 23 42 / 0.05);
+
+    --shadow-md:
+        0 2px 5px rgb(15 23 42 / 0.05),
+        0 1px 2px rgb(15 23 42 / 0.04);
+
+    --shadow-lg:
+        0 8px 20px -8px rgb(15 23 42 / 0.12),
+        0 2px 5px -2px rgb(15 23 42 / 0.05);
+
+    --shadow-xl:
+        0 16px 32px -12px rgb(15 23 42 / 0.16);
+
+    --shadow-2xl:
+        0 24px 48px -16px rgb(15 23 42 / 0.20);
 }
 
 @layer base {
@@ -89,9 +159,9 @@
         color: var(--color-slate-900);
     }
 
-    /* Viền tiêu điểm thống nhất, rõ trên nền trắng và nền xám của trang. */
     :focus-visible {
-        outline-color: var(--color-indigo-600);
+        outline: 2px solid var(--color-indigo-600);
+        outline-offset: 2px;
     }
 
     input[type='checkbox'],
@@ -99,17 +169,11 @@
         accent-color: var(--color-indigo-600);
     }
 
-    /*
-     * Ô của lưới trong trang co được nhỏ hơn nội dung (mặc định `min-width: auto` của grid item): bảng rộng cuộn ngang trong
-     * khung của nó thay vì kéo cả trang rộng hơn màn hình điện thoại. `min-w-*` đặt riêng vẫn thắng (lớp utilities).
-     * Khung `display: contents` (đánh dấu `data-grid-contents`) thì áp cho con của nó — chúng mới là ô lưới.
-     */
     main .grid > *,
     main .grid > [data-grid-contents] > * {
         min-width: 0;
     }
 
-    /* Liên kết màu nhấn: gạch chân mảnh để nhận ra mà không cần màu (dễ nhìn, không lệ thuộc màu). */
     a.text-indigo-600,
     a.text-indigo-700 {
         text-decoration-line: underline;
@@ -124,14 +188,16 @@
     }
 }
 
-/* Ô nhập dùng chung (`controlClass`): ở lớp components để `w-*` của trang thắng, không phụ thuộc thứ tự class. */
 @layer components {
     .vani-control {
         width: 100%;
     }
 }
 
-/* Offcanvas (Dialog `size="offcanvas"`): bảng trượt vào từ cạnh phải mỗi lần hiện; tắt khi người dùng chọn giảm chuyển động. */
+/* ================================================
+   OFFCANVAS
+   ================================================ */
+
 @keyframes vani-offcanvas-in {
     from {
         transform: translateX(100%);
@@ -148,11 +214,10 @@
     }
 }
 
-/*
- * Điện thoại (L104). Ngoài @layer để thắng class Tailwind đặt sẵn trên ô bảng (px-4, text-right, sticky…).
- * - Ô nhập 16px: dưới 16px, Safari trên iPhone tự phóng to trang mỗi lần chạm vào ô.
- * - Ô tích to hơn để dễ bấm.
- */
+/* ================================================
+   MOBILE
+   ================================================ */
+
 @media (width < 40rem), (pointer: coarse) {
     input:not([type='checkbox'], [type='radio']),
     textarea,
@@ -173,13 +238,11 @@
         width: 100%;
     }
 
-    /* Bộ lọc: hai ô chọn một hàng thay vì mỗi ô một hàng. */
     [data-list-filters] > div:first-child > [role='combobox'] {
         flex: 1 1 9rem;
         width: auto;
     }
 
-    /* DataTable: mỗi dòng một thẻ. `data-cell` do DataTable.vue đặt; chỉ chọn con trực tiếp, không chạm bảng/nội dung trong ô. */
     .vani-table,
     .vani-table > tbody,
     .vani-table > tfoot,
@@ -224,7 +287,6 @@
         height: 2.75rem;
     }
 
-    /* Thẻ hai cột; ô chọn nằm góc trên trái, tiêu đề và hàng nút chiếm cả chiều ngang. */
     .vani-table > tbody > tr {
         position: relative;
         display: grid;
@@ -237,7 +299,6 @@
         grid-column: 1 / -1;
     }
 
-    /* Dòng có ảnh: ảnh bên trái, tiêu đề cạnh ảnh. */
     .vani-table > tbody > tr > td[data-cell='media'],
     .vani-table > tbody > tr > td[data-cell='media'] + td[data-cell='title'] {
         grid-column: auto;
@@ -248,14 +309,13 @@
         margin-left: -4.5rem;
     }
 
-    /* Chỉ một nút: đứng cạnh trường cuối nếu còn chỗ trống. */
     .vani-table > tbody > tr > td[data-cell='actions']:not(:has(> * + *, > * > * + *)) {
         grid-column: auto;
         align-self: end;
     }
 
     .vani-table > tbody > tr + tr {
-        border-top-color: var(--color-slate-300);
+        border-top-color: var(--color-slate-200);
     }
 
     .vani-table > tbody > tr > td[data-cell] {
@@ -280,6 +340,7 @@
 
     .vani-table > tbody > tr > td[data-cell='title'] {
         font-weight: 500;
+        color: var(--color-slate-900);
     }
 
     .vani-table > tbody > tr > td[data-cell='select'] + td {
@@ -300,13 +361,11 @@
         min-width: 0;
     }
 
-    /* Ô nhập và nhãn trạng thái dài không tràn khỏi nửa thẻ. */
     .vani-table > tbody > tr > td[data-cell='field'] :is(input, select, button, span) {
         max-width: 100%;
         white-space: normal;
     }
 
-    /* Nút dạng chữ trong ô (Sửa…): vùng bấm rộng hơn, không đẩy cao dòng. */
     .vani-table > tbody > tr > td[data-cell='field'] button[class*='hover:underline'] {
         min-height: 2.25rem;
         margin-block: -0.5rem;
@@ -325,7 +384,6 @@
         margin: 0;
     }
 
-    /* Thao tác của dòng (liên kết chữ trên máy tính) thành nút đủ to trên điện thoại. */
     .vani-table > tbody > tr > td[data-cell='actions'] :is(button, a) {
         display: inline-flex;
         align-items: center;
@@ -342,18 +400,23 @@
     }
 }
 
-/* Hộp báo (Toaster) nằm trên hàng nút ở chân trang; hộp đang mở quyết định sau cùng vì nó phủ lên thanh lưu của trang. */
+/* ================================================
+   TOASTER
+   ================================================ */
+
 [data-toaster] {
     bottom: 1rem;
 }
+
 body:has([data-form-save-bar]) [data-toaster],
 body:has([data-dialog='offcanvas']) [data-toaster] {
     bottom: 5rem;
 }
+
 body:has([data-dialog='fullscreen']) [data-toaster] {
     bottom: 6rem;
 }
-/* `large` cao 90vh, nằm giữa màn hình: hàng nút cách đáy 5vh. */
+
 body:has([data-dialog='large']) [data-toaster] {
     bottom: calc(5vh + 5rem);
 }
