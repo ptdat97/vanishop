@@ -185,6 +185,13 @@ final class CartController
      */
     public function voucher(CartVouchersRequest $request): RedirectResponse|JsonResponse
     {
+        // Chỉ đổi danh sách mã của giỏ, không đổi giá hay tồn: lượt tính thử mã và phần dựng phản hồi dùng chung dữ liệu đã đọc.
+        // Lần ghi vẫn khoá và đọc giỏ mới; lúc đặt hàng mã được kiểm lại.
+        return $this->readOnly->run(fn (): RedirectResponse|JsonResponse => $this->changeVouchers($request));
+    }
+
+    private function changeVouchers(CartVouchersRequest $request): RedirectResponse|JsonResponse
+    {
         $code = $request->codes()[0] ?? '';
         $key = $this->cart->current() === null ? null : $this->cart->key();
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\Cart\Contracts\Carts;
 use Modules\Catalog\Application\Products\ProductLinkService;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Persistence\Models\LinkType;
@@ -15,6 +16,9 @@ use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Contracts\PriceListSchedule;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Application\PageCache\BatchedPageCacheInvalidator;
+use Modules\Shared\Context\Actor;
+use Modules\Shared\Context\ContextScope;
+use Modules\Shared\Context\CurrentContext;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Tests\Support\QueryLog;
@@ -124,6 +128,57 @@ it('sửa giỏ bằng AJAX có khuyến mãi tự động: không truy vấn n�
         ->and($response->json('voucher'))->toBeNull()
         ->and($response->json('page_html'))->toContain('data-');
 })->with(['add', 'update', 'select']);
+
+it('ô mã giảm giá: không truy vấn nào lặp, phản hồi theo mã vừa đổi', function (array $attached, array $body, int $status, array $expected, int $cartReads) {
+    ['s' => $s] = C::store();
+    C::promotion(['name' => 'Tự động'], []);
+    C::promotion(['name' => 'Mã'], ['GIAM10' => null]);
+    C::promotion(['name' => 'Mã khác'], ['GIAM20' => null]);
+    $this->postJson('/gio-hang', ['variant_id' => $s->id, 'quantity' => 1])->assertOk();
+    foreach ($attached as $code) {
+        $this->postJson('/gio-hang/ma-giam-gia', ['code' => $code])->assertOk();
+    }
+
+    app()->forgetScopedInstances();
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $response = $this->postJson('/gio-hang/ma-giam-gia', $body, ['X-Vani-Cart-View' => 'page'])->assertStatus($status);
+    $duplicates = collect(QueryLog::entries())
+        ->countBy(fn (array $query): string => serialize([$query['query'], $query['bindings']]))
+        ->filter(fn (int $count): bool => $count > 1)
+        ->keys()->map(fn (string $key): string => unserialize($key)[0])->values()->all();
+
+    // Đổi được mã: một lần đọc thường và một lần khoá giỏ (SQLite không có FOR UPDATE nên hai câu trông giống nhau).
+    expect(array_values(array_diff($duplicates, ['select * from "carts" where "public_id" = ? limit 1'])))->toBe([])
+        ->and(cartQueryCounter()('carts'))->toBe($cartReads)
+        ->and(cartQueryCounter()('promotions'))->toBeLessThanOrEqual(2); // tự động + theo voucher
+    if ($status === 200) {
+        expect(array_column($response->json('voucher.codes') ?? [], 'code'))->toBe($expected);
+    }
+    expect(json_decode((string) DB::table('carts')->value('voucher_codes'), true) ?? [])->toBe($expected);
+})->with([
+    'áp mã' => [[], ['code' => 'GIAM10'], 200, ['GIAM10'], 2],
+    'mã sai' => [[], ['code' => 'KHONGCO'], 422, [], 1],
+    'đổi mã' => [['GIAM10'], ['code' => 'GIAM20', 'replace' => 'GIAM10'], 200, ['GIAM20'], 2],
+    'bỏ một mã' => [['GIAM10'], ['remove' => 'GIAM10'], 200, [], 2],
+    'bỏ hết' => [['GIAM10'], ['code' => ''], 200, [], 2],
+]);
+
+it('đổi mã khi tab khác vừa sửa giỏ: giỏ dựng mới, không dùng bản cũ', function () {
+    ['s' => $s] = C::store();
+    C::promotion(['name' => 'Mã'], ['GIAM10' => null]);
+    app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'vi'));
+    $carts = app(Carts::class);
+    $key = $carts->create('VND')->key;
+    $carts->addLine($key, $s->id, 1);
+    $carts->view($key);
+    DB::table('cart_lines')->update(['quantity' => 3]);
+    DB::table('carts')->increment('lock_version');
+
+    $view = $carts->setVoucherCodes($key, ['GIAM10']);
+
+    expect($view->itemCount)->toBe(3)->and($view->voucherCodes)->toBe(['GIAM10'])->and($carts->view($key)->itemCount)->toBe(3);
+});
 
 it('đổi số lượng và thêm vào giỏ bằng AJAX (khách đăng nhập): dựng giỏ một lần, không đọc lại giỏ của khách', function (string $action) {
     H::fakeOtp();

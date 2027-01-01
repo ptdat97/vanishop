@@ -175,6 +175,16 @@ final class CartViewBuilder
         return $updated;
     }
 
+    /** Bản dựng `$view` của giỏ sau khi chỉ đổi danh sách mã giảm giá. */
+    public function withVoucherCodes(Cart $cart, CartView $view, string $locale, int $now): CartView
+    {
+        $updated = new CartView($view->id, $view->status, $view->currencyCode, $view->lines, $view->subtotal, $view->itemCount, (array) ($cart->voucher_codes ?? []));
+        $this->built[self::key($cart, $locale, $now)] = $updated;
+        $this->stockByView[spl_object_id($updated)] = $this->stockByView[spl_object_id($view)] ?? throw new \LogicException('The cart view has no stock snapshot.');
+
+        return $updated;
+    }
+
     /**
      * Khoá gồm `lock_version` (mọi thay đổi giỏ đều tăng), trạng thái, khách, ngôn ngữ, phút.
      */

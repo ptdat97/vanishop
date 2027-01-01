@@ -100,19 +100,21 @@ final class ReadOnlyRequest
     }
 
     /**
-     * Ngoài phạm vi: giữ lượt đọc gần nhất của `$prefix` cho `run(afterWrite: true)` trong cùng request (POST sửa giỏ xong rồi
+     * Trong phạm vi: thay giá trị đang nhớ bằng giá trị vừa ghi. Ngoài phạm vi: giữ lượt đọc gần nhất của `$prefix` cho `run(afterWrite: true)` trong cùng request (POST sửa giỏ xong rồi
      * dựng phản hồi). Chỉ giữ một lượt mỗi tiền tố nên job đọc nhiều lượt không phình bộ nhớ. Nơi ghi dữ liệu đó phải `forget()`.
      *
      * @param  array<int|string, mixed>  $values  id => giá trị, `null` = đã đọc và không có
      */
     public function carry(string $prefix, array $values): void
     {
-        if ($this->active) {
-            return;
-        }
-        $this->carried[$prefix] = [];
+        $keyed = [];
         foreach ($values as $id => $value) {
-            $this->carried[$prefix][$prefix.$id] = $value;
+            $keyed[$prefix.$id] = $value;
+        }
+        if ($this->active) {
+            $this->memo = [...$this->memo, ...$keyed];
+        } else {
+            $this->carried[$prefix] = $keyed;
         }
     }
 

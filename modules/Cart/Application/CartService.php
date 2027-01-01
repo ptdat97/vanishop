@@ -146,7 +146,20 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
             }
         }
 
-        return $this->mutate($key, fn (Cart $cart) => $cart->update(['voucher_codes' => array_slice($normalized, 0, Carts::MAX_VOUCHER_CODES) ?: null]));
+        [$cart, $view] = DB::transaction(function () use ($key, $normalized): array {
+            $cart = $this->findLocked($key);
+            $this->assertOpen($cart);
+            $locale = $this->locale();
+            $now = $this->now();
+            // Mã không đổi dòng, giá hay tồn: dùng lại bản dựng lúc tính thử mã; tab khác vừa sửa giỏ thì dựng mới (lock_version).
+            $before = $this->views->cached($cart, $locale, $now);
+            $this->touch($cart, ['voucher_codes' => array_slice($normalized, 0, Carts::MAX_VOUCHER_CODES) ?: null]);
+
+            return [$cart, $this->views->withVoucherCodes($cart, $before, $locale, $now)];
+        }, attempts: 3);
+        $this->readOnly->carry(self::MEMO, [$cart->public_id => $cart]);
+
+        return $view;
     }
 
     public function updateLine(CartKey $key, int $lineId, int $quantity): CartView
