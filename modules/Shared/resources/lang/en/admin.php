@@ -253,6 +253,10 @@ return [
         'show_help' => 'Show keyboard shortcuts',
         'title' => 'Keyboard shortcuts',
     ],
+    'price_input' => [
+        'before_tax' => 'Enter the price before tax',
+        'customer_pays' => 'Before tax. Customer pays :amount',
+    ],
     'sku_picker' => [
         'collapse_all' => 'Collapse all',
         'count_skus_selected_kept_while' => ':count SKUs selected (kept while you keep searching)',

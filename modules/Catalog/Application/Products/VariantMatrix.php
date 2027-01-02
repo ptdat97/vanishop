@@ -60,7 +60,7 @@ final class VariantMatrix
                 'code' => $code, 'label' => $provider->label(), 'editable' => $can($provider->permission() ?? 'catalog.manage'),
                 'fields' => array_map(fn (FieldDefinition $field): array => [
                     'key' => $field->key, 'label' => $field->label, 'type' => $field->type, 'required' => $field->required,
-                    'options' => $field->options, 'help' => $field->help,
+                    'options' => $field->options, 'help' => $field->help, 'selling_price' => $field->sellingPrice,
                 ], $fields),
             ];
             $provided = $product === null || $variantIds === [] ? [] : (array) $this->extensions->call($provider, fn (): array => $provider->values($product->id, $variantIds), [], 'catalog.variant_fields.values');

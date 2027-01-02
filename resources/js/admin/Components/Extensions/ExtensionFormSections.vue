@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MoneyInput from '@admin/Components/MoneyInput.vue';
+import PriceInput from '@admin/Components/PriceInput.vue';
 import RichTextField from '@admin/Components/RichTextField.vue';
 import AdminPanel from '@admin/Components/AdminPanel.vue';
 import DateInput from '@admin/Components/DateInput.vue';
@@ -34,7 +35,7 @@ const error = (section: ExtensionSection, field: string): string | undefined => 
             <DateInput v-else-if="field.type === 'date'" :id="id(section, field.key)" v-model="values[section.input][section.key][field.key] as string | null" />
             <input v-else-if="field.type === 'bool'" :id="id(section, field.key)" v-model="values[section.input][section.key][field.key] as boolean" type="checkbox" />
             <MediaField v-else-if="field.type === 'media' || field.type === 'video'" v-model="values[section.input][section.key][field.key] as number | null" :kind="field.type === 'video' ? 'video' : 'image'" :label="field.label.toLowerCase()" />
-            <MoneyInput v-else-if="field.type === 'money'" :id="id(section, field.key)" v-model="values[section.input][section.key][field.key] as number | null" />
+            <component :is="field.selling_price ? PriceInput : MoneyInput" v-else-if="field.type === 'money'" :id="id(section, field.key)" v-model="values[section.input][section.key][field.key] as number | null" />
             <input v-else :id="id(section, field.key)" v-model="values[section.input][section.key][field.key] as string | null" :class="inputClass" :type="field.type === 'int' ? 'number' : 'text'" />
         </FormField>
     </AdminPanel>

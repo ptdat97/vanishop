@@ -366,6 +366,7 @@ return [
         'export_file' => 'Xuất file',
         'filter' => 'Lọc',
         'form_one_product_use_export' => 'là một sản phẩm. Dùng file "Xuất file" làm mẫu. Ô trống = giữ nguyên; sản phẩm mới là bản nháp nếu không ghi trạng thái. Bước sau là xem trước, chưa ghi gì.',
+        'import_prices_include_tax' => 'Giá bán trong file là giá khách trả (đã gồm thuế).',
         'import_file' => 'Nhập file',
         'import_run_counts' => 'thêm :created, cập nhật :updated sản phẩm.',
         'import_run_done' => 'Đã nhập xong —',

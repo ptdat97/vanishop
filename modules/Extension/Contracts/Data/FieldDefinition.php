@@ -40,6 +40,8 @@ final readonly class FieldDefinition
         public ?int $maxValue = null,
         /** Chỉ trường checkout: khoá của ô `bool` cùng plugin phải được tích thì trường này mới hiện và được kiểm ({@see onlyWhen()}). */
         public ?string $showWhen = null,
+        /** Trường `money` là giá bán ở tiền tệ cửa hàng: Admin nhập theo cài đặt giá đã/chưa gồm thuế; giá trị gửi lên luôn đã gồm thuế. */
+        public bool $sellingPrice = false,
     ) {
         if (! in_array($type, self::TYPES, true)) {
             throw new \InvalidArgumentException("Kiểu trường [{$type}] không hỗ trợ.");
@@ -76,6 +78,12 @@ final readonly class FieldDefinition
     public static function money(string $key, string $label, bool $required = false, ?string $help = null, ?int $max = null): self
     {
         return new self($key, $label, 'money', $required, help: $help, minValue: 0, maxValue: $max);
+    }
+
+    /** Giá bán cho khách (`money`): giá trị lưu đã gồm thuế; Admin hiện ô nhập giá bán dùng chung. */
+    public static function sellingPrice(string $key, string $label, bool $required = false, ?string $help = null, ?int $max = null): self
+    {
+        return new self($key, $label, 'money', $required, help: $help, minValue: 0, maxValue: $max, sellingPrice: true);
     }
 
     public static function bool(string $key, string $label, ?string $help = null): self
@@ -122,7 +130,7 @@ final readonly class FieldDefinition
     public function onlyWhen(string $boolKey): self
     {
         return new self($this->key, $this->label, $this->type, $this->required, $this->options, $this->help, $this->max, $this->fields,
-            $this->editable, $this->legacyMarkdown, $this->minValue, $this->maxValue, $boolKey);
+            $this->editable, $this->legacyMarkdown, $this->minValue, $this->maxValue, $boolKey, $this->sellingPrice);
     }
 
     /**
@@ -156,7 +164,7 @@ final readonly class FieldDefinition
             'key' => $this->key, 'label' => __($this->label), 'type' => $this->type, 'required' => $this->required,
             'options' => array_map(fn (string $label): string => (string) __($label), $this->options),
             'help' => $this->help === null ? null : __($this->help),
-        ] + ($this->legacyMarkdown ? ['legacy_markdown' => true] : []) + ($this->type === 'repeater' ? [
+        ] + ($this->legacyMarkdown ? ['legacy_markdown' => true] : []) + ($this->sellingPrice ? ['selling_price' => true] : []) + ($this->type === 'repeater' ? [
             'max' => $this->max,
             'fields' => array_values(array_map(fn (self $field): array => $field->toArray(), array_filter($this->fields, fn (self $field): bool => $field->editable))),
         ] : []);

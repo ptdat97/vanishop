@@ -25,7 +25,7 @@ Danh sách bản ghi tăng theo thời gian (mã, chiến dịch, phiếu, lư�
 ## Form
 Form tạo/sửa dùng `useAdminForm`, truyền `lockVersion` khi có `lock_version`. Không `structuredClone` props Inertia.
 
-Ô nhập đặt trong `FormField` (tự gắn nhãn với ô, nối gợi ý/lỗi). Ô server bắt buộc (`required`) và có thể để trống → `FormField required` (dấu * đỏ); không ghi "(bắt buộc)" hay "*" trong nhãn; ô server tự điền khi để trống (mã, đường dẫn) không đánh dấu. Số tiền nhập bằng `MoneyInput` (v-model số nguyên minor unit), không `input type="number"`; nhãn không kèm ký hiệu tiền.
+Ô nhập đặt trong `FormField` (tự gắn nhãn với ô, nối gợi ý/lỗi). Ô server bắt buộc (`required`) và có thể để trống → `FormField required` (dấu * đỏ); không ghi "(bắt buộc)" hay "*" trong nhãn; ô server tự điền khi để trống (mã, đường dẫn) không đánh dấu. Số tiền nhập bằng `MoneyInput` (v-model số nguyên minor unit), không `input type="number"`; giá bán cho khách nhập bằng `PriceInput` (v-model là giá đã gồm thuế); nhãn không kèm ký hiệu tiền.
 
 ## Kiểm
 `npm run build`; logic TS thuần → `npm run test:admin`; hành vi JS feature test không với tới → `tests/Browser`.

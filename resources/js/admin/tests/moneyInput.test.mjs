@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 // Chạy bằng `npm run test:admin` (tsc biên dịch moneyInput.ts ra node_modules/.cache/vani-admin).
-import { caretAfterFormat, currencyRules, formatMoneyInput, parseDecimalInput, parseMoneyInput } from '../../../../node_modules/.cache/vani-admin/moneyInput.js';
+import { addTax, caretAfterFormat, currencyRules, formatMoneyInput, parseDecimalInput, parseMoneyInput, removeTax } from '../../../../node_modules/.cache/vani-admin/moneyInput.js';
 
 const vnd = { exponent: 0, thousandsSeparator: '.', decimalSeparator: ',' };
 const usd = { exponent: 2, thousandsSeparator: ',', decimalSeparator: '.' };
@@ -47,4 +47,16 @@ test('quy tắc theo mã tiền tệ: mặc định 2 chữ số lẻ và in mã
     assert.equal(currencyRules('VND', store, differences), store);
     assert.deepEqual(currencyRules('JPY', store, differences), { ...store, currency: 'JPY', symbol: '¥' });
     assert.deepEqual(currencyRules('CHF', store, differences), { ...store, currency: 'CHF', exponent: 2, symbol: 'CHF' });
+});
+
+test('giá chưa thuế ↔ đã gồm thuế: gõ rồi hiện lại đúng số đã gõ', () => {
+    assert.equal(addTax(300000, 1000), 330000);
+    assert.equal(removeTax(330000, 1000), 300000);
+    assert.equal(addTax(199000, 800), 214920);
+    assert.equal(addTax(300000, 0), 300000);
+    for (const rate of [500, 800, 1000, 10000]) {
+        for (let net = 0; net < 5000; net++) {
+            assert.equal(removeTax(addTax(net, rate), rate), net);
+        }
+    }
 });

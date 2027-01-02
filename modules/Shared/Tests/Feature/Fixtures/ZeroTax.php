@@ -31,4 +31,9 @@ final class ZeroTax implements TaxCalculator
     {
         return 0;
     }
+
+    public function priceEntryRateBp(): int
+    {
+        return 0;
+    }
 }

@@ -70,3 +70,13 @@ export function caretAfterFormat(formatted: string, digitsBeforeCaret: number): 
 
     return formatted.length;
 }
+
+/** Giá chưa thuế nhân viên gõ → giá đã gồm thuế để lưu (`rateBp`: basis points). */
+export function addTax(net: number, rateBp: number): number {
+    return Math.round((net * (10000 + rateBp)) / 10000);
+}
+
+/** Giá đã gồm thuế → giá chưa thuế để hiện trong ô; `removeTax(addTax(x)) === x` với mọi số nguyên không âm. */
+export function removeTax(gross: number, rateBp: number): number {
+    return Math.round((gross * 10000) / (10000 + rateBp));
+}

@@ -132,6 +132,7 @@ return [
         'discount_over_cap_percent' => 'Discount over :cap_percent%',
         'edit_price_column_import_back' => ', edit the Price column and import it back.',
         'edit_prices_product_list' => 'Edit prices in the product list',
+        'file_prices_include_tax' => 'Prices in the file are what customers pay (tax included).',
         'empty_price_cell_unchanged_0' => 'Empty price cell = unchanged; 0 = price 0₫. Write 199000 or 199.000.',
         'empty_price_remove_sku_from' => 'Empty price = remove the SKU from the price list. Every change is recorded in the price history.',
         'enter_value' => 'Enter a value.',

@@ -29,4 +29,10 @@ interface TaxCalculator
      * tiền thuế trên phí khách trả và lưu thuế suất vào đơn.
      */
     public function shippingRateBp(TotalsContext $context): int;
+
+    /**
+     * Thuế suất (basis points, 0–10000) Admin cộng vào giá bán nhân viên gõ; 0 = nhân viên nhập giá đã gồm thuế. Chỉ đổi
+     * ô nhập: giá lưu, giá khách thấy và cách tính thuế của đơn không đổi.
+     */
+    public function priceEntryRateBp(): int;
 }

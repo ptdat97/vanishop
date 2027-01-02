@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import MoneyInput from '@admin/Components/MoneyInput.vue';
+import PriceInput from '@admin/Components/PriceInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
@@ -318,6 +318,7 @@ onBeforeUnmount(() => {
         <Offcanvas v-if="canManage" v-model:open="showImport" :title="t('catalog::admin.products_index.import_file')" :dirty="importForm.file !== null && !importForm.processing">
         <form id="product-import-form" class="grid gap-3 text-sm" data-import @submit.prevent="submitImport">
             <p>{{ t('catalog::admin.products_index.excel_xlsx_csv_file_one') }} <strong>{{ t('catalog::admin.products_index.product_code') }}</strong> {{ t('catalog::admin.products_index.form_one_product_use_export') }}</p>
+            <p class="text-xs text-slate-500">{{ t('catalog::admin.products_index.import_prices_include_tax') }}</p>
             <FileInput v-model="importForm.file" accept=".xlsx,.csv" :max-kb="20480" :label="t('catalog::admin.products_index.choose_file')" :progress="importForm.progress?.percentage ?? null" />
             <p v-for="(error, key) in importForm.errors" :key="key" class="text-red-600">{{ error }}</p>
         </form>
@@ -390,7 +391,7 @@ onBeforeUnmount(() => {
                 <div v-if="canManagePrices && url" class="min-w-52">
                     <form v-if="editingPriceId === row.id" class="flex flex-wrap items-center gap-2" @submit.prevent="savePrice(url)">
                         <label class="sr-only" :for="`base-price-${row.id}`">{{ t('catalog::admin.products_index.list_price_every_size') }}</label>
-                        <MoneyInput
+                        <PriceInput
                             :id="`base-price-${row.id}`"
                             v-model="priceDraft"
                             class="w-36"

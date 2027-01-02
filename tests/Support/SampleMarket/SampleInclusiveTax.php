@@ -31,4 +31,9 @@ final class SampleInclusiveTax implements TaxCalculator
     {
         return self::RATE_BP;
     }
+
+    public function priceEntryRateBp(): int
+    {
+        return 0;
+    }
 }

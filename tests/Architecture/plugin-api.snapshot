@@ -238,6 +238,7 @@ interface Modules\Checkout\Contracts\TaxCalculator
   code(): string
   calculate(Modules\Checkout\Contracts\Data\TotalsContext $context): array
   shippingRateBp(Modules\Checkout\Contracts\Data\TotalsContext $context): int
+  priceEntryRateBp(): int
 interface Modules\Checkout\Contracts\TotalsCalculator
   const TAG = 'vani.totals.calculators'
   code(): string
@@ -362,12 +363,13 @@ class Modules\Extension\Contracts\Data\FieldDefinition
 )
   __construct(string $key, string $label, string $type = 'string', bool $required = false, array $options = array (
 ), ?string $help = NULL, int $max = 255, array $fields = array (
-), bool $editable = true, bool $legacyMarkdown = false, ?int $minValue = NULL, ?int $maxValue = NULL, ?string $showWhen = NULL)
+), bool $editable = true, bool $legacyMarkdown = false, ?int $minValue = NULL, ?int $maxValue = NULL, ?string $showWhen = NULL, bool $sellingPrice = false)
   static string(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 255): self
   static text(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000): self
   static richText(string $key, string $label, bool $required = false, ?string $help = NULL, int $max = 5000, bool $legacyMarkdown = false): self
   static int(string $key, string $label, bool $required = false, ?string $help = NULL, ?int $min = NULL, ?int $max = NULL): self
   static money(string $key, string $label, bool $required = false, ?string $help = NULL, ?int $max = NULL): self
+  static sellingPrice(string $key, string $label, bool $required = false, ?string $help = NULL, ?int $max = NULL): self
   static bool(string $key, string $label, ?string $help = NULL): self
   static select(string $key, string $label, array $options, bool $required = false, ?string $help = NULL): self
   static date(string $key, string $label, bool $required = false, ?string $help = NULL): self

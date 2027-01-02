@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MoneyInput from '@admin/Components/MoneyInput.vue';
+import PriceInput from '@admin/Components/PriceInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import ExtensionActions from '@admin/Components/Extensions/ExtensionActions.vue';
@@ -315,14 +316,14 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
         </template>
         <template #cell-list_amount="{ row }"><MoneyText v-if="row.list_amount !== null" :amount="row.list_amount" /><span v-else class="text-xs text-slate-400">{{ t('pricing::admin.price_lists_prices.not_set') }}</span></template>
         <template #cell-amount="{ row }">
-            <MoneyInput v-model="edits[row.variant_id].amount" class="max-w-36 sm:w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.price_sku', { sku: row.sku })" />
+            <PriceInput v-model="edits[row.variant_id].amount" class="max-w-36 sm:w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.price_sku', { sku: row.sku })" />
         </template>
         <template #cell-percent="{ row }">
             <span v-if="row.percent !== null" class="font-medium text-emerald-700">−{{ row.percent }}%</span>
             <div v-for="warning in row.warnings" :key="warning" class="mt-0.5"><StatusBadge :label="warningLabel(warning)" :tone="warningTone(warning)" /></div>
         </template>
         <template #cell-compare_at_amount="{ row }">
-            <MoneyInput v-model="edits[row.variant_id].compare_at_amount" class="max-w-36 sm:w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.compare_price_sku', { sku: row.sku })" />
+            <PriceInput v-model="edits[row.variant_id].compare_at_amount" class="max-w-36 sm:w-36" :disabled="!editable" :aria-label="t('pricing::admin.price_lists_prices.compare_price_sku', { sku: row.sku })" />
         </template>
     </DataTable>
     <p v-for="(message, key) in saveForm.errors" :key="key" class="mt-2 text-sm text-red-600">{{ message }}</p>
@@ -340,6 +341,7 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
             </p>
             <ul class="list-disc pl-5 text-xs text-slate-500">
                 <li>{{ t('pricing::admin.price_lists_prices.empty_price_cell_unchanged_0') }}</li>
+                <li>{{ t('pricing::admin.price_lists_prices.file_prices_include_tax') }}</li>
                 <li>{{ t('pricing::admin.price_lists_prices.skus_not_yet_list_added') }}</li>
             </ul>
             <FileInput v-model="importForm.file" accept=".xlsx,.csv" :max-kb="5120" :progress="importForm.progress?.percentage" @update:model-value="(file) => { if (file) importForm.text = ''; }" />
@@ -370,7 +372,8 @@ const warningLabel = (warning: string): string => (warning === 'over_cap' ? t('p
                 </label>
             </fieldset>
             <div class="flex flex-wrap items-center gap-3">
-                <MoneyInput v-if="['amount', 'fixed'].includes(rule.mode)" v-model="rule.value" class="max-w-44" :aria-label="currentMode.label" />
+                <PriceInput v-if="rule.mode === 'fixed'" v-model="rule.value" class="max-w-44" :aria-label="currentMode.label" />
+                <MoneyInput v-else-if="rule.mode === 'amount'" v-model="rule.value" class="max-w-44" :aria-label="currentMode.label" />
                 <input v-else v-model.number="rule.value" :class="inputClass" class="max-w-44" type="number" min="0" :aria-label="currentMode.label" placeholder="30" />
                 <span class="text-sm text-slate-500">{{ currentMode.hint }}</span>
                 <label v-if="rule.mode !== 'fixed' && !rule.rounding && !foreign" class="flex items-center gap-2 text-sm"><input v-model="rule.round" type="checkbox" /> {{ t('pricing::admin.price_lists_prices.round_1_000') }}</label>

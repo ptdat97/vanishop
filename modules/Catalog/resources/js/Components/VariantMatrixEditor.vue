@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Icon from '@admin/Components/Icon.vue';
 import MoneyInput from '@admin/Components/MoneyInput.vue';
+import PriceInput from '@admin/Components/PriceInput.vue';
 import { t } from '@admin/i18n';
 import DataTable from '@admin/Components/DataTable.vue';
 import FileInput from '@admin/Components/FileInput.vue';
@@ -34,7 +35,7 @@ import VariantWeightInput from './VariantWeightInput.vue';
  * tuỳ chọn thì tạo nhanh tại chỗ (không rời trang, không mất phần đang nhập).
  */
 type FieldValue = string | number | boolean | null;
-interface Field { key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null }
+interface Field { key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null; selling_price: boolean }
 interface Column { code: string; label: string; editable: boolean; fields: Field[] }
 interface OptionValue { id: number; code: string; name: string | null; hex: string | null; group: string | null }
 interface OptionType { id: number; code: string; name: string; display_type: string; values: OptionValue[] }
@@ -304,6 +305,8 @@ const batchTargets = computed(() => [
     { value: 'weight_gram', label: t('catalog::admin.variant_matrix_editor.weight') },
     ...props.columns.filter((column) => column.editable).flatMap((column) => column.fields.map((field) => ({ value: `${column.code}.${field.key}`, label: `${column.label}: ${field.label}` }))),
 ]);
+const batchField = computed(() => fieldColumns.value.find(({ column, field }) => `${column.code}.${field.key}` === batch.target)?.field);
+watch(() => batch.target, () => (batch.value = null));
 const batchOptions = (axis: Axis) => [{ value: 0, label: t('catalog::admin.variant_matrix_editor.all_option_type_id', { option_type_id: typeName(axis.option_type_id).toLowerCase() }) }, ...axis.value_ids.map((id) => ({ value: id, label: valueName(id) }))];
 
 function applyBatch(): void {
@@ -753,6 +756,7 @@ const enabledCount = computed(() => rows.value.length);
                     <div class="w-56"><Select v-model="batch.target" :options="batchTargets" :placeholder="t('catalog::admin.variant_matrix_editor.field')" :aria-label="t('catalog::admin.variant_matrix_editor.field_apply')" /></div>
                     <div class="w-40">
                         <Select v-if="batch.target === 'status'" v-model="batch.value" :options="labelOptions(statusLabels)" :aria-label="t('catalog::admin.variant_matrix_editor.value')" />
+                        <component :is="batchField.selling_price ? PriceInput : MoneyInput" v-else-if="batchField?.type === 'money'" v-model="batch.value" :aria-label="t('catalog::admin.variant_matrix_editor.value')" />
                         <input v-else v-model="batch.value" :class="inputClass" :aria-label="t('catalog::admin.variant_matrix_editor.value')" />
                     </div>
                     <button type="button" :class="secondaryButton" :disabled="!batch.target" @click="applyBatch">{{ t('catalog::admin.variant_matrix_editor.apply') }}</button>
@@ -799,7 +803,7 @@ const enabledCount = computed(() => rows.value.length);
                                 <Select :model-value="fieldValue(row.draft, column, field) as string | null" :options="labelOptions(field.options)" :disabled="!column.editable" :aria-label="field.label" @change="setField(row.draft, column, field, $event)" />
                             </div>
                             <div v-else-if="field.type === 'money'" class="min-w-36">
-                                <MoneyInput :model-value="fieldValue(row.draft, column, field) as number | null" :disabled="!column.editable" :aria-label="field.label" :title="field.help ?? undefined" @update:model-value="setField(row.draft, column, field, $event ?? '')" />
+                                <component :is="field.selling_price ? PriceInput : MoneyInput" :model-value="fieldValue(row.draft, column, field) as number | null" :disabled="!column.editable" :aria-label="field.label" :title="field.help ?? undefined" @update:model-value="setField(row.draft, column, field, $event ?? '')" />
                             </div>
                             <input
                                 v-else

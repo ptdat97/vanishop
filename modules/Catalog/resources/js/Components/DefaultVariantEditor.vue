@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MoneyInput from '@admin/Components/MoneyInput.vue';
+import PriceInput from '@admin/Components/PriceInput.vue';
 import { t } from '@admin/i18n';
 import AdminButton from '@admin/Components/AdminButton.vue';
 import Icon from '@admin/Components/Icon.vue';
@@ -20,7 +21,7 @@ import VariantWeightInput from './VariantWeightInput.vue';
  * `payload()`; null = không đổi. Ảnh riêng của SKU được lưu ngay khi thao tác sau khi SKU đã được tạo.
  */
 type FieldValue = string | number | boolean | null;
-interface Field { key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null }
+interface Field { key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null; selling_price: boolean }
 interface Column { code: string; label: string; editable: boolean; fields: Field[] }
 interface Variant { id: number; sku: string; barcode: string | null; status: string; weight_gram: number | null; images: Array<{ id: number; url: string }> }
 interface Draft { sku: string; barcode: string | null; weight_gram: number | null; status: string; fields: Record<string, Record<string, FieldValue>> }
@@ -137,7 +138,7 @@ function removeImage(imageId: number): void {
                     @change="setField(column, field, ($event.target as HTMLInputElement).checked)"
                 />
                 <Select v-else-if="field.type === 'select'" :id="id" :model-value="fieldValue(column, field) as string | null" :options="labelOptions(field.options)" :disabled="!column.editable" :aria-label="field.label" @change="setField(column, field, $event)" />
-                <MoneyInput v-else-if="field.type === 'money'" :id="id" :model-value="fieldValue(column, field) as number | null" :disabled="!column.editable" :aria-label="field.label" @update:model-value="setField(column, field, $event ?? '')" />
+                <component :is="field.selling_price ? PriceInput : MoneyInput" v-else-if="field.type === 'money'" :id="id" :model-value="fieldValue(column, field) as number | null" :disabled="!column.editable" :aria-label="field.label" @update:model-value="setField(column, field, $event ?? '')" />
                 <input
                     v-else
                     :id="id"

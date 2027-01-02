@@ -185,7 +185,7 @@ Form Catalog, CMS, Lookbook và khối văn bản Builder dùng chung `@admin/Co
 
 Plugin đăng ký một implementation của `RichTextEditor` bằng `contribute(RichTextEditor::TAG, ...)`. `component()` trả khóa `PluginFolder/Component` tương ứng với `<thư mục plugin>/PluginFolder/Resources/js/AdminEditors/Component.vue`. Component nhận `modelValue`, `label`, `disabled`, `images` và phát `update:modelValue`. Inertia gửi khóa editor đã chọn. Vite chỉ tải chunk editor khi field cần dùng. Có nhiều editor đang bật thì dùng editor đăng ký đầu tiên; không có editor nào thì dùng textarea.
 
-Trường số tiền (giá, phí, ngưỡng đơn…) khai `FieldDefinition::money()` hoặc kiểu `money` của `SettingDefinition`, không dùng `int`: giá trị là số nguyên minor unit (VND: đồng), không âm; Admin nhập bằng ô tiền có nhóm nghìn và ký hiệu tiền (`MoneyInput`). Cột giá của ma trận biến thể (`VariantPriceFields`) là `money`.
+Trường số tiền (giá, phí, ngưỡng đơn…) khai `FieldDefinition::money()` hoặc kiểu `money` của `SettingDefinition`, không dùng `int`: giá trị là số nguyên minor unit (VND: đồng), không âm; Admin nhập bằng ô tiền có nhóm nghìn và ký hiệu tiền (`MoneyInput`). Giá bán cho khách khai `FieldDefinition::sellingPrice()` (trang Vue dùng `PriceInput`): nhân viên nhập theo cài đặt giá đã hoặc chưa gồm thuế, giá trị gửi lên luôn đã gồm thuế. Cột giá của ma trận biến thể (`VariantPriceFields`) dùng kiểu này.
 
 Form cấu hình và khối Builder khai `FieldDefinition::richText()` cho nội dung có định dạng. Đặt `legacyMarkdown: true` cho trường Builder trước đây lưu Markdown để mở lại đúng định dạng. Với cấu hình plugin, dùng kiểu `rich_text` của `SettingDefinition`. Trường do plugin tự lưu dùng `RichText::sanitize()` hoặc `RichText::storeMarkdown()` nếu đã hỗ trợ Markdown.
 

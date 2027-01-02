@@ -132,6 +132,7 @@ return [
         'discount_over_cap_percent' => 'Giảm trên :cap_percent%',
         'edit_price_column_import_back' => ', sửa cột Giá rồi nhập lại.',
         'edit_prices_product_list' => 'Sửa giá ở danh sách sản phẩm',
+        'file_prices_include_tax' => 'Giá trong file là giá khách trả (đã gồm thuế).',
         'empty_price_cell_unchanged_0' => 'Ô giá trống = giữ nguyên; 0 = giá 0đ. Viết 199000 hoặc 199.000.',
         'empty_price_remove_sku_from' => 'Để trống giá = gỡ SKU khỏi bảng giá. Mọi thay đổi được ghi vào lịch sử giá.',
         'enter_value' => 'Nhập giá trị.',

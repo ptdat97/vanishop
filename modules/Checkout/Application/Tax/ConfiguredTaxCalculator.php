@@ -45,9 +45,20 @@ final class ConfiguredTaxCalculator implements TaxCalculator
         return $this->selected($context)->shippingRateBp($context);
     }
 
+    /** Giá niêm yết ở tiền tệ cửa hàng nên theo cách tính thuế trong nước. */
+    public function priceEntryRateBp(): int
+    {
+        return $this->selectedFor(StoreCurrency::code())->priceEntryRateBp();
+    }
+
     private function selected(TotalsContext $context): TaxCalculator
     {
-        [$setting, $default] = $context->currencyCode === StoreCurrency::code() ? [self::DOMESTIC, $this->defaultCode] : [self::INTERNATIONAL, NoTax::CODE];
+        return $this->selectedFor($context->currencyCode);
+    }
+
+    private function selectedFor(string $currencyCode): TaxCalculator
+    {
+        [$setting, $default] = $currencyCode === StoreCurrency::code() ? [self::DOMESTIC, $this->defaultCode] : [self::INTERNATIONAL, NoTax::CODE];
         $code = (string) $this->settings->get('core', $setting, $default);
         $calculator = $this->extensions->select(TaxCalculator::TAG, $code, $default)
             ?? $this->extensions->select(TaxCalculator::TAG, NoTax::CODE);

@@ -253,6 +253,10 @@ return [
         'show_help' => 'Xem phím tắt',
         'title' => 'Phím tắt',
     ],
+    'price_input' => [
+        'before_tax' => 'Nhập giá chưa thuế',
+        'customer_pays' => 'Giá chưa thuế. Khách trả :amount',
+    ],
     'sku_picker' => [
         'collapse_all' => 'Thu gọn tất cả',
         'count_skus_selected_kept_while' => 'Đã chọn :count SKU (giữ lựa chọn khi tìm tiếp)',

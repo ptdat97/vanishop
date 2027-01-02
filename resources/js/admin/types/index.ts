@@ -80,7 +80,7 @@ export interface SavedFilter {
 }
 
 export interface SharedProps {
-    app: { name: string; logo: string | null; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: CurrencyDifferences; clock: StoreClockRules; localeUrl: string };
+    app: { name: string; logo: string | null; locale: string; locales: StoreLocaleOption[]; defaultLocale: string; money: MoneyRules; currencies: CurrencyDifferences; clock: StoreClockRules; localeUrl: string; priceEntryTaxBp: number };
     /** Chuỗi giao diện Vue theo `namespace::admin` (ADR-049) — đọc qua `t()`/`tc()` của `@admin/i18n`. */
     adminI18n?: Record<string, Record<string, unknown>>;
     richTextEditor?: string | null;
@@ -102,6 +102,8 @@ export interface ExtensionField {
     required: boolean;
     options: Record<string, string>;
     help: string | null;
+    /** Giá bán (`FieldDefinition::sellingPrice()`) → `PriceInput`. */
+    selling_price?: boolean;
 }
 
 export interface ExtensionSection {

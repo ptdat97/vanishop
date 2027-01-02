@@ -10,7 +10,7 @@ use Modules\Checkout\Contracts\TaxCalculator;
 
 /**
  * Contract test cho TaxCalculator. Kiểm tra: mã ổn định; chỉ trả thuế cho dòng có trong giỏ; thuế suất 0–100%;
- * tiền thuế nguyên, không âm, không vượt thành tiền dòng; thuế suất phí giao 0–100%; cùng đầu vào cho cùng kết quả.
+ * tiền thuế nguyên, không âm, không vượt thành tiền dòng; thuế suất phí giao và thuế suất cộng khi nhập giá 0–100%; cùng đầu vào cho cùng kết quả.
  *
  *   TaxCalculatorContract::define('vani.tax-xyz', fn () => new XyzTax(...));
  */
@@ -28,6 +28,8 @@ final class TaxCalculatorContract
             it('có mã ổn định', fn () => expect($calculator()->code())->toMatch('/^[a-z][a-z0-9_]*$/'));
 
             it('thuế suất phí giao trong khoảng 0–100%', fn () => expect($calculator()->shippingRateBp($context()))->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(10_000));
+
+            it('thuế suất cộng khi nhập giá trong khoảng 0–100%', fn () => expect($calculator()->priceEntryRateBp())->toBeGreaterThanOrEqual(0)->toBeLessThanOrEqual(10_000));
 
             it('chỉ trả thuế hợp lệ cho các dòng của giỏ, xác định', function () use ($calculator, $context): void {
                 $input = $context();

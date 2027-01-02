@@ -157,6 +157,7 @@ interface PricingStrategy
 
 Core dùng strategy được cấu hình cho cửa hàng; giá trả về vẫn là `Money` và được snapshot vào đơn.
 - Giá **đã bao gồm VAT** (thói quen B2C tại VN); lưu `tax_class` để tách thuế khi xuất hoá đơn.
+- **Nhập giá chưa VAT** (Owner, 2027-01-02): cài đặt `price_entry` của `vani.tax-vn-vat` chọn nhân viên nhập giá đã gồm VAT (mặc định) hoặc chưa gồm. Chọn chưa gồm thì ô giá bán ở Admin nhận 300.000, hiện "Khách trả 330.000" và gửi lên 330.000. Giá lưu, giá khách thấy, đơn và hoá đơn không đổi cách tính. Quy đổi ở ô nhập (`PriceInput`), không ở server, nên mở ra lưu lại không bị cộng VAT lần hai. Đổi cài đặt hay thuế suất không đổi giá đã lưu. Áp cho giá niêm yết, giá so sánh, giá bảng giá và đồng giá của chiến dịch ở tiền tệ cửa hàng; file nhập giá, thao tác "Đổi giá" hàng loạt, mức giảm và phí giao vẫn là số tiền đã gồm VAT.
 
 ### 6.1a Thao tác Admin (0.4.55–0.4.57)
 

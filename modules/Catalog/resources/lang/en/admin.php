@@ -366,6 +366,7 @@ return [
         'export_file' => 'Export file',
         'filter' => 'Filter',
         'form_one_product_use_export' => 'form one product. Use the "Export file" file as a template. Empty cell = unchanged; new products are drafts unless a status is given. The next step is a preview; nothing is written yet.',
+        'import_prices_include_tax' => 'Selling prices in the file are what customers pay (tax included).',
         'import_file' => 'Import file',
         'import_run_counts' => ':created created, :updated updated.',
         'import_run_done' => 'Import finished —',

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Middleware;
 use Modules\Catalog\Contracts\MediaUrls;
+use Modules\Checkout\Contracts\TaxCalculator;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\RichTextEditor;
 use Modules\Identity\Application\SavedFilters;
@@ -81,6 +82,8 @@ final class HandleInertiaRequests extends Middleware
                 // Phần khác nhau giữa các tiền tệ, cho dòng dữ liệu có tiền tệ riêng (đơn, khoản thanh toán — ADR-061); mọi mã ISO
                 // vì đơn cũ có thể ở tiền tệ của thị trường đã xoá. Thiếu trong bảng: 2 chữ số lẻ, ký hiệu là mã.
                 'currencies' => ['exponents' => Currency::unusualExponents(), 'symbols' => (array) config('vanishop.locale.money.symbols')],
+                // Thuế suất ô giá bán cộng vào số nhân viên gõ (PriceInput); 0 = nhập giá đã gồm thuế.
+                'priceEntryTaxBp' => $staff instanceof StaffUser ? app(TaxCalculator::class)->priceEntryRateBp() : 0,
                 // Múi giờ + mẫu ngày giờ (PHP date()) của cửa hàng cho useDateTime — cùng quy tắc với StoreClock::format().
                 'clock' => ['timezone' => StoreClock::timezone(), 'formats' => (array) config('vanishop.locale.formats')],
                 // Dropdown ngôn ngữ ở thanh trên / trang đăng nhập (ADR-049): nhân viên lưu vào hồ sơ, khách lưu vào phiên.

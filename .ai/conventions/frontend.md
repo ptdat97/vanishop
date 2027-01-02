@@ -14,7 +14,7 @@ Hai giao diện, hai bộ luật. Skill Boost dùng kèm: `inertia-vue-developme
 | Biểu tượng (đóng, mũi tên, lịch, cảnh báo, thư mục…) | `Icon.vue` (`name` theo tên Lucide, cỡ theo `class`; thiếu hình thì thêm vào danh sách trong file), không gõ ký tự × › ▾ ✓ hay emoji làm biểu tượng; nút chỉ có biểu tượng phải có `aria-label`. Mũi tên trong câu ("cũ → mới") và phím tắt thì giữ. Thêm nhóm menu hoặc mục cấp 1 mới thì khai biểu tượng ở `ICONS` trong `AdminLayout.vue` |
 | Lưu/Xoá form tạo/sửa | `FormSaveBar.vue` — thanh dính đáy (`processing`, `dirty`, `form`, `deletable`, `delete-hint`, slot `#start`) |
 | Tab trang con của mục menu | `ModuleTabs.vue` — layout tự vẽ từ `navigationTabs` ở trang danh sách (khai báo `AdminNavigation::tab()` ở server); trang không tự dựng tab |
-| Ô nhập | `FormField.vue` (`required` → dấu *; tự gắn nhãn), `MoneyInput.vue` (số tiền, nhóm nghìn + ký hiệu), `Select.vue`, `Combobox.vue`, `MultiSelect.vue`, `DateInput.vue`, `FileInput.vue`, `SkuPicker.vue` |
+| Ô nhập | `FormField.vue` (`required` → dấu *; tự gắn nhãn), `MoneyInput.vue` (số tiền, nhóm nghìn + ký hiệu), `PriceInput.vue` (giá bán, nhập đã/chưa gồm thuế theo cài đặt), `Select.vue`, `Combobox.vue`, `MultiSelect.vue`, `DateInput.vue`, `FileInput.vue`, `SkuPicker.vue` |
 | Form tạo/sửa | `forms.ts` → `useAdminForm` (chống gửi lặp, `lockVersion`, cảnh báo rời trang) |
 | Xác nhận / hỏi lý do | `confirm.ts` → `confirmAction`, `promptFields` (không `window.confirm`) |
 | Thông báo | `toast.ts` → `toast()`; flash từ server tự thành toast — trang không tự vẽ khung lỗi chung. Thao tác hàng loạt có mục bị bỏ qua → `BulkResultDialog` tự mở (server: `BulkResult`); báo ngay trong hộp thoại xem trước → `SkippedItems.vue` |
