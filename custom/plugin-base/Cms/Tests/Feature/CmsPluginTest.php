@@ -29,12 +29,14 @@ use Modules\Storefront\Application\Seo\SitemapFilesCache;
 use Modules\Storefront\Testing\LinkTypeContract;
 use Modules\Storefront\Testing\SitemapProviderContract;
 use Modules\Storefront\Testing\StorefrontBlockContract;
+use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\Cms\CmsServiceProvider;
 use Plugin\Cms\Database\CmsDemoContent;
 use Plugin\Cms\Infrastructure\ArticleLinkType;
 use Plugin\Cms\Infrastructure\CmsImageSizes;
 use Plugin\Cms\Infrastructure\CmsSitemap;
 use Plugin\Cms\Infrastructure\LatestPostsBlock;
+use Plugin\Cms\Infrastructure\NavigationEnricher;
 use Plugin\Cms\Infrastructure\PageLinkType;
 use Plugin\Cms\Persistence\Category;
 use Plugin\Cms\Persistence\Page;
@@ -72,6 +74,11 @@ beforeEach(function () {
 
 // R26: implementation của plugin chạy bộ contract test của Core.
 StorefrontBlockContract::define('vani.cms latest posts', fn () => app(LatestPostsBlock::class), config: ['title' => 'Tin mới', 'limit' => 3]);
+StorefrontEnricherContract::define('vani.cms navigation', fn () => app(NavigationEnricher::class), items: function (): array {
+    cmsPage(['show_in_header' => true, 'show_in_footer' => true]);
+
+    return [['id' => 'store']];
+});
 ImageSizeProviderContract::define('vani.cms', fn () => app(CmsImageSizes::class));
 
 it('trang nội dung: Markdown → HTML, bỏ HTML thô và link javascript:, SEO; nháp/hẹn giờ → 404', function () {
@@ -124,6 +131,44 @@ it('tin tức: danh sách mới nhất trước, phân trang, bài chi tiết; l
     expect($sitemap)->toContain(url('/trang/gioi-thieu'))->toContain(url('/tin-tuc/bo-suu-tap-thu'))->toContain(url('/tin-tuc').'</loc>')
         ->not->toContain('tuong-lai');
 });
+
+it('GET /store trả link đầu trang, chân trang cho headless; nháp, hẹn giờ không có; đổi trang thì cache API mới lại', function () {
+    config(['vanishop.storefront.page_cache.mode' => 'app']);
+    $runBatch = function (): void {
+        $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+        app()->forgetScopedInstances(); // request mới
+    };
+    $runBatch();
+    $links = fn () => $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.extensions')[CmsServiceProvider::ID] ?? null;
+    expect($links())->toBeNull();
+    $this->getJson('/api/storefront/v1/store')->assertHeader('X-Vani-Cache', 'HIT');
+
+    $about = cmsPage(['show_in_footer' => true, 'sort_order' => 2]);
+    cmsPage(['slug' => 'chinh-sach-doi-tra', 'title' => 'Chính sách đổi trả', 'show_in_header' => true, 'show_in_footer' => true, 'sort_order' => 1]);
+    cmsPage(['slug' => 'nhap', 'status' => 'draft', 'show_in_header' => true, 'show_in_footer' => true]);
+    cmsPage(['slug' => 'sap-dang', 'published_at' => now()->addDay(), 'show_in_header' => true]);
+    $runBatch();
+    $policy = ['label' => 'Chính sách đổi trả', 'url' => url('/trang/chinh-sach-doi-tra')];
+    expect($links())->toBe(['header_links' => [$policy], 'footer_links' => [$policy, ['label' => 'Giới thiệu', 'url' => url('/trang/gioi-thieu')]]]);
+
+    $about->update(['title' => 'Về cửa hàng']);
+    $runBatch();
+    expect($links()['footer_links'][1]['label'])->toBe('Về cửa hàng');
+});
+
+it('trang, bài viết mới tạo có ngay trong sitemap sau lô xoá cache', function (Closure $create, string $path) {
+    $runBatch = fn () => $this->artisan('vani:page-cache:invalidate')->assertSuccessful();
+    $category = Category::query()->create(['slug' => 'phong-cach', 'name' => 'Phong cách']);
+    $runBatch();
+    expect($this->get('/sitemap.xml')->assertOk()->getContent())->not->toContain(url($path));
+
+    $create($category);
+    $runBatch();
+    expect($this->get('/sitemap.xml')->assertOk()->getContent())->toContain(url($path));
+})->with([
+    'trang' => [fn () => cmsPage(), '/trang/gioi-thieu'],
+    'bài viết' => [fn (Category $category) => cmsPost(['category_id' => $category->id]), '/tin-tuc/bo-suu-tap-thu'],
+]);
 
 it('làm mới sitemap theo lô khi URL CMS thay đổi, nhưng giữ cache khi chỉ sửa nội dung', function () {
     $page = cmsPage();

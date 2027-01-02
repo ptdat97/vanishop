@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Plugin\Cms;
 
+use Illuminate\Database\Eloquent\Model;
 use Modules\Catalog\Contracts\ImageSizeProvider;
 use Modules\Customer\Contracts\RegistrationConsent;
 use Modules\Extension\Contracts\DemoContent;
@@ -14,6 +15,7 @@ use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\LinkType;
 use Modules\Storefront\Contracts\SitemapProvider;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\Cms\Database\CmsDemoContent;
 use Plugin\Cms\Infrastructure\ArticleCategoryLinkType;
 use Plugin\Cms\Infrastructure\ArticleLinkType;
@@ -22,6 +24,7 @@ use Plugin\Cms\Infrastructure\CmsSitemap;
 use Plugin\Cms\Infrastructure\LatestPostsBlock;
 use Plugin\Cms\Infrastructure\Markdown;
 use Plugin\Cms\Infrastructure\Navigation;
+use Plugin\Cms\Infrastructure\NavigationEnricher;
 use Plugin\Cms\Infrastructure\PageLinkType;
 use Plugin\Cms\Infrastructure\PolicyConsent;
 use Plugin\Cms\Infrastructure\PublishSchedule;
@@ -73,7 +76,7 @@ final class CmsServiceProvider extends PluginServiceProvider
         // Dữ liệu hiện trên storefront: vô hiệu hoá theo thực thể và bộ sưu tập, không xoá toàn bộ cache (ADR-051).
         $this->pageCacheModels([Category::class], function (Category $category): array {
             $tags = [self::TAG_CATEGORY.$category->id];
-            if (! $category->exists || $category->wasChanged(['slug', 'sort_order'])) {
+            if ($this->addedOrRemoved($category) || $category->wasChanged(['slug', 'sort_order'])) {
                 $tags[] = PageCacheTags::SITEMAP;
             }
 
@@ -81,10 +84,10 @@ final class CmsServiceProvider extends PluginServiceProvider
         });
         $this->pageCacheModels([Page::class], function (Page $page): array {
             $tags = [self::TAG_PAGE.$page->id];
-            if (! $page->exists || $page->wasChanged(['title', 'slug', 'status', 'published_at', 'show_in_header', 'show_in_footer', 'requires_consent', 'sort_order'])) {
+            if ($this->addedOrRemoved($page) || $page->wasChanged(['title', 'slug', 'status', 'published_at', 'show_in_header', 'show_in_footer', 'requires_consent', 'sort_order'])) {
                 $tags[] = self::TAG_NAVIGATION;
             }
-            if (! $page->exists || $page->wasChanged(['slug', 'status', 'published_at'])) {
+            if ($this->addedOrRemoved($page) || $page->wasChanged(['slug', 'status', 'published_at'])) {
                 $tags[] = PageCacheTags::SITEMAP;
             }
 
@@ -97,7 +100,7 @@ final class CmsServiceProvider extends PluginServiceProvider
                 self::TAG_POST.$post->id,
                 ...$this->postCategoryTags($post),
             ];
-            if (! $post->exists || $post->wasChanged(['slug', 'status', 'published_at', 'category_id'])) {
+            if ($this->addedOrRemoved($post) || $post->wasChanged(['slug', 'status', 'published_at', 'category_id'])) {
                 $tags[] = PageCacheTags::SITEMAP;
             }
 
@@ -109,7 +112,7 @@ final class CmsServiceProvider extends PluginServiceProvider
                 Post::contentType() => [self::TAG_POSTS, self::TAG_POST.$translation->content_id],
                 default => [self::TAG_CATEGORY.$translation->content_id],
             };
-            $created = ! $translation->exists || $translation->wasRecentlyCreated;
+            $created = $this->addedOrRemoved($translation);
             if ($translation->content_type === Page::contentType() && ($created || $translation->wasChanged(['title', 'slug']))) {
                 $tags[] = self::TAG_NAVIGATION;
             }
@@ -138,6 +141,7 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->contribute(LinkType::TAG, PageLinkType::class);
         $this->contribute(LinkType::TAG, ArticleLinkType::class);
         $this->contribute(LinkType::TAG, ArticleCategoryLinkType::class);
+        $this->contribute(StorefrontEnricher::TAG, NavigationEnricher::class);
         $this->onSlot('vani.storefront.header.nav', fn (): ?SlotView => $this->links('header'));
         $this->onSlot('vani.storefront.footer.columns', fn (): ?SlotView => $this->links('footer'));
 
@@ -148,6 +152,12 @@ final class CmsServiceProvider extends PluginServiceProvider
         $this->adminMenuTab('cms', 'policies', 'vani-cms::texts.tabs.policies', 'admin.plugins.vani-cms.policies.index', 'cms.view', 40);
         $this->adminRoutes($this->pluginPath('Http/routes/admin.php'));
         $this->adminPages('Cms', $this->pluginPath('Resources/js/Pages'));
+    }
+
+    /** Bản ghi vừa tạo hoặc vừa xoá: Eloquent không ghi `wasChanged()` khi tạo nên phải xét riêng; lần sửa sau trên cùng đối tượng thì có. */
+    private function addedOrRemoved(Model $record): bool
+    {
+        return ! $record->exists || ($record->wasRecentlyCreated && $record->getChanges() === []);
     }
 
     /**

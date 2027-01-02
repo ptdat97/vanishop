@@ -1,0 +1,54 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "description": "Link các trang nội dung đang công khai, theo thứ tự nhân viên đặt.",
+    "additionalProperties": false,
+    "required": [
+        "header_links",
+        "footer_links"
+    ],
+    "properties": {
+        "header_links": {
+            "type": "array",
+            "description": "Trang đánh dấu hiện ở đầu trang.",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "label",
+                    "url"
+                ],
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "URL storefront tuyệt đối theo ngôn ngữ của request."
+                    }
+                }
+            }
+        },
+        "footer_links": {
+            "type": "array",
+            "description": "Trang đánh dấu hiện ở chân trang.",
+            "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                    "label",
+                    "url"
+                ],
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "URL storefront tuyệt đối theo ngôn ngữ của request."
+                    }
+                }
+            }
+        }
+    }
+}

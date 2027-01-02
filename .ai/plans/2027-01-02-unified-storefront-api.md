@@ -155,4 +155,4 @@ Ngoài phạm vi: giao diện Next cho bảng size, hoá đơn, `highlights`, `p
 - `StorefrontApiSourcesTest` (nguồn của định danh, slot, cài đặt, độ mới của tài liệu endpoint), `ApiOnlyJourneyTest` ở Core, `ApiOnlyPluginJourneyTest` ở repo plugin.
 - Hoàn tác thử G59, G60, G61: mỗi lần đều có test đỏ chỉ đúng trường thiếu.
 - Bảng endpoint của `api.md` thành `docs/06-api/storefront-endpoints.generated.md`; mô tả nghiệp vụ chuyển vào `description` trong OpenAPI.
-- Gap mới, chờ Owner quyết: link trang CMS đánh dấu "hiện ở đầu trang", "hiện ở chân trang" chỉ Blade có, API chưa trả (khai `gap:` ở `custom/plugin-base/Cms/Tests/architecture.php`).
+- Gap mới tìm được và đã sửa (G62): link trang CMS đánh dấu "hiện ở đầu trang", "hiện ở chân trang" trước chỉ Blade có, nay ở `GET /store` → `extensions["vani.cms"]`.

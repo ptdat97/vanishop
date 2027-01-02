@@ -6852,6 +6852,15 @@ GET /store security[none,customerBearer,firstPartySession]
     $.data.currency.symbol_first: boolean
     $.data.currency.thousands_separator: string
     $.data.extensions: object optional
+    $.data.extensions.vani.cms: object optional closed
+    $.data.extensions.vani.cms.footer_links: array
+    $.data.extensions.vani.cms.footer_links[]: object closed
+    $.data.extensions.vani.cms.footer_links[].label: string
+    $.data.extensions.vani.cms.footer_links[].url: string
+    $.data.extensions.vani.cms.header_links: array
+    $.data.extensions.vani.cms.header_links[]: object closed
+    $.data.extensions.vani.cms.header_links[].label: string
+    $.data.extensions.vani.cms.header_links[].url: string
     $.data.guest_checkout: boolean
     $.data.locale: object
     $.data.locale.current: string

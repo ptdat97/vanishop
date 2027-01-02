@@ -27,10 +27,10 @@ final class Navigation
     /**
      * @return array{header: list<array{label: string, url: string}>, footer: list<array{label: string, url: string}>}
      */
-    public function links(): array
+    public function links(?string $locale = null): array
     {
         app(PageCacheTags::class)->add(CmsServiceProvider::TAG_NAVIGATION);
-        $locale = App::getLocale();
+        $locale ??= App::getLocale();
         if (isset($this->links[$locale])) {
             return $this->links[$locale];
         }
