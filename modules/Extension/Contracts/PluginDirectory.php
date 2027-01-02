@@ -43,6 +43,24 @@ interface PluginDirectory
     public function pluginOf(string $feature): string;
 
     /**
+     * Dữ liệu lưu theo id plugin → theo tên tính năng, để trả cho client (ADR-065).
+     *
+     * @param  array<string, mixed>  $byPlugin
+     * @return array<string, mixed>
+     */
+    public function byFeature(array $byPlugin): array;
+
+    /**
+     * Chiều ngược của `byFeature()`: dữ liệu client gửi theo tên tính năng → theo id plugin.
+     *
+     * @template T
+     *
+     * @param  array<string, T>  $byFeature
+     * @return array<string, T>
+     */
+    public function byPlugin(array $byFeature): array;
+
+    /**
      * Tài nguyên Storefront API (đoạn đầu đường dẫn) hiện dữ liệu của plugin; null = không biết, phải coi là mọi tài nguyên.
      *
      * @return list<string>|null

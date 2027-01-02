@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Application;
 
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Fulfillment\Contracts\Data\ShipmentView;
 use Modules\Fulfillment\Contracts\ShipmentReader;
 use Modules\Ordering\Contracts\CustomerOrders;
@@ -27,6 +28,7 @@ final class OrderPresenter
         private readonly PaymentPresenter $paymentPresenter,
         private readonly CustomerOrders $orders,
         private readonly ReturnPresenter $returnPresenter,
+        private readonly PluginDirectory $plugins,
     ) {}
 
     /**
@@ -87,7 +89,7 @@ final class OrderPresenter
                 'id' => $line['id'], 'variant_id' => $line['variant_id'] ?? null, 'sku' => $line['sku'], 'name' => $line['name'], 'variant_options' => $line['variant_options'], 'variant_label' => $line['variant_label'], 'image_url' => $line['image_url'],
                 'quantity' => $line['quantity'], 'unit_price' => $money($line['unit_amount']), 'compare_at' => $money($line['compare_at_amount']),
                 'discount' => $money($line['discount_amount']), 'total' => $money($line['total_amount']),
-                'options' => $line['options'] ?? [],
+                'options' => $this->plugins->byFeature($line['options'] ?? []),
                 // Món của set chụp lúc đặt (ADR-059), số lượng của cả dòng; rỗng với SKU thường.
                 'components' => $line['components'] ?? [],
             ], $order->lines),

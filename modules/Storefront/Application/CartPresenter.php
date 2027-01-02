@@ -7,6 +7,7 @@ namespace Modules\Storefront\Application;
 use Modules\Cart\Contracts\Data\CartLineView;
 use Modules\Cart\Contracts\Data\CartView;
 use Modules\Catalog\Contracts\Data\VariantOptionsText;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\MoneyFormatter;
 
@@ -19,6 +20,7 @@ final class CartPresenter
         private readonly MoneyFormatter $money,
         private readonly Enrichment $enrichment,
         private readonly SetLineItems $setItems,
+        private readonly PluginDirectory $plugins,
     ) {}
 
     /**
@@ -64,7 +66,7 @@ final class CartPresenter
                 'price_when_added' => $this->optional($line->snapshotPrice),
                 'line_total' => $this->optional($line->lineTotal),
                 'issues' => $line->issues,
-                'options' => $line->options,
+                'options' => $this->plugins->byFeature($line->options),
                 // Món của set (ADR-059), số lượng của cả dòng; rỗng với SKU thường.
                 'components' => $components[$line->id] ?? [],
             ], $cart->lines),

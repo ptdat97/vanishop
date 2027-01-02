@@ -77,7 +77,7 @@ final class CheckoutPresenter
                 'subtotal' => $this->money->toArray($line->subtotal),
                 'discount' => $this->money->toArray($line->discount),
                 'total' => $this->money->toArray($line->total()),
-                'options' => $line->options,
+                'options' => $this->plugins->byFeature($line->options),
                 'components' => $components[$line->key] ?? [],
             ], $totals->lines),
             'adjustments' => array_map(fn (Adjustment $adjustment): array => [
@@ -100,7 +100,7 @@ final class CheckoutPresenter
             'shipping_fee' => $this->money->toArray($totals->shippingFee()),
             // Phí dịch vụ (khắc tên, gói quà… — FeeProvider, 0.5.185): `cart_line_id` null = phí cả đơn. Khuyến mãi không giảm vào phí.
             'fees' => array_map(fn (Fee $fee): array => [
-                'code' => $fee->code, 'label' => $fee->label, 'source' => $fee->source, 'cart_line_id' => $fee->lineKey, 'amount' => $this->money->toArray($fee->amount),
+                'code' => $fee->code, 'label' => $fee->label, 'feature' => $fee->source === null ? null : $this->plugins->featureOf($fee->source), 'cart_line_id' => $fee->lineKey, 'amount' => $this->money->toArray($fee->amount),
             ], $totals->fees),
             'fees_total' => $this->money->toArray($totals->feeTotal()),
             'tax_included' => $this->money->toArray($totals->tax),

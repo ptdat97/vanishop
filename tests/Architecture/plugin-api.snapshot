@@ -470,6 +470,8 @@ interface Modules\Extension\Contracts\PluginDirectory
   storefrontFeatures(): array
   featureOf(string $pluginId): string
   pluginOf(string $feature): string
+  byFeature(array $byPlugin): array
+  byPlugin(array $byFeature): array
   storefrontResources(string $pluginId): ?array
   checkoutFields(?object $context = NULL): array
 interface Modules\Extension\Contracts\PluginHealthCheck

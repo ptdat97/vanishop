@@ -81,6 +81,16 @@ final class PluginDirectoryService implements PluginDirectory
         return $this->names->plugin($feature);
     }
 
+    public function byFeature(array $byPlugin): array
+    {
+        return array_combine(array_map($this->featureOf(...), array_keys($byPlugin)), $byPlugin);
+    }
+
+    public function byPlugin(array $byFeature): array
+    {
+        return array_combine(array_map($this->pluginOf(...), array_keys($byFeature)), $byFeature);
+    }
+
     public function storefrontResources(string $pluginId): ?array
     {
         return $this->names->resources($pluginId);

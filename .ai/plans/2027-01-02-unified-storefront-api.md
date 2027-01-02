@@ -179,4 +179,4 @@ Ngoài phạm vi: giao diện Next cho bảng size, hoá đơn, `highlights`, `p
 - Test cấm chuỗi tìm ra hơn mười mô tả trong tài liệu API còn nói về plugin. Đã viết lại ở nguồn, `StorefrontApiSourcesTest` giữ từ nay.
 - Thử thêm một trường bắt buộc vào 5 tài nguyên và một thao tác mới: Next qua `typecheck` và test mà không sửa gì. Bỏ một trường đang dùng: `typecheck` đỏ đúng chỗ.
 - Còn nhắc tới plugin: `docs/PLAN.md` và `docs/api-gaps.md` của Next, vì là hồ sơ đã qua.
-- Chưa làm: giá trị plugin id trong `lines[].options`, `quote.fees[].source`, `sections[].code`. Tài liệu API nay ghi client coi chúng là chuỗi không có nghĩa.
+- Sau đợt 5: `lines[].options`, `quote.fees[]`, `sections[].code` của `GET /me/export` và lỗi tuỳ chọn cũng dùng tên tính năng. `DemoStoreApiTest` quét mọi response để không lộ plugin id. Id chỉ còn trong đường dẫn file tĩnh `/plugins/<id>/…`, và ở plugin chưa khai tên.

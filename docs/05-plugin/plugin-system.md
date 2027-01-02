@@ -322,6 +322,9 @@ Thao tác `PATCH`/`PUT` nhận ảnh: khai thêm `post` cùng path, multipart, `
 | Cài đặt công khai | `GET /store` → `features.back_in_stock` |
 | Trang tài khoản | `account_pages[].feature`, kèm `url` |
 | Trường ở checkout | `extra.back_in_stock.<khoá>`, lỗi `extra.back_in_stock.<khoá>` |
+| Tuỳ chọn dòng giỏ (`CartLineOption`) | `options.back_in_stock.<khoá>` khi gửi và khi nhận; lỗi có `details.feature` |
+| Phí (`FeeProvider`) | `quote.fees[].feature` |
+| Dữ liệu cá nhân (`PersonalDataProvider`, `code()` là plugin id) | `sections[].code` của `GET /me/export` |
 | Webhook làm mới cache | `back-in-stock` trong `resources` |
 
 - PHP của plugin lấy tên bằng `$this->feature()` trong provider. Hook, cài đặt, khoá dịch, tên route và dữ liệu đã lưu vẫn theo plugin id; Core đổi tên ở ranh giới HTTP.

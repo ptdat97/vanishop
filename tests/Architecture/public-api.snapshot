@@ -15,8 +15,8 @@ class Modules\Cart\Contracts\CartRejected extends Modules\Shared\Domain\Business
   static variantUnavailable(int $variantId): self
   static insufficientStock(int $variantId): self
   static quantity(string $reason, int $max): self
-  static optionInvalid(string $plugin, string $message): self
-  static optionUnknown(string $plugin): self
+  static optionInvalid(string $feature, string $message): self
+  static optionUnknown(string $feature): self
   static tooManyLines(int $max): self
   static byRule(int $variantId, array $messages): self
   errorCode(): string
@@ -826,6 +826,8 @@ interface Modules\Extension\Contracts\PluginDirectory
   storefrontFeatures(): array
   featureOf(string $pluginId): string
   pluginOf(string $feature): string
+  byFeature(array $byPlugin): array
+  byPlugin(array $byFeature): array
   storefrontResources(string $pluginId): ?array
   checkoutFields(?object $context = NULL): array
 interface Modules\Extension\Contracts\PluginHealthCheck

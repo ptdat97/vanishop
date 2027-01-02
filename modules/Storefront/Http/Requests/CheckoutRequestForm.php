@@ -130,14 +130,6 @@ final class CheckoutRequestForm extends FormRequest
      */
     private static function extraByPlugin(array $extra): array
     {
-        $plugins = app(PluginDirectory::class);
-        $byPlugin = [];
-        foreach ($extra as $feature => $fields) {
-            if (is_string($feature) && is_array($fields)) {
-                $byPlugin[$plugins->pluginOf($feature)] = $fields;
-            }
-        }
-
-        return $byPlugin;
+        return app(PluginDirectory::class)->byPlugin(array_filter($extra, fn (mixed $fields, int|string $feature): bool => is_string($feature) && is_array($fields), ARRAY_FILTER_USE_BOTH));
     }
 }

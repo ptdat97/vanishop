@@ -22,7 +22,7 @@ interface PersonalDataProvider
 {
     public const string TAG = 'vani.customer.personal_data';
 
-    /** Mã ổn định của phần (plugin dùng id của mình, vd. `vani.loyalty`). */
+    /** Mã ổn định của phần; plugin dùng id của mình (vd. `vani.loyalty`), khách thấy tên tính năng (`loyalty`, ADR-065). */
     public function code(): string;
 
     /** Tên phần theo ngôn ngữ hiện tại. */

@@ -152,7 +152,7 @@
                             "object",
                             "array"
                         ],
-                        "description": "Tuỳ chọn khách đã chọn cho dòng (gói quà, khắc tên…): nhóm → {trường: giá trị vô hướng}; rỗng có thể là `[]`. Coi khoá nhóm là chuỗi không có nghĩa.",
+                        "description": "Tuỳ chọn khách đã chọn cho dòng (gói quà, khắc tên…): tên tính năng → {trường: giá trị vô hướng}; rỗng có thể là `[]`.",
                         "items": {},
                         "additionalProperties": {
                             "type": "object",
@@ -597,12 +597,12 @@
                             }
                         }
                     },
-                    "source": {
+                    "feature": {
                         "type": [
                             "string",
                             "null"
                         ],
-                        "description": "Nơi tạo ra khoản phí; coi là chuỗi không có nghĩa, dùng `label` để hiện."
+                        "description": "Tên tính năng tạo ra khoản phí; `code` chỉ không trùng trong cùng một tính năng và một dòng."
                     }
                 }
             }

@@ -8,7 +8,7 @@ use Modules\Shared\Contracts\PluginApi;
 
 /**
  * Extension point (tag `vani.cart.line_options`, ADR-030 W4): plugin nhận tuỳ chọn trên dòng giỏ (lời chúc gói quà,
- * chữ khắc…). Khách gửi `options.<plugin-id>.<field>` khi thêm dòng; Core gọi implementation của đúng plugin đó,
+ * chữ khắc…). Khách gửi `options.<tính năng>.<field>` khi thêm dòng (ADR-065); Core gọi implementation của đúng plugin đó,
  * lưu giá trị đã chuẩn hoá trên dòng giỏ và chụp sang dòng đơn (bất biến).
  *
  * Cùng variant khác tuỳ chọn là hai dòng. Tuỳ chọn **không đổi giá**; phụ thu theo tuỳ chọn do plugin trả qua
@@ -23,7 +23,7 @@ interface CartLineOption
     /**
      * Kiểm tra + chuẩn hoá tuỳ chọn của plugin cho variant. Trả mảng rỗng = coi như không có tuỳ chọn.
      *
-     * @param  array<string, mixed>  $values  dữ liệu khách gửi dưới `options.<plugin-id>`
+     * @param  array<string, mixed>  $values  dữ liệu khách gửi dưới `options.<tính năng>`
      * @return array<string, scalar|null> giá trị lưu trên dòng (JSON được)
      *
      * @throws InvalidCartLineOption

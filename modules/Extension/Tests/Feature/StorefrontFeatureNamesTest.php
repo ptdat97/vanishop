@@ -5,20 +5,60 @@
 */
 
 use Illuminate\Support\Facades\Route;
+use Modules\Cart\Contracts\CartLineOption;
+use Modules\Cart\Tests\Feature\Fixtures\EngravingOption;
+use Modules\Checkout\Contracts\Data\Fee;
+use Modules\Checkout\Contracts\Data\TotalsContext;
+use Modules\Checkout\Contracts\FeeProvider;
+use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Customer\Contracts\Data\PersonalDataEntry;
+use Modules\Customer\Contracts\PersonalDataProvider;
+use Modules\Customer\Tests\Feature\CustomerTestHelpers as Cu;
 use Modules\Extension\Application\Plugins\PluginLoader;
 use Modules\Extension\Application\Plugins\PluginManager;
 use Modules\Extension\Application\Plugins\PluginOperationFailed;
 use Modules\Extension\Contracts\AccountPages;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Extension\Domain\Plugin\InvalidManifest;
 use Modules\Extension\Domain\Plugin\PluginManifest;
 use Modules\Extension\Domain\Plugin\StorefrontDeclaration;
 use Modules\Extension\Tests\Fixtures\FixturePlugins;
 use Modules\Extension\Tests\Fixtures\StorefrontFeaturePluginProvider;
+use Modules\Ordering\Persistence\Models\Order;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 
 require_once __DIR__.'/../Fixtures/FixturePlugins.php';
+require_once __DIR__.'/../../../Cart/Tests/Feature/Fixtures/EngravingOption.php';
+require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
+
+final class NamedPluginFee implements FeeProvider
+{
+    public function fees(TotalsContext $context): array
+    {
+        return [new Fee('engraving', 'Khắc tên', $context->money(20_000))];
+    }
+}
+
+final class NamedPluginPersonalData implements PersonalDataProvider
+{
+    public function code(): string
+    {
+        return 'vani.cms';
+    }
+
+    public function label(): string
+    {
+        return 'Khắc tên';
+    }
+
+    public function entries(int $customerId): array
+    {
+        return [new PersonalDataEntry('Chữ khắc', 'LAN')];
+    }
+}
 
 /** Cài và bật plugin giả `fixture.storefront` với khai báo `storefront` cho trước (null = chưa khai). */
 function namedPlugin(?array $storefront): void
@@ -42,6 +82,37 @@ it('client thấy tên tính năng đã khai, không thấy id plugin', function
         ->and($store->getContent())->not->toContain('fixture.storefront')
         ->and($plugins->pluginOf('recently_seen'))->toBe('fixture.storefront')
         ->and($plugins->storefrontResources('fixture.storefront'))->toBe(['recently-seen', 'products']);
+});
+
+it('tuỳ chọn dòng, phí và dữ liệu xuất mang tên tính năng; bên trong vẫn lưu theo id plugin', function () {
+    C::autoConfirmCod();
+    ['s' => $variant] = C::store();
+    // `vani.cms` (plugin hệ thống, tính năng `content`) làm chủ sở hữu giả.
+    app(Extensions::class)->contribute(CartLineOption::TAG, EngravingOption::class, 'vani.cms');
+    app(Extensions::class)->contribute(FeeProvider::TAG, NamedPluginFee::class, 'vani.cms');
+    app(Extensions::class)->contribute(PersonalDataProvider::TAG, NamedPluginPersonalData::class, 'vani.cms');
+    $customer = Cu::account();
+    $token = $this->postJson(Cu::API.'/auth/login', ['email' => $customer->email, 'password' => Cu::PASSWORD])->assertOk()->json('meta.token');
+    $headers = ['Authorization' => "Bearer {$token}"];
+    $cart = $this->getJson(Cu::API.'/me/cart', $headers)->assertOk()->json('data.id');
+    $add = fn (array $options) => $this->postJson(Cu::API."/carts/{$cart}/lines", ['variant_id' => $variant->id, 'options' => $options], $headers);
+    $chosen = ['content' => ['text' => 'LAN']];
+
+    $responses = [
+        $add(['content' => ['text' => 'quá mười ký tự']])->assertUnprocessable()->assertJsonPath('error.code', 'cart.option_invalid')->assertJsonPath('error.details.feature', 'content'),
+        $add($chosen)->assertOk()->assertJsonPath('data.lines.0.options', $chosen),
+        $quote = $this->postJson(Cu::API."/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk()
+            ->assertJsonPath('data.lines.0.options', $chosen)->assertJsonPath('data.fees.0.feature', 'content'),
+        $placed = $this->postJson(Cu::API."/checkout/{$cart}/orders", C::orderPayload(['expected_total' => $quote->json('data.total.amount')]), [...$headers, 'Idempotency-Key' => 'named-feature-order-1'])->assertCreated(),
+        $this->getJson(Cu::API.'/orders/'.$placed->json('data.id'), $headers)->assertOk()->assertJsonPath('data.lines.0.options', $chosen),
+        $this->getJson(Cu::API.'/me/export', $headers)->assertOk()->assertJsonPath('data.orders.0.lines.0.options', $chosen)
+            ->assertJsonFragment(['code' => 'content', 'label' => 'Khắc tên']),
+    ];
+
+    foreach ($responses as $response) {
+        expect($response->getContent())->not->toContain('vani.cms');
+    }
+    expect(Order::query()->withoutGlobalScopes()->sole()->lines()->sole()->meta['options'])->toBe(['vani.cms' => ['text' => 'LAN']]);
 });
 
 it('plugin chưa khai tên vẫn chạy: khoá là id plugin, webhook làm mới tất cả', function () {

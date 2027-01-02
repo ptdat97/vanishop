@@ -1866,8 +1866,8 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.fees[].amount.formatted: string
     $.data.fees[].cart_line_id: integer|null
     $.data.fees[].code: string
+    $.data.fees[].feature: string|null optional
     $.data.fees[].label: string
-    $.data.fees[].source: string|null optional
     $.data.fees_total: object
     $.data.fees_total.amount: integer
     $.data.fees_total.currency: string

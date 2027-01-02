@@ -276,7 +276,7 @@ return [
         'visibility' => 'public',
         'since' => '0.3.4',
         'args' => ['product' => 'array<string, mixed> (ProductViews::detail)'],
-        'description' => 'Trường trong form thêm giỏ (trước nút): tuỳ chọn dòng của plugin, đặt tên options[<plugin id>][<field>] (CartLineOption).',
+        'description' => 'Trường trong form thêm giỏ (trước nút): tuỳ chọn dòng của plugin, đặt tên options[<tính năng>][<field>] (CartLineOption).',
     ],
     'vani.storefront.account.menu' => [
         'type' => 'slot',

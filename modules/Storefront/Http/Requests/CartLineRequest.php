@@ -13,7 +13,7 @@ use Modules\Storefront\Application\ProductViews;
 
 /**
  * Thêm vào giỏ — một hợp đồng đầu vào cho Storefront API (`POST /carts/{id}/lines`) và Blade (`POST /gio-hang`)
- * (ADR-044 §2). Không gửi số lượng = 1. `options` là tuỳ chọn dòng của plugin (CartLineOption), chuẩn hoá ở Cart.
+ * (ADR-044 §2). Không gửi số lượng = 1. `options` là tuỳ chọn dòng theo tên tính năng (CartLineOption), chuẩn hoá ở Cart.
  */
 final class CartLineRequest extends FormRequest
 {
@@ -53,6 +53,7 @@ final class CartLineRequest extends FormRequest
             'items.*.quantity' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'quantity' => ['nullable', 'integer', 'min:1', 'max:1000'],
             'buy_now' => ['nullable', 'boolean'],
+            'options' => ['nullable', 'array', 'max:10'],
             // Bộ chọn của trang sản phẩm (ADR-045) gửi kèm giá trị trục đầu đang chọn `axis[<mã loại>]=<mã giá trị>` (khác `options` — tuỳ chọn dòng của plugin): biến thể
             // phải mang đúng giá trị đó (đổi giá trị trục đầu sau khi đã chọn SKU thì SKU của nhóm cũ có thể vẫn được chọn ngầm).
             'axis' => ['nullable', 'array', 'max:3'],

@@ -309,7 +309,7 @@
                                                 "object",
                                                 "array"
                                             ],
-                                            "description": "Tuỳ chọn khách đã chọn cho dòng (gói quà, khắc tên…): nhóm → {trường: giá trị vô hướng}; rỗng có thể là `[]`. Coi khoá nhóm là chuỗi không có nghĩa.",
+                                            "description": "Tuỳ chọn khách đã chọn cho dòng (gói quà, khắc tên…): tên tính năng → {trường: giá trị vô hướng}; rỗng có thể là `[]`.",
                                             "items": {},
                                             "additionalProperties": {
                                                 "type": "object",
@@ -448,7 +448,7 @@
                         "properties": {
                             "code": {
                                 "type": "string",
-                                "description": "Mã ổn định của phần; coi là chuỗi không có nghĩa."
+                                "description": "Mã ổn định của phần; phần của một tính năng dùng tên tính năng đó."
                             },
                             "label": {
                                 "type": "string",

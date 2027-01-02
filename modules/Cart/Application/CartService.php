@@ -29,6 +29,7 @@ use Modules\Cart\Persistence\Models\CartLine;
 use Modules\Catalog\Contracts\CatalogReader;
 use Modules\Catalog\Contracts\Data\SellableVariant;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Extension\Facades\Hook;
 use Modules\Inventory\Contracts\AvailabilityReader;
 use Modules\Pricing\Contracts\Data\PricingContext;
@@ -63,6 +64,7 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
         private readonly CartLimits $limits,
         private readonly Extensions $extensions,
         private readonly ReadOnlyRequest $readOnly,
+        private readonly PluginDirectory $plugins,
     ) {}
 
     public function create(string $currencyCode): NewCart
@@ -610,11 +612,11 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
 
         $normalized = [];
         foreach ($options as $plugin => $values) {
-            $implementation = $implementations[(string) $plugin] ?? throw CartRejected::optionUnknown((string) $plugin);
+            $implementation = $implementations[(string) $plugin] ?? throw CartRejected::optionUnknown($this->plugins->featureOf((string) $plugin));
             try {
                 $result = $implementation->normalize($variantId, (array) $values);
             } catch (InvalidCartLineOption $exception) {
-                throw CartRejected::optionInvalid((string) $plugin, $exception->getMessage());
+                throw CartRejected::optionInvalid($this->plugins->featureOf((string) $plugin), $exception->getMessage());
             }
             if ($result !== []) {
                 // Plugin có thể trả sai kiểu khai báo: giá trị không phải scalar/null bị bỏ.

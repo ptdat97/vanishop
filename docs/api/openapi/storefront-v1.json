@@ -1355,6 +1355,26 @@
                                         ],
                                         "description": "Mua ngay: chỉ chọn dòng vừa thêm để thanh toán."
                                     },
+                                    "options": {
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
+                                        "maxProperties": 10,
+                                        "description": "Tuỳ chọn cho dòng (gói quà, khắc tên…): tên tính năng → {trường: giá trị}. Cùng biến thể khác tuỳ chọn là hai dòng. Chỉ dùng khi gửi `variant_id`. Lỗi 422: `cart.option_unknown`, `cart.option_invalid`, `details.feature` là tính năng từ chối.",
+                                        "additionalProperties": {
+                                            "type": "object",
+                                            "maxProperties": 20,
+                                            "additionalProperties": {
+                                                "type": [
+                                                    "string",
+                                                    "number",
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            }
+                                        }
+                                    },
                                     "axis": {
                                         "type": [
                                             "object",
