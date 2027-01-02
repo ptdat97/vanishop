@@ -70,10 +70,10 @@ function mountCheckout({ toast }) {
             });
             const page = new DOMParser().parseFromString(html, 'text/html');
             if (request.signal.aborted) return;
-            const currentTotal = form.querySelector('input[name="expected_total"]');
-            const quotedTotal = page.querySelector('input[name="expected_total"]');
+            // Tổng tiền và phiên bản giỏ khách đang thấy: gửi kèm khi đặt hàng.
+            const seen = ['expected_total', 'cart_version'].map((name) => [form.querySelector(`input[name="${name}"]`), page.querySelector(`input[name="${name}"]`)]);
             const replacements = selectors.map((selector) => [form.querySelector(selector), page.querySelector(selector)]);
-            if (!currentTotal || !quotedTotal || replacements.some(([current, fresh]) => current && !fresh)) throw new Error('Missing checkout quote');
+            if (seen.some(([current, fresh]) => !current || !fresh) || replacements.some(([current, fresh]) => current && !fresh)) throw new Error('Missing checkout quote');
 
             if (voucherButton) {
                 // Popup mã nằm trong vùng tóm tắt sắp thay: đóng trước; trường "đổi mã" (ví mã của plugin) đã dùng xong.
@@ -100,7 +100,7 @@ function mountCheckout({ toast }) {
                 }
             }
             if (voucherButton) form.querySelector('[data-voucher-trigger]')?.focus({ preventScroll: true });
-            currentTotal.value = quotedTotal.value;
+            for (const [current, fresh] of seen) current.value = fresh.value;
             if (status) status.textContent = status.dataset.updated;
             document.dispatchEvent(new CustomEvent('vani:content-updated', { detail: { element: form } }));
             const voucherMessage = page.querySelector('[data-voucher-message]')?.dataset.voucherMessage;

@@ -5,6 +5,7 @@
 return [
     'flows' => [
         'check_vouchers' => 'Mã của giỏ còn dùng được với giỏ, địa chỉ, phương thức giao (không: checkout.voucher_rejected)',
+        'check_cart_version' => 'So cart_version với giỏ hiện tại (lệch: checkout.cart_changed)',
         'check_expected_total' => 'So expected_total với tổng vừa tính (lệch: checkout.totals_changed)',
         'claim_idempotency' => 'Giữ khoá Idempotency-Key (trùng: trả lại phản hồi cũ)',
         'close_cart' => 'Đánh dấu dòng giỏ đã đặt, lưu phản hồi idempotency, commit',

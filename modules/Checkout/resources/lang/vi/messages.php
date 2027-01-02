@@ -4,6 +4,7 @@ return [
     'invalid' => 'Thông tin đặt hàng chưa hợp lệ.',
     'voucher_rejected' => 'Mã giảm giá :codes không còn dùng được cho đơn này. Bỏ mã rồi đặt lại.',
     'totals_changed' => 'Tổng tiền đơn hàng đã thay đổi (giá, khuyến mãi hoặc phí giao). Vui lòng xem lại và xác nhận.',
+    'cart_changed' => 'Giỏ hàng đã thay đổi từ lúc bạn mở trang thanh toán (ở tab khác, hoặc đơn vừa được đặt). Vui lòng xem lại và xác nhận.',
     'cart_not_ready' => 'Giỏ hàng có sản phẩm hết hàng hoặc ngừng bán. Vui lòng cập nhật giỏ.',
     'name_required' => 'Vui lòng nhập họ tên người nhận.',
     'phone_required' => 'Vui lòng nhập số điện thoại.',

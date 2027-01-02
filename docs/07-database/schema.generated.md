@@ -20,7 +20,7 @@
 | [`campaign_price_lists`](#campaign_price_lists) | 5 |
 | [`campaigns`](#campaigns) | 15 |
 | [`cart_lines`](#cart_lines) | 10 |
-| [`carts`](#carts) | 13 |
+| [`carts`](#carts) | 14 |
 | [`categories`](#categories) | 10 |
 | [`category_product`](#category_product) | 3 |
 | [`category_translations`](#category_translations) | 8 |
@@ -411,8 +411,9 @@ Khoá ngoại: cart_id → carts(id) on delete cascade; variant_id → variants(
 | `abandoned_notified_at` | timestamp | có |  |
 | `created_at` | timestamp | có |  |
 | `updated_at` | timestamp | có |  |
+| `open_customer_id` | bigint unsigned | có |  |
 
-Index: index (customer_id); unique (public_id); index (status, last_activity_at); PK (id)
+Index: index (customer_id); unique (open_customer_id); unique (public_id); index (status, last_activity_at); PK (id)
 
 ## categories
 

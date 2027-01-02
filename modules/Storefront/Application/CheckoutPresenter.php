@@ -64,6 +64,8 @@ final class CheckoutPresenter
         $presented = [
             'currency' => $totals->currencyCode,
             'cart_ready' => $quote->cartReady,
+            // Gửi lại khi đặt hàng: giỏ đổi từ lúc báo giá → 409 `checkout.cart_changed`.
+            'cart_version' => $quote->cartVersion,
             'lines' => array_map(fn (TotalsLine $line): array => [
                 'cart_line_id' => $line->key,
                 'variant_id' => $line->variantId,

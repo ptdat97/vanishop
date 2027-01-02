@@ -112,7 +112,7 @@ final class CartViewBuilder
             );
         }
 
-        $view = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $views, $subtotal, $itemCount, (array) ($cart->voucher_codes ?? []));
+        $view = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $views, $subtotal, $itemCount, (array) ($cart->voucher_codes ?? []), $cart->lock_version);
         $this->built[self::key($cart, $locale, $now)] = $view;
         $this->stockByView[spl_object_id($view)] = $stock;
 
@@ -168,7 +168,7 @@ final class CartViewBuilder
             }
         }
 
-        $updated = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $lines, $subtotal, $itemCount, $view->voucherCodes);
+        $updated = new CartView($cart->public_id, $cart->status->value, $cart->currency_code, $lines, $subtotal, $itemCount, $view->voucherCodes, $cart->lock_version);
         $this->built[self::key($cart, $locale, $now)] = $updated;
         $this->stockByView[spl_object_id($updated)] = $stock;
 
@@ -178,7 +178,7 @@ final class CartViewBuilder
     /** Bản dựng `$view` của giỏ sau khi chỉ đổi danh sách mã giảm giá. */
     public function withVoucherCodes(Cart $cart, CartView $view, string $locale, int $now): CartView
     {
-        $updated = new CartView($view->id, $view->status, $view->currencyCode, $view->lines, $view->subtotal, $view->itemCount, (array) ($cart->voucher_codes ?? []));
+        $updated = new CartView($view->id, $view->status, $view->currencyCode, $view->lines, $view->subtotal, $view->itemCount, (array) ($cart->voucher_codes ?? []), $cart->lock_version);
         $this->built[self::key($cart, $locale, $now)] = $updated;
         $this->stockByView[spl_object_id($updated)] = $this->stockByView[spl_object_id($view)] ?? throw new \LogicException('The cart view has no stock snapshot.');
 

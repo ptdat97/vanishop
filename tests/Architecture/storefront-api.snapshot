@@ -1837,6 +1837,7 @@ POST /checkout/{cart}/quote security[cartToken,customerBearer,firstPartySession]
     $.data.adjustments[].requested_amount.formatted: string
     $.data.adjustments[].type: string
     $.data.cart_ready: boolean
+    $.data.cart_version: integer
     $.data.currency: string
     $.data.discount: object
     $.data.discount.amount: integer

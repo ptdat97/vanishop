@@ -41,10 +41,16 @@ final readonly class CheckoutRequest
         public ?string $clientIp = null,
         /** Khách tích "Nhận ưu đãi qua email" khi đặt hàng: ghi đồng ý marketing kênh email sau khi đặt thành công. */
         public bool $marketingEmail = false,
+        /**
+         * Phiên bản giỏ khách đã xem ({@see CheckoutQuote::$cartVersion}): giỏ đổi từ lúc đó → `checkout.cart_changed`, kể cả khi
+         * tổng tiền bằng nhau (đổi cỡ cùng giá, lần bấm trước đã đặt xong phần đã chọn). null = không kiểm tra.
+         */
+        public ?int $cartVersion = null,
     ) {}
 
     /**
-     * Băm nội dung để phát hiện cùng Idempotency-Key nhưng khác yêu cầu.
+     * Băm nội dung để phát hiện cùng Idempotency-Key nhưng khác yêu cầu. Không gồm `cartVersion`: gửi lại sau khi đơn đã tạo
+     * luôn nhận lại đơn đó, dù client vừa tải báo giá mới.
      */
     public function fingerprint(): string
     {

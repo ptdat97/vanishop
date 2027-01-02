@@ -4,6 +4,7 @@ return [
     'invalid' => 'The order details are not valid.',
     'voucher_rejected' => 'Discount code :codes can no longer be used for this order. Remove it and place the order again.',
     'totals_changed' => 'The order total has changed (price, promotion or shipping). Please review and confirm.',
+    'cart_changed' => 'Your cart has changed since you opened checkout (in another tab, or the order was just placed). Please review and confirm.',
     'cart_not_ready' => 'Some items in the cart are out of stock or unavailable. Please update the cart.',
     'name_required' => 'Please enter the recipient name.',
     'phone_required' => 'Please enter a phone number.',

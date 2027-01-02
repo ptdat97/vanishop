@@ -99,6 +99,14 @@ final class NativeCart implements CurrentCart
         return $key !== null;
     }
 
+    /** Phiên bản giỏ hiện tại, tăng mỗi lần giỏ đổi; null khi chưa có giỏ mở. */
+    public function version(): ?int
+    {
+        $key = $this->key();
+
+        return $key === null ? null : $this->carts->revision($key, $this->currency());
+    }
+
     public function current(): ?CartView
     {
         $customerId = $this->customerId();

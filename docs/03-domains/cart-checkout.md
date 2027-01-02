@@ -22,7 +22,7 @@
 | Gộp giỏ | Khi đăng nhập: cộng dồn số lượng, kẹp theo giới hạn dòng và ATS — ATS tính trên tổng của variant ở mọi dòng (khác tuỳ chọn), như khi thêm vào giỏ (không giảm dòng sẵn có của giỏ đích); dòng nhận thêm hàng qua hook `vani.cart.validate_line`, bị plugin chặn thì giữ nguyên, bỏ dòng không còn bán, giỏ nguồn → `merged`, phát `CartUpdated` |
 | Tiền tệ | Một giỏ một tiền tệ ([ADR-061 §4](../19-adr/ADR-061-cross-border-markets.md)). Đổi thị trường: `Carts::useCurrency()` khoá giỏ, tính lại mọi dòng; dòng chưa có giá ở tiền tệ mới ở lại giỏ với `not_in_market`, không được chọn. Mã giảm giá giữ nguyên, kiểm lại lúc đặt. Gộp hai giỏ khác tiền tệ: theo giỏ đích |
 | Giới hạn | Tối đa 20/variant, 50 dòng/giỏ (Admin → Cài đặt → Bán hàng & thuế) |
-| Đồng thời | Mọi thay đổi khoá dòng `carts` (`FOR UPDATE`) → nhiều tab cùng sửa không mất cập nhật (concurrency test) |
+| Đồng thời | Mọi thay đổi khoá dòng `carts` (`FOR UPDATE`) → nhiều tab cùng sửa không mất cập nhật (concurrency test). Khách đăng nhập có đúng một giỏ mở: cột ảo `carts.open_customer_id` unique; request thua khi cùng tạo giỏ dùng lại giỏ vừa có |
 | Không giữ hàng | Giỏ **không** reserve tồn (tránh khoá hàng ảo); reserve chỉ xảy ra trong `PlaceOrder` |
 | Hết hạn | 30 ngày không hoạt động; job dọn dẹp |
 | Giữ giỏ khách vãng lai | Khoá giỏ ở phiên web, kèm cookie mã hoá `vani_cart` (HttpOnly, `SameSite=Lax`) sống bằng `cart.ttl_days` (Admin → Cài đặt, mặc định 30 ngày) và gia hạn khi khách thêm hàng. Phiên hết hạn (`SESSION_LIFETIME`, 120 phút) thì giỏ lấy lại từ cookie; đăng nhập hoặc đặt hàng xong thì xoá cookie |
@@ -111,6 +111,7 @@ final class PlaceOrder
 | Hết hàng do tranh chấp lúc giữ hàng | Rollback, `409 inventory.insufficient_stock` kèm `variant_id` |
 | Mã của giỏ không áp được (hết lượt, hết hạn, đổi địa chỉ/phương thức giao, trùng loại…) lúc tính lại | Rollback, `422 checkout.voucher_rejected`, `details.vouchers[{code, reason, hint}]`; không tự bỏ mã — khách bỏ mã rồi đặt lại (0.5.194) |
 | Giá/KM thay đổi so với lúc xem | Rollback, `409 checkout.totals_changed` kèm tổng mới để khách xác nhận lại |
+| Giỏ đổi từ lúc báo giá mà tổng vẫn bằng nhau (đổi cỡ cùng giá ở tab khác, lần bấm trước đã đặt xong phần đã chọn) | Rollback, `409 checkout.cart_changed`. So `cart_version` client gửi với giỏ đã khoá; client không gửi thì không kiểm tra. Theme `vani-base` và `vanishop-nextjs` luôn gửi |
 | Voucher hết lượt do tranh chấp lúc ghi nhận | Rollback, `409 promotion.voucher_exhausted` (`promotion.limit_reached` nếu hết lượt/ngân sách khuyến mãi) |
 | Cổng thanh toán lỗi khi `initiate` (sau commit) | Đơn vẫn tồn tại ở `pending`/`unpaid`; khách thử lại hoặc chọn phương thức khác; reservation hết hạn theo TTL |
 | Request trùng | Trả kết quả đã lưu (idempotency) |

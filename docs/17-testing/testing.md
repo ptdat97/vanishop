@@ -8,7 +8,7 @@
 >
 > Test trình duyệt không được dựa vào máy dev. CI không có Redis và không có `vanishop.test`, nên trước khi push chạy như CI: `APP_URL=http://localhost:8000 REDIS_PORT=1 vendor/bin/pest --compact --group=browser`. Trang có thể chưa chạy xong JS khi `click` đã qua: cần JS thì chờ `assertScript('document.readyState', 'complete')`; đo màu, vị trí thì chờ hiệu ứng dừng.
 
-> Concurrency (nhiều tiến trình, MySQL thật): `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest --group=concurrency`. Test dùng `DatabaseTruncation` (không dùng transaction bọc test vì các tiến trình con phải thấy dữ liệu).
+> Concurrency (nhiều tiến trình, MySQL thật): `DB_CONNECTION=mysql DB_DATABASE=vanishop_testing vendor/bin/pest --group=concurrency`. Chạy nhiều phần song song thì mỗi phần cần `DB_DATABASE` và `VANI_PLUGINS_CACHE` (trong `storage/framework/testing/`) riêng. Test dùng `DatabaseTruncation` (không dùng transaction bọc test vì các tiến trình con phải thấy dữ liệu).
 >
 > **Chạy `php artisan migrate*` tay trên DB tạm thì phải đặt thêm `VANI_PLUGINS_CACHE=storage/framework/testing/plugins-tam.php`.** DB trống làm Core xoá file cache plugin; không đặt biến này thì mất file của web đang chạy trên máy và mọi trang plugin trả 404. Đã lỡ thì dựng lại bằng `php artisan vani:plugin:cache`. Test qua `pest` đã tách sẵn trong `phpunit.xml`.
 >
@@ -47,6 +47,22 @@ Hai repo chạy test riêng ([ADR-063](../19-adr/ADR-063-optional-plugins-separa
 | Integration | Outbox chỉ có khi commit; inbox chống trùng; stale update; ownership |
 | API | Auth, scope, validation, pagination, idempotency, 403 ngoài phạm vi |
 | Plugin loader | Dependency order, conflict, incompatible core, boot lỗi → `failed`, safe mode |
+
+### Commerce correctness
+
+Mỗi kịch bản phải giữ đúng đơn, tiền và hàng khi có tranh chấp. Test nhiều tiến trình ở `tests/Concurrency` (MySQL thật); mọi tiến trình chờ cùng một mốc giờ rồi mới chạy, nếu không chúng chạy lần lượt và test xanh dù mã sai.
+
+| Kịch bản | Kết quả bắt buộc | Test |
+|---|---|---|
+| Hai khách mua SKU cuối cùng | Một đơn, khách kia được báo hết hàng | `CheckoutConcurrencyTest`, `ReservationConcurrencyTest` |
+| Nhiều request cùng sửa giỏ | Không mất thay đổi nào; khách đăng nhập chỉ có một giỏ mở | `CartConcurrencyTest` |
+| Bấm đặt hàng nhiều lần | Cùng key: một đơn. Khác key: một đơn, không đặt phần khách chưa chọn | `CheckoutConcurrencyTest` |
+| Hết giờ chờ nhưng đơn đã tạo | Gửi lại cùng key nhận đúng đơn đó | `StorefrontCheckoutApiTest` |
+| IPN gửi lặp | Ghi nhận một lần | `PaymentCallbackConcurrencyTest` |
+| Tiền về khi đơn hết hạn hoặc bị huỷ | Đơn được xác nhận, hoặc huỷ và hoàn đủ một lần | `PaymentCallbackConcurrencyTest`, `CancelPaymentRaceConcurrencyTest`, `PaymentFlowTest`, `RefundDurabilityTest` |
+| Hoàn tiền đồng thời | Tổng hoàn không vượt số đã thu; bấm lặp chỉ hoàn một lần | `PaymentCallbackConcurrencyTest` |
+| Mã giảm giá xung đột hoặc tranh nhau lượt cuối | Áp đúng luật dùng chung; không vượt lượt của mã, của khuyến mãi, của mỗi khách | `PromotionEngineTest`, `VoucherCombinationTest`, `CheckoutConcurrencyTest` |
+| Giá đổi giữa lúc thêm giỏ và đặt hàng | Đơn chỉ tạo với đúng tổng và đúng giỏ khách đã thấy | `StorefrontCheckoutApiTest`, `CheckoutConcurrencyTest` |
 
 ## 3. Unit test (ví dụ)
 

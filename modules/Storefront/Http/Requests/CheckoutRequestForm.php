@@ -50,6 +50,7 @@ final class CheckoutRequestForm extends FormRequest
             'extra.*' => ['array', 'max:'.CheckoutFieldPolicy::MAX_FIELDS_PER_PLUGIN],
             'extra.*.*' => ['nullable', 'max:500', fn (string $attribute, mixed $value, Closure $fail) => is_scalar($value) || $value === null ? null : $fail(__('storefront::texts.checkout_request_form.value_must_string_number_boolean'))],
             'expected_total' => [$placing ? 'required' : 'nullable', 'integer', 'min:0'],
+            'cart_version' => ['nullable', 'integer', 'min:0'],
         ];
 
         if ($this->fromBlade()) {
@@ -79,9 +80,10 @@ final class CheckoutRequestForm extends FormRequest
         return $this->routeIs('*.checkout.orders.store') || ($this->fromBlade() && $this->input('action') !== 'quote' && ! $this->filled('voucher_remove'));
     }
 
-    public function toCheckoutRequest(CartKey $cart): CheckoutRequest
+    /** @param  ?int  $cartVersion  thay cho `cart_version` client gửi (form Blade vừa gắn mã giảm giá vào giỏ) */
+    public function toCheckoutRequest(CartKey $cart, ?int $cartVersion = null): CheckoutRequest
     {
-        return self::build($this->validated(), $cart, (string) $this->attributes->get(ResolveStorefrontContext::SOURCE_ATTRIBUTE, 'web'), $this->ip());
+        return self::build($cartVersion === null ? $this->validated() : ['cart_version' => $cartVersion] + $this->validated(), $cart, (string) $this->attributes->get(ResolveStorefrontContext::SOURCE_ATTRIBUTE, 'web'), $this->ip());
     }
 
     /**
@@ -119,6 +121,7 @@ final class CheckoutRequestForm extends FormRequest
             source: $source,
             clientIp: $clientIp,
             marketingEmail: filter_var($data['marketing_email'] ?? false, FILTER_VALIDATE_BOOLEAN),
+            cartVersion: isset($data['cart_version']) && $data['cart_version'] !== '' ? (int) $data['cart_version'] : null,
         );
     }
 

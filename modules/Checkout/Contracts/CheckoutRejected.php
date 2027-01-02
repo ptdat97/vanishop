@@ -37,6 +37,14 @@ final class CheckoutRejected extends BusinessRuleViolation
     }
 
     /**
+     * Giỏ đổi sau khi khách xem báo giá (tab khác, hoặc lần bấm trước đã đặt xong) → khách xem lại giỏ rồi xác nhận.
+     */
+    public static function cartChanged(): self
+    {
+        return new self('checkout.cart_changed', 409, __('checkout::messages.cart_changed'));
+    }
+
+    /**
      * Mã giảm giá của giỏ không còn dùng được lúc đặt hàng (0.5.194): từ chối, không tự bỏ mã — khách bỏ mã rồi đặt lại.
      * `vouchers[]`: mã, lý do (`VoucherRejection::$reason`), gợi ý của rule nếu có.
      *

@@ -57,6 +57,9 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 | Nhiều khách cùng mua SKU cuối | Pessimistic lock `SELECT … FOR UPDATE` trên `stock_levels`, khoá theo thứ tự `(location_id, variant_id)` tăng dần để tránh deadlock ([inventory](../08-inventory/inventory.md)) |
 | Flash sale | Khoá dòng ở trên; counter Redis chặn trước [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật) |
 | Admin sửa cùng một bản ghi | Optimistic lock: cột `lock_version`, `UPDATE … WHERE id = ? AND lock_version = ?`, hoặc khoá dòng rồi so `lock_version`; lệch thì không ghi. Form Admin nhận lỗi ở trường `lock_version` (422); đơn và đổi/trả trả `409 order.stale`, `409 return.stale` |
+| Request đầu tiên của khách đăng nhập đến cùng lúc | Unique `carts.open_customer_id` (cột ảo, chỉ có giá trị khi giỏ đang mở): một giỏ mỗi khách, request thua dùng giỏ vừa tạo |
+| Giỏ đổi giữa lúc báo giá và đặt hàng | `cart_version` của báo giá so với `carts.lock_version` trong khoá giỏ; lệch → `409 checkout.cart_changed` |
+| Huỷ đơn cùng lúc khách khác đặt bằng cùng mã | Đặt và huỷ đều khoá `vouchers` trước, `promotions` sau |
 | Hai IPN đến cùng lúc | Unique `(gateway, gateway_transaction_id, type, status)` + khoá dòng `payments`; khác trạng thái có thể tiến triển payment state machine |
 | Nhiều lượt thanh toán của một đơn (thanh toán lại) cùng báo đã trả | Ghi nhận tiền và thanh toán lại khoá **mọi** dòng `payments` của đơn theo id tăng dần; lượt thắng huỷ lượt còn chờ, lượt về sau tự hoàn/huỷ giữ tiền |
 | Khách đổi chuyển khoản sang trả khi nhận hàng cùng lúc với xác nhận tiền, hết hạn, hoặc bấm nhiều lần | `switchToCod()` khoá mọi dòng `payments` của đơn, rồi đơn, rồi đọc lại các khoản; bên khoá trước thắng ([payment §4.1](../10-payment/payment.md#41-đổi-chuyển-khoản-sang-trả-khi-nhận-hàng)) |
@@ -77,5 +80,6 @@ Cùng một key nhưng body khác (khác `request_hash`) → trả `409 idempote
 ## 6. Kiểm thử
 
 - Concurrency test chạy trên MySQL thật: N tiến trình cùng reserve SKU có tồn = 1 → đúng 1 thành công ([testing](../17-testing/testing.md)).
+- Mỗi kịch bản tranh chấp của đặt hàng, tiền và hàng có test nêu tên ở [testing §Commerce correctness](../17-testing/testing.md#commerce-correctness).
 - Test idempotency: gửi cùng request 2 lần → một bản ghi, response giống nhau.
 - Test ghi feed/outbox: rollback transaction ghi feed/outbox thì không có message; commit transaction đó thì có đúng 1 message. Đây không kiểm thử tính nguyên tử với transaction nghiệp vụ đặt đơn.

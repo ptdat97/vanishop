@@ -65,6 +65,7 @@ final class CheckoutFlows
             FlowStep::hook('vani.checkout.payment_methods', true),
             FlowStep::hook('vani.checkout.after_validate', true),
             FlowStep::core(self::KEY.'check_expected_total', true),
+            FlowStep::core(self::KEY.'check_cart_version', true),
             FlowStep::core(self::KEY.'reserve_stock', true),
             FlowStep::hook('vani.order.before_create', true),
             FlowStep::core(self::KEY.'create_order', true),

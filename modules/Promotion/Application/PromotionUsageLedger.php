@@ -86,17 +86,18 @@ final class PromotionUsageLedger
     public function revert(int $orderId): void
     {
         DB::transaction(function () use ($orderId): void {
-            $usages = DB::table('promotion_usages')->where('order_id', $orderId)->where('status', 'applied')->lockForUpdate()->get();
+            $usages = DB::table('promotion_usages')->where('order_id', $orderId)->where('status', 'applied')->orderBy('id')->lockForUpdate()->get();
             foreach ($usages as $usage) {
                 DB::table('promotion_usages')->where('id', $usage->id)->update(['status' => 'reverted', 'updated_at' => now()]);
+                // Mã trước, khuyến mãi sau — cùng thứ tự với record(): huỷ đơn cùng lúc khách khác đặt bằng mã đó không deadlock.
+                if ($usage->voucher_id !== null) {
+                    DB::table('vouchers')->where('id', $usage->voucher_id)->where('used_count', '>', 0)->decrement('used_count');
+                }
                 DB::table('promotions')->where('id', $usage->promotion_id)->update([
                     'usage_count' => DB::raw('CASE WHEN usage_count > 0 THEN usage_count - 1 ELSE 0 END'),
                     'budget_used_amount' => DB::raw($this->budgetExpression($this->released((int) $usage->discount_amount), $usage->currency_code)),
                     'updated_at' => now(),
                 ]);
-                if ($usage->voucher_id !== null) {
-                    DB::table('vouchers')->where('id', $usage->voucher_id)->where('used_count', '>', 0)->decrement('used_count');
-                }
                 if ($usage->customer_id !== null) {
                     DB::table('promotion_customer_usages')->where('promotion_id', $usage->promotion_id)->where('customer_id', $usage->customer_id)
                         ->where('used_count', '>', 0)->decrement('used_count', 1, ['updated_at' => now()]);
@@ -112,7 +113,7 @@ final class PromotionUsageLedger
      */
     public function adjust(int $orderId, array $currentDiscounts): void
     {
-        $usages = DB::table('promotion_usages')->where('order_id', $orderId)->where('status', 'applied')->whereIn('promotion_id', array_keys($currentDiscounts))->lockForUpdate()->get();
+        $usages = DB::table('promotion_usages')->where('order_id', $orderId)->where('status', 'applied')->whereIn('promotion_id', array_keys($currentDiscounts))->orderBy('id')->lockForUpdate()->get();
         foreach ($usages as $usage) {
             $released = (int) $usage->discount_amount - max(0, (int) $currentDiscounts[$usage->promotion_id]);
             if ($released <= 0) {

@@ -229,6 +229,23 @@ it('ghi nhận sử dụng có điều kiện: hết lượt thì ném lỗi; ho
         ->and(DB::table('promotion_usages')->where('order_id', 1001)->value('status'))->toBe('reverted');
 });
 
+it('đặt hàng và huỷ đơn khoá mã trước, khuyến mãi sau: cùng thứ tự nên không deadlock nhau', function () {
+    C::promotion([], ['CHUNG' => 10]);
+    $result = $this->engine->evaluate(($this->context)(['CHUNG']));
+    $locked = function (Closure $operation): array {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        DB::transaction($operation);
+        preg_match_all('/update ["`](vouchers|promotions)["`]/', implode("\n", array_column(DB::getQueryLog(), 'query')), $matches);
+        DB::disableQueryLog();
+
+        return $matches[1];
+    };
+
+    expect($locked(fn () => $this->engine->recordUsage(1001, null, 'VND', $result)))->toBe(['vouchers', 'promotions'])
+        ->and($locked(fn () => $this->engine->revertUsage(1001)))->toBe(['vouchers', 'promotions']);
+});
+
 it('phân biệt giảm theo số lượng sản phẩm và giảm một lần trên cả đơn', function (string $type, array $config, array $expected) {
     C::promotion(['action_type' => $type, 'action_config' => $config]);
     $context = new PromotionContext(null, 'VND', [

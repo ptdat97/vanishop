@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Checkout\Contracts\CheckoutFields;
 use Modules\Checkout\Contracts\Data\CheckoutFieldContext;
 use Modules\Checkout\Events\OrderPlacing;
@@ -16,11 +17,13 @@ use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Ordering\Events\OrderPlaced;
 use Modules\Ordering\Persistence\Models\Order;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
+use Modules\Shared\Application\IdempotencyStore;
 use Modules\Shared\Context\Actor;
 use Modules\Shared\Context\ActorType;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
+use Modules\Storefront\Http\Requests\CheckoutRequestForm;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -142,6 +145,50 @@ it('request trùng Idempotency-Key trả lại đúng kết quả cũ; khác n�
     ($this->place)($payload, 'order-key-0002')->assertStatus(409)->assertJsonPath('error.code', 'cart.closed');
 
     expect(Order::query()->withoutGlobalScopes()->count())->toBe(1);
+});
+
+it('client không nhận được phản hồi dù đơn đã tạo: gửi lại cùng key, kể cả kèm báo giá mới → nhận đúng đơn đó', function () {
+    ($this->add)($this->s, 1);
+    $payload = C::orderPayload(['expected_total' => 330_000, 'cart_version' => ($this->quote)()->json('data.cart_version')]);
+    // Lỗi sau khi đơn đã commit: phía client giống hệt hết giờ chờ.
+    Event::listen(OrderPlaced::class, function (): void {
+        throw new RuntimeException('mất kết nối sau commit');
+    });
+    ($this->place)($payload)->assertServerError();
+    Event::forget(OrderPlaced::class);
+    $order = Order::query()->withoutGlobalScopes()->sole();
+
+    ($this->place)($payload)->assertCreated()->assertHeader('Idempotent-Replayed', 'true')->assertJsonPath('data.id', $order->public_id);
+    ($this->place)([...$payload, 'cart_version' => 99])->assertCreated()->assertJsonPath('data.id', $order->public_id);
+    expect(Order::query()->withoutGlobalScopes()->count())->toBe(1);
+});
+
+it('tiến trình chết trước khi tạo đơn: trong 5 phút báo đang xử lý, sau đó gửi lại cùng key thì đặt được', function () {
+    ($this->add)($this->s, 1);
+    $payload = C::orderPayload(['expected_total' => 330_000]);
+    $request = CheckoutRequestForm::build($payload, new CartKey($this->cart, $this->cartHeaders['X-Vani-Cart-Token']));
+    app(IdempotencyStore::class)->claim("checkout:{$this->cart}", 'order-key-0001', $request->fingerprint());
+
+    ($this->place)($payload)->assertStatus(409)->assertJsonPath('error.code', 'idempotency.in_progress');
+    $this->travel(6)->minutes();
+    ($this->place)($payload)->assertCreated();
+    expect(Order::query()->withoutGlobalScopes()->count())->toBe(1);
+});
+
+it('giỏ đổi sau khi báo giá mà tổng tiền vẫn bằng nhau → 409 cart_changed, không đặt nhầm món', function () {
+    DB::table('prices')->update(['amount' => 300_000]);
+    ($this->add)($this->s, 1);
+    $version = ($this->quote)()->assertJsonPath('data.total.amount', 330_000)->json('data.cart_version');
+    // Tab khác đổi sang cỡ M cùng giá.
+    $line = $this->getJson("{$this->api}/carts/{$this->cart}", $this->cartHeaders)->json('data.lines.0.id');
+    $this->deleteJson("{$this->api}/carts/{$this->cart}/lines/{$line}", [], $this->cartHeaders)->assertOk();
+    ($this->add)($this->m, 1);
+
+    ($this->place)(C::orderPayload(['expected_total' => 330_000, 'cart_version' => $version]))->assertStatus(409)->assertJsonPath('error.code', 'checkout.cart_changed');
+    expect(Order::query()->withoutGlobalScopes()->count())->toBe(0);
+
+    $fresh = ($this->quote)()->json('data.cart_version');
+    ($this->place)(C::orderPayload(['expected_total' => 330_000, 'cart_version' => $fresh]))->assertCreated();
 });
 
 it('tổng tiền đổi so với lúc xem → 409 kèm tổng mới, không tạo đơn', function () {

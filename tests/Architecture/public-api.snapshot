@@ -71,7 +71,7 @@ class Modules\Cart\Contracts\Data\CartSettings
   const TTL_DAYS = 'cart.ttl_days'
 class Modules\Cart\Contracts\Data\CartView
   __construct(string $id, string $status, string $currencyCode, array $lines, Modules\Shared\Domain\Money\Money $subtotal, int $itemCount, array $voucherCodes = array (
-))
+), int $version = 0)
   selectedLines(): array
   selectedSubtotal(): Modules\Shared\Domain\Money\Money
   isCheckoutReady(): bool
@@ -344,6 +344,7 @@ interface Modules\Checkout\Contracts\CheckoutFields
 class Modules\Checkout\Contracts\CheckoutRejected extends Modules\Shared\Domain\BusinessRuleViolation
   static invalid(array $issues): self
   static totalsChanged(int $expected, int $actual, string $currency): self
+  static cartChanged(): self
   static voucherRejected(array $rejections): self
   static signInRequired(): self
   errorCode(): string
@@ -361,10 +362,10 @@ class Modules\Checkout\Contracts\Data\CheckoutFieldContext
 class Modules\Checkout\Contracts\Data\CheckoutIssue
   __construct(string $code, string $message, ?string $field = NULL)
 class Modules\Checkout\Contracts\Data\CheckoutQuote
-  __construct(Modules\Checkout\Contracts\Data\Totals $totals, array $shippingOptions, array $paymentMethods, bool $cartReady)
+  __construct(Modules\Checkout\Contracts\Data\Totals $totals, array $shippingOptions, array $paymentMethods, bool $cartReady, int $cartVersion = 0)
 class Modules\Checkout\Contracts\Data\CheckoutRequest
   __construct(Modules\Cart\Contracts\Data\CartKey $cart, ?array $contact, ?array $shippingAddress, ?string $shippingMethod, ?string $paymentMethod, ?array $voucherCodes, ?string $note, ?int $expectedTotal, array $extra = array (
-), string $source = 'web', ?string $clientIp = NULL, bool $marketingEmail = false)
+), string $source = 'web', ?string $clientIp = NULL, bool $marketingEmail = false, ?int $cartVersion = NULL)
   fingerprint(): string
 class Modules\Checkout\Contracts\Data\Fee
   __construct(string $code, string $label, Modules\Shared\Domain\Money\Money $amount, ?int $lineKey = NULL, bool $refundable = false, array $meta = array (

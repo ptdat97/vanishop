@@ -95,7 +95,7 @@ final class CheckoutService implements Checkout, VoucherPreview
         $context = $this->context($cart, $request, $this->signedInCustomer());
         $totals = $this->pipeline->run($context);
 
-        return new CheckoutQuote($totals, $totals->shippingOptions, $this->payments->available($totals, $request), $cart->isCheckoutReady());
+        return new CheckoutQuote($totals, $totals->shippingOptions, $this->payments->available($totals, $request), $cart->isCheckoutReady(), $cart->version);
     }
 
     public function forCart(CartKey $cart, array $codes): array
@@ -214,6 +214,9 @@ final class CheckoutService implements Checkout, VoucherPreview
                 $this->validate($request, $totals, $cart->isCheckoutReady(), $this->quotaIssues($totals, $customerId));
                 if ($request->expectedTotal !== null && $request->expectedTotal !== $totals->grandTotal->amount) {
                     throw CheckoutRejected::totalsChanged($request->expectedTotal, $totals->grandTotal->amount, $totals->currencyCode);
+                }
+                if ($request->cartVersion !== null && $request->cartVersion !== $cart->version) {
+                    throw CheckoutRejected::cartChanged();
                 }
 
                 $publicId = (string) Str::ulid();

@@ -27,6 +27,7 @@ use Tests\Support\KeepsReferenceData;
 | Cổng gửi cùng một IPN nhiều lần gần như đồng thời → chỉ ghi nhận một lần (unique transaction + khoá payment).
 | Hai lượt thanh toán của cùng đơn cùng báo đã trả → đơn thu một lần, lượt còn lại tự hoàn (khoá mọi khoản của đơn).
 | Nhiều lệnh hoàn khác khoá đến cùng lúc → tổng hoàn không vượt số đã thu (BB17).
+| Hết hạn thanh toán đúng lúc tiền về → đơn xác nhận, hoặc huỷ và hoàn đủ.
 | Thu khoản giữ tiền từ nhiều nơi cùng lúc (sự kiện vận đơn, nhân viên, lệnh quét) → một lần thu (BB28).
 */
 
@@ -225,4 +226,103 @@ it('hoàn hai bước: duyệt, từ chối hoặc huỷ đơn cùng lúc → y�
     '4 người duyệt' => [['approve', 'approve', 'approve', 'approve'], false],
     'duyệt và từ chối' => [['approve', 'reject', 'approve', 'reject'], false],
     'duyệt và huỷ đơn' => [['approve', 'cancel', 'approve'], true],
+]);
+
+/**
+ * Lệnh hết hạn và IPN "đã thanh toán" của từng đơn; mọi tiến trình chờ cùng một mốc giờ.
+ *
+ * @param  array<int, string>  $payments  id khoản thanh toán => mã công khai
+ * @return list<Closure(): string>
+ */
+function expireAndPayTasks(array $payments): array
+{
+    $tasks = [];
+    $startAt = microtime(true) + 3;
+    foreach ($payments as $id => $publicId) {
+        foreach (['expire', 'pay'] as $operation) {
+            $tasks[] = static function () use ($operation, $id, $publicId, $startAt): string {
+                app(Extensions::class)->tag([FakeOnlineGateway::class], GatewayRegistry::TAG);
+                time_sleep_until(max($startAt, microtime(true) + 0.01));
+
+                return app(CurrentContext::class)->runAs(ContextScope::system('test'), fn (): string => $operation === 'expire'
+                    ? (app(PaymentService::class)->expire($id) ? 'expired' : 'kept')
+                    : app(PaymentService::class)->processCallback('fake_online', new GatewayCallback($publicId, "TXN-{$id}", GatewayPaymentStatus::Paid, Money::vnd(330_000)))->name);
+            };
+        }
+    }
+
+    return $tasks;
+}
+
+/**
+ * Hoàn một phần, hoàn hết và huỷ đơn trên cùng một khoản đã thu.
+ *
+ * @param  list<array{0: string, 1: string}>  $operations  [thao tác, khoá idempotency]
+ * @return list<Closure(): string>
+ */
+function mixedRefundTasks(array $operations, int $paymentId, int $orderId): array
+{
+    $tasks = [];
+    $startAt = microtime(true) + 3;
+    foreach ($operations as [$operation, $key]) {
+        $tasks[] = static function () use ($operation, $key, $paymentId, $orderId, $startAt): string {
+            app(Extensions::class)->tag([FakeOnlineGateway::class], GatewayRegistry::TAG);
+            time_sleep_until(max($startAt, microtime(true) + 0.01));
+            try {
+                app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => match ($operation) {
+                    'part' => app(RefundService::class)->refund($paymentId, Money::vnd(100_000), 'test', $key),
+                    'full' => app(RefundService::class)->refund($paymentId, Money::vnd(330_000), 'test', $key),
+                    'cancel' => app(OrderCommands::class)->cancel($orderId, 'Khách gọi huỷ', 'staff'),
+                });
+
+                return "{$operation}:ok";
+            } catch (BusinessRuleViolation $exception) {
+                return "{$operation}:{$exception->errorCode()}";
+            }
+        };
+    }
+
+    return $tasks;
+}
+
+it('đơn hết hạn đúng lúc tiền về (6 đơn) → hoặc đơn được xác nhận, hoặc đơn huỷ và hoàn đủ tiền', function () {
+    app(Extensions::class)->tag([FakeOnlineGateway::class], GatewayRegistry::TAG);
+    ['s' => $variant] = C::store(stock: 50);
+    app(CurrentContext::class)->set(new ContextScope(Actor::guest(), 'vi'));
+    foreach (range(1, 6) as $i) {
+        $key = app(Carts::class)->create('VND')->key;
+        app(Carts::class)->addLine($key, $variant->id, 1);
+        $payload = C::orderPayload();
+        app(Checkout::class)->placeOrder(new CheckoutRequest($key, $payload['contact'], $payload['shipping_address'], 'standard', 'fake_online', [], null, 330_000), "expire-race-{$i}");
+    }
+    DB::table('payments')->update(['expires_at' => now()->subMinute()]);
+
+    $results = Concurrency::driver('process')->run(expireAndPayTasks(DB::table('payments')->pluck('public_id', 'id')->all()));
+
+    $orders = DB::table('orders')->join('payments', 'payments.order_id', '=', 'orders.id')->get(['order_status', 'payment_status', 'payments.status', 'refunded_amount', 'payments.id']);
+    foreach ($orders as $order) {
+        expect([$order->order_status, $order->status, (int) $order->refunded_amount, $order->payment_status])
+            ->toBe($order->order_status === 'cancelled' ? ['cancelled', 'refunded', 330_000, 'refunded'] : ['processing', 'paid', 0, 'paid'])
+            ->and((int) DB::table('refunds')->where('payment_id', $order->id)->count())->toBe($order->order_status === 'cancelled' ? 1 : 0);
+    }
+    expect(array_diff($results, ['expired', 'kept', 'Applied']))->toBe([])
+        ->and((int) DB::table('stock_levels')->where('variant_id', $variant->id)->value('reserved'))->toBe($orders->where('order_status', 'processing')->count());
+});
+
+it('hoàn tiền trùng hoặc chồng nhau cùng lúc → tổng hoàn không vượt số đã thu', function (array $operations, array $allowed, ?int $refunded) {
+    $publicId = placeOnlineOrder();
+    app(CurrentContext::class)->runAs(ContextScope::system('test'), fn () => app(PaymentService::class)->processCallback('fake_online', new GatewayCallback($publicId, 'TXN-PAID', GatewayPaymentStatus::Paid, Money::vnd(330_000))));
+    $payment = DB::table('payments')->where('public_id', $publicId)->first();
+
+    $results = Concurrency::driver('process')->run(mixedRefundTasks($operations, $payment->id, $payment->order_id));
+
+    $total = (int) DB::table('payments')->where('id', $payment->id)->value('refunded_amount');
+    expect(array_diff($results, $allowed))->toBe([])
+        ->and($total)->toBe($refunded)
+        ->and((int) DB::table('refunds')->where('payment_id', $payment->id)->sum('amount'))->toBe($total)
+        ->and(-1 * (int) DB::table('payment_transactions')->where('payment_id', $payment->id)->where('type', 'refund')->sum('amount'))->toBe($total);
+})->with([
+    'bấm lặp cùng một yêu cầu' => [[['part', 'same'], ['part', 'same'], ['part', 'same'], ['part', 'same']], ['part:ok'], 100_000],
+    'hai nhân viên cùng hoàn hết' => [[['full', 'staff-a'], ['full', 'staff-b']], ['full:ok', 'full:payment.refund_exceeds', 'full:payment.invalid_state'], 330_000],
+    'hoàn một phần cùng lúc huỷ đơn' => [[['part', 'staff-a'], ['cancel', ''], ['part', 'staff-b']], ['part:ok', 'cancel:ok', 'part:payment.refund_exceeds', 'part:payment.invalid_state'], 330_000],
 ]);

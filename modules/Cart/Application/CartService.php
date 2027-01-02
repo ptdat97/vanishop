@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\Cart\Application;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -315,15 +316,23 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
     {
         return $this->readOnly->remember(self::MEMO.'customer:'.$customerId, function () use ($customerId, $currencyCode): Cart {
             $open = $this->openCartOf($customerId);
+            if ($open !== null) {
+                return $this->inCurrency($open, $currencyCode);
+            }
 
-            return $open !== null ? $this->inCurrency($open, $currencyCode) : Cart::query()->create([
-                'public_id' => (string) Str::ulid(),
-                'token_hash' => hash('sha256', Str::random(48)), // không ai giữ token: chỉ truy cập qua phiên khách
-                'customer_id' => $customerId,
-                'currency_code' => $currencyCode,
-                'status' => CartStatus::Active,
-                'last_activity_at' => now(),
-            ]);
+            try {
+                return Cart::query()->create([
+                    'public_id' => (string) Str::ulid(),
+                    'token_hash' => hash('sha256', Str::random(48)), // không ai giữ token: chỉ truy cập qua phiên khách
+                    'customer_id' => $customerId,
+                    'currency_code' => $currencyCode,
+                    'status' => CartStatus::Active,
+                    'last_activity_at' => now(),
+                ]);
+            } catch (UniqueConstraintViolationException $exception) {
+                // Request khác của khách vừa mở giỏ (mỗi khách một giỏ mở): dùng giỏ đó.
+                return $this->inCurrency($this->openCartOf($customerId) ?? throw $exception, $currencyCode);
+            }
         });
     }
 
@@ -334,6 +343,16 @@ final class CartService implements CartLineRemover, CartLineUpdater, Carts
             throw CartRejected::notFound();
         }
 
+        try {
+            return $this->attach($guest, $customerId);
+        } catch (UniqueConstraintViolationException) {
+            // Khách vừa có giỏ mở từ request khác (mỗi khách một giỏ mở): lần này gộp vào giỏ đó.
+            return $this->attach($guest, $customerId);
+        }
+    }
+
+    private function attach(Cart $guest, int $customerId): CartView
+    {
         return DB::transaction(function () use ($guest, $customerId): CartView {
             $existing = $this->openCartOf($customerId);
             if ($existing === null || $existing->id === $guest->id) {

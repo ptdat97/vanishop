@@ -180,7 +180,7 @@ class Modules\Checkout\Contracts\Data\CheckoutFieldContext
   __construct(?int $customerId, Modules\Checkout\Contracts\Data\Totals $totals)
 class Modules\Checkout\Contracts\Data\CheckoutRequest
   __construct(Modules\Cart\Contracts\Data\CartKey $cart, ?array $contact, ?array $shippingAddress, ?string $shippingMethod, ?string $paymentMethod, ?array $voucherCodes, ?string $note, ?int $expectedTotal, array $extra = array (
-), string $source = 'web', ?string $clientIp = NULL, bool $marketingEmail = false)
+), string $source = 'web', ?string $clientIp = NULL, bool $marketingEmail = false, ?int $cartVersion = NULL)
   fingerprint(): string
 class Modules\Checkout\Contracts\Data\Fee [experimental]
   __construct(string $code, string $label, Modules\Shared\Domain\Money\Money $amount, ?int $lineKey = NULL, bool $refundable = false, array $meta = array (

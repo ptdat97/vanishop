@@ -6032,6 +6032,15 @@
                         ],
                         "minimum": 0,
                         "description": "Tổng tiền khách đã thấy (đơn vị nhỏ nhất); lệch tổng thật → 409 `checkout.totals_changed`."
+                    },
+                    "cart_version": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "x-vani-source": "POST /checkout/{cart}/quote#/data/cart_version",
+                        "description": "`cart_version` của báo giá khách đang xem. Giỏ đổi từ lúc đó → 409 `checkout.cart_changed`, kể cả khi tổng tiền bằng nhau: tính lại báo giá rồi để khách xác nhận. Nên luôn gửi khi đặt hàng; bỏ trống thì không kiểm tra."
                     }
                 },
                 "description": "Đầu vào checkout dùng chung cho `quote` và đặt hàng (CheckoutRequestForm). Mã giảm giá lấy từ giỏ (`PUT /carts/{cart}/vouchers`)."

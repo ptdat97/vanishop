@@ -5,6 +5,7 @@
     "required": [
         "currency",
         "cart_ready",
+        "cart_version",
         "lines",
         "adjustments",
         "rejected_vouchers",
@@ -29,6 +30,11 @@
         },
         "cart_ready": {
             "type": "boolean"
+        },
+        "cart_version": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Phiên bản giỏ đã tính báo giá này: gửi lại ở `cart_version` khi đặt hàng."
         },
         "lines": {
             "type": "array",

@@ -16,6 +16,7 @@ final readonly class CartView
     /**
      * @param  list<CartLineView>  $lines
      * @param  list<string>  $voucherCodes  mã giảm giá đang gắn với giỏ (0.4.8, ADR-044) — Checkout tính trên các mã này
+     * @param  int  $version  tăng mỗi lần giỏ đổi — đặt hàng so với bản khách đã xem
      */
     public function __construct(
         public string $id,
@@ -25,6 +26,7 @@ final readonly class CartView
         public Money $subtotal,
         public int $itemCount,
         public array $voucherCodes = [],
+        public int $version = 0,
     ) {}
 
     /**

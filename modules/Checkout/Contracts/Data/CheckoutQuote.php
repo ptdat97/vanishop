@@ -15,5 +15,7 @@ final readonly class CheckoutQuote
         public array $shippingOptions,
         public array $paymentMethods,
         public bool $cartReady,
+        /** Phiên bản giỏ đã tính báo giá này; gửi lại khi đặt hàng ({@see CheckoutRequest::$cartVersion}). */
+        public int $cartVersion = 0,
     ) {}
 }

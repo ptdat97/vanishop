@@ -112,6 +112,7 @@ final class CheckoutController
             return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_remove'))
                 ->with('status', $this->changeVouchers($key, $data)['message']);
         }
+        $seen = $this->cart->version();
         $change = $this->changeVouchers($key, $data);
         if ($request->input('action') === 'quote') {
             return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput($request->except('voucher_code', 'voucher_replace'))
@@ -119,7 +120,9 @@ final class CheckoutController
         }
 
         try {
-            $result = $this->checkout->placeOrder($request->toCheckoutRequest($this->cart->key()), (string) $data['idempotency_key']);
+            // Mã vừa gõ được gắn ngay trên cũng đổi phiên bản giỏ: giỏ đúng bản khách đã xem thì tính theo bản sau khi gắn mã.
+            $version = isset($data['cart_version']) ? (int) $data['cart_version'] : null;
+            $result = $this->checkout->placeOrder($request->toCheckoutRequest($this->cart->key(), $version !== null && $version === $seen ? $this->cart->version() : $version), (string) $data['idempotency_key']);
         } catch (CheckoutRejected $exception) {
             return redirect()->to(LocalizedUrls::route('storefront.checkout'))->withInput()->withErrors($this->errors($exception));
         }

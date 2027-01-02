@@ -26,6 +26,7 @@
         @csrf
         <input type="hidden" name="idempotency_key" value="{{ old('idempotency_key', $idempotencyKey) }}">
         <input type="hidden" name="expected_total" value="{{ $quote['total']['amount'] }}">
+        <input type="hidden" name="cart_version" value="{{ $quote['cart_version'] }}">
 
         {{-- Cột phải: tóm tắt đơn hàng --}}
         <details class="vani-checkout-aside min-w-0 border-b border-border bg-background lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l" data-checkout-summary-panel>

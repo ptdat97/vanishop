@@ -31,6 +31,9 @@ final class Cart extends Model
 {
     use MassPrunable;
 
+    /** Giỏ vừa tạo cũng có phiên bản để so lúc đặt hàng. */
+    protected $attributes = ['lock_version' => 0];
+
     protected $fillable = ['public_id', 'token_hash', 'customer_id', 'currency_code', 'status', 'voucher_codes', 'meta', 'lock_version', 'last_activity_at'];
 
     protected function casts(): array
