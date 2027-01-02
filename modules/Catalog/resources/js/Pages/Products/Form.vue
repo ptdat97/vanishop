@@ -85,7 +85,7 @@ const props = defineProps<{
         axes: Array<{ option_type_id: number; value_ids: number[]; labels?: Record<number, number> }>;
         labelImages: Record<number, string>;
         optionTypes: Array<{ id: number; code: string; name: string; display_type: string; values: Array<{ id: number; code: string; name: string | null; hex: string | null; group: string | null }> }>;
-        columns: Array<{ code: string; label: string; editable: boolean; fields: Array<{ key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null }> }>;
+        columns: Array<{ code: string; label: string; editable: boolean; fields: Array<{ key: string; label: string; type: string; required: boolean; options: Record<string, string>; help: string | null; selling_price: boolean }> }>;
         values: Record<number, Record<string, Record<string, string | number | boolean | null>>>;
         /** SKU đã phát sinh (đơn, giỏ, giữ hàng, tồn, bảng giá, đổi trả). */
         used: number[];

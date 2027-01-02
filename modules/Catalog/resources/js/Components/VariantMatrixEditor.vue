@@ -756,7 +756,7 @@ const enabledCount = computed(() => rows.value.length);
                     <div class="w-56"><Select v-model="batch.target" :options="batchTargets" :placeholder="t('catalog::admin.variant_matrix_editor.field')" :aria-label="t('catalog::admin.variant_matrix_editor.field_apply')" /></div>
                     <div class="w-40">
                         <Select v-if="batch.target === 'status'" v-model="batch.value" :options="labelOptions(statusLabels)" :aria-label="t('catalog::admin.variant_matrix_editor.value')" />
-                        <component :is="batchField.selling_price ? PriceInput : MoneyInput" v-else-if="batchField?.type === 'money'" v-model="batch.value" :aria-label="t('catalog::admin.variant_matrix_editor.value')" />
+                        <component :is="batchField.selling_price ? PriceInput : MoneyInput" v-else-if="batchField?.type === 'money'" :model-value="batch.value as number | null" :aria-label="t('catalog::admin.variant_matrix_editor.value')" @update:model-value="batch.value = $event" />
                         <input v-else v-model="batch.value" :class="inputClass" :aria-label="t('catalog::admin.variant_matrix_editor.value')" />
                     </div>
                     <button type="button" :class="secondaryButton" :disabled="!batch.target" @click="applyBatch">{{ t('catalog::admin.variant_matrix_editor.apply') }}</button>
