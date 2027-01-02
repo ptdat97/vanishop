@@ -323,4 +323,14 @@ Thao tác `PATCH`/`PUT` nhận ảnh: khai thêm `post` cùng path, multipart, `
 
 Đổi `openapi.json` hoặc `schemas/` của Core hay plugin thì chạy `php artisan vani:api:spec custom/plugin/api/storefront-v1.json` rồi commit ở repo plugin. `custom/plugin/tests/Architecture/StorefrontApiSpecTest.php` đỏ khi file cũ và liệt kê phần phá vỡ.
 
+**Client chỉ dùng HTTP phải làm được như Blade (ADR-065 §5).** `tests/Architecture/StorefrontApiSourcesTest.php` kiểm ba khai báo, đối chiếu từng nguồn với tài liệu đã ghép:
+
+| Khai ở | Nội dung |
+|---|---|
+| `x-vani-source` trong `openapi.json`, cạnh mỗi tham số trên đường dẫn và trường `*_id`, `token`, `code`… | Response nào cho giá trị đó, hoặc `external: <lý do>` khi khách tự có |
+| `storefront_slots` trong `Tests/architecture.php` | Slot `vani.storefront.*` → danh sách nguồn API của dữ liệu nó hiện; `presentation: <lý do>` khi không có dữ liệu client cần; `gap: <việc>` khi API còn thiếu |
+| `private_settings` trong `Tests/architecture.php` | Cài đặt không có trong `storefrontSettings()` → trường API cho thấy kết quả của nó, hoặc lý do client không cần |
+
+Nguồn viết `GET /carts/{cart}#/data/lines/*/product/id`: thao tác, rồi đường dẫn trong thân phản hồi, `*` thay chỉ số mảng hoặc khoá của map. Cài đặt công bố viết `GET /store#/data/plugins/<id>/<khoá>`. Test luồng dùng `Tests\Support\ApiOnlyShopper`: lớp này chặn mọi định danh chưa từng có trong response trước.
+
 Arch test `tests/Architecture/StorefrontApiFirstTest.php` đỏ khi plugin có `storefrontRoutes()` mà thiếu `openapi.json` hoặc test không gọi hai hàm trên, và đỏ khi plugin khai báo `storefrontPages()`/`accountRoutes()` mà không có `storefrontRoutes()`. Ngoại lệ ghi kèm lý do trong `PLUGIN_PAGES_WITHOUT_API`; hiện không có mục nào. Plugin không có trang (vd. `vani.tracking-pixels` chỉ chèn script) không thuộc diện này.

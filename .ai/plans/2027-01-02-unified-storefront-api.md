@@ -1,7 +1,7 @@
 # Một Storefront API thống nhất cho headless
 
 - Ngày: 2027-01-02 · Yêu cầu: "thiết kế lại nguồn api ở vanishop, cung cấp api thống nhất cho headless; nextjs không biết có plugin nào, chỉ biết api trả dữ liệu; phát triển vanishop độc lập, hạn chế mỗi đợt phải kiểm chứng từ hai thư mục"
-- Trạng thái: Owner duyệt hướng 2027-01-02 ([ADR-065](../../docs/19-adr/ADR-065-unified-storefront-api.md)). Đợt 0–1 đã code; đợt 2–5 chưa làm, nghiệm thu từng đợt
+- Trạng thái: Owner duyệt hướng 2027-01-02 ([ADR-065](../../docs/19-adr/ADR-065-unified-storefront-api.md)). Đợt 0–2 đã code; đợt 3–5 chưa làm, nghiệm thu từng đợt
 
 ## Phân tích
 
@@ -121,7 +121,7 @@ Nói thẳng giới hạn: tính năng có tương tác riêng (viết đánh gi
 |---|---|---|---|---|
 | 0 | ADR-065 (sửa đổi ADR-030 §4.B, ADR-044, ADR-054); ghi ngoại lệ clean-room nếu duyệt | `docs/19-adr/`, `docs/01-principles/` | Owner duyệt | ✅ |
 | 1 | **Một tài liệu.** Lệnh `vani:api:spec`, snapshot cho bản đầy đủ ở repo plugin, Next đọc một file. Chưa đổi tên gì | `modules/Extension`, `custom/plugin/api/`, Next `scripts/api-*.mjs` | Ghép đủ 110 route; kiểu sinh ra ở Next tương đương bản cũ; E2E Next xanh | ✅ |
-| 2 | **Kiểm ở vanishop.** Nguồn API cho slot plugin, `x-vani-source`, test luồng chỉ dùng API, `api.md` sinh tự động | `tests/Architecture`, `modules/Storefront/Tests`, `custom/plugin/tests`, `docs/06-api/api.md` | Hoàn tác thử bản sửa G59, G60, G61: cả ba phải làm test đỏ | ⬜ |
+| 2 | **Kiểm ở vanishop.** Nguồn API cho slot plugin, `x-vani-source`, test luồng chỉ dùng API, `api.md` sinh tự động | `tests/Architecture`, `modules/Storefront/Tests`, `custom/plugin/tests`, `docs/06-api/api.md` | Hoàn tác thử bản sửa G59, G60, G61: cả ba phải làm test đỏ | ✅ |
 | 3a | **Tên trung tính, cơ chế.** Khai tính năng, kiểm trùng, `store.features`, `extensions.<tính năng>`, `extra`, `account_pages.url`, webhook `resources` | `modules/Extension`, `modules/Storefront` | Plugin giả: trùng tên bị chặn; plugin chưa khai tên vẫn chạy ở `/x/` | ⬜ |
 | 3b | Chuyển plugin, làm thử `wishlist` và `reviews` trước, rồi phần còn lại; Next chuyển cùng từng lượt | 19 plugin, Next `lib/vanishop` | Sau lượt cuối: không còn route `/x/` của plugin trong repo, bỏ `store.plugins` | ⬜ |
 | 4 | **Khuôn hiển thị chung.** `badges[]`, `notices[]`; chuyển StorefrontExtras, ScarcitySignals, PricingCampaign, Loyalty, Preorder; Blade đọc cùng dữ liệu | `modules/Storefront`, `vani-base`, 5 plugin, Next | Plugin giả thêm nhãn: hiện ở Blade và Next mà không sửa Next | ⬜ |
@@ -149,3 +149,10 @@ Ngoài phạm vi: giao diện Next cho bảng size, hoá đơn, `highlights`, `p
 - `x-vani-feature` để lại đợt 3a, vì chưa có tên tính năng.
 - Next: `api/` còn một file, `lib/vanishop/generated/` còn một file; bỏ `pluginApi`.
 - E2E nội dung (`/tin-tuc`, `/lookbook`) cần cửa hàng bật headless: tắt thì link trong API trỏ về Blade.
+
+Đợt 2 (2027-01-02):
+
+- `StorefrontApiSourcesTest` (nguồn của định danh, slot, cài đặt, độ mới của tài liệu endpoint), `ApiOnlyJourneyTest` ở Core, `ApiOnlyPluginJourneyTest` ở repo plugin.
+- Hoàn tác thử G59, G60, G61: mỗi lần đều có test đỏ chỉ đúng trường thiếu.
+- Bảng endpoint của `api.md` thành `docs/06-api/storefront-endpoints.generated.md`; mô tả nghiệp vụ chuyển vào `description` trong OpenAPI.
+- Gap mới, chờ Owner quyết: link trang CMS đánh dấu "hiện ở đầu trang", "hiện ở chân trang" chỉ Blade có, API chưa trả (khai `gap:` ở `custom/plugin-base/Cms/Tests/architecture.php`).

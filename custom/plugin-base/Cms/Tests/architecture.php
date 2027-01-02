@@ -8,4 +8,9 @@ return [
         'storefront.p.vani-cms.post' => ['api.storefront.x.vani-cms.posts.show'],
         'storefront.p.vani-cms.page' => ['api.storefront.x.vani-cms.pages.show'],
     ],
+    // Slot storefront → nơi client HTTP lấy cùng dữ liệu (tests/Architecture/StorefrontApiSourcesTest của Core).
+    'storefront_slots' => [
+        'vani.storefront.header.nav' => 'gap: link trang CMS đánh dấu "hiện ở đầu trang" chưa có trong API',
+        'vani.storefront.footer.columns' => 'gap: link trang CMS đánh dấu "hiện ở chân trang" chưa có trong API',
+    ],
 ];

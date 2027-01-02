@@ -22,7 +22,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9-]+$"
-                        }
+                        },
+                        "x-vani-source": "external: đường dẫn /trang/{slug} trong menu và link tài liệu đồng ý"
                     }
                 ],
                 "responses": {
@@ -70,7 +71,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9-]+$"
-                        }
+                        },
+                        "x-vani-source": "external: đường dẫn /trang/{slug} trong menu và link tài liệu đồng ý"
                     },
                     {
                         "in": "path",
@@ -79,7 +81,8 @@
                         "schema": {
                             "type": "integer",
                             "minimum": 1
-                        }
+                        },
+                        "x-vani-source": "external: link tài liệu khách đã đồng ý, dạng /trang/{slug}/v{number}"
                     }
                 ],
                 "responses": {
@@ -219,7 +222,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9-]+$"
-                        }
+                        },
+                        "x-vani-source": "GET /x/vani-cms/posts#/data/*/slug"
                     }
                 ],
                 "responses": {

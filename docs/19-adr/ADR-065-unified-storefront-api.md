@@ -1,7 +1,7 @@
 # ADR-065 — Một Storefront API thống nhất: client thấy tính năng, không thấy plugin
 
 - Trạng thái: **Accepted** · Ngày: 2027-01-02 · Người quyết định: Owner
-- Code: đợt 1 (một tài liệu API) **Implemented**; đợt 2–5 **chưa làm**. Tiến độ: [kế hoạch](../../.ai/plans/2027-01-02-unified-storefront-api.md).
+- Code: đợt 1 (một tài liệu API) và đợt 2 (kiểm chứng ở `vanishop`) **Implemented**; đợt 3–5 **chưa làm**. Tiến độ: [kế hoạch](../../.ai/plans/2027-01-02-unified-storefront-api.md).
 - Sửa đổi: [ADR-030](ADR-030-extension-surface-v2.md) §4.B (đường dẫn `/x/<plugin>`, khoá `extensions.<plugin id>`), [ADR-044](ADR-044-storefront-api-first.md) (plugin tự mô tả OpenAPI riêng), [ADR-054](ADR-054-headless-contract-client.md) (vai trò kiểm chứng của `vanishop-nextjs`). Bổ sung: [ADR-063](ADR-063-optional-plugins-separate.md).
 
 ## Context

@@ -45,7 +45,7 @@ require_once __DIR__.'/../../../Customer/Tests/Feature/CustomerTestHelpers.php';
 */
 
 /** Tập từ khoá mà Tests\Support\JsonSchemaSubset kiểm được — schema dùng từ khoá khác sẽ không được kiểm thật. */
-const SUPPORTED_SCHEMA_KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf', 'oneOf', 'not', 'x-vani-slot'];
+const SUPPORTED_SCHEMA_KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf', 'oneOf', 'not', 'x-vani-slot', 'x-vani-source'];
 
 function storefrontOpenApi(): array
 {

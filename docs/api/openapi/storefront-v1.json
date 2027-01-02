@@ -41,49 +41,78 @@
             "get": {
                 "operationId": "storefrontRobots",
                 "summary": "Quy tắc robots.txt của storefront",
-                "tags": ["Cửa hàng"],
+                "tags": [
+                    "Cửa hàng"
+                ],
                 "security": [],
                 "parameters": [
-                    { "$ref": "#/components/parameters/Locale" },
-                    { "$ref": "#/components/parameters/Source" },
-                    { "$ref": "#/components/parameters/Market" }
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    }
                 ],
                 "responses": {
                     "200": {
                         "description": "Quy tắc crawler và URL sitemap trên origin công khai của storefront.",
                         "content": {
                             "text/plain": {
-                                "schema": { "type": "string" }
+                                "schema": {
+                                    "type": "string"
+                                }
                             }
                         }
                     },
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "`text/plain`, quy tắc dùng chung với Blade; URL sitemap nằm trên origin của storefront."
             }
         },
         "/sitemap": {
             "get": {
                 "operationId": "storefrontSitemap",
                 "summary": "Sitemap công khai hoặc một phần của sitemap index",
-                "tags": ["Cửa hàng"],
+                "tags": [
+                    "Cửa hàng"
+                ],
                 "security": [],
                 "parameters": [
-                    { "$ref": "#/components/parameters/Locale" },
-                    { "$ref": "#/components/parameters/Source" },
-                    { "$ref": "#/components/parameters/Market" },
+                    {
+                        "$ref": "#/components/parameters/Locale"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Source"
+                    },
+                    {
+                        "$ref": "#/components/parameters/Market"
+                    },
                     {
                         "name": "page",
                         "in": "query",
                         "description": "Số phần trong sitemap index. Bỏ trống để lấy sitemap chính.",
-                        "schema": { "type": "integer", "minimum": 1 }
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
                     },
                     {
                         "name": "default_locale_only",
                         "in": "query",
                         "description": "Gửi 1 để công bố ngôn ngữ mặc định, bỏ trống để lấy mọi ngôn ngữ.",
-                        "schema": { "type": "integer", "enum": [0, 1], "default": 0 }
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "default": 0
+                        }
                     }
                 ],
                 "responses": {
@@ -91,7 +120,9 @@
                         "description": "Tài liệu XML dùng chung với Blade.",
                         "content": {
                             "application/xml": {
-                                "schema": { "type": "string" }
+                                "schema": {
+                                    "type": "string"
+                                }
                             }
                         }
                     },
@@ -104,12 +135,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "`application/xml`: sitemap hoặc sitemap index. `page=2` đọc phần thứ hai; `default_locale_only=1` chỉ gồm ngôn ngữ mặc định."
             }
         },
         "/store": {
             "get": {
-                "tags": ["Cửa hàng"],
+                "tags": [
+                    "Cửa hàng"
+                ],
                 "summary": "Thông tin cửa hàng (\"vỏ\" trang)",
                 "parameters": [
                     {
@@ -145,7 +179,8 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "`currency` là quy tắc định dạng tiền giống máy chủ. `prices.hidden` cho biết giá có bị ẩn với người đang xem. `market.options` là nơi giao và bộ ô địa chỉ của từng nước: `directory` = vùng và thành phố chọn từ `GET /address/{country}/regions`, `postal_code` = hiện ô mã bưu chính. `registration_consent` null = không hỏi đồng ý khi mở tài khoản. `phone_login` = hiện đăng nhập bằng mã gửi tới số điện thoại. `plugins` chỉ có plugin đang bật và có mặt trên storefront; không có khoá = plugin tắt. `account_pages` là mục plugin thêm vào menu tài khoản."
             }
         },
         "/store/theme-settings/schema": {
@@ -194,7 +229,9 @@
         },
         "/menus/{location}": {
             "get": {
-                "tags": ["Cửa hàng"],
+                "tags": [
+                    "Cửa hàng"
+                ],
                 "summary": "Menu đã xuất bản của một vị trí",
                 "parameters": [
                     {
@@ -214,7 +251,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9_]{1,32}$"
-                        }
+                        },
+                        "x-vani-source": "GET /store#/data/menu_locations/*/code"
                     }
                 ],
                 "responses": {
@@ -234,12 +272,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Link đã giải theo ngôn ngữ; mục hết hạn hoặc ẩn bị bỏ. Không có `badge_label` thì storefront dùng chữ mặc định theo `badge`. Mục cấp 1 có thêm `banners` khi có banner, và `display: \"mega\"` với mega-menu. Chưa xuất bản → `data: []`, `meta.published: false`; vị trí lạ → 404."
             }
         },
         "/pages/home": {
             "get": {
-                "tags": ["Cửa hàng"],
+                "tags": [
+                    "Cửa hàng"
+                ],
                 "summary": "Trang chủ dựng bằng khối",
                 "parameters": [
                     {
@@ -278,12 +319,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Khối theo thứ tự Admin sắp; `data` giống dữ liệu view của khối trên Blade, HTML đã làm sạch, khoá giữ nguyên (có khoá camelCase). Chưa cấu hình → `data: null`, `meta.configured: false`. Gặp `type` không biết thì client bỏ qua khối đó."
             }
         },
         "/categories": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Cây danh mục",
                 "parameters": [
                     {
@@ -315,7 +359,9 @@
         },
         "/categories/{slug}": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Một danh mục kèm breadcrumb",
                 "parameters": [
                     {
@@ -335,7 +381,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 255
-                        }
+                        },
+                        "x-vani-source": "GET /categories#/data/*/slug"
                     }
                 ],
                 "responses": {
@@ -362,12 +409,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Slug đã đổi ở Admin → 404 `storefront.slug_moved`, `details.slug` là slug hiện tại; client chuyển hướng 301 như trang Blade. `seo` dựng sẵn như trang Blade: tiêu đề, mô tả, ảnh có dự phòng; `json_ld` in nguyên; mục cuối của breadcrumb có `url` null."
             }
         },
         "/brands": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Thương hiệu đang hiện",
                 "parameters": [
                     {
@@ -399,7 +449,9 @@
         },
         "/brands/{slug}": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Một thương hiệu",
                 "parameters": [
                     {
@@ -419,7 +471,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 255
-                        }
+                        },
+                        "x-vani-source": "GET /brands#/data/*/slug"
                     }
                 ],
                 "responses": {
@@ -446,14 +499,17 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Slug đã đổi ở Admin → 404 `storefront.slug_moved`, `details.slug` là slug hiện tại; client chuyển hướng 301 như trang Blade. `seo` dựng sẵn như trang Blade: tiêu đề, mô tả, ảnh có dự phòng; `json_ld` in nguyên; mục cuối của breadcrumb có `url` null."
             }
         },
         "/collections": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Bộ sưu tập đang hiện",
-                "description": "Trang tất cả bộ sưu tập: tên, mô tả ngắn, ảnh bìa, theo thứ tự ở Admin. Sản phẩm bằng GET /products?collection={slug}.",
+                "description": "Trang tất cả bộ sưu tập: tên, mô tả ngắn, ảnh bìa, theo thứ tự ở Admin. Sản phẩm bằng GET /products?collection={slug}. Tối đa 200 bộ sưu tập; `description` là văn bản thuần, ảnh bìa 800px.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -493,9 +549,11 @@
         },
         "/collections/{slug}": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Nội dung trang bộ sưu tập",
-                "description": "Trả tên, mô tả, SEO, ảnh bìa, slug theo locale.  sản phẩm bằng GET /products?collection={slug}.",
+                "description": "Trả tên, mô tả, SEO, ảnh bìa, slug theo locale. Sản phẩm bằng GET /products?collection={slug}. Bộ sưu tập thủ công hoặc tự cập nhật theo luật. Không có khối nội dung riêng: client dựng trang từ tên, mô tả, ảnh bìa và lưới sản phẩm. `seo` dựng sẵn như trang Blade: tiêu đề, mô tả, ảnh có dự phòng; `json_ld` in nguyên; mục cuối của breadcrumb có `url` null.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -514,7 +572,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 255
-                        }
+                        },
+                        "x-vani-source": "GET /collections#/data/*/slug"
                     }
                 ],
                 "responses": {
@@ -548,7 +607,9 @@
         },
         "/products": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Danh sách/tìm kiếm sản phẩm + bộ lọc",
                 "parameters": [
                     {
@@ -660,7 +721,12 @@
                         "required": false,
                         "schema": {
                             "type": "string",
-                            "enum": ["newest", "code", "price_asc", "price_desc"]
+                            "enum": [
+                                "newest",
+                                "code",
+                                "price_asc",
+                                "price_desc"
+                            ]
                         }
                     },
                     {
@@ -691,7 +757,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[1-9]\\d{0,9}(,[1-9]\\d{0,9}){0,29}$"
-                        }
+                        },
+                        "x-vani-source": "GET /products#/data/*/id"
                     }
                 ],
                 "responses": {
@@ -720,12 +787,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Trong một nhóm lọc là OR, giữa các nhóm là AND. Giá ở `meta.facets.price` là giá niêm yết, đơn vị nhỏ nhất. `ids` trả thẻ theo thứ tự id đã gửi (tối đa 30, chỉ sản phẩm đang hiện), bỏ qua bộ lọc khác và `meta.facets` là null. Gửi Bearer sai → 401."
             }
         },
         "/products/{slug}": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Chi tiết sản phẩm",
                 "parameters": [
                     {
@@ -745,7 +815,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 255
-                        }
+                        },
+                        "x-vani-source": "GET /products#/data/*/slug"
                     }
                 ],
                 "responses": {
@@ -791,27 +862,34 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Không trả số tồn chính xác. `availability` `not_in_market` = chưa bán ở thị trường đang xem. `price_hidden: true` khi cửa hàng ẩn giá với khách chưa đăng nhập; lúc đó `price` và `variants[].price` là null, còn giỏ và checkout trả 403 `storefront.sign_in_to_view_prices`. Slug đã đổi ở Admin → 404 `storefront.slug_moved`, `details.slug` là slug hiện tại; client chuyển hướng 301 như trang Blade. Sản phẩm ngừng bán, kể cả mở bằng slug cũ → 410 `storefront.product_discontinued`, `details` có `name`, `category_slug` để gợi ý qua `GET /products?category=`. `seo` dựng sẵn như trang Blade: tiêu đề, mô tả, ảnh có dự phòng; `json_ld` in nguyên; mục cuối của breadcrumb có `url` null."
             }
         },
         "/products/views": {
             "post": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Ghi lượt xem sản phẩm (beacon)",
                 "requestBody": {
                     "content": {
                         "multipart/form-data": {
                             "schema": {
                                 "type": "object",
-                                "required": ["product_id"],
+                                "required": [
+                                    "product_id"
+                                ],
                                 "properties": {
                                     "product_id": {
                                         "type": "integer",
-                                        "minimum": 1
+                                        "minimum": 1,
+                                        "x-vani-source": "GET /products/{slug}#/data/id"
                                     },
                                     "viewer_id": {
                                         "type": "string",
-                                        "pattern": "^[a-f0-9]{32}$"
+                                        "pattern": "^[a-f0-9]{32}$",
+                                        "x-vani-source": "external: client tự sinh ngẫu nhiên"
                                     }
                                 }
                             }
@@ -851,14 +929,18 @@
         },
         "/search/terms": {
             "post": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Ghi từ khoá khách tìm (beacon)",
                 "requestBody": {
                     "content": {
                         "multipart/form-data": {
                             "schema": {
                                 "type": "object",
-                                "required": ["q"],
+                                "required": [
+                                    "q"
+                                ],
                                 "properties": {
                                     "q": {
                                         "type": "string",
@@ -867,7 +949,8 @@
                                     },
                                     "viewer_id": {
                                         "type": "string",
-                                        "pattern": "^[a-f0-9]{32}$"
+                                        "pattern": "^[a-f0-9]{32}$",
+                                        "x-vani-source": "external: client tự sinh ngẫu nhiên"
                                     }
                                 }
                             }
@@ -907,7 +990,9 @@
         },
         "/search/suggestions": {
             "get": {
-                "tags": ["Catalog"],
+                "tags": [
+                    "Catalog"
+                ],
                 "summary": "Gợi ý khi gõ tìm kiếm",
                 "parameters": [
                     {
@@ -967,12 +1052,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "`q` từ 2 ký tự, không phân biệt dấu. Sản phẩm tối đa `limit` (mặc định 5), không có giá; danh mục và thương hiệu tối đa 3 mỗi loại."
             }
         },
         "/address/{country}/regions": {
             "get": {
-                "tags": ["Địa chỉ"],
+                "tags": [
+                    "Địa chỉ"
+                ],
                 "summary": "Vùng (tỉnh, bang) của một nước theo danh mục địa giới",
                 "parameters": [
                     {
@@ -992,7 +1080,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[A-Za-z]{2}$"
-                        }
+                        },
+                        "x-vani-source": "GET /store#/data/market/options/*/country"
                     }
                 ],
                 "responses": {
@@ -1009,12 +1098,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Có dữ liệu khi cửa hàng có danh mục địa giới của nước đó; không có → `data` rỗng, khách nhập tay. Tên hai cấp ở `meta.labels`."
             }
         },
         "/address/{country}/regions/{region}/cities": {
             "get": {
-                "tags": ["Địa chỉ"],
+                "tags": [
+                    "Địa chỉ"
+                ],
                 "summary": "Thành phố (phường/xã) của một vùng",
                 "parameters": [
                     {
@@ -1034,7 +1126,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[A-Za-z]{2}$"
-                        }
+                        },
+                        "x-vani-source": "GET /store#/data/market/options/*/country"
                     },
                     {
                         "name": "region",
@@ -1044,7 +1137,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Za-z_-]{1,16}$"
-                        }
+                        },
+                        "x-vani-source": "GET /address/{country}/regions#/data/*/code"
                     }
                 ],
                 "responses": {
@@ -1069,7 +1163,9 @@
         },
         "/carts": {
             "post": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Tạo giỏ",
                 "parameters": [
                     {
@@ -1105,12 +1201,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "`meta.token` chỉ trả một lần; gửi lại ở header `X-Vani-Cart-Token`. Hạn mức 30 lần/phút/IP."
             }
         },
         "/carts/{cart}": {
             "get": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Xem giỏ",
                 "parameters": [
                     {
@@ -1130,7 +1229,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     }
                 ],
                 "responses": {
@@ -1164,12 +1264,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "`discount_summary`, `promotion_hints`, `shipping_discount` và `skipped_promotions` chỉ có ở lệnh xem giỏ (cả `GET /me/cart`) và báo giá; lệnh sửa giỏ không trả. `promotion_hints` là khuyến mãi tự động suýt đạt; `skipped_promotions` là khuyến mãi không áp thêm vì đã giảm tối đa. Khách đăng nhập không cần `X-Vani-Cart-Token`."
             }
         },
         "/carts/{cart}/lines": {
             "post": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Thêm dòng",
                 "parameters": [
                     {
@@ -1189,7 +1292,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     }
                 ],
                 "requestBody": {
@@ -1202,23 +1306,33 @@
                                     "variant_id": {
                                         "type": "integer",
                                         "minimum": 1,
-                                        "description": "Bắt buộc khi không gửi `items`."
+                                        "description": "Bắt buộc khi không gửi `items`.",
+                                        "x-vani-source": "GET /products/{slug}#/data/variants/*/id"
                                     },
                                     "items": {
-                                        "type": ["array", "null"],
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
                                         "minItems": 1,
                                         "maxItems": 10,
                                         "description": "Thêm nhiều món một lần (vd. cả combo — 0.5.169, G39): tất cả hoặc không món nào (`Carts::addLines`), như Blade. Gửi `items` thì bỏ qua `variant_id`, `quantity`, `buy_now`, `axis`.",
                                         "items": {
                                             "type": "object",
-                                            "required": ["variant_id"],
+                                            "required": [
+                                                "variant_id"
+                                            ],
                                             "properties": {
                                                 "variant_id": {
                                                     "type": "integer",
-                                                    "minimum": 1
+                                                    "minimum": 1,
+                                                    "x-vani-source": "GET /products/{slug}#/data/variants/*/id"
                                                 },
                                                 "quantity": {
-                                                    "type": ["integer", "null"],
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
                                                     "minimum": 1,
                                                     "maximum": 1000
                                                 }
@@ -1226,17 +1340,26 @@
                                         }
                                     },
                                     "quantity": {
-                                        "type": ["integer", "null"],
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
                                         "minimum": 1,
                                         "maximum": 1000,
                                         "description": "Mặc định 1; cộng dồn nếu biến thể đã có trong giỏ."
                                     },
                                     "buy_now": {
-                                        "type": ["boolean", "null"],
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "Mua ngay: chỉ chọn dòng vừa thêm để thanh toán."
                                     },
                                     "axis": {
-                                        "type": ["object", "null"],
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
                                         "maxProperties": 3,
                                         "description": "Giá trị trục đầu đang chọn ở trang sản phẩm `{\"<mã loại>\": \"<mã giá trị>\"}`; biến thể phải mang đúng giá trị đó.",
                                         "additionalProperties": {
@@ -1286,12 +1409,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Cộng dồn nếu biến thể đã có trong giỏ. Gửi `items` để thêm cả bộ: tất cả hoặc không món nào. Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 409 `cart.insufficient_stock`; 422 `cart.variant_unavailable`, `cart.quantity_limit`, `cart.too_many_lines`, `cart.line_rejected` (plugin từ chối)."
             }
         },
         "/carts/{cart}/lines/{line}": {
             "patch": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Đặt số lượng (0 = xoá)",
                 "parameters": [
                     {
@@ -1311,7 +1437,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     },
                     {
                         "name": "line",
@@ -1321,7 +1448,8 @@
                         "schema": {
                             "type": "integer",
                             "minimum": 1
-                        }
+                        },
+                        "x-vani-source": "GET /carts/{cart}#/data/lines/*/id"
                     }
                 ],
                 "requestBody": {
@@ -1330,7 +1458,9 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["quantity"],
+                                "required": [
+                                    "quantity"
+                                ],
                                 "properties": {
                                     "quantity": {
                                         "type": "integer",
@@ -1380,10 +1510,13 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 404 `cart.line_not_found`, 409 `cart.insufficient_stock`, 422 `cart.quantity_limit`."
             },
             "delete": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Xoá dòng",
                 "parameters": [
                     {
@@ -1403,7 +1536,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     },
                     {
                         "name": "line",
@@ -1413,7 +1547,8 @@
                         "schema": {
                             "type": "integer",
                             "minimum": 1
-                        }
+                        },
+                        "x-vani-source": "GET /carts/{cart}#/data/lines/*/id"
                     }
                 ],
                 "responses": {
@@ -1447,12 +1582,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 404 `cart.line_not_found`."
             }
         },
         "/carts/{cart}/market": {
             "put": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Đổi nước giao của giỏ",
                 "parameters": [
                     {
@@ -1472,7 +1610,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     }
                 ],
                 "requestBody": {
@@ -1481,7 +1620,9 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["country"],
+                                "required": [
+                                    "country"
+                                ],
                                 "properties": {
                                     "country": {
                                         "type": "string",
@@ -1528,12 +1669,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Khác tiền tệ thì tính lại giá cả giỏ; món chưa có giá ở tiền tệ đó mang `issues` `unavailable`, `not_in_market` và không chọn thanh toán được. Nước chưa giao tới → 422. Giỏ của khách đăng nhập còn đổi theo thị trường của request khi gọi `GET /me/cart`."
             }
         },
         "/carts/{cart}/selection": {
             "put": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Chọn dòng để thanh toán",
                 "parameters": [
                     {
@@ -1553,7 +1697,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     }
                 ],
                 "requestBody": {
@@ -1562,11 +1707,17 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["line_ids"],
+                                "required": [
+                                    "line_ids"
+                                ],
                                 "properties": {
                                     "mode": {
                                         "type": "string",
-                                        "enum": ["only", "select", "deselect"],
+                                        "enum": [
+                                            "only",
+                                            "select",
+                                            "deselect"
+                                        ],
                                         "description": "Mặc định `only`."
                                     },
                                     "line_ids": {
@@ -1575,10 +1726,14 @@
                                         "items": {
                                             "type": "integer",
                                             "minimum": 1
-                                        }
+                                        },
+                                        "x-vani-source": "GET /carts/{cart}#/data/lines/*/id"
                                     },
                                     "checkout": {
-                                        "type": ["boolean", "null"]
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
                                     }
                                 }
                             }
@@ -1619,12 +1774,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "`mode`: `only` (mặc định, chỉ đúng các dòng này), `select`, `deselect`; `line_ids` rỗng với `only` = bỏ chọn hết. Báo giá và đặt hàng chỉ lấy dòng đã chọn; dòng chưa chọn ở lại giỏ. `checkout_ready` chỉ xét dòng đã chọn. Lỗi: 404 `cart.line_not_found`."
             }
         },
         "/carts/{cart}/vouchers": {
             "put": {
-                "tags": ["Giỏ hàng"],
+                "tags": [
+                    "Giỏ hàng"
+                ],
                 "summary": "Đặt mã giảm giá của giỏ",
                 "parameters": [
                     {
@@ -1644,7 +1802,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     }
                 ],
                 "requestBody": {
@@ -1653,7 +1812,9 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["voucher_codes"],
+                                "required": [
+                                    "voucher_codes"
+                                ],
                                 "properties": {
                                     "voucher_codes": {
                                         "type": "array",
@@ -1662,7 +1823,8 @@
                                             "type": "string",
                                             "maxLength": 64
                                         },
-                                        "description": "Thay toàn bộ danh sách; rỗng = bỏ mã."
+                                        "description": "Thay toàn bộ danh sách; rỗng = bỏ mã.",
+                                        "x-vani-source": "external: khách nhập"
                                     }
                                 }
                             }
@@ -1703,14 +1865,17 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Thay toàn bộ danh sách mã, rỗng = bỏ hết. Chỉ lưu mã đang dùng được; mã bị từ chối nằm ở `meta.rejected_vouchers`, không phải lỗi."
             }
         },
         "/checkout/{cart}/quote": {
             "post": {
-                "tags": ["Checkout"],
+                "tags": [
+                    "Checkout"
+                ],
                 "summary": "Tính tổng",
-                "description": "Không ghi gì. Gửi cùng `extra` sẽ gửi khi đặt hàng: trường của plugin có thể đổi tổng tiền (vd. dùng điểm thưởng), nên tính lại mỗi khi khách đổi trường trong `extra_fields`; thiếu thì đặt hàng trả 409 `checkout.totals_changed`. `extra_fields` có thể khác nhau giữa các lần tính.",
+                "description": "Không ghi gì. Gửi cùng `extra` sẽ gửi khi đặt hàng: trường của plugin có thể đổi tổng tiền (vd. dùng điểm thưởng), nên tính lại mỗi khi khách đổi trường trong `extra_fields`; thiếu thì đặt hàng trả 409 `checkout.totals_changed`. `extra_fields` có thể khác nhau giữa các lần tính. Mã giảm giá lấy từ giỏ, không nhận `voucher_codes`. `rejected_vouchers` là mã trên giỏ không còn dùng được. Đã chọn phương thức giao thì `shipping.fee` và `shipping_fee` là phí sau ưu đãi; `shipping_options[].fee` là cước trước ưu đãi. `discount` chỉ là giảm tiền hàng. `adjustments[].requested_amount` là mức giảm trước khi bị giới hạn (null = không bị giới hạn), `note` là câu giải thích cho khách.",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"
@@ -1729,7 +1894,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     }
                 ],
                 "requestBody": {
@@ -1774,7 +1940,9 @@
         },
         "/checkout/{cart}/orders": {
             "post": {
-                "tags": ["Checkout"],
+                "tags": [
+                    "Checkout"
+                ],
                 "summary": "Đặt hàng",
                 "parameters": [
                     {
@@ -1794,7 +1962,8 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 64
-                        }
+                        },
+                        "x-vani-source": "POST /carts#/data/id"
                     },
                     {
                         "$ref": "#/components/parameters/IdempotencyKey"
@@ -1833,7 +2002,7 @@
                         "$ref": "#/components/responses/RateLimited"
                     }
                 },
-                "description": "Header `Idempotency-Key` bắt buộc.",
+                "description": "Header `Idempotency-Key` bắt buộc. Gửi lại cùng `Idempotency-Key` và cùng thân → phản hồi đã lưu, kèm header `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. Mã giảm giá lấy từ giỏ: mỗi đơn tối đa một mã giảm sản phẩm và một mã giảm phí giao; mã không còn dùng được thì chặn đặt hàng, không tự bỏ. Nước có danh mục địa giới gửi `region_code`, `city_code`; nước khác gửi `region`, `city`, `postal_code`. `payment` null khi đơn không cần thanh toán; `action` lấy lại mỗi lần gọi. Lỗi: 422 `checkout.invalid` (`details.issues[]`, trường của plugin là `extra.<plugin>.<khoá>`), 422 `checkout.voucher_rejected`, 409 `checkout.totals_changed`, `inventory.insufficient_stock`, `promotion.voucher_exhausted`, `cart.closed`, `idempotency.in_progress`. Hạn mức 20 lần/phút/IP.",
                 "security": [
                     {
                         "cartToken": []
@@ -1849,7 +2018,9 @@
         },
         "/orders/track": {
             "get": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Tra cứu đơn theo số đơn + SĐT",
                 "parameters": [
                     {
@@ -1869,7 +2040,11 @@
                         "schema": {
                             "type": "string",
                             "maxLength": 32
-                        }
+                        },
+                        "x-vani-source": [
+                            "external: khách nhập",
+                            "POST /checkout/{cart}/orders#/data/number"
+                        ]
                     },
                     {
                         "name": "phone",
@@ -1902,12 +2077,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Không cần đăng nhập; tên, số điện thoại, địa chỉ bị che. Hạn mức 10 lần/phút/IP."
             }
         },
         "/orders/{order}": {
             "get": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Xem đơn",
                 "parameters": [
                     {
@@ -1927,7 +2105,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     }
                 ],
                 "responses": {
@@ -1961,12 +2143,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Quyền: header `X-Vani-Order-Token`, hoặc khách đăng nhập là chủ đơn. Không có quyền → 404, không lộ đơn có tồn tại; Bearer sai hoặc hết hạn → 401. `X-Vani-Order-Token` là `access_token` trong phản hồi đặt hàng. `payment` là khoản thanh toán mới nhất, `action` lấy lại mỗi lần nên tải lại trang vẫn hiện QR và hướng dẫn; `action.qr_image` dùng thẳng cho thẻ `img`. Danh sách đơn không có `payment`."
             }
         },
         "/orders/{order}/cancel": {
             "post": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Khách huỷ đơn",
                 "requestBody": {
                     "$ref": "#/components/requestBodies/CustomerOrderCancellation"
@@ -1989,7 +2174,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     }
                 ],
                 "responses": {
@@ -2029,12 +2218,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Chỉ khi hàng chưa rời kho (`can_cancel`). Lỗi: 409 `order.cannot_cancel`. Quyền như `GET /orders/{order}`."
             }
         },
         "/orders/{order}/received": {
             "post": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Khách xác nhận đã nhận hàng",
                 "parameters": [
                     {
@@ -2054,7 +2246,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     }
                 ],
                 "requestBody": {
@@ -2110,12 +2306,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Khi đơn đã giao hết, hoặc đang giao quá số ngày cửa hàng đặt (`receipt.can_confirm`). `waive_returns` = không đổi trả đơn này nữa; đơn có thể hoàn tất ngay. Lỗi: 409 `order.cannot_confirm_receipt`. Quyền như `GET /orders/{order}`."
             }
         },
         "/orders/{order}/payment/retry": {
             "post": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Thanh toán lại",
                 "parameters": [
                     {
@@ -2135,7 +2334,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     }
                 ],
                 "requestBody": {
@@ -2146,9 +2349,13 @@
                                 "type": "object",
                                 "properties": {
                                     "gateway": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 64,
-                                        "description": "Đổi sang cổng online khác."
+                                        "description": "Đổi sang cổng online khác.",
+                                        "x-vani-source": "POST /checkout/{cart}/quote#/data/payment_methods/*/code"
                                     }
                                 }
                             }
@@ -2192,12 +2399,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Đơn thanh toán online chưa trả và còn hạn (`payment.retryable`) → khoản thanh toán kèm `action` mới. `gateway` để đổi sang cổng online khác. Lỗi: 422 `payment.gateway_unavailable`, 409 `payment.expired`, `payment.invalid_state` (đã trả). Quyền như `GET /orders/{order}`."
             }
         },
         "/orders/{order}/payment/cod": {
             "post": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Đổi chuyển khoản sang trả khi nhận hàng",
                 "parameters": [
                     {
@@ -2217,7 +2427,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     }
                 ],
                 "responses": {
@@ -2257,12 +2471,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Khi `payment.switchable_to_cod` là true. Không có thân; gửi lặp trả lại khoản đó. Lỗi: 409 `payment.cannot_switch_to_cod`, `payment.expired`, 422 `payment.cod_unavailable`. Quyền như `GET /orders/{order}`."
             }
         },
         "/orders/{order}/returns/form": {
             "get": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Dữ liệu form đổi/trả",
                 "description": "0.5.165 (G37): dòng còn đổi/trả được kèm lựa chọn đổi size/màu cùng mẫu (còn hàng hay không), lý do đổi trả đang bật, hạn — cùng dữ liệu form trên trang đơn Blade. `data: null` khi không còn gì đổi/trả được. Quyền như GET /orders/{order}.",
                 "security": [
@@ -2294,7 +2511,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     }
                 ],
                 "responses": {
@@ -2322,7 +2543,9 @@
         },
         "/orders/{order}/returns": {
             "post": {
-                "tags": ["Đổi trả"],
+                "tags": [
+                    "Đổi trả"
+                ],
                 "summary": "Gửi yêu cầu đổi/trả",
                 "parameters": [
                     {
@@ -2342,7 +2565,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     },
                     {
                         "$ref": "#/components/parameters/IdempotencyKey"
@@ -2354,11 +2581,21 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["lines", "reason_code"],
+                                "required": [
+                                    "lines",
+                                    "reason_code"
+                                ],
                                 "properties": {
                                     "resolution": {
-                                        "type": ["string", "null"],
-                                        "enum": ["refund", "exchange", null],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "refund",
+                                            "exchange",
+                                            null
+                                        ],
                                         "description": "Bỏ trống → suy ra từ `exchange_variant_id` (có ở mọi dòng = đổi hàng)."
                                     },
                                     "lines": {
@@ -2367,10 +2604,14 @@
                                         "maxItems": 50,
                                         "items": {
                                             "type": "object",
-                                            "required": ["order_line_id", "quantity"],
+                                            "required": [
+                                                "order_line_id",
+                                                "quantity"
+                                            ],
                                             "properties": {
                                                 "order_line_id": {
-                                                    "type": "integer"
+                                                    "type": "integer",
+                                                    "x-vani-source": "GET /orders/{order}/returns/form#/data/lines/*/id"
                                                 },
                                                 "quantity": {
                                                     "type": "integer",
@@ -2378,26 +2619,56 @@
                                                     "maximum": 1000
                                                 },
                                                 "exchange_variant_id": {
-                                                    "type": ["integer", "null"]
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "x-vani-source": "GET /orders/{order}/returns/form#/data/lines/*/exchange_options/*/variant_id"
                                                 }
                                             }
                                         }
                                     },
                                     "reason_code": {
                                         "type": "string",
-                                        "description": "Mã lý do đang bật (Admin → Đổi trả → Lý do đổi trả)."
+                                        "description": "Mã lý do đang bật (Admin → Đổi trả → Lý do đổi trả).",
+                                        "x-vani-source": "GET /orders/{order}/returns/form#/data/reasons/*/code"
                                     },
                                     "note": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 500
                                     },
                                     "refund_account": {
-                                        "type": ["object", "null"],
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
                                         "description": "Tài khoản ngân hàng nhận tiền hoàn, tuỳ chọn; nhập thì phải đủ ba ô. Chỉ cần khi `refund_account_needed` của form là `true`; thay tài khoản đã gửi trước đó của đơn.",
                                         "properties": {
-                                            "bank_name": { "type": ["string", "null"], "maxLength": 100 },
-                                            "account_number": { "type": ["string", "null"], "maxLength": 40 },
-                                            "account_holder": { "type": ["string", "null"], "maxLength": 100 }
+                                            "bank_name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 100
+                                            },
+                                            "account_number": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 40,
+                                                "x-vani-source": "external: khách nhập"
+                                            },
+                                            "account_holder": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 100
+                                            }
                                         }
                                     }
                                 }
@@ -2406,11 +2677,21 @@
                         "multipart/form-data": {
                             "schema": {
                                 "type": "object",
-                                "required": ["lines", "reason_code"],
+                                "required": [
+                                    "lines",
+                                    "reason_code"
+                                ],
                                 "properties": {
                                     "resolution": {
-                                        "type": ["string", "null"],
-                                        "enum": ["refund", "exchange", null],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "refund",
+                                            "exchange",
+                                            null
+                                        ],
                                         "description": "Bỏ trống → suy ra từ `exchange_variant_id` (có ở mọi dòng = đổi hàng)."
                                     },
                                     "lines": {
@@ -2419,10 +2700,14 @@
                                         "maxItems": 50,
                                         "items": {
                                             "type": "object",
-                                            "required": ["order_line_id", "quantity"],
+                                            "required": [
+                                                "order_line_id",
+                                                "quantity"
+                                            ],
                                             "properties": {
                                                 "order_line_id": {
-                                                    "type": "integer"
+                                                    "type": "integer",
+                                                    "x-vani-source": "GET /orders/{order}/returns/form#/data/lines/*/id"
                                                 },
                                                 "quantity": {
                                                     "type": "integer",
@@ -2430,26 +2715,56 @@
                                                     "maximum": 1000
                                                 },
                                                 "exchange_variant_id": {
-                                                    "type": ["integer", "null"]
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "x-vani-source": "GET /orders/{order}/returns/form#/data/lines/*/exchange_options/*/variant_id"
                                                 }
                                             }
                                         }
                                     },
                                     "reason_code": {
                                         "type": "string",
-                                        "description": "Mã lý do đang bật (Admin → Đổi trả → Lý do đổi trả)."
+                                        "description": "Mã lý do đang bật (Admin → Đổi trả → Lý do đổi trả).",
+                                        "x-vani-source": "GET /orders/{order}/returns/form#/data/reasons/*/code"
                                     },
                                     "note": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 500
                                     },
                                     "refund_account": {
-                                        "type": ["object", "null"],
+                                        "type": [
+                                            "object",
+                                            "null"
+                                        ],
                                         "description": "Tài khoản ngân hàng nhận tiền hoàn, tuỳ chọn; nhập thì phải đủ ba ô. Chỉ cần khi `refund_account_needed` của form là `true`; thay tài khoản đã gửi trước đó của đơn.",
                                         "properties": {
-                                            "bank_name": { "type": ["string", "null"], "maxLength": 100 },
-                                            "account_number": { "type": ["string", "null"], "maxLength": 40 },
-                                            "account_holder": { "type": ["string", "null"], "maxLength": 100 }
+                                            "bank_name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 100
+                                            },
+                                            "account_number": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 40,
+                                                "x-vani-source": "external: khách nhập"
+                                            },
+                                            "account_holder": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "maxLength": 100
+                                            }
                                         }
                                     },
                                     "photos": {
@@ -2503,12 +2818,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Gửi lại cùng `Idempotency-Key` và cùng thân → phản hồi đã lưu, kèm header `Idempotent-Replayed: true`; cùng khoá khác thân → 409 `idempotency.conflict`. Bỏ trống `resolution` thì suy ra từ `exchange_variant_id`; đổi hàng thì mọi dòng phải có `exchange_variant_id`. Gửi `multipart/form-data` để kèm tối đa 5 ảnh JPEG, PNG, WebP, mỗi ảnh ≤ 5 MB. Lỗi: `return.not_eligible` (chưa giao, quá hạn), `return.quantity_exceeded`, `return.exchange_invalid`. Quyền như `GET /orders/{order}`."
             }
         },
         "/orders/{order}/returns/{return}/cancel": {
             "post": {
-                "tags": ["Đổi trả"],
+                "tags": [
+                    "Đổi trả"
+                ],
                 "summary": "Huỷ yêu cầu đang chờ duyệt",
                 "parameters": [
                     {
@@ -2528,7 +2846,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     },
                     {
                         "name": "return",
@@ -2538,7 +2860,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": "GET /orders/{order}#/data/returns/*/id"
                     }
                 ],
                 "responses": {
@@ -2580,7 +2903,9 @@
         },
         "/orders/{order}/returns/{return}/shipped": {
             "post": {
-                "tags": ["Đổi trả"],
+                "tags": [
+                    "Đổi trả"
+                ],
                 "summary": "Báo đã gửi hàng về",
                 "parameters": [
                     {
@@ -2600,7 +2925,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     },
                     {
                         "name": "return",
@@ -2610,7 +2939,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": "GET /orders/{order}#/data/returns/*/id"
                     }
                 ],
                 "requestBody": {
@@ -2621,8 +2951,12 @@
                                 "type": "object",
                                 "properties": {
                                     "tracking_number": {
-                                        "type": ["string", "null"],
-                                        "maxLength": 64
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 64,
+                                        "x-vani-source": "external: khách nhập"
                                     }
                                 }
                             }
@@ -2666,12 +3000,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Yêu cầu đã duyệt → `in_transit`. Trạng thái khác → 409 `return.transition_invalid`. Quyền như `GET /orders/{order}`."
             }
         },
         "/orders/{order}/returns/{return}/photos": {
             "post": {
-                "tags": ["Đổi trả"],
+                "tags": [
+                    "Đổi trả"
+                ],
                 "summary": "Gửi thêm ảnh cho yêu cầu còn mở",
                 "parameters": [
                     {
@@ -2691,7 +3028,11 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": [
+                            "POST /checkout/{cart}/orders#/data/id",
+                            "GET /me/orders#/data/*/id"
+                        ]
                     },
                     {
                         "name": "return",
@@ -2701,7 +3042,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": "GET /orders/{order}#/data/returns/*/id"
                     }
                 ],
                 "requestBody": {
@@ -2710,7 +3052,9 @@
                         "multipart/form-data": {
                             "schema": {
                                 "type": "object",
-                                "required": ["photos"],
+                                "required": [
+                                    "photos"
+                                ],
                                 "properties": {
                                     "photos": {
                                         "type": "array",
@@ -2770,7 +3114,9 @@
         },
         "/payments/{gateway}/return": {
             "get": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Return URL của cổng thanh toán (storefront ngoài)",
                 "description": "Khi đặt VANI_STOREFRONT_URL (0.5.164, G1), `PaymentData::$returnUrl` gửi cổng là endpoint này: trình duyệt khách quay về đây sau khi trả tiền ở cổng. VaniShop đọc tham số trả về qua `HandlesReturn` của cổng rồi chuyển hướng 302 về trang đơn của storefront `<VANI_STOREFRONT_URL>/don-hang/{order}?thanh-toan=paid|pending|failed`; không xác định được giao dịch → `<VANI_STOREFRONT_URL>/?thanh-toan=unknown`. Không ghi nhận thanh toán (chỉ callback/IPN đã xác minh mới ghi) — storefront đọc trạng thái qua GET /orders/{order}. Không phải endpoint cho client gọi bằng fetch.",
                 "parameters": [
@@ -2791,7 +3137,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9_.-]+$"
-                        }
+                        },
+                        "x-vani-source": "external: VaniShop đặt vào Return URL gửi cổng thanh toán"
                     }
                 ],
                 "responses": {
@@ -2814,7 +3161,9 @@
         },
         "/payments/{payment}": {
             "get": {
-                "tags": ["Đơn hàng"],
+                "tags": [
+                    "Đơn hàng"
+                ],
                 "summary": "Trạng thái khoản thanh toán",
                 "parameters": [
                     {
@@ -2834,7 +3183,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": "POST /checkout/{cart}/orders#/data/payment/id"
                     }
                 ],
                 "responses": {
@@ -2854,12 +3204,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Cho trang kết quả khi khách quay về từ cổng. Chỉ đọc; tiền chỉ được ghi nhận qua callback của cổng."
             }
         },
         "/auth/register": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đăng ký (họ tên, email, SĐT, mật khẩu) — tạo ngay hoặc xác minh qua email/OTP theo cài đặt cửa hàng",
                 "parameters": [
                     {
@@ -2878,7 +3231,13 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["full_name", "email", "phone", "password", "password_confirmation"],
+                                "required": [
+                                    "full_name",
+                                    "email",
+                                    "phone",
+                                    "password",
+                                    "password_confirmation"
+                                ],
                                 "properties": {
                                     "full_name": {
                                         "type": "string",
@@ -2909,14 +3268,21 @@
                                         "type": "boolean"
                                     },
                                     "device": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 64
                                     },
                                     "cart_id": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "minLength": 26,
                                         "maxLength": 26,
-                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`)."
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`).",
+                                        "x-vani-source": "POST /carts#/data/id"
                                     }
                                 }
                             }
@@ -2956,12 +3322,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Trả 201 kèm phiên khi cửa hàng tự chấp nhận; cấu hình xác minh email hoặc mã thì trả 202. `accept_terms: true` khi `registration_consent` của `GET /store` khác null. Lỗi: 409 `customer.email_taken`, `customer.phone_taken`; `cart_id` sai → 404 `cart.not_found`, kiểm trước khi tạo phiên. Hạn mức 20 lần/phút/IP."
             }
         },
         "/auth/register/verify": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Xác minh email (token trong link) → tạo tài khoản, đăng nhập",
                 "parameters": [
                     {
@@ -2980,22 +3349,32 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["token"],
+                                "required": [
+                                    "token"
+                                ],
                                 "properties": {
                                     "token": {
                                         "type": "string",
                                         "minLength": 64,
-                                        "maxLength": 64
+                                        "maxLength": 64,
+                                        "x-vani-source": "external: link trong email"
                                     },
                                     "device": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 64
                                     },
                                     "cart_id": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "minLength": 26,
                                         "maxLength": 26,
-                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`)."
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`).",
+                                        "x-vani-source": "POST /carts#/data/id"
                                     }
                                 }
                             }
@@ -3030,7 +3409,9 @@
         },
         "/auth/register/verify-otp": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Xác minh SĐT (mã OTP đăng ký) → tạo tài khoản, đăng nhập",
                 "parameters": [
                     {
@@ -3049,25 +3430,38 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["code"],
+                                "required": [
+                                    "code"
+                                ],
                                 "properties": {
                                     "phone": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 20
                                     },
                                     "code": {
                                         "type": "string",
-                                        "maxLength": 10
+                                        "maxLength": 10,
+                                        "x-vani-source": "external: mã gửi tới số điện thoại của khách"
                                     },
                                     "device": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 64
                                     },
                                     "cart_id": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "minLength": 26,
                                         "maxLength": 26,
-                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`)."
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`).",
+                                        "x-vani-source": "POST /carts#/data/id"
                                     }
                                 }
                             }
@@ -3190,11 +3584,13 @@
                                         "type": "string",
                                         "minLength": 26,
                                         "maxLength": 26,
-                                        "description": "Từ `POST /auth/phone/code`."
+                                        "description": "Từ `POST /auth/phone/code`.",
+                                        "x-vani-source": "POST /auth/phone/code#/data/challenge_id"
                                     },
                                     "code": {
                                         "type": "string",
-                                        "maxLength": 10
+                                        "maxLength": 10,
+                                        "x-vani-source": "external: mã gửi tới số điện thoại của khách"
                                     },
                                     "accept_terms": {
                                         "type": "boolean",
@@ -3214,7 +3610,8 @@
                                         ],
                                         "minLength": 26,
                                         "maxLength": 26,
-                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`)."
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`).",
+                                        "x-vani-source": "POST /carts#/data/id"
                                     }
                                 }
                             }
@@ -3277,7 +3674,8 @@
                                 "properties": {
                                     "token": {
                                         "type": "string",
-                                        "maxLength": 200
+                                        "maxLength": 200,
+                                        "x-vani-source": "external: link trong email"
                                     }
                                 }
                             }
@@ -3306,7 +3704,9 @@
         },
         "/auth/email/verify": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Xác minh email sau khi đổi email trong hồ sơ (email + token trong link) — không đăng nhập",
                 "description": "Body `email` và `token` (64 ký tự) từ link trong email (hiệu lực 24 giờ, dùng một lần). Sai/hết hạn hoặc email đã đổi tiếp → 422 `customer.email_link_invalid`.",
                 "parameters": [
@@ -3326,7 +3726,10 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["email", "token"],
+                                "required": [
+                                    "email",
+                                    "token"
+                                ],
                                 "properties": {
                                     "email": {
                                         "type": "string",
@@ -3336,7 +3739,8 @@
                                     "token": {
                                         "type": "string",
                                         "minLength": 64,
-                                        "maxLength": 64
+                                        "maxLength": 64,
+                                        "x-vani-source": "external: link trong email"
                                     }
                                 }
                             }
@@ -3365,7 +3769,9 @@
         },
         "/auth/login": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đăng nhập bằng email + mật khẩu",
                 "parameters": [
                     {
@@ -3384,7 +3790,10 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["email", "password"],
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
                                 "properties": {
                                     "email": {
                                         "type": "string",
@@ -3396,14 +3805,21 @@
                                         "maxLength": 200
                                     },
                                     "device": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 64
                                     },
                                     "cart_id": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "minLength": 26,
                                         "maxLength": 26,
-                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`)."
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`).",
+                                        "x-vani-source": "POST /carts#/data/id"
                                     }
                                 }
                             }
@@ -3433,12 +3849,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "`meta.token` là Bearer, chỉ trả một lần. Gửi `cart_id` và `X-Vani-Cart-Token` để gộp giỏ vãng lai; giỏ không hợp lệ → 404 `cart.not_found`, không tạo phiên. Lỗi: 401 `customer.invalid_credentials`, 429 `customer.too_many_attempts`."
             }
         },
         "/auth/password/forgot": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Quên mật khẩu — gửi link đặt lại nếu email là tài khoản (luôn 202)",
                 "parameters": [
                     {
@@ -3457,7 +3876,9 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["email"],
+                                "required": [
+                                    "email"
+                                ],
                                 "properties": {
                                     "email": {
                                         "type": "string",
@@ -3491,7 +3912,9 @@
         },
         "/auth/password/reset": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đặt mật khẩu mới bằng email + token trong link email (thu hồi mọi phiên)",
                 "parameters": [
                     {
@@ -3510,7 +3933,12 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["email", "token", "password", "password_confirmation"],
+                                "required": [
+                                    "email",
+                                    "token",
+                                    "password",
+                                    "password_confirmation"
+                                ],
                                 "properties": {
                                     "email": {
                                         "type": "string",
@@ -3520,7 +3948,8 @@
                                     "token": {
                                         "type": "string",
                                         "minLength": 64,
-                                        "maxLength": 64
+                                        "maxLength": 64,
+                                        "x-vani-source": "external: link trong email"
                                     },
                                     "password": {
                                         "type": "string",
@@ -3550,7 +3979,9 @@
         },
         "/auth/logout": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đăng xuất",
                 "parameters": [
                     {
@@ -3583,7 +4014,9 @@
         },
         "/auth/social": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Nhà cung cấp đăng nhập mạng xã hội đang bật",
                 "parameters": [
                     {
@@ -3616,7 +4049,9 @@
         },
         "/auth/social/{provider}/start": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Bắt đầu đăng nhập mạng xã hội",
                 "parameters": [
                     {
@@ -3636,7 +4071,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9_.-]+$"
-                        }
+                        },
+                        "x-vani-source": "GET /auth/social#/data/*/code"
                     }
                 ],
                 "requestBody": {
@@ -3645,7 +4081,9 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["redirect_uri"],
+                                "required": [
+                                    "redirect_uri"
+                                ],
                                 "properties": {
                                     "redirect_uri": {
                                         "type": "string",
@@ -3677,12 +4115,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "`redirect_uri` phải nằm trong `VANI_AUTH_REDIRECT_URIS`. Chuyển khách tới `url`, giữ `state` (10 phút, một lần)."
             }
         },
         "/auth/social/{provider}/complete": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Hoàn tất đăng nhập mạng xã hội",
                 "parameters": [
                     {
@@ -3702,7 +4143,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9_.-]+$"
-                        }
+                        },
+                        "x-vani-source": "GET /auth/social#/data/*/code"
                     }
                 ],
                 "requestBody": {
@@ -3711,18 +4153,25 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["state", "params"],
+                                "required": [
+                                    "state",
+                                    "params"
+                                ],
                                 "properties": {
                                     "state": {
                                         "type": "string",
                                         "minLength": 40,
-                                        "maxLength": 40
+                                        "maxLength": 40,
+                                        "x-vani-source": "POST /auth/social/{provider}/start#/data/state"
                                     },
                                     "params": {
                                         "type": "object",
                                         "maxProperties": 10,
                                         "additionalProperties": {
-                                            "type": ["string", "null"],
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
                                             "maxLength": 2000
                                         },
                                         "description": "Tham số nhà cung cấp trả về (vd. `code`)."
@@ -3732,14 +4181,21 @@
                                         "description": "Cần khi phải mở tài khoản mới; thiếu → 422 `customer.terms_required`, gọi lại với cùng `state` và `params` trong 10 phút."
                                     },
                                     "device": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 64
                                     },
                                     "cart_id": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "minLength": 26,
                                         "maxLength": 26,
-                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`)."
+                                        "description": "Giỏ vãng lai cần gộp vào tài khoản (kèm header `X-Vani-Cart-Token`).",
+                                        "x-vani-source": "POST /carts#/data/id"
                                     }
                                 }
                             }
@@ -3769,12 +4225,15 @@
                     "429": {
                         "$ref": "#/components/responses/RateLimited"
                     }
-                }
+                },
+                "description": "Kết quả như `POST /auth/login`, gồm cả gộp giỏ. Tài khoản mới mà thiếu `accept_terms` → 422 `customer.terms_required`; gọi lại với cùng `state` và `params` trong 10 phút."
             }
         },
         "/me": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Hồ sơ khách",
                 "parameters": [
                     {
@@ -3815,7 +4274,9 @@
                 ]
             },
             "patch": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Sửa hồ sơ (một phần)",
                 "parameters": [
                     {
@@ -3840,17 +4301,31 @@
                                         "maxLength": 120
                                     },
                                     "email": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "format": "email",
                                         "maxLength": 190
                                     },
                                     "birth_date": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "format": "date"
                                     },
                                     "gender": {
-                                        "type": ["string", "null"],
-                                        "enum": ["female", "male", "other", null]
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "female",
+                                            "male",
+                                            "other",
+                                            null
+                                        ]
                                     }
                                 },
                                 "description": "Chỉ gửi trường cần đổi."
@@ -3894,7 +4369,9 @@
         },
         "/me/password": {
             "put": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đặt/đổi mật khẩu",
                 "description": "Thu hồi mọi phiên khác của khách (token khác nhận 401); phiên đang gọi được giữ.",
                 "parameters": [
@@ -3914,10 +4391,16 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["password", "password_confirmation"],
+                                "required": [
+                                    "password",
+                                    "password_confirmation"
+                                ],
                                 "properties": {
                                     "current_password": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 200,
                                         "description": "Bắt buộc khi tài khoản đã có mật khẩu."
                                     },
@@ -4040,7 +4523,8 @@
                                 "properties": {
                                     "code": {
                                         "type": "string",
-                                        "maxLength": 10
+                                        "maxLength": 10,
+                                        "x-vani-source": "external: mã gửi tới số điện thoại của khách"
                                     }
                                 }
                             }
@@ -4083,7 +4567,9 @@
         },
         "/me/email/verification": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Gửi lại link xác minh email",
                 "description": "Email chưa xác minh (vừa đổi/thêm trong hồ sơ — `PATCH /me` tự gửi một lần). Đã xác minh hoặc chưa có email → 409 `customer.email_already_verified`.",
                 "parameters": [
@@ -4130,7 +4616,9 @@
         },
         "/me/addresses": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Sổ địa chỉ",
                 "parameters": [
                     {
@@ -4171,7 +4659,9 @@
                 ]
             },
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Thêm địa chỉ",
                 "parameters": [
                     {
@@ -4215,12 +4705,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Tối đa 20 địa chỉ. Trường theo nước như `shipping_address` khi đặt hàng."
             }
         },
         "/me/addresses/{address}": {
             "patch": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Sửa địa chỉ (một phần)",
                 "parameters": [
                     {
@@ -4240,7 +4733,8 @@
                         "schema": {
                             "type": "integer",
                             "minimum": 1
-                        }
+                        },
+                        "x-vani-source": "GET /me/addresses#/data/*/id"
                     }
                 ],
                 "requestBody": {
@@ -4280,7 +4774,9 @@
                 ]
             },
             "delete": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Xoá địa chỉ",
                 "parameters": [
                     {
@@ -4300,7 +4796,8 @@
                         "schema": {
                             "type": "integer",
                             "minimum": 1
-                        }
+                        },
+                        "x-vani-source": "GET /me/addresses#/data/*/id"
                     }
                 ],
                 "responses": {
@@ -4329,7 +4826,9 @@
         },
         "/me/consents": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đồng ý nhận tin",
                 "parameters": [
                     {
@@ -4370,7 +4869,9 @@
                 ]
             },
             "put": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đổi đồng ý nhận tin",
                 "parameters": [
                     {
@@ -4389,7 +4890,11 @@
                         "application/json": {
                             "schema": {
                                 "type": "object",
-                                "required": ["channel", "purpose", "granted"],
+                                "required": [
+                                    "channel",
+                                    "purpose",
+                                    "granted"
+                                ],
                                 "properties": {
                                     "channel": {
                                         "type": "string",
@@ -4398,7 +4903,9 @@
                                     },
                                     "purpose": {
                                         "type": "string",
-                                        "enum": ["marketing"]
+                                        "enum": [
+                                            "marketing"
+                                        ]
                                     },
                                     "granted": {
                                         "type": "boolean"
@@ -4441,7 +4948,9 @@
         },
         "/me/orders": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Đơn của khách",
                 "parameters": [
                     {
@@ -4506,7 +5015,9 @@
         },
         "/me/orders/{order}": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Một đơn của khách",
                 "parameters": [
                     {
@@ -4526,7 +5037,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": "GET /me/orders#/data/*/id"
                     }
                 ],
                 "responses": {
@@ -4562,7 +5074,9 @@
         },
         "/me/returns": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Yêu cầu đổi/trả của khách, mới nhất trước",
                 "parameters": [
                     {
@@ -4622,12 +5136,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Gộp từ mọi đơn. Mỗi phần tử cùng hình dạng `returns[]` của đơn, kèm `order`."
             }
         },
         "/me/orders/{order}/cancel": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Huỷ đơn của khách",
                 "requestBody": {
                     "$ref": "#/components/requestBodies/CustomerOrderCancellation"
@@ -4650,7 +5167,8 @@
                         "schema": {
                             "type": "string",
                             "pattern": "^[0-9A-Z]{26}$"
-                        }
+                        },
+                        "x-vani-source": "GET /me/orders#/data/*/id"
                     }
                 ],
                 "responses": {
@@ -4692,7 +5210,9 @@
         },
         "/me/cart": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Giỏ đang mở của khách",
                 "parameters": [
                     {
@@ -4730,12 +5250,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Khách đăng nhập không cần `X-Vani-Cart-Token`. Giỏ đổi theo thị trường của request."
             }
         },
         "/me/prices": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Giá riêng của khách (thành viên, ẩn giá)",
                 "parameters": [
                     {
@@ -4761,7 +5284,8 @@
                             }
                         },
                         "style": "form",
-                        "explode": true
+                        "explode": true,
+                        "x-vani-source": "GET /products/{slug}#/data/variants/*/id"
                     },
                     {
                         "name": "product_ids[]",
@@ -4777,7 +5301,11 @@
                             }
                         },
                         "style": "form",
-                        "explode": true
+                        "explode": true,
+                        "x-vani-source": [
+                            "GET /products#/data/*/id",
+                            "GET /products/{slug}#/data/id"
+                        ]
                     }
                 ],
                 "responses": {
@@ -4808,12 +5336,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Dùng cho trang dựng sẵn hoặc cache chung, nơi luôn hiện giá chung. `prices` chỉ có biến thể mà giá theo nhóm thấp hơn giá chung (tối đa 200 id). `products` chỉ có khi cửa hàng ẩn giá với khách chưa đăng nhập (tối đa 100 id). Map rỗng là `{}`. Không cache."
             }
         },
         "/me/export": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Xuất dữ liệu cá nhân",
                 "parameters": [
                     {
@@ -4851,12 +5382,15 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "`sections` do module và plugin đang bật góp."
             }
         },
         "/me/delete": {
             "get": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Kiểm tra xoá tài khoản được không",
                 "parameters": [
                     {
@@ -4894,10 +5428,13 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Không xoá được khi còn đơn hoặc đổi trả đang mở."
             },
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Xoá tài khoản (nhập lại mật khẩu hoặc mã một lần từ POST /me/delete/code)",
                 "parameters": [
                     {
@@ -4918,13 +5455,20 @@
                                 "type": "object",
                                 "properties": {
                                     "password": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 200
                                     },
                                     "code": {
-                                        "type": ["string", "null"],
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
                                         "maxLength": 10,
-                                        "description": "Mã một lần từ `POST /me/delete/code`."
+                                        "description": "Mã một lần từ `POST /me/delete/code`.",
+                                        "x-vani-source": "external: mã gửi qua email"
                                     }
                                 },
                                 "description": "Gửi `password` hoặc `code`."
@@ -4961,7 +5505,9 @@
         },
         "/me/delete/code": {
             "post": {
-                "tags": ["Tài khoản"],
+                "tags": [
+                    "Tài khoản"
+                ],
                 "summary": "Gửi mã một lần xác nhận xoá tài khoản (email trên hồ sơ, hoặc SMS/ZNS của plugin khi chưa có email)",
                 "parameters": [
                     {
@@ -5005,7 +5551,8 @@
                     {
                         "firstPartySession": []
                     }
-                ]
+                ],
+                "description": "Không có kênh gửi mã → 422 `customer.otp_unavailable`."
             }
         }
     },
@@ -5019,24 +5566,39 @@
                             "type": "object",
                             "properties": {
                                 "reason_code": {
-                                    "enum": ["changed_mind", "ordered_by_mistake", "delivery_timing", "other", null]
+                                    "enum": [
+                                        "changed_mind",
+                                        "ordered_by_mistake",
+                                        "delivery_timing",
+                                        "other",
+                                        null
+                                    ],
+                                    "x-vani-source": "GET /me/orders/{order}#/data/cancellation_reasons/*/code"
                                 },
                                 "reason": {
-                                    "type": ["string", "null"],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
                                     "maxLength": 255
                                 }
                             },
                             "anyOf": [
                                 {
-                                    "required": ["reason_code"],
+                                    "required": [
+                                        "reason_code"
+                                    ],
                                     "properties": {
                                         "reason_code": {
-                                            "type": "string"
+                                            "type": "string",
+                                            "x-vani-source": "GET /me/orders/{order}#/data/cancellation_reasons/*/code"
                                         }
                                     }
                                 },
                                 {
-                                    "required": ["reason"],
+                                    "required": [
+                                        "reason"
+                                    ],
                                     "properties": {
                                         "reason": {
                                             "type": "string",
@@ -5070,7 +5632,12 @@
                                 },
                                 {
                                     "type": "object",
-                                    "required": ["contact", "shipping_address", "payment_method", "expected_total"]
+                                    "required": [
+                                        "contact",
+                                        "shipping_address",
+                                        "payment_method",
+                                        "expected_total"
+                                    ]
                                 }
                             ]
                         }
@@ -5085,7 +5652,10 @@
                             "type": "object",
                             "properties": {
                                 "label": {
-                                    "type": ["string", "null"],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
                                     "maxLength": 32
                                 },
                                 "full_name": {
@@ -5097,28 +5667,50 @@
                                     "maxLength": 20
                                 },
                                 "country_code": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 2
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 2,
+                                    "x-vani-source": "GET /store#/data/market/options/*/country"
                                 },
                                 "region_code": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 16
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 16,
+                                    "x-vani-source": "GET /address/{country}/regions#/data/*/code"
                                 },
                                 "region": {
-                                    "type": ["string", "null"],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
                                     "maxLength": 120
                                 },
                                 "city_code": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 16
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 16,
+                                    "x-vani-source": "GET /address/{country}/regions/{region}/cities#/data/*/code"
                                 },
                                 "city": {
-                                    "type": ["string", "null"],
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
                                     "maxLength": 120
                                 },
                                 "postal_code": {
-                                    "type": ["string", "null"],
-                                    "maxLength": 16
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ],
+                                    "maxLength": 16,
+                                    "x-vani-source": "external: khách nhập"
                                 },
                                 "street_line": {
                                     "type": "string",
@@ -5293,15 +5885,24 @@
                         "type": "object",
                         "properties": {
                             "full_name": {
-                                "type": ["string", "null"],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
                                 "maxLength": 120
                             },
                             "phone": {
-                                "type": ["string", "null"],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
                                 "maxLength": 20
                             },
                             "email": {
-                                "type": ["string", "null"],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
                                 "format": "email",
                                 "maxLength": 190
                             }
@@ -5311,45 +5912,81 @@
                         "type": "object",
                         "properties": {
                             "country_code": {
-                                "type": ["string", "null"],
-                                "maxLength": 2
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 2,
+                                "x-vani-source": "GET /store#/data/market/options/*/country"
                             },
                             "region_code": {
-                                "type": ["string", "null"],
-                                "maxLength": 16
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 16,
+                                "x-vani-source": "GET /address/{country}/regions#/data/*/code"
                             },
                             "region": {
-                                "type": ["string", "null"],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
                                 "maxLength": 120
                             },
                             "city_code": {
-                                "type": ["string", "null"],
-                                "maxLength": 16
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 16,
+                                "x-vani-source": "GET /address/{country}/regions/{region}/cities#/data/*/code"
                             },
                             "city": {
-                                "type": ["string", "null"],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
                                 "maxLength": 120
                             },
                             "postal_code": {
-                                "type": ["string", "null"],
-                                "maxLength": 16
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "maxLength": 16,
+                                "x-vani-source": "external: khách nhập"
                             },
                             "street_line": {
-                                "type": ["string", "null"],
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
                                 "maxLength": 255
                             }
                         }
                     },
                     "shipping_method": {
-                        "type": ["string", "null"],
-                        "maxLength": 64
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 64,
+                        "x-vani-source": "POST /checkout/{cart}/quote#/data/shipping_options/*/code"
                     },
                     "payment_method": {
-                        "type": ["string", "null"],
-                        "maxLength": 64
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "maxLength": 64,
+                        "x-vani-source": "POST /checkout/{cart}/quote#/data/payment_methods/*/code"
                     },
                     "note": {
-                        "type": ["string", "null"],
+                        "type": [
+                            "string",
+                            "null"
+                        ],
                         "maxLength": 500
                     },
                     "marketing_email": {
@@ -5357,7 +5994,10 @@
                         "description": "Đồng ý nhận email tiếp thị (ghi đồng ý cho khách)."
                     },
                     "extra": {
-                        "type": ["object", "null"],
+                        "type": [
+                            "object",
+                            "null"
+                        ],
                         "maxProperties": 10,
                         "description": "Trường bổ sung của plugin: `{\"<plugin id>\": {\"<trường>\": giá trị vô hướng}}`, tối đa 20 trường mỗi plugin. Có thể đổi tổng tiền: gửi giống nhau ở `quote` và khi đặt hàng.",
                         "additionalProperties": {
@@ -5366,7 +6006,10 @@
                         }
                     },
                     "expected_total": {
-                        "type": ["integer", "null"],
+                        "type": [
+                            "integer",
+                            "null"
+                        ],
                         "minimum": 0,
                         "description": "Tổng tiền khách đã thấy (đơn vị nhỏ nhất); lệch tổng thật → 409 `checkout.totals_changed`."
                     }

@@ -17,6 +17,7 @@
 | Cả bộ, chia phần như CI (chạy song song tại máy thì mỗi tiến trình một `TEST_TOKEN`, dùng MySQL thì thêm một DB riêng) | `TEST_TOKEN=1 vendor/bin/pest --compact --shard=1/3` |
 | Cặp Core + plugin có được phép deploy không (CI xanh ở cả hai repo, `CORE_REF` khớp) | `scripts/ci/deploy-gate.sh [SHA-Core SHA-plugin]` |
 | Ghi lại tài liệu Storefront API cho client ngoài (Core + mọi plugin); thêm `--check` để chỉ kiểm | `php artisan vani:api:spec custom/plugin/api/storefront-v1.json` |
+| Ghi lại tài liệu endpoint Storefront API (Markdown) từ OpenAPI của Core; thêm `--check` để chỉ kiểm | `php artisan vani:docs:api` |
 | Type coverage như CI | `vendor/bin/pest --type-coverage --min=100` |
 | Admin TS | `npm run test:admin`, `npm run test:dnd`; build: `npm run build` |
 
