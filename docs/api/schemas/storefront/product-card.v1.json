@@ -13,7 +13,8 @@
         "price",
         "price_hidden",
         "in_stock",
-        "availability_status"
+        "availability_status",
+        "badges"
     ],
     "properties": {
         "id": {
@@ -242,6 +243,57 @@
                 null
             ],
             "description": "Trạng thái để ghi nhãn thẻ; null khi không có SKU đang bán. `not_in_market` = sản phẩm chưa bán ở thị trường đang xem (chưa SKU nào có giá ở tiền tệ đó): không ghi hết hàng. Mức `low_stock` chỉ có ở trang chi tiết."
+        },
+        "badges": {
+            "type": "array",
+            "description": "Nhãn ngắn để hiện, đã sắp thứ tự và dịch; rỗng khi không có. Client in theo một khuôn, không cần biết từng `code`.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "label",
+                    "suffix",
+                    "tone",
+                    "color"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "Mã ổn định `<tính năng>.<mã>`, ví dụ `scarcity.low_stock`."
+                    },
+                    "label": {
+                        "type": "string",
+                        "description": "Chữ thuần; được rút gọn khi thiếu chỗ."
+                    },
+                    "suffix": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Phần ngắn nối sau `label`, luôn hiện đủ."
+                    },
+                    "tone": {
+                        "type": "string",
+                        "enum": [
+                            "neutral",
+                            "primary",
+                            "accent",
+                            "success",
+                            "info",
+                            "warning",
+                            "danger",
+                            "dark"
+                        ]
+                    },
+                    "color": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Màu nền `#rrggbb` thay màu của `tone`; chữ màu trắng."
+                    }
+                }
+            }
         },
         "extensions": {
             "type": "object",

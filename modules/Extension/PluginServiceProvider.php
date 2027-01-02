@@ -261,7 +261,7 @@ abstract class PluginServiceProvider extends ServiceProvider
      */
     protected function contribute(string $tag, string $implementation): void
     {
-        if ($tag === StorefrontFeatureRegistry::ENRICHER_TAG) {
+        if (in_array($tag, StorefrontFeatureRegistry::DATA_TAGS, true)) {
             $this->app->make(StorefrontFeatureRegistry::class)->mark($this->pluginId());
         }
         $this->app->make(Extensions::class)->contribute($tag, $implementation, $this->pluginId());

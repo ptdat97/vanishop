@@ -299,7 +299,8 @@ Storefront API là hợp đồng; trang Blade của theme chỉ là một cách 
 1. **Dữ liệu và thao tác ghi → `storefrontRoutes()`** (`/api/storefront/v1/<tính năng>/…`). App, Zalo Mini App, headless và JS của theme cùng dùng. Phản hồi theo phong bì `{data, meta}` và lỗi `error.v1` như API của Core; plugin tự mô tả OpenAPI của mình nếu công bố cho bên ngoài.
 2. **Trang Blade → `storefrontPages()` / `accountRoutes()`** dựng từ cùng service mà API dùng; form Blade dùng chung FormRequest với endpoint API (luật đầu vào viết một lần). Dữ liệu màn hình (tóm tắt giảm giá, lý do để chọn, SEO…) tính trong presenter dùng chung rồi trả qua API — không tính riêng trong controller Blade (Core làm vậy từ 0.5.166: `discount_summary`, `cancellation_reasons`, `seo`).
 3. **JS của plugin gọi API** bằng phiên web cùng nguồn (cookie + `X-CSRF-TOKEN`, `vani.first-party-session`), không tạo endpoint JSON riêng dưới `/p/{slug}`.
-4. **Slot HTML** (`onSlot` vào `vani.storefront.*`) chỉ để trình bày. Dữ liệu cho khách mà client khác cũng cần (bảng size, tín hiệu khan hàng…) đi qua enricher của sản phẩm (`extensions.<tính năng>` trong JSON) hoặc endpoint API.
+4. **Nhãn và câu thông báo → `StorefrontDisplay`** (bên dưới). Blade và mọi client tự hiện, không phải sửa giao diện.
+5. **Slot HTML** (`onSlot` vào `vani.storefront.*`) chỉ để trình bày thứ cần bố cục riêng. Dữ liệu cho khách mà client khác cũng cần (bảng size, tín hiệu khan hàng…) đi qua enricher của sản phẩm (`extensions.<tính năng>` trong JSON) hoặc endpoint API.
 
 **Hợp đồng API của plugin (0.4.16).** Plugin có `storefrontRoutes()` đặt `openapi.json` (OpenAPI 3.1) ở thư mục plugin, schema response trong `schemas/` (tập từ khoá của `Tests\Support\JsonSchemaSubset`, `$ref` tương đối — dùng lại được schema của Core như `docs/api/schemas/storefront/product-card.v1.json`). Lỗi không cần schema riêng: luôn theo `error.v1` của Core — mỗi mã 4xx/5xx khai `content.application/json.schema.$ref: ../../../docs/api/schemas/integration/error.v1.json` (0.5.161, `assertRoutesDocumented` kiểm). Mọi thao tác khai `429` (route luôn qua `throttle:storefront-api`, 0.5.162). Plugin có đường đăng nhập qua API nhận `cart_id`, gọi `Modules\Customer\Contracts\CustomerApiSignIn::assertCart()` trước khi tạo phiên (0.5.162) và trả `signIn()` để gộp giỏ vãng lai như `/auth/login` (0.5.161). Thời điểm theo ISO-8601 giờ cửa hàng (`StoreClock::iso()`). Trong test của plugin:
 
@@ -331,6 +332,29 @@ Thao tác `PATCH`/`PUT` nhận ảnh: khai thêm `post` cùng path, multipart, `
 **Schema khối trang chủ (0.5.172, G15).** Plugin có `StorefrontBlock` công bố hình dạng `data` của khối trong `GET /pages/home`: `openapi.json` của plugin khai `components.schemas["block.<type>"]` với `$ref` tới file trong `schemas/` (vd. `schemas/blocks/<type>.json`); plugin không có route API vẫn đặt `openapi.json` với `paths: {}` (vd. `vani.storefront-extras`). `Modules\Storefront\Testing\StorefrontBlockContract::define()` kiểm dữ liệu `resolve()` (đã chuyển như API) khớp schema đó ở chế độ đóng.
 
 **Schema dữ liệu `extensions` (G47).** Plugin có `StorefrontEnricher` công bố hình dạng `extensions.<tính năng>` của từng tài nguyên: `openapi.json` khai `components.schemas["extension.<resource>"]` (`product`, `product_card`, `cart`, `order`, `brand`, `category`, `collection`, `store`) với `$ref` tới file trong `schemas/extensions/`; plugin không có route API đặt `paths: {}`. `StorefrontEnricherContract::define()` đối chiếu dữ liệu thật với schema ở chế độ đóng, nên phần tử mẫu phải làm enricher trả dữ liệu (tạo cài đặt, bản ghi trong closure `items`). Map theo id (vd. `low_stock`) khai bằng `additionalProperties`. Arch test `StorefrontApiFirstTest` đỏ khi enricher thiếu schema, schema thừa, hoặc enricher chưa chạy bộ contract test.
+
+**Nhãn và thông báo chung ([ADR-065](../19-adr/ADR-065-unified-storefront-api.md) §4, thử nghiệm).** Plugin chỉ thêm chữ thì đăng ký một `Modules\Storefront\Contracts\StorefrontDisplay`:
+
+```php
+$this->contribute(StorefrontDisplay::TAG, StockDisplay::class);
+
+// StockDisplay::display(): id sản phẩm → các phần tử cần hiện
+return [$product['id'] => [
+    new Badge('low_stock', __('vani-x::storefront.low_stock'), 'accent'),
+    new Notice('low_stock', __('vani-x::storefront.only_left', ['count' => 2]), 'accent', variantIds: [$variantId]),
+]];
+```
+
+| Kiểu | Ở đâu | API |
+|---|---|---|
+| `Badge` | Thẻ và trang sản phẩm | `badges[] {code, label, suffix, tone, color}` |
+| `Notice` | Trang sản phẩm (dưới bộ chọn phân loại), đầu trang giỏ | `notices[] {code, text, tone, variant_ids}` |
+
+- Chạy sau enricher của mọi plugin, nên đọc `extensions.<tính năng>` của chính mình thay vì truy vấn lại.
+- `code` ra API là `<tính năng>.<mã>`. `tone` là sắc thái, giao diện tự chọn màu. `order` nhỏ đứng trước.
+- Chữ thuần, đã dịch. Trang được cache chung nên không dùng dữ liệu riêng của khách ở sản phẩm.
+- Test: `StorefrontDisplayContract::define()`.
+- Cần nút, đếm ngược hay thanh tiến độ thì dùng slot kèm dữ liệu API.
 
 **Ghép vào tài liệu chung ([ADR-065](../19-adr/ADR-065-unified-storefront-api.md)).** `php artisan vani:api:spec <file>` ghép `openapi.json` của plugin vào OpenAPI của Core:
 

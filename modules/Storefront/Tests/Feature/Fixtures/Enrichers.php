@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Modules\Storefront\Tests\Feature\Fixtures;
 
+use Modules\Storefront\Contracts\Data\Badge;
+use Modules\Storefront\Contracts\Data\Notice;
+use Modules\Storefront\Contracts\StorefrontDisplay;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use RuntimeException;
 
@@ -71,5 +74,42 @@ final class NameLengthEnricher implements StorefrontEnricher
         }
 
         return $result;
+    }
+}
+
+/** Nhãn ở thẻ, trang sản phẩm; thông báo theo SKU ở trang sản phẩm; thông báo ở giỏ. */
+final class SampleDisplay implements StorefrontDisplay
+{
+    public function resources(): array
+    {
+        return ['product_card', 'product', 'cart'];
+    }
+
+    public function display(string $resource, array $items, string $locale): array
+    {
+        $result = [];
+        foreach ($items as $item) {
+            $result[$item['id']] = match ($resource) {
+                'product_card' => [new Badge('new', 'Mới <b>'), new Badge('hot', 'Hot', 'danger', '-20%', '#112233', order: 10)],
+                'product' => [new Badge('new', 'Mới'), new Notice('left', 'Còn 2 chiếc', 'accent', [$item['variants'][0]['id']]), new Notice('gift', 'Tặng hộp quà', order: 10)],
+                default => [new Notice('gift', 'Tặng hộp quà', 'success')],
+            };
+        }
+
+        return $result;
+    }
+}
+
+/** Trả sai loại cho giỏ và id lạ: Core bỏ, không hỏng trang. */
+final class MisplacedDisplay implements StorefrontDisplay
+{
+    public function resources(): array
+    {
+        return ['cart', 'product_card'];
+    }
+
+    public function display(string $resource, array $items, string $locale): array
+    {
+        return [$items[0]['id'] => $resource === 'cart' ? [new Badge('new', 'Mới')] : throw new RuntimeException('plugin hỏng'), 'khong-co' => []];
     }
 }

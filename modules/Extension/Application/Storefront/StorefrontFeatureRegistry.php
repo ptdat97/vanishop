@@ -6,13 +6,13 @@ namespace Modules\Extension\Application\Storefront;
 
 /**
  * Plugin có mặt trên storefront (G19, 0.5.156): đã đăng ký Storefront API, trang storefront, slot `vani.storefront.*`
- * hoặc StorefrontEnricher, kèm khoá cài đặt mà plugin cho công khai (`storefrontSettings()`). Storefront ngoài (headless)
- * đọc qua `GET /store` → `plugins` để biết tính năng nào đang bật — Blade biết nhờ slot rỗng khi plugin tắt.
+ * StorefrontEnricher hoặc StorefrontDisplay, kèm khoá cài đặt mà plugin cho công khai (`storefrontSettings()`). Storefront ngoài (headless)
+ * đọc qua `GET /store` → `features` để biết tính năng nào đang bật — Blade biết nhờ slot rỗng khi plugin tắt.
  */
 final class StorefrontFeatureRegistry
 {
-    /** Tag của `Modules\Storefront\Contracts\StorefrontEnricher` (Extension không phụ thuộc Storefront). */
-    public const string ENRICHER_TAG = 'vani.storefront.enrichers';
+    /** Tag của `StorefrontEnricher`, `StorefrontDisplay` (Modules\Storefront\Contracts; Extension không phụ thuộc Storefront). */
+    public const array DATA_TAGS = ['vani.storefront.enrichers', 'vani.storefront.display'];
 
     public const string SLOT_PREFIX = 'vani.storefront.';
 

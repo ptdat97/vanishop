@@ -124,7 +124,7 @@ Nói thẳng giới hạn: tính năng có tương tác riêng (viết đánh gi
 | 2 | **Kiểm ở vanishop.** Nguồn API cho slot plugin, `x-vani-source`, test luồng chỉ dùng API, `api.md` sinh tự động | `tests/Architecture`, `modules/Storefront/Tests`, `custom/plugin/tests`, `docs/06-api/api.md` | Hoàn tác thử bản sửa G59, G60, G61: cả ba phải làm test đỏ | ✅ |
 | 3a | **Tên trung tính, cơ chế.** Khai tính năng, kiểm trùng, `store.features`, `extensions.<tính năng>`, `extra`, `account_pages.url`, webhook `resources` | `modules/Extension`, `modules/Storefront` | Plugin giả: trùng tên bị chặn; plugin chưa khai tên vẫn chạy ở `/x/` | ✅ |
 | 3b | Chuyển plugin, làm thử `wishlist` và `reviews` trước, rồi phần còn lại; Next chuyển cùng từng lượt | 19 plugin, Next `lib/vanishop` | Sau lượt cuối: không còn route `/x/` của plugin trong repo, bỏ `store.plugins` | ✅ |
-| 4 | **Khuôn hiển thị chung.** `badges[]`, `notices[]`; chuyển StorefrontExtras, ScarcitySignals, PricingCampaign, Loyalty, Preorder; Blade đọc cùng dữ liệu | `modules/Storefront`, `vani-base`, 5 plugin, Next | Plugin giả thêm nhãn: hiện ở Blade và Next mà không sửa Next | ⬜ |
+| 4 | **Khuôn hiển thị chung.** `badges[]`, `notices[]`; chuyển StorefrontExtras, ScarcitySignals, PricingCampaign, Loyalty, Preorder; Blade đọc cùng dữ liệu | `modules/Storefront`, `vani-base`, 5 plugin, Next | Plugin giả thêm nhãn: hiện ở Blade và Next mà không sửa Next | ✅ |
 | 5 | **Gọn Next.** Chuyển ca hợp đồng về vanishop, test cấm chuỗi plugin, viết lại quy trình đồng bộ | Next `tests/`, `README.md`, `docs/` | 0 file nhắc tới plugin (hiện 53); đợt chỉ thêm trường không cần sửa Next | ⬜ |
 
 Thứ tự 1 → 2 → 3 là có chủ đích: có một tài liệu và lưới kiểm trước, rồi mới đổi tên. Dừng sau đợt nào hệ thống cũng chạy được. Đợt 4 không phụ thuộc đợt 5.
@@ -163,3 +163,10 @@ Ngoài phạm vi: giao diện Next cho bảng size, hoá đơn, `highlights`, `p
 - Trùng tên bị chặn từ lúc cài, không chỉ lúc bật, vì route của plugin đang tắt vẫn được đăng ký.
 - Webhook gửi `resources` là đoạn đầu đường dẫn, nên Next tự gắn nhãn cache theo URL và bỏ bảng đối chiếu.
 - Còn thấy plugin id, ngoài danh sách đã duyệt: `lines[].options` (chưa plugin nào dùng), `quote.fees[].source`, `sections[].code` của `GET /me/export`.
+
+Đợt 4 (2027-01-02):
+
+- Extension point `StorefrontDisplay` với `Badge`, `Notice`. Thông báo theo SKU mang `variant_ids`, nên "Chỉ còn N" và "Đặt trước" không cần JS riêng của plugin.
+- Năm plugin bỏ 7 view và 2 file JS. Khung ưu đãi có đếm ngược của PricingCampaign vẫn là slot.
+- Thông báo ở giỏ có cơ chế, chưa plugin nào dùng. Thanh tiến độ miễn phí giao giữ khuôn riêng.
+- Lỗi cũ được sửa theo: sản phẩm chỉ có một SKU trước đây không hiện "Chỉ còn N" hay "Đặt trước" ở Blade.

@@ -30,9 +30,11 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\PageBlocks;
 use Modules\Storefront\Testing\StorefrontBlockContract;
+use Modules\Storefront\Testing\StorefrontDisplayContract;
 use Modules\Storefront\Testing\StorefrontEnricherContract;
 use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerBadgeEnricher;
+use Plugin\StorefrontExtras\Infrastructure\BestsellerDisplay;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerProductEnricher;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BrandGridBlock;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\CategoryTilesBlock;
@@ -70,6 +72,7 @@ StorefrontEnricherContract::define('vani.storefront-extras product', fn () => ap
 
     return [['id' => 7], ['id' => 8]];
 });
+StorefrontDisplayContract::define('vani.storefront-extras', fn () => app(BestsellerDisplay::class), items: fn (): array => array_fill_keys(['product_card', 'product'], [['id' => 7, 'extensions' => ['bestsellers' => ['bestseller' => true]]], ['id' => 8]]));
 StorefrontBlockContract::define('vani.storefront-extras video hero', fn () => app(VideoHeroBlock::class), config: fn (): array => ['video' => extrasMedia('hero.mp4', 'video/mp4')->id, 'title' => 'Hè', 'autoplay' => true]);
 StorefrontBlockContract::define('vani.storefront-extras slideshow', fn () => app(SlideshowBlock::class), config: fn (): array => ['slides' => [['media' => extrasMedia('1.jpg')->id, 'title' => 'Mới']]]);
 StorefrontBlockContract::define('vani.storefront-extras product tabs', fn () => app(ProductTabsBlock::class), config: ['tabs' => [['label' => 'Mới', 'source' => 'newest']]]);
@@ -485,12 +488,12 @@ it('nhãn Bán chạy chỉ gắn cho N sản phẩm bán nhiều nhất và t�
     $enrich = fn (): array => app(BestsellerBadgeEnricher::class)->enrich([['id' => $this->s->product_id], ['id' => $other->id]], 'vi');
 
     expect($enrich())->toBe([$this->s->product_id => ['bestseller' => true]]);
-    $this->get('/tim-kiem')->assertOk()->assertSee('data-extras-bestseller', false);
+    $this->get('/tim-kiem')->assertOk()->assertSee('data-vani-badge="bestsellers.bestseller"', false);
 
     // Trang sản phẩm và API chi tiết hiện cùng nhãn, dưới tên sản phẩm.
     $detail = fn (object $product) => $this->get('/san-pham/'.$product->slug)->assertOk();
     $api = fn (object $product) => $this->getJson('/api/storefront/v1/products/'.$product->slug)->assertOk()->json('data.extensions');
-    $detail($this->s->product)->assertSeeInOrder(['data-slot="vani.storefront.pdp.badges"', 'data-extras-bestseller', 'data-product-price'], false);
+    $detail($this->s->product)->assertSeeInOrder(['data-vani-badge="bestsellers.bestseller"', 'data-product-price'], false);
     expect($api($this->s->product)['bestsellers'] ?? null)->toBe(['bestseller' => true])
         ->and($api($other)['bestsellers'] ?? null)->toBeNull();
 

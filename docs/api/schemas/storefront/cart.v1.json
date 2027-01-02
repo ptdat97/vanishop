@@ -13,7 +13,8 @@
         "checkout_ready",
         "voucher_codes",
         "payable_line_ids",
-        "lines"
+        "lines",
+        "notices"
     ],
     "properties": {
         "id": {
@@ -493,6 +494,49 @@
                     },
                     "message": {
                         "type": "string"
+                    }
+                }
+            }
+        },
+        "notices": {
+            "type": "array",
+            "description": "Câu thông báo để hiện, đã sắp thứ tự và dịch; rỗng khi không có. Client in theo một khuôn, không cần biết từng `code`.",
+            "items": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "text",
+                    "tone",
+                    "variant_ids"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "description": "Mã ổn định `<tính năng>.<mã>`; một mã có thể xuất hiện nhiều lần với `variant_ids` khác nhau."
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Chữ thuần."
+                    },
+                    "tone": {
+                        "type": "string",
+                        "enum": [
+                            "neutral",
+                            "accent",
+                            "success",
+                            "warning",
+                            "danger"
+                        ]
+                    },
+                    "variant_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "Luôn null ở giỏ."
                     }
                 }
             }

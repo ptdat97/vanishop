@@ -106,7 +106,7 @@ Danh sách/tìm kiếm sản phẩm + bộ lọc.
 Trong một nhóm lọc là OR, giữa các nhóm là AND. Giá ở `meta.facets.price` là giá niêm yết, đơn vị nhỏ nhất. `ids` trả thẻ theo thứ tự id đã gửi (tối đa 30, chỉ sản phẩm đang hiện), bỏ qua bộ lọc khác và `meta.facets` là null. Gửi Bearer sai → 401.
 
 - Gửi: `q`, `category`, `collection`, `brand`, `opt`, `attr`, `price_min`, `price_max`, `sort`, `page`, `per_page`, `ids`
-- 200 → `data[]`: `id`, `slug`, `locales[]`, `product_code`, `name`, `brand{id, slug, name}`, `image_url`, `image_srcset`, `hover_image{url, srcset}`, `colors[]{code, name, hex, family, image_url, sku}`, `price{min, max, compare_at, discount_percent, price_list_codes[]}`, `price_hidden`, `in_stock`, `availability_status`, `extensions`; `meta`: `total`, `page`, `per_page`, `facets{attributes[], brands[], options[], price}`, `filters[]{key, param, label, display, options[], range}`
+- 200 → `data[]`: `id`, `slug`, `locales[]`, `product_code`, `name`, `brand{id, slug, name}`, `image_url`, `image_srcset`, `hover_image{url, srcset}`, `colors[]{code, name, hex, family, image_url, sku}`, `price{min, max, compare_at, discount_percent, price_list_codes[]}`, `price_hidden`, `in_stock`, `availability_status`, `badges[]{code, label, suffix, tone, color}`, `extensions`; `meta`: `total`, `page`, `per_page`, `facets{attributes[], brands[], options[], price}`, `filters[]{key, param, label, display, options[], range}`
 
 ### `GET /products/{slug}`
 
@@ -114,7 +114,7 @@ Chi tiết sản phẩm.
 
 Không trả số tồn chính xác. `availability` `not_in_market` = chưa bán ở thị trường đang xem. `price_hidden: true` khi cửa hàng ẩn giá với khách chưa đăng nhập; lúc đó `price` và `variants[].price` là null, còn giỏ và checkout trả 403 `storefront.sign_in_to_view_prices`. Slug đã đổi ở Admin → 404 `storefront.slug_moved`, `details.slug` là slug hiện tại; client chuyển hướng 301 như trang Blade. Sản phẩm ngừng bán, kể cả mở bằng slug cũ → 410 `storefront.product_discontinued`, `details` có `name`, `category_slug` để gợi ý qua `GET /products?category=`. `seo` dựng sẵn như trang Blade: tiêu đề, mô tả, ảnh có dự phòng; `json_ld` in nguyên; mục cuối của breadcrumb có `url` null.
 
-- 200 → `data`: `id`, `slug`, `locales[]`, `product_code`, `name`, `brand{id, slug, name}`, `image_url`, `image_srcset`, `price{min, max, compare_at, discount_percent, price_list_codes[]}`, `price_hidden`, `in_stock`, `options[]{code, name, display_type, values[]}`, `variants[]{id, sku, is_active, is_default, option_values[], price, availability, media, extensions, components[]}`, `media{common_image_ids[], gallery[]}`, `inventory{availability_status}`, `purchase{min_quantity, max_quantity, is_purchasable}`, `description`, `origin_country{code, name}`, `care_instructions`, `description_html`, `care_instructions_html`, `meta_title`, `meta_description`, `slugs`, `breadcrumb[]{id, slug, name}`, `attributes[]{code, name, value[], value_label}`, `videos[]{id, driver, reference, title, watch_url, embed_url, thumbnail_url}`, `links[]{code, name, products[]}`, `seo{title, description, image, json_ld[], breadcrumb[]}`, `extensions`
+- 200 → `data`: `id`, `slug`, `locales[]`, `product_code`, `name`, `brand{id, slug, name}`, `image_url`, `image_srcset`, `price{min, max, compare_at, discount_percent, price_list_codes[]}`, `price_hidden`, `in_stock`, `options[]{code, name, display_type, values[]}`, `variants[]{id, sku, is_active, is_default, option_values[], price, availability, media, extensions, components[]}`, `media{common_image_ids[], gallery[]}`, `inventory{availability_status}`, `purchase{min_quantity, max_quantity, is_purchasable}`, `description`, `origin_country{code, name}`, `care_instructions`, `description_html`, `care_instructions_html`, `meta_title`, `meta_description`, `slugs`, `breadcrumb[]{id, slug, name}`, `attributes[]{code, name, value[], value_label}`, `videos[]{id, driver, reference, title, watch_url, embed_url, thumbnail_url}`, `links[]{code, name, products[]}`, `seo{title, description, image, json_ld[], breadcrumb[]}`, `badges[]{code, label, suffix, tone, color}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `POST /products/views`
 
@@ -167,7 +167,7 @@ Tạo giỏ.
 
 `meta.token` chỉ trả một lần; gửi lại ở header `X-Vani-Cart-Token`. Hạn mức 30 lần/phút/IP.
 
-- 201 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`; `meta`: `token`
+- 201 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`; `meta`: `token`
 
 ### `GET /carts/{cart}`
 
@@ -175,7 +175,7 @@ Xem giỏ.
 
 `discount_summary`, `promotion_hints`, `shipping_discount` và `skipped_promotions` chỉ có ở lệnh xem giỏ (cả `GET /me/cart`) và báo giá; lệnh sửa giỏ không trả. `promotion_hints` là khuyến mãi tự động suýt đạt; `skipped_promotions` là khuyến mãi không áp thêm vì đã giảm tối đa. Khách đăng nhập không cần `X-Vani-Cart-Token`.
 
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `POST /carts/{cart}/lines`
 
@@ -184,7 +184,7 @@ Thêm dòng.
 Cộng dồn nếu biến thể đã có trong giỏ. Gửi `items` để thêm cả bộ: tất cả hoặc không món nào. Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 409 `cart.insufficient_stock`; 422 `cart.variant_unavailable`, `cart.quantity_limit`, `cart.too_many_lines`, `cart.line_rejected` (plugin từ chối).
 
 - Gửi: `variant_id`, `items[]{variant_id, quantity}`, `quantity`, `buy_now`, `axis`
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `PATCH /carts/{cart}/lines/{line}`
 
@@ -193,7 +193,7 @@ Cộng dồn nếu biến thể đã có trong giỏ. Gửi `items` để thêm 
 Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 404 `cart.line_not_found`, 409 `cart.insufficient_stock`, 422 `cart.quantity_limit`.
 
 - Gửi: `quantity`*
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `DELETE /carts/{cart}/lines/{line}`
 
@@ -201,7 +201,7 @@ Xoá dòng.
 
 Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 404 `cart.line_not_found`.
 
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `PUT /carts/{cart}/market`
 
@@ -210,7 +210,7 @@ Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 404 `cart.line_not_found`
 Khác tiền tệ thì tính lại giá cả giỏ; món chưa có giá ở tiền tệ đó mang `issues` `unavailable`, `not_in_market` và không chọn thanh toán được. Nước chưa giao tới → 422. Giỏ của khách đăng nhập còn đổi theo thị trường của request khi gọi `GET /me/cart`.
 
 - Gửi: `country`*
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `PUT /carts/{cart}/selection`
 
@@ -219,7 +219,7 @@ Chọn dòng để thanh toán.
 `mode`: `only` (mặc định, chỉ đúng các dòng này), `select`, `deselect`; `line_ids` rỗng với `only` = bỏ chọn hết. Báo giá và đặt hàng chỉ lấy dòng đã chọn; dòng chưa chọn ở lại giỏ. `checkout_ready` chỉ xét dòng đã chọn. Lỗi: 404 `cart.line_not_found`.
 
 - Gửi: `mode`, `line_ids[]`*, `checkout`
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `PUT /carts/{cart}/vouchers`
 
@@ -228,7 +228,7 @@ Chọn dòng để thanh toán.
 Thay toàn bộ danh sách mã, rỗng = bỏ hết. Chỉ lưu mã đang dùng được; mã bị từ chối nằm ở `meta.rejected_vouchers`, không phải lỗi.
 
 - Gửi: `voucher_codes[]`*
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`; `meta`: `rejected_vouchers[]{code, reason, message}`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`; `meta`: `rejected_vouchers[]{code, reason, message}`
 
 ## Checkout
 
@@ -602,7 +602,7 @@ Giỏ đang mở của khách.
 
 Khách đăng nhập không cần `X-Vani-Cart-Token`. Giỏ đổi theo thị trường của request.
 
-- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `extensions`
+- 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
 
 ### `GET /me/prices`
 

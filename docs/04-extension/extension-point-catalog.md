@@ -53,6 +53,7 @@ Plugin đăng ký bằng `contribute(<Contract>::TAG, Implementation::class)` �
 | `CartLineOption` | `vani.cart.line_options` | Cart | — (plugin). **Implemented** (0.3.4): tuỳ chọn dòng giỏ theo plugin id, chuẩn hoá + từ chối, chụp sang dòng đơn; tự nó không đổi giá — phụ thu qua `FeeProvider` (0.5.185); contract test mẫu trong `modules/Cart/Tests` | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 | `PluginHealthCheck` | `vani.health.checks` | Extension | — (plugin). **Implemented** (0.3.6): `vani:plugin:health` + doctor + trang Admin Plugin | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 | `StorefrontEnricher` | `vani.storefront.enrichers` | Storefront | — (plugin). **Implemented** (0.3.1): làm giàu `product_card`/`product`/`cart`/`quote`/`order` dưới `extensions.<tính năng>`, batch, lỗi bị bỏ; contract test `StorefrontEnricherContract` (kiểm cả dữ liệu khớp `components.schemas["extension.<resource>"]` trong `openapi.json` của plugin — G47); implementation plugin `vani.size-chart`. Từ 0.5.181 còn `brand`/`category`/`collection` (trang thương hiệu/danh mục/bộ sưu tập; tham chiếu `vani.store-contents`) | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) Từ 0.5.195 thêm `store` (vỏ cửa hàng `GET /store`, một phần tử id `store`; implementation `vani.store-contents` — thanh thông báo). |
+| `StorefrontDisplay` | `vani.storefront.display` | Storefront | — (plugin). **Implemented**, thử nghiệm: nhãn `Badge` và thông báo `Notice` chỉ để hiện, ra `badges[]` (`product_card`, `product`) và `notices[]` (`product`, `cart`); Blade và client in theo một khuôn. Contract test `StorefrontDisplayContract`; implementation `vani.storefront-extras`, `vani.scarcity-signals`, `vani.pricing-campaign`, `vani.loyalty`, `vani.preorder` | [ADR-065](../19-adr/ADR-065-unified-storefront-api.md) |
 | `LinkType` | `vani.storefront.link_types` | Storefront | `category`, `collection`, `brand`, `product`, `route`, `url`; plugin `vani.cms`: `page`, `article`. **Implemented** (0.3.58): link có kiểu cho menu/khối, phân giải theo lô (`resolve(values, locale)`), tìm cho Admin (`search`), kiểm dạng (`accepts`); contract test `LinkTypeContract` ([ADR-040](../19-adr/ADR-040-typed-links-menus.md)) | [storefront §4a](../14-storefront/storefront.md) |
 | `RichTextEditor` | `vani.admin.rich_text.editors` | Extension | Editor Vue cho `RichTextField`. Plugin khai báo component dưới `Resources/js/AdminEditors/` rồi gọi `contribute()`. | [Plugin system](../05-plugin/plugin-system.md) |
 | `StorefrontBlock` | `vani.storefront.blocks` | Storefront | Core không có khối sẵn; khối dữ liệu catalog và nội dung do plugin hệ thống `vani.storefront-extras` góp. Trường bố cục chung: `BlockLayout`. **Implemented** (0.3.10): page builder trang chủ (Admin → Giao diện), contract test `StorefrontBlockContract` (kiểm cả dữ liệu khớp schema của loại khối — 0.5.172, G15); plugin block đang duy trì gồm `vani.storefront-extras` | [storefront §4](../14-storefront/storefront.md) |
@@ -205,14 +206,14 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.layout.head` | Cuối `<head>` | Pixel tracking, meta xác minh |
 | `vani.storefront.layout.body_start` | Đầu `<body>`, trước header (0.3.43); HTML có cache, không dùng dữ liệu riêng của khách | Thanh thông báo |
 | `vani.storefront.layout.body_end` | Cuối `<body>` | Chat, script đo lường |
-| `vani.storefront.plp.card_badges` | Nhãn phía trái ảnh trên thẻ sản phẩm ở danh sách | "Mới", "Bán chạy", "Freeship" |
+| `vani.storefront.plp.card_badges` | Cạnh các nhãn chung, phía trái ảnh trên thẻ sản phẩm | Thứ cần HTML riêng; nhãn chữ dùng `StorefrontDisplay` |
 | `vani.storefront.plp.card_badges.right` | Góc trên bên phải ảnh trên thẻ sản phẩm; hỗ trợ nút bấm | Wishlist |
 | `vani.storefront.plp.empty` | Trạng thái danh sách không có sản phẩm; nhận context và listing | Gợi ý tìm kiếm, sản phẩm thay thế |
 | `vani.storefront.brands.before_list` / `vani.storefront.brands.after_list` | Trước điều hướng chữ cái / sau danh sách thương hiệu (0.3.105); args: brandGroups | Nội dung chiến dịch, liên kết bổ sung |
 | `vani.storefront.pdp.before_gallery` | Trước thư viện ảnh; args: product (0.3.105) | Thông báo chiến dịch |
 | `vani.storefront.pdp.after_title` | Dưới tên sản phẩm | Đánh giá sao |
-| `vani.storefront.pdp.badges` | Hàng nhãn dưới tên sản phẩm, nhận dữ liệu `ProductViews::detail` | Nhãn chiến dịch, sắp hết hàng |
-| `vani.storefront.pdp.after_price` | Dưới giá | Trả góp, điểm thưởng dự kiến |
+| `vani.storefront.pdp.badges` | Cạnh các nhãn chung của trang sản phẩm, nhận dữ liệu `ProductViews::detail` | Thứ cần HTML riêng; nhãn chữ dùng `StorefrontDisplay` |
+| `vani.storefront.pdp.after_price` | Dưới giá | Khung ưu đãi có đếm ngược |
 | `vani.storefront.pdp.before_add_to_cart` | Sau giá, trước form thêm giỏ; args: product (0.3.105) | Ưu đãi, thông tin giao hàng |
 | `vani.storefront.pdp.add_to_cart_fields` | Trong form thêm giỏ, trước nút (0.3.4); trường đặt tên `options[<plugin id>][<field>]` (`CartLineOption`); args: product | Khắc tên, bảng size |
 | `vani.storefront.pdp.after_add_to_cart` | Dưới nút thêm giỏ | Bảng size, cam kết đổi trả |
@@ -298,7 +299,7 @@ Danh sách đủ helper của `modules/Extension/PluginServiceProvider.php`; g�
 | Helper | Tác dụng |
 |---|---|
 | `settings($definitions, $presets = [])` | Khai cấu hình toàn cửa hàng (`key`, `label`, `type`, `default`, `options`, `help`, `rules`) → trang cấu hình của plugin sinh form. Kiểu: `string`, `secret` (mã hoá), `text`, `rich_text`, `int`, `money`, `bool`, `select`, `media`. Đọc bằng `Settings::get($pluginId, $key, $default)`. Tự đăng ký quyền `settings.plugin.<plugin id>`; `$presets` là vai trò mẫu được sửa |
-| `storefrontSettings($keys)` | Cài đặt (đã khai ở `settings()`) mà storefront ngoài được đọc: `GET /store` → `features.<tính năng>`. Không nhận kiểu `secret`, `media`. Plugin đang bật có `storefrontRoutes()`, `storefrontPages()`, slot `vani.storefront.*` hay `StorefrontEnricher` luôn có mặt ở `features` (cài đặt rỗng) để headless biết tính năng nào đang bật |
+| `storefrontSettings($keys)` | Cài đặt (đã khai ở `settings()`) mà storefront ngoài được đọc: `GET /store` → `features.<tính năng>`. Không nhận kiểu `secret`, `media`. Plugin đang bật có `storefrontRoutes()`, `storefrontPages()`, slot `vani.storefront.*`, `StorefrontEnricher` hay `StorefrontDisplay` luôn có mặt ở `features` (cài đặt rỗng) để headless biết tính năng nào đang bật |
 | `permissions($permissions, $presets = [])` | Khai quyền vào `PermissionRegistry`; `$presets`: `order_ops`, `marketing`, `content`, `analyst` |
 
 ### 5.3 Admin

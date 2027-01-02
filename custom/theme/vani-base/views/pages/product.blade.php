@@ -88,6 +88,7 @@
                 @unless ($product['in_stock'])
                     <x-vani::product-card-label :text="($product['inventory']['availability_status'] ?? null) === 'not_in_market' ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
                 @endunless
+                @include('theme::partials.badges', ['badges' => $product['badges']])
                 <x-vani::hook-slot name="vani.storefront.pdp.badges" :args="[$product]" class="contents" />
             </div>
             <h1 class="vani-product-title mt-1">{{ $product['name'] }}</h1>
@@ -111,7 +112,8 @@
                 @elseif ($selected !== null)
                     <input type="hidden" name="variant_id" value="{{ $selected['id'] }}" @disabled(! $selected['purchasable'])>
                 @endif
-                {{-- Ngay dưới bộ chọn: bảng size, báo sắp hết hàng… nằm cạnh lựa chọn mà nó giải thích. --}}
+                {{-- Ngay dưới bộ chọn: thông báo theo SKU, bảng size… nằm cạnh lựa chọn mà nó giải thích. --}}
+                @include('theme::partials.notices', ['notices' => $product['notices'], 'variantId' => $selected['id'] ?? null])
                 <x-vani::hook-slot name="vani.storefront.pdp.add_to_cart_fields" :args="[$product]" />
                 {{-- Không CDN: lỗi của lần gửi trước render sẵn; trang cache CDN: JS điền từ /_vani/phien. --}}
                 <p id="vani-variant-error" role="alert" class="text-xs text-danger" data-vani-error-for="variant_id" @unless ($errors->has('variant_id')) hidden @endunless>{{ $errors->first('variant_id') }}</p>

@@ -12,9 +12,11 @@ use Modules\Extension\PluginServiceProvider;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Storefront\Contracts\Data\SlotView;
 use Modules\Storefront\Contracts\StorefrontBlock;
+use Modules\Storefront\Contracts\StorefrontDisplay;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\StorefrontExtras\Database\StorefrontExtrasDemoContent;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerBadgeEnricher;
+use Plugin\StorefrontExtras\Infrastructure\BestsellerDisplay;
 use Plugin\StorefrontExtras\Infrastructure\BestsellerProductEnricher;
 use Plugin\StorefrontExtras\Infrastructure\Bestsellers;
 use Plugin\StorefrontExtras\Infrastructure\Blocks\BrandGridBlock;
@@ -71,9 +73,7 @@ final class StorefrontExtrasServiceProvider extends PluginServiceProvider
         ], [PermissionRegistry::PRESET_MARKETING]);
         $this->contribute(StorefrontEnricher::TAG, BestsellerBadgeEnricher::class);
         $this->contribute(StorefrontEnricher::TAG, BestsellerProductEnricher::class);
-        $badge = fn (array $product): ?SlotView => ($product['extensions'][$this->feature()]['bestseller'] ?? false) === true ? new SlotView('vani-storefront-extras::card-badge') : null;
-        $this->onSlot('vani.storefront.plp.card_badges', $badge);
-        $this->onSlot('vani.storefront.pdp.badges', $badge);
+        $this->contribute(StorefrontDisplay::TAG, BestsellerDisplay::class);
         $this->onSlot('vani.storefront.layout.body_end', fn (): SlotView => new SlotView('vani-storefront-extras::script', ['src' => $this->asset('extras.js')]));
     }
 }

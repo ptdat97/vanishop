@@ -8,6 +8,13 @@ export function readVariantState(form) {
     return states.get(source);
 }
 
+/** Thông báo riêng của từng SKU (`theme::partials.notices`): chỉ hiện câu của SKU đang chọn. */
+function showNotices(form, variantId) {
+    form.querySelectorAll('[data-vani-notice][data-variants]').forEach((notice) => {
+        notice.hidden = !notice.dataset.variants.split(' ').includes(variantId);
+    });
+}
+
 export function mountVariantPickers(root = document) {
     root.querySelectorAll('form[data-variant-form]').forEach((form) => {
         const picker = form.querySelector('[data-variant-picker]');
@@ -29,6 +36,10 @@ export function mountVariantPickers(root = document) {
             error.hidden = false;
             first.querySelector('input, select')?.focus();
         }, { capture: true });
+
+        form.addEventListener('change', ({ target }) => {
+            if (target.name === 'variant_id') showNotices(form, target.value);
+        });
 
         let island;
         const pending = [];

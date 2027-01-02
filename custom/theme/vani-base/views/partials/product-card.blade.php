@@ -16,6 +16,7 @@
                     @unless ($product['in_stock'])
                         <x-vani::product-card-label :text="($product['availability_status'] ?? null) === 'not_in_market' ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
                     @endunless
+                    @include('theme::partials.badges', ['badges' => $product['badges'] ?? []])
                     <x-vani::hook-slot name="vani.storefront.plp.card_badges" :args="[$product]" class="contents" />
                 </div>
                 <x-vani::hook-slot name="vani.storefront.plp.card_badges.right" :args="[$product]" class="pointer-events-auto ms-auto flex max-w-full shrink-0 flex-col items-end gap-1.5" />

@@ -13,6 +13,7 @@
     <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-12 xl:grid-cols-[minmax(0,1fr)_26rem] xl:gap-16">
         {{-- Cột trái: dòng sản phẩm --}}
         <div class="min-w-0">
+            @include('theme::partials.notices', ['notices' => $cart['notices']])
             <x-vani::hook-slot name="vani.storefront.cart.before_lines" :args="[$cart]" />
             {{-- Chọn dòng để thanh toán (§3.8): ô chọn thuộc form này qua thuộc tính form=, JS tự gửi khi đổi. --}}
             <form id="cart-selection" action="{{ vani_route('storefront.cart.select') }}" method="post" class="mb-2 flex items-center gap-4">

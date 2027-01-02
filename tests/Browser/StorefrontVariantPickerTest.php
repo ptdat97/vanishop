@@ -9,11 +9,15 @@ use Modules\Catalog\Application\Media\MediaLibrary;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Contracts\Extensions;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Contracts\Settings;
+use Modules\Storefront\Contracts\StorefrontDisplay;
+use Modules\Storefront\Tests\Feature\Fixtures\SampleDisplay;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
+require_once __DIR__.'/../../modules/Storefront/Tests/Feature/Fixtures/Enrichers.php';
 
 it('chạm bộ chọn thì tải Vue, mỗi trục một hàng; SKU hết hàng khoá nút mua; ảnh, URL, SKU theo lựa chọn; thêm giỏ đúng SKU', function () {
     Storage::fake('public');
@@ -205,5 +209,22 @@ it('ba trục (sản phẩm demo): trục chỉ còn một giá trị thì tự 
         ->click('fieldset[data-option-axis="size"] label:has(input[value="S"])')
         ->assertSeeIn('[data-variant-status]', $sku('BLK-S-SLK'))
         ->assertSeeIn('[data-product-price]', '490.000')
+        ->assertNoJavaScriptErrors();
+});
+
+it('thông báo riêng của SKU hiện, ẩn theo lựa chọn; câu chung luôn hiện (ADR-065)', function () {
+    ['s' => $s, 'm' => $m] = C::store();
+    app(Extensions::class)->contribute(StorefrontDisplay::TAG, SampleDisplay::class, 'vani.cod');
+    $detail = $this->getJson('/api/storefront/v1/products/'.$s->product->slug)->json('data.notices');
+    [$noticeFor] = collect($detail)->firstWhere('code', 'vani.cod.left')['variant_ids'];
+    [$with, $without] = $noticeFor === $s->id ? [$s, $m] : [$m, $s];
+    $size = fn ($variant): string => "label:has(input[name=\"axis[size]\"][value=\"{$variant->valueOf('size')->code}\"])";
+
+    visit("/san-pham/{$s->product->slug}")
+        ->assertVisible('[data-vani-notice="vani.cod.gift"]')
+        ->assertMissing('[data-vani-notice="vani.cod.left"]')
+        ->click($size($with))->assertVisible('[data-vani-notice="vani.cod.left"]')
+        ->click($size($without))->assertMissing('[data-vani-notice="vani.cod.left"]')
+        ->assertVisible('[data-vani-notice="vani.cod.gift"]')
         ->assertNoJavaScriptErrors();
 });

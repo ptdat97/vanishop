@@ -1542,12 +1542,33 @@ interface Modules\Storefront\Contracts\CustomerProductPrices
   forCustomer(array $productIds, int $customerId, string $locale): array
 interface Modules\Storefront\Contracts\CustomerSignIn [experimental]
   signIn(Illuminate\Http\Request $request, string $token, int $customerId): string
+class Modules\Storefront\Contracts\Data\Badge [experimental]
+  const TONES = array (
+  0 => 'neutral',
+  1 => 'primary',
+  2 => 'accent',
+  3 => 'success',
+  4 => 'info',
+  5 => 'warning',
+  6 => 'danger',
+  7 => 'dark',
+)
+  __construct(string $code, string $label, string $tone = 'neutral', ?string $suffix = NULL, ?string $color = NULL, int $order = 100)
 class Modules\Storefront\Contracts\Data\LinkTarget
   __construct(string $type, string $value, array $label = array (
 ))
   static fromArray(array $data): ?self
   toArray(): array
   labelFor(string $locale): ?string
+class Modules\Storefront\Contracts\Data\Notice [experimental]
+  const TONES = array (
+  0 => 'neutral',
+  1 => 'accent',
+  2 => 'success',
+  3 => 'warning',
+  4 => 'danger',
+)
+  __construct(string $code, string $text, string $tone = 'neutral', ?array $variantIds = NULL, int $order = 100)
 class Modules\Storefront\Contracts\Data\SlotView
   __construct(string $view, array $data = array (
 ))
@@ -1591,6 +1612,25 @@ interface Modules\Storefront\Contracts\StorefrontBlock
 interface Modules\Storefront\Contracts\StorefrontBlockConfig [experimental]
   validateConfig(array $config): array
   normalizeConfig(array $config): array
+interface Modules\Storefront\Contracts\StorefrontDisplay [experimental]
+  const TAG = 'vani.storefront.display'
+  const RESOURCES = array (
+  'product_card' => 
+  array (
+    0 => 'Modules\\Storefront\\Contracts\\Data\\Badge',
+  ),
+  'product' => 
+  array (
+    0 => 'Modules\\Storefront\\Contracts\\Data\\Badge',
+    1 => 'Modules\\Storefront\\Contracts\\Data\\Notice',
+  ),
+  'cart' => 
+  array (
+    0 => 'Modules\\Storefront\\Contracts\\Data\\Notice',
+  ),
+)
+  resources(): array
+  display(string $resource, array $items, string $locale): array
 interface Modules\Storefront\Contracts\StorefrontEnricher
   const TAG = 'vani.storefront.enrichers'
   const RESOURCES = array (

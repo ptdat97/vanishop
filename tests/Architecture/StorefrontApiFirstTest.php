@@ -843,6 +843,23 @@ it('R37: mã lỗi trong openapi.json của plugin khai thân theo error.v1 củ
     expect($problems)->toBe([], 'Khai `content.application/json.schema.$ref` tới '.StorefrontApiContract::ERROR_SCHEMA.' (đường dẫn tương đối từ thư mục plugin)');
 });
 
+it('R26: StorefrontDisplay của plugin chạy bộ contract test (ADR-065)', function () {
+    $problems = [];
+    foreach (pluginGlob('vanishop.json') as $manifest) {
+        $dir = dirname($manifest);
+        $tests = implode("\n", array_map('file_get_contents', glob("{$dir}/Tests/Feature/*.php") ?: []));
+        foreach (glob("{$dir}/Infrastructure/*.php") ?: [] as $file) {
+            $class = basename($file, '.php');
+            if (str_contains((string) file_get_contents($file), 'implements StorefrontDisplay')
+                && preg_match("/StorefrontDisplayContract::define\([^;]*{$class}::class/", $tests) !== 1) {
+                $problems[] = basename($dir).": {$class} chưa chạy StorefrontDisplayContract";
+            }
+        }
+    }
+
+    expect($problems)->toBe([]);
+});
+
 it('R37: StorefrontEnricher của plugin công bố schema `extension.<resource>` trong openapi.json và chạy bộ contract test (G47)', function () {
     $problems = [];
     foreach (pluginGlob('vanishop.json') as $manifest) {

@@ -632,6 +632,13 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -740,6 +747,13 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -860,6 +874,13 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -994,6 +1015,13 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -1114,6 +1142,13 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -1248,6 +1283,13 @@ PUT /carts/{cart}/market security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -1375,6 +1417,13 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -1502,6 +1551,13 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -2155,6 +2211,13 @@ GET /content/posts/{slug} security[]
     $.data.products: array
     $.data.products[]: object
     $.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data.products[].badges: array
+    $.data.products[].badges[]: object
+    $.data.products[].badges[].code: string
+    $.data.products[].badges[].color: string|null
+    $.data.products[].badges[].label: string
+    $.data.products[].badges[].suffix: string|null
+    $.data.products[].badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data.products[].brand: object|null
     $.data.products[].brand.id: integer
     $.data.products[].brand.name: string
@@ -2510,6 +2573,13 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data.lines[].unit_price.currency: string
     $.data.lines[].unit_price.formatted: string
     $.data.lines[].variant_id: integer
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.payable_line_ids: array
     $.data.payable_line_ids[]: integer
     $.data.promotion_hints: array optional
@@ -6220,6 +6290,13 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]^extras_featured_collection.data.products: array
     $.data[]^extras_featured_collection.data.products[]: object
     $.data[]^extras_featured_collection.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^extras_featured_collection.data.products[].badges: array
+    $.data[]^extras_featured_collection.data.products[].badges[]: object
+    $.data[]^extras_featured_collection.data.products[].badges[].code: string
+    $.data[]^extras_featured_collection.data.products[].badges[].color: string|null
+    $.data[]^extras_featured_collection.data.products[].badges[].label: string
+    $.data[]^extras_featured_collection.data.products[].badges[].suffix: string|null
+    $.data[]^extras_featured_collection.data.products[].badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data[]^extras_featured_collection.data.products[].brand: object|null
     $.data[]^extras_featured_collection.data.products[].brand.id: integer
     $.data[]^extras_featured_collection.data.products[].brand.name: string
@@ -6299,6 +6376,13 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]^extras_product_rail.data.products: array
     $.data[]^extras_product_rail.data.products[]: object
     $.data[]^extras_product_rail.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^extras_product_rail.data.products[].badges: array
+    $.data[]^extras_product_rail.data.products[].badges[]: object
+    $.data[]^extras_product_rail.data.products[].badges[].code: string
+    $.data[]^extras_product_rail.data.products[].badges[].color: string|null
+    $.data[]^extras_product_rail.data.products[].badges[].label: string
+    $.data[]^extras_product_rail.data.products[].badges[].suffix: string|null
+    $.data[]^extras_product_rail.data.products[].badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data[]^extras_product_rail.data.products[].brand: object|null
     $.data[]^extras_product_rail.data.products[].brand.id: integer
     $.data[]^extras_product_rail.data.products[].brand.name: string
@@ -6355,6 +6439,13 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]^extras_product_tabs.data.tabs[].products: array
     $.data[]^extras_product_tabs.data.tabs[].products[]: object
     $.data[]^extras_product_tabs.data.tabs[].products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^extras_product_tabs.data.tabs[].products[].badges: array
+    $.data[]^extras_product_tabs.data.tabs[].products[].badges[]: object
+    $.data[]^extras_product_tabs.data.tabs[].products[].badges[].code: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].badges[].color: string|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].badges[].label: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].badges[].suffix: string|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data[]^extras_product_tabs.data.tabs[].products[].brand: object|null
     $.data[]^extras_product_tabs.data.tabs[].products[].brand.id: integer
     $.data[]^extras_product_tabs.data.tabs[].products[].brand.name: string
@@ -6507,6 +6598,13 @@ GET /pages/home security[none,customerBearer,firstPartySession]
     $.data[]^product_grid.data.products: array
     $.data[]^product_grid.data.products[]: object
     $.data[]^product_grid.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^product_grid.data.products[].badges: array
+    $.data[]^product_grid.data.products[].badges[]: object
+    $.data[]^product_grid.data.products[].badges[].code: string
+    $.data[]^product_grid.data.products[].badges[].color: string|null
+    $.data[]^product_grid.data.products[].badges[].label: string
+    $.data[]^product_grid.data.products[].badges[].suffix: string|null
+    $.data[]^product_grid.data.products[].badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data[]^product_grid.data.products[].brand: object|null
     $.data[]^product_grid.data.products[].brand.id: integer
     $.data[]^product_grid.data.products[].brand.name: string
@@ -6633,6 +6731,13 @@ GET /products security[none,customerBearer,firstPartySession]
     $.data: array
     $.data[]: object
     $.data[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[].badges: array
+    $.data[].badges[]: object
+    $.data[].badges[].code: string
+    $.data[].badges[].color: string|null
+    $.data[].badges[].label: string
+    $.data[].badges[].suffix: string|null
+    $.data[].badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data[].brand: object|null
     $.data[].brand.id: integer
     $.data[].brand.name: string
@@ -6759,6 +6864,13 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.attributes[].value: string|boolean|array|null
     $.data.attributes[].value[]: string|null
     $.data.attributes[].value_label: string|null
+    $.data.badges: array
+    $.data.badges[]: object
+    $.data.badges[].code: string
+    $.data.badges[].color: string|null
+    $.data.badges[].label: string
+    $.data.badges[].suffix: string|null
+    $.data.badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data.brand: object|null
     $.data.brand.id: integer
     $.data.brand.name: string
@@ -6788,6 +6900,13 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.links[].products: array
     $.data.links[].products[]: object
     $.data.links[].products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data.links[].products[].badges: array
+    $.data.links[].products[].badges[]: object
+    $.data.links[].products[].badges[].code: string
+    $.data.links[].products[].badges[].color: string|null
+    $.data.links[].products[].badges[].label: string
+    $.data.links[].products[].badges[].suffix: string|null
+    $.data.links[].products[].badges[].tone: string enum[neutral,primary,accent,success,info,warning,danger,dark]
     $.data.links[].products[].brand: object|null
     $.data.links[].products[].brand.id: integer
     $.data.links[].products[].brand.name: string
@@ -6849,6 +6968,13 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.meta_description: string|null optional
     $.data.meta_title: string|null optional
     $.data.name: string|null
+    $.data.notices: array
+    $.data.notices[]: object
+    $.data.notices[].code: string
+    $.data.notices[].text: string
+    $.data.notices[].tone: string enum[neutral,accent,success,warning,danger]
+    $.data.notices[].variant_ids: array|null
+    $.data.notices[].variant_ids[]: integer
     $.data.options: array
     $.data.options[]: object
     $.data.options[].code: string
