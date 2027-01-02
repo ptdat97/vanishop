@@ -2145,7 +2145,7 @@ class Modules\Shared\Contracts\Data\SettingDefinition
 )
   __construct(string $namespace, string $key, string $label, string $type = 'string', mixed $default = NULL, array $options = array (
 ), ?string $help = NULL, ?string $optionsFromTag = NULL, array $rules = array (
-), ?Modules\Shared\Contracts\Data\SettingGroup $group = NULL)
+), ?Modules\Shared\Contracts\Data\SettingGroup $group = NULL, ?string $permission = NULL)
 enum Modules\Shared\Contracts\Data\SettingGroup
   const Store = \Modules\Shared\Contracts\Data\SettingGroup::Store
   const Appearance = \Modules\Shared\Contracts\Data\SettingGroup::Appearance

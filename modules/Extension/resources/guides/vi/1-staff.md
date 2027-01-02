@@ -17,6 +17,8 @@ Owner tạo tài khoản ở **Nhân viên** và chọn vai trò. Có 4 vai trò
 | **Nội dung** | Sản phẩm, danh mục, ảnh, giao diện cửa hàng, trang/bài viết | Sửa giá |
 | **Phân tích dữ liệu** | Xem đơn, khách, sản phẩm, tồn, giá, khuyến mãi, báo cáo; xuất Excel | Mọi thao tác ghi; liên hệ khách bị che |
 
+**Cửa hàng ít người:** một nhân viên được gán nhiều vai trò, quyền cộng dồn. Muốn ai vào Admin cũng mở được **Khách hàng** thì Owner bật **Cài đặt → Bán hàng & thuế → Mọi nhân viên xem được khách hàng**; SĐT/email vẫn bị che với người không có quyền xem liên hệ khách.
+
 Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ Owner làm, hoặc Owner tạo vai trò riêng (ví dụ "Quản lý cửa hàng" = Vận hành đơn + các quyền dưới):
 
 - Hoàn tiền (**Thanh toán**) và hoàn tất đổi/trả có hoàn tiền (**Đổi/trả**).

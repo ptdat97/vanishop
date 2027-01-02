@@ -69,6 +69,10 @@ return [
         'service_notes' => 'Ghi chú chăm sóc khách hàng',
         'service_note' => 'Ghi chú',
     ],
+    'staff_view_all' => [
+        'label' => 'Mọi nhân viên xem được khách hàng',
+        'help' => 'Dành cho cửa hàng ít người, một người làm nhiều việc. Bật thì ai vào được Admin cũng mở được mục Khách hàng, không cần sửa từng vai trò. Tên, số điện thoại, email vẫn bị che với người không có quyền xem liên hệ khách. Chỉ người quản lý nhân viên đổi được.',
+    ],
     'phone_login' => [
         'label' => 'Đăng nhập bằng mã gửi tới số điện thoại',
         'help' => 'Khách nhập số điện thoại, nhận mã và đăng nhập không cần mật khẩu; số chưa có tài khoản thì được tạo tài khoản sau khi nhập đúng mã. Cần plugin gửi được mã tới số điện thoại; chưa có thì lựa chọn này không hiện với khách.',

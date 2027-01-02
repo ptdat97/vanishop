@@ -14,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 use Modules\Extension\Contracts\Extensions;
 use Modules\Extension\Contracts\SettingPermissions;
 use Modules\Identity\Contracts\AuditLogger;
+use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Shared\Application\StoreLanguages;
 use Modules\Shared\Contracts\Data\SettingDefinition;
 use Modules\Shared\Contracts\Data\SettingGroup;
@@ -34,6 +35,7 @@ final class SettingsAdmin
         private readonly Settings $settings,
         private readonly Extensions $extensions,
         private readonly AuditLogger $audit,
+        private readonly PermissionRegistry $permissions,
     ) {}
 
     /**
@@ -120,7 +122,9 @@ final class SettingsAdmin
                 'value' => $secret ? null : $value,
                 'effective' => $secret ? null : $this->settings->get($namespace, $definition->key),
                 // Ô bí mật (mật khẩu, khoá API) chỉ người có toàn quyền cài đặt sửa được.
-                'editable' => (! $secret && ! $this->isStorefrontRoutingField($definition)) || $this->canEditSecrets(),
+                'editable' => ((! $secret && ! $this->isStorefrontRoutingField($definition)) || $this->canEditSecrets()) && $this->holdsFieldPermission($definition),
+                // Tên quyền còn thiếu của ô khai quyền riêng, để giao diện nói đúng lý do khoá ô.
+                'missing_permission' => $this->holdsFieldPermission($definition) ? null : ($this->permissions->all()[$definition->permission] ?? $definition->permission),
             ] + ($storefrontKeys && $this->canEditSecrets() ? ['storefront_keys' => array_map(fn (string $hash): array => [
                 'id' => StorefrontKeys::id($hash),
                 'last_used_at' => StorefrontKeys::lastUsed($hash),
@@ -198,6 +202,11 @@ final class SettingsAdmin
         return ! $this->isStorefrontRoutingField($definition) || $this->canManage('core', SettingGroup::Store);
     }
 
+    private function holdsFieldPermission(SettingDefinition $definition): bool
+    {
+        return $definition->permission === null || Gate::allows($definition->permission);
+    }
+
     private function isStorefrontRoutingField(SettingDefinition $definition): bool
     {
         return $definition->namespace === 'core' && in_array($definition->key, [
@@ -206,7 +215,8 @@ final class SettingsAdmin
     }
 
     /**
-     * Từng khoá gửi lên phải thuộc nhóm/plugin người dùng sửa được; ô bí mật có giá trị mới cần `settings.manage`.
+     * Từng khoá gửi lên phải thuộc nhóm/plugin người dùng sửa được; ô bí mật có giá trị mới cần `settings.manage`; ô khai
+     * `permission` cần thêm quyền đó.
      *
      * @param  array<string, mixed>  $values
      *
@@ -219,7 +229,7 @@ final class SettingsAdmin
                 continue;
             }
             $group = $this->isStorefrontRoutingField($definition) ? SettingGroup::Store : ($definition->group ?? SettingGroup::Other);
-            if (! $this->canManage($namespace, $group)) {
+            if (! $this->canManage($namespace, $group) || ! $this->holdsFieldPermission($definition)) {
                 throw new AuthorizationException;
             }
             if ($this->isStorefrontRoutingField($definition) && ! $this->canEditSecrets()) {

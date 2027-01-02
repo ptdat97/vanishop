@@ -29,6 +29,7 @@ export type SettingField = {
     effective: unknown;
     storefront_keys?: StorefrontKey[];
     editable?: boolean;
+    missing_permission?: string | null;
 };
 
 /** Form cấu hình theo SettingDefinition — dùng ở Admin → Cài đặt và trang cấu hình riêng của plugin. */
@@ -164,7 +165,7 @@ async function revoke(key: StorefrontKey): Promise<void> {
                 <p v-if="generatedKeyField === field.key" class="mt-2 text-xs text-slate-500">
                     {{ t('extension::admin.settings_form.storefront_key_copy_before_save') }}
                 </p>
-                <p v-if="field.editable === false" class="text-xs text-slate-500" data-setting-locked>{{ t('extension::admin.settings_form.secret_needs_permission') }}</p>
+                <p v-if="field.editable === false" class="text-xs text-slate-500" data-setting-locked>{{ field.missing_permission ? t('extension::admin.settings_form.needs_permission', { permission: field.missing_permission }) : t('extension::admin.settings_form.secret_needs_permission') }}</p>
                 <p v-if="form.errors[`values.${field.key}`]" class="text-xs text-red-600">{{ form.errors[`values.${field.key}`] }}</p>
             </div>
             <ul v-if="field.storefront_keys?.length" class="space-y-2" data-storefront-keys>

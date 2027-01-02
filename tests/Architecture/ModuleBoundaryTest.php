@@ -218,7 +218,7 @@ it('R26: mỗi điểm mở rộng có TAG có cài đặt thật trong Core ho�
  * biết — chỉ được ngắn lại.
  */
 const CONTRACTS_WITHOUT_OUTSIDE_USER = [
-    'Modules\\Identity\\Contracts\\Authorizer', 'Modules\\Integration\\Contracts\\ExternalReferences', 'Modules\\Integration\\Contracts\\Inbox',
+    'Modules\\Integration\\Contracts\\ExternalReferences', 'Modules\\Integration\\Contracts\\Inbox',
     'Modules\\Integration\\Contracts\\IntegrationEvents', 'Modules\\Storefront\\Contracts\\LinkResolver',
 ];
 

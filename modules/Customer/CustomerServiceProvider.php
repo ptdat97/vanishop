@@ -33,6 +33,7 @@ use Modules\Customer\Application\OtpSenders\EmailOtpSender;
 use Modules\Customer\Application\OtpSenders\LogOtpSender;
 use Modules\Customer\Application\OtpService;
 use Modules\Customer\Application\RegistrationConsents;
+use Modules\Customer\Application\SharedCustomerViewAuthorizer;
 use Modules\Customer\Console\ReplayProfileEventsCommand;
 use Modules\Customer\Contracts\CustomerAccounts;
 use Modules\Customer\Contracts\CustomerApiSignIn;
@@ -53,6 +54,7 @@ use Modules\Extension\Contracts\Requirement;
 use Modules\Extension\Facades\Hook;
 use Modules\Identity\Contracts\AdminNavigation;
 use Modules\Identity\Contracts\AuditSubjects;
+use Modules\Identity\Contracts\Authorizer;
 use Modules\Identity\Contracts\Data\AuditSubject;
 use Modules\Identity\Contracts\PermissionRegistry;
 use Modules\Ordering\Contracts\Data\OrderDetail;
@@ -85,6 +87,7 @@ final class CustomerServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(Customers::class, CustomerService::class);
+        $this->app->extend(Authorizer::class, fn (Authorizer $roles, Application $app): Authorizer => new SharedCustomerViewAuthorizer($roles, $app->make(Settings::class)));
         $this->app->bind(CustomerDirectory::class, CustomerDirectoryService::class);
         // Màn hình Admin của module mở cho plugin thêm form/cột/lọc/thao tác/tab (ADR-030).
         $this->app->make(AdminScreen::class)->declareResource('customer');
@@ -128,6 +131,11 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $this->app->make(Settings::class)->define(new SettingDefinition(
             'core', AuthService::PHONE_LOGIN_SETTING, 'customer::texts.phone_login.label', 'bool', false,
             help: 'customer::texts.phone_login.help', group: SettingGroup::Sales,
+        ));
+        // Bật là cấp quyền cho mọi nhân viên nên cần quyền quản lý nhân viên, không chỉ quyền của nhóm cài đặt.
+        $this->app->make(Settings::class)->define(new SettingDefinition(
+            'core', SharedCustomerViewAuthorizer::SETTING, 'customer::texts.staff_view_all.label', 'bool', false,
+            help: 'customer::texts.staff_view_all.help', group: SettingGroup::Sales, permission: 'staff.manage',
         ));
         $permissions->register('customers.view', 'customer::texts.customer_service_provider.view_customers_owner_level', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING, PermissionRegistry::PRESET_ANALYST]);
         $permissions->register('customers.merge', 'customer::texts.customer_service_provider.merge_duplicate_customers', [PermissionRegistry::PRESET_ORDER_OPS]);

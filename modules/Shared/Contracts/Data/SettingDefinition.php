@@ -37,5 +37,7 @@ final readonly class SettingDefinition
         public array $rules = [],
         /** Nhóm trên Admin → Cài đặt hệ thống (chỉ namespace `core`; null = Khác). */
         public ?SettingGroup $group = null,
+        /** Quyền phải có thêm để sửa ô này, ngoài quyền của nhóm/plugin (vd. ô có tác dụng cấp quyền cho nhân viên). */
+        public ?string $permission = null,
     ) {}
 }

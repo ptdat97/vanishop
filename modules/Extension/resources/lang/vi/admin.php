@@ -108,6 +108,7 @@ return [
         'no' => 'Không',
         'no_settings' => 'Không có cấu hình nào.',
         'not_set' => 'Chưa đặt',
+        'needs_permission' => 'Cần thêm quyền “:permission” để đổi ô này.',
         'secret_needs_permission' => 'Chỉ người có toàn quyền cài đặt đổi được ô này.',
         'storefront_key_add' => 'Thêm khóa máy chủ',
         'storefront_key_generate' => 'Tạo khóa',

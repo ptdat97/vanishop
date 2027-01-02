@@ -69,6 +69,10 @@ return [
         'service_notes' => 'Customer service notes',
         'service_note' => 'Note',
     ],
+    'staff_view_all' => [
+        'label' => 'All staff can view customers',
+        'help' => 'For small teams where one person covers several jobs. When on, anyone who can open the admin can open Customers, with no role changes. Names, phone numbers and emails stay masked for staff without the contact details permission. Only people who manage staff can change this.',
+    ],
     'phone_login' => [
         'label' => 'Sign in with a code sent to the phone number',
         'help' => 'Customers enter their phone number, receive a code and sign in without a password; a number without an account gets one after the correct code is entered. Needs a plugin that can send codes to phone numbers; without one the option stays hidden from customers.',
