@@ -356,8 +356,6 @@ it('khách vãng lai: vỏ trang, catalog, địa chỉ, giỏ, checkout, đơn,
     assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/market", ['country' => 'VN'], $headers)->assertOk(), '/carts/{cart}/market', 'PUT');
     assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/selection", ['line_ids' => [$lineId]], $headers)->assertOk(), '/carts/{cart}/selection', 'PUT');
     assertStorefrontContract($this->putJson("{$this->api}/carts/{$cart}/vouchers", ['voucher_codes' => ['KHONG-CO']], $headers)->assertOk(), '/carts/{cart}/vouchers', 'PUT');
-    assertStorefrontContract($this->getJson("{$this->api}/cart-link?items={$this->s->id}:1,999999:1&voucher=KHONG-CO")->assertOk(), '/cart-link', 'GET');
-    assertStorefrontContract($this->postJson("{$this->api}/carts/{$cart}/link", ['items' => "{$this->s->id}:1,999999:1", 'voucher' => 'KHONG-CO'], $headers)->assertOk(), '/carts/{cart}/link', 'POST');
     // Mã sai không được lưu, không có giảm tự động → tóm tắt giảm giá null (khoá vẫn có ở lệnh xem giỏ, 0.5.166).
     expect($get("/carts/{$cart}", '/carts/{cart}', $headers)->json('data'))->toHaveKey('discount_summary', null);
     assertStorefrontContract($this->postJson("{$this->api}/checkout/{$cart}/quote", C::orderPayload(), $headers)->assertOk(), '/checkout/{cart}/quote', 'POST');

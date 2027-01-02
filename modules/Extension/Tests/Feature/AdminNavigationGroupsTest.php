@@ -28,17 +28,13 @@ it('mục có nhóm; chỉ nhóm có mục được phép mới gửi xuống; m
         ->where('navigationGroups.0.label', 'Bán hàng'));
 });
 
-it('nhóm Khách hàng gồm Danh sách khách hàng, Nhóm khách hàng, Link giỏ hàng; mỗi mục theo quyền riêng', function (array $permissions, array $keys) {
-    $staff = StaffUser::factory()->withPermissions(['admin.access', ...$permissions])->create();
+it('nhóm Khách hàng gồm Danh sách khách hàng, Nhóm khách hàng', function () {
+    $staff = StaffUser::factory()->withPermissions(['admin.access', 'customers.view'])->create();
 
     $this->actingAs($staff, 'staff')->get('/admin')->assertInertia(fn (Assert $page) => $page
-        ->where('navigation', fn (mixed $items) => collect($items)->where('group', 'customers')->pluck('key')->values()->all() === $keys)
+        ->where('navigation', fn (mixed $items) => collect($items)->where('group', 'customers')->pluck('key')->values()->all() === ['customers', 'customer-groups'])
         ->where('navigationGroups.0.label', 'Khách hàng'));
-})->with([
-    'đủ quyền' => [['customers.view', 'storefront.cart_links'], ['customers', 'customer-groups', 'cart-links']],
-    'chỉ xem khách' => [['customers.view'], ['customers', 'customer-groups']],
-    'chỉ tạo link' => [['storefront.cart_links'], ['cart-links']],
-]);
+});
 
 it('mục khai báo nhóm chưa đăng ký rơi vào nhóm "Mở rộng"', function () {
     app(AdminNavigation::class)->add('test-x', 'Mục thử', 'admin.dashboard', 'admin.access', 860, group: 'khong-co');

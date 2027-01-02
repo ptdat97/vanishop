@@ -30,7 +30,6 @@ const STOREFRONT_API_PAIRS = [
     'storefront.cart.remove' => ['api.storefront.v1.carts.lines.destroy'],
     'storefront.cart.select' => ['api.storefront.v1.carts.selection'],
     'storefront.cart.voucher' => ['api.storefront.v1.carts.vouchers'],
-    'storefront.cart.link.add' => ['api.storefront.v1.carts.link'],
     'storefront.checkout.store' => ['api.storefront.v1.checkout.quote', 'api.storefront.v1.checkout.orders.store'],
     'storefront.order.received' => ['api.storefront.v1.orders.received'],
     'storefront.order.pay' => ['api.storefront.v1.orders.payment.retry'],
@@ -78,7 +77,7 @@ const STOREFRONT_API_PENDING = [
  * @var list<string>
  */
 const STOREFRONT_SHARED_INPUT = [
-    'storefront.cart.add', 'storefront.cart.update', 'storefront.cart.select', 'storefront.cart.voucher', 'storefront.cart.link.add',
+    'storefront.cart.add', 'storefront.cart.update', 'storefront.cart.select', 'storefront.cart.voucher',
     'storefront.checkout.store', 'storefront.order.returns.store',
     'storefront.account.profile.update', 'storefront.account.password.update', 'storefront.account.marketing.update',
     'storefront.account.register.store', 'storefront.account.register.otp.verify', 'storefront.account.password.update-forgotten',
@@ -385,7 +384,6 @@ const STOREFRONT_API_READ_PAIRS = [
     'storefront.search' => ['api.storefront.v1.products.index', 'api.storefront.v1.search.suggestions'],
     'storefront.product' => ['api.storefront.v1.products.show'],
     'storefront.cart' => ['api.storefront.v1.carts.show', 'api.storefront.v1.me.cart'],
-    'storefront.cart.link' => ['api.storefront.v1.cart-link.show'],
     'storefront.checkout' => ['api.storefront.v1.carts.show', 'api.storefront.v1.me.addresses.index', 'api.storefront.v1.address.regions'],
     'storefront.order' => ['api.storefront.v1.orders.show', 'api.storefront.v1.payments.show'],
     'storefront.track' => ['api.storefront.v1.orders.track'],
@@ -531,10 +529,6 @@ const STOREFRONT_VIEW_DATA = [
         'cart' => 'CartPresenter',
         'voucher' => 'CartVoucher',
         'discountSummary' => 'CartVoucher',
-    ],
-    'storefront.cart.link' => [
-        'link' => 'CartLink',
-        'fields' => 'view-only: tham số của link gửi lại trong form thêm vào giỏ',
     ],
     'storefront.checkout' => [
         'quote' => 'CheckoutPresenter',

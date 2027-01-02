@@ -33,7 +33,7 @@ Các quyền **không nằm trong vai trò mẫu nào** — mặc định chỉ 
 
 ## 2. Việc mỗi ngày
 
-<!-- admin: admin.dashboard, admin.orders.home, admin.fulfillment.home, admin.storefront.cart-links.index, admin.customers.index -->
+<!-- admin: admin.dashboard, admin.orders.home, admin.fulfillment.home, admin.customers.index -->
 
 Có đơn mới thì cửa hàng nhận email, bấm link trong email để mở đơn (Owner đặt địa chỉ nhận ở **Cài đặt** → **Đơn hàng & đổi trả** → **Email nhận báo đơn mới**). Ở cùng chỗ đó đặt được email nhận báo **yêu cầu đổi/trả** và **khoản hoàn chờ chuyển**; email báo **hàng sắp hết** đặt ở **Cài đặt** → **Tồn kho**.
 
@@ -49,16 +49,6 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 | Khi shipper lấy hàng | **Đã bàn giao cho hãng** các đơn đã có mã | |
 | Cuối ngày | Cập nhật trạng thái giao/hoàn theo trang của hãng; xử lý **Sự cố giao hàng**, **Đổi/trả** | Hoàn tiền đang chờ; đối soát lệch |
 | Khi hãng gửi bảng kê COD | Giao hàng → **Đối soát COD** | Kiểm tổng tiền về tài khoản |
-
-### Gửi khách link giỏ hàng
-
-Khi tư vấn qua tin nhắn, thay vì gửi từng sản phẩm:
-
-1. Mở **Khách hàng → Link giỏ hàng**, tìm từng món theo tên hoặc SKU, sửa số lượng (tối đa 10 món).
-2. Nhập mã giảm giá nếu có. Trang báo ngay nếu mã chưa dùng được cho các món này.
-3. Bấm **Chép link** rồi gửi cho khách.
-
-Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Link **không giữ giá và không giữ hàng**: khách mở muộn sẽ thấy giá và tình trạng hàng lúc đó. Đừng gửi mã chỉ dành cho nội bộ, vì ai có link cũng thấy mã.
 
 ### Tìm nhóm khách để chăm sóc
 

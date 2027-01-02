@@ -447,6 +447,7 @@ Việc trước khi mở bán (máy chủ, nhân viên chạy thử, nội dung,
 
 | Việc | Cửa hàng đang làm thế nào | Xét lại khi |
 |---|---|---|
+| Link mở sẵn giỏ nhiều món kèm mã giảm giá (đã làm, Owner gỡ 2027-01-02) | Gửi link từng sản phẩm, khách tự thêm vào giỏ và nhập mã | Owner yêu cầu lại |
 | Ghim vị trí sản phẩm trong danh mục | Mẫu mới tự đứng đầu; nhóm hàng muốn đẩy thì dùng bộ sưu tập | Nhân viên thường xuyên cần xếp tay |
 | Chuyển mã video (L24) | Tải MP4/WebM đã xuất sẵn; ảnh bìa tự chụp khi tải lên Thư viện | Video tải lên không chạy được trên máy khách |
 | Điều kiện bộ sưu tập do plugin góp (L108) | Điều kiện sẵn có của Core, thêm/loại tay theo mã | Có plugin cần |

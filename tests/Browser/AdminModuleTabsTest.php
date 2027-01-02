@@ -22,16 +22,16 @@ it('Vai trò: tab đang mở, sidebar sáng "Nhân viên", bấm tab về danh s
 });
 
 it('nhóm Khách hàng trên sidebar tự mở ở trang con và chỉ sáng đúng trang đang xem', function () {
-    $this->actingAs(T::staff(['admin.access', 'customers.view', 'storefront.cart_links']), 'staff');
+    $this->actingAs(T::staff(['admin.access', 'customers.view']), 'staff');
 
     $page = visit('/admin/customer-groups')
         ->assertNotPresent('[data-module-tabs]')
         ->assertVisible('#nav-group-customers a[aria-current="page"][href$="/admin/customer-groups"]')
         ->assertNotPresent('#nav-group-customers a[aria-current="page"][href$="/admin/customers"]');
 
-    $page->click('#nav-group-customers a[href$="/admin/storefront/cart-links"]')
-        ->assertPathIs('/admin/storefront/cart-links')
-        ->assertVisible('#nav-group-customers a[aria-current="page"][href$="/admin/storefront/cart-links"]')
+    $page->click('#nav-group-customers a[href$="/admin/customers"]')
+        ->assertPathIs('/admin/customers')
+        ->assertVisible('#nav-group-customers a[aria-current="page"][href$="/admin/customers"]')
         ->assertNoJavaScriptErrors();
     $page->screenshot(filename: 'admin-customers-group');
 });

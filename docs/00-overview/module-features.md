@@ -1,14 +1,14 @@
 # Tính năng theo module
 
-> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-26, Core `0.5.248`. Liệt kê **tính năng người dùng thấy được** của 17 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
+> Trạng thái: **Implemented** — tài liệu mô tả code, đối chiếu ngày 2026-12-26 (số route đếm lại 2027-01-02), Core `0.5.248`. Liệt kê **tính năng người dùng thấy được** của 17 module trong `modules/`: màn hình Admin, trang/endpoint storefront, lệnh Artisan, job theo lịch và phản ứng với event của module khác. Contract, bảng sở hữu và bất biến nằm ở `modules/<Tên>/README.md`; nghiệp vụ chi tiết ở tài liệu domain được dẫn link trong từng mục. Mức hoàn thiện tổng hợp: [status](status.md).
 
 ## Cách đọc và đếm lại
 
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 178 route của plugin, 37 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 740 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 557 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Route (không tính vendor, gồm 190 route của plugin, 40 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 769 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 576 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 57 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin-base/` (hệ thống) và `custom/plugin/` (tuỳ chọn) | 6 + 33 | `php artisan vani:plugin:list` |
 
@@ -28,7 +28,7 @@
 | 1 | Pricing | Bảng giá, giá hàng loạt, hạn mức giá | 24 route | giá thành viên | [catalog-pricing](../03-domains/catalog-pricing.md) |
 | 1 | Inventory | Tồn kho, giữ hàng, phiếu nhập, kiểm kê | 30 route | tồn bán được trên PDP | [inventory](../08-inventory/inventory.md) |
 | 1 | Promotion | Khuyến mãi, mã giảm giá, chiến dịch | 17 route | áp mã vào giỏ | [promotion](../03-domains/promotion.md) |
-| 1 | Cart | Giỏ theo token, gộp giỏ, link giỏ dựng sẵn, giỏ bỏ quên | — | giỏ hàng | [cart-checkout](../03-domains/cart-checkout.md) |
+| 1 | Cart | Giỏ theo token, gộp giỏ, giỏ bỏ quên | — | giỏ hàng | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Checkout | Báo giá, đặt hàng idempotent, đơn thay thế | — | thanh toán | [cart-checkout](../03-domains/cart-checkout.md) |
 | 1 | Customer | Tài khoản, địa chỉ, consent, nhóm, gộp/ẩn danh | 10 route | 30 endpoint `auth`/`me` + trang tài khoản | [customer](../03-domains/customer.md) |
 | 1 | Ordering | Đơn hàng, máy trạng thái, xác nhận, sửa đơn trước khi giao, huỷ, in phiếu | 27 route | xem/huỷ/tra cứu đơn | [order](../09-order/order.md) |
@@ -37,7 +37,7 @@
 | 1 | Returns | Đổi/trả, duyệt, nhận hàng, hoàn tiền, đổi hàng | 16 route | gửi/huỷ yêu cầu, ảnh | [order §7](../09-order/order.md#7-returns-rma) |
 | 1 | Notification | Mẫu tin, gửi bất đồng bộ, nhật ký, gửi lại tin lỗi, email thử | 7 route | — | [notification](../03-domains/notification.md) |
 | 1 | Integration | Outbox/inbox, event feed, webhook, API v1 (đóng băng) | 3 route | 5 endpoint `/api/integration/v1` | [integration-platform](../11-integration/integration-platform.md) |
-| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 18 route | 190 route (SSR `vi` + `en`, 49 endpoint API) | [storefront](../14-storefront/storefront.md) |
+| 1 | Storefront | Trang SSR, theme, menu, Builder trang chủ, SEO, page cache | 18 route | 190 route (SSR `vi` + `en`, 48 endpoint API) | [storefront](../14-storefront/storefront.md) |
 
 ## Vòng 0 — Microkernel
 
@@ -158,7 +158,6 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Nhóm | Tính năng | Route / lệnh |
 |---|---|---|
 | Giỏ hàng | Tạo giỏ theo token (`X-Vani-Cart-Token`), thêm/sửa/xoá dòng, chọn dòng để thanh toán, tuỳ chọn dòng do plugin chuẩn hoá | `POST /carts`, `/carts/{cart}/lines*`, `PUT /carts/{cart}/selection`; Blade `gio-hang*` |
-| Link giỏ dựng sẵn | Nhân viên chọn món và mã giảm giá, gửi khách link; khách xem rồi tự thêm vào giỏ | Admin `storefront/cart-links*`; `GET /cart-link`, `POST /carts/{cart}/link`; Blade `gio-hang/link` |
 | Đổi thị trường | Giỏ tính lại giá theo tiền tệ của nơi giao, báo món chưa bán ở đó | `PUT /carts/{cart}/market` |
 | Gộp giỏ | Gộp giỏ khách vãng lai vào giỏ tài khoản khi đăng nhập | `POST /auth/login` (`cart_id`), `GET /me/cart` |
 | Giỏ bỏ quên | Phát `CartAbandoned` (plugin `vani.abandoned-cart` gửi nhắc) | `vani:cart:detect-abandoned` (5 phút) |

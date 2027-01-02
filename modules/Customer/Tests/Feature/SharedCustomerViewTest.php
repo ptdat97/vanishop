@@ -16,18 +16,18 @@ beforeEach(function () {
 });
 
 it('mặc định tắt: nhân viên không có customers.view không mở được Khách hàng', function () {
-    ($this->as)(['admin.access', 'storefront.cart_links']);
+    ($this->as)(['admin.access']);
 
     $this->get('/admin/customers')->assertForbidden();
 });
 
 it('bật: nhân viên thấy mục Khách hàng với đủ các trang con, không có thêm quyền nào khác', function () {
     app(Settings::class)->set('core', SharedCustomerViewAuthorizer::SETTING, true);
-    $staff = StaffUser::factory()->withPermissions(['admin.access', 'storefront.cart_links'])->create();
+    $staff = StaffUser::factory()->withPermissions(['admin.access'])->create();
     $this->actingAs($staff, 'staff');
 
     $this->get('/admin/customers')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('navigation', fn (mixed $items) => collect($items)->where('group', 'customers')->pluck('key')->values()->all() === ['customers', 'customer-groups', 'cart-links']));
+        ->where('navigation', fn (mixed $items) => collect($items)->where('group', 'customers')->pluck('key')->values()->all() === ['customers', 'customer-groups']));
     foreach (['customers.pii', 'customers.merge', 'customers.export', 'orders.view'] as $permission) {
         expect($staff->can($permission))->toBeFalse($permission);
     }

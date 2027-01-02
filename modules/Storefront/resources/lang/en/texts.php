@@ -74,8 +74,6 @@ return [
         'keys_help' => 'Add a random 64-digit hexadecimal key. Configure the same key as a server secret in Next.js.',
     ],
     'storefront_service_provider' => [
-        'cart_links' => 'Cart links',
-        'create_cart_links' => 'Create cart links for customers',
         'content_design' => 'Content & design',
         'design_tokens_json' => 'Design tokens (JSON)',
         'edit_storefront_design_home_page' => 'Edit the storefront design (home page, menus, header & footer)',

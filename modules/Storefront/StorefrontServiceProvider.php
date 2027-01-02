@@ -73,7 +73,6 @@ use Modules\Storefront\Contracts\MenuLinks;
 use Modules\Storefront\Contracts\PageSeo;
 use Modules\Storefront\Contracts\ProductCards;
 use Modules\Storefront\Contracts\SharedPageData;
-use Modules\Storefront\Http\Controllers\Admin\CartLinkController;
 use Modules\Storefront\Http\LocalizedPaths;
 use Modules\Storefront\Http\Middleware\PublicApiCache;
 use Modules\Storefront\Http\Middleware\PublicPageCache;
@@ -144,10 +143,8 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
     {
         $this->app->make(Extensions::class)->tag([CategoryLinkType::class, CollectionLinkType::class, BrandLinkType::class, ProductLinkType::class, RouteLinkType::class, UrlLinkType::class], LinkType::TAG);
         $permissions->register('storefront.manage', 'storefront::texts.storefront_service_provider.edit_storefront_design_home_page', [PermissionRegistry::PRESET_CONTENT]);
-        $permissions->register(CartLinkController::PERMISSION, 'storefront::texts.storefront_service_provider.create_cart_links', [PermissionRegistry::PRESET_ORDER_OPS, PermissionRegistry::PRESET_MARKETING]);
         $navigation->group('content', 'storefront::texts.storefront_service_provider.content_design', 590);
         $navigation->add('storefront', 'storefront::texts.storefront_service_provider.storefront_design', 'admin.storefront.home', 'storefront.manage', 600, group: 'content');
-        $navigation->add('cart-links', 'storefront::texts.storefront_service_provider.cart_links', 'admin.storefront.cart-links.index', CartLinkController::PERMISSION, 30, group: 'customers');
         $navigation->tab('storefront', 'builder', 'storefront::texts.tabs.storefront_builder', 'admin.storefront.builder.edit', 'storefront.manage', 10, routes: ['admin.storefront.builder.*', 'admin.storefront.home']);
         $navigation->tab('storefront', 'menus', 'storefront::texts.tabs.storefront_menus', 'admin.storefront.menus.edit', 'storefront.manage', 20, routes: ['admin.storefront.menus.*']);
         $navigation->tab('storefront', 'theme-settings', 'storefront::texts.tabs.storefront_theme_settings', 'admin.storefront.theme-settings.edit', 'storefront.manage', 30, routes: ['admin.storefront.theme-settings.*']);
@@ -175,7 +172,7 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
         View::composer('theme::layouts.app', LayoutComposer::class);
         View::composer('theme::partials.listing', ListingComposer::class);
         View::composer('theme::partials.image', ImageComposer::class);
-        View::composer(['theme::partials.product-card', 'theme::partials.mini-cart', 'theme::partials.cart-page', 'theme::pages.cart-link'], ProductFrameComposer::class);
+        View::composer(['theme::partials.product-card', 'theme::partials.mini-cart', 'theme::partials.cart-page'], ProductFrameComposer::class);
         View::composer('theme::partials.notification', NotificationComposer::class);
         View::composer('theme::pages.search', fn (ViewInstance $view) => $view->with('popularSearches', $this->app->make(StoreProfile::class)->popularSearches()));
         // Breadcrumb dựng sẵn (Trang chủ, link có kiểu, JSON-LD) — partial chỉ hiển thị `$breadcrumb`.

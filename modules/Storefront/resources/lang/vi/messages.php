@@ -1,8 +1,6 @@
 <?php
 
 return [
-    'cart_link_added' => 'Đã thêm các món trong link vào giỏ hàng.',
-    'cart_link_invalid' => 'Link giỏ hàng không đúng hoặc bị thiếu. Hãy mở lại link cửa hàng đã gửi.',
     'branding_image_invalid' => 'Ảnh đã chọn không tồn tại hoặc không hợp lệ.',
     'deletion_code_sent_email' => 'Đã gửi mã xác nhận tới email của bạn (hiệu lực 5 phút).',
     'deletion_code_sent_phone' => 'Đã gửi mã xác nhận tới số điện thoại của bạn (hiệu lực 5 phút).',

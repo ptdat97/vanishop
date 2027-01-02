@@ -28,21 +28,6 @@
 | Giữ giỏ khách vãng lai | Khoá giỏ ở phiên web, kèm cookie mã hoá `vani_cart` (HttpOnly, `SameSite=Lax`) sống bằng `cart.ttl_days` (Admin → Cài đặt, mặc định 30 ngày) và gia hạn khi khách thêm hàng. Phiên hết hạn (`SESSION_LIFETIME`, 120 phút) thì giỏ lấy lại từ cookie; đăng nhập hoặc đặt hàng xong thì xoá cookie |
 | Giỏ bỏ quên | Event `CartAbandoned` (ngưỡng ở Admin → Cài đặt → Bán hàng, mặc định 60 phút; một lần mỗi đợt không hoạt động), plugin `vani.abandoned-cart` gửi email nhắc; ngay trước khi gửi hỏi lại `AbandonedCarts::isStillAbandoned()`: khách đã sửa giỏ, bỏ hết hàng hoặc đặt đơn thì không nhắc |
 
-### Link giỏ dựng sẵn
-
-> Trạng thái: **Implemented** (chưa phát hành). Code: `Storefront\Application\CartLink`.
-
-Nhân viên chọn món, số lượng, một mã giảm giá ở Admin → **Khách hàng → Link giỏ hàng**, rồi gửi link cho khách. Khách xem, tự bấm thêm vào giỏ và tự đặt đơn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6).
-
-| Mục | Quy tắc |
-|---|---|
-| Dạng link | `/gio-hang/link?items=<variant_id>:<số lượng>,…&voucher=<mã>`, tối đa 10 món. Danh sách nằm trọn trong link, server không lưu: không có danh sách link để quản lý hay thu hồi |
-| Mở link | Chỉ hiện món với giá và tồn hiện tại; không tạo, không đổi giỏ, không giữ hàng, không cho lập chỉ mục |
-| Thêm vào giỏ | Giỏ có **ít nhất** số lượng trong link: món đã có đủ thì giữ nguyên, thiếu thì thêm phần thiếu, nên bấm hai lần không nhân đôi |
-| Món không thêm được | Hết hàng, ngừng bán hoặc chưa bán ở thị trường của khách: bỏ qua, nêu tên và lý do; các món khác vẫn vào giỏ |
-| Giá và mã | Link không mang giá. Mã được kiểm như khi khách tự nhập; Admin báo trước nếu mã chưa dùng được cho khách vãng lai với các món đã chọn |
-| Quyền | `storefront.cart_links`, có sẵn trong vai trò mẫu Vận hành đơn và Marketing |
-
 Bất biến: [BB08](../07-database/database.md#2-danh-mục-bất-biến). Chỉ thêm được biến thể đang bán.
 
 ## 2. Totals pipeline

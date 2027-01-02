@@ -37,8 +37,8 @@ it('trang có đường dẫn khác mục menu vẫn sáng đúng mục (Kiểm 
 });
 
 it('trang trong nhóm Khách hàng là mục sidebar riêng, không có thanh tab', function (string $url) use ($tabs) {
-    expect($tabs($url, ['customers.view', 'storefront.cart_links']))->toBe(['menu' => null, 'tabs' => []]);
-})->with(['/admin/customers', '/admin/customer-groups', '/admin/storefront/cart-links']);
+    expect($tabs($url, ['customers.view']))->toBe(['menu' => null, 'tabs' => []]);
+})->with(['/admin/customers', '/admin/customer-groups']);
 
 it('tab thiếu quyền bị ẩn; trang không thuộc tab nào không có tab', function () use ($tabs) {
     app(AdminNavigation::class)->tab('inventory', 'secret', 'Bí mật', 'admin.inventory.counts.index', 'khong.co.quyen', 99, routes: ['admin.khong-co.*']);

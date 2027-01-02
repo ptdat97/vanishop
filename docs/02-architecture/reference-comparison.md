@@ -146,7 +146,7 @@ Xếp theo lợi ích cho vận hành so với công sức. Cột "VaniShop hi�
 
 | # | Shopify làm gì | VaniShop hiện có | Đề xuất | Owner quyết |
 |---|---|---|---|---|
-| S1 | Link mở sẵn giỏ gồm nhiều món, kèm mã giảm giá | Chỉ có link một sản phẩm (`?sku=`). Nhân viên tư vấn ba món phải gửi ba link và nhắc khách tự nhập mã | **Link giỏ dựng sẵn**: nhân viên chọn SKU, số lượng, mã giảm giá trong Admin rồi chép link | ✅ Duyệt, xong |
+| S1 | Link mở sẵn giỏ gồm nhiều món, kèm mã giảm giá | Chỉ có link một sản phẩm (`?sku=`). Nhân viên tư vấn ba món phải gửi ba link và nhắc khách tự nhập mã | **Link giỏ dựng sẵn**: nhân viên chọn SKU, số lượng, mã giảm giá trong Admin rồi chép link | ⛔ Duyệt 2026-12-30, gỡ 2027-01-02: không cần thiết |
 | S2 | Sửa giao diện trên bản nháp, xem trước rồi mới xuất bản | Bấm Lưu ở Builder trang chủ là khách thấy ngay. Menu đã có nháp, xuất bản và khôi phục | **Bản nháp trang chủ**: lưu nháp, xem trước, xuất bản, khôi phục bản cũ | Không duyệt |
 | S3 | Danh sách việc cần làm khi mới mở cửa hàng, ngay trong Admin | `vani:production:check` chỉ chạy ở dòng lệnh và chỉ kiểm kỹ thuật. Trang Tổng quan chỉ có việc hằng ngày | **Hướng dẫn thiết lập** trên trang Tổng quan, tự ẩn khi xong | Không duyệt |
 | S4 | Xem trước sản phẩm chưa bán bằng link chia sẻ | Bài và trang CMS có link xem trước có chữ ký; sản phẩm thì không | **Link xem trước sản phẩm nháp** hoặc chưa tới giờ hiện, có hạn | Không duyệt |
@@ -156,7 +156,6 @@ Xếp theo lợi ích cho vận hành so với công sức. Cột "VaniShop hi�
 
 Ràng buộc lúc đề xuất:
 
-- **S1.** Khách vẫn tự đặt đơn, nên không trái [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6. Mở link chỉ hiện danh sách món với giá và tồn hiện tại; khách bấm nút mới thêm vào giỏ, vì yêu cầu GET không được đổi giỏ. Món đang có trong giỏ giữ nguyên. Link không mang giá và không giảm tay: chỉ dùng mã đã có, kiểm điều kiện như khi khách tự nhập. Món đã gỡ hoặc hết hàng thì nêu lý do, các món còn lại vẫn thêm được. Endpoint Storefront API có trước, trang Blade dùng cùng service.
 - **S2.** Dùng lại cách làm của menu thay vì dựng cơ chế mới. Bản nháp chỉ hiện qua đường xem trước dành cho nhân viên và không vào page cache. Hẹn giờ xuất bản để đợt sau.
 - **S3.** Mỗi việc tự kiểm từ dữ liệu thật, không có ô tự đánh dấu: thông tin cửa hàng, sản phẩm đang bán có giá và tồn, phương thức thanh toán, phí giao, trang chính sách, email gửi được. Module và plugin tự góp việc của mình như ô "Việc cần làm", nên cần một điểm mở rộng mới, duyệt cùng mục này. Core không biết quy định riêng của từng nước ([ADR-062](../19-adr/ADR-062-market-neutral-core.md)).
 - **S4.** Trang xem trước không vào page cache, không cho lập chỉ mục và không cho đặt mua.
@@ -178,7 +177,7 @@ Plugin tuỳ chọn đang tạm dừng ([vision §2.1](../00-overview/vision.md#
 
 | Khái niệm | Lý do |
 |---|---|
-| Nhân viên tạo đơn nháp rồi gửi khách thanh toán | Đơn chỉ do khách đặt ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6). S1 đáp ứng nhu cầu tư vấn mà không tạo đơn |
+| Nhân viên tạo đơn nháp rồi gửi khách thanh toán | Đơn chỉ do khách đặt ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6). Tư vấn qua tin nhắn thì gửi link sản phẩm |
 | Kho ứng dụng, cài qua Admin | Plugin chỉ vào qua mã nguồn ([ADR-026](../19-adr/ADR-026-plugin-deploy-via-code.md)) |
 | Đẩy sản phẩm sang kênh quảng cáo và kênh bán khác | [ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8 |
 | Trợ lý AI trong Admin | Đang đóng băng ([quyết định của Owner](../20-roadmap/reference-parity-refactor.md#7-quyết-định-của-owner-2026-11-03)) |
