@@ -320,6 +320,19 @@ Mọi thao tác ghi audit qua `AuditLogger`. **Vị trí**: Core `Identity`. **�
 3. **MCP**: plugin `vani.ai-assistant` công bố cùng bộ `AgentTool` qua MCP (HTTP), xác thực bằng token nhân viên có scope `agent` (dùng hạ tầng token của §3.19), không có API key riêng ngoài hệ thống token.
 4. **Plugin `vani.agent-catalog`** (P2): endpoint chỉ đọc cho agent mua sắm bên ngoài, dữ liệu lấy từ `ProductViews` (đã có giá + ATS), rate limit riêng, không lộ giá vốn/tồn chi tiết (chỉ `available`). Chờ chuẩn giao thức ổn định trước khi làm.
 
+**Đánh giá lại Laravel MCP (2027-01-02) — giữ nguyên đóng băng**
+
+| Hướng | Kết luận |
+|---|---|
+| AI viết code | Đã có qua Laravel Boost (`laravel/mcp` chỉ ở `require-dev`); không cần thêm |
+| Nhân viên hỏi số liệu cửa hàng | Lợi nhất, hợp SME một người nhiều vai; làm trước khi mở lại |
+| AI mua hàng hộ khách | Chờ: chuẩn còn đổi (Shopify chuyển Storefront MCP sang UCP), chưa thấy nguồn nào xác nhận có ở Việt Nam |
+
+- **Mở lại khi** có một trong hai: (a) cửa hàng đã chạy thật và nhân viên thường xuyên tra cùng một loại số liệu; (b) Google hoặc ChatGPT mở mua hàng cho cửa hàng ở Việt Nam.
+- **Phạm vi thử khi mở theo (a):** một plugin, 4–5 công cụ **chỉ đọc**: tra đơn theo mã, tồn theo SKU, doanh thu theo kỳ, hàng cần nhập, việc cần làm.
+- **Cần trước:** ADR mới; mở lại token nhân viên (§3.19); duyệt đưa `laravel/mcp` sang `require`. OAuth của gói dùng Passport và chưa hỗ trợ scope tuỳ chỉnh, nên quyền vẫn kiểm qua `Authorizer`.
+- **Rủi ro phải xử lý:** kết quả tới nhà cung cấp AI nên phải che tên, số điện thoại, địa chỉ; ghi chú đơn và đánh giá của khách có thể chứa lệnh giả nên không mở công cụ ghi.
+
 **Ưu tiên**: không xếp — đóng băng.
 
 ### 3.19 Admin API
