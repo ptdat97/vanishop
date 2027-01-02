@@ -12,7 +12,7 @@
         </x-theme::page-title>
         @forelse ($addresses as $address)
             <div class="mb-3 rounded-theme bg-subtle p-4 text-sm" data-address="{{ $address['id'] }}">
-                <p class="font-medium tabular-nums text-foreground">
+                <p class="font-semibold tabular-nums text-foreground">
                     @if (! empty($address['label']))<span class="mr-1.5 rounded-theme bg-surface px-2 py-0.5 text-[11px] tracking-[0.08em] uppercase">{{ $address['label'] }}</span>@endif
                     {{ $address['full_name'] ?? '' }} · {{ vani_phone($address['phone'] ?? null) }}@if (! empty($address['is_default'])) <span class="ms-1 text-[11px] tracking-[0.1em] uppercase text-gold">{{ __('theme::account.default') }}</span>@endif
                 </p>

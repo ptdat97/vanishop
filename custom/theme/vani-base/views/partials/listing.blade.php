@@ -68,7 +68,7 @@
             <nav class="mt-10 flex flex-wrap gap-2 text-xs tabular-nums" aria-label="{{ __('theme::common.pagination') }}" data-vani-pagination>
                 @foreach ($listingView['pages'] as $page)
                     @if ($page['current'])
-                        <span aria-current="page" class="inline-grid min-h-11 min-w-11 place-items-center rounded-theme border border-primary bg-primary font-medium text-surface">{{ $page['number'] }}</span>
+                        <span aria-current="page" class="inline-grid min-h-11 min-w-11 place-items-center rounded-theme border border-primary bg-primary font-semibold text-surface">{{ $page['number'] }}</span>
                     @else
                         <a href="{{ $page['url'] }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-theme border border-border text-foreground transition-colors hover:border-primary hover:bg-subtle">{{ $page['number'] }}</a>
                     @endif

@@ -15,9 +15,9 @@
     {{-- Chuyên mục (1.4.0): chỉ chuyên mục có bài công khai. --}}
     @if (($categories ?? []) !== [])
         <nav aria-label="{{ __('vani-cms::storefront.categories') }}" class="mb-8 flex flex-wrap gap-2 text-xs tracking-[0.12em] uppercase" data-cms-categories>
-            <a href="{{ vani_route('storefront.p.vani-cms.blog') }}" @class(['inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border px-4 py-1.5 transition-colors', 'border-primary bg-primary font-medium text-surface' => $category === null, 'border-border text-muted hover:border-primary hover:text-primary' => $category !== null])>{{ __('vani-cms::storefront.all') }}</a>
+            <a href="{{ vani_route('storefront.p.vani-cms.blog') }}" @class(['inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border px-4 py-1.5 transition-colors', 'border-primary bg-primary font-semibold text-surface' => $category === null, 'border-border text-muted hover:border-primary hover:text-primary' => $category !== null])>{{ __('vani-cms::storefront.all') }}</a>
             @foreach ($categories as $item)
-                <a href="{{ $item['url'] }}" @class(['inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border px-4 py-1.5 transition-colors', 'border-primary bg-primary font-medium text-surface' => ($category['slug'] ?? null) === $item['slug'], 'border-border text-muted hover:border-primary hover:text-primary' => ($category['slug'] ?? null) !== $item['slug']])>{{ $item['name'] }}</a>
+                <a href="{{ $item['url'] }}" @class(['inline-flex min-h-11 items-center rounded-[var(--radius-theme)] border px-4 py-1.5 transition-colors', 'border-primary bg-primary font-semibold text-surface' => ($category['slug'] ?? null) === $item['slug'], 'border-border text-muted hover:border-primary hover:text-primary' => ($category['slug'] ?? null) !== $item['slug']])>{{ $item['name'] }}</a>
             @endforeach
         </nav>
     @endif

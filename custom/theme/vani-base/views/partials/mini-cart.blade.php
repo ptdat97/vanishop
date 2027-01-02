@@ -25,7 +25,7 @@
                         @include('theme::partials.line-options', ['options' => $line['options']])
                         @include('theme::partials.line-components', ['components' => $line['components']])
                     @else
-                        <p class="font-medium text-muted">{{ __('theme::cart.product_no_longer_available') }}</p>
+                        <p class="text-muted">{{ __('theme::cart.product_no_longer_available') }}</p>
                     @endif
                     @foreach (in_array('not_in_market', $line['issues'], true) ? ['not_in_market'] : $line['issues'] as $issue)
                         <p class="mt-0.5 text-xs text-danger">{{ __('storefront::messages.issue_'.$issue) }}</p>
@@ -41,7 +41,7 @@
                         <button type="button" class="vani-text-link text-muted" data-cart-remove data-line="{{ $line['id'] }}">{{ __('theme::common.remove') }}</button>
                     </div>
                 </div>
-                <p class="shrink-0 text-sm font-medium tabular-nums text-foreground">{{ $line['line_total']['formatted'] ?? '—' }}</p>
+                <p class="shrink-0 text-sm tabular-nums text-foreground">{{ $line['line_total']['formatted'] ?? '—' }}</p>
             </li>
         @endforeach
     </ul>
@@ -51,7 +51,7 @@
             <div class="flex justify-between"><dt class="text-muted">{{ __('theme::cart.subtotal_selected', ['count' => $cart['selected_count']]) }}</dt><dd class="tabular-nums text-foreground">{{ $cart['selected_subtotal']['formatted'] }}</dd></div>
             @if (($discountSummary['discount']['amount'] ?? 0) > 0)
                 <div class="flex justify-between text-olive"><dt>{{ __('theme::common.discount') }}</dt><dd class="tabular-nums">−{{ $discountSummary['discount']['formatted'] }}</dd></div>
-                <div class="flex justify-between border-t border-border pt-2 font-medium text-primary"><dt>{{ __('theme::cart.estimated_total') }}</dt><dd class="tabular-nums">{{ $discountSummary['total']['formatted'] }}</dd></div>
+                <div class="flex justify-between border-t border-border pt-2 font-semibold text-primary"><dt>{{ __('theme::cart.estimated_total') }}</dt><dd class="tabular-nums">{{ $discountSummary['total']['formatted'] }}</dd></div>
             @endif
         </dl>
         <p class="text-xs text-muted">{{ __('theme::cart.shipping_calculated_at_checkout') }}</p>

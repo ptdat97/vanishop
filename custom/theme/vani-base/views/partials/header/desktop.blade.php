@@ -27,7 +27,7 @@
         @if (count($seo['switcher'] ?? []) > 1)
             <nav aria-label="{{ __('theme::layout.language') }}" class="flex gap-2 px-1 text-xs uppercase" data-vani-header-languages>
                 @foreach ($seo['switcher'] as $option)
-                    <a href="{{ $option['url'] }}" hreflang="{{ $option['locale'] }}" lang="{{ $option['locale'] }}" title="{{ $option['label'] }}" @if ($option['current']) aria-current="true" class="inline-flex min-h-11 items-center font-medium text-primary underline decoration-gold underline-offset-4" @else class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-primary" @endif>{{ $option['locale'] }}</a>
+                    <a href="{{ $option['url'] }}" hreflang="{{ $option['locale'] }}" lang="{{ $option['locale'] }}" title="{{ $option['label'] }}" @if ($option['current']) aria-current="true" class="inline-flex min-h-11 items-center font-semibold text-primary underline decoration-gold underline-offset-4" @else class="inline-flex min-h-11 items-center text-muted transition-colors hover:text-primary" @endif>{{ $option['locale'] }}</a>
                 @endforeach
             </nav>
         @endif

@@ -19,7 +19,7 @@
 ]) @if ($level === 2) data-popover @endif>
   @if ($level === 2 && ($parent['url'] ?? null) !== null)
     <li><a href="{{ $parent['url'] }}"
-        class="flex min-h-11 items-center rounded-theme px-3 py-1.5 font-medium text-primary hover:bg-subtle">{{ __('theme::catalog.view_all_name', ['name' => $parent['label']]) }}</a>
+        class="flex min-h-11 items-center rounded-theme px-3 py-1.5 font-semibold text-primary hover:bg-subtle">{{ __('theme::catalog.view_all_name', ['name' => $parent['label']]) }}</a>
     </li>
   @endif
   @foreach ($items as $item)
@@ -39,7 +39,7 @@
           ])>
           @else
             <span @class([
-                'flex min-h-11 items-center gap-1.5 font-medium',
+                'flex min-h-11 items-center gap-1.5 font-semibold',
                 'block px-3 py-1.5 text-[11px] tracking-[0.14em] uppercase text-muted' =>
                     $level > 1,
             ])>

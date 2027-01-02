@@ -21,7 +21,7 @@
     @foreach ($picker['options'] as $axis)
         <fieldset data-option-axis="{{ $axis['code'] }}" @if ($axis['missing']) data-missing @endif>
             <legend class="mb-2.5 pe-20 text-[11px] tracking-[0.14em] uppercase text-muted">
-                {{ $axis['name'] }}<span class="font-medium text-foreground" data-selected-option>@foreach ($axis['values'] as $value)@if ($value['selected']): {{ $value['name'] }}@endif @endforeach</span>
+                {{ $axis['name'] }}<span class="font-semibold text-foreground" data-selected-option>@foreach ($axis['values'] as $value)@if ($value['selected']): {{ $value['name'] }}@endif @endforeach</span>
             </legend>
             {{-- Giá trị có ảnh nhãn hiện bằng ảnh; không có thì theo kiểu của loại (ô màu, nút, thả xuống). Trục thả xuống có ảnh nhãn → hiện thành ô. --}}
             @php($hasLabels = collect($axis['values'])->contains(fn (array $value): bool => filled($value['label_image_url'] ?? null)))
@@ -52,7 +52,7 @@
                                 <span class="block size-8 rounded-full border border-border" style="background: {{ $color }}"></span>
                                 <span aria-hidden="true" class="pointer-events-none absolute inset-0 m-auto hidden h-px w-9 -rotate-45 bg-muted group-data-[option-status=sold_out]/choice:block"></span>
                             @else
-                                <span class="font-medium">{{ $value['name'] }}</span>
+                                <span class="group-has-[:checked]/choice:font-semibold">{{ $value['name'] }}</span>
                             @endif
                             @if ($image || $color)
                                 <span class="sr-only">{{ $value['name'] }}</span>

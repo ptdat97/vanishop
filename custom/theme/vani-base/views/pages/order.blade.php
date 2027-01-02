@@ -40,7 +40,7 @@
                 @foreach ($payment['action']['instructions'] as $field => $value)
                     @php($label = $payment['action']['instruction_labels'][$field] ?? $field)
                     <dt class="text-muted">{{ $label }}</dt>
-                    <dd class="flex items-center gap-2 font-medium text-foreground">
+                    <dd class="flex items-center gap-2 font-semibold text-foreground">
                         {{-- Số tiền in theo định dạng tiền, chép số thô để dán vào ứng dụng ngân hàng. --}}
                         <span class="min-w-0 wrap-break-word">{{ $field === 'amount' ? ($payment['amount']['formatted'] ?? $value) : $value }}</span>
                         @if (in_array($field, ['account_number', 'amount', 'transfer_content'], true))
@@ -55,7 +55,7 @@
     @if ($payment['switchable_to_cod'] ?? false)
         {{-- Đổi chuyển khoản sang trả khi nhận hàng: mở ra mới thấy số tiền và nút xác nhận. Không cần JS. --}}
         <details class="mb-6 rounded-theme bg-subtle p-4 text-sm" data-switch-to-cod>
-            <summary class="cursor-pointer font-medium text-foreground">{{ __('theme::order.switch_to_cod') }}</summary>
+            <summary class="cursor-pointer font-semibold text-foreground">{{ __('theme::order.switch_to_cod') }}</summary>
             <form action="{{ vani_route('storefront.order.cod', $order['id']) }}" method="post" class="mt-3">
                 @csrf
                 <p class="mb-3">{{ __('theme::order.switch_to_cod_hint', ['amount' => $payment['amount']['formatted'] ?? '']) }}</p>

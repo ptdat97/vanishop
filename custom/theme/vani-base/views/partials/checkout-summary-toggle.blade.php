@@ -5,5 +5,5 @@
         <span data-show>{{ __('theme::checkout.show_summary') }}</span><span data-hide>{{ __('theme::checkout.hide_summary') }}</span>
         <x-theme::icon name="chevron-down" class="size-4 shrink-0 transition-transform" stroke-width="1.35" data-chevron />
     </span>
-    <span class="shrink-0 text-base font-medium tabular-nums" data-total>{{ $quote['total']['formatted'] }}</span>
+    <span class="shrink-0 text-base font-semibold tabular-nums" data-total>{{ $quote['total']['formatted'] }}</span>
 </summary>

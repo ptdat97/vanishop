@@ -17,7 +17,7 @@
         <nav aria-label="{{ __('theme::layout.language') }}" class="flex shrink-0 rounded-full bg-subtle p-1 text-sm" data-cnav-languages>
             @foreach ($languages as $option)
                 <a href="{{ $option['url'] }}" hreflang="{{ $option['locale'] }}" lang="{{ $option['locale'] }}" title="{{ $option['label'] }}" @if ($option['current']) aria-current="true" @endif
-                    class="inline-flex min-h-9 items-center rounded-full px-3 text-muted aria-[current=true]:bg-surface aria-[current=true]:font-medium aria-[current=true]:text-primary aria-[current=true]:shadow-sm">{{ count($languages) > 2 ? mb_strtoupper($option['locale']) : $option['label'] }}</a>
+                    class="inline-flex min-h-9 items-center rounded-full px-3 text-muted aria-[current=true]:bg-surface aria-[current=true]:font-semibold aria-[current=true]:text-primary aria-[current=true]:shadow-sm">{{ count($languages) > 2 ? mb_strtoupper($option['locale']) : $option['label'] }}</a>
             @endforeach
         </nav>
     @endif

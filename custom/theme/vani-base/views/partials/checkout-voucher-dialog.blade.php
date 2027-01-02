@@ -20,7 +20,7 @@
             <h3 class="vani-panel-title">{{ __('theme::cart.voucher_applied') }}</h3>
             @foreach ($vouchers['codes'] as $attached)
                 <div class="flex items-center justify-between gap-2 rounded-theme border px-3 py-2 {{ $attached['message'] ? 'border-danger/60' : 'border-olive/50 bg-olive/5' }}" data-checkout-voucher="{{ $attached['code'] }}">
-                    <span><span class="font-mono font-medium">{{ $attached['code'] }}</span>
+                    <span><span class="font-mono font-semibold">{{ $attached['code'] }}</span>
                         @if ($attached['discount']['amount'] > 0)<span class="tabular-nums text-olive">−{{ $attached['discount']['formatted'] }}</span>@endif
                         @if ($attached['message'])<span class="block text-xs text-danger">{{ $attached['message'] }}</span>@endif
                     </span>

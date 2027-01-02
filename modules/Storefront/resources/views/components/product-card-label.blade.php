@@ -6,7 +6,7 @@
 @props(['text', 'suffix' => null, 'accentColor' => null])
 
 <span {{ $attributes->class([
-    'inline-flex max-w-full min-w-0 items-baseline rounded-[var(--radius-theme)] px-1.5 py-0.5 text-[11px] leading-snug font-medium whitespace-nowrap sm:px-2 sm:tracking-[0.08em] sm:uppercase',
+    'inline-flex max-w-full min-w-0 items-baseline rounded-[var(--radius-theme)] px-1.5 py-0.5 text-[11px] leading-snug font-semibold whitespace-nowrap sm:px-2 sm:tracking-[0.08em] sm:uppercase',
     'bg-surface text-foreground' => ! $attributes->has('class'),
 ]) }} @if (is_string($accentColor) && preg_match('/\A#[0-9a-f]{6}\z/i', $accentColor)) style="background-color: {{ $accentColor }}" @endif>
     <span class="truncate">{{ $text }}</span>

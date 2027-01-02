@@ -21,7 +21,7 @@
         <div class="absolute inset-0 flex flex-col items-start justify-end gap-3 bg-gradient-to-t from-primary/65 to-transparent p-8">
             @if ($title !== '')<h2 class="vani-editorial-title">{{ $title }}</h2>@endif
             @if ($text !== '')<p class="max-w-xl text-sm">{{ $text }}</p>@endif
-            @if ($ctaLabel !== '' && $ctaUrl !== '')<a href="{{ $ctaUrl }}" class="inline-flex min-h-11 items-center rounded-[var(--radius-theme)] bg-surface px-6 py-3 text-xs font-medium tracking-[0.16em] uppercase text-primary">{{ $ctaLabel }}</a>@endif
+            @if ($ctaLabel !== '' && $ctaUrl !== '')<a href="{{ $ctaUrl }}" class="inline-flex min-h-11 items-center rounded-[var(--radius-theme)] bg-surface px-6 py-3 text-xs font-semibold tracking-[0.16em] uppercase text-primary">{{ $ctaLabel }}</a>@endif
         </div>
     @endif
 </section>

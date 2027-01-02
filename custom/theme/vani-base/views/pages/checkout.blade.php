@@ -46,7 +46,7 @@
 
                 @if ($form['errors'] !== [])
                     <x-theme::alert type="error" id="checkout-errors" role="alert" tabindex="-1" class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger" data-checkout-errors>
-                        <p class="text-sm font-medium">{{ __('theme::checkout.order_was_not_placed') }}</p>
+                        <p class="text-sm font-semibold">{{ __('theme::checkout.order_was_not_placed') }}</p>
                         <ul class="mt-2 list-disc space-y-1 pl-5">
                             @foreach ($form['errors'] as $error)
                                 <li>@if ($error['target'])<a href="#{{ $error['target'] }}" class="underline underline-offset-2 hover:no-underline">{{ $error['message'] }}</a>@else{{ $error['message'] }}@endif</li>

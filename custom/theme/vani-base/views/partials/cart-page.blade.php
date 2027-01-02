@@ -52,7 +52,7 @@
                                 <p class="mt-1 text-xs text-danger">{{ __('storefront::messages.issue_'.$issue) }}</p>
                             @endforeach
                         </div>
-                        <p class="text-sm font-medium tabular-nums text-foreground sm:col-start-5 sm:row-start-1 sm:min-w-24 sm:text-right" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
+                        <p class="text-sm tabular-nums text-foreground sm:col-start-5 sm:row-start-1 sm:min-w-24 sm:text-right" data-vani-value="line.total" data-vani-line="{{ $line['id'] }}" data-vani-amount="{{ $line['line_total']['amount'] ?? '' }}">{{ $line['line_total']['formatted'] ?? '—' }}</p>
                         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 sm:contents">
                             <form action="{{ vani_route('storefront.cart.update', $line['id']) }}" method="post" class="sm:col-start-4 sm:row-start-1" data-cart-update-form data-line="{{ $line['id'] }}">
                                 @csrf
@@ -76,7 +76,7 @@
                 <div class="space-y-3 border-t border-border pt-5">
                     <p class="flex items-baseline justify-between gap-4">
                         <span class="text-muted">{{ __('theme::cart.subtotal_selected_colon', ['count' => $cart['selected_count']]) }}</span>
-                        <strong class="font-medium tabular-nums text-foreground" data-vani-value="cart.selected_subtotal" data-vani-amount="{{ $cart['selected_subtotal']['amount'] }}">{{ $cart['selected_subtotal']['formatted'] }}</strong>
+                        <strong class="font-semibold tabular-nums text-foreground" data-vani-value="cart.selected_subtotal" data-vani-amount="{{ $cart['selected_subtotal']['amount'] }}">{{ $cart['selected_subtotal']['formatted'] }}</strong>
                     </p>
                     @if (($discountSummary['discount']['amount'] ?? 0) > 0)
                         <p class="flex items-baseline justify-between gap-4 text-olive">
@@ -85,7 +85,7 @@
                         </p>
                         <p class="flex items-baseline justify-between gap-4 border-t border-border pt-3">
                             <span class="text-xs tracking-[0.12em] uppercase text-foreground">{{ __('theme::cart.estimated_total') }}</span>
-                            <strong class="text-base font-medium tabular-nums text-foreground">{{ $discountSummary['total']['formatted'] }}</strong>
+                            <strong class="text-base font-semibold tabular-nums text-foreground">{{ $discountSummary['total']['formatted'] }}</strong>
                         </p>
                     @endif
                 </div>
@@ -103,10 +103,10 @@
                 <div class="min-w-0">
                     @if (($discountSummary['discount']['amount'] ?? 0) > 0)
                         <span class="vani-overline block text-muted">{{ __('theme::cart.estimated_total') }}</span>
-                        <strong class="mt-0.5 block text-base font-medium tabular-nums text-foreground">{{ $discountSummary['total']['formatted'] }}</strong>
+                        <strong class="mt-0.5 block text-base font-semibold tabular-nums text-foreground">{{ $discountSummary['total']['formatted'] }}</strong>
                     @else
                         <span class="vani-overline block text-muted">{{ __('theme::checkout.subtotal') }}</span>
-                        <strong class="mt-0.5 block text-base font-medium tabular-nums text-foreground">{{ $cart['selected_subtotal']['formatted'] }}</strong>
+                        <strong class="mt-0.5 block text-base font-semibold tabular-nums text-foreground">{{ $cart['selected_subtotal']['formatted'] }}</strong>
                     @endif
                 </div>
                 @include('theme::partials.checkout-button', ['cart' => $cart, 'size' => 'lg'])

@@ -8,7 +8,7 @@
         <x-theme::page-title :title="__('theme::account.sign_up')" />
         @if ($sentTo)
             <x-theme::alert type="success" class="space-y-2">
-                <p class="font-medium">{{ __('theme::account.check_inbox') }}</p>
+                <p class="font-semibold">{{ __('theme::account.check_inbox') }}</p>
                 {{-- 0.5.197: email/SĐT đã có đơn với cửa hàng → giải thích vì sao vẫn phải xác minh (kể cả khi cửa hàng không bắt xác minh). --}}
                 @if ($existingCustomer ?? false)
                     <p data-register-existing-customer>{{ __('theme::account.verification_sent_existing', ['email' => $sentTo]) }}</p>
@@ -43,6 +43,6 @@
                 <x-theme::button type="submit" block>{{ __('theme::account.sign_up') }}</x-theme::button>
             </form>
         @endif
-        <p class="mt-4 text-center text-sm">{{ __('theme::account.already_have_account') }} <a href="{{ vani_route('storefront.account.login') }}" class="font-medium underline">{{ __('theme::account.sign_in') }}</a></p>
+        <p class="mt-4 text-center text-sm">{{ __('theme::account.already_have_account') }} <a href="{{ vani_route('storefront.account.login') }}" class="underline">{{ __('theme::account.sign_in') }}</a></p>
     </div>
 @endsection

@@ -12,7 +12,7 @@
     {{-- Nhóm theo chữ cái đầu (§3.5-3): thanh chữ cái nhảy tới nhóm, không cần JS. --}}
     <nav id="brand-list" aria-label="{{ __('theme::catalog.by_letter') }}" class="mb-8 scroll-mt-24 flex flex-wrap gap-1.5 text-xs tabular-nums" data-brand-letters>
         @foreach (array_keys($brandGroups) as $letter)
-            <a href="#brands-{{ $loop->index }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-theme px-2.5 font-medium transition-colors hover:bg-subtle">{{ $letter }}</a>
+            <a href="#brands-{{ $loop->index }}" class="inline-grid min-h-11 min-w-11 place-items-center rounded-theme px-2.5 font-semibold transition-colors hover:bg-subtle">{{ $letter }}</a>
         @endforeach
     </nav>
     @foreach ($brandGroups as $letter => $group)

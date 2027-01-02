@@ -21,6 +21,11 @@
         font-variant-numeric: tabular-nums;
     }
 
+    b,
+    strong {
+        font-weight: 600;
+    }
+
     button:not(:disabled) {
         @apply cursor-pointer;
     }

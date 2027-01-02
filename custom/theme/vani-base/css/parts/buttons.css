@@ -27,7 +27,7 @@
     /* Badge đếm (số món giỏ, số yêu thích, số lượng dòng ở tóm tắt checkout). Vị trí và màu khác để utility. */
     .vani-badge,
     .vani-bottom-nav-badge {
-        @apply rounded-[var(--radius-full)] text-center text-white tabular-nums;
+        @apply rounded-[var(--radius-full)] text-center font-semibold text-white tabular-nums;
     }
 
     .vani-badge {
@@ -53,7 +53,7 @@
     .vani-button-secondary,
     .vani-button-danger,
     .vani-button-primary {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-xs leading-snug font-medium tracking-heading uppercase shadow-none;
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-xs leading-snug font-semibold tracking-heading uppercase shadow-none;
         transition: 300ms var(--ease-luxury);
         transition-property: color, background-color, border-color;
     }

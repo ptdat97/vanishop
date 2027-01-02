@@ -2,7 +2,7 @@
 <section class="min-w-0" data-order-delivery>
     <h2 class="vani-panel-title mb-3">{{ __('theme::common.delivery_address') }}</h2>
     <address class="space-y-1 not-italic">
-        <p class="font-medium text-foreground">{{ $order['customer']['full_name'] ?? '' }} · {{ vani_phone($order['customer']['phone'] ?? null) }}</p>
+        <p class="font-semibold text-foreground">{{ $order['customer']['full_name'] ?? '' }} · {{ vani_phone($order['customer']['phone'] ?? null) }}</p>
         @foreach ($deliveryLines as $line)
             <p class="text-muted">{{ $line }}</p>
         @endforeach

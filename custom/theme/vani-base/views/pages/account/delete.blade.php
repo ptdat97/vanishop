@@ -14,7 +14,7 @@
 
         @if ($blockers !== [])
             <x-theme::alert type="warning" role="alert">
-                <p class="font-medium">{{ __('theme::account.deletion_blocked_intro') }}</p>
+                <p class="font-semibold">{{ __('theme::account.deletion_blocked_intro') }}</p>
                 <ul class="mt-2 list-inside list-disc">
                     @foreach ($blockers as $blocker)
                         <li>{{ $blocker['label'] }}</li>

@@ -1,5 +1,13 @@
 /* Biến giao diện: màu, chữ, bo góc, chuyển động. Giá trị `--vani-*` đến từ theme.json và cấu hình giao diện ở Admin. */
 
+/* Font chỉ có hai độ đậm: 400 cho chữ thường, 600 cho chỗ cần nhấn (giá, tổng tiền, nút, tiêu đề, mục đang chọn).
+   Gỡ các mức khác để không viết nhầm: trình duyệt vẽ 500 y như 400. */
+@theme inline {
+    --font-weight-*: initial;
+    --font-weight-normal: 400;
+    --font-weight-semibold: 600;
+}
+
 @theme {
     /* Typography */
     --font-sans: var(

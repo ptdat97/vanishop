@@ -66,3 +66,16 @@ it('lớp vani-* plugin dùng làm class đều do theme vani-base định nghĩ
     expect(array_filter(array_keys(pluginClassTokens()), fn (string $token): bool => str_starts_with($token, 'vani-')))->not->toBeEmpty()
         ->and($missing)->toBe([]);
 });
+
+it('storefront chỉ dùng hai độ đậm chữ mà font có: font-normal và font-semibold', function () {
+    $files = array_merge(
+        glob(base_path('custom/theme/vani-base/{views,css,js}/{,*/,*/*/}*.{php,css,js}'), GLOB_BRACE) ?: [],
+        glob(base_path('modules/Storefront/resources/views/{,*/,*/*/}*.blade.php'), GLOB_BRACE) ?: [],
+        pluginGlob('Resources/views/{,*/,*/*/}*.blade.php', GLOB_BRACE),
+        pluginGlob('public/{,*/}*.{css,js}', GLOB_BRACE),
+    );
+    $offenders = array_filter($files, fn (string $file): bool => preg_match('/\bfont-(thin|extralight|light|medium|bold|extrabold|black)\b|font-weight:\s*(?!400|600|inherit|normal)\w/', (string) file_get_contents($file)) === 1);
+
+    expect($files)->not->toBeEmpty()
+        ->and(array_values(array_map(fn (string $file): string => str_replace(base_path().'/', '', $file), $offenders)))->toBe([]);
+});

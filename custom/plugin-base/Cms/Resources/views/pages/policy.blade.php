@@ -10,7 +10,7 @@
                 <a href="{{ $policy['latest_url'] }}" class="underline">{{ __('vani-cms::storefront.policy_latest') }}</a>
             </p>
         @endif
-        <h1 class="mb-2 text-3xl font-semibold">{{ $policy['title'] }}</h1>
+        <h1 class="vani-page-title mb-2">{{ $policy['title'] }}</h1>
         <p class="mb-6 text-sm">{{ __('vani-cms::storefront.policy_version', ['number' => $policy['version'], 'at' => vani_date($policy['published_at'])]) }}</p>
         {{-- HTML đã lọc lúc công bố (RichText). --}}
         <div class="vani-prose">{!! $policy['html'] !!}</div>

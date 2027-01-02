@@ -9,7 +9,7 @@
                     @else
                         <span class="block size-16 rounded-theme bg-subtle" aria-hidden="true"></span>
                     @endif
-                    <span class="vani-badge absolute -right-2 -top-2 bg-primary font-medium" aria-label="{{ __('theme::checkout.quantity_badge', ['quantity' => $line['quantity']]) }}">{{ $line['quantity'] }}</span>
+                    <span class="vani-badge absolute -right-2 -top-2 bg-primary" aria-label="{{ __('theme::checkout.quantity_badge', ['quantity' => $line['quantity']]) }}">{{ $line['quantity'] }}</span>
                 </span>
                 <div class="min-w-0 flex-1">
                     <span class="block wrap-break-word font-normal text-foreground">{{ $line['name'] }}</span>
@@ -46,7 +46,7 @@
         {{-- Vì sao giảm giá như vậy (0.5.199): khuyến mãi bị giới hạn theo mức giảm tối đa, mã thay khuyến mãi khác, khuyến mãi tự động không áp thêm. --}}
         @foreach ($quote['adjustments'] ?? [] as $adjustment)
             @if ($adjustment['note'] ?? null)
-                <p class="text-xs text-muted" data-pricing-note><span class="font-medium">{{ $adjustment['code'] ?? $adjustment['label'] }}:</span> {{ $adjustment['note'] }}</p>
+                <p class="text-xs text-muted" data-pricing-note><span class="font-semibold">{{ $adjustment['code'] ?? $adjustment['label'] }}:</span> {{ $adjustment['note'] }}</p>
             @endif
         @endforeach
         @foreach ($quote['skipped_promotions'] ?? [] as $skipped)
@@ -56,7 +56,7 @@
         @foreach ($quote['fees'] ?? [] as $fee)
             <div class="flex justify-between"><dt class="text-muted">{{ $fee['label'] }}</dt><dd class="tabular-nums text-foreground" data-vani-value="quote.fee" data-vani-amount="{{ $fee['amount']['amount'] }}">{{ $fee['amount']['formatted'] }}</dd></div>
         @endforeach
-        <div class="flex items-baseline justify-between gap-3 border-t border-border pt-4 text-lg font-medium text-primary"><dt class="text-xs tracking-[0.14em] uppercase">{{ __('theme::checkout.total') }}</dt><dd class="flex items-baseline gap-2 tabular-nums"><span class="text-[11px] font-normal tracking-[0.12em] uppercase text-muted">{{ $quote['total']['currency'] }}</span><span data-total data-vani-value="quote.total" data-vani-amount="{{ $quote['total']['amount'] }}">{{ $quote['total']['formatted'] }}</span></dd></div>
+        <div class="flex items-baseline justify-between gap-3 border-t border-border pt-4 text-lg font-semibold text-primary"><dt class="text-xs tracking-[0.14em] uppercase">{{ __('theme::checkout.total') }}</dt><dd class="flex items-baseline gap-2 tabular-nums"><span class="text-[11px] font-normal tracking-[0.12em] uppercase text-muted">{{ $quote['total']['currency'] }}</span><span data-total data-vani-value="quote.total" data-vani-amount="{{ $quote['total']['amount'] }}">{{ $quote['total']['formatted'] }}</span></dd></div>
         @if ($quote['tax_included']['amount'] > 0)
             <p class="text-xs tabular-nums text-muted">{{ __('theme::checkout.tax_included_amount', ['amount' => $quote['tax_included']['formatted']]) }}</p>
         @endif

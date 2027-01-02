@@ -15,7 +15,7 @@
     margin-top: 1.75em;
     font-size: 1.5rem;
     line-height: 1.3;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: -0.025em;
 }
 
@@ -23,13 +23,13 @@
     margin-top: 1.5em;
     font-size: 1.2rem;
     line-height: 1.4;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .vani-prose h4 {
     margin-top: 1.25em;
     font-size: 1rem;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .vani-prose a {
@@ -74,7 +74,7 @@
 }
 
 .vani-prose th {
-    font-weight: 500;
+    font-weight: 600;
     background: var(--color-subtle);
 }
 

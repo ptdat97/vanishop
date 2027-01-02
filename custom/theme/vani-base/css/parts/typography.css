@@ -22,7 +22,7 @@
 
 .vani-panel-title,
 .vani-checkout-heading {
-    @apply font-sans text-[13px] leading-normal font-medium tracking-heading uppercase wrap-anywhere;
+    @apply font-sans text-[13px] leading-normal font-semibold tracking-heading uppercase wrap-anywhere;
 }
 
 .vani-page-title,

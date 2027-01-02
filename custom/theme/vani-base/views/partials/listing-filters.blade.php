@@ -32,7 +32,7 @@
                 @foreach ($filter['options'] as $option)
                     <li>
                         <a href="{{ $option['url'] }}" @if ($option['active']) aria-current="true" @endif data-filter-option="{{ $option['label'] }}"
-                           @class(['flex min-h-11 items-center gap-1.5', 'size-11 shrink-0 justify-center rounded-full border border-border hover:border-primary aria-[current=true]:border-primary aria-[current=true]:outline-1 aria-[current=true]:-outline-offset-1 aria-[current=true]:outline-primary' => $filter['display'] === 'swatch', 'font-medium text-primary underline decoration-gold underline-offset-4' => $option['active'] && $filter['display'] !== 'swatch', 'text-foreground hover:text-primary' => ! $option['active'] && $filter['display'] !== 'swatch'])
+                           @class(['flex min-h-11 items-center gap-1.5', 'size-11 shrink-0 justify-center rounded-full border border-border hover:border-primary aria-[current=true]:border-primary aria-[current=true]:outline-1 aria-[current=true]:-outline-offset-1 aria-[current=true]:outline-primary' => $filter['display'] === 'swatch', 'font-semibold text-primary underline decoration-gold underline-offset-4' => $option['active'] && $filter['display'] !== 'swatch', 'text-foreground hover:text-primary' => ! $option['active'] && $filter['display'] !== 'swatch'])
                            @if ($filter['display'] === 'swatch') title="{{ $option['label'] }} ({{ $option['count'] }})" @endif>
                             @if ($filter['display'] === 'swatch')
                                 <span class="block size-8 rounded-full border border-border" style="background: {{ $option['swatch'] ?? '#e5e3dc' }}"></span>
