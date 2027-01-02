@@ -121,7 +121,8 @@ export function mountDialogs() {
     }, true);
 }
 
-// Ô tìm kiếm: gợi ý sản phẩm, danh mục, thương hiệu khi gõ ≥ 2 ký tự (Storefront API). Dựng bằng DOM, không chèn HTML.
+// Khung tìm kiếm (theme::partials.search-drawer-content): dải sản phẩm mới nhất tải ở lần mở đầu; gõ ≥ 2 ký tự thì gợi ý danh mục,
+// thương hiệu, sản phẩm. Cả hai từ Storefront API, dựng bằng DOM, không chèn HTML.
 export function mountSearchSuggestions(t) {
     const create = (tag, className, text) => {
         const element = document.createElement(tag);
@@ -129,54 +130,65 @@ export function mountSearchSuggestions(t) {
         if (text) element.textContent = text;
         return element;
     };
-    const group = (title, items, listClass, render) => {
-        if (!items.length) return [];
-        const section = create('section', '');
-        const list = create('ul', listClass);
-        list.append(...items.map((item) => {
-            const row = create('li', '');
-            row.append(render(item));
-            return row;
-        }));
-        section.append(create('h3', 'vani-panel-title mb-3', title), list);
-        return [section];
-    };
     const link = (url, className, text) => {
         const anchor = create('a', className, text);
         anchor.href = url;
         return anchor;
     };
-    const chip = (item) => link(item.url, 'inline-flex min-h-11 items-center rounded-theme bg-subtle px-4 py-2 text-foreground transition-colors hover:bg-border', item.name);
-    // Điện thoại: hàng ảnh nhỏ + tên; từ md: thẻ ảnh dọc.
+    const row = (child) => {
+        const item = create('li', 'min-w-0');
+        item.append(child);
+        return item;
+    };
+    // Một cột chữ: tiêu đề mờ, mỗi dòng một link.
+    const column = (title, items) => {
+        if (!items.length) return [];
+        const section = create('section', '');
+        const list = create('ul', '');
+        list.append(...items.map((item) => {
+            const anchor = link(item.url, 'vani-search-link');
+            anchor.append(create('span', 'vani-hover-underline', item.name));
+            return row(anchor);
+        }));
+        section.append(create('h3', 'mb-1 text-muted', title), list);
+        return [section];
+    };
     const productCard = (item) => {
-        const anchor = link(item.url, 'flex items-center gap-4 md:flex-col md:items-stretch md:gap-3');
-        const frame = 'aspect-2/3 w-12 shrink-0 bg-subtle md:w-full';
+        const anchor = link(item.url, 'group block');
+        const frame = 'aspect-2/3 w-full bg-subtle';
         if (item.image_url) {
             const image = create('img', `${frame} object-cover`);
-            image.src = item.image_url;
             image.alt = '';
+            image.loading = 'lazy';
+            image.src = item.image_url;
             anchor.append(image);
         } else {
-            anchor.append(create('span', frame));
+            anchor.append(create('span', `${frame} block`));
         }
-        const name = create('span', 'min-w-0');
+        const name = create('span', 'mt-3 block px-3 text-sm leading-snug wrap-anywhere md:px-5');
         name.append(create('span', 'vani-hover-underline', item.name));
         anchor.append(name);
-        return anchor;
+        return row(anchor);
+    };
+    const productStrip = (items) => {
+        const list = create('ul', 'grid grid-cols-3 gap-x-px gap-y-6');
+        list.append(...items.map(productCard));
+        return list;
     };
     document.querySelectorAll('form[data-vani-suggest]').forEach((form) => {
         const input = form.querySelector('input[name="q"]');
         const box = form.querySelector('[data-vani-suggest-box]');
         if (!input || !box) return;
         const status = form.querySelector('[data-vani-suggest-status]');
-        const popular = form.querySelector('[data-vani-search-popular]');
+        const initial = form.querySelector('[data-vani-search-default]');
+        const products = form.querySelector('[data-vani-search-products]');
         let timer;
         let controller;
         const show = (nodes, message = '') => {
             box.replaceChildren(...nodes);
             box.hidden = !nodes.length;
             if (status) status.textContent = message;
-            if (popular) popular.hidden = nodes.length > 0;
+            if (initial) initial.hidden = nodes.length > 0;
         };
         const cancelPending = () => {
             clearTimeout(timer);
@@ -186,6 +198,21 @@ export function mountSearchSuggestions(t) {
             cancelPending();
             show([]);
         };
+        // Mở khung là ô nhập nhận focus: lúc đó mới tải. Lỗi thì bỏ khung chờ, lần mở sau tải lại.
+        const loadProducts = () => {
+            products.hidden = false;
+            window.vani.request('GET', form.dataset.products, { per_page: 6 })
+                .then(({ data }) => {
+                    products.replaceChildren(...data.map((item) => productCard({ ...item, url: form.dataset.productUrl.replace('__vani_slug__', encodeURIComponent(item.slug)) })));
+                    products.hidden = data.length === 0;
+                    products.removeAttribute('aria-busy');
+                })
+                .catch(() => {
+                    products.hidden = true;
+                    input.addEventListener('focus', loadProducts, { once: true });
+                });
+        };
+        if (products) input.addEventListener('focus', loadProducts, { once: true });
         input.addEventListener('input', () => {
             const query = input.value.trim();
             if (query.length < 2) return close();
@@ -193,18 +220,21 @@ export function mountSearchSuggestions(t) {
             timer = setTimeout(() => {
                 const request = new AbortController();
                 controller = request;
-                window.vani.request('GET', form.dataset.vaniSuggest, { q: query }, { signal: request.signal })
+                window.vani.request('GET', form.dataset.vaniSuggest, { q: query, limit: 6 }, { signal: request.signal })
                     .then((json) => {
                         if (request.signal.aborted) return;
                         const data = json?.data;
                         if (!data) return close();
-                        const nodes = [
-                            ...group(t('suggest_categories'), data.categories, 'flex flex-wrap gap-2', chip),
-                            ...group(t('suggest_products'), data.products, 'grid gap-3 md:grid-cols-5 md:gap-5', productCard),
-                            ...group(t('suggest_brands'), data.brands, 'flex flex-wrap gap-2', chip),
-                        ];
-                        if (!nodes.length) return show([], t('suggest_none', { query }));
-                        show([...nodes, link(data.search_url, 'vani-text-link', t('suggest_all'))]);
+                        const columns = [...column(t('suggest_categories'), data.categories), ...column(t('suggest_brands'), data.brands)];
+                        if (!columns.length && !data.products.length) return show([], t('suggest_none', { query }));
+                        const nodes = [];
+                        if (columns.length) {
+                            const grid = create('div', 'grid grid-cols-2 gap-x-5 px-5');
+                            grid.append(...columns);
+                            nodes.push(grid);
+                        }
+                        if (data.products.length) nodes.push(productStrip(data.products));
+                        show([...nodes, link(data.search_url, 'vani-text-link mx-5', t('suggest_all'))]);
                     })
                     .catch(() => {
                         if (!request.signal.aborted) close();

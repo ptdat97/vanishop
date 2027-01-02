@@ -23,6 +23,7 @@ return [
     'picked_for_you' => 'Dành cho bạn',
     'popular_searches' => 'Tìm kiếm nổi bật',
     'popular_searches_heading' => 'Tìm kiếm phổ biến',
+    'quick_links_heading' => 'Liên kết nhanh',
     'price_from' => 'Giá từ',
     'price_high_low' => 'Giá cao đến thấp',
     'price_low_high' => 'Giá thấp đến cao',

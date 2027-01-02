@@ -23,6 +23,7 @@ return [
     'picked_for_you' => 'Picked for you',
     'popular_searches' => 'Popular searches',
     'popular_searches_heading' => 'Popular searches',
+    'quick_links_heading' => 'Quick links',
     'price_from' => 'Price from',
     'price_high_low' => 'Price: high to low',
     'price_low_high' => 'Price: low to high',

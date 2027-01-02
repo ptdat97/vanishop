@@ -4,7 +4,7 @@
     @include('theme::partials.header.desktop')
     @include('theme::partials.header.mobile')
 </header>
-<x-theme::drawer id="vani-search-drawer" :title="__('theme::layout.search_products')" class="vani-search-drawer">
+<x-theme::drawer id="vani-search-drawer" :header="false" class="vani-search-drawer">
     @include('theme::partials.search-drawer-content')
 </x-theme::drawer>
 {{-- Menu "Di động" (chưa xuất bản → menu đầu trang); cả hai chưa có → cây danh mục Catalog qua Storefront API. --}}

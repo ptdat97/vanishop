@@ -9,6 +9,7 @@ use Modules\Extension\Persistence\Models\PluginRecord;
 use Modules\Inventory\Application\LocationService;
 use Modules\Inventory\Persistence\Models\Location;
 use Modules\Shared\Contracts\Settings;
+use Modules\Storefront\Application\PopularSearches;
 
 /**
  * Cửa hàng trước khi có hàng và đơn: "Kho chính" giao online, một cửa hàng nhận tại quầy, và cấu hình của plugin cần có trước khi
@@ -37,6 +38,10 @@ final class StoreSeeder extends Seeder
                 'ships_online_orders' => false, 'allows_pickup' => true, 'accepts_returns' => true,
                 'stock_authority' => Location::AUTHORITY_VANISHOP, 'priority' => 0, 'status' => 'active',
             ]);
+        }
+
+        if (! array_key_exists(PopularSearches::SETTING, $settings->explicit('core'))) {
+            $settings->set('core', PopularSearches::SETTING, "Đầm\nÁo\nChân váy\nSet đồ\nPhụ kiện");
         }
 
         $installed = PluginRecord::query()->whereKey(array_keys(self::PLUGIN_SETTINGS))->pluck('id')->all();

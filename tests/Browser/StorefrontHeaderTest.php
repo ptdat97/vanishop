@@ -4,6 +4,7 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
 use Modules\Customer\Tests\Feature\CustomerTestHelpers as H;
 use Modules\Shared\Contracts\Settings;
+use Modules\Storefront\Application\Menus\MenuRepository;
 
 require_once __DIR__.'/../../modules/Checkout/Tests/Feature/CheckoutTestHelpers.php';
 require_once __DIR__.'/../../modules/Customer/Tests/Feature/CustomerTestHelpers.php';
@@ -178,15 +179,22 @@ it('Escape giữ hộp gợi ý ẩn khi phản hồi đến chậm, đóng moda
         ->assertNoJavaScriptErrors();
 });
 
-it('tìm kiếm: off-canvas phủ kín màn hình; gợi ý thay từ khoá phổ biến, không có gợi ý thì báo tại chỗ', function (int $width, int $height) {
+it('tìm kiếm: phủ kín màn hình điện thoại, hộp nổi giữa màn hình máy tính; có từ khoá, liên kết nhanh, sản phẩm; gợi ý thay chỗ các phần đó', function (int $width, int $height, string $frame) {
     T::seed(fn () => app(Settings::class)->set('core', 'storefront.popular_searches', 'áo linen'));
+    $menus = app(MenuRepository::class);
+    $menus->saveDraft('search', [['link' => ['type' => 'route', 'value' => 'storefront.track'], 'label' => ['vi' => 'Tra cứu đơn']]]);
+    $menus->publish('search');
     C::store();
     $drawer = '#vani-search-drawer';
     $page = visit('/')->resize($width, $height);
     $page->script("() => [...document.querySelectorAll('[data-vani-drawer-open=\"vani-search-drawer\"]')].find((button) => button.checkVisibility()).click()");
     $page->wait(0.4)
-        ->assertScript("(() => { const box = document.querySelector('{$drawer}').getBoundingClientRect(); return [box.x, box.y, box.width, box.height].join(); })()", "0,0,{$width},{$height}")
-        ->assertSeeIn($drawer, 'áo linen')
+        ->assertScript("(() => { const box = document.querySelector('{$drawer}').getBoundingClientRect(); return [box.x, box.y, box.width, box.height].join(); })()", $frame)
+        ->assertSeeIn("{$drawer} [data-vani-search-popular]", 'áo linen')
+        ->assertSeeIn("{$drawer} [data-vani-search-links]", 'Tra cứu đơn')
+        // Dải sản phẩm tải khi mở khung, link tới trang sản phẩm.
+        ->assertSeeIn("{$drawer} [data-vani-search-products]", 'Đầm lụa')
+        ->assertAttributeContains("{$drawer} [data-vani-search-products] a", 'href', '/san-pham/')
         ->fill('#vani-search-q', 'lua')
         ->assertSeeIn("{$drawer} [data-vani-suggest-box]", 'Đầm lụa')
         ->assertMissing("{$drawer} [data-vani-search-popular]")
@@ -196,7 +204,7 @@ it('tìm kiếm: off-canvas phủ kín màn hình; gợi ý thay từ khoá ph�
         ->click("{$drawer} [data-vani-drawer-close]")
         ->assertMissing($drawer)
         ->assertNoJavaScriptErrors();
-})->with([[375, 812], [1280, 800]]);
+})->with([[375, 812, '0,0,375,812'], [1280, 800, '384,32,512,736']]);
 
 it('điện thoại: header gồm menu · logo · giỏ, thanh điều hướng đáy (tìm kiếm · giỏ · tài khoản) không che thanh tổng tiền giỏ; máy tính giữ header đầy đủ', function () {
     ['s' => $variant] = C::store();

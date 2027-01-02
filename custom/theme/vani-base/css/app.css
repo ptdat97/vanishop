@@ -445,23 +445,56 @@ html:has(.vani-modal[open]) {
     }
 }
 
-/* Tìm kiếm: off-canvas toàn màn hình. Điện thoại trượt lên từ đáy như drawer khác; máy tính trượt xuống từ đầu trang. */
-.vani-drawer.vani-search-drawer {
-    margin: 0;
-    width: 100vw;
-    border: 0;
+/* Tìm kiếm. Điện thoại: phủ kín, trượt lên từ đáy như drawer khác; từ 768px: hộp nổi giữa màn hình, nền hơi trong. */
+@media (max-width: 767px) {
+    .vani-drawer.vani-search-drawer {
+        margin: 0;
+        border: 0;
+    }
 }
 
 @media (min-width: 768px) {
-    .vani-drawer.vani-search-drawer:not([open]) {
-        transform: translateY(-100%);
+    .vani-drawer.vani-search-drawer {
+        width: 32rem;
+        /* Cao cố định để hộp không nhảy khi gợi ý thay nội dung. */
+        height: min(46rem, calc(100dvh - 2.5rem));
+
+        margin: auto;
+        border-radius: var(--radius-theme);
+
+        background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+        backdrop-filter: blur(24px);
+
+        opacity: 0;
+        transform: translateY(8px);
+
+        transition:
+            opacity 200ms ease,
+            transform 250ms var(--ease-luxury),
+            display 200ms allow-discrete,
+            overlay 200ms allow-discrete;
+    }
+
+    .vani-drawer.vani-search-drawer[open] {
+        opacity: 1;
+        transform: translateY(0);
     }
 
     @starting-style {
         .vani-drawer.vani-search-drawer[open] {
-            transform: translateY(-100%);
+            opacity: 0;
+            transform: translateY(8px);
         }
     }
+}
+
+.vani-search-scroll {
+    scrollbar-color: var(--color-primary) transparent;
+    scrollbar-width: thin;
+}
+
+.vani-search-link {
+    @apply flex min-h-11 items-center text-foreground wrap-anywhere hover:text-primary md:min-h-8;
 }
 
 /* =========================================================

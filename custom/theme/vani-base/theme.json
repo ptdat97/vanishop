@@ -23,6 +23,10 @@
             "image_depth": 3,
             "banners": 6
         },
+        "search": {
+            "label": "Liên kết nhanh (khung tìm kiếm)",
+            "depth": 1
+        },
         "footer_1": {
             "label": "Chân trang — cột 1",
             "depth": 1

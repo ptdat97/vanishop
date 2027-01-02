@@ -27,6 +27,7 @@ use RuntimeException;
  *   ("Bộ sưu tập"), danh sách thả xuống ba cấp ("Thương hiệu"), tiêu đề nhóm không link ("Khám phá"), mục hẹn giờ
  *   ("Ưu đãi sắp mở") và mục đang tắt ("Mục đang tắt") chỉ thấy trong Admin, một bản xuất bản trước để khôi phục;
  * - di động: nhóm mở tầng con có ảnh, banner có chữ, huy hiệu có chữ riêng;
+ * - khung tìm kiếm: liên kết nhanh;
  * - chân trang: bốn cột có tiêu đề; cột 4 có thay đổi chưa xuất bản;
  * - thanh toán: link chính sách.
  *
@@ -150,6 +151,9 @@ final class MenuSeeder extends Seeder
         return [
             'header' => ['items' => $this->headerMenu($content), 'previous' => $this->simpleHeaderMenu()],
             'mobile' => ['items' => $this->mobileMenu()],
+            'search' => ['items' => $this->present([
+                $this->item($route('storefront.track'), 'Tra cứu đơn hàng'), $page('returns', 'Đổi trả'), $page('size_guide', 'Hướng dẫn chọn size'), $page('about', 'Giới thiệu'),
+            ])],
             'footer_1' => ['title' => 'Hỗ trợ khách hàng', 'items' => $this->present([
                 // Trang chính sách nằm ở cột của plugin nội dung, không lặp ở đây.
                 $this->item($route('storefront.track'), 'Tra cứu đơn hàng'), $page('size_guide', 'Hướng dẫn chọn size'),
