@@ -63,7 +63,8 @@ View fallback: theme đang hoạt động → `custom/theme/vani-base` → view 
 custom/theme/vani-base/
 ├── theme.json            # tên, parent, blocks hỗ trợ, token mặc định, menus, settings (đầu/chân trang)
 ├── views/                # layouts, components, pages (pdp, plp, cart, checkout, account)
-├── css/app.css           # @theme dùng CSS variables từ token
+├── css/app.css           # nguồn quét Tailwind + nạp css/parts/*.css theo thứ tự
+├── css/parts/            # tokens (@theme), base, typography, layout, buttons, forms, overlays, media, navigation, product, checkout…
 ├── js/checkout.js        # Entry riêng, chỉ trang thanh toán nạp
 └── js/app.js             # JS tăng cường (gallery, trình chiếu, PhotoSwipe, giỏ mini, gợi ý tìm kiếm…)
 ```
@@ -336,7 +337,7 @@ Kế hoạch: [.ai/plans/2026-12-10-ui-basecoat.md](../../.ai/plans/2026-12-10-u
   | Gửi form rồi chuyển trang | `->with('status', __('…'))`, không cần JS |
   | Câu do server trả về trong JS (lỗi API) | `window.vani.toast.show(error.message, 'error')` |
 - **Nguồn quét Tailwind:** khai ở đầu `css/app.css` (view, JS của theme và plugin, `Infrastructure/*.php` của plugin), không tự dò cả project. Viết class Tailwind ở chỗ khác thì thêm `@source`.
-- **Lớp `vani-*` là API giao diện cho plugin** (định nghĩa trong `css/app.css` bằng `@apply`, chỉ sinh CSS cho lớp có thật). Giữ tên; đổi / gỡ lớp → ghi CHANGELOG-extension. `ThemeUiConventionsTest` đỏ khi plugin dùng lớp `vani-*` mà theme không định nghĩa.
+- **Lớp `vani-*` là API giao diện cho plugin** (định nghĩa trong `css/parts/*.css` bằng `@apply`, chỉ sinh CSS cho lớp có thật). Giữ tên; đổi / gỡ lớp → ghi CHANGELOG-extension. `ThemeUiConventionsTest` đỏ khi plugin dùng lớp `vani-*` mà theme không định nghĩa.
 
   | Lớp | Dùng cho |
   | --- | --- |

@@ -1,0 +1,132 @@
+/* Nút, nút viên thuốc, badge đếm. */
+
+@layer components {
+    .vani-pill,
+    .vani-quick-add {
+        display: inline-flex;
+        min-height: 2.75rem;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        border-radius: var(--radius-full);
+        transition:
+            background-color 200ms,
+            color 200ms;
+
+        &:hover {
+            background: var(--color-primary);
+            color: var(--color-background);
+        }
+    }
+
+    .vani-pill {
+        padding-inline: 1.25rem;
+        border: 1px solid;
+    }
+
+    /* Badge đếm (số món giỏ, số yêu thích, số lượng dòng ở tóm tắt checkout). Vị trí và màu khác để utility. */
+    .vani-badge,
+    .vani-bottom-nav-badge {
+        @apply rounded-[var(--radius-full)] text-center text-white tabular-nums;
+    }
+
+    .vani-badge {
+        @apply min-w-5 bg-primary px-1.5 text-[11px] leading-5;
+    }
+
+    .vani-bottom-nav-badge {
+        @apply absolute -right-2 -top-1 min-w-4 bg-primary px-1 text-[10px] leading-4;
+    }
+
+    /*
+     * Nút (lớp vani-* — plugin dùng được):
+     *  - vani-button-primary: nút chính (mua, đặt hàng).
+     *  - vani-button: nút đặc gọn (form tài khoản, tra cứu đơn, đổi trả, áp mã).
+     *  - vani-button-outline: nút viền (mở / áp bộ lọc).
+     *  - vani-button-secondary: nút phụ viền màu chính (Mua ngay cạnh Thêm vào giỏ).
+     *  - vani-button-danger: nút đặc đỏ cho thao tác không hoàn tác (xoá tài khoản, huỷ đơn).
+     * Cỡ: vani-button-xs, vani-button-sm, mặc định, vani-button-lg, vani-button-xl. Theme dùng component
+     * `<x-theme::button variant size width>`; plugin dùng lớp trực tiếp. Utility thêm sau lớp vẫn thắng lớp components.
+     */
+    .vani-button,
+    .vani-button-outline,
+    .vani-button-secondary,
+    .vani-button-danger,
+    .vani-button-primary {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[var(--radius-theme)] text-center text-xs leading-snug font-medium tracking-heading uppercase shadow-none;
+        transition: 300ms var(--ease-luxury);
+        transition-property: color, background-color, border-color;
+    }
+
+    .vani-button,
+    .vani-button-primary {
+        @apply bg-primary text-white;
+    }
+
+    .vani-button {
+        @apply px-4 py-2;
+    }
+
+    .vani-button-danger {
+        @apply bg-danger px-4 py-2 text-white hover:bg-danger/90;
+    }
+
+    .vani-button-outline {
+        @apply border border-border bg-surface px-4 hover:border-primary hover:bg-subtle;
+    }
+
+    /* Nút phụ đi cạnh nút chính (Mua ngay): viền và chữ màu chính. */
+    .vani-button-secondary {
+        @apply border border-primary px-3 text-primary hover:bg-subtle;
+    }
+
+    .vani-button-primary {
+        @apply min-h-12 px-6 py-3;
+    }
+
+    /* Cỡ đứng sau biến thể để thắng chiều cao/đệm của biến thể. */
+    .vani-button-xs {
+        @apply min-h-11 gap-1.5 px-2 py-1 text-[11px];
+
+        @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+            @apply min-h-7;
+        }
+    }
+
+    .vani-button-sm {
+        @apply min-h-11 px-2.5 py-1 text-xs;
+
+        @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+            @apply min-h-8;
+        }
+    }
+
+    .vani-button-lg {
+        @apply min-h-12 px-5 sm:px-8;
+    }
+
+    .vani-button-xl {
+        @apply min-h-14 px-6 py-3.5 text-[13px] md:px-10;
+    }
+
+    .vani-button-wide {
+        min-inline-size: min(10rem, 100%);
+    }
+
+    :is(.vani-button, .vani-button-primary):where(a, button):hover:not(
+            :disabled
+        ) {
+        background-color: color-mix(in srgb, var(--color-primary), white 12%);
+    }
+
+    :is(
+        .vani-button,
+        .vani-button-primary,
+        .vani-button-outline,
+        .vani-button-secondary,
+        .vani-button-danger
+    ):is(:disabled, [aria-disabled="true"]) {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+}

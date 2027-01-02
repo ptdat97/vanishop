@@ -1,0 +1,89 @@
+/* Tiêu đề, nhãn nhỏ, link chữ. Tiêu đề ở ngoài layer để thắng utility cỡ chữ. */
+
+@layer components {
+    .vani-text-link {
+        @apply inline-flex min-h-11 items-center text-sm underline underline-offset-4;
+    }
+
+    .vani-text-link:hover {
+        text-decoration-thickness: 2px;
+    }
+
+    .vani-overline,
+    .vani-field-label,
+    .vani-field-label-checkout {
+        @apply text-[11px] leading-normal font-normal tracking-heading uppercase;
+    }
+
+    .vani-page-subtitle {
+        @apply mt-3 max-w-prose text-sm leading-relaxed text-slate-600;
+    }
+}
+
+.vani-panel-title,
+.vani-checkout-heading {
+    @apply font-sans text-[13px] leading-normal font-medium tracking-heading uppercase wrap-anywhere;
+}
+
+.vani-page-title,
+.vani-product-title,
+.vani-editorial-title,
+.vani-slide-title,
+:where(#main-content h1):not(:where(.vani-section-title, .vani-prose *)) {
+    @apply font-serif leading-[1.12] font-normal tracking-[0.015em] normal-case wrap-anywhere;
+}
+
+.vani-page-title,
+.vani-product-title,
+:where(#main-content h1):not(
+    :where(
+        .vani-section-title,
+        .vani-editorial-title,
+        .vani-slide-title,
+        .vani-prose *
+    )
+) {
+    font-size: clamp(2rem, 4vw, 3.75rem);
+}
+
+/* Tên sản phẩm nhỏ hơn tiêu đề trang: nhường chỗ cho giá, bộ chọn và nút mua trong màn hình đầu. */
+#main-content .vani-product-title {
+    font-size: clamp(1.625rem, 2.6vw, 2.5rem);
+}
+
+.vani-editorial-title,
+.vani-slide-title {
+    font-size: clamp(2rem, 5vw, 4.75rem);
+}
+
+.vani-section-title {
+    @apply font-serif text-[clamp(1.5rem,2.6vw,2.25rem)] leading-tight font-semibold wrap-anywhere;
+}
+
+.vani-hover-underline {
+    position: relative;
+}
+
+.vani-hover-underline::after {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+    transition: transform 240ms var(--ease-luxury);
+    content: "";
+}
+
+:where(a, button):focus-visible .vani-hover-underline::after,
+[data-vani-current] > :is(a, button) .vani-hover-underline::after {
+    transform: scaleX(1);
+}
+
+@media (hover: hover) {
+    :where(a, button):hover .vani-hover-underline::after {
+        transform: scaleX(1);
+    }
+}

@@ -1,0 +1,77 @@
+/* Biến giao diện: màu, chữ, bo góc, chuyển động. Giá trị `--vani-*` đến từ theme.json và cấu hình giao diện ở Admin. */
+
+@theme {
+    /* Typography */
+    --font-sans: var(
+        --vani-font-sans,
+        "Anivele",
+        ui-sans-serif,
+        system-ui,
+        sans-serif
+    );
+
+    --font-serif: var(--vani-font-serif, var(--font-sans));
+    --font-mono: var(--font-sans);
+
+    --tracking-heading: 0.16em;
+
+    /* Brand */
+    --color-primary: var(--vani-color-primary, #181816);
+    --color-accent: var(--vani-color-accent, #6e6e66);
+    --color-surface: var(--vani-color-surface, #ffffff);
+
+    /* Neutral */
+    --color-foreground: var(--vani-color-foreground, #181816);
+    --color-background: var(--vani-color-background, #fcfcfb);
+    --color-muted: var(--vani-color-muted, #6e6e66);
+    --color-subtle: var(--vani-color-subtle, #f4f3ef);
+    --color-border: var(--vani-color-border, #e5e3dc);
+
+    /* Fashion accents */
+    --color-gold: var(--vani-color-gold, #8a681f);
+    --color-olive: var(--vani-color-olive, #586e2d);
+    --color-slate: var(--vani-color-slate, #6c7a89);
+    --color-danger: var(--vani-color-danger, #a61b1b);
+
+    /* Neutral scale */
+    --color-gray-50: #fcfcfb;
+    --color-gray-100: #f4f3ef;
+    --color-gray-200: #e5e3dc;
+    --color-gray-300: #cfcdc4;
+    --color-gray-400: #9d9b92;
+    --color-gray-500: #6e6e66;
+    --color-gray-600: #54544d;
+    --color-gray-700: #3d3d38;
+    --color-gray-800: #292926;
+    --color-gray-900: #181816;
+
+    /* Container */
+    --color-slate-50: var(--color-subtle);
+    --color-slate-100: var(--color-subtle);
+    --color-slate-200: var(--color-border);
+    --color-slate-300: var(--color-gray-300);
+    --color-slate-400: var(--color-gray-600);
+    --color-slate-500: var(--color-gray-600);
+    --color-slate-600: var(--color-gray-600);
+    --color-slate-700: var(--color-gray-700);
+    --color-slate-900: var(--color-foreground);
+
+    --container-sm: 640px;
+    --container-md: 768px;
+    --container-lg: 1024px;
+    --container-xl: 1200px;
+    --container-2xl: 1440px;
+
+    /* Radius */
+    --radius-theme: var(--vani-radius, 0px);
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-full: 9999px;
+
+    /* Motion */
+    --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-runway: cubic-bezier(0.19, 1, 0.22, 1);
+    --animate-fade-in: fade-in 320ms var(--ease-luxury) both;
+}

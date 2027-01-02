@@ -1,0 +1,100 @@
+/* Đầu trang, thanh điều hướng đáy, menu trang tài khoản. */
+
+@layer components {
+    .vani-header-action {
+        @apply inline-flex min-h-11 min-w-11 items-center justify-center rounded-[var(--radius-full)] px-2 text-foreground hover:bg-subtle;
+    }
+
+    .js .vani-header-action {
+        @apply w-11 px-0;
+    }
+
+    /* Mục thanh điều hướng đáy (theme::partials.bottom-nav) — plugin dùng lại cho mục chèn qua slot vani.storefront.bottom_nav.items. */
+    .vani-bottom-nav-tab {
+        @apply min-w-0 flex-1;
+    }
+
+    .vani-bottom-nav-item {
+        @apply flex h-full flex-col items-center justify-center gap-1 text-[11px] leading-none text-gray-600 [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary aria-[current=page]:text-accent;
+    }
+
+    .vani-bottom-nav-icon {
+        @apply relative block size-[22px];
+    }
+
+    .vani-bottom-nav-icon > i,
+    .vani-bottom-nav-icon > svg {
+        @apply block size-[22px] stroke-[1.5];
+    }
+}
+
+.js [data-vani-search-open],
+.js [data-vani-mobile-menu-open] {
+    display: inline-flex;
+}
+
+@media (width >= 48rem) {
+    .js [data-vani-mobile-menu-open] {
+        display: none;
+    }
+}
+
+.vani-site-header {
+    color: var(--color-foreground);
+}
+
+[data-vani-announcement] {
+    @apply text-[11px] tracking-heading uppercase;
+}
+
+/* Menu trang tài khoản (<details>) trên điện thoại: danh sách thành dropdown dưới <summary>. */
+@media (width < 48rem) {
+    [data-vani-account-menu-root] [data-vani-account-menu-panel] {
+        @apply absolute z-50 max-h-[70vh] min-w-56 overflow-y-auto rounded-[var(--radius-theme)] border border-border bg-surface p-3 shadow-none;
+    }
+}
+
+/* Thanh điều hướng đáy (theme::partials.bottom-nav) — điện thoại, mọi trang trừ thanh toán. Phần cố định đáy khác (thanh
+   mua nhanh PDP, thanh tổng tiền trang giỏ) nằm ngay trên nó; nội dung trang chừa chỗ để không bị che. */
+.vani-bottom-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 40;
+}
+
+@media (width < 48rem) {
+    .vani-has-bottom-nav {
+        --vani-bottom-nav-height: calc(54px + env(safe-area-inset-bottom));
+        padding-bottom: var(--vani-bottom-nav-height);
+    }
+
+    .vani-has-bottom-nav .vani-pdp-shortcut {
+        bottom: var(--vani-bottom-nav-height);
+        padding-bottom: 0.625rem;
+    }
+
+    .vani-has-bottom-nav [data-cart-bottom] {
+        bottom: var(--vani-bottom-nav-height);
+        padding-bottom: 0.5rem;
+    }
+}
+
+/*
+ * <details> luôn mở trên màn rộng (::details-content), ẩn <summary>: menu tài khoản và cột chân trang (≥ md), khung tóm tắt checkout (≥ lg).
+ * Trình duyệt chưa có ::details-content: vẫn hiện <summary>, JS (header.js, checkout.js) mở sẵn. Ngoài layer để thắng utility flex.
+ */
+@media (width >= 48rem) {
+    @supports selector(::details-content) {
+        [data-vani-account-menu-root] > summary {
+            display: none;
+        }
+
+        :is(
+            [data-vani-account-menu-root],
+            [data-vani-footer-section]
+        )::details-content {
+            content-visibility: visible;
+            display: contents;
+        }
+    }
+}

@@ -1,0 +1,367 @@
+/* Trình chiếu, dải trượt ngang, ô ảnh, lưới ghép. */
+
+.vani-carousel {
+    position: relative;
+    overflow: hidden;
+}
+
+.vani-carousel-track {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.vani-carousel-track > * {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.vani-carousel-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 10;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 2.75rem;
+    height: 2.75rem;
+
+    transform: translateY(-50%);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+
+    background: rgb(255 255 255 / 0.92);
+    color: var(--color-primary);
+
+    box-shadow: none;
+
+    transition:
+        background-color 200ms ease,
+        color 200ms ease,
+        border-color 200ms ease;
+}
+
+.vani-carousel-nav:hover:not(:disabled) {
+    background: var(--color-primary);
+    color: #ffffff;
+    border-color: var(--color-primary);
+}
+
+.vani-carousel-nav:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+/* Dải trượt ngang: cuộn của trình duyệt, rail.js thêm thanh tiến độ và nút. --rail-items: số ô thấy được. */
+.vani-rail {
+    --rail-items: 2.15;
+    --rail-gap: 0.75rem;
+}
+
+.vani-rail-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc(
+        (100% - var(--rail-gap) * (var(--rail-items) - 1)) / var(--rail-items)
+    );
+    gap: var(--rail-gap);
+    /* Chỉ cuộn ngang: để trống overflow-y thì trình duyệt tự đổi thành auto. */
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+.vani-rail-track > * {
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.vani-rail-controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.vani-rail-progress {
+    flex: 1;
+    overflow: hidden;
+    height: 2px;
+    margin-inline-end: 1rem;
+    background: var(--color-border);
+}
+
+.vani-rail-progress > span {
+    display: block;
+    height: 100%;
+    background: currentColor;
+}
+
+.vani-rail-button {
+    display: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-full);
+}
+
+.vani-rail-button:disabled {
+    opacity: 0.3;
+}
+
+@media (width >= 48rem) {
+    .vani-rail {
+        --rail-items: 4.2;
+        --rail-gap: 1.25rem;
+    }
+
+    .vani-rail-button {
+        display: grid;
+        place-items: center;
+    }
+}
+
+/* Dải trượt ô lớn: hở một phần ô kế tiếp để thấy còn nội dung. */
+.vani-rail-wide {
+    --rail-items: 1.25;
+}
+
+/* Ô ảnh có chữ phủ (`partials/image-tile`). */
+.vani-tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius-theme);
+    background: #3a3a36;
+    color: #fff;
+}
+
+.vani-tile img {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 600ms ease;
+}
+
+.vani-tile:focus-within {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+}
+
+.vani-tile-portrait {
+    aspect-ratio: 4 / 5;
+}
+
+.vani-tile-caption {
+    align-self: flex-end;
+    width: 100%;
+    padding: clamp(1rem, 2vw, 2rem);
+    padding-top: 4rem;
+    background: linear-gradient(
+        to top,
+        rgb(0 0 0 / 0.72),
+        rgb(0 0 0 / 0.45) 60%,
+        transparent
+    );
+    overflow-wrap: anywhere;
+}
+
+.vani-tile-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.vani-tile-title {
+    font-size: clamp(1rem, 1.4vw, 1.25rem);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.vani-tile-text {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* Lưới đều của ô ảnh: số cột theo `data-count` để hàng cuối ít hở. */
+.vani-tile-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--tile-columns, 2), minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.vani-tile-grid[data-count="1"] {
+    --tile-columns: 1;
+}
+
+/* Lưới sản phẩm có thẻ đầu lớn: thẻ đầu cao bằng hai hàng, ảnh giãn theo. */
+.vani-product-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 1rem;
+}
+
+.vani-product-mosaic > :first-child {
+    grid-column: span 2;
+}
+
+/* Lưới ghép tối đa 7 ô (`data-count`): ô đầu lớn; số ô chẵn thì ô cuối rộng gấp đôi để hàng cuối không hở. */
+.vani-mosaic {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.vani-mosaic > * {
+    aspect-ratio: 3 / 4;
+}
+
+.vani-mosaic > :first-child,
+.vani-mosaic > :last-child:nth-child(even) {
+    grid-column: span 2;
+    aspect-ratio: 4 / 3;
+}
+
+@media (width >= 48rem) {
+    .vani-tile-grid {
+        --tile-columns: 3;
+        gap: 1.25rem;
+    }
+
+    .vani-tile-grid[data-count="2"] {
+        --tile-columns: 2;
+    }
+
+    .vani-tile-grid:is([data-count="4"], [data-count="7"], [data-count="8"]) {
+        --tile-columns: 4;
+    }
+
+    .vani-tile-grid[data-count="1"] > * {
+        aspect-ratio: 5 / 2;
+    }
+
+    .vani-product-mosaic {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 3.5rem 1.25rem;
+    }
+
+    .vani-product-mosaic > :first-child {
+        grid-row: span 2;
+    }
+
+    .vani-product-mosaic > :first-child,
+    .vani-product-mosaic > :first-child > :has(> .vani-product-card-media) {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .vani-product-mosaic > :first-child > :has(> .vani-product-card-media),
+    .vani-product-mosaic > :first-child .vani-product-card-media {
+        flex: 1;
+        aspect-ratio: auto;
+    }
+
+    .vani-rail-wide {
+        --rail-items: 3.2;
+    }
+
+    .vani-rail-wide:not(:has(.vani-rail-track > :nth-child(4))) {
+        --rail-items: 3;
+    }
+}
+
+@media (width >= 64rem) {
+    .vani-mosaic {
+        grid-template-columns: repeat(var(--mosaic-columns, 2), minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 1.25rem;
+    }
+
+    .vani-mosaic > *,
+    .vani-mosaic > :last-child:nth-child(even) {
+        grid-column: auto;
+        aspect-ratio: 1;
+    }
+
+    .vani-mosaic[data-count="1"] > * {
+        aspect-ratio: 5 / 2;
+        grid-column: span 2;
+    }
+
+    .vani-mosaic[data-count="2"] > *,
+    .vani-mosaic[data-count="2"] > :last-child:nth-child(even) {
+        aspect-ratio: 4 / 3;
+        grid-column: auto;
+    }
+
+    .vani-mosaic[data-count="3"] {
+        --mosaic-columns: 3;
+    }
+
+    .vani-mosaic:is([data-count="4"], [data-count="5"]) {
+        --mosaic-columns: 4;
+    }
+
+    .vani-mosaic:is([data-count="6"], [data-count="7"]) {
+        --mosaic-columns: 5;
+    }
+
+    .vani-mosaic:not([data-count="1"], [data-count="2"]) > :first-child {
+        grid-area: span 2 / span 2;
+        aspect-ratio: auto;
+    }
+
+    .vani-mosaic:not([data-count="2"]) > :last-child:nth-child(even) {
+        grid-column: span 2;
+        aspect-ratio: auto;
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .vani-tile:hover img {
+        transform: scale(1.03);
+    }
+}
+
+[data-extras-slides] figure:has(figcaption) {
+    display: grid;
+    align-content: start;
+    background: var(--color-subtle);
+}
+
+[data-extras-slides] figcaption {
+    position: static;
+    align-self: center;
+    padding: clamp(1rem, 3vw, 3.5rem);
+    background: none;
+    color: var(--color-foreground);
+}
+
+[data-extras-slides] figcaption a {
+    text-decoration-line: underline;
+    text-underline-offset: 0.35em;
+}
+
+@media (width >= 48rem) {
+    [data-extras-slides] figure:has(figcaption) {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-content: stretch;
+    }
+
+    [data-extras-slides] figcaption {
+        padding-inline-end: max(3.5rem, 4vw);
+    }
+}

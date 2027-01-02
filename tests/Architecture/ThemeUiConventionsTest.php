@@ -55,7 +55,7 @@ it('view và JS của plugin không dùng lớp móc / thuộc tính của Basec
 });
 
 it('lớp vani-* plugin dùng làm class đều do theme vani-base định nghĩa', function () {
-    $css = (string) file_get_contents(base_path('custom/theme/vani-base/css/app.css'));
+    $css = implode("\n", array_map('file_get_contents', glob(base_path('custom/theme/vani-base/css/parts/*.css')) ?: []));
     $missing = [];
     foreach (pluginClassTokens() as $token => $files) {
         if (str_starts_with($token, 'vani-') && preg_match('/\.'.preg_quote($token, '/').'(?![\w-])/', $css) !== 1) {

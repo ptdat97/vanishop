@@ -1,0 +1,170 @@
+/* Khung thông báo, toast, trạng thái trống. */
+
+@layer components {
+    /* Khung thông báo (<x-theme::alert>, thông báo trang): khung + màu theo loại. */
+    .vani-alert {
+        @apply rounded-[var(--radius-theme)] border px-4 py-3 text-sm leading-relaxed;
+    }
+
+    .vani-alert-success {
+        @apply border-border border-s-olive bg-surface text-olive;
+    }
+
+    .vani-alert-error {
+        @apply border-border border-s-danger bg-surface text-danger;
+    }
+
+    .vani-alert-warning {
+        @apply border-border border-s-gold bg-surface text-foreground;
+    }
+
+    .vani-alert-info {
+        @apply border-border bg-surface text-foreground;
+    }
+
+    /* Trạng thái trống (<x-theme::empty-state>): danh sách, giỏ, danh mục. */
+    .vani-empty-state {
+        @apply rounded-[var(--radius-theme)] px-5 py-14 text-center text-sm text-slate-600 md:py-20;
+    }
+}
+
+/* Thông báo chính của trang hiện bằng toast (toast.js); tắt JS thì vẫn đọc được tại đây. */
+@media (scripting: enabled) {
+    [data-vani-notification-toast] {
+        display: none;
+    }
+}
+
+.vani-notification-item {
+    animation: vani-notification-slide-in 220ms var(--ease-luxury);
+}
+
+.vani-notification-item button[data-vani-notification-close] {
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.vani-notification-item button[data-vani-notification-close]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.vani-notification-item[data-vani-notification].vani-notification-closing {
+    overflow: hidden;
+    interpolate-size: allow-keywords; /* thu chiều cao mượt từ auto; trình duyệt chưa hỗ trợ: co lại một nhịp */
+    animation: vani-notification-slide-out 220ms var(--ease-luxury) forwards;
+}
+
+@keyframes vani-notification-slide-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes vani-notification-slide-out {
+    to {
+        opacity: 0;
+        transform: translateY(-6px);
+        height: 0;
+        margin: 0;
+        padding: 0;
+        border: none;
+    }
+}
+
+.vani-toast {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(22rem, calc(100vw - 2rem));
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    padding: 2rem 2.5rem;
+    overflow: auto;
+    border-radius: var(--radius-theme);
+    background: var(--color-surface);
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    line-height: 1.65;
+    text-align: center;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    box-shadow: 0 6px 20px rgb(24 24 22 / 0.08);
+    animation: vani-toast-in 280ms var(--ease-luxury);
+}
+
+/* Báo thành công / thông tin không chặn trang: chạm xuyên qua xuống thẻ sản phẩm, nút… bên dưới, trừ nút đóng. */
+.vani-toast:is([data-vani-toast="success"], [data-vani-toast="info"]) {
+    pointer-events: none;
+}
+
+.vani-toast-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0 auto 0.875rem;
+    padding: 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+}
+
+.vani-toast[data-vani-toast="success"] .vani-toast-icon {
+    color: var(--color-olive);
+}
+
+.vani-toast[data-vani-toast="error"] .vani-toast-icon {
+    color: var(--color-danger);
+}
+
+.vani-toast[data-vani-toast="warning"] .vani-toast-icon {
+    color: var(--color-gold);
+}
+
+.vani-toast-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    pointer-events: auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-full);
+    color: var(--color-muted);
+}
+
+.vani-toast-close:hover {
+    color: var(--color-foreground);
+}
+
+.vani-toast-close:focus-visible {
+    outline-offset: -4px;
+}
+
+/* Đổi chỗ khi dialog mở / đóng: không chạy lại hiệu ứng hiện. */
+.vani-toast-moved {
+    animation: none;
+}
+
+.vani-toast-closing {
+    animation: vani-toast-out 180ms ease-in forwards;
+}
+
+@keyframes vani-toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+    }
+}
+
+@keyframes vani-toast-out {
+    to {
+        opacity: 0;
+        transform: scale(0.98);
+    }
+}

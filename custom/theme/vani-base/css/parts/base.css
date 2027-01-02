@@ -1,0 +1,147 @@
+/* Nền chung: thẻ HTML, hiệu ứng hiện dần, giảm chuyển động, phần tử chỉ hiện khi đã có JS (`data-js-only`). */
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-size-adjust: 100%;
+    }
+
+    body {
+        background: var(--color-background);
+        color: var(--color-foreground);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1.65;
+    }
+
+    :where(main, header, footer, dialog) {
+        font-variant-numeric: tabular-nums;
+    }
+
+    button:not(:disabled) {
+        @apply cursor-pointer;
+    }
+
+    button:disabled {
+        @apply cursor-not-allowed;
+    }
+
+    a,
+    button {
+        /* Mobile-first: bỏ double-tap zoom chậm trên thao tác chạm — nút phản hồi ngay khi chạm. */
+        touch-action: manipulation;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+    }
+
+    input,
+    textarea,
+    select {
+        font: inherit;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--color-gray-600);
+        opacity: 1;
+    }
+
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    button:focus-visible,
+    a:focus-visible,
+    summary:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background: var(--color-primary);
+        color: #ffffff;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* Hiện dần khi cuộn tới (app.js): JS gắn data-vani-motion-pending lúc chưa thấy, gỡ khi thấy → transition. */
+    html.vani-motion-ready [data-vani-motion],
+    html.vani-motion-ready [data-vani-motion-item] {
+        transition:
+            opacity 650ms var(--ease-luxury) var(--vani-motion-delay, 0ms),
+            transform 650ms var(--ease-luxury) var(--vani-motion-delay, 0ms);
+    }
+
+    html.vani-motion-ready [data-vani-motion-pending] {
+        opacity: 0;
+        transform: translateY(12px);
+        /* Ẩn lúc đang ở ngoài màn hình: áp ngay, chỉ chiều hiện ra mới có hiệu ứng. */
+        transition: none;
+    }
+
+    /* Trong dải trượt chỉ mờ dần: đẩy thẻ xuống sẽ làm dải cuộn dọc được. */
+    html.vani-motion-ready
+        :is(
+            [data-vani-motion="fade"],
+            .vani-rail-track *
+        )[data-vani-motion-pending] {
+        transform: none;
+    }
+}
+
+/* Phóng nhẹ khi rê chuột: chỉ thiết bị có chuột (màn cảm ứng giữ :hover sau khi chạm). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-vani-motion-hover] {
+        transition: transform 760ms var(--ease-runway);
+    }
+
+    [data-vani-motion-hover]:hover,
+    [data-vani-motion-hover]:focus-within {
+        transform: scale(1.02);
+    }
+}
+
+html:not(.js) [data-js-only] {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::backdrop {
+        scroll-behavior: auto !important;
+        animation-delay: 0s !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-delay: 0s !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* iPhone tự phóng to trang khi chạm ô có chữ dưới 16px. Ngoài layer để thắng utility cỡ chữ (text-xs, text-sm) của từng ô. */
+@media (width < 64rem), (pointer: coarse) {
+    :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+        font-size: 1rem;
+    }
+}

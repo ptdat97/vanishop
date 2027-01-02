@@ -1,0 +1,172 @@
+/* Thẻ sản phẩm, trang sản phẩm, sao đánh giá, lookbook. */
+
+@layer components {
+    /* Nhãn và nút nằm trên ảnh giữ màu nền sáng, kể cả trong khối nền tối. */
+    .vani-product-card-media {
+        --color-primary: var(--vani-color-primary, #181816);
+        --color-foreground: var(--color-primary);
+        --color-background: #ffffff;
+        --color-surface: #ffffff;
+        --color-muted: var(--vani-color-muted, #6e6e66);
+        color: var(--color-primary);
+    }
+
+    .vani-quick-add {
+        position: absolute;
+        right: 0.5rem;
+        bottom: 0.5rem;
+        z-index: 1;
+        width: 2.75rem;
+        background: rgb(255 255 255 / 0.9);
+    }
+
+    .vani-quick-add svg {
+        width: 1.25rem;
+    }
+
+    .vani-swatch {
+        @apply inline-flex size-7 items-center justify-center rounded-[var(--radius-full)] border border-transparent aria-pressed:border-primary;
+    }
+
+    .vani-swatch span {
+        @apply size-5 rounded-[var(--radius-full)] border border-border;
+    }
+
+    /* Dãy 5 sao (hình "star" của Lucide làm khuôn cắt), tô tới --stars (0%–100%); cỡ theo cỡ chữ. */
+    .vani-stars {
+        display: inline-block;
+        flex-shrink: 0;
+        width: 5.75em;
+        height: 1.15em;
+        vertical-align: middle;
+        background: linear-gradient(
+            to right,
+            var(--color-gold) var(--stars, 0%),
+            var(--color-border) 0
+        );
+        /* no-inline: chỉ trang có sao mới tải hình. */
+        mask: url("../star.svg?no-inline") 0 0 / 20% 100%;
+        forced-color-adjust: none;
+    }
+}
+
+.vani-product-card-hover {
+    display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .vani-product-card-hover {
+        position: absolute;
+        inset: 0;
+        display: block;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .vani-product-card:hover .vani-product-card-hover,
+    .vani-product-card:has(.vani-product-card-link:focus-visible)
+        .vani-product-card-hover {
+        opacity: 1;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .vani-product-card-hover {
+        transition: opacity 420ms var(--ease-luxury);
+    }
+
+    :is(.vani-product-card-media, .vani-product-card-hover) > img {
+        transition: transform 760ms var(--ease-runway);
+    }
+
+    .vani-product-card:is(:hover, :has(.vani-product-card-link:focus-visible))
+        :is(.vani-product-card-media, .vani-product-card-hover)
+        > img {
+        transform: scale(1.024);
+    }
+}
+
+.vani-product-card-link::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.vani-product-card-link:focus-visible::after {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+/* Tên sản phẩm tối đa 2 dòng: các thẻ cùng hàng thẳng hàng, không bị tên quá dài phá vỡ lưới (mobile-first). */
+.vani-product-card h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
+
+.vani-product-card [data-vani-price-for],
+.vani-product-card [data-slot="vani.storefront.plp.card.actions"] {
+    position: relative;
+    z-index: 1;
+}
+
+.vani-product-card [data-vani-wishlist-button] {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    justify-content: center;
+    background: var(--color-surface);
+    box-shadow: none;
+}
+
+.vani-product-card [data-vani-wishlist-button][aria-pressed="true"] svg {
+    fill: currentColor;
+}
+
+.vani-catalog-banner-copy {
+    padding: clamp(1.5rem, 5vw, 4.5rem);
+}
+
+.vani-pdp-shortcut {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    padding: 0.625rem 1rem max(0.625rem, env(safe-area-inset-bottom));
+    background-color: var(--color-surface);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+}
+
+@media (width < 48rem) {
+    .vani-pdp-gallery {
+        width: 100%;
+    }
+}
+
+[data-lookbook-products] a:hover,
+[data-lookbook-products] a:focus-visible {
+    text-decoration-thickness: 2px;
+}
+
+[data-lookbook-product-markers] a {
+    border: 1px solid var(--color-border);
+    box-shadow: none;
+}
+
+/* Cột mua trang sản phẩm: khoảng cách giữa các khối plugin do slot quyết định, không cộng dồn với lề riêng của từng khối. */
+[data-vani-product-details] .vani-slot:not(.contents) {
+    margin-top: calc(var(--spacing) * 3);
+
+    > * {
+        margin-block: 0;
+    }
+}
+
+@media (width >= 48rem) {
+    .vani-catalog-banner:has(.vani-catalog-banner-media) {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+}

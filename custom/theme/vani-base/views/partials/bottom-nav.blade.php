@@ -5,7 +5,7 @@
     tương ứng. Trang chủ (logo) và danh mục (nút menu) đã có ở header mobile. Số món giỏ, link tài khoản: app.js cập nhật
     như ở header. Plugin thêm mục (trước Tài khoản) qua slot `vani.storefront.bottom_nav.items`: mỗi mục một
     `<li class="vani-bottom-nav-tab">` chứa link `.vani-bottom-nav-item` > `.vani-bottom-nav-icon` (+ `.vani-bottom-nav-badge`)
-    và nhãn — class do theme định nghĩa (css/app.css).
+    và nhãn — class do theme định nghĩa (css/parts/navigation.css).
 --}}
 @php($tabs = [
     ['key' => 'search', 'label' => __('theme::common.search'), 'icon' => 'search', 'url' => vani_route('storefront.search'),

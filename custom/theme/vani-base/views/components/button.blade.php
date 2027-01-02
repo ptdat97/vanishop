@@ -1,5 +1,5 @@
 {{--
-    Nút dùng chung của theme (lớp `vani-button*` trong css/app.css):
+    Nút dùng chung của theme (lớp `vani-button*` trong css/parts/buttons.css):
       <x-theme::button type="submit">Lưu</x-theme::button>
       <x-theme::button variant="primary" size="xl" width="responsive">Đặt hàng</x-theme::button>
       <x-theme::button variant="outline" :href="$url">Xem tất cả</x-theme::button>

@@ -1,0 +1,162 @@
+/* Ô nhập, ô chọn, bộ tăng giảm số lượng, nhãn và lỗi của ô, hàng `<summary>`, khung đăng nhập. */
+
+@layer components {
+    .vani-auth {
+        @apply mx-auto max-w-sm py-6 sm:py-12;
+    }
+
+    .vani-auth form > label {
+        @apply text-xs text-slate-600;
+    }
+
+    .vani-auth form > input:not([type="hidden"]) {
+        @apply min-h-11 text-base;
+    }
+
+    .vani-auth form > button[type="submit"] {
+        @apply min-h-11 font-medium;
+    }
+
+    .vani-checkout-input {
+        @apply min-h-11 w-full scroll-mt-28 rounded-[var(--radius-theme)] border border-border bg-surface px-3 py-2.5 text-base placeholder:text-slate-400;
+    }
+
+    .vani-checkout-input:focus {
+        @apply border-primary;
+    }
+
+    .vani-select {
+        @apply min-h-11 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    @supports (appearance: base-select) and selector(::picker(select)) {
+        .vani-select:not([multiple], [size]:not([size="1"])) {
+            appearance: base-select;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+
+            &::picker(select) {
+                appearance: base-select;
+                inline-size: anchor-size(width);
+                max-block-size: min(20rem, 45dvh);
+                max-inline-size: calc(100vw - 2rem);
+                margin-block: 0.25rem;
+                overflow: auto;
+                overscroll-behavior: contain;
+                border: 1px solid var(--color-border);
+                border-radius: var(--radius-theme);
+                background: var(--color-surface);
+                color: var(--color-foreground);
+                box-shadow: none;
+            }
+
+            &::picker-icon {
+                flex: none;
+                inline-size: 0.4375rem;
+                block-size: 0.4375rem;
+                margin-inline-start: auto;
+                border-right: 1.25px solid currentColor;
+                border-bottom: 1.25px solid currentColor;
+                color: var(--color-muted);
+                transform: translateY(-1px) rotate(45deg);
+                transition: transform 240ms var(--ease-luxury);
+                content: "";
+            }
+
+            &:open::picker-icon {
+                transform: translateY(1px) rotate(225deg);
+            }
+
+            & option {
+                @apply flex min-h-11 items-center gap-2 whitespace-normal px-3 py-2 text-sm leading-snug normal-case tracking-normal wrap-anywhere;
+            }
+
+            & option:checked {
+                @apply bg-subtle text-primary;
+            }
+
+            & option:focus-visible {
+                @apply bg-subtle outline-1 -outline-offset-1 outline-muted;
+            }
+
+            & option:disabled {
+                @apply text-muted opacity-70;
+            }
+
+            & option:disabled:checked {
+                @apply bg-transparent;
+            }
+
+            & option:disabled::checkmark {
+                display: none;
+            }
+
+            & option:not(:disabled):hover {
+                @apply bg-subtle;
+            }
+
+            & option::checkmark {
+                order: 1;
+                margin-inline-start: auto;
+            }
+        }
+    }
+
+    /* Ô nhập form tài khoản, tra cứu đơn, đổi trả, ô thêm của checkout (input, select, textarea). Khoảng cách ngoài để utility. */
+    .vani-input {
+        @apply min-h-11 w-full rounded-[var(--radius-theme)] border border-border bg-surface px-3.5 py-2 text-base shadow-none;
+    }
+
+    /* Bộ tăng / giảm số lượng (<x-theme::quantity>: trang sản phẩm, trang giỏ; giỏ mini dùng lớp): khối liền, viền mảnh. */
+    .vani-quantity {
+        @apply flex w-fit items-stretch rounded-[var(--radius-theme)] border border-border;
+    }
+
+    .vani-quantity-button {
+        @apply size-11 shrink-0 text-slate-700 hover:bg-subtle;
+    }
+
+    #vani-cart-drawer .vani-quantity-button {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .vani-quantity-button:is(:disabled, [aria-disabled="true"]) {
+        @apply cursor-not-allowed bg-transparent opacity-40;
+    }
+
+    .vani-quantity-input {
+        @apply min-h-11 w-11 border-0 bg-transparent text-center text-base tabular-nums [appearance:textfield] focus-visible:outline-1 focus-visible:-outline-offset-1 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+    }
+
+    .vani-field-label,
+    .vani-field-label-checkout {
+        @apply mb-1 block text-slate-600;
+    }
+
+    .vani-field-hint {
+        @apply mt-1 text-xs text-slate-500;
+    }
+
+    .vani-field-error {
+        @apply mt-1 text-sm text-danger;
+    }
+
+    :is(.vani-input, .vani-checkout-input)[aria-invalid="true"] {
+        @apply border-danger;
+    }
+
+    /* <summary> dạng hàng (tiêu đề + mũi tên [data-chevron] xoay khi mở), không marker mặc định: nhóm bộ lọc, tóm tắt checkout. */
+    .vani-summary {
+        @apply flex cursor-pointer items-center justify-between gap-3;
+    }
+
+    .vani-summary::-webkit-details-marker {
+        display: none;
+    }
+
+    [open] > .vani-summary [data-chevron] {
+        rotate: 180deg;
+    }
+}

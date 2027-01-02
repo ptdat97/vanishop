@@ -1,0 +1,242 @@
+/* Ngăn kéo, modal, khung tìm kiếm. Điện thoại: trượt lên từ đáy; từ 768px: trượt từ cạnh phải hoặc nổi giữa màn hình. */
+
+.vani-drawer,
+.vani-offcanvas {
+    margin: 0 0 0 auto;
+    width: min(100vw, 26rem);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+
+    border: 0;
+    padding: 0;
+
+    background: var(--color-surface);
+    color: var(--color-foreground);
+
+    box-shadow: none;
+
+    transform: translateX(100%);
+
+    transition:
+        transform 250ms var(--ease-luxury),
+        display 250ms allow-discrete,
+        overlay 250ms allow-discrete;
+}
+
+.vani-drawer::backdrop,
+.vani-offcanvas::backdrop {
+    background: rgb(24 24 22 / 0.35);
+}
+
+.vani-drawer[open],
+.vani-offcanvas[open] {
+    transform: translateX(0);
+}
+
+html:has(.vani-drawer[open]),
+html:has(.vani-offcanvas[open]) {
+    overflow: hidden;
+}
+
+@starting-style {
+    .vani-drawer[open],
+    .vani-offcanvas[open] {
+        transform: translateX(100%);
+    }
+}
+
+/* Nền tối của drawer và modal mờ dần cùng nhịp với khung. */
+:is(.vani-drawer, .vani-offcanvas, .vani-modal)::backdrop {
+    opacity: 0;
+
+    transition:
+        opacity 250ms ease,
+        display 250ms allow-discrete,
+        overlay 250ms allow-discrete;
+}
+
+:is(.vani-drawer, .vani-offcanvas, .vani-modal)[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    :is(.vani-drawer, .vani-offcanvas, .vani-modal)[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+/* Ngăn được dựng lại khi đang mở (lọc tại chỗ): hiện ngay, không trượt lại. */
+.vani-drawer.vani-drawer-instant,
+.vani-drawer.vani-drawer-instant::backdrop {
+    transition: none;
+}
+
+/* Đang tải kết quả lọc: mờ nhẹ và chưa nhận lựa chọn tiếp theo. */
+[data-vani-listing][aria-busy="true"] [data-vani-filter-scroll] {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.vani-modal {
+    width: min(42rem, calc(100vw - 2rem));
+    max-width: calc(100vw - 2rem);
+    max-height: 85dvh;
+
+    margin: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-theme);
+    padding: 0;
+
+    background: var(--color-surface);
+    color: var(--color-foreground);
+
+    box-shadow: none;
+
+    opacity: 0;
+    transform: translateY(8px);
+
+    transition:
+        opacity 200ms ease,
+        transform 250ms var(--ease-luxury),
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+}
+
+.vani-modal::backdrop {
+    background: rgb(24 24 22 / 0.4);
+}
+
+.vani-modal[open] {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Popup mã giảm giá (0.5.196): hẹp hơn modal chung; điện thoại: sát đáy màn hình. */
+.vani-modal.vani-voucher-dialog {
+    width: min(30rem, calc(100vw - 2rem));
+}
+
+@media (width < 48rem) {
+    .vani-modal.vani-voucher-dialog {
+        width: 100vw;
+        max-width: 100vw;
+        margin: auto 0 0;
+        border-radius: var(--radius-theme) var(--radius-theme) 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+html:has(.vani-modal[open]) {
+    overflow: hidden;
+}
+
+@starting-style {
+    .vani-modal[open] {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (width < 48rem) {
+    .vani-drawer,
+    .vani-offcanvas {
+        margin: auto 0 0;
+
+        width: 100vw;
+        max-width: 100vw;
+
+        /*height: min(85dvh, 48rem);
+        max-height: 85dvh;*/
+
+        border: 0;
+        border-top: 1px solid var(--color-border);
+        border-radius: 0;
+
+        box-shadow: none;
+
+        transform: translateY(100%);
+    }
+
+    .vani-mobile-menu {
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .vani-drawer[open],
+    .vani-offcanvas[open] {
+        transform: translateY(0);
+    }
+
+    @starting-style {
+        .vani-drawer[open],
+        .vani-offcanvas[open] {
+            transform: translateY(100%);
+        }
+    }
+}
+
+/* Tìm kiếm. Điện thoại: phủ kín, trượt lên từ đáy như drawer khác; từ 768px: hộp nổi giữa màn hình, nền hơi trong. */
+@media (width < 48rem) {
+    .vani-drawer.vani-search-drawer {
+        margin: 0;
+        border: 0;
+    }
+}
+
+@media (width >= 48rem) {
+    .vani-drawer.vani-search-drawer {
+        width: 32rem;
+        /* Cao cố định để hộp không nhảy khi gợi ý thay nội dung. */
+        height: min(46rem, calc(100dvh - 2.5rem));
+
+        margin: auto;
+        border-radius: var(--radius-theme);
+
+        background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+        backdrop-filter: blur(24px);
+
+        opacity: 0;
+        transform: translateY(8px);
+
+        transition:
+            opacity 200ms ease,
+            transform 250ms var(--ease-luxury),
+            display 200ms allow-discrete,
+            overlay 200ms allow-discrete;
+    }
+
+    .vani-drawer.vani-search-drawer[open] {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    @starting-style {
+        .vani-drawer.vani-search-drawer[open] {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+    }
+}
+
+.vani-search-scroll {
+    scrollbar-color: var(--color-primary) transparent;
+    scrollbar-width: thin;
+}
+
+.vani-search-link {
+    @apply flex min-h-11 items-center text-foreground wrap-anywhere hover:text-primary md:min-h-8;
+}
+
+@media (width >= 48rem) {
+    :is(#vani-cart-drawer, #vani-quick-add) {
+        width: 29rem;
+    }
+
+    #vani-listing-filters {
+        width: 34rem;
+    }
+}

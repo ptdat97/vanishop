@@ -1,0 +1,78 @@
+/* Trang thanh toán. */
+
+@layer components {
+    /* Checkout một trang: tiêu đề, ô nhập và nhóm lựa chọn phân cách bằng nét mảnh. */
+    .vani-checkout-group {
+        @apply min-w-0;
+    }
+
+    .vani-checkout-heading {
+        @apply mb-5 w-full border-b border-border pb-3 text-primary;
+    }
+
+    .vani-checkout-choices {
+        @apply overflow-hidden rounded-[var(--radius-theme)] border border-border bg-surface;
+    }
+
+    .vani-checkout-choice {
+        @apply flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3 text-sm;
+    }
+
+    .vani-checkout-choices > .vani-checkout-choice + .vani-checkout-choice {
+        @apply border-t border-border;
+    }
+
+    .vani-checkout-choice:has(input:checked) {
+        @apply relative z-[1] bg-subtle outline outline-1 -outline-offset-1 outline-primary;
+    }
+
+    .vani-checkout-choice:has(input:focus-visible) {
+        @apply relative z-[2] outline-2 -outline-offset-2 outline-primary;
+    }
+
+    .vani-checkout-choice input {
+        @apply shrink-0 accent-primary;
+    }
+
+    [data-checkout-form]
+        :is(
+            input:not([type]),
+            input[type="text"],
+            input[type="email"],
+            input[type="tel"],
+            input[type="search"],
+            select,
+            textarea
+        ) {
+        min-height: 2.75rem;
+    }
+
+    @media (width < 64rem) {
+        [data-checkout-form] :is(input, select, textarea, button):focus {
+            scroll-margin-bottom: calc(6rem + env(safe-area-inset-bottom));
+        }
+    }
+
+    [data-checkout-form] [aria-invalid="true"] {
+        border-color: var(--color-danger);
+    }
+
+    /* Nút mở / đóng khung tóm tắt checkout (<summary>): nhãn theo [open]. */
+    [data-checkout-summary-panel][open] [data-show],
+    [data-checkout-summary-panel]:not([open]) [data-hide] {
+        display: none;
+    }
+}
+
+@media (width >= 64rem) {
+    @supports selector(::details-content) {
+        [data-checkout-summary-toggle] {
+            display: none;
+        }
+
+        [data-checkout-summary-panel]::details-content {
+            content-visibility: visible;
+            display: contents;
+        }
+    }
+}

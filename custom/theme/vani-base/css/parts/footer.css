@@ -1,0 +1,58 @@
+/* Chân trang. Điện thoại: mỗi cột là một hàng đóng mở. */
+
+@layer components {
+    .vani-site-footer {
+        --footer-row-height: 2.75rem;
+    }
+
+    @media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+        .vani-site-footer {
+            --footer-row-height: 2rem;
+        }
+    }
+
+    .vani-site-footer :where(nav a, address a, .vani-footer-heading) {
+        display: inline-flex;
+        min-height: var(--footer-row-height);
+        align-items: center;
+    }
+
+    .vani-site-footer :where(.vani-footer-heading) {
+        display: flex;
+    }
+
+    .vani-site-footer .vani-footer-heading,
+    .vani-site-footer .vani-panel-title {
+        @apply mb-0 text-sm leading-5 font-semibold tracking-normal normal-case text-primary md:mb-1;
+    }
+
+    .vani-site-footer .vani-footer-column {
+        @apply min-w-0 text-sm leading-6;
+    }
+
+    /* Điện thoại: mỗi cột (kể cả cột plugin trong slot) là một hàng accordion, ngăn nhau bằng đường kẻ. */
+    @media (width < 48rem) {
+        .vani-footer-columns > * + *,
+        .vani-footer-columns > .vani-slot > * + * {
+            @apply border-t border-border;
+        }
+    }
+
+    .vani-site-footer nav ul {
+        @apply flex flex-col;
+    }
+
+    .vani-site-footer nav li {
+        @apply m-0 p-0;
+    }
+
+    .vani-site-footer a {
+        @apply hover:text-primary;
+    }
+}
+
+@media (width < 48rem) {
+    .vani-footer-columns > .vani-slot {
+        gap: 0;
+    }
+}
