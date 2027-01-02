@@ -178,6 +178,13 @@ return [
         'args' => [],
         'description' => 'Cột bổ sung ở footer (chính sách, đăng ký nhận tin).',
     ],
+    'vani.storefront.footer.before_bottom' => [
+        'type' => 'slot',
+        'visibility' => 'public',
+        'since' => '0.5.248',
+        'args' => [],
+        'description' => 'Trong footer, ngay trên dòng bản quyền (thông tin chủ quản website, dấu chứng nhận); không có ở trang thanh toán; nằm trong HTML có cache CDN.',
+    ],
     'vani.storefront.plp.header' => [
         'type' => 'slot',
         'visibility' => 'public',
@@ -325,7 +332,7 @@ return [
         'visibility' => 'public',
         'since' => '0.3.105',
         'args' => [],
-        'description' => 'Ngay sau footer trên mọi trang storefront; nằm trong HTML có cache CDN.',
+        'description' => 'Ngay sau footer, trừ trang thanh toán (chân trang tối giản riêng); nằm trong HTML có cache CDN.',
     ],
     'vani.storefront.home.before_blocks' => [
         'type' => 'slot',

@@ -31,7 +31,6 @@
     @else
         @include('theme::partials.layout.footer')
     @endif
-    <x-vani::hook-slot name="vani.storefront.layout.footer.after" />
 
     {{--
         Giỏ mini offcanvas (0.3.93): <dialog> mở bằng showModal() — khoá nền, giữ focus, Esc đóng. Nội dung = partial

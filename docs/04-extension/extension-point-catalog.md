@@ -228,9 +228,10 @@ Từ 0.5.87 slot không nhận block Builder (Builder chỉ cho trang chủ): n�
 | `vani.storefront.header.nav` / `vani.storefront.header.actions` | Menu chính / cụm thao tác cạnh giỏ (0.3.1) — chỉ header máy tính từ 0.5.207 | Trang plugin; wishlist, điểm |
 | `vani.storefront.bottom_nav.items` | Mục ở thanh điều hướng đáy điện thoại, trước Tài khoản; `<li class="vani-bottom-nav-tab">` không bọc (0.5.207) | Wishlist |
 | `vani.storefront.footer.columns` | Cột footer (0.3.1) | Chính sách, đăng ký nhận tin |
+| `vani.storefront.footer.before_bottom` | Trong footer, ngay trên dòng bản quyền (0.5.248, chưa phát hành); không có ở trang thanh toán; HTML có cache CDN. View tự bọc `.container` | Thông tin chủ quản website, dấu chứng nhận (`vani.compliance-vn`) |
 | `vani.storefront.layout.header.before` / `vani.storefront.layout.header.after` | Ngay trước / sau header (0.3.105); nằm trong HTML có cache CDN | Banner, thông báo công khai |
 | `vani.storefront.layout.main.before` / `vani.storefront.layout.main.after` | Đầu / cuối vùng nội dung mọi trang (0.3.105); HTML có thể được cache CDN | Khuyến mãi chung, ghi chú cửa hàng |
-| `vani.storefront.layout.footer.after` | Sau footer mọi trang (0.3.105); nằm trong HTML có cache CDN | Dấu chứng nhận, thông tin chủ quản website (`vani.compliance-vn`) |
+| `vani.storefront.layout.footer.after` | Ngay sau footer, trừ trang thanh toán (0.3.105); nằm trong HTML có cache CDN | Khối riêng dưới chân trang |
 | `vani.storefront.home.before_blocks` / `vani.storefront.home.after_blocks` | Trước / sau các block trang chủ, kể cả page builder (0.3.105) | Banner chiến dịch, nội dung plugin |
 | `vani.storefront.categories.header` | Đầu trang tất cả danh mục (0.5.188); args: categories (`CatalogScreens::categoriesIndex`). Có nội dung mặc định của theme (tiêu đề + giới thiệu): plugin trả nội dung thì thay | Banner trang danh mục (`vani.store-contents`) |
 | `vani.storefront.collections.header` | Đầu trang tất cả bộ sưu tập (0.5.248, chưa phát hành); args: collections (`CatalogScreens::collectionsIndex`). Có nội dung mặc định của theme (tiêu đề + giới thiệu): plugin trả nội dung thì thay | Banner trang bộ sưu tập (`vani.store-contents`) |

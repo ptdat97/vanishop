@@ -83,7 +83,7 @@ return [
         'placeholder_image_help' => 'Used when a product has no image.',
         'save' => 'Save',
         'storefront_logo' => 'Storefront logo',
-        'storefront_logo_help' => 'Shown in the storefront header on desktop and mobile. Leave empty to use the store name.',
+        'storefront_logo_help' => 'Shown in the storefront header, and in the footer with inverted colors. Use an image with a transparent background. Leave empty to use the store name.',
     ],
     'link_picker' => [
         'page' => 'Page',

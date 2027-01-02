@@ -90,10 +90,12 @@ it('logo đã chọn hiển thị ở Admin và storefront; bỏ chọn thì sto
         ->where('branding.storefront_logo', $storefrontLogo->id));
 
     $this->get('/')
-        ->assertSee('<img src="'.$storefrontLogo->url(400).'" alt="'.config('app.name').'"', false);
+        ->assertSee('<img src="'.$storefrontLogo->url(400).'" alt="'.config('app.name').'"', false)
+        ->assertSeeInOrder(['<footer', 'data-vani-footer-logo', $storefrontLogo->url(400), '</footer>'], false);
 
     ($this->setting)(StoreShare::LOGO_SETTING, null);
-    $this->get('/')->assertSee(config('app.name'));
+    $this->get('/')->assertSeeInOrder(['<footer', 'data-vani-footer-logo', config('app.name'), '</footer>'], false)
+        ->assertDontSee($storefrontLogo->url(400), false);
 });
 
 it('sản phẩm: og:type product, ảnh chia sẻ là ảnh đầu gallery', function () {

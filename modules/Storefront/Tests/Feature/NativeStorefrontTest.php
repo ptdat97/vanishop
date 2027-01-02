@@ -414,6 +414,8 @@ it('slot header/footer/checkout mới hiện ở đúng trang', function () {
     $hooks->onSlot('vani.storefront.header.nav', fn () => new HtmlString('<a href="/new">Mới</a>'));
     $hooks->onSlot('vani.storefront.footer.columns', fn () => new HtmlString('<p>Đăng ký nhận tin</p>'));
     $hooks->onSlot('vani.storefront.checkout.address_after', fn () => new HtmlString('<input name="extra[vani.gift][message]">'));
+    $hooks->onSlot('vani.storefront.footer.before_bottom', fn () => new HtmlString('<p>PLUGIN-FOOTER-BOTTOM</p>'));
+    $hooks->onSlot('vani.storefront.layout.footer.after', fn () => new HtmlString('<p>PLUGIN-FOOTER-AFTER</p>'));
 
     $this->get('/')
         ->assertSee('Yêu thích')
@@ -421,7 +423,8 @@ it('slot header/footer/checkout mới hiện ở đúng trang', function () {
         ->assertSee('Mới')
         ->assertSee('Đăng ký nhận tin');
     $this->post('/gio-hang', ['variant_id' => $this->s->id]);
-    $this->get('/thanh-toan')->assertSee('name="extra[vani.gift][message]"', false);
+    $this->get('/thanh-toan')->assertSee('name="extra[vani.gift][message]"', false)
+        ->assertDontSee('PLUGIN-FOOTER-BOTTOM')->assertDontSee('PLUGIN-FOOTER-AFTER');
 });
 
 it('theme slots mở rộng layout, trang chủ, trang thương hiệu và danh sách sản phẩm', function () {
@@ -432,6 +435,7 @@ it('theme slots mở rộng layout, trang chủ, trang thương hiệu và danh 
     $hooks->onSlot('vani.storefront.layout.header.after', fn () => new HtmlString('<p>PLUGIN-HEADER-AFTER</p>'));
     $hooks->onSlot('vani.storefront.layout.main.before', fn () => new HtmlString('<p>PLUGIN-MAIN-BEFORE</p>'));
     $hooks->onSlot('vani.storefront.layout.main.after', fn () => new HtmlString('<p>PLUGIN-MAIN-AFTER</p>'));
+    $hooks->onSlot('vani.storefront.footer.before_bottom', fn () => new HtmlString('<p>PLUGIN-FOOTER-BOTTOM</p>'));
     $hooks->onSlot('vani.storefront.layout.footer.after', fn () => new HtmlString('<p>PLUGIN-FOOTER-AFTER</p>'));
     $hooks->onSlot('vani.storefront.home.before_blocks', fn () => new HtmlString('<p>PLUGIN-HOME-BEFORE</p>'));
     $hooks->onSlot('vani.storefront.home.after_blocks', fn () => new HtmlString('<p>PLUGIN-HOME-AFTER</p>'));
@@ -448,6 +452,8 @@ it('theme slots mở rộng layout, trang chủ, trang thương hiệu và danh 
         ->and(strpos($home, 'PLUGIN-HEADER-AFTER'))->toBeGreaterThan(strpos($home, '</header>'))
         ->and(strpos($home, 'PLUGIN-MAIN-BEFORE'))->toBeLessThan(strpos($home, 'PLUGIN-HOME-BEFORE'))
         ->and(strpos($home, 'PLUGIN-HOME-AFTER'))->toBeLessThan(strpos($home, 'PLUGIN-MAIN-AFTER'))
+        ->and(strpos($home, 'PLUGIN-FOOTER-BOTTOM'))->toBeGreaterThan(strpos($home, '<footer'))
+        ->and(strpos($home, 'PLUGIN-FOOTER-BOTTOM'))->toBeLessThan(strpos($home, '</footer>'))
         ->and(strpos($home, 'PLUGIN-FOOTER-AFTER'))->toBeGreaterThan(strpos($home, '</footer>'));
 
     $this->get('/thuong-hieu')->assertSee('BRAND-GROUPS:', false);

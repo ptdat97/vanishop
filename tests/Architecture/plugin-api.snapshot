@@ -1664,6 +1664,7 @@ hook vani.storefront.checkout.contact_before slot(quote: array<string, mixed> (C
 hook vani.storefront.checkout.order_summary slot(quote: array<string, mixed> (CheckoutPresenter::quote))
 hook vani.storefront.checkout.payment_after slot(quote: array<string, mixed> (CheckoutPresenter::quote))
 hook vani.storefront.collections.header slot(collections: list<array{id: int, slug: string, name: string, description: string|null, image_url: string|null, image_srcset: string}> (CatalogScreens::collectionsIndex))
+hook vani.storefront.footer.before_bottom slot()
 hook vani.storefront.footer.columns slot()
 hook vani.storefront.header.actions slot()
 hook vani.storefront.header.nav slot()

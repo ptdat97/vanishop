@@ -83,7 +83,7 @@ return [
         'placeholder_image_help' => 'Dùng khi sản phẩm không có ảnh.',
         'save' => 'Lưu',
         'storefront_logo' => 'Logo storefront',
-        'storefront_logo_help' => 'Hiển thị ở đầu trang storefront trên máy tính và điện thoại. Để trống dùng tên cửa hàng.',
+        'storefront_logo_help' => 'Hiển thị ở đầu trang storefront, và ở chân trang với màu đảo ngược. Nên dùng ảnh nền trong suốt. Để trống dùng tên cửa hàng.',
     ],
     'link_picker' => [
         'page' => 'Trang',
