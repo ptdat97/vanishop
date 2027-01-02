@@ -32,7 +32,7 @@
 
 > Trạng thái: **Implemented** (chưa phát hành). Code: `Storefront\Application\CartLink`.
 
-Nhân viên chọn món, số lượng, một mã giảm giá ở Admin → **Link giỏ hàng**, rồi gửi link cho khách. Khách xem, tự bấm thêm vào giỏ và tự đặt đơn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6).
+Nhân viên chọn món, số lượng, một mã giảm giá ở Admin → **Khách hàng → Link giỏ hàng**, rồi gửi link cho khách. Khách xem, tự bấm thêm vào giỏ và tự đặt đơn ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 6).
 
 | Mục | Quy tắc |
 |---|---|

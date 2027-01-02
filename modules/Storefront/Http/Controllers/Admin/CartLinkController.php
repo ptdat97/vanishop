@@ -15,7 +15,7 @@ use Modules\Catalog\Contracts\VariantDirectory;
 use Modules\Storefront\Application\CartLink;
 
 /**
- * Admin → Bán hàng → Link giỏ hàng: chọn món và mã giảm giá, chép link gửi khách. Không tạo đơn và không lưu gì.
+ * Admin → Khách hàng → Link giỏ hàng: chọn món và mã giảm giá, chép link gửi khách. Không tạo đơn và không lưu gì.
  */
 final class CartLinkController
 {

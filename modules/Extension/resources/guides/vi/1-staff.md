@@ -52,7 +52,7 @@ Mục **Giao hàng** chia vận đơn theo việc: Chờ đặt hãng · Chờ b
 
 Khi tư vấn qua tin nhắn, thay vì gửi từng sản phẩm:
 
-1. Mở **Link giỏ hàng** (nhóm Bán hàng), tìm từng món theo tên hoặc SKU, sửa số lượng (tối đa 10 món).
+1. Mở **Khách hàng → Link giỏ hàng**, tìm từng món theo tên hoặc SKU, sửa số lượng (tối đa 10 món).
 2. Nhập mã giảm giá nếu có. Trang báo ngay nếu mã chưa dùng được cho các món này.
 3. Bấm **Chép link** rồi gửi cho khách.
 

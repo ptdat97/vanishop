@@ -38,6 +38,14 @@ it('trang có đường dẫn khác mục menu vẫn sáng đúng mục (Nhóm k
         ->where('navigationTabs.tabs', fn (mixed $items) => collect($items)->pluck('current', 'key')->all() === ['customers' => false, 'groups' => true]));
 });
 
+it('Link giỏ hàng là tab của Khách hàng, không còn là mục riêng trên sidebar', function () {
+    $this->actingAs(StaffUser::factory()->withPermissions(['admin.access', 'customers.view', 'storefront.cart_links'])->create(), 'staff')
+        ->get('/admin/storefront/cart-links')->assertInertia(fn (Assert $page) => $page
+        ->where('navigation', fn (mixed $items) => collect($items)->pluck('key')->contains('customers') && ! collect($items)->pluck('key')->contains('cart-links'))
+        ->where('navigationTabs.menu', 'customers')
+        ->where('navigationTabs.tabs', fn (mixed $items) => collect($items)->pluck('current', 'key')->all() === ['customers' => false, 'groups' => false, 'cart-links' => true]));
+});
+
 it('tab thiếu quyền bị ẩn; trang không thuộc tab nào không có tab', function () use ($tabs) {
     app(AdminNavigation::class)->tab('inventory', 'secret', 'Bí mật', 'admin.inventory.counts.index', 'khong.co.quyen', 99, routes: ['admin.khong-co.*']);
 
