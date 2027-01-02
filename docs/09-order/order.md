@@ -85,7 +85,7 @@ Hàng đã rời kho nhưng hoàn về trong khi kiện khác đã giao thì ch�
 | Khuyến mãi tự động | phần giảm của khuyến mãi không voucher (`meta.promotions` theo dòng) |
 | Mã giảm giá | phần giảm của khuyến mãi có voucher (mã lấy từ adjustment `promotion`) |
 | Giảm khác | bù giá trị hàng trả (đơn đổi hàng), phần không tách được (đơn trước 0.3.31) |
-| Phí giao, thuế | `shipping_amount`, `tax_amount` (VAT đã gồm trong tổng) |
+| Phí giao, thuế | `shipping_amount`, `tax_amount` (VAT đã gồm trong tổng, gồm cả thuế phí giao theo `shipping_tax_rate_bp`) |
 
 Bất biến (I7, `tests/Feature/Invariants`): niêm yết − giảm giá bán = tạm tính; tạm tính − khuyến mãi − mã giảm giá − giảm khác + phí giao = tổng; tổng các khoản giảm = `discount_amount`. Đúng cả sau huỷ một phần/thu hồi khuyến mãi (phần lẻ do làm tròn dồn vào khuyến mãi lớn nhất của dòng). Admin và trang đơn storefront hiển thị từng tầng; `order_adjustments` vẫn giữ làm lịch sử điều chỉnh.
 

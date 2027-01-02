@@ -23,4 +23,10 @@ interface TaxCalculator
      * @return array<int, array{rate_bp: int, amount: int}> khoá dòng => thuế suất và tiền thuế (minor unit)
      */
     public function calculate(TotalsContext $context): array;
+
+    /**
+     * Thuế suất của phí giao hàng (basis points, 0–10000), tách riêng với hàng hoá. Phí giao đã gồm thuế: Core tính số
+     * tiền thuế trên phí khách trả và lưu thuế suất vào đơn.
+     */
+    public function shippingRateBp(TotalsContext $context): int;
 }

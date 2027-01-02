@@ -52,7 +52,7 @@ final class OrderFactory implements OrderWriter
             'fx_rate_micros' => $draft->currencyCode === StoreCurrency::code() ? null : $this->rates->current($draft->currencyCode)?->rateMicros,
             'order_status' => OrderStatus::Pending, 'payment_status' => $draft->paymentStatus, 'fulfillment_status' => 'unfulfilled', 'return_status' => 'none',
             'payment_method' => $draft->paymentMethod,
-            'subtotal_amount' => $draft->subtotalAmount, 'discount_amount' => $draft->discountAmount, 'shipping_amount' => $draft->shippingAmount,
+            'subtotal_amount' => $draft->subtotalAmount, 'discount_amount' => $draft->discountAmount, 'shipping_amount' => $draft->shippingAmount, 'shipping_tax_rate_bp' => $draft->shippingTaxRateBp,
             'fee_amount' => $this->feeTotal($draft), 'tax_amount' => $draft->taxAmount, 'total_amount' => $draft->totalAmount,
             'meta' => $draft->meta === [] ? null : $draft->meta, 'customer_snapshot' => $draft->customer, 'shipping_address' => $draft->shippingAddress, 'shipping_method' => $draft->shippingMethod,
             'note' => $draft->note, 'reservation_key' => $draft->reservationKey, 'source_cart_id' => $draft->sourceCartId, 'parent_order_id' => $draft->parentOrderId, 'placed_at' => now(),

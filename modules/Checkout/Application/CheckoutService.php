@@ -466,6 +466,7 @@ final class CheckoutService implements Checkout, VoucherPreview
                 (string) $fee->source, $fee->code, $fee->label, $fee->amount->amount, $fee->taxRateBp, $fee->tax->amount ?? 0,
                 $fee->lineKey === null ? null : $lineIndex[$fee->lineKey], $fee->refundable, $fee->meta,
             ), $totals->fees),
+            shippingTaxRateBp: $totals->shipping->taxRateBp ?? 0,
         );
     }
 

@@ -110,4 +110,4 @@ interface Notifier
 
 ## 7. Còn cần
 
-Giới hạn số tin quảng cáo mỗi khách trong 24 giờ, trước khi gửi quảng cáo thường xuyên (L163). Công cụ chiến dịch marketing: [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật).
+Không còn việc mở. Email quảng cáo hàng loạt dùng dịch vụ chuyên bên ngoài (Owner, 2027-01-02), nên không làm giới hạn số tin mỗi khách (L163) và công cụ chiến dịch trong VaniShop; tin tự động theo hành vi (giỏ bỏ quên, điểm sắp hết hạn…) vẫn gửi từ đây, chỉ tới khách đã đồng ý: [không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật).

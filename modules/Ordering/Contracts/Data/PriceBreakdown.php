@@ -54,6 +54,8 @@ final readonly class PriceBreakdown
          * @var list<array{promotion_id: int, name: string, reason: string, requested_amount: int}>
          */
         public array $skippedPromotions = [],
+        /** Thuế suất đã gồm trong phí giao (basis points), lưu lúc đặt. */
+        public int $shippingTaxRateBp = 0,
     ) {}
 
     /**

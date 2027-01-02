@@ -441,7 +441,6 @@ Việc trước khi mở bán (máy chủ, nhân viên chạy thử, nội dung,
 | # | Cửa hàng cần | Khi nào | Cách làm |
 |---|---|---|---|
 | L47 | Biết máy chủ chịu được lượng đơn lúc cao điểm | Trước mở bán chính thức | Chạy đủ tải 500 đơn/phút trên staging và đối soát tồn; số đo tạm trên Docker: [P1-6](modernization-roadmap.md#p1-6-đo-tải-mức-chính-thức) ([operations §9](../18-operations/operations.md)) |
-| L163 | Không gửi quá số tin quảng cáo được phép cho một khách | Trước khi gửi quảng cáo thường xuyên | Chốt mức mỗi 24 giờ theo nghị định thay thế NĐ 91/2020, rồi chặn ở Notification |
 | L160 | Tin Zalo tới được khách | Chỉ khi cửa hàng dùng Zalo | Có OA, ứng dụng và mẫu được duyệt thì gửi thử `vani.zalo-zns` (ngoài production phải đặt `VANI_LIVE_DELIVERY=true`). Kiểm chữ ký webhook, địa chỉ cấp quyền, giờ cấm gửi (22 giờ–7 giờ) có áp cho tin đơn hàng và mã xác thực không; nếu có, tin gửi tối hết lượt thử lại (khoảng 80 phút) sẽ báo lỗi |
 
 ### Không làm, chỉ xét lại khi cửa hàng gặp nhu cầu thật
@@ -461,7 +460,7 @@ Việc trước khi mở bán (máy chủ, nhân viên chạy thử, nội dung,
 | Cọc một phần (L37) | Trả đủ trước hoặc COD | Bán hàng đặt trước giá trị cao |
 | Hết hạn giữ tiền phía cổng | Chưa dùng cổng thanh toán giữ tiền | Bật cổng có giữ tiền |
 | Lọc khách theo ngày sinh, giới tính | Lọc theo nhóm, tag, số đơn, chi tiêu, lần mua gần nhất | Có chương trình sinh nhật |
-| Công cụ chiến dịch marketing; khung giờ gửi theo múi giờ khách (L163) | Khuyến mãi trên website, email nhắc giỏ | Gửi quảng cáo thường xuyên, hoặc bán đều ra nước ngoài |
+| Công cụ chiến dịch marketing; giới hạn số tin quảng cáo mỗi khách; khung giờ gửi theo múi giờ khách (L163) | Email quảng cáo hàng loạt dùng dịch vụ chuyên bên ngoài (Owner, 2027-01-02); website chỉ gửi tin tự động tới khách đã đồng ý | Muốn gửi quảng cáo hàng loạt từ VaniShop, hoặc bật nhiều luật gửi tin tự động |
 | Giá vốn bình quân, đơn mua nhiều bước, in nhãn hàng loạt (L41) | Phiếu nhập nhanh, giá vốn nhập tay (`vani.cost-price`); đề xuất cũ ở [`vani.purchasing`](../05-plugin/specs/purchasing.md) | Nhập hàng nhiều đợt cho một đơn mua |
 | Báo cáo khách hàng, báo cáo nâng cao | Báo cáo của `vani.reports`, xuất file | Có câu hỏi kinh doanh mà báo cáo hiện có không trả lời được |
 | Một mã giảm giá áp nhiều loại phạm vi (L76) | Tạo nhiều mã | Nhân viên thấy bất tiện |

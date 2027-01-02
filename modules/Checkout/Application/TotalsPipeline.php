@@ -54,7 +54,7 @@ final class TotalsPipeline
             subtotal: $sum(fn (TotalsLine $line): Money => $line->subtotal),
             discount: $sum(fn (TotalsLine $line): Money => $line->discount),
             shipping: $context->shipping,
-            tax: array_reduce($context->fees, fn (Money $carry, Fee $fee): Money => $carry->add($fee->tax ?? $context->money(0)), $sum(fn (TotalsLine $line): Money => $line->tax ?? $context->money(0))),
+            tax: ($context->shipping?->tax() ?? $context->money(0))->add(array_reduce($context->fees, fn (Money $carry, Fee $fee): Money => $carry->add($fee->tax ?? $context->money(0)), $sum(fn (TotalsLine $line): Money => $line->tax ?? $context->money(0)))),
             grandTotal: $context->linesTotal()->add($shipping)->add($context->feesTotal()),
             rejectedVouchers: $context->promotions->rejectedVouchers ?? [],
             promotions: $context->promotions,

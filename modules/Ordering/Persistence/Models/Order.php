@@ -28,6 +28,7 @@ use Modules\Ordering\Domain\OrderPolicy;
  * @property int $subtotal_amount
  * @property int $discount_amount
  * @property int $shipping_amount
+ * @property int $shipping_tax_rate_bp
  * @property int $fee_amount phí (khắc tên, gói quà…) đã gồm trong total_amount (0.5.185)
  * @property int $tax_amount
  * @property int $total_amount
@@ -58,7 +59,7 @@ final class Order extends Model
     protected $fillable = [
         'public_id', 'number', 'source', 'locale', 'customer_id', 'currency_code', 'fx_rate_micros', 'order_status', 'payment_status',
         'fulfillment_status', 'delivery_issue', 'return_status', 'payment_method', 'subtotal_amount',
-        'discount_amount', 'shipping_amount', 'fee_amount', 'tax_amount', 'total_amount', 'supplement_due_amount', 'customer_snapshot', 'customer_phone',
+        'discount_amount', 'shipping_amount', 'shipping_tax_rate_bp', 'fee_amount', 'tax_amount', 'total_amount', 'supplement_due_amount', 'customer_snapshot', 'customer_phone',
         'access_token_hash', 'shipping_address', 'shipping_method', 'note', 'reservation_key', 'source_cart_id',
         'parent_order_id', 'meta', 'lock_version', 'placed_at', 'assignee_id',
     ];
@@ -67,7 +68,7 @@ final class Order extends Model
     {
         return [
             'order_status' => OrderStatus::class,
-            'subtotal_amount' => 'integer', 'discount_amount' => 'integer', 'shipping_amount' => 'integer', 'fee_amount' => 'integer', 'tax_amount' => 'integer', 'total_amount' => 'integer', 'supplement_due_amount' => 'integer',
+            'subtotal_amount' => 'integer', 'discount_amount' => 'integer', 'shipping_amount' => 'integer', 'shipping_tax_rate_bp' => 'integer', 'fee_amount' => 'integer', 'tax_amount' => 'integer', 'total_amount' => 'integer', 'supplement_due_amount' => 'integer',
             'customer_snapshot' => 'array', 'shipping_address' => 'array', 'shipping_method' => 'array', 'meta' => 'array',
             'fx_rate_micros' => 'integer', 'lock_version' => 'integer', 'placed_at' => 'immutable_datetime',
         ];

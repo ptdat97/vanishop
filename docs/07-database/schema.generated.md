@@ -77,7 +77,7 @@
 | [`order_labels`](#order_labels) | 2 |
 | [`order_line_components`](#order_line_components) | 11 |
 | [`order_lines`](#order_lines) | 23 |
-| [`orders`](#orders) | 37 |
+| [`orders`](#orders) | 38 |
 | [`otp_challenges`](#otp_challenges) | 16 |
 | [`password_reset_tokens`](#password_reset_tokens) | 3 |
 | [`payment_authorization_commands`](#payment_authorization_commands) | 10 |
@@ -1398,6 +1398,7 @@ Khoá ngoại: order_id → orders(id) on delete cascade
 | `subtotal_amount` | bigint |  |  |
 | `discount_amount` | bigint |  |  |
 | `shipping_amount` | bigint |  |  |
+| `shipping_tax_rate_bp` | int unsigned |  | `0` |
 | `fee_amount` | bigint |  | `0` |
 | `tax_amount` | bigint |  |  |
 | `total_amount` | bigint |  |  |

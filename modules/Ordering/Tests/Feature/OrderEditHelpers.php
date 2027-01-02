@@ -24,6 +24,7 @@ use Modules\Pricing\Persistence\Models\PriceList;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 use Modules\Shared\Context\ContextScope;
 use Modules\Shared\Context\CurrentContext;
+use Modules\Shared\Domain\Money\Money;
 
 require_once __DIR__.'/../../../Checkout/Tests/Feature/CheckoutTestHelpers.php';
 
@@ -80,7 +81,7 @@ final class OrderEditHelpers
             expect($pricing->subtotal - $pricing->promotionDiscount - $pricing->voucherDiscount - $pricing->otherDiscount + $pricing->shipping + $pricing->fees)->toBe($pricing->total)
                 ->and((int) $order->lines()->sum('total_amount') + $order->shipping_amount)->toBe($order->total_amount)
                 ->and((int) $order->lines()->sum('subtotal_amount'))->toBe($order->subtotal_amount)
-                ->and((int) $order->lines()->sum('tax_amount'))->toBe($order->tax_amount);
+                ->and((int) $order->lines()->sum('tax_amount') + Money::of($order->shipping_amount, $order->currency_code)->includedTax($order->shipping_tax_rate_bp)->amount)->toBe($order->tax_amount);
         };
         $test->actingAs(T::staff(['admin.access', 'orders.view', 'orders.manage', 'orders.cancel', 'returns.view', 'returns.manage', 'returns.refund']), 'staff');
         $test->cancelLine = fn (Order $order, int $lineId, int $quantity) => $test->post("/admin/orders/orders/{$order->id}/cancel-lines", [

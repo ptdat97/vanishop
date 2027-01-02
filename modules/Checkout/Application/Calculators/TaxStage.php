@@ -11,7 +11,7 @@ use Modules\Checkout\Contracts\TaxCalculator;
 use Modules\Checkout\Contracts\TotalsCalculator;
 
 /**
- * Bước `tax` (800): thuế đã gồm trong giá của từng dòng (TaxCalculator đang chọn) và của từng phí.
+ * Bước `tax` (800): thuế đã gồm trong giá của từng dòng (TaxCalculator đang chọn), của từng phí và của phí giao.
  */
 final class TaxStage implements TotalsCalculator
 {
@@ -35,6 +35,10 @@ final class TaxStage implements TotalsCalculator
             fn (TotalsLine $line): TotalsLine => $line->withTax($taxes[$line->key]['rate_bp'] ?? 0, $context->money($taxes[$line->key]['amount'] ?? 0)),
             $context->lines,
         ));
+
+        if ($context->shipping !== null) {
+            $context = $context->withShipping($context->shipping->withTaxRate(max(0, min(10_000, $this->tax->shippingRateBp($context)))));
+        }
 
         return $context->fees === [] ? $context : $context->withFees($this->feeTaxes($context));
     }

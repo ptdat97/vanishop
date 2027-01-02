@@ -143,10 +143,10 @@ it('đơn quốc tế không tính VAT trong nước, có bộ tính thuế riê
     $abroad = ($this->cart)('US', 1)('quote', $this->us)->assertOk();
     $domestic = ($this->cart)(null, 1)('quote', [])->assertOk();
     expect([$abroad->json('data.tax_included.amount'), $abroad->json('data.import_duties_excluded')])->toBe([0, true])
-        ->and([$domestic->json('data.tax_included.amount'), $domestic->json('data.import_duties_excluded')])->toBe([27_273, false]);
+        ->and([$domestic->json('data.tax_included.amount'), $domestic->json('data.import_duties_excluded')])->toBe([30_000, false]); // (300.000 + phí giao 30.000) × 10/110
 
     T::seed(fn () => app(Settings::class)->set('core', 'tax.international_calculator', 'vn_vat_inclusive'));
-    expect(($this->cart)('US', 1)('quote', $this->us)->json('data.tax_included.amount'))->toBe(232); // 25,50 × 10/110
+    expect(($this->cart)('US', 1)('quote', $this->us)->json('data.tax_included.amount'))->toBe(232 + 136); // (25,50 + phí giao 15,00) × 10/110
 
     // Cách tính đã chọn không còn thì không tính thuế, không rơi về VAT trong nước.
     T::seed(fn () => app(Settings::class)->set('core', 'tax.international_calculator', 'none'));

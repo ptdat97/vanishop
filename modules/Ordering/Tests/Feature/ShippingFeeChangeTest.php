@@ -240,3 +240,14 @@ it('đơn đã trả mà không có cách thu khi giao: từ chối, đơn giữ
     ($this->change)($order, 50_000)->assertSessionHasErrors(['business' => __('payment::messages.no_collect_on_delivery')]);
     expect($order->fresh()->total_amount)->toBe(330_000)->and(($this->payments)($order))->toBe([[330_000, 0, 'paid']]);
 });
+
+it('thuế của đơn gồm thuế phí giao, và đổi theo khi sửa phí giao', function () {
+    $order = ($this->place)();
+    expect([$order->shipping_tax_rate_bp, $order->tax_amount])->toBe([1_000, 27_273 + 2_727]);
+
+    ($this->change)($order, 55_000)->assertSessionHasNoErrors();
+    expect($order->fresh()->tax_amount)->toBe(27_273 + 5_000);
+
+    ($this->change)($order, 0)->assertSessionHasNoErrors();
+    expect($order->fresh()->tax_amount)->toBe(27_273);
+});

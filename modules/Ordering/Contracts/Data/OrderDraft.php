@@ -44,5 +44,7 @@ final readonly class OrderDraft
         public ?int $parentOrderId = null,
         /** Phí của đơn (0.5.185) — tổng nằm trong `totalAmount`. */
         public array $fees = [],
+        /** Thuế suất đã gồm trong phí giao lúc đặt (basis points). */
+        public int $shippingTaxRateBp = 0,
     ) {}
 }

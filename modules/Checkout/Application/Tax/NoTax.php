@@ -23,4 +23,9 @@ final class NoTax implements TaxCalculator
     {
         return [];
     }
+
+    public function shippingRateBp(TotalsContext $context): int
+    {
+        return 0;
+    }
 }

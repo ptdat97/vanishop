@@ -46,7 +46,7 @@ it('quote: tạm tính, phí giao cố định (miễn phí theo ngưỡng là k
         ->assertJsonPath('data.subtotal.amount', 700_000)
         ->assertJsonPath('data.shipping.code', 'standard')
         ->assertJsonPath('data.shipping_fee.amount', 30_000)
-        ->assertJsonPath('data.tax_included.amount', 27_273 + 36_364)
+        ->assertJsonPath('data.tax_included.amount', 27_273 + 36_364 + 2_727) // hàng + phí giao 30.000 × 10/110
         ->assertJsonPath('data.total.amount', 730_000)
         ->assertJsonPath('data.total.formatted', '730.000 ₫')
         ->assertJsonPath('data.promotion_hints', [])

@@ -43,6 +43,7 @@ use Modules\Pricing\Contracts\PriceQuotas;
 use Modules\Shared\Context\CurrentContext;
 use Modules\Shared\Contracts\Settings;
 use Modules\Shared\Contracts\ShippingAddresses;
+use Modules\Shared\Domain\Money\Money;
 use Modules\Shared\Support\ContactMask;
 use Modules\Shared\Support\Countries;
 use Modules\Shared\Support\Phones;
@@ -451,12 +452,14 @@ final class OrderCommands implements OrderActions, UndeliveredLines
         }, attempts: 3);
     }
 
-    /** Ghi phí giao mới và chênh lệch tổng; gọi trong transaction đã khoá đơn. */
+    /** Ghi phí giao mới, chênh lệch tổng và thuế đã gồm trong phí (thuế suất lúc đặt); gọi trong transaction đã khoá đơn. */
     private function applyShippingFee(Order $order, int $amount, string $reason): void
     {
         $old = $order->shipping_amount;
         $fromTotal = $order->total_amount;
+        $tax = fn (int $fee): int => Money::of($fee, $order->currency_code)->includedTax($order->shipping_tax_rate_bp)->amount;
         $order->update([
+            'tax_amount' => $order->tax_amount - $tax($old) + $tax($amount),
             'shipping_amount' => $amount, 'total_amount' => $fromTotal - $old + $amount, 'shipping_method' => [...$order->shipping_method, 'fee' => $amount],
             'lock_version' => $order->lock_version + 1,
         ]);

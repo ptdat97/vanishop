@@ -122,6 +122,7 @@ final class PriceBreakdownCalculator
             priceLists: array_map(fn (string $code, int $markdown): array => ['code' => $code, 'markdown' => $markdown], array_keys($markdownByList), $markdownByList),
             lineTraces: $lineTraces,
             skippedPromotions: array_values((array) ($order->meta['pricing_trace']['skipped_promotions'] ?? [])),
+            shippingTaxRateBp: $order->shipping_tax_rate_bp,
         );
     }
 }

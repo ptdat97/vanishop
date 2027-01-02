@@ -26,4 +26,9 @@ final class ZeroTax implements TaxCalculator
 
         return $result;
     }
+
+    public function shippingRateBp(TotalsContext $context): int
+    {
+        return 0;
+    }
 }

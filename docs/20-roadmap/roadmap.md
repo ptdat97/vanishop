@@ -164,6 +164,15 @@ Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-0
 
 ### Việc kế tiếp
 
+**Thứ tự ưu tiên** (Owner duyệt 2027-01-02):
+
+| Ưu tiên | Nhóm | Hiện trạng | Việc còn lại |
+|---|---|---|---|
+| 1 | **Sẵn sàng mở bán** | Code xong; đây là đợt 4 dưới đây | Máy chủ và MySQL, diễn tập khôi phục, đo tải, giám sát, rà bảo mật ([gate-a-runbook](../18-operations/gate-a-runbook.md)); dữ liệu SKU, nội dung chính sách, pháp nhân; nhân viên chạy đủ vòng đơn |
+| 2 | **Commerce Core** | Xong ở mức SME ([status](../00-overview/status.md#theo-bounded-context)) | Chỉ sửa khi vận hành thật cần; cổng thanh toán online theo cổng C |
+| 3 | **Commerce Experience** | Xong ở mức SME | Mô tả và ảnh chia sẻ của cửa hàng |
+| 4 | **Sau mở bán** | Loyalty, Marketing tự động đã có code | Bật Loyalty sau cổng D; email quảng cáo hàng loạt dùng dịch vụ ngoài |
+
 > **Tập trung hoàn thiện Core** (Owner, 2026-12-30 — [vision §2.1](../00-overview/vision.md#giai-đoạn-hiện-tại-tập-trung-core)). Owner **duyệt thứ tự dưới đây** ngày 2026-12-30. Mỗi đợt xong mới sang đợt sau.
 
 | Đợt | Việc | Vì sao | Xong khi |
@@ -178,7 +187,7 @@ Phase 10 cũ đã bỏ: hạng mục ngoài phạm vi ([ADR-033](../19-adr/ADR-0
 
 **Học từ Shopify** (Owner duyệt hai trên sáu đề xuất, 2026-12-30): ✅ link giỏ dựng sẵn để nhân viên gửi khách ([cart-checkout §1](../03-domains/cart-checkout.md#link-giỏ-dựng-sẵn)); ✅ lọc khách theo số đơn, tổng chi tiêu, lần mua gần nhất ([customer §3](../03-domains/customer.md#3-khách-hàng-hợp-nhất)). Bốn việc còn lại không làm — [reference-comparison §7.2](../02-architecture/reference-comparison.md#72-đề-xuất-làm-trong-core).
 
-**Không làm:** VAT trên phí giao — Owner quyết 2026-12-30: phí giao không tính VAT ([giỏ hàng và checkout](../03-domains/cart-checkout.md)).
+**VAT trên phí giao** ✅ 2027-01-02: Owner sửa quyết định 2026-12-30, phí giao chịu VAT riêng với hàng hoá ([giỏ hàng và checkout](../03-domains/cart-checkout.md)).
 
 **Chọn việc theo cửa hàng cần gì** (Owner, 2026-12-31): sau đợt 4, chỉ làm code khi cửa hàng gặp nhu cầu thật; danh sách việc còn cần và việc không làm ở [§6b](reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm). Đóng băng: Admin API, mở rộng Integration API.
 

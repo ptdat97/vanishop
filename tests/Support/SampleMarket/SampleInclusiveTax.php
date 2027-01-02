@@ -26,4 +26,9 @@ final class SampleInclusiveTax implements TaxCalculator
 
         return $taxes;
     }
+
+    public function shippingRateBp(TotalsContext $context): int
+    {
+        return self::RATE_BP;
+    }
 }

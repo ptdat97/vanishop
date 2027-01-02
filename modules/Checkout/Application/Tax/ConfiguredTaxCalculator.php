@@ -37,13 +37,23 @@ final class ConfiguredTaxCalculator implements TaxCalculator
 
     public function calculate(TotalsContext $context): array
     {
+        return $this->selected($context)->calculate($context);
+    }
+
+    public function shippingRateBp(TotalsContext $context): int
+    {
+        return $this->selected($context)->shippingRateBp($context);
+    }
+
+    private function selected(TotalsContext $context): TaxCalculator
+    {
         [$setting, $default] = $context->currencyCode === StoreCurrency::code() ? [self::DOMESTIC, $this->defaultCode] : [self::INTERNATIONAL, NoTax::CODE];
         $code = (string) $this->settings->get('core', $setting, $default);
         $calculator = $this->extensions->select(TaxCalculator::TAG, $code, $default)
             ?? $this->extensions->select(TaxCalculator::TAG, NoTax::CODE);
 
         return $calculator instanceof TaxCalculator
-            ? $calculator->calculate($context)
+            ? $calculator
             : throw new RuntimeException("TaxCalculator [{$code}] chưa được đăng ký.");
     }
 

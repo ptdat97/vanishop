@@ -24,7 +24,7 @@ Lịch sử thay đổi: [CHANGELOG-extension](../04-extension/CHANGELOG-extensi
 
 **Trước khi mở bán:** máy chủ và MySQL thật, diễn tập khôi phục, đo tải, giám sát, rà bảo mật, nhân viên chạy đủ vòng đơn, nội dung chính sách và dữ liệu SKU — [modernization-roadmap](../20-roadmap/modernization-roadmap.md), [go-live-sme](../20-roadmap/go-live-sme.md).
 
-**Code cửa hàng còn cần, theo điều kiện:** giới hạn số tin quảng cáo mỗi khách trước khi gửi quảng cáo thường xuyên (L163); gửi thử Zalo nếu cửa hàng dùng Zalo (L160). Chi tiết: [§6b](../20-roadmap/reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm).
+**Code cửa hàng còn cần, theo điều kiện:** gửi thử Zalo nếu cửa hàng dùng Zalo (L160). Chi tiết: [§6b](../20-roadmap/reference-parity-refactor.md#6b-việc-cửa-hàng-còn-cần-và-việc-không-làm).
 
 **Không phải việc còn mở:** ý tưởng chưa ai cần ([không làm khi chưa có nhu cầu thật](../20-roadmap/reference-parity-refactor.md#không-làm-chỉ-xét-lại-khi-cửa-hàng-gặp-nhu-cầu-thật)); Admin API, AI, mở rộng Integration, ERP và ODO (Owner đóng băng); hạng mục đã loại ([ADR-033](../19-adr/ADR-033-out-of-scope.md)).
 
@@ -75,13 +75,13 @@ Tính năng đã có: [module-features](module-features.md). Contract, bảng v�
 | **Inventory** | Completed | — |
 | **Cart** | Completed | — |
 | **Promotion** | Completed | — (kết quả campaign ở plugin `vani.reports`) |
-| **Checkout** | Completed | — (phí giao không tính VAT theo quyết định của Owner, 2026-12-30) |
+| **Checkout** | Completed | — |
 | **Ordering** | Completed | — |
 | **Fulfillment** | Completed | — (giao tận nơi, xử lý nội bộ, vận đơn nhập tay hoặc bằng file) |
 | **Returns** | Completed | — (đổi hàng hoặc hoàn tiền) |
 | **Payment** | Completed | — (COD, chuyển khoản; cổng online chuẩn bị theo [P1-8](../20-roadmap/modernization-roadmap.md#p1-8-chuẩn-bị-cổng-thanh-toán-online)) |
 | **Customer** | Completed | — |
-| **Notification** | Partial | Giới hạn số tin quảng cáo mỗi khách (L163), cần trước khi gửi quảng cáo thường xuyên |
+| **Notification** | Completed | — (quảng cáo qua email hàng loạt dùng dịch vụ ngoài) |
 | **Integration** | Đóng băng | Không mở rộng, không tính là việc còn thiếu ([ADR-007](../19-adr/ADR-007-erp-integration.md)) |
 | **Storefront** | Completed | — |
 | **Reporting** (plugin `vani.reports`) | Completed | — |

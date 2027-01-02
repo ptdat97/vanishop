@@ -378,7 +378,9 @@ class Modules\Checkout\Contracts\Data\ReplacementLine
 class Modules\Checkout\Contracts\Data\ReplacementOrderRequest
   __construct(int $parentOrderId, string $reference, array $lines)
 class Modules\Checkout\Contracts\Data\ShippingOption
-  __construct(string $code, string $label, Modules\Shared\Domain\Money\Money $fee, string $source = 'core')
+  __construct(string $code, string $label, Modules\Shared\Domain\Money\Money $fee, string $source = 'core', int $taxRateBp = 0)
+  withTaxRate(int $taxRateBp): self
+  tax(): Modules\Shared\Domain\Money\Money
 class Modules\Checkout\Contracts\Data\Totals
   __construct(string $currencyCode, array $lines, array $adjustments, Modules\Shared\Domain\Money\Money $subtotal, Modules\Shared\Domain\Money\Money $discount, ?Modules\Checkout\Contracts\Data\ShippingOption $shipping, Modules\Shared\Domain\Money\Money $tax, Modules\Shared\Domain\Money\Money $grandTotal, array $rejectedVouchers, ?Modules\Promotion\Contracts\Data\PromotionResult $promotions = NULL, array $shippingOptions = array (
 ), array $fees = array (
@@ -431,6 +433,7 @@ interface Modules\Checkout\Contracts\TaxCalculator
   const TAG = 'vani.tax.calculators'
   code(): string
   calculate(Modules\Checkout\Contracts\Data\TotalsContext $context): array
+  shippingRateBp(Modules\Checkout\Contracts\Data\TotalsContext $context): int
 interface Modules\Checkout\Contracts\TotalsCalculator
   const TAG = 'vani.totals.calculators'
   code(): string
@@ -1289,7 +1292,7 @@ class Modules\Ordering\Contracts\Data\OrderDetail
 class Modules\Ordering\Contracts\Data\OrderDraft
   __construct(string $publicId, string $source, ?int $customerId, string $currencyCode, string $paymentMethod, string $paymentStatus, array $lines, array $adjustments, int $subtotalAmount, int $discountAmount, int $shippingAmount, int $taxAmount, int $totalAmount, array $customer, array $shippingAddress, array $shippingMethod, ?string $note, string $reservationKey, ?string $sourceCartId, array $meta = array (
 ), ?int $parentOrderId = NULL, array $fees = array (
-))
+), int $shippingTaxRateBp = 0)
 class Modules\Ordering\Contracts\Data\OrderFeeDraft
   __construct(string $source, string $code, string $label, int $amount, int $taxRateBp, int $taxAmount, ?int $lineIndex = NULL, bool $refundable = false, array $meta = array (
 ))
@@ -1338,7 +1341,7 @@ class Modules\Ordering\Contracts\Data\PriceBreakdown
   __construct(int $listAmount, int $markdown, int $subtotal, int $promotionDiscount, int $voucherDiscount, int $otherDiscount, int $shipping, int $taxIncluded, int $total, array $promotions, array $priceLists, int $fees = 0, array $feeLines = array (
 ), array $lineTraces = array (
 ), array $skippedPromotions = array (
-))
+), int $shippingTaxRateBp = 0)
   toArray(bool $withTrace = false): array
 class Modules\Ordering\Contracts\Data\RiskSignal
   const LEVELS = array (
