@@ -83,7 +83,7 @@
                         </x-theme::field>
                     @endforeach
                     <label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-muted sm:col-span-2" data-checkout-marketing>
-                        <input type="checkbox" name="marketing_email" value="1" @checked(! empty($values['marketing_email'])) class="mt-1 size-4 shrink-0 rounded-none accent-primary">
+                        <input type="checkbox" name="marketing_email" value="1" @checked(! empty($values['marketing_email'])) class="mt-0.5 size-4.5 shrink-0 rounded-none accent-primary">
                         <span>{{ __('theme::checkout.marketing_email') }}</span>
                     </label>
                 </fieldset>

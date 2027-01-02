@@ -51,6 +51,13 @@
         font: inherit;
     }
 
+    :where(input[type="checkbox"], input[type="radio"]) {
+        width: 1.125rem;
+        height: 1.125rem;
+        flex-shrink: 0;
+        accent-color: var(--color-primary);
+    }
+
     input::placeholder,
     textarea::placeholder {
         color: var(--color-gray-600);

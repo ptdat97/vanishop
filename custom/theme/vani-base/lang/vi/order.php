@@ -50,7 +50,7 @@ return [
     'save_qr' => 'Lưu ảnh mã QR',
     'scan_pay' => 'Quét mã để thanh toán',
     'scan_pay_hint' => 'Mở ứng dụng ngân hàng và quét mã. Đang dùng điện thoại thì lưu ảnh mã QR rồi chọn ảnh trong ứng dụng.',
-    'select_size_colour' => '— Chọn size/màu —',
+    'select_size_colour' => 'Chọn size/màu',
     'send_photos' => 'Gửi ảnh',
     'submit_request' => 'Gửi yêu cầu',
     'thank_you' => 'Cảm ơn bạn đã đặt hàng!',

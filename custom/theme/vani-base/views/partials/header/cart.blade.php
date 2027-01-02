@@ -4,5 +4,5 @@
     aria-label="{{ __('theme::common.cart') }}" title="{{ __('theme::common.cart') }}">
     <i data-lucide="handbag" class="size-5 stroke-[1.5]" aria-hidden="true"></i>
     <span data-vani-cart-count @if (($customerState['cart']['count'] ?? 0) === 0) hidden @endif
-        class="vani-badge absolute -right-1 -top-1">{{ ($customerState['cart']['count'] ?? 0) ?: '' }}</span>
+        class="vani-badge absolute top-0.5 right-0.5">{{ ($customerState['cart']['count'] ?? 0) ?: '' }}</span>
 </a>

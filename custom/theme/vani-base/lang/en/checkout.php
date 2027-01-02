@@ -9,7 +9,7 @@ return [
     'quote_failed' => 'The total could not be refreshed. Check your details or select Apply to reload the quote.',
     'retry_divisions' => 'Reload :name list',
     'checkout' => 'Checkout',
-    'choose_saved_address' => '— Choose a saved address —',
+    'choose_saved_address' => 'Choose a saved address',
     'email_hint' => 'Enter your email to receive order and delivery updates.',
     'email_optional' => 'Email (optional)',
     'list_price' => 'List price',

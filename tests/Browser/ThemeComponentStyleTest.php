@@ -24,7 +24,7 @@ it('nền, chữ, thanh cuộn của trang, nút chính và bộ số lượng t
         'body' => ['rgb(252, 252, 251)', 'rgb(24, 24, 22)', '23.1px'],
         'button' => ['rgb(24, 24, 22)', 'rgb(255, 255, 255)', '8px', '12px', '12px'],
         'link' => ['rgb(24, 24, 22)', 'none'],
-        'quantity' => ['1px', 'rgb(229, 227, 220)', '8px', '46px'],
+        'quantity' => ['1px', 'rgb(229, 227, 220)', '8px', '48px'],
     ]);
 });
 
@@ -107,7 +107,7 @@ it('bo tròn badge đếm trong header, thanh điều hướng dưới và tóm 
         ->click('form[data-variant-form] button[type="submit"]:not([name])')
         ->assertVisible('[data-vani-header="desktop"] [data-vani-cart-count]');
     expect($style($page, '[data-vani-header="desktop"] [data-vani-cart-count]'))->toBe([
-        'position' => 'absolute', 'top' => '-4px', 'right' => '-4px', 'min-width' => '20px', 'height' => '20px', 'padding-left' => '6px',
+        'position' => 'absolute', 'top' => '2px', 'right' => '2px', 'min-width' => '20px', 'height' => '20px', 'padding-left' => '6px',
         'border-radius' => '9999px', 'background-color' => 'rgb(24, 24, 22)', 'color' => 'rgb(255, 255, 255)', 'font-size' => '11px',
         'font-weight' => '400', 'line-height' => '20px', 'text-align' => 'center',
     ]);

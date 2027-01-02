@@ -29,6 +29,11 @@
         @apply min-h-11 disabled:cursor-not-allowed disabled:opacity-60;
     }
 
+    /* Chưa chọn: chữ gợi ý nhạt và nhỏ hơn, phân biệt với giá trị đã chọn. */
+    .vani-select:has(option[value=""]:checked) {
+        @apply text-sm text-muted;
+    }
+
     @supports (appearance: base-select) and selector(::picker(select)) {
         .vani-select:not([multiple], [size]:not([size="1"])) {
             appearance: base-select;
@@ -114,13 +119,17 @@
     }
 
     .vani-quantity-button {
-        @apply size-11 shrink-0 text-slate-700 hover:bg-subtle;
+        @apply min-h-11 w-11 shrink-0 text-slate-700 hover:bg-subtle;
     }
 
-    #vani-cart-drawer .vani-quantity-button {
-        width: 2rem;
-        height: 2rem;
+    /* Giỏ mini: nút nhỏ lại khi dùng chuột, màn hình chạm giữ cỡ đủ ngón tay. */
+    @media (hover: hover) and (pointer: fine) {
+        #vani-cart-drawer .vani-quantity-button {
+            width: 2rem;
+            min-height: 2rem;
+        }
     }
+
 
     .vani-quantity-button:is(:disabled, [aria-disabled="true"]) {
         @apply cursor-not-allowed bg-transparent opacity-40;

@@ -115,7 +115,9 @@
     min-width: 2.75rem;
     min-height: 2.75rem;
     justify-content: center;
-    background: var(--color-surface);
+    /* Vùng chạm 44px, hình tròn nhìn thấy 36px để ít che ảnh. */
+    padding: 0.25rem;
+    background: var(--color-surface) content-box;
     box-shadow: none;
 }
 
@@ -169,4 +171,9 @@
         display: grid;
         grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     }
+}
+
+/* Thẻ trong lưới hai cột trên điện thoại hẹp: giá gạch nhỏ lại để giá và phần trăm giảm nằm một dòng. */
+.vani-product-card [data-vani-value="price.compare_at"] {
+    font-size: 0.75rem;
 }

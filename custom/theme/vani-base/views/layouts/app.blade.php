@@ -18,7 +18,7 @@
     @endif
     <x-vani::hook-slot name="vani.storefront.layout.header.after" />
 
-    <main id="main-content" tabindex="-1" @class(['container py-8 md:py-14' => ! $checkoutChrome])>
+    <main id="main-content" tabindex="-1" @class(['container py-8 has-[>[data-vani-breadcrumb]]:pt-4 md:py-14 md:has-[>[data-vani-breadcrumb]]:pt-6' => ! $checkoutChrome])>
         <x-vani::hook-slot name="vani.storefront.layout.main.before" />
         @include('theme::partials.notification', ['pageCache' => $pageCache, 'toast' => true])
 

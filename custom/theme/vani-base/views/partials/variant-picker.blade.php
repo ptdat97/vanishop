@@ -15,13 +15,12 @@
 {{-- Giữ giao diện đọc SKU bằng radio checked cho các hook hiện có. Form thường gửi các trục cho tới khi island sẵn sàng. --}}
 <label hidden><input type="radio" name="variant_id" value="{{ $picker['selected']['id'] ?? '' }}" checked disabled></label>
 @php($anySelected = collect($picker['options'])->contains(fn (array $axis): bool => collect($axis['values'])->contains('selected', true)))
-<div class="space-y-4" data-variant-picker>
-    {{-- Cụm trục bên trái, nút "Chọn lại" giữa bên phải: bỏ mọi lựa chọn và `?sku=` trên URL (ẩn khi chưa chọn gì). --}}
-    <div class="flex flex-col items-start gap-2 sm:flex-row sm:items-start sm:gap-3">
-    <div class="w-full min-w-0 flex-1 space-y-4">
+<div class="relative space-y-4" data-variant-picker>
+    {{-- "Chọn lại" cùng hàng với tên trục đầu tiên: bỏ mọi lựa chọn và `?sku=` trên URL (ẩn khi chưa chọn gì). --}}
+    <button type="button" class="absolute -top-3.5 right-0 z-1 inline-flex min-h-11 items-center text-[11px] tracking-[0.14em] uppercase text-muted underline decoration-gold underline-offset-4 hover:text-primary" data-variant-reset @if (! $anySelected) hidden @endif>{{ __('theme::product.reset_selection') }}</button>
     @foreach ($picker['options'] as $axis)
         <fieldset data-option-axis="{{ $axis['code'] }}" @if ($axis['missing']) data-missing @endif>
-            <legend class="mb-2.5 text-[11px] tracking-[0.14em] uppercase text-muted">
+            <legend class="mb-2.5 pe-20 text-[11px] tracking-[0.14em] uppercase text-muted">
                 {{ $axis['name'] }}<span class="font-medium text-foreground" data-selected-option>@foreach ($axis['values'] as $value)@if ($value['selected']): {{ $value['name'] }}@endif @endforeach</span>
             </legend>
             {{-- Giá trị có ảnh nhãn hiện bằng ảnh; không có thì theo kiểu của loại (ô màu, nút, thả xuống). Trục thả xuống có ảnh nhãn → hiện thành ô. --}}
@@ -64,9 +63,6 @@
             @endif
         </fieldset>
     @endforeach
-    </div>
-    <button type="button" class="inline-flex min-h-11 shrink-0 items-center text-[11px] tracking-[0.14em] uppercase text-muted underline decoration-gold underline-offset-4 hover:text-primary" data-variant-reset @if (! $anySelected) hidden @endif>{{ __('theme::product.reset_selection') }}</button>
-    </div>
     <p class="text-xs text-muted" aria-live="polite" data-variant-status @if ($picker['selected'] === null) hidden @endif>
         <span data-variant-sku>@if ($picker['selected']){{ str_replace(':sku', $picker['selected']['sku'], $labels['sku']) }}@endif</span>
         <span data-variant-availability @class(['text-danger' => ($picker['selected']['availability'] ?? null) === 'out_of_stock'])>@if ($picker['selected']['availability'] ?? null) · {{ $labels[$picker['selected']['availability']] }}@endif</span>

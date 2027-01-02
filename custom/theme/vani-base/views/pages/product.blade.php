@@ -117,7 +117,7 @@
                 <p id="vani-variant-error" role="alert" class="text-xs text-danger" data-vani-error-for="variant_id" @unless ($errors->has('variant_id')) hidden @endunless>{{ $errors->first('variant_id') }}</p>
 
                 <div class="grid gap-2.5">
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-stretch gap-2.5">
                         <x-theme::quantity id="quantity" name="quantity" :label="__('theme::common.quantity')" :min="$product['purchase']['min_quantity']" :max="$product['purchase']['max_quantity']" :value="$product['purchase']['min_quantity']" />
                         <x-theme::button type="submit" variant="primary" class="min-w-0 flex-1" data-pdp-purchase :disabled="! $page['purchase_enabled']">
                             {{ $page['purchase_enabled'] ? __('theme::product.add_to_cart') : ($page['not_in_market'] ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')) }}

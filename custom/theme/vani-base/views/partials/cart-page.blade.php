@@ -18,7 +18,7 @@
             <form id="cart-selection" action="{{ vani_route('storefront.cart.select') }}" method="post" class="mb-2 flex items-center gap-4">
                 @csrf
                 <label class="flex min-h-11 cursor-pointer items-center gap-3 text-xs tracking-[0.08em] uppercase text-muted">
-                    <input id="cart-select-all" type="checkbox" class="size-4 rounded-none accent-primary" data-select-all @checked(collect($cart['lines'])->every(fn ($line) => $line['selected'] || in_array('unavailable', $line['issues'], true)))>
+                    <input id="cart-select-all" type="checkbox" class="size-4.5 rounded-none accent-primary" data-select-all @checked(collect($cart['lines'])->every(fn ($line) => $line['selected'] || in_array('unavailable', $line['issues'], true)))>
                     {{ __('theme::cart.select_all') }}
                 </label>
             </form>
@@ -29,7 +29,7 @@
                         @php($unavailable = in_array('unavailable', $line['issues'], true))
                         <label class="-ms-3.5 -me-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center self-center max-sm:row-span-3 sm:me-0">
                             <span class="sr-only">{{ __('theme::cart.select_checkout') }} · {{ $line['product']['name'] ?? $line['sku'] }}</span>
-                            <input id="cart-select-{{ $line['id'] }}" type="checkbox" name="lines[]" value="{{ $line['id'] }}" form="cart-selection" data-select-line class="size-4 rounded-none accent-primary disabled:opacity-40" @checked($line['selected']) @disabled($unavailable)>
+                            <input id="cart-select-{{ $line['id'] }}" type="checkbox" name="lines[]" value="{{ $line['id'] }}" form="cart-selection" data-select-line class="size-4.5 rounded-none accent-primary disabled:opacity-40" @checked($line['selected']) @disabled($unavailable)>
                         </label>
                         <div class="w-20 overflow-hidden rounded-theme bg-subtle max-sm:row-span-3 {{ $unavailable ? 'opacity-60' : '' }}" style="aspect-ratio: {{ $productFrame['aspect'] }}" data-cart-line-image>
                             @if ($line['product']['image_url'] ?? null)

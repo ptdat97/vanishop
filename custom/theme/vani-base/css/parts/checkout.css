@@ -22,6 +22,17 @@
         @apply border-t border-border;
     }
 
+    /* Viền mục đang chọn bo theo góc khung. */
+    .vani-checkout-choices > .vani-checkout-choice:first-child {
+        border-start-start-radius: calc(var(--radius-theme) - 1px);
+        border-start-end-radius: calc(var(--radius-theme) - 1px);
+    }
+
+    .vani-checkout-choices > .vani-checkout-choice:last-child {
+        border-end-start-radius: calc(var(--radius-theme) - 1px);
+        border-end-end-radius: calc(var(--radius-theme) - 1px);
+    }
+
     .vani-checkout-choice:has(input:checked) {
         @apply relative z-[1] bg-subtle outline outline-1 -outline-offset-1 outline-primary;
     }
@@ -75,4 +86,9 @@
             display: contents;
         }
     }
+}
+
+/* Khối plugin giữa các nhóm: khoảng cách do form quyết định, không cộng thêm lề riêng của từng khối. */
+.vani-checkout .vani-slot > * {
+    margin-block: 0;
 }

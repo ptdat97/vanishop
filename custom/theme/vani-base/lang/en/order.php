@@ -50,7 +50,7 @@ return [
     'save_qr' => 'Save QR image',
     'scan_pay' => 'Scan to pay',
     'scan_pay_hint' => 'Open your banking app and scan the code. On a phone, save the QR image and pick it in the app.',
-    'select_size_colour' => '— Select size/colour —',
+    'select_size_colour' => 'Select size/colour',
     'send_photos' => 'Send photos',
     'submit_request' => 'Submit request',
     'thank_you' => 'Thank you for your order!',
