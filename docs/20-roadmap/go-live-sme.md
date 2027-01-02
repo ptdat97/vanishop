@@ -18,10 +18,12 @@ Ma trận này cần repo `vanishop-plugins`. Giai đoạn hiện tại tập tr
 
 | Bật | Để sau go-live | Không cần |
 |---|---|---|
-| **Hệ thống:** `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`<br>**Thị trường Việt Nam:** `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.compliance-vn` | **Cần kết nối ngoài:** `vani.tracking-pixels` | `vani.warehouse` (cửa hàng một kho) |
-| **Vận hành:** `vani.cod-statement`, `vani.reports`, `vani.cod-risk-guard`, `vani.bank-statement`, `vani.cost-price` | **Bán hàng nâng cao:** `vani.abandoned-cart`, `vani.preorder`, `vani.bundles`, `vani.lookbook`, `vani.recommendation`, `vani.video-youtube` | |
-| **Bán hàng:** `vani.promotion-rules` + `vani.coupon-code`, `vani.pricing-campaign` | | |
-| **Storefront:** `vani.cms` (trang chính sách — yêu cầu pháp lý), `vani.storefront-extras`, `vani.size-chart`, `vani.media-webp`, `vani.scarcity-signals`, `vani.wishlist` (tuỳ chọn) | | |
+| **Hệ thống:** `vani.cod`, `vani.bank-transfer`, `vani.shipping-flat-rate`, `vani.tiptap-editor`<br>**Thị trường Việt Nam:** `vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.compliance-vn` | **Cần kết nối ngoài:** `vani.tracking-pixels`, `vani.zalo-zns` (L160) | `vani.warehouse` (cửa hàng một kho) |
+| **Vận hành:** `vani.cod-statement`, `vani.reports`, `vani.cod-risk-guard`, `vani.bank-statement`, `vani.cost-price` | **Bán hàng nâng cao:** `vani.abandoned-cart`, `vani.preorder`, `vani.bundles`, `vani.lookbook`, `vani.recommendation`, `vani.video-youtube`, `vani.workflow`, `vani.product-views`; `vani.loyalty` (sau cổng D) | **Chỉ khi bán ra nước ngoài:** `vani.shipping-international`, `vani.commercial-invoice` |
+| **Bán hàng:** `vani.promotion-rules` + `vani.coupon-code`, `vani.pricing-campaign` | **Hỏi kế toán trước:** `vani.einvoice` (hiện chỉ nhập tay số hoá đơn lập ở phần mềm khác) | |
+| **Storefront:** `vani.cms` (trang chính sách — yêu cầu pháp lý), `vani.storefront-extras`, `vani.size-chart`, `vani.media-webp`, `vani.scarcity-signals`, `vani.wishlist` (tuỳ chọn), `vani.store-contents`, `vani.product-reviews`, `vani.back-in-stock`, `vani.search-terms` | | |
+
+Ma trận gồm đủ 41 plugin (Owner bổ sung phần còn thiếu ngày 2027-01-02).
 
 Cài mới: `php artisan vani:install` cài + bật plugin hệ thống rồi danh sách ở `VANI_INSTALL_PLUGINS` (theo thứ tự phụ thuộc). `vani.coupon-code` khai báo `requires.plugins: vani.promotion-rules ^0.5` — bật `vani.promotion-rules` trước. Kiểm tra bằng `php artisan vani:plugin:list` và `vani:plugin:doctor` (dev 2026-12-03: cả hai `enabled`, compat `ok`).
 
