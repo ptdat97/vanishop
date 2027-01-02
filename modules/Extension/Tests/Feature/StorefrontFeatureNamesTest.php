@@ -4,6 +4,7 @@
 | ADR-065: client thấy tên tính năng (`storefront.feature` trong manifest), không thấy id plugin.
 */
 
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use Modules\Cart\Contracts\CartLineOption;
 use Modules\Cart\Tests\Feature\Fixtures\EngravingOption;
@@ -159,8 +160,8 @@ it('từ chối khai báo storefront sai', function (mixed $storefront, string $
 
 it('danh sách đoạn đường dẫn của Core khớp route thật', function () {
     $segments = collect(Route::getRoutes()->getRoutes())
-        ->filter(fn ($route): bool => str_starts_with($route->uri(), 'api/storefront/v1/') && ! str_starts_with((string) $route->getName(), 'api.storefront.x.'))
-        ->map(fn ($route): string => explode('/', $route->uri())[3])->unique()->sort()->values()->all();
+        ->filter(fn (RoutingRoute $route): bool => str_starts_with($route->uri(), 'api/storefront/v1/') && ! str_starts_with((string) $route->getName(), 'api.storefront.x.'))
+        ->map(fn (RoutingRoute $route): string => explode('/', $route->uri())[3])->unique()->sort()->values()->all();
 
     expect($segments)->toBe(StorefrontDeclaration::CORE_RESOURCES);
 });
