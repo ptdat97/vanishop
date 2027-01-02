@@ -256,7 +256,7 @@ jobs:
         run: vendor/bin/pest --compact --group=browser
 
       - name: Lưu ảnh chụp khi test trình duyệt lỗi
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-tests
