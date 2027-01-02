@@ -10,7 +10,7 @@ return [
     ],
     // Slot storefront → nơi client HTTP lấy cùng dữ liệu (tests/Architecture/StorefrontApiSourcesTest của Core).
     'storefront_slots' => [
-        'vani.storefront.header.nav' => ['GET /store#/data/extensions/vani.cms/header_links'],
-        'vani.storefront.footer.columns' => ['GET /store#/data/extensions/vani.cms/footer_links'],
+        'vani.storefront.header.nav' => ['GET /store#/data/extensions/content/header_links'],
+        'vani.storefront.footer.columns' => ['GET /store#/data/extensions/content/footer_links'],
     ],
 ];

@@ -7,7 +7,7 @@ namespace Plugin\Cms\Infrastructure;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 
 /**
- * Vỏ cửa hàng `GET /store`: `extensions["vani.cms"].header_links` / `.footer_links` — link các trang đánh dấu "hiện ở đầu
+ * Vỏ cửa hàng `GET /store`: `extensions.content.header_links` / `.footer_links` — link các trang đánh dấu "hiện ở đầu
  * trang" / "hiện ở chân trang" cho Storefront API / headless. Không có trang nào → không có khoá. Blade hiện cùng dữ
  * liệu qua slot `header.nav` và `footer.columns`.
  */

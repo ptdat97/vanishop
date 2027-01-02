@@ -10,16 +10,18 @@ use Modules\Checkout\Contracts\CheckoutValidator;
 use Modules\Checkout\Contracts\Data\CheckoutIssue;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
 use Modules\Checkout\Contracts\Data\Totals;
+use Modules\Extension\Contracts\PluginDirectory;
 
 /**
- * Trường checkout plugin đã khai báo (G25, 0.5.159): kiểm `extra[<plugin id>][<khoá>]` theo `FieldDefinition::rules()`.
+ * Trường checkout plugin đã khai báo (G25, 0.5.159): kiểm `extra[<plugin id>][<khoá>]` theo `FieldDefinition::rules()`;
+ * lỗi trỏ tới tên trường client gửi, `extra.<tính năng>.<khoá>` (ADR-065).
  * Khoá chưa khai báo vẫn chuyển tiếp cho plugin như trước (plugin tự kiểm bằng `vani.checkout.before_validate`). Trường tính
  * theo ngữ cảnh (0.5.203) dùng cùng `CheckoutFields::for($totals)` với quote — trường bị ẩn ở lần này không được kiểm;
  * trường theo ô tích (`FieldDefinition::onlyWhen()`) chỉ được kiểm khi ô đó được tích.
  */
 final class ExtraFieldsValidator implements CheckoutValidator
 {
-    public function __construct(private readonly CheckoutFields $fields) {}
+    public function __construct(private readonly CheckoutFields $fields, private readonly PluginDirectory $plugins) {}
 
     public function code(): string
     {
@@ -37,7 +39,7 @@ final class ExtraFieldsValidator implements CheckoutValidator
                 }
                 $validator = Validator::make([$field->key => $values[$field->key] ?? null], [$field->key => $field->rules()], [], [$field->key => (string) __($field->label)]);
                 foreach ($validator->errors()->get($field->key) as $message) {
-                    $issues[] = new CheckoutIssue('extra_invalid', (string) $message, "extra.{$pluginId}.{$field->key}");
+                    $issues[] = new CheckoutIssue('extra_invalid', (string) $message, "extra.{$this->plugins->featureOf($pluginId)}.{$field->key}");
                 }
             }
         }

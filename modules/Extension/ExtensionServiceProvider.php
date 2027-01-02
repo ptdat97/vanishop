@@ -57,6 +57,7 @@ use Modules\Extension\Application\Settings\SettingsAdmin;
 use Modules\Extension\Application\Storefront\AccountPageRegistry;
 use Modules\Extension\Application\Storefront\ContentSourceRegistry;
 use Modules\Extension\Application\Storefront\PluginViewRegistry;
+use Modules\Extension\Application\Storefront\StorefrontFeatureNames;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Application\Storefront\StorefrontToastRegistry;
@@ -154,6 +155,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Flows::class, FlowRegistry::class);
         $this->app->singleton(PluginEventListeners::class);
         $this->app->singleton(StorefrontFeatureRegistry::class);
+        $this->app->bind(StorefrontFeatureNames::class, fn (Application $app): StorefrontFeatureNames => new StorefrontFeatureNames($app->make(ManifestRepository::class), fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(CheckoutFieldRegistry::class);
         $this->app->singleton(AccountPages::class, fn (Application $app): AccountPages => new AccountPageRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));
         $this->app->singleton(ContentSources::class, fn (Application $app): ContentSources => new ContentSourceRegistry(fn (): PluginActivation => $app->make(PluginActivation::class)));

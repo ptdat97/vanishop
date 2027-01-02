@@ -63,6 +63,10 @@ final class DependencyResolver
             if ($conflicts) {
                 $problems[] = new DependencyProblem($pluginId, 'conflict', "Xung đột với plugin [{$otherId}].");
             }
+            $feature = $manifest->storefront?->feature;
+            if ($feature !== null && $otherId !== $pluginId && $other?->storefront?->feature === $feature) {
+                $problems[] = new DependencyProblem($pluginId, 'feature_conflict', "Trùng tên tính năng storefront [{$feature}] với plugin [{$otherId}].");
+            }
         }
 
         return $problems;

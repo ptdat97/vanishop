@@ -139,7 +139,7 @@ it('GET /store trả link đầu trang, chân trang cho headless; nháp, hẹn g
         app()->forgetScopedInstances(); // request mới
     };
     $runBatch();
-    $links = fn () => $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.extensions')[CmsServiceProvider::ID] ?? null;
+    $links = fn () => $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.extensions')['content'] ?? null;
     expect($links())->toBeNull();
     $this->getJson('/api/storefront/v1/store')->assertHeader('X-Vani-Cache', 'HIT');
 
@@ -215,11 +215,11 @@ it('Storefront API (headless): trang, danh sách và chi tiết bài viết', fu
     cmsPost(['slug' => 'nhap', 'status' => 'draft', 'published_at' => null]);
 
     Api::assertRoutesDocumented(dirname(__DIR__, 2));
-    Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-cms/pages/gioi-thieu'), dirname(__DIR__, 2), '/pages/{slug}', 'GET')->assertOk()->assertJsonPath('data.title', 'Giới thiệu')
+    Api::assertResponse($this->getJson('/api/storefront/v1/content/pages/gioi-thieu'), dirname(__DIR__, 2), '/pages/{slug}', 'GET')->assertOk()->assertJsonPath('data.title', 'Giới thiệu')
         ->assertJsonPath('data.html', "<h2>Về chúng tôi</h2>\n<p>Cửa hàng <strong>thời trang</strong>.</p>\n");
-    Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-cms/posts'), dirname(__DIR__, 2), '/posts', 'GET')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1);
-    Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-cms/posts/nhap'), dirname(__DIR__, 2), '/posts/{slug}', 'GET')->assertNotFound();
-    Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-cms/posts/bo-suu-tap-thu'), dirname(__DIR__, 2), '/posts/{slug}', 'GET')->assertOk()->assertJsonPath('data.excerpt', 'Nội dung bài viết mùa thu.');
+    Api::assertResponse($this->getJson('/api/storefront/v1/content/posts'), dirname(__DIR__, 2), '/posts', 'GET')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.total', 1);
+    Api::assertResponse($this->getJson('/api/storefront/v1/content/posts/nhap'), dirname(__DIR__, 2), '/posts/{slug}', 'GET')->assertNotFound();
+    Api::assertResponse($this->getJson('/api/storefront/v1/content/posts/bo-suu-tap-thu'), dirname(__DIR__, 2), '/posts/{slug}', 'GET')->assertOk()->assertJsonPath('data.excerpt', 'Nội dung bài viết mùa thu.');
 });
 
 it('Admin: tạo trang (slug từ tiêu đề có dấu), slug trùng → lỗi, sửa, hẹn giờ theo giờ VN, xoá', function () {
@@ -262,7 +262,7 @@ it('ảnh bìa mobile của bài viết xuất hiện trên trang chi tiết, tr
     $this->post("{$this->admin}/posts", $input)->assertSessionHasErrors('cover_media_id');
     $this->post("{$this->admin}/posts", [...$input, 'cover_media_id' => $cover['id']])->assertRedirect()->assertSessionHasNoErrors();
 
-    $url = '/api/storefront/v1/x/vani-cms/posts/bia-theo-thiet-bi';
+    $url = '/api/storefront/v1/content/posts/bia-theo-thiet-bi';
     $response = Api::assertResponse($this->getJson($url), dirname(__DIR__, 2), '/posts/{slug}', 'GET')->assertOk()
         ->assertJsonPath('data.responsive_image.mobile.width', 800)
         ->assertJsonPath('data.responsive_image.mobile.height', 1000);

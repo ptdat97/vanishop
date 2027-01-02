@@ -468,6 +468,9 @@ interface Modules\Extension\Contracts\PluginDirectory
   find(string $pluginId): ?Modules\Extension\Contracts\Data\PluginInfo
   asset(string $pluginId, string $path): ?string
   storefrontFeatures(): array
+  featureOf(string $pluginId): string
+  pluginOf(string $feature): string
+  storefrontResources(string $pluginId): ?array
   checkoutFields(?object $context = NULL): array
 interface Modules\Extension\Contracts\PluginHealthCheck
   const TAG = 'vani.health.checks'

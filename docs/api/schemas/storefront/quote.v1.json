@@ -674,11 +674,11 @@
         },
         "extra_fields": {
             "type": "array",
-            "description": "Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<plugin>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<plugin>.<key>`). Nhãn theo ngôn ngữ của request. Từ 0.5.203 danh sách tính theo khách đang đăng nhập và giỏ hiện tại: trường có thể vắng (khách vãng lai), `help`/`min`/`max` có thể đổi theo lần quote — dựng lại ô nhập theo mỗi quote.",
+            "description": "Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<tính năng>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<tính năng>.<key>`). Nhãn theo ngôn ngữ của request. Từ 0.5.203 danh sách tính theo khách đang đăng nhập và giỏ hiện tại: trường có thể vắng (khách vãng lai), `help`/`min`/`max` có thể đổi theo lần quote — dựng lại ô nhập theo mỗi quote.",
             "items": {
                 "type": "object",
                 "required": [
-                    "plugin",
+                    "feature",
                     "key",
                     "label",
                     "type",
@@ -688,8 +688,9 @@
                     "help"
                 ],
                 "properties": {
-                    "plugin": {
-                        "type": "string"
+                    "feature": {
+                        "type": "string",
+                        "description": "Tên tính năng (vd. `loyalty`), khoá cấp 1 của `extra`."
                     },
                     "key": {
                         "type": "string"
@@ -758,7 +759,7 @@
                             "string",
                             "null"
                         ],
-                        "description": "`key` của ô `bool` cùng `plugin`: chỉ hiện ô nhập này khi khách tích ô đó; `required` cũng chỉ áp khi đó. null = luôn hiện."
+                        "description": "`key` của ô `bool` cùng `feature`: chỉ hiện ô nhập này khi khách tích ô đó; `required` cũng chỉ áp khi đó. null = luôn hiện."
                     }
                 }
             }
@@ -766,7 +767,7 @@
         "extensions": {
             "type": "object",
             "x-vani-slot": "extension.quote",
-            "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `quote`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas[\"extension.<resource>\"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này.",
+            "description": "Dữ liệu tính năng bổ sung (resource `quote`): `<tính năng>` → dữ liệu của tính năng. Không có tính năng nào bổ sung thì không có khoá này.",
             "additionalProperties": true
         }
     },

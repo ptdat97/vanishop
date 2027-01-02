@@ -29,12 +29,25 @@ interface PluginDirectory
     public function asset(string $pluginId, string $path): ?string;
 
     /**
-     * Plugin đang bật có mặt trên storefront (Storefront API, trang, slot `vani.storefront.*`, StorefrontEnricher) và
-     * cài đặt công khai của nó (`storefrontSettings()`; không gồm `secret`/`media`), theo id plugin (G19, 0.5.156).
+     * Tính năng đang bật trên storefront (plugin có Storefront API, trang, slot `vani.storefront.*`, StorefrontEnricher) và cài
+     * đặt công khai của nó (`storefrontSettings()`; không gồm `secret`/`media`), theo tên tính năng (ADR-065).
      *
-     * @return array<string, array<string, mixed>> plugin id → khoá → giá trị hiện hành
+     * @return array<string, array<string, mixed>> tên tính năng → khoá → giá trị hiện hành
      */
     public function storefrontFeatures(): array;
+
+    /** Tên tính năng của plugin trên Storefront API (manifest `storefront.feature`); chưa khai thì là id plugin. */
+    public function featureOf(string $pluginId): string;
+
+    /** Id plugin đang bật cung cấp tính năng; tên lạ trả nguyên. */
+    public function pluginOf(string $feature): string;
+
+    /**
+     * Tài nguyên Storefront API (đoạn đầu đường dẫn) hiện dữ liệu của plugin; null = không biết, phải coi là mọi tài nguyên.
+     *
+     * @return list<string>|null
+     */
+    public function storefrontResources(string $pluginId): ?array;
 
     /**
      * Trường checkout do plugin đang bật khai báo (`PluginServiceProvider::checkoutFields()`, G25, 0.5.159). `context`

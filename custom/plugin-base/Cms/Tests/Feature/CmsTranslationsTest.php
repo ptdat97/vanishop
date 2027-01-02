@@ -78,7 +78,7 @@ it('bài viết và chuyên mục: danh sách, chi tiết và Storefront API the
     $this->get('/en/news/ao-dai')->assertOk()->assertSee('English article.')->assertSee('Trends')->assertDontSee('Tóm tắt')->assertDontSee('noindex', false);
     $this->get('/tin-tuc/xu-huong')->assertOk()->assertSee('Mặc gì mùa này')->assertSee('Áo dài hôm nay');
 
-    $api = '/api/storefront/v1/x/vani-cms';
+    $api = '/api/storefront/v1/content';
     $this->getJson("{$api}/posts?category=trends", ['X-Vani-Locale' => 'en'])->assertOk()->assertJsonPath('data.0.title', 'Ao dai today')
         ->assertJsonPath('data.0.excerpt', 'English article.')->assertJsonPath('data.0.category.slug', 'trends')->assertJsonPath('data.0.url', url('/en/news/ao-dai'));
     $this->getJson("{$api}/posts/ao-dai")->assertOk()->assertJsonPath('data.title', 'Áo dài hôm nay')->assertJsonPath('data.category.name', 'Xu hướng');

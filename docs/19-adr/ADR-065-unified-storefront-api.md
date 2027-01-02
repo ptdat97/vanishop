@@ -1,7 +1,7 @@
 # ADR-065 — Một Storefront API thống nhất: client thấy tính năng, không thấy plugin
 
 - Trạng thái: **Accepted** · Ngày: 2027-01-02 · Người quyết định: Owner
-- Code: đợt 1 (một tài liệu API) và đợt 2 (kiểm chứng ở `vanishop`) **Implemented**; đợt 3–5 **chưa làm**. Tiến độ: [kế hoạch](../../.ai/plans/2027-01-02-unified-storefront-api.md).
+- Code: đợt 1 (một tài liệu API), đợt 2 (kiểm chứng ở `vanishop`), đợt 3 (tên tính năng) **Implemented**; đợt 4–5 **chưa làm**. Tiến độ: [kế hoạch](../../.ai/plans/2027-01-02-unified-storefront-api.md).
 - Sửa đổi: [ADR-030](ADR-030-extension-surface-v2.md) §4.B (đường dẫn `/x/<plugin>`, khoá `extensions.<plugin id>`), [ADR-044](ADR-044-storefront-api-first.md) (plugin tự mô tả OpenAPI riêng), [ADR-054](ADR-054-headless-contract-client.md) (vai trò kiểm chứng của `vanishop-nextjs`). Bổ sung: [ADR-063](ADR-063-optional-plugins-separate.md).
 
 ## Context
@@ -21,7 +21,7 @@ Core có 78 route Storefront API, plugin có 32 route dưới `/x/<plugin>`. Mô
    - Core đánh dấu chỗ nhận dữ liệu plugin bằng `x-vani-slot` trong schema, không ghi tên plugin nào.
    - Snapshot ở repo Core khoá phần Core và plugin hệ thống. Repo `vanishop-plugins` commit bản đầy đủ ở `api/storefront-v1.json`, vì repo này đã ghim Core bằng `CORE_REF`. Phụ thuộc vẫn một chiều.
    - Client chỉ đọc file đó.
-2. **Client thấy tính năng, không thấy plugin.** Mỗi plugin có mặt trên storefront khai một tên tính năng trung tính: `/reviews/…` thay `/x/vani-product-reviews/…`, `extensions.reviews` thay `extensions["vani.product-reviews"]`. Áp dụng cho cả `store`, `account_pages`, `extra` ở checkout và webhook làm mới cache. Core giữ bảng tính năng → plugin lúc chạy, không ghi sẵn tên nào. Hai plugin đang bật không được trùng tên, và không được trùng đoạn đường dẫn của Core.
+2. **Client thấy tính năng, không thấy plugin.** Mỗi plugin có mặt trên storefront khai một tên tính năng trung tính: `/reviews/…` thay `/x/vani-product-reviews/…`, `extensions.reviews` thay `extensions["vani.product-reviews"]`. Áp dụng cho cả `store`, `account_pages`, `extra` ở checkout và webhook làm mới cache. Core giữ bảng tính năng → plugin lúc chạy, không ghi sẵn tên nào. Hai plugin đã cài không được trùng tên (route của plugin đang tắt vẫn được đăng ký), và không được trùng đoạn đường dẫn của Core.
 3. **Đổi thẳng trong `v1`**, không giữ đường dẫn cũ. Chuyển từng plugin một; plugin chưa khai tên vẫn ở `/x/<plugin>`.
 4. **Khuôn hiển thị chung** `badges[]` và `notices[]` cho dữ liệu chỉ để hiện, để plugin thêm nhãn mà client không phải sửa.
 5. **Kiểm chứng hợp đồng nằm ở `vanishop`:** snapshot cho bản đã ghép, nguồn API cho slot của plugin, nguồn của tham số id, test luồng chỉ dùng HTTP, bảng endpoint sinh từ OpenAPI.
@@ -39,7 +39,7 @@ Core có 78 route Storefront API, plugin có 32 route dưới `/x/<plugin>`. Mô
 
 - Đổi API của Core hoặc plugin thì phải ghi lại `custom/plugin/api/storefront-v1.json`. Test kiến trúc của repo plugin đỏ khi file cũ, và liệt kê dòng phá vỡ, dòng thêm mới.
 - Đợt 1 không đổi đường dẫn hay response nào.
-- Từ đợt 3, đường dẫn cũ của plugin trả 404 sau khi chuyển. Plugin và phần client tương ứng phải lên cùng lúc.
+- Từ đợt 3, đường dẫn cũ của plugin trả 404 và webhook gửi `resources` thay `tags`. Core, plugin và client phải lên cùng lúc.
 
 ## Trade-offs
 

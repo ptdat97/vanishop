@@ -14,7 +14,7 @@
         "popular_searches",
         "menu_locations",
         "theme",
-        "plugins",
+        "features",
         "account_pages"
     ],
     "properties": {
@@ -249,9 +249,9 @@
                 }
             }
         },
-        "plugins": {
+        "features": {
             "type": "object",
-            "description": "Plugin đang bật có mặt trên storefront (Storefront API `/x/*`, trang, slot, dữ liệu `extensions`) → cài đặt công khai do plugin khai báo (`storefrontSettings()`); plugin không công khai cài đặt nào có `{}`. Không có khoá = plugin tắt hoặc không có tính năng storefront (0.5.156, G19).",
+            "description": "Tính năng đang bật trên storefront → cài đặt công khai của nó; `{}` khi không có cài đặt nào công khai. Không có khoá = cửa hàng không có hoặc đã tắt tính năng đó (API của nó trả 404).",
             "additionalProperties": {
                 "type": "object",
                 "additionalProperties": true
@@ -259,27 +259,32 @@
         },
         "account_pages": {
             "type": "array",
-            "description": "Mục plugin thêm vào menu tài khoản khách (`accountPage()` của plugin đang bật), theo `order` rồi nhãn (0.5.163, G3). Storefront ngoài hiện mục cho plugin nó hỗ trợ, dữ liệu lấy qua API `/x/<plugin>`; plugin lạ thì bỏ qua.",
+            "description": "Mục tính năng đang bật thêm vào menu tài khoản khách, theo `order` rồi nhãn. Dữ liệu lấy qua API của `feature`; client chưa có giao diện cho `feature` đó thì bỏ qua mục.",
             "items": {
                 "type": "object",
                 "required": [
-                    "plugin",
+                    "feature",
                     "key",
                     "label",
+                    "url",
                     "order"
                 ],
                 "properties": {
-                    "plugin": {
+                    "feature": {
                         "type": "string",
-                        "description": "Id plugin (vd. `vani.wishlist`)."
+                        "description": "Tên tính năng (vd. `wishlist`)."
                     },
                     "key": {
                         "type": "string",
-                        "description": "Khoá trang trong plugin (vd. `wishlist`)."
+                        "description": "Khoá trang trong tính năng (vd. `wishlist`)."
                     },
                     "label": {
                         "type": "string",
                         "description": "Nhãn theo ngôn ngữ của request."
+                    },
+                    "url": {
+                        "type": "string",
+                        "description": "URL trang tài khoản trên storefront, theo ngôn ngữ của request."
                     },
                     "order": {
                         "type": "integer",
@@ -291,7 +296,7 @@
         "extensions": {
             "type": "object",
             "x-vani-slot": "extension.store",
-            "description": "Dữ liệu do plugin bổ sung cho cả cửa hàng qua StorefrontEnricher (resource `store`, 0.5.195), vd. `vani.store-contents` → `announcement`: `<plugin id>` → dữ liệu của plugin (schema: `components.schemas[\"extension.<resource>\"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này.",
+            "description": "Dữ liệu tính năng bổ sung cho cả cửa hàng (resource `store`, 0.5.195), vd. `store_content` → `announcement`: `<tính năng>` → dữ liệu của tính năng. Không có tính năng nào bổ sung thì không có khoá này.",
             "additionalProperties": true
         }
     },

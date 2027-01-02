@@ -71,6 +71,7 @@ custom/plugin/SamplePay/
 | `requires.plugins` | | `{ "vani.einvoice": "^1.0" }` |
 | `requires.capabilities` | | `["vani.payment.gateways"]` (0.3.33): tag extension point cần **ít nhất một** implementation đang bật — của Core hoặc plugin bất kỳ. Thiếu → không bật được (`missing_capability`); plugin là nguồn cuối cùng → không tắt được; doctor `capability_missing`. Dùng khi cần "có cổng thanh toán nào đó" thay vì phụ thuộc đúng một plugin |
 | `conflicts` | | Danh sách plugin id không được bật cùng lúc |
+| `storefront` | (khi plugin có dữ liệu, route hoặc trường ở storefront) | `{"feature": "back_in_stock", "refreshes": ["products"]}`: tên tính năng trung tính mà client thấy thay cho plugin id ([§10b](#10b-storefront-api-first-cho-plugin-adr-044)) |
 | `permissions` | | Quyền plugin cần; hiển thị khi cài |
 | `data` | (bắt buộc khi có migration) | **0.3.24.** `owned`: bảng `plg_*` do migration của plugin tạo (`--purge` xoá). `references`: cột của plugin trỏ sang dữ liệu khác, `"plg_bang.cot": "bang.cot"`. `retained`: bảng phải lưu giữ (chứng từ/pháp lý), ⊆ `owned`. Doctor: `data_undeclared` (có migration, chưa khai `owned`), `data_owned_missing`, `data_reference_invalid` |
 | `kind` | ✔ | Loại plugin, thuộc `PluginManifest::KINDS` (`payment_gateway`, `shipping_carrier`, `shipping_rate`, `tax`, `promotion`, `notification_channel`, `search`, `integration`, `marketing`, `analytics`, `customer_service`, `content`, `theme_extension`, `language`, `feature`). Loại gắn với extension point → doctor cảnh báo nếu không đóng góp |
@@ -159,7 +160,7 @@ Mọi thao tác đi qua `PluginManager` — cùng kiểm tra, cache nạp plugin
 
 1. Đọc mọi manifest, kiểm tra `requires.extension_api` với `config('vanishop.extension_api')` và `requires.vanishop` (nếu khai) với `config('vanishop.version')`, dùng `composer/semver`.
 2. Dựng đồ thị `requires.plugins`; **topological sort** để xác định thứ tự install/boot; phát hiện vòng thì báo lỗi, không cài.
-3. Kiểm tra `conflicts` hai chiều.
+3. Kiểm tra `conflicts` hai chiều, và trùng `storefront.feature` với plugin đã cài (`feature_conflict`).
 4. `enable` plugin A khi dependency B chưa enable → từ chối (hoặc `--with-deps`).
 5. `disable`/`uninstall` B khi còn plugin phụ thuộc đang enable → từ chối.
 6. Nâng Core làm plugin không còn tương thích → khi dựng cache nạp plugin (`vani:plugin:cache`, chạy trong `php artisan optimize` lúc deploy, và sau mọi thao tác vòng đời) plugin chuyển `failed` với `last_error = incompatible_core: …`, plugin phụ thuộc nó chuyển `failed` với `dependency_unavailable: …`, audit `extension.plugin.failed`; không plugin nào trong số đó được nạp, Core vẫn chạy. Sửa: nâng plugin (`vani:plugin:upgrade`) rồi `enable`. **Implemented** 0.4.68 (trước đó chỉ `doctor` báo, plugin vẫn được nạp).
@@ -295,10 +296,10 @@ Các rule trên là **ranh giới kiến trúc, không phải sandbox bảo mậ
 
 Storefront API là hợp đồng; trang Blade của theme chỉ là một cách dùng nó ([ADR-044](../19-adr/ADR-044-storefront-api-first.md), rule R37). Plugin làm tính năng cho khách theo cùng thứ tự:
 
-1. **Dữ liệu và thao tác ghi → `storefrontRoutes()`** (`/api/storefront/v1/x/{slug}/…`). App, Zalo Mini App, headless và JS của theme cùng dùng. Phản hồi theo phong bì `{data, meta}` và lỗi `error.v1` như API của Core; plugin tự mô tả OpenAPI của mình nếu công bố cho bên ngoài.
+1. **Dữ liệu và thao tác ghi → `storefrontRoutes()`** (`/api/storefront/v1/<tính năng>/…`). App, Zalo Mini App, headless và JS của theme cùng dùng. Phản hồi theo phong bì `{data, meta}` và lỗi `error.v1` như API của Core; plugin tự mô tả OpenAPI của mình nếu công bố cho bên ngoài.
 2. **Trang Blade → `storefrontPages()` / `accountRoutes()`** dựng từ cùng service mà API dùng; form Blade dùng chung FormRequest với endpoint API (luật đầu vào viết một lần). Dữ liệu màn hình (tóm tắt giảm giá, lý do để chọn, SEO…) tính trong presenter dùng chung rồi trả qua API — không tính riêng trong controller Blade (Core làm vậy từ 0.5.166: `discount_summary`, `cancellation_reasons`, `seo`).
 3. **JS của plugin gọi API** bằng phiên web cùng nguồn (cookie + `X-CSRF-TOKEN`, `vani.first-party-session`), không tạo endpoint JSON riêng dưới `/p/{slug}`.
-4. **Slot HTML** (`onSlot` vào `vani.storefront.*`) chỉ để trình bày. Dữ liệu cho khách mà client khác cũng cần (bảng size, tín hiệu khan hàng…) đi qua enricher của sản phẩm (`extensions.<plugin id>` trong JSON) hoặc endpoint API.
+4. **Slot HTML** (`onSlot` vào `vani.storefront.*`) chỉ để trình bày. Dữ liệu cho khách mà client khác cũng cần (bảng size, tín hiệu khan hàng…) đi qua enricher của sản phẩm (`extensions.<tính năng>` trong JSON) hoặc endpoint API.
 
 **Hợp đồng API của plugin (0.4.16).** Plugin có `storefrontRoutes()` đặt `openapi.json` (OpenAPI 3.1) ở thư mục plugin, schema response trong `schemas/` (tập từ khoá của `Tests\Support\JsonSchemaSubset`, `$ref` tương đối — dùng lại được schema của Core như `docs/api/schemas/storefront/product-card.v1.json`). Lỗi không cần schema riêng: luôn theo `error.v1` của Core — mỗi mã 4xx/5xx khai `content.application/json.schema.$ref: ../../../docs/api/schemas/integration/error.v1.json` (0.5.161, `assertRoutesDocumented` kiểm). Mọi thao tác khai `429` (route luôn qua `throttle:storefront-api`, 0.5.162). Plugin có đường đăng nhập qua API nhận `cart_id`, gọi `Modules\Customer\Contracts\CustomerApiSignIn::assertCart()` trước khi tạo phiên (0.5.162) và trả `signIn()` để gộp giỏ vãng lai như `/auth/login` (0.5.161). Thời điểm theo ISO-8601 giờ cửa hàng (`StoreClock::iso()`). Trong test của plugin:
 
@@ -306,20 +307,36 @@ Storefront API là hợp đồng; trang Blade của theme chỉ là một cách 
 use Modules\Extension\Testing\StorefrontApiContract as Api;
 
 Api::assertRoutesDocumented(dirname(__DIR__, 2));                       // route x/<slug> ↔ openapi.json, mọi {tham số} path được khai báo (0.5.152), mã lỗi khai thân error.v1 (0.5.161), mọi thao tác khai 429 (0.5.162)
-Api::assertResponse($this->getJson('/api/storefront/v1/x/vani-lookbook/lookbooks'), dirname(__DIR__, 2), '/lookbooks', 'GET')->assertOk();
+Api::assertResponse($this->getJson('/api/storefront/v1/lookbooks'), dirname(__DIR__, 2), '/lookbooks', 'GET')->assertOk();
 ```
 
 Thao tác `PATCH`/`PUT` nhận ảnh: khai thêm `post` cùng path, multipart, `_method` bắt buộc với `const` là method thật (vd. `vani.product-reviews`). PHP chỉ đọc multipart của `POST`; không cần route riêng, và client sinh từ OpenAPI gọi được có kiểu.
 
+**Tên tính năng ([ADR-065](../19-adr/ADR-065-unified-storefront-api.md) §2).** Client không thấy plugin id. Plugin khai `storefront.feature` trong manifest: chữ thường, nối bằng gạch dưới, gọi tên việc khách làm được, không gọi tên plugin.
+
+| Nơi dùng | Với `back_in_stock` |
+|---|---|
+| Đường dẫn | `/api/storefront/v1/back-in-stock/…` |
+| Dữ liệu thêm vào tài nguyên của Core | `extensions.back_in_stock` |
+| Cài đặt công khai | `GET /store` → `features.back_in_stock` |
+| Trang tài khoản | `account_pages[].feature`, kèm `url` |
+| Trường ở checkout | `extra.back_in_stock.<khoá>`, lỗi `extra.back_in_stock.<khoá>` |
+| Webhook làm mới cache | `back-in-stock` trong `resources` |
+
+- PHP của plugin lấy tên bằng `$this->feature()` trong provider. Hook, cài đặt, khoá dịch, tên route và dữ liệu đã lưu vẫn theo plugin id; Core đổi tên ở ranh giới HTTP.
+- `refreshes` liệt kê tài nguyên của Core hiện dữ liệu của plugin (`products`, `pages`, `store`…). Dữ liệu plugin đổi thì webhook báo các tài nguyên này cùng tài nguyên của tính năng. Không khai là làm mới tất cả; `[]` là chỉ tài nguyên của tính năng.
+- Trùng tên với plugin đã cài thì không cài hay bật được (`feature_conflict`). Tên trùng đường dẫn của Core thì manifest không hợp lệ.
+- Plugin chưa khai vẫn chạy với plugin id và đường dẫn `/x/<slug>/…`. Plugin trong repo đều phải khai.
+
 **Schema khối trang chủ (0.5.172, G15).** Plugin có `StorefrontBlock` công bố hình dạng `data` của khối trong `GET /pages/home`: `openapi.json` của plugin khai `components.schemas["block.<type>"]` với `$ref` tới file trong `schemas/` (vd. `schemas/blocks/<type>.json`); plugin không có route API vẫn đặt `openapi.json` với `paths: {}` (vd. `vani.storefront-extras`). `Modules\Storefront\Testing\StorefrontBlockContract::define()` kiểm dữ liệu `resolve()` (đã chuyển như API) khớp schema đó ở chế độ đóng.
 
-**Schema dữ liệu `extensions` (G47).** Plugin có `StorefrontEnricher` công bố hình dạng `extensions.<plugin id>` của từng tài nguyên: `openapi.json` khai `components.schemas["extension.<resource>"]` (`product`, `product_card`, `cart`, `order`, `brand`, `category`, `collection`, `store`) với `$ref` tới file trong `schemas/extensions/`; plugin không có route API đặt `paths: {}`. `StorefrontEnricherContract::define()` đối chiếu dữ liệu thật với schema ở chế độ đóng, nên phần tử mẫu phải làm enricher trả dữ liệu (tạo cài đặt, bản ghi trong closure `items`). Map theo id (vd. `low_stock`) khai bằng `additionalProperties`. Arch test `StorefrontApiFirstTest` đỏ khi enricher thiếu schema, schema thừa, hoặc enricher chưa chạy bộ contract test.
+**Schema dữ liệu `extensions` (G47).** Plugin có `StorefrontEnricher` công bố hình dạng `extensions.<tính năng>` của từng tài nguyên: `openapi.json` khai `components.schemas["extension.<resource>"]` (`product`, `product_card`, `cart`, `order`, `brand`, `category`, `collection`, `store`) với `$ref` tới file trong `schemas/extensions/`; plugin không có route API đặt `paths: {}`. `StorefrontEnricherContract::define()` đối chiếu dữ liệu thật với schema ở chế độ đóng, nên phần tử mẫu phải làm enricher trả dữ liệu (tạo cài đặt, bản ghi trong closure `items`). Map theo id (vd. `low_stock`) khai bằng `additionalProperties`. Arch test `StorefrontApiFirstTest` đỏ khi enricher thiếu schema, schema thừa, hoặc enricher chưa chạy bộ contract test.
 
 **Ghép vào tài liệu chung ([ADR-065](../19-adr/ADR-065-unified-storefront-api.md)).** `php artisan vani:api:spec <file>` ghép `openapi.json` của plugin vào OpenAPI của Core:
 
-- Đường dẫn của plugin vào `paths`; schema có tên `<slug>.<đường dẫn trong schemas/>`, ví dụ `vani-wishlist.items`.
+- Đường dẫn của plugin vào `paths`; schema có tên `<tính năng>.<đường dẫn trong schemas/>`, ví dụ `wishlist.items`; thao tác có `x-vani-feature`.
 - `block.<type>` và `extension.<resource>` vào đúng chỗ Core đánh dấu `x-vani-slot` trong schema. Tài nguyên mới nhận dữ liệu plugin thì thêm dấu này ở schema của Core.
-- Lệnh báo lỗi khi trùng đường dẫn, trùng loại khối, tài nguyên không có chỗ nhận, hoặc `$ref` hỏng.
+- Lệnh báo lỗi khi trùng đường dẫn, trùng tên tính năng, trùng loại khối, tài nguyên không có chỗ nhận, hoặc `$ref` hỏng.
 
 Đổi `openapi.json` hoặc `schemas/` của Core hay plugin thì chạy `php artisan vani:api:spec custom/plugin/api/storefront-v1.json` rồi commit ở repo plugin. `custom/plugin/tests/Architecture/StorefrontApiSpecTest.php` đỏ khi file cũ và liệt kê phần phá vỡ.
 
@@ -331,6 +348,6 @@ Thao tác `PATCH`/`PUT` nhận ảnh: khai thêm `post` cùng path, multipart, `
 | `storefront_slots` trong `Tests/architecture.php` | Slot `vani.storefront.*` → danh sách nguồn API của dữ liệu nó hiện; `presentation: <lý do>` khi không có dữ liệu client cần; `gap: <việc>` khi API còn thiếu |
 | `private_settings` trong `Tests/architecture.php` | Cài đặt không có trong `storefrontSettings()` → trường API cho thấy kết quả của nó, hoặc lý do client không cần |
 
-Nguồn viết `GET /carts/{cart}#/data/lines/*/product/id`: thao tác, rồi đường dẫn trong thân phản hồi, `*` thay chỉ số mảng hoặc khoá của map. Cài đặt công bố viết `GET /store#/data/plugins/<id>/<khoá>`. Test luồng dùng `Tests\Support\ApiOnlyShopper`: lớp này chặn mọi định danh chưa từng có trong response trước.
+Nguồn viết `GET /carts/{cart}#/data/lines/*/product/id`: thao tác, rồi đường dẫn trong thân phản hồi, `*` thay chỉ số mảng hoặc khoá của map. Cài đặt công bố viết `GET /store#/data/features/<tính năng>/<khoá>`. Test luồng dùng `Tests\Support\ApiOnlyShopper`: lớp này chặn mọi định danh chưa từng có trong response trước.
 
 Arch test `tests/Architecture/StorefrontApiFirstTest.php` đỏ khi plugin có `storefrontRoutes()` mà thiếu `openapi.json` hoặc test không gọi hai hàm trên, và đỏ khi plugin khai báo `storefrontPages()`/`accountRoutes()` mà không có `storefrontRoutes()`. Ngoại lệ ghi kèm lý do trong `PLUGIN_PAGES_WITHOUT_API`; hiện không có mục nào. Plugin không có trang (vd. `vani.tracking-pixels` chỉ chèn script) không thuộc diện này.

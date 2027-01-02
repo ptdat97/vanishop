@@ -8,7 +8,7 @@ use Modules\Shared\Contracts\Settings;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 use Plugin\StorefrontExtras\StorefrontExtrasServiceProvider;
 
-/** Thẻ sản phẩm: `extensions["vani.storefront-extras"].bestseller = true` cho N sản phẩm bán nhiều nhất 30 ngày (N = 0: tắt). */
+/** Thẻ sản phẩm: `extensions.bestsellers.bestseller = true` cho N sản phẩm bán nhiều nhất 30 ngày (N = 0: tắt). */
 final class BestsellerBadgeEnricher implements StorefrontEnricher
 {
     public const string SETTING = 'bestseller_badge_count';

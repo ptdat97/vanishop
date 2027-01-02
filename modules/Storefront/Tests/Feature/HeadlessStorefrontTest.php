@@ -34,14 +34,16 @@ it('sitemap theo trang dùng URL công khai của Next và bị xóa khi có tag
     expect(Cache::get(SitemapFilesCache::DEFAULT_LOCALE_KEY))->toBeNull();
 });
 
-it('chỉ xếp webhook khi cấu hình đầy đủ và gom tag theo nhóm', function () {
+it('chỉ xếp webhook khi cấu hình đầy đủ và gửi tên tài nguyên API, không gửi tag nội bộ', function () {
     Bus::fake();
     event(new PageCacheTagsInvalidated(['product:1']));
     Bus::assertNothingDispatched();
 
     config(['vanishop.storefront.revalidate_url' => 'https://shop.example.test/api/internal/revalidate', 'vanishop.storefront.revalidate_secret' => str_repeat('k', 32)]);
-    event(new PageCacheTagsInvalidated(['product:1', 'product:2', 'builder:home']));
-    Bus::assertDispatched(DeliverCacheInvalidation::class, fn (DeliverCacheInvalidation $job): bool => $job->tags === ['product:*', 'builder:home']);
+    event(new PageCacheTagsInvalidated(['stock:1', 'pages:home']));
+    Bus::assertNothingDispatched();
+    event(new PageCacheTagsInvalidated(['menu:header', 'builder:home']));
+    Bus::assertDispatched(DeliverCacheInvalidation::class, fn (DeliverCacheInvalidation $job): bool => $job->resources === ['menus', 'pages']);
 });
 
 it('lưu Builder từ Admin làm mới Storefront API và worker gửi lại khi Next lỗi tạm thời', function () {
@@ -81,7 +83,7 @@ it('lưu Builder từ Admin làm mới Storefront API và worker gửi lại khi
     $this->travel(10)->seconds();
     $this->artisan('queue:work', ['connection' => 'database', '--queue' => $queue, '--once' => true])->assertSuccessful();
     Http::assertSentCount(2);
-    Http::assertSent(fn (Request $request): bool => $request->url() === $url && $request['tags'] === ['builder:home']);
+    Http::assertSent(fn (Request $request): bool => $request->url() === $url && $request['resources'] === ['pages']);
     $this->assertDatabaseMissing('jobs', ['queue' => $queue]);
     $this->assertDatabaseMissing('failed_jobs', ['queue' => $queue]);
 });
@@ -93,7 +95,7 @@ it('worker ký đúng byte body và để queue thử lại khi Next lỗi', fun
     config(['vanishop.storefront.revalidate_url' => $url, 'vanishop.storefront.revalidate_secret' => $secret]);
     Http::preventStrayRequests();
     Http::fake([$url => Http::sequence()->pushStatus(204)->pushStatus(503)]);
-    $job = new DeliverCacheInvalidation(['product:*', 'storefront:sitemap']);
+    $job = new DeliverCacheInvalidation(['products', 'sitemap']);
     $job->handle();
 
     Http::assertSent(function (Request $request) use ($secret, $url): bool {
@@ -102,7 +104,7 @@ it('worker ký đúng byte body và để queue thử lại khi Next lỗi', fun
         return $request->url() === $url
             && $request->hasHeader('X-Vani-Timestamp', $timestamp)
             && $request->hasHeader('X-Vani-Signature', hash_hmac('sha256', $timestamp.'.'.$request->body(), $secret))
-            && $request['tags'] === ['product:*', 'storefront:sitemap'];
+            && $request['resources'] === ['products', 'sitemap'];
     });
     expect(fn () => $job->handle())->toThrow(RuntimeException::class, 'HTTP 503');
 });

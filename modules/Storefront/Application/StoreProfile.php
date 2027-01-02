@@ -51,8 +51,8 @@ final class StoreProfile
      *     popular_searches: list<string>,
      *     menu_locations: list<array{code: string, label: string, depth: int}>,
      *     theme: array{settings: array<string, array<string, mixed>>},
-     *     plugins: object,
-     *     account_pages: list<array{plugin: string, key: string, label: string, order: int}>,
+     *     features: object,
+     *     account_pages: list<array{feature: string, key: string, label: string, url: string, order: int}>,
      *     extensions?: array<string, array<string, mixed>>
      * }
      */
@@ -82,13 +82,13 @@ final class StoreProfile
             'menu_locations' => array_map(fn (string $code, array $location): array => ['code' => $code, 'label' => (string) $location['label'], 'depth' => (int) $location['depth']], array_keys($this->themes->menuLocations()), $this->themes->menuLocations()),
             // Cài đặt đầu/chân trang của theme (Admin → Giao diện → Đầu & chân trang), đã chọn theo ngôn ngữ.
             'theme' => ['settings' => $this->themeSettings->values($locale)],
-            // Plugin đang bật có mặt trên storefront → cài đặt công khai (G19): storefront ngoài biết tính năng nào đang bật.
-            'plugins' => (object) array_map(fn (array $settings): object => (object) $settings, $this->plugins->storefrontFeatures()),
-            // Mục plugin thêm vào menu tài khoản (G3): storefront ngoài hiện đúng nhãn/thứ tự, dữ liệu lấy qua API `/x/<plugin>`.
-            'account_pages' => array_map(fn (array $page): array => ['plugin' => $page['plugin'], 'key' => $page['page'], 'label' => (string) __($page['label']), 'order' => $page['order']], $this->accountPages->active()),
+            // Tính năng đang bật → cài đặt công khai (G19, ADR-065).
+            'features' => (object) array_map(fn (array $settings): object => (object) $settings, $this->plugins->storefrontFeatures()),
+            // Mục plugin thêm vào menu tài khoản (G3): storefront ngoài hiện đúng nhãn, thứ tự, link.
+            'account_pages' => array_map(fn (array $page): array => ['feature' => $this->plugins->featureOf($page['plugin']), 'key' => $page['page'], 'label' => (string) __($page['label']), 'url' => $page['url'], 'order' => $page['order']], $this->accountPages->active()),
         ];
 
-        // Dữ liệu plugin cho cả cửa hàng (StorefrontEnricher resource `store`, 0.5.195), vd. thanh thông báo: `extensions.<plugin-id>`.
+        // Dữ liệu plugin cho cả cửa hàng (StorefrontEnricher resource `store`, 0.5.195), vd. thanh thông báo: `extensions.<tính năng>`.
         $extensions = $this->enrichment->applyOne('store', ['id' => 'store', ...$profile])['extensions'] ?? [];
 
         return $extensions === [] ? $profile : [...$profile, 'extensions' => $extensions];

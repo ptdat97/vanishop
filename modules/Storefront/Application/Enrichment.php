@@ -7,14 +7,15 @@ namespace Modules\Storefront\Application;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Modules\Extension\Contracts\Extensions;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Storefront\Contracts\StorefrontEnricher;
 
 /**
- * Gắn dữ liệu của plugin (StorefrontEnricher) vào tài nguyên storefront dưới `extensions.<plugin-id>`.
+ * Gắn dữ liệu của plugin (StorefrontEnricher) vào tài nguyên storefront dưới `extensions.<tính năng>` (ADR-065).
  */
 final class Enrichment
 {
-    public function __construct(private readonly Extensions $extensions) {}
+    public function __construct(private readonly Extensions $extensions, private readonly PluginDirectory $plugins) {}
 
     /**
      * @param  list<array<string, mixed>>  $items
@@ -34,6 +35,7 @@ final class Enrichment
             }
 
             $owner = $this->extensions->ownerOf($enricher) ?? 'core';
+            $feature = $this->plugins->featureOf($owner);
             $result = $this->extensions->call($enricher, fn (): array => $enricher->enrich($items, App::getLocale()), [], "storefront.enrich.{$resource}");
 
             foreach ($result as $id => $data) {
@@ -44,7 +46,7 @@ final class Enrichment
 
                     continue;
                 }
-                $items[$ids[(string) $id]]['extensions'][$owner] = $data;
+                $items[$ids[(string) $id]]['extensions'][$feature] = $data;
             }
         }
 

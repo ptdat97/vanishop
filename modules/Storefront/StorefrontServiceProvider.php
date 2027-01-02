@@ -37,6 +37,7 @@ use Modules\Shared\Support\ModuleServiceProvider;
 use Modules\Shared\Support\StorefrontOrigin;
 use Modules\Storefront\Application\Builder\BuilderEngine;
 use Modules\Storefront\Application\Headless\DeliverCacheInvalidation;
+use Modules\Storefront\Application\Headless\StaleResources;
 use Modules\Storefront\Application\Links\BrandLinkType;
 use Modules\Storefront\Application\Links\CategoryLinkType;
 use Modules\Storefront\Application\Links\CollectionLinkType;
@@ -298,14 +299,9 @@ final class StorefrontServiceProvider extends ModuleServiceProvider
             }
 
             if (DeliverCacheInvalidation::configured()) {
-                // Next groups cache by resource, so a batch of SKU changes needs only one product tag.
-                // Số tồn đổi mà nhãn còn hàng giữ nguyên (`stock:`) thì storefront ngoài không có gì để làm mới.
-                $tags = $event->everything() ? [PageCacheTags::EVERYTHING] : array_values(array_unique(array_map(
-                    fn (string $tag): string => preg_replace('/:[0-9]+$/D', ':*', $tag) ?? $tag,
-                    array_filter($event->tags, fn (string $tag): bool => ! str_starts_with($tag, PageCacheTags::STOCK)),
-                )));
-                foreach (array_chunk($tags, 100) as $chunk) {
-                    DeliverCacheInvalidation::dispatch($chunk)->afterCommit();
+                $resources = $this->app->make(StaleResources::class)->of($event->tags);
+                if ($resources !== []) {
+                    DeliverCacheInvalidation::dispatch($resources)->afterCommit();
                 }
             }
         });

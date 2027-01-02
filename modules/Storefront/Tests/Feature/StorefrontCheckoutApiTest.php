@@ -275,8 +275,8 @@ it('G25: plugin khai báo trường checkout → quote trả extra_fields, đặ
 
     $quote = ($this->quote)(['shipping_address' => C::orderPayload()['shipping_address'], 'shipping_method' => C::orderPayload()['shipping_method']])->assertOk();
     expect($quote->json('data.extra_fields'))->toBe([
-        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'gift_message', 'label' => 'Lời nhắn quà tặng', 'type' => 'string', 'required' => true, 'max' => 20, 'min' => null, 'options' => null, 'help' => null, 'show_when' => null],
-        ['plugin' => 'vani.shipping-flat-rate', 'key' => 'wrap', 'label' => 'Gói quà', 'type' => 'select', 'required' => false, 'max' => null, 'min' => null, 'options' => [['value' => 'box', 'label' => 'Hộp'], ['value' => 'bag', 'label' => 'Túi']], 'help' => null, 'show_when' => null],
+        ['feature' => 'vani.shipping-flat-rate', 'key' => 'gift_message', 'label' => 'Lời nhắn quà tặng', 'type' => 'string', 'required' => true, 'max' => 20, 'min' => null, 'options' => null, 'help' => null, 'show_when' => null],
+        ['feature' => 'vani.shipping-flat-rate', 'key' => 'wrap', 'label' => 'Gói quà', 'type' => 'select', 'required' => false, 'max' => null, 'min' => null, 'options' => [['value' => 'box', 'label' => 'Hộp'], ['value' => 'bag', 'label' => 'Túi']], 'help' => null, 'show_when' => null],
     ]);
     $total = $quote->json('data.total.amount');
 

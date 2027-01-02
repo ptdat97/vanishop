@@ -491,8 +491,8 @@ it('nhãn Bán chạy chỉ gắn cho N sản phẩm bán nhiều nhất và t�
     $detail = fn (object $product) => $this->get('/san-pham/'.$product->slug)->assertOk();
     $api = fn (object $product) => $this->getJson('/api/storefront/v1/products/'.$product->slug)->assertOk()->json('data.extensions');
     $detail($this->s->product)->assertSeeInOrder(['data-slot="vani.storefront.pdp.badges"', 'data-extras-bestseller', 'data-product-price'], false);
-    expect($api($this->s->product)[StorefrontExtrasServiceProvider::ID] ?? null)->toBe(['bestseller' => true])
-        ->and($api($other)[StorefrontExtrasServiceProvider::ID] ?? null)->toBeNull();
+    expect($api($this->s->product)['bestsellers'] ?? null)->toBe(['bestseller' => true])
+        ->and($api($other)['bestsellers'] ?? null)->toBeNull();
 
     app(Settings::class)->set(StorefrontExtrasServiceProvider::ID, BestsellerBadgeEnricher::SETTING, 0);
     expect($enrich())->toBe([]);

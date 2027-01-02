@@ -13,7 +13,7 @@ interface AccountPages
 
     /**
      * Mục của plugin đang bật, theo `order` rồi nhãn. `key` = `<plugin>:<page>`; `label` là khoá dịch như plugin khai báo;
-     * `url` là route Blade. `plugin`, `page`, `order` từ 0.5.163 (G3: `GET /store` → `account_pages`).
+     * `url` theo ngôn ngữ của request, cùng đường dẫn ở Blade và storefront ngoài. `plugin`, `page`, `order` từ 0.5.163 (G3: `GET /store` → `account_pages`).
      *
      * @return list<array{key: string, plugin: string, page: string, label: string, order: int, url: string}>
      */

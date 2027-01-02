@@ -11,6 +11,7 @@
     "version": "1.10.3",
     "kind": "feature",
     "provider": "Plugin\\StorefrontExtras\\StorefrontExtrasServiceProvider",
+    "storefront": {"feature": "bestsellers", "refreshes": ["products"]},
     "requires": {
         "extension_api": "^1.106",
         "plugins": {}

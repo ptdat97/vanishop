@@ -71,7 +71,7 @@ final class StorefrontExtrasServiceProvider extends PluginServiceProvider
         ], [PermissionRegistry::PRESET_MARKETING]);
         $this->contribute(StorefrontEnricher::TAG, BestsellerBadgeEnricher::class);
         $this->contribute(StorefrontEnricher::TAG, BestsellerProductEnricher::class);
-        $badge = fn (array $product): ?SlotView => ($product['extensions'][self::ID]['bestseller'] ?? false) === true ? new SlotView('vani-storefront-extras::card-badge') : null;
+        $badge = fn (array $product): ?SlotView => ($product['extensions'][$this->feature()]['bestseller'] ?? false) === true ? new SlotView('vani-storefront-extras::card-badge') : null;
         $this->onSlot('vani.storefront.plp.card_badges', $badge);
         $this->onSlot('vani.storefront.pdp.badges', $badge);
         $this->onSlot('vani.storefront.layout.body_end', fn (): SlotView => new SlotView('vani-storefront-extras::script', ['src' => $this->asset('extras.js')]));

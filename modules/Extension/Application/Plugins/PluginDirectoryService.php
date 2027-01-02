@@ -7,6 +7,7 @@ namespace Modules\Extension\Application\Plugins;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use Modules\Extension\Application\Checkout\CheckoutFieldRegistry;
+use Modules\Extension\Application\Storefront\StorefrontFeatureNames;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Contracts\Data\PluginInfo;
 use Modules\Extension\Contracts\PluginDirectory;
@@ -25,6 +26,7 @@ final class PluginDirectoryService implements PluginDirectory
         private readonly StorefrontFeatureRegistry $storefront,
         private readonly Settings $settings,
         private readonly CheckoutFieldRegistry $checkoutFields,
+        private readonly StorefrontFeatureNames $names,
     ) {}
 
     public function find(string $pluginId): ?PluginInfo
@@ -62,11 +64,26 @@ final class PluginDirectoryService implements PluginDirectory
                     $public[$definition->key] = $this->settings->get($pluginId, $definition->key);
                 }
             }
-            $features[$pluginId] = $public;
+            $features[$this->names->of($pluginId)] = $public;
         }
         ksort($features);
 
         return $features;
+    }
+
+    public function featureOf(string $pluginId): string
+    {
+        return $this->names->of($pluginId);
+    }
+
+    public function pluginOf(string $feature): string
+    {
+        return $this->names->plugin($feature);
+    }
+
+    public function storefrontResources(string $pluginId): ?array
+    {
+        return $this->names->resources($pluginId);
     }
 
     public function checkoutFields(?object $context = null): array

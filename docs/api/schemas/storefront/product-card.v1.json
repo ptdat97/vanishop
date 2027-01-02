@@ -74,14 +74,19 @@
         "hover_image": {
             "description": "Ảnh tĩnh thứ hai của thẻ, ưu tiên ảnh chung theo thứ tự, sau đó đến ảnh SKU đang bán. Chỉ có khi tìm được ảnh khác ảnh bìa.",
             "type": "object",
-            "required": ["url"],
+            "required": [
+                "url"
+            ],
             "additionalProperties": false,
             "properties": {
                 "url": {
                     "type": "string"
                 },
                 "srcset": {
-                    "type": ["string", "null"]
+                    "type": [
+                        "string",
+                        "null"
+                    ]
                 }
             }
         },
@@ -241,10 +246,10 @@
         "extensions": {
             "type": "object",
             "x-vani-slot": "extension.product_card",
-            "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `product_card`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas[\"extension.<resource>\"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này.",
+            "description": "Dữ liệu tính năng bổ sung (resource `product_card`): `<tính năng>` → dữ liệu của tính năng. Không có tính năng nào bổ sung thì không có khoá này.",
             "additionalProperties": true
         }
     },
     "title": "Thẻ sản phẩm",
-    "description": "Một sản phẩm trong danh sách. Plugin có thể thêm `extensions.<plugin id>`."
+    "description": "Một sản phẩm trong danh sách. Tính năng đang bật có thể thêm `extensions.<tính năng>`."
 }

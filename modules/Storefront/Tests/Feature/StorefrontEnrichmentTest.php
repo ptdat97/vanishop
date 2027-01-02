@@ -17,7 +17,7 @@ beforeEach(function () {
     BadgeEnricher::$calls = 0;
 });
 
-it('dữ liệu plugin gắn dưới extensions.<plugin-id>, một lần gọi cho cả danh sách, bỏ id lạ; plugin lỗi bị bỏ', function () {
+it('dữ liệu plugin gắn dưới extensions.<tính năng>, một lần gọi cho cả danh sách, bỏ id lạ; plugin lỗi bị bỏ', function () {
     app(Extensions::class)->contribute(StorefrontEnricher::TAG, BadgeEnricher::class, 'vani.cod');      // plugin đang bật (hệ thống)
     app(Extensions::class)->contribute(StorefrontEnricher::TAG, BrokenEnricher::class, 'vani.bank-transfer');
 

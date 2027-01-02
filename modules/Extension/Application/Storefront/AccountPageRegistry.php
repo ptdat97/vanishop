@@ -7,6 +7,7 @@ namespace Modules\Extension\Application\Storefront;
 use Closure;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Contracts\AccountPages;
+use Modules\Shared\Support\LocalizedUrls;
 
 /**
  * Mục do plugin thêm vào menu tài khoản khách của native storefront (`accountPage()`, ADR-030 §4.B).
@@ -36,7 +37,7 @@ final class AccountPageRegistry implements AccountPages
 
         return array_map(fn (array $page): array => [
             'key' => "{$page['plugin']}:{$page['key']}", 'plugin' => $page['plugin'], 'page' => $page['key'],
-            'label' => $page['label'], 'order' => $page['order'], 'url' => route($page['route']),
+            'label' => $page['label'], 'order' => $page['order'], 'url' => LocalizedUrls::route($page['route']),
         ], $pages);
     }
 }

@@ -70,6 +70,8 @@ final readonly class PluginManifest
         public ?string $assets = null,
         /** `requires.extension_api` (ADR-048): ràng buộc semver với version API cho plugin (`vanishop.extension_api`). */
         public ?string $requiresExtensionApi = null,
+        /** Tên tính năng trên Storefront API (ADR-065); null = plugin chưa khai, client thấy id plugin. */
+        public ?StorefrontDeclaration $storefront = null,
     ) {}
 
     /**
@@ -148,6 +150,7 @@ final readonly class PluginManifest
             icon: $icon,
             assets: $assets,
             requiresExtensionApi: $requires['extension_api'] ?? null,
+            storefront: StorefrontDeclaration::fromManifest($data['storefront'] ?? null, $path),
         );
     }
 

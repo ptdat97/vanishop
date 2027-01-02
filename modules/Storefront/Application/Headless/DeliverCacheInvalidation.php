@@ -18,8 +18,8 @@ final class DeliverCacheInvalidation implements ShouldQueue
 
     public int $timeout = 15;
 
-    /** @param list<string> $tags */
-    public function __construct(public readonly array $tags) {}
+    /** @param list<string> $resources  tài nguyên Storefront API cần làm mới, `*` = tất cả ({@see StaleResources}) */
+    public function __construct(public readonly array $resources) {}
 
     /** @return list<int> */
     public function backoff(): array
@@ -50,7 +50,7 @@ final class DeliverCacheInvalidation implements ShouldQueue
         }
 
         $timestamp = (string) now()->getTimestamp();
-        $body = json_encode(['tags' => $this->tags], JSON_THROW_ON_ERROR);
+        $body = json_encode(['resources' => $this->resources], JSON_THROW_ON_ERROR);
         $signature = hash_hmac('sha256', $timestamp.'.'.$body, (string) config('vanishop.storefront.revalidate_secret'));
         ExternalCalls::guard('storefront.revalidate');
         $response = Http::withoutRedirecting()->connectTimeout(3)->timeout(8)

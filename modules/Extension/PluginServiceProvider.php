@@ -19,6 +19,7 @@ use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\PluginMigrator;
 use Modules\Extension\Application\Plugins\PluginActivation;
 use Modules\Extension\Application\Plugins\PluginEventListeners;
+use Modules\Extension\Application\Storefront\StorefrontFeatureNames;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Contracts\AccountPages;
@@ -64,6 +65,15 @@ abstract class PluginServiceProvider extends ServiceProvider
         $directory = dirname((string) (new ReflectionClass(static::class))->getFileName());
 
         return $directory.($path !== '' ? '/'.$path : '');
+    }
+
+    /**
+     * Tên tính năng của plugin trên Storefront API (manifest `storefront.feature`, ADR-065); chưa khai thì là id plugin. Dùng để
+     * đọc dữ liệu của chính plugin trong slot: `$product['extensions'][$this->feature()]`.
+     */
+    protected function feature(): string
+    {
+        return $this->app->make(StorefrontFeatureNames::class)->of($this->pluginId());
     }
 
     /**
@@ -212,9 +222,9 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
-     * Cài đặt của plugin mà storefront ngoài được đọc (G19, 0.5.156): `GET /store` → `plugins.<plugin id>.<khoá>` khi
+     * Cài đặt của plugin mà storefront ngoài được đọc (G19, 0.5.156): `GET /store` → `features.<tính năng>.<khoá>` khi
      * plugin đang bật. Chỉ khoá đã khai ở settings(), kiểu không phải `secret`/`media`; giá trị là giá trị hiện hành
-     * (chưa đặt → mặc định). Plugin có Storefront API/trang/slot/enricher đã tự có mặt ở `plugins` (cài đặt rỗng).
+     * (chưa đặt → mặc định). Plugin có Storefront API/trang/slot/enricher đã tự có mặt ở `features` (cài đặt rỗng).
      *
      * @param  list<string>  $keys
      */
@@ -224,8 +234,8 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
-     * Trường khách nhập ở checkout (G25, 0.5.159): giá trị gửi trong `extra[<plugin id>][<khoá>]` (form Blade và Storefront
-     * API). Core kiểm theo `FieldDefinition::rules()` khi đặt hàng (lỗi `checkout.invalid`, `field` = `extra.<plugin id>.<khoá>`),
+     * Trường khách nhập ở checkout (G25, 0.5.159): giá trị gửi trong `extra[<tính năng>][<khoá>]` (form Blade và Storefront
+     * API). Core kiểm theo `FieldDefinition::rules()` khi đặt hàng (lỗi `checkout.invalid`, `field` = `extra.<tính năng>.<khoá>`),
      * `POST /checkout/{cart}/quote` trả `extra_fields` và trang checkout Blade dựng ô nhập — plugin không cần slot riêng.
      * Kiểu: string, text, int, bool, select, date; tối đa 20 trường. Lưu giá trị vào đơn bằng hook `vani.order.before_create`.
      * Chỉ có hiệu lực khi plugin đang bật.
@@ -403,7 +413,8 @@ abstract class PluginServiceProvider extends ServiceProvider
     }
 
     /**
-     * Storefront API của plugin (ADR-030 §4.B): /api/storefront/v1/x/{slug}/…, tên route api.storefront.x.{slug}.…
+     * Storefront API của plugin (ADR-065): /api/storefront/v1/{tính năng}/… theo manifest
+     * `storefront.feature`, chưa khai thì /api/storefront/v1/x/{slug}/…; tên route luôn là api.storefront.x.{slug}.…
      * Cùng middleware với Storefront API của Core (ngữ cảnh storefront, rate limit); plugin tắt → 404.
      * Khách đăng nhập (Bearer hoặc phiên web cùng nguồn) được nhận diện ở mọi route như Storefront API của Core
      * (`vani.customer:optional`, G28, 0.5.160): giỏ của khách đăng nhập (`carts/{cart}` không token) truy cập được.
@@ -422,7 +433,7 @@ abstract class PluginServiceProvider extends ServiceProvider
 
         $middleware = $this->app->make(StorefrontRouteMiddleware::class);
         Route::middleware([...$middleware->api, 'vani.plugin-active:'.$this->pluginId(), 'vani.customer:optional', ...$middleware->readOnly])
-            ->prefix("api/storefront/v1/x/{$slug}")
+            ->prefix('api/storefront/v1/'.$this->app->make(StorefrontFeatureNames::class)->path($this->pluginId()))
             ->name("api.storefront.x.{$slug}.")
             ->group($file);
 

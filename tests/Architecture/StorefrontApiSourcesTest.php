@@ -18,6 +18,7 @@ use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Extension\Application\Hooks\HookRegistry;
 use Modules\Extension\Application\Plugins\ManifestRepository;
 use Modules\Extension\Application\Storefront\StorefrontApiDocument;
+use Modules\Extension\Application\Storefront\StorefrontFeatureNames;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Domain\Hooks\HookType;
 use Modules\Extension\Testing\StorefrontApiSource;
@@ -68,7 +69,10 @@ it('mọi đầu vào định danh của Storefront API khai nguồn có thật'
 it('mọi slot storefront của plugin khai nguồn API có thật cho dữ liệu nó hiện', function () {
     bootPluginProviders();
     $sources = new StorefrontApiSource(StorefrontApiDocument::compose(base_path(), array_values(pluginPaths())));
-    $published = app(StorefrontFeatureRegistry::class)->all();
+    $published = [];
+    foreach (app(StorefrontFeatureRegistry::class)->all() as $id => $keys) {
+        $published[app(StorefrontFeatureNames::class)->of($id)] = $keys;
+    }
     $declared = pluginDeclarations('storefront_slots');
     $problems = [];
     foreach (pluginIdsByPath() as $path => $id) {
@@ -92,7 +96,7 @@ it('mọi slot storefront của plugin khai nguồn API có thật cho dữ li�
             }
             foreach ((array) $origin as $source) {
                 // Cài đặt công bố là map mở trong schema: đối chiếu với `storefrontSettings()` của plugin.
-                $setting = preg_match('~^GET /store#/data/plugins/([^/]+)/([^/]+)$~', $source, $match) === 1;
+                $setting = preg_match('~^GET /store#/data/features/([^/]+)/([^/]+)$~', $source, $match) === 1;
                 $problem = $setting
                     ? (in_array($match[2], array_map(unlocalized(...), $published[$match[1]] ?? []), true) ? null : "`{$match[2]}` không có trong storefrontSettings()")
                     : $sources->problem($source);

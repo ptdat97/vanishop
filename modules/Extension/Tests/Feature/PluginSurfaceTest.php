@@ -92,7 +92,7 @@ it('doctorCheck: module đăng ký kiểm tra; cảnh báo hiện trong doctor, 
     expect(fn () => $extensions->doctorCheck('Sai Mã', fn (): ?string => null))->toThrow(InvalidArgumentException::class);
 });
 
-it('G19: GET /store → plugins chỉ gồm plugin đang bật có mặt trên storefront, kèm cài đặt công khai (không bí mật)', function () {
+it('G19: GET /store → features chỉ gồm tính năng của plugin đang bật có mặt trên storefront, kèm cài đặt công khai (không bí mật)', function () {
     FixturePlugins::install([
         'Storefront' => ['id' => 'fixture.storefront', 'provider' => StorefrontFeaturePluginProvider::class],
         'Greeting' => ['id' => 'fixture.greeting', 'provider' => GreetingPluginProvider::class],
@@ -107,14 +107,14 @@ it('G19: GET /store → plugins chỉ gồm plugin đang bật có mặt trên s
     app(Settings::class)->set('fixture.storefront', 'token', 'bi-mat');
     app(Settings::class)->set('fixture.storefront', 'limit', 4);
 
-    $plugins = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.plugins');
+    $plugins = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.features');
     expect($plugins)->toBe(['fixture.storefront' => ['title' => 'Đã xem', 'limit' => 4]]);
 
     app(PluginManager::class)->disable('fixture.storefront');
-    expect($this->getJson('/api/storefront/v1/store')->json('data.plugins'))->toBe([]);
+    expect($this->getJson('/api/storefront/v1/store')->json('data.features'))->toBe([]);
 });
 
-it('G3: GET /store → account_pages = mục tài khoản của plugin đang bật (nhãn đã dịch, thứ tự), không lộ route Blade', function () {
+it('G3: GET /store → account_pages = mục tài khoản của plugin đang bật (nhãn đã dịch, thứ tự, URL trên storefront)', function () {
     FixturePlugins::install(['Storefront' => ['id' => 'fixture.storefront', 'provider' => StorefrontFeaturePluginProvider::class]]);
     app(CurrentContext::class)->set(ContextScope::system('test'));
     app(PluginManager::class)->install('fixture.storefront');
@@ -122,7 +122,7 @@ it('G3: GET /store → account_pages = mục tài khoản của plugin đang b�
     app(AccountPages::class)->add('fixture.storefront', 'diem', 'storefront::labels.account_orders', 'storefront.account.orders', 10);
 
     $pages = $this->getJson('/api/storefront/v1/store')->assertOk()->json('data.account_pages');
-    expect($pages)->toBe([['plugin' => 'fixture.storefront', 'key' => 'diem', 'label' => __('storefront::labels.account_orders'), 'order' => 10]]);
+    expect($pages)->toBe([['feature' => 'fixture.storefront', 'key' => 'diem', 'label' => __('storefront::labels.account_orders'), 'url' => route('storefront.account.orders'), 'order' => 10]]);
 
     app(PluginManager::class)->disable('fixture.storefront');
     expect($this->getJson('/api/storefront/v1/store')->json('data.account_pages'))->toBe([]);

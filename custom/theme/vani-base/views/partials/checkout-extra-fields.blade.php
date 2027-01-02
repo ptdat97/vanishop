@@ -1,14 +1,14 @@
-{{-- Trường checkout do plugin khai báo (G25, 0.5.159): $quote['extra_fields'], gửi trong extra[<plugin>][<key>]. --}}
+{{-- Trường checkout do plugin khai báo (G25, 0.5.159): $quote['extra_fields'], gửi trong extra[<tính năng>][<key>]. --}}
 @if (($quote['extra_fields'] ?? []) !== [])
     <fieldset class="grid gap-3" data-checkout-extra-fields>
         @foreach ($quote['extra_fields'] as $field)
             @php
-                $key = "extra.{$field['plugin']}.{$field['key']}";
-                $name = "extra[{$field['plugin']}][{$field['key']}]";
+                $key = "extra.{$field['feature']}.{$field['key']}";
+                $name = "extra[{$field['feature']}][{$field['key']}]";
                 $id = $key;
                 $value = $values[$key] ?? '';
-                // Trường chỉ hiện khi khách tích một ô khác của cùng plugin (checkout.js đổi khi khách tích / bỏ tích).
-                $showWhen = $field['show_when'] === null ? null : "extra.{$field['plugin']}.{$field['show_when']}";
+                // Trường chỉ hiện khi khách tích một ô khác của cùng tính năng (checkout.js đổi khi khách tích / bỏ tích).
+                $showWhen = $field['show_when'] === null ? null : "extra.{$field['feature']}.{$field['show_when']}";
                 $hidden = $showWhen !== null && empty($values[$showWhen]);
                 $missing = $field['required'] ? __('validation.required', ['attribute' => $field['label']]) : null;
             @endphp

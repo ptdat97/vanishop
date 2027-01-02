@@ -6,13 +6,14 @@ namespace Modules\Extension\Testing;
 
 use Illuminate\Routing\Route;
 use Illuminate\Testing\TestResponse;
+use Modules\Extension\Application\Storefront\StorefrontFeatureNames;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Tests\Support\JsonSchemaSubset;
 
 /**
  * Hợp đồng Storefront API của plugin (ADR-044, plugin-system §10b, stabilization S0.4): plugin có `storefrontRoutes()`
- * mô tả các route `/api/storefront/v1/x/<slug>/…` trong `openapi.json` ở thư mục plugin (OpenAPI 3.1, schema theo tập
+ * mô tả các route `/api/storefront/v1/<tính năng>/…` trong `openapi.json` ở thư mục plugin (OpenAPI 3.1, schema theo tập
  * từ khoá của `Tests\Support\JsonSchemaSubset`, `$ref` tương đối với file đó). Lỗi luôn theo `error.v1` của Core.
  *
  * Response kiểm ở chế độ đóng (0.5.159): object có `properties` mà không khai `additionalProperties` thì trường ngoài
@@ -45,7 +46,7 @@ final class StorefrontApiContract
     public static function assertRoutesDocumented(string $pluginDir): void
     {
         $slug = self::slug($pluginDir);
-        $prefix = "api/storefront/v1/x/{$slug}";
+        $prefix = 'api/storefront/v1/'.app(StorefrontFeatureNames::class)->path(self::pluginId($pluginDir));
         $routes = collect(app('router')->getRoutes()->getRoutes())
             ->filter(fn (Route $route): bool => str_starts_with((string) $route->getName(), "api.storefront.x.{$slug}."))
             ->flatMap(fn (Route $route) => collect($route->methods())->reject(fn (string $method): bool => $method === 'HEAD')
@@ -178,8 +179,13 @@ final class StorefrontApiContract
 
     private static function slug(string $pluginDir): string
     {
+        return str_replace('.', '-', self::pluginId($pluginDir));
+    }
+
+    private static function pluginId(string $pluginDir): string
+    {
         $manifest = json_decode((string) file_get_contents(rtrim($pluginDir, '/').'/vanishop.json'), true, flags: JSON_THROW_ON_ERROR);
 
-        return str_replace('.', '-', (string) $manifest['id']);
+        return (string) $manifest['id'];
     }
 }

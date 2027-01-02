@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Modules\Extension\Application\Storefront;
 
+use Modules\Extension\Domain\Plugin\StorefrontDeclaration;
 use RuntimeException;
 use stdClass;
 
@@ -37,7 +38,7 @@ final class StorefrontApiDocument
     /** @var array<string, string> tên component → file, để báo trùng tên */
     private array $files = [];
 
-    /** @var array<string, array<string, stdClass>> `extension.<tài nguyên>` → id plugin → schema */
+    /** @var array<string, array<string, stdClass>> `extension.<tài nguyên>` → tính năng → schema */
     private array $extensions = [];
 
     /** @var array<string, stdClass> loại khối → schema */
@@ -49,7 +50,7 @@ final class StorefrontApiDocument
     /** @var array<string, true> slot đã gặp trong schema của Core */
     private array $slots = [];
 
-    /** @var array<string, string> thư mục plugin → slug */
+    /** @var array<string, string> thư mục plugin → tên tính năng (chưa khai: slug của plugin) */
     private array $plugins = [];
 
     private function __construct(private readonly string $root) {}
@@ -81,13 +82,24 @@ final class StorefrontApiDocument
         usort($pluginDirs, fn (string $a, string $b): int => basename($a) <=> basename($b));
         foreach ($pluginDirs as $dir) {
             if (is_file("{$dir}/openapi.json")) {
-                $id = (string) ($this->read("{$dir}/vanishop.json")->id ?? '');
-                $this->plugins[$dir] = str_replace('.', '-', $id);
-                $specs[$dir] = ['id' => $id, 'spec' => $this->read("{$dir}/openapi.json")];
+                $manifest = $this->read("{$dir}/vanishop.json");
+                $id = (string) ($manifest->id ?? '');
+                $storefront = StorefrontDeclaration::fromManifest(isset($manifest->storefront) ? (array) $manifest->storefront : null, $dir);
+                $this->plugins[$dir] = $storefront->feature ?? str_replace('.', '-', $id);
+                $owner = array_search($this->plugins[$dir], array_slice($this->plugins, 0, -1), true);
+                if ($owner !== false) {
+                    throw new RuntimeException("Tính năng `{$this->plugins[$dir]}` được khai ở cả ".basename($owner).' và '.basename($dir).'.');
+                }
+                $spec = $this->read("{$dir}/openapi.json");
+                $server = $spec->servers[0]->url ?? null;
+                if ($storefront !== null && $server !== null && $server !== self::API_PREFIX.'/'.$storefront->segment()) {
+                    throw new RuntimeException("{$id}: servers[0].url phải là ".self::API_PREFIX."/{$storefront->segment()} (storefront.feature).");
+                }
+                $specs[$dir] = ['id' => $id, 'feature' => $storefront->feature ?? $id, 'spec' => $spec];
             }
         }
-        foreach ($specs as $dir => ['id' => $id, 'spec' => $spec]) {
-            $this->collectContributions($dir, $id, $spec);
+        foreach ($specs as $dir => ['id' => $id, 'feature' => $feature, 'spec' => $spec]) {
+            $this->collectContributions($dir, $id, $feature, $spec);
         }
 
         $file = "{$this->root}/".self::CORE_SPEC;
@@ -100,8 +112,8 @@ final class StorefrontApiDocument
         $document = $this->embed($document, dirname($file), true);
         $this->schemas += array_map(fn (stdClass $schema): mixed => $this->embed($schema, dirname($file), true), $local);
 
-        foreach ($specs as $dir => ['spec' => $spec]) {
-            $this->addPaths($document, $dir, $spec);
+        foreach ($specs as $dir => ['feature' => $feature, 'spec' => $spec]) {
+            $this->addPaths($document, $dir, $feature, $spec);
         }
 
         $this->schemas = array_map(fn (mixed $schema): mixed => $this->fillSlots($schema), $this->schemas);
@@ -120,7 +132,7 @@ final class StorefrontApiDocument
         return $document;
     }
 
-    private function collectContributions(string $dir, string $id, stdClass $spec): void
+    private function collectContributions(string $dir, string $id, string $feature, stdClass $spec): void
     {
         foreach ((array) ($spec->components->schemas ?? []) as $name => $schema) {
             [$kind, $target] = [...explode('.', (string) $name, 2), ''];
@@ -129,7 +141,7 @@ final class StorefrontApiDocument
             }
             $schema = $this->embed($schema, $dir, false);
             if ($kind === 'extension') {
-                $this->extensions[$name][$id] = $schema;
+                $this->extensions[$name][$feature] = $schema;
 
                 continue;
             }
@@ -141,7 +153,7 @@ final class StorefrontApiDocument
         }
     }
 
-    private function addPaths(stdClass $document, string $dir, stdClass $spec): void
+    private function addPaths(stdClass $document, string $dir, string $feature, stdClass $spec): void
     {
         $paths = (array) ($spec->paths ?? []);
         if ($paths === []) {
@@ -159,6 +171,7 @@ final class StorefrontApiDocument
             $item = $this->embed($item, $dir, false);
             foreach (self::METHODS as $method) {
                 if (isset($item->{$method})) {
+                    $item->{$method}->{'x-vani-feature'} = $feature;
                     $item->{$method}->parameters = [
                         ...($item->{$method}->parameters ?? []),
                         ...array_map(fn (string $name): stdClass => (object) ['$ref' => "#/components/parameters/{$name}"], self::COMMON_PARAMETERS),
@@ -224,7 +237,7 @@ final class StorefrontApiDocument
         return $name;
     }
 
-    /** Schema của Core lấy tên file; của plugin thêm slug và thư mục con, vd. `vani-wishlist.items`. */
+    /** Schema của Core lấy tên file; của plugin thêm tên tính năng và thư mục con, vd. `wishlist.items`. */
     private function nameOf(string $file): string
     {
         foreach ($this->plugins as $dir => $slug) {

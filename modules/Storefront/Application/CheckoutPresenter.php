@@ -14,6 +14,7 @@ use Modules\Checkout\Contracts\Data\ShippingOption;
 use Modules\Checkout\Contracts\Data\Totals;
 use Modules\Checkout\Contracts\Data\TotalsLine;
 use Modules\Extension\Contracts\Data\FieldDefinition;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Pricing\Contracts\Data\DiscountCap;
 use Modules\Promotion\Contracts\Data\PromotionHint;
 use Modules\Promotion\Contracts\Data\PromotionResult;
@@ -32,6 +33,7 @@ final class CheckoutPresenter
         private readonly Settings $settings,
         private readonly SetLineItems $setItems,
         private readonly Enrichment $enrichment,
+        private readonly PluginDirectory $plugins,
     ) {}
 
     /**
@@ -114,7 +116,7 @@ final class CheckoutPresenter
     }
 
     /**
-     * Trường plugin cần khách nhập (G25): gửi giá trị trong `extra[plugin][key]`. Nhãn theo ngôn ngữ của request.
+     * Trường plugin cần khách nhập (G25): gửi giá trị trong `extra[feature][key]`. Nhãn theo ngôn ngữ của request.
      *
      * @return list<array<string, mixed>>
      */
@@ -124,7 +126,7 @@ final class CheckoutPresenter
         foreach ($this->fields->for($totals) as $pluginId => $definitions) {
             foreach ($definitions as $field) {
                 $fields[] = [
-                    'plugin' => $pluginId,
+                    'feature' => $this->plugins->featureOf($pluginId),
                     'key' => $field->key,
                     'label' => (string) __($field->label),
                     'type' => $field->type,

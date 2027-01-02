@@ -134,7 +134,7 @@ return [
         'visibility' => 'public',
         'since' => '0.3',
         'args' => ['quote' => 'array<string, mixed> (CheckoutPresenter::quote)'],
-        'description' => 'Trước nút đặt hàng; trường của plugin đặt tên extra[<plugin id>][<field>] (vd. xuất hoá đơn điện tử).',
+        'description' => 'Trước nút đặt hàng; trường của plugin đặt tên extra[<tính năng>][<field>] (vd. xuất hoá đơn điện tử).',
     ],
     'vani.storefront.order.after_summary' => [
         'type' => 'slot',
@@ -248,7 +248,7 @@ return [
         'visibility' => 'public',
         'since' => '0.3.1',
         'args' => ['quote' => 'array<string, mixed> (CheckoutPresenter::quote)'],
-        'description' => 'Sau thông tin người nhận; trường của plugin đặt tên extra[<plugin id>][<field>].',
+        'description' => 'Sau thông tin người nhận; trường của plugin đặt tên extra[<tính năng>][<field>].',
     ],
     'vani.storefront.checkout.contact_before' => [
         'type' => 'slot',
@@ -262,7 +262,7 @@ return [
         'visibility' => 'public',
         'since' => '0.3.1',
         'args' => ['quote' => 'array<string, mixed> (CheckoutPresenter::quote)'],
-        'description' => 'Sau địa chỉ nhận hàng; trường của plugin đặt tên extra[<plugin id>][<field>].',
+        'description' => 'Sau địa chỉ nhận hàng; trường của plugin đặt tên extra[<tính năng>][<field>].',
     ],
     'vani.storefront.checkout.payment_after' => [
         'type' => 'slot',

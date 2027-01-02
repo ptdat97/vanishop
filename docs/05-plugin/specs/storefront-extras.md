@@ -70,7 +70,7 @@ Bốn khối dưới đây, Sản phẩm theo tab (mặc định `grid`) và `pr
 
 - `extras_slideshow` có bố cục `split` (chữ cạnh ảnh, mặc định) và `cover` (chữ trên ảnh, hết chiều ngang màn hình). Kiểu `cover` cần ảnh ngang rộng từ 2400 px và nên có ảnh dọc cho điện thoại.
 - `extras_features`: mỗi mục có thêm link.
-- **Nhãn "Bán chạy" trên thẻ và trang sản phẩm:** N sản phẩm bán nhiều nhất 30 ngày, N đặt ở Admin (`bestseller_badge_count`, 0–50, mặc định 10, 0 là tắt). API trả `extensions["vani.storefront-extras"].bestseller` ở thẻ và chi tiết sản phẩm.
+- **Nhãn "Bán chạy" trên thẻ và trang sản phẩm:** N sản phẩm bán nhiều nhất 30 ngày, N đặt ở Admin (`bestseller_badge_count`, 0–50, mặc định 10, 0 là tắt). API trả `extensions.bestsellers.bestseller` ở thẻ và chi tiết sản phẩm.
 - CSS riêng của khối nằm ở `public/blocks.css`, chỉ tải khi trang có khối cần. Ô ảnh có chữ phủ, lưới ghép, dải ô rộng và tràn lề là lớp của theme (`vani-tile`, `vani-mosaic`, `vani-rail-wide`, `vani-bleed`), dùng chung với `vani.lookbook` và `vani.pricing-campaign`. Cộng với CSS của theme, trang vẫn trong ngân sách 96 KB; thêm CSS thì phải gọt chỗ khác.
 
 ## 4. Dữ liệu

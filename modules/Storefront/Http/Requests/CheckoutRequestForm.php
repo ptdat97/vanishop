@@ -9,6 +9,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Modules\Cart\Contracts\Data\CartKey;
 use Modules\Checkout\Contracts\CheckoutFieldPolicy;
 use Modules\Checkout\Contracts\Data\CheckoutRequest;
+use Modules\Extension\Contracts\PluginDirectory;
 use Modules\Shared\Http\Middleware\ResolveStorefrontContext;
 
 /**
@@ -44,7 +45,7 @@ final class CheckoutRequestForm extends FormRequest
             'payment_method' => [$placing ? 'required' : 'nullable', 'string', 'max:64'],
             'note' => ['nullable', 'string', 'max:500'],
             'marketing_email' => ['sometimes', 'boolean'],
-            // Trường bổ sung của plugin: {"<plugin id>": {"<field>": scalar}} — giới hạn do CheckoutFieldPolicy sở hữu.
+            // Trường bổ sung của plugin: {"<tính năng>": {"<field>": scalar}} — giới hạn do CheckoutFieldPolicy sở hữu.
             'extra' => ['nullable', 'array', 'max:'.CheckoutFieldPolicy::MAX_PLUGINS],
             'extra.*' => ['array', 'max:'.CheckoutFieldPolicy::MAX_FIELDS_PER_PLUGIN],
             'extra.*.*' => ['nullable', 'max:500', fn (string $attribute, mixed $value, Closure $fail) => is_scalar($value) || $value === null ? null : $fail(__('storefront::texts.checkout_request_form.value_must_string_number_boolean'))],
@@ -114,10 +115,29 @@ final class CheckoutRequestForm extends FormRequest
             voucherCodes: null,
             note: ($data['note'] ?? null) ?: null,
             expectedTotal: isset($data['expected_total']) && $data['expected_total'] !== '' ? (int) $data['expected_total'] : null,
-            extra: array_filter((array) ($data['extra'] ?? []), fn (mixed $fields, mixed $plugin): bool => is_string($plugin) && is_array($fields), ARRAY_FILTER_USE_BOTH),
+            extra: self::extraByPlugin((array) ($data['extra'] ?? [])),
             source: $source,
             clientIp: $clientIp,
             marketingEmail: filter_var($data['marketing_email'] ?? false, FILTER_VALIDATE_BOOLEAN),
         );
+    }
+
+    /**
+     * Client gửi theo tên tính năng, Core và plugin đọc theo id plugin (ADR-065).
+     *
+     * @param  array<array-key, mixed>  $extra
+     * @return array<string, array<array-key, mixed>>
+     */
+    private static function extraByPlugin(array $extra): array
+    {
+        $plugins = app(PluginDirectory::class);
+        $byPlugin = [];
+        foreach ($extra as $feature => $fields) {
+            if (is_string($feature) && is_array($fields)) {
+                $byPlugin[$plugins->pluginOf($feature)] = $fields;
+            }
+        }
+
+        return $byPlugin;
     }
 }

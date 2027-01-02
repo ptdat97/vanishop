@@ -7,7 +7,7 @@
     },
     "servers": [
         {
-            "url": "/api/storefront/v1/x/vani-cms"
+            "url": "/api/storefront/v1/content"
         }
     ],
     "paths": {
@@ -223,7 +223,7 @@
                             "type": "string",
                             "pattern": "^[a-z0-9-]+$"
                         },
-                        "x-vani-source": "GET /x/vani-cms/posts#/data/*/slug"
+                        "x-vani-source": "GET /content/posts#/data/*/slug"
                     }
                 ],
                 "responses": {

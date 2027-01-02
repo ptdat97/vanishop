@@ -104,7 +104,7 @@ it('đã công bố thì khách đọc và đồng ý đúng bản đó, dù tra
     $this->get('/tai-khoan/dang-ky')->assertOk()->assertSee($first, false);
     $this->get($first)->assertOk()->assertSee('Đổi trả 7 ngày')->assertDontSee('30 ngày')->assertSee('noindex', false)->assertDontSee('data-policy-outdated', false);
     $this->get('/trang/dieu-khoan')->assertOk()->assertSee('Đổi trả 30 ngày');
-    $api = '/api/storefront/v1/x/vani-cms/pages/dieu-khoan/versions';
+    $api = '/api/storefront/v1/content/pages/dieu-khoan/versions';
     Api::assertResponse($this->getJson("{$api}/1"), $plugin, '/pages/{slug}/versions/{number}', 'GET')->assertOk()
         ->assertJsonPath('data.html', '<p>Đổi trả 7 ngày</p>')->assertJsonPath('data.latest_url', null);
     Api::assertResponse($this->getJson("{$api}/2"), $plugin, '/pages/{slug}/versions/{number}', 'GET')->assertNotFound();
@@ -113,7 +113,7 @@ it('đã công bố thì khách đọc và đồng ý đúng bản đó, dù tra
     app(PolicyVersions::class)->publish(null);
     expect($documents())->toBe([['label' => 'Điều khoản mới', 'url' => url('/trang/dieu-khoan/v2')]]);
     $this->getJson("{$api}/1")->assertJsonPath('data.latest_url', url('/trang/dieu-khoan/v2'));
-    $this->getJson('/api/storefront/v1/x/vani-cms/pages/bao-mat/versions/1')->assertOk()->assertJsonPath('data.latest_url', null);
+    $this->getJson('/api/storefront/v1/content/pages/bao-mat/versions/1')->assertOk()->assertJsonPath('data.latest_url', null);
 
     // Bỏ đánh dấu mọi trang: thôi hỏi ngay, không cần công bố lại.
     Page::query()->update(['requires_consent' => false]);
