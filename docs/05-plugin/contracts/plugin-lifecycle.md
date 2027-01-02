@@ -80,16 +80,7 @@ final class SamplePayServiceProvider extends PluginServiceProvider
 }
 ```
 
-| Helper | Tác dụng | Hiệu lực |
-|---|---|---|
-| `contribute($tag, $class)` | Đóng góp implementation cho extension point. **Dùng hằng `TAG` trên interface**, không gõ chuỗi | Chỉ khi plugin bật |
-| `onFilter/onValidate/onSlot($hook, $cb, $priority = 100)` | Nghe hook public ([hook-signatures](hook-signatures.md)) | Chỉ khi plugin bật |
-| `onEvent($event, $handler)` | Nghe domain event | Chỉ khi plugin bật |
-| `settings([...])` | Khai báo cấu hình → trang cấu hình của plugin (Admin → Plugin) sinh form | Đọc bằng `Settings::get($pluginId, $key, $default)` |
-| `schedule(fn (Schedule $s) => …)` | Tác vụ định kỳ | Chạy khi plugin bật; chạy với actor `system` |
-| `adminMenu`, `permissions`, `adminRoutes`, `adminPages` | Màn hình Admin | Route trả 404 khi plugin không active |
-| `webhookRoutes($file)` | `/api/integrations/{slug}/…` | Luôn đăng ký (plugin tự kiểm tra) |
-| `migrations`, `translations` | Nạp migration/lang | — |
+Đủ helper kèm tham số: [extension-point-catalog §5](../../04-extension/extension-point-catalog.md#5-registry-qua-pluginserviceprovider). Dùng hằng `TAG` trên interface, không gõ chuỗi.
 
 **Không** gọi thẳng `Hook::onFilter()`, `Event::listen()` hay `app()->tag()`: listener/implementation khi đó chạy cả khi plugin đã tắt.
 
@@ -108,7 +99,7 @@ MySQL không rollback DDL: migration lỗi giữa chừng → plugin `failed`; s
 - [ ] `vanishop.json` đủ trường bắt buộc; `requires.extension_api` theo major hiện tại
 - [ ] Chỉ dùng class có `#[PluginApi]` (R5); class `experimental` có thể đổi ở bản minor
 - [ ] Provider chỉ đăng ký; logic ở `Application`/`Infrastructure`
-- [ ] Dùng `contribute()`/`on*()` của `PluginServiceProvider`, không đăng ký trực tiếp vào container/eventy/event
+- [ ] Dùng `contribute()`/`on*()` của `PluginServiceProvider`, không đăng ký trực tiếp vào container, hook hay event
 - [ ] Tag lấy từ hằng `TAG` của interface trong `Contracts`
 - [ ] Chỉ dùng `Contracts`, `Events`, hook public, `Shared\Domain` (arch test R5)
 - [ ] Bảng `plg_<plugin>_*`, migration idempotent, `down()` dọn sạch

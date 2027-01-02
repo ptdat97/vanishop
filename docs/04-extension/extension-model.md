@@ -1,6 +1,6 @@
 # Extension Model
 
-> Trạng thái: **Partially Implemented**. Đã có: `Hook` (filter/action/collect/slot), registry `hooks.php`, strict mode, public/internal, cô lập lỗi ở slot, listener gắn với plugin và chỉ chạy khi plugin active, **kiểm tra kiểu trả về của filter** (strict: exception; production: bỏ kết quả sai + log), **đo thời gian listener theo hook × plugin** (`HookManager::timings()`, log cảnh báo khi > 50 ms), contract test suite. Theme `vani-base` dùng các slot storefront đã khai báo. Chưa có: xuất metric `hook_duration_ms` ra hệ thống giám sát. Quyết định: [ADR-004](../19-adr/ADR-004-extension-points.md). Chữ ký chính xác cho người viết plugin: [05-plugin/contracts](../05-plugin/contracts/README.md).
+> Trạng thái: **Partially Implemented**. Đã có: `Hook` (filter/validate/slot), registry `hooks.php`, strict mode, public/internal, cô lập lỗi ở slot, listener gắn với plugin và chỉ chạy khi plugin active, **kiểm tra kiểu trả về của filter** (strict: exception; production: bỏ kết quả sai + log), **đo thời gian listener theo hook × plugin** (`HookManager::timings()`, log cảnh báo khi > 50 ms), contract test suite. Theme `vani-base` dùng các slot storefront đã khai báo. Chưa có: xuất metric `hook_duration_ms` ra hệ thống giám sát. Quyết định: [ADR-004](../19-adr/ADR-004-extension-points.md). Chữ ký chính xác cho người viết plugin: [05-plugin/contracts](../05-plugin/contracts/README.md).
 
 Extension Points là **API quan trọng nhất của VaniShop**: VaniShop là một microkernel thương mại ([ADR-029](../19-adr/ADR-029-commerce-microkernel.md)), nghiệp vụ — kể cả mặc định COD, phí ship, VAT — được xây ngoài Core qua extension point ([commerce-kernel](../02-architecture/commerce-kernel.md)). Danh mục cụ thể: [extension-point-catalog](extension-point-catalog.md); extension point còn thiếu theo plugin dự kiến: [§7 của catalog](extension-point-catalog.md); thiết kế mở rộng theo đợt: [ADR-030](../19-adr/ADR-030-extension-surface-v2.md).
 
@@ -8,16 +8,31 @@ Extension Points là **API quan trọng nhất của VaniShop**: VaniShop là m�
 |---|---|---|
 | Microkernel (vòng 0) | `Extension`: registry tag, hook bus, `onEvent`, registry Admin/route/settings/schedule | Core, plugin |
 | Commerce Core (vòng 1) | `modules/<Ctx>/Contracts`, `Events`, `hooks.php` | Plugin hệ thống, plugin nghiệp vụ |
-| Plugin (vòng 2–3) | `Plugin\<Name>\Contracts`, `Events`, `custom/{plugin,plugin-base}/<Name>/hooks.php` (Designed) | Plugin khác, khai báo `requires.plugins` |
+| Plugin (vòng 2–3) | `Plugin\<Name>\Contracts`, `Events`, `custom/{plugin,plugin-base}/<Name>/hooks.php` (`publishHooks()`, tham chiếu `vani.bundles`) | Plugin khác, khai báo `requires.plugins` |
+
+## 0. Tài liệu nào giữ gì
+
+| Câu hỏi | Tài liệu gốc |
+|---|---|
+| Có những cơ chế nào, chọn cái nào, chạy theo luật gì, khi nào được đổi | Tài liệu này |
+| Có sẵn hợp đồng, event, hook, slot, helper đăng ký nào | [extension-point-catalog](extension-point-catalog.md) |
+| Viết listener, cổng thanh toán, hãng vận chuyển ra sao (ví dụ, lỗi thường gặp, checklist) | [05-plugin/contracts](../05-plugin/contracts/README.md) |
+| Manifest, vòng đời, CLI, quy tắc viết plugin, đề xuất sửa Core | [plugin-system](../05-plugin/plugin-system.md) |
+| Đã đổi gì | [CHANGELOG-extension](CHANGELOG-extension.md) |
+| Thủ tục khi sửa hợp đồng | [contract-changes](../../.ai/workflows/contract-changes.md) |
+
+Nơi khác chỉ dẫn link, không chép lại bảng.
 
 ## 1. Bốn cơ chế
 
 | Cơ chế | Bản chất | Dùng khi | Ví dụ |
 |---|---|---|---|
-| **Contract** | Interface + DTO, plugin đăng ký implementation (tag container) | Capability **thay thế được**, có nhiều implementation song song, Core chọn theo cấu hình/scope | `PaymentGateway`, `ShippingCarrier`, `PromotionRule`, `TaxCalculator` |
-| **Domain Event** | DTO bất biến phát **sau khi** việc đã xảy ra (sau commit) | Phản ứng phụ, **không** thay đổi kết quả của flow đang chạy | `OrderPlaced` → gửi tin, webhook |
-| **Hook** (filter/action/slot) | Điểm có tên trong flow, cho plugin sửa dữ liệu hoặc chèn hành vi/UI | Cần **can thiệp vào flow đang chạy** nhưng không thay thế cả capability | `vani.checkout.before_validate`, `vani.storefront.pdp.after_price` |
-| **Registry** | Khai báo tĩnh qua `PluginServiceProvider` | Đăng ký thứ để Core **hiển thị/nạp**: menu, trang Admin, permission, settings, route, scheduled task | `adminMenu()`, `settingsSchema()` |
+| **Contract** (hợp đồng) | Interface + DTO trong `Contracts/`. Hai chiều: **extension contract** do plugin cài đặt, Core gọi; **service contract** do Core cài đặt, plugin gọi | Thay hoặc thêm một cách làm; đọc hay ghi dữ liệu của module khác | `PaymentGateway`, `TaxCalculator` (plugin cài); `OrderReader`, `Carts` (plugin gọi) |
+| **Domain Event** | DTO bất biến trong `Events/`, báo việc **đã xảy ra**, phát sau commit (trừ `InTransactionEvent`) | Phản ứng phụ, không đổi kết quả của luồng đang chạy | `OrderPlaced` → cộng điểm, gửi tin |
+| **Hook** | Điểm có tên trong luồng, khai ở `hooks.php`: `filter`, `validate`, `slot` | Sửa dữ liệu, chặn thao tác hoặc thêm giao diện **trong lúc** luồng chạy | `vani.checkout.before_validate`, `vani.storefront.pdp.after_price` |
+| **Registry** (đăng ký) | Khai báo lúc boot qua helper của `PluginServiceProvider` | Thêm thứ để Core hiển thị hoặc nạp: menu, trang, quyền, cấu hình, route, lịch | `adminMenu()`, `settings()` |
+
+Plugin đăng ký cả bốn qua `PluginServiceProvider`, nhờ đó phần mở rộng gắn với plugin id và tắt theo plugin.
 
 ### Chọn cơ chế
 
@@ -35,6 +50,21 @@ flowchart TD
     E --> E1[Registry]
 ```
 
+| Muốn | Dùng | Plugin viết | Chạy trong transaction | Khi phần của plugin lỗi |
+|---|---|---|---|---|
+| Cung cấp cách làm khác (cổng, hãng, rule, kênh) | Extension contract | `contribute(X::TAG, Impl::class)` | Theo từng contract | Theo từng contract ([catalog §1](extension-point-catalog.md#1-contract-capability-thay-thế-được)) |
+| Đọc dữ liệu hay ra lệnh cho Core | Service contract | Inject interface | Theo nơi gọi | Ném lỗi cho nơi gọi |
+| Phản ứng sau khi việc đã xảy ra | Domain event | `onEvent(OrderPlaced::class, …)` | Không | Ghi log, luồng gốc không hỏng |
+| Ghi dữ liệu của mình **cùng** thao tác của Core | `InTransactionEvent` | `onEvent(OrderPlacing::class, …)` | Có | Thao tác rollback |
+| Sửa dữ liệu trong luồng | Hook `filter` | `onFilter(…)` | Khi khai `transaction: true` | Luồng thất bại; `on_error: skip` thì bỏ kết quả |
+| Chặn một thao tác kèm lý do | Hook `validate` | `onValidate(…)` | Khi khai `transaction: true` | Luồng thất bại |
+| Thêm nội dung vào trang có sẵn | Hook `slot` | `onSlot(…)` | Không | Bỏ phần tử đó, trang vẫn hiện |
+| Thêm cột, bộ lọc, nút, phần form vào màn hình Admin của Core | Registry | `adminColumn()`, `adminFilter()`, `adminAction()`, `adminFormSection()`… | `save` của `adminFormSection`: có | Xem [catalog §5](extension-point-catalog.md#5-registry-qua-pluginserviceprovider) |
+| Thêm trang, menu, quyền, cấu hình, route, lịch | Registry | `adminPages()`, `adminMenu()`, `settings()`, `storefrontRoutes()`, `schedule()`… | Không | Lỗi lúc boot: plugin `failed`, Core chạy tiếp |
+| Thêm dữ liệu vào sản phẩm, giỏ, đơn trên storefront (cả theme lẫn API) | Extension contract | `StorefrontEnricher` | Không | Theo contract |
+
+**Module Core** dùng cùng bốn cơ chế nhưng đăng ký trong `<M>ServiceProvider`: implementation mặc định bằng `Extensions::tag()`, event bằng `Event::listen()`, hook bằng `Hook::on…()`, menu bằng `AdminNavigation`, cột và thao tác trên màn hình module khác bằng `AdminScreen::module…()`. Phần của Core luôn bật. Plugin không dùng các lối này.
+
 Không cơ chế nào ở trên đủ để làm đúng nghiệp vụ → **đề xuất sửa Core** (extension point tổng quát) trước khi viết plugin, theo [plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core). Không vòng qua trong plugin.
 
 ## 2. Khi nào KHÔNG được mở rộng
@@ -50,10 +80,13 @@ Các điểm sau **không có** extension point, và sẽ không bao giờ có:
 
 ## 3. Public và Internal
 
-| Loại | Nhận diện | Cam kết |
-|---|---|---|
-| **Public** | Namespace `Modules\<Ctx>\Contracts\*`, `Modules\<Ctx>\Events\*`; hook có trong `hooks.php` với `visibility: public`; registry của `PluginServiceProvider` | Theo compatibility policy (§5) |
-| **Internal** | Mọi thứ khác: `Domain`, `Application`, `Persistence`, `Infrastructure`, hook `visibility: internal` | Có thể đổi bất kỳ lúc nào. Plugin dùng internal sẽ bị arch test chặn (rule R5) |
+| Loại | Nhận diện | Ai dùng | Cam kết |
+|---|---|---|---|
+| **API cho plugin** | Class có `#[PluginApi]` trong `Contracts`/`Events`; hook có `visibility: public`; helper của `PluginServiceProvider`; `Modules\*\Testing`, `Shared\Domain` | Plugin, module Core | Theo §5. `#[PluginApi(PluginApi::EXPERIMENTAL)]` và hook `stability: experimental` có thể đổi ở bản minor |
+| **API giữa module** | Phần còn lại của `Contracts`/`Events` (không có `#[PluginApi]`) | Chỉ module Core, theo thứ tự `config/modules.php` | Đổi được; khoá bằng `public-api.snapshot` |
+| **Internal** | `Domain`, `Application`, `Persistence`, `Http`, hook `visibility: internal` | Chỉ module sở hữu | Đổi bất kỳ lúc nào |
+
+Nằm trong `Contracts/` hay `Events/` **chưa đủ** để plugin được dùng: phải có `#[PluginApi]`. Arch test chặn plugin dùng ngoài phạm vi này (R5).
 
 ## 4. Hook
 
@@ -61,23 +94,25 @@ Các điểm sau **không có** extension point, và sẽ không bao giờ có:
 
 ```
 vani.<context>.<subject?>.<moment>
-moment ∈ before_<verb> | after_<verb> | <noun> (filter dữ liệu) | slot UI
+moment ∈ before_<verb> | after_<verb> | <noun> (filter dữ liệu) | vị trí trên trang (slot)
 ```
 
-Mỗi hook khai báo đúng tên (không có khai báo theo mẫu — bỏ 0.5.150, [ADR-031 sửa đổi](../19-adr/ADR-031-short-hook-syntax-auto-points.md)). Thêm `stability` (`stable`/`experimental`) và `on_error` (`fail`/`skip`) khi cần. Không có loại `action`: việc "đã xảy ra" là Laravel Event, plugin nghe bằng `onEvent()`; event cần chạy trong transaction mang `InTransactionEvent` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)).
+Mỗi hook khai báo đúng tên (không có khai báo theo mẫu — bỏ 0.5.150, [ADR-031 sửa đổi](../19-adr/ADR-031-short-hook-syntax-auto-points.md)). Các khoá khai báo: §4.3. Không có loại `action`: việc "đã xảy ra" là Laravel Event, plugin nghe bằng `onEvent()`; event cần chạy trong transaction mang `InTransactionEvent` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)).
 
-| Loại | Ví dụ | Trả về |
-|---|---|---|
-| filter | `vani.catalog.listing.query`, `vani.integration.order_payload` | Giá trị đã sửa (cùng kiểu) |
-| validate | `vani.checkout.before_validate` | Danh sách câu báo lỗi (chuỗi); Core đổi thành `CheckoutIssue` mã `rule` |
-| slot | `vani.storefront.pdp.after_price` | **Một** phần tử: dữ liệu có cấu trúc (Admin) hoặc view component (storefront); chỉ nối thêm ([ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md)) |
+| Loại | Core phát | Listener nhận → trả | Core nhận |
+|---|---|---|---|
+| `filter` | `Hook::filter($name, $value, ...$args)` | `($value, ...$args)` → giá trị **cùng kiểu** | Giá trị sau mọi listener |
+| `validate` | `Hook::collect($name, ...$args)` | `(...$args)` → danh sách lỗi của mình (rỗng = hợp lệ); thường là chuỗi, hook cần dạng khác ghi rõ ở catalog | Lỗi gộp của mọi listener |
+| `slot` | `Hook::slot($name, ...$args)` | `(...$args)` → **một** phần tử: mảng có cấu trúc (Admin) hoặc `SlotView`/`Htmlable` (storefront, [ADR-025](../19-adr/ADR-025-native-storefront-ssr-slots.md)) | Danh sách phần tử theo priority |
+
+Listener `validate` và `slot` không nhận danh sách tích luỹ nên không xoá được phần của plugin khác.
 
 ### 4.2 API
 
 ```php
 use Modules\Extension\Facades\Hook;
 
-// Core công bố
+// Core phát
 $query   = Hook::filter('vani.catalog.listing.query', $query, $context);
 $issues  = Hook::collect('vani.checkout.before_validate', $checkout);   // gộp lỗi từ mọi listener
 $tasks   = Hook::slot('vani.admin.dashboard.tasks');                  // listener lỗi bị bỏ qua, có log
@@ -126,8 +161,25 @@ return [
 ];
 ```
 
-- Gọi `Hook::filter/collect/slot` với tên **chưa khai báo** → exception ở môi trường local/test và bị CI chặn.
-- `transaction: true` (0.5.65): hook có thể chạy **trong transaction DB**. Strict (local/test) báo `HookTransactionUndeclared` khi hook chạy trong transaction mà chưa khai — khai báo luôn khớp thực tế, plugin đọc khai báo là biết được gọi mạng hay không.
+| Khoá | Mặc định | Ý nghĩa |
+|---|---|---|
+| `type` | bắt buộc | `filter`, `validate`, `slot` |
+| `visibility` | `public` | `internal`: plugin nghe thì lỗi lúc boot |
+| `since` | `0.1` | Bản Core có hook |
+| `args`, `description` | rỗng | Tham số và mục đích, hiện ở `vani:plugin:hooks` |
+| `stability` | `stable` | `experimental`: đổi được ở bản minor |
+| `on_error` | `fail` | `skip`: bỏ kết quả của listener lỗi (chỉ có tác dụng với `filter`) |
+| `transaction` | `false` | `true`: có thể chạy trong transaction DB |
+| `deprecated` | — | Thông điệp; plugin nghe thì ghi log `vani.deprecation` |
+
+| Sai | Strict (local/test) | Production |
+|---|---|---|
+| Phát hoặc nghe hook chưa khai báo | `HookNotDeclared` | Cho chạy |
+| Plugin nghe hook `internal` | `HookNotPublic`, plugin `failed` khi boot | Như strict |
+| Filter trả sai kiểu | `HookReturnTypeMismatch` | Ghi log, **bỏ kết quả** của listener đó |
+| Chạy trong transaction mà chưa khai `transaction: true` | `HookTransactionUndeclared` | Cho chạy |
+
+- Plugin công bố hook của mình cho plugin khác bằng `publishHooks()`, cùng định dạng ([plugin-system §9b](../05-plugin/plugin-system.md)).
 - `php artisan vani:plugin:hooks` liệt kê hook công khai, cột Transaction và plugin nào đang nghe.
 - `php artisan vani:flows [checkout.place_order]` (0.5.65, học từ step list của Lunar 2.x): các bước của luồng theo thứ tự chạy thật — bước Core, calculator/validator (Core hay plugin nào, priority), hook kèm listener, domain event sau commit kèm plugin nghe bằng `onEvent()` (0.5.146), bước nào trong transaction. Module mô tả luồng qua `Extension\Contracts\Flows`; thứ tự hook được test đối chiếu với lần chạy thật. Hiện có `checkout.quote`, `checkout.place_order` và ba chốt vận hành ADR-046 (0.5.147): `ordering.confirm` (xác nhận đơn), `fulfillment.push` (đẩy vận đơn lên hãng, kèm hãng tự đặt được), `returns.approve` (duyệt đổi/trả); mỗi luồng có test đối chiếu với lần chạy thật (`Modules\Extension\Tests\Feature\FlowTestHelpers`).
 
@@ -136,9 +188,11 @@ return [
 | Quy tắc | Lý do |
 |---|---|
 | Hook chạy **trong transaction** (khai `transaction: true`, ví dụ `vani.order.before_create`) và listener của event `InTransactionEvent` (`OrderPlacing`) chỉ được ghi DB của plugin, không I/O mạng, thời gian < 50 ms. Gọi HTTP qua HTTP client của Laravel trong transaction chưa commit bị `ExternalCalls` chặn (dev/test ném `ExternalCallInTransaction`, production ghi cảnh báo) — việc cần gọi mạng đẩy sang domain event (`onEvent()`, sau commit) hoặc queue | Không kéo dài lock, không làm hỏng checkout; rollback không thu hồi được việc đã làm ở phía ngoài |
-| Exception trong hook `validate`/`filter` của flow giao dịch → **fail flow** (rollback) | Rõ ràng hơn là bỏ qua lỗi âm thầm |
-| Exception trong **slot UI** → bỏ qua slot đó, ghi log, trang vẫn hiển thị | Plugin lỗi không được làm sập storefront |
-| Filter phải trả về **đúng kiểu** đầu vào; Core kiểm tra kiểu ở môi trường non-production | Chặn plugin trả dữ liệu sai |
+| Exception trong hook `validate`, hoặc `filter` không khai `on_error: skip` → **luồng thất bại** (rollback nếu đang trong transaction) | Rõ ràng hơn là bỏ qua lỗi âm thầm |
+| Exception trong `filter` khai `on_error: skip` → bỏ kết quả của listener đó, ghi log | Điểm đọc/hiển thị không được hỏng vì một plugin |
+| Exception trong **slot** → bỏ phần tử đó, ghi log, trang vẫn hiển thị | Plugin lỗi không được làm sập trang |
+| Plugin lỗi liên tục ở slot hoặc filter `skip` → `PluginBreaker` tạm bỏ qua plugin đó ở các điểm này ([plugin-system §8](../05-plugin/plugin-system.md)) | Không để một plugin làm chậm mọi trang |
+| Chỉ thêm hoặc sửa **khoá của mình** (khoá theo plugin id, vd. `meta['vani.einvoice']`), không thay cả payload | Không phá dữ liệu của plugin khác |
 | Thứ tự chạy theo `priority` (nhỏ chạy trước), cùng priority thì theo thứ tự nạp plugin | Có thể dự đoán |
 | Mỗi lần gọi hook được đo thời gian theo hook × plugin; quá 50 ms thì log cảnh báo kèm plugin id (**Implemented**; xuất metric `hook_duration_ms{hook,plugin}`: chưa) | Phát hiện plugin chậm |
 | Priority mặc định **100** cho mọi loại hook và mọi cách đăng ký (`HookManager::DEFAULT_PRIORITY`, 0.3.54; trước đó 10) | Cần chạy trước listener mặc định: < 100; chạy sau: > 100. Ghi tường minh khi thứ tự quan trọng |
@@ -178,6 +232,6 @@ Extension point public được đánh version theo **SemVer của API cho plugi
 ## 6. Kiểm thử
 
 - **Contract test suite** do Core cung cấp: mỗi contract có một bộ test trừu tượng (ví dụ `Modules\Payment\Testing\PaymentGatewayContract`) mà plugin implement phải chạy và pass ([testing §6](../17-testing/testing.md)).
-- Test hook: plugin giả lập trong `modules/Extension/Tests/Fixtures` (`FixturePlugins`) đăng ký filter/action và kiểm tra Core gọi đúng thời điểm, đúng kiểu.
+- Test hook: plugin giả lập trong `modules/Extension/Tests/Fixtures` (`FixturePlugins`) đăng ký hook và kiểm tra Core gọi đúng thời điểm, đúng kiểu.
 - Arch test: plugin không dùng namespace internal của Core.
 - Mỗi extension point public có implementation tham chiếu + contract test (rule R26).

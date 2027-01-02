@@ -220,31 +220,11 @@ Form cấu hình và khối Builder khai `FieldDefinition::richText()` cho nội
 
 ## 9. `PluginServiceProvider`
 
-API đã có (**Implemented**, `modules/Extension/PluginServiceProvider.php`). Mọi listener/menu đăng ký qua các helper này gắn với plugin id, nên **chỉ có hiệu lực khi plugin được bật**. Plugin không nên gọi thẳng `Hook::onFilter()`, vì khi đó listener không còn được quản lý theo vòng đời bật/tắt của plugin.
+Mọi thứ plugin thêm vào hệ thống đi qua helper của lớp này (**Implemented**, `modules/Extension/PluginServiceProvider.php`): hook, event, hợp đồng, menu, quyền, cấu hình, route, lịch. Danh sách đầy đủ kèm tham số: [extension-point-catalog §5](../04-extension/extension-point-catalog.md#5-registry-qua-pluginserviceprovider). Chọn cơ chế: [extension-model §1](../04-extension/extension-model.md#1-bốn-cơ-chế).
 
-| Helper | Trạng thái | Tác dụng |
-|---|---|---|
-| `pluginId()` (abstract) | Implemented | Trùng `id` trong manifest |
-| `pluginPath($path)` | Implemented | Đường dẫn trong thư mục plugin |
-| `onFilter` / `onValidate` / `onSlot` | Implemented | Nghe hook public, chỉ chạy khi plugin active (`onAction` bỏ ở ADR-055: dùng `onEvent`) |
-| `onEvent($event, $handler)` | Implemented | Nghe domain event; chỉ chạy khi plugin đang bật. Lỗi được log, không làm hỏng flow. **Không** dùng `Event::listen()` trực tiếp |
-| `adminMenuTab($menuKey, $key, $label, $route, $permission, $order, $routes)` | Implemented (chưa phát hành) | Trang của plugin thành **tab** dưới mục menu có sẵn (vd. `vani.warehouse`: Chuyển kho, Kho & cửa hàng dưới `inventory`; `vani.cms`: Trang, Bài viết, Chuyên mục dưới `cms`). Layout Admin vẽ thanh tab khi mục có từ 2 tab xem được; tab ẩn khi thiếu quyền/plugin tắt. `$routes`: mẫu tên route thuộc tab (mặc định suy từ `$route`: `x.index` → `x.*`) |
-| `adminMenu($key, $label, $route, $permission, $order, $group)` | Implemented | Menu Admin, ẩn khi thiếu quyền hoặc plugin không active. `$group` (0.3.38): nhóm accordion trên sidebar — `sales`, `catalog`, `customers`, `marketing`, `content`, `system`, mặc định `extensions` ("Mở rộng"); `$order` chỉ xếp mục trong nhóm, vị trí của nhóm do module khai nhóm quyết; mặc định 900 để mục không chỉ định thứ tự nằm cuối nhóm |
-| `permissions([...])` | Implemented | Khai báo permission vào `PermissionRegistry` |
-| `adminRoutes($file)` | Implemented | `/{đường dẫn Admin}/plugins/{slug}/…`, route name `admin.plugins.{slug}.…`, middleware Admin + `vani.plugin-active` (404 khi plugin không active) |
-| `webhookRoutes($file)` | Implemented | `/api/integrations/{slug}/…` |
-| `adminPages($namespace, $path)` | Implemented | `Inertia::render('<Namespace>::<Trang>')`; giao diện dùng `@admin/Components`, không import `reka-ui` trực tiếp ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) |
-| `migrations($path)`, `translations($path, $namespace)` | Implemented | |
-| `settings([...])` | Implemented (2026-10-14) | Khai báo cấu hình (key, label, type `string/secret/text/int/bool/select`, default, options) → trang cấu hình của plugin sinh form; đọc lúc chạy qua `Shared\Contracts\Settings::get($pluginId, $key, $default)`. Thay cho `settings_schema` JSON trong manifest |
-| `checkoutFields($fields)` | Implemented (0.5.159) | Trường khách nhập ở checkout (`FieldDefinition` kiểu string/text/int/bool/select/date, tối đa 20): giá trị trong `extra[<plugin id>][<khoá>]`, Core kiểm theo khai báo khi đặt hàng (`checkout.invalid`, `field` = `extra.<plugin id>.<khoá>`), `quote` trả `extra_fields`, Blade dựng ô nhập (G25) |
-| `storefrontSettings($keys)` | Implemented (0.5.156) | Cài đặt (đã khai ở `settings()`) mà storefront ngoài được đọc: `GET /store` → `plugins.<plugin id>`. Không nhận kiểu `secret`/`media`. Plugin đang bật có `storefrontRoutes()`/`storefrontPages()`/slot `vani.storefront.*`/`StorefrontEnricher` luôn có mặt ở `plugins` (cài đặt rỗng), để headless biết tính năng nào đang bật (G19) |
-| `storefrontRoutes($file)` | Implemented | Storefront API của plugin: `/api/storefront/v1/x/{slug}/…`, route name `api.storefront.x.{slug}.…`; cùng middleware với API của Core (phiên web cùng nguồn, rate limit, ngữ cảnh storefront), plugin tắt → 404. Khách đăng nhập luôn được nhận diện (`vani.customer:optional` sẵn, 0.5.160); bắt buộc đăng nhập: thêm `vani.customer` trong file route. GET chạy trong phạm vi chỉ đọc của Core (0.5.206): giỏ theo `public_id`, khuyến mãi đang bật, voucher, lượt dùng của khách tra một lần mỗi request — route GET không ghi giỏ/khuyến mãi |
-| `storefrontPages($file, $prefix, $cacheable)`, `accountRoutes($file, $segment)` | Implemented | Trang Blade của plugin (`/p/{slug}/…` hoặc tiền tố riêng; `/tai-khoan/{segment}/…`). Phải đi kèm `storefrontRoutes()` cho cùng dữ liệu — [§10b](#10b-storefront-api-first-cho-plugin-adr-044). `VANI_STOREFRONT_MODE=headless` (0.5.164): trang trả 404, route vẫn sinh URL trên `VANI_STOREFRONT_URL` — storefront ngoài phục vụ cùng đường dẫn. Plugin sinh URL bằng `route()`/`LocalizedUrls::route()` (không ghép host) thì tự theo |
-| `schedule($define)` | Implemented | Tác vụ định kỳ, chỉ chạy khi plugin bật |
-| `operationTasks([new OperationTask(...)])` | Implemented (chưa phát hành) | Đưa lệnh vận hành của plugin lên Admin → Hệ thống → Tác vụ vận hành: lịch (đọc từ `schedule()` theo dòng lệnh), lượt chạy gần nhất, lịch sử, nút "Chạy ngay" (`run`: `RUN_BACKGROUND` mặc định, chạy ngầm trên queue `bulk`, tối đa 600 giây; `RUN_NOW` chạy luôn trong request, chỉ cho việc xong trong vài giây, tối đa 30 giây; `unlimited: true` chạy ngầm không giới hạn thời gian, chỉ cho tác vụ không có lịch; dùng chung khoá `withoutOverlapping`). Chỉ hiện khi plugin bật. Không khai lệnh quản trị hay lệnh cần tham số nhập tay |
-| `prunableModels([Model::class])` | Implemented (chưa phát hành) | Model dùng `MassPrunable`/`Prunable` của Laravel (điều kiện xoá ở `prunable()`); `model:prune` theo lịch của Core (03:30, tác vụ "Dọn dữ liệu cũ") dọn model của plugin đang bật. Không tự viết lệnh `vani:*:prune` |
-| `adminFormSection` / `adminColumn` / `adminFilter` / `adminAction` / `adminTool` / `adminTab` | Implemented | Phần mở rộng trên màn hình Admin của Core — nơi duy nhất cho plugin thêm cột, thao tác, công cụ ([extension-point-catalog §5](../04-extension/extension-point-catalog.md)); slot danh sách Admin của module là internal |
-| `publishHooks($file)` | Implemented | Công bố hook cho plugin khác (§9b) |
+- Provider **chỉ đăng ký**, không chứa logic. `pluginId()` trùng `id` trong manifest.
+- Phần đăng ký qua helper gắn với plugin id nên chỉ có hiệu lực khi plugin bật. **Không** gọi thẳng `Hook::onFilter()`, `Event::listen()` hay `app()->tag()`: phần đó vẫn chạy khi plugin đã tắt.
+- Trang storefront (`storefrontPages()`, `accountRoutes()`) phải đi kèm `storefrontRoutes()` cho cùng dữ liệu ([§10b](#10b-storefront-api-first-cho-plugin-adr-044)).
 
 `{slug}` là plugin id với dấu `.` đổi thành `-` (ví dụ `vani.promotion-rules` → `vani-promotion-rules`). Plugin mẫu `HelloWorld` đã bị xoá; không dùng nó làm implementation tham chiếu. Xem plugin đang được duy trì tại `vanishop-plugins/PromotionRules/README.md` và contract test mẫu trong `modules/*/Tests`.
 

@@ -64,9 +64,9 @@ Core chạy và kiểm thử được khi không có `custom/plugin`; phụ thu�
 | Muốn biết **vì sao** làm thế này | [19-adr](19-adr/README.md) |
 | Cài, sửa, commit hoặc chạy test plugin tuỳ chọn | `README.md` của repo `vanishop-plugins` |
 | Đang viết plugin, cần **chữ ký chính xác + checklist** | [05-plugin/contracts](05-plugin/contracts/README.md) |
-| Tra extension point / hook public | [extension-point-catalog](04-extension/extension-point-catalog.md), `php artisan vani:plugin:hooks` |
+| Mở rộng hệ thống: chọn hợp đồng, event, hook hay đăng ký | [extension-model §1](04-extension/extension-model.md#1-bốn-cơ-chế) |
+| Tra hợp đồng, event, hook, slot, helper đăng ký đang có | [extension-point-catalog](04-extension/extension-point-catalog.md), `php artisan vani:plugin:hooks` |
 | So với VaniCommerce, các nền tảng mã nguồn mở và Shopify: học gì, giữ gì | [reference-comparison](02-architecture/reference-comparison.md) (đọc lưu ý clean-room trước) |
-| Chuyển một plugin từ `VaniCommerce/plugins/` sang | [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) (đặc tả → viết lại) |
 | Bổ sung tính năng còn thiếu so với hệ tham chiếu v3, theo từng module | [reference-parity-refactor](20-roadmap/reference-parity-refactor.md) (đặc tả + kế hoạch R0–R4) |
 | Vì sao đổi Style → Product, read model listing/facet, chỉ mục cho quy mô lớn | [db-refactor](20-roadmap/db-refactor.md) (đã xong) |
 | Tách capability khỏi Core sang plugin, plugin nghiệp vụ kế tiếp | [core-plugin-extraction](20-roadmap/core-plugin-extraction.md) |
@@ -84,7 +84,7 @@ Core chạy và kiểm thử được khi không có `custom/plugin`; phụ thu�
 | **02-architecture** | [overview](02-architecture/overview.md) · [system-map](02-architecture/system-map.md) · [request-lifecycle](02-architecture/request-lifecycle.md) · [bounded-contexts](02-architecture/bounded-contexts.md) · [commerce-kernel](02-architecture/commerce-kernel.md) · [money](02-architecture/money.md) · [consistency](02-architecture/consistency.md) · [reference-comparison](02-architecture/reference-comparison.md) |
 | **03-domains** | [catalog-pricing](03-domains/catalog-pricing.md) · [customer](03-domains/customer.md) · [cart-checkout](03-domains/cart-checkout.md) · [variant-matrix](03-domains/variant-matrix.md) · [promotion](03-domains/promotion.md) · [notification](03-domains/notification.md) · [vietnam-localization](03-domains/vietnam-localization.md) |
 | **04-extension** | [extension-model](04-extension/extension-model.md) · [extension-point-catalog](04-extension/extension-point-catalog.md) · [CHANGELOG-extension](04-extension/CHANGELOG-extension.md) |
-| **05-plugin** | [plugin-system](05-plugin/plugin-system.md) · [plugin-catalog](05-plugin/plugin-catalog.md) · contracts: [lifecycle](05-plugin/contracts/plugin-lifecycle.md), [hook](05-plugin/contracts/hook-signatures.md), [payment-gateway](05-plugin/contracts/payment-gateway.md), [shipping-carrier](05-plugin/contracts/shipping-carrier.md) · specs: [purchasing](05-plugin/specs/purchasing.md), [store-omnichannel](05-plugin/specs/store-omnichannel.md), [storefront-extras](05-plugin/specs/storefront-extras.md) · [vanicommerce-plugin-migration](05-plugin/vanicommerce-plugin-migration.md) |
+| **05-plugin** | [plugin-system](05-plugin/plugin-system.md) · [plugin-catalog](05-plugin/plugin-catalog.md) · contracts: [lifecycle](05-plugin/contracts/plugin-lifecycle.md), [hook](05-plugin/contracts/hook-signatures.md), [payment-gateway](05-plugin/contracts/payment-gateway.md), [shipping-carrier](05-plugin/contracts/shipping-carrier.md) · specs: [purchasing](05-plugin/specs/purchasing.md), [store-omnichannel](05-plugin/specs/store-omnichannel.md), [storefront-extras](05-plugin/specs/storefront-extras.md) |
 | **06-api**, **api** | [api](06-api/api.md) · [JSON Schema](api/schemas/README.md) · OpenAPI `docs/api/openapi/` |
 | **07-database** | [database](07-database/database.md) · [schema.generated](07-database/schema.generated.md) |
 | **08-inventory** | [inventory](08-inventory/inventory.md) |

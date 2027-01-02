@@ -2,8 +2,6 @@
 
 > Trạng thái: **Partially Implemented** — đối chiếu 2026-12-31 (Core 0.5.248, Extension API 1.110.0): 41 plugin: 6 trong `custom/plugin-base/`, 35 trong `custom/plugin/` (repo `vanishop-plugins`). Dòng đánh dấu ✅ / **Implemented** có code + test; dòng chỉ ghi đợt (P1–P3, Later) là **Planned** ([status](../00-overview/status.md)). Phiên bản hiện tại của từng plugin: `php artisan vani:plugin:list` hoặc `vanishop.json`; số bản trong bảng là bản ghi nhận mốc tính năng. Tài liệu này chốt **phạm vi** và **extension point** mỗi plugin dùng; cách dùng và đặc tả ở `README.md`, `SPEC.md` của từng plugin. Danh sách plugin tuỳ chọn đang có mã: `README.md` của `vanishop-plugins`.
 
-> Plugin chuyển từ `VaniCommerce/plugins/` (43 plugin của Owner): phân loại, đợt M1–M3 và quy trình đặc tả → viết lại ở [vanicommerce-plugin-migration](vanicommerce-plugin-migration.md). Plugin mới phát sinh từ đó được thêm vào bảng dưới khi bắt đầu đặc tả.
-
 ## 1. Core có sẵn và plugin hệ thống
 
 Theo [ADR-029](../19-adr/ADR-029-commerce-microkernel.md), Core chỉ giữ mặc định **trung lập thị trường**; mặc định mang chính sách kinh doanh/đặc thù VN là plugin: **plugin hệ thống** trong `custom/plugin-base` tự bật. Bốn plugin của thị trường Việt Nam (`vani.tax-vn-vat`, `vani.provinces-vn`, `vani.phone-vn`, `vani.compliance-vn`) ở repo `vanishop-plugins` ([ADR-064](../19-adr/ADR-064-market-plugins-optional.md)), cài bằng `VANI_INSTALL_PLUGINS`; số còn lại đi cùng Core. Đã tách khỏi module ở slice 12d (2026-10-02); `php artisan vani:install` cài + bật ([commerce-kernel §6](../02-architecture/commerce-kernel.md)).

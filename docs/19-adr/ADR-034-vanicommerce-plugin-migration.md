@@ -1,7 +1,7 @@
 # ADR-034 — VaniShop thay VaniCommerce; plugin của Owner chuyển sang bằng đặc tả rồi viết lại
 
 - Trạng thái: Accepted, §4 sửa bởi [ADR-036](ADR-036-service-result-hooks.md) (2026-11-03: không bắt buộc đặc tả đầy đủ, dùng lại mã do Owner viết) · Ngày: 2026-10-14 · Người quyết định: Owner
-- Liên quan: [clean-room-license](../01-principles/clean-room-license.md), [ADR-003](ADR-003-plugin-architecture.md), [ADR-029](ADR-029-commerce-microkernel.md), [ADR-033](ADR-033-out-of-scope.md). Kế hoạch: [vanicommerce-plugin-migration](../05-plugin/vanicommerce-plugin-migration.md).
+- Liên quan: [clean-room-license](../01-principles/clean-room-license.md), [ADR-003](ADR-003-plugin-architecture.md), [ADR-029](ADR-029-commerce-microkernel.md), [ADR-033](ADR-033-out-of-scope.md). Kế hoạch chuyển plugin đã gỡ 2027-01-02: VaniShop là dự án độc lập, xem lịch sử git.
 
 ## Context
 Owner đang vận hành và phát triển plugin trên **VaniCommerce** (`~/Ecommerce/VaniCommerce`). Lõi VaniCommerce dẫn xuất từ BeikeShop, chịu OSL-3.0 và điều khoản thương mại bổ sung của bên giữ bản quyền ([clean-room-license §1](../01-principles/clean-room-license.md)): không tự do bán, cho thuê, đóng mã hay gỡ thông tin bản quyền của sản phẩm phái sinh. Owner muốn phát triển độc lập, toàn quyền với mã nguồn.

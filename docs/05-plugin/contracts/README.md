@@ -9,7 +9,7 @@ Thư mục này trả lời câu hỏi **"viết plugin loại X thì phải imp
 | Tài liệu | Dùng khi |
 |---|---|
 | [plugin-lifecycle.md](plugin-lifecycle.md) | Mọi plugin: manifest, cấu trúc, `PluginServiceProvider`, install/enable/disable/uninstall, migration, settings |
-| [hook-signatures.md](hook-signatures.md) | Plugin nghe hook (filter/action/validate/slot) hoặc domain event |
+| [hook-signatures.md](hook-signatures.md) | Viết listener cho hook (filter/validate/slot) hoặc domain event: ví dụ, điểm dễ sai, checklist |
 | [payment-gateway.md](payment-gateway.md) | Plugin cổng thanh toán (`kind: payment_gateway`) |
 | [shipping-carrier.md](shipping-carrier.md) | Plugin hãng vận chuyển (`kind: shipping_carrier`) |
 

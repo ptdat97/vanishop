@@ -61,10 +61,14 @@ Plugin đăng ký bằng `contribute(<Contract>::TAG, Implementation::class)` �
 | `StorefrontBlockConfig` | — (khối `StorefrontBlock` cài thêm) | Storefront | — **Implemented** 0.5.184 (experimental): `validateConfig()` trả lỗi theo khoá cấu hình sau validate theo `fields()`, `normalizeConfig()` chuẩn hoá trước khi lưu và khi mở trình biên tập (dùng: `rich_text` của `vani.storefront-extras`) | [storefront §4](../14-storefront/storefront.md) |
 | `SitemapProvider` | `vani.storefront.sitemap` | Storefront | — (plugin). **Implemented** (0.3.14): URL công khai của plugin vào `/sitemap.xml`, lỗi bị bỏ; tham chiếu `vani.cms` | [storefront §5](../14-storefront/storefront.md) |
 | `DashboardWidget` | `vani.admin.dashboard.widgets` | Extension | — (plugin). **Implemented** (0.3.12): ô Tổng quan `render(ReportPeriod)` theo kỳ nhân viên chọn (mặc định 7 ngày), trả `Metric` (kỳ trước, sparkline)/`Series` (cột/đường/vùng, chuỗi phụ)/`Breakdown` (vòng)/`Heatmap`/`Table`, Core lọc quyền + cô lập lỗi; tham chiếu `vani.reports` ([ADR-058](../19-adr/ADR-058-admin-charts-bundle-budget.md)) | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
+| `DemoContent` | `vani.demo.content` | Extension | — (plugin). **Implemented**: dữ liệu demo cho `DemoSeeder`, ngoài production; `seed(DemoStore)` chạy lại được, `links()` và `homeBlocks()` góp menu, trang chủ demo | [plugin-system §7](../05-plugin/plugin-system.md) |
+| `MonetaryPromotionConfig` | — (`PromotionRule`/`PromotionAction` cài thêm) | Promotion | — **Implemented**: báo cấu hình có số tiền (`usesMoney()`), khuyến mãi chỉ áp cho đơn cùng tiền tệ | [ADR-061](../19-adr/ADR-061-cross-border-markets.md) |
 | `AdminSearchProvider` | `vani.admin.search` | Extension | Core: đơn hàng, sản phẩm, khách. **Implemented** (chưa phát hành): một nhóm kết quả trong bảng lệnh Ctrl/⌘ + K (`search($term, $limit)` → `list<SearchResult>`), Core lọc theo `permission()`, xếp theo `order()`, cô lập lỗi; contract test `AdminSearchProviderContract` | [ADR-039](../19-adr/ADR-039-admin-ui-reka.md) |
 | `ReportProvider` | `vani.admin.reports` | Extension | — (plugin). **Implemented** (0.3.12): Admin → Báo cáo, `run(ReportPeriod): ReportResult` (biểu đồ `Series`/`Breakdown`/`Heatmap`), Core dựng trang + CSV; tham chiếu `vani.reports` | [ADR-030](../19-adr/ADR-030-extension-surface-v2.md) |
 
 Extension contract không có abstract base: mở rộng bằng field tuỳ chọn hoặc interface bổ sung tuỳ chọn ([extension-model §5](extension-model.md)); mọi thay đổi ghi ở [CHANGELOG-extension](CHANGELOG-extension.md). Mỗi extension contract có bộ **contract test** trong `Modules\<Ctx>\Testing` mà plugin phải chạy ([testing §6](../17-testing/testing.md)).
+
+Class lỗi để implementation ném, Core bắt và xử lý: `InvalidCallback` (Payment), `InvalidCarrierEvent` (Fulfillment), `InvalidCartLineOption` (Cart), `AuthProviderFailed` (Customer). `OrderActionRejected` (Ordering) thì ngược lại: `OrderActions` ném khi từ chối lệnh của plugin.
 
 ## 2. Service contract: plugin gọi Core
 
@@ -139,6 +143,7 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 | `PermissionRegistry`, `AuditLogger` | Khai báo quyền (kèm vai trò mẫu); ghi audit. **Implemented** | Identity |
 | `StoreCountries` | Đọc: `all()` các nước cửa hàng bán tới kèm tên và tiền tệ, kể cả thị trường chưa bật ([ADR-061](../19-adr/ADR-061-cross-border-markets.md), experimental). **Implemented** | Shared |
 | `StoreCurrencies` | Đọc: `current()` tiền tệ khách đang xem, `all()` các tiền tệ cửa hàng bán ([ADR-061](../19-adr/ADR-061-cross-border-markets.md), experimental). **Implemented** | Shared |
+| `RichText` (class) | Lọc, hiển thị và lưu nội dung rich text: `rules`, `sanitize`, `render`, `storeMarkdown`, `plain`, `mediaIds`. **Implemented** | Shared |
 | `CurrentContext` | Actor/locale hiện tại; `runAs()` tạm thời đổi context | Shared |
 | `Authorizer` | Kiểm tra quyền của nhân viên | Identity |
 
@@ -146,23 +151,25 @@ Extension contract không có abstract base: mở rộng bằng field tuỳ ch�
 
 Dispatch **sau commit**, trừ event `InTransactionEvent` ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): phát trong transaction của thao tác, listener chỉ ghi DB, lỗi listener (kể cả của plugin) làm thao tác rollback. Payload là DTO bất biến trong `Modules\<Ctx>\Events`. Plugin nghe qua `PluginServiceProvider::onEvent()`; listener chỉ chạy khi plugin tương ứng đang bật. Việc bật plugin không lọc event theo brand hay channel.
 
-| Context | Events |
-|---|---|
-| Catalog | `ProductCreated`, `ProductUpdated`, `ProductArchived`, `VariantCreated` (**Implemented**, `Modules\Catalog\Events`, sau commit; plugin nghe được `ProductCreated`, `ProductUpdated`, thử nghiệm); `ProductViewed` (lượt xem đã lọc trùng, phát ngoài transaction trong request beacon — listener phải nhẹ; công khai cho plugin từ 0.5.183, tham chiếu `vani.product-views`); `ProductsSearched` (từ khoá khách tìm đã lọc trùng kèm số sản phẩm; phát như `ProductViewed`, tham chiếu `vani.search-terms`) |
-| Pricing | `PriceChanged` (**Implemented**) |
-| Inventory | `StockReserved`, `StockReleased`, `StockCommitted`, `StockAdjusted`, `AvailabilityChanged` (**Implemented**); `StockTransferCreated`, `StockTransferShipped`, `StockTransferReceived`, `StockTransferCancelled` (phát từ plugin `vani.warehouse`) |
-| Customer | `CustomerRegistered`, `CustomerMerged`, `ConsentChanged`. Plugin dùng được: `CustomerRegistered` (0.5.200), `CustomerMerged`, `CustomerAnonymized` |
-| Checkout | `OrderPlacing` (`InTransactionEvent`, thay hook `vani.order.after_create`): đơn vừa tạo, transaction đặt hàng chưa commit; plugin ghi dữ liệu của mình cùng đơn (vd. trừ điểm), ném lỗi thì đơn rollback. Plugin dùng được |
-| Cart | `CartUpdated`, `CartAbandoned` (**Implemented**; `CartAbandoned` từ 0.3.3, giỏ của khách không hoạt động quá ngưỡng) |
-| Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderCompleted` (**Implemented**; `OrderCompleted` từ 0.3.1, khi hết hạn đổi trả sau giao), `OrderLinesCancelled`, `UndeliveredLinesSettled` (chốt đơn theo phần đã giao), `OrderLineVariantChanged` (L41: đổi size/màu cùng mẫu trước khi giao — tổng không đổi), `OrderAmountChanged` (L117: tổng đổi trước khi giao, `kind` = `shipping_fee`, `lines_added` hoặc `line_replaced`; đổi mẫu cùng giá thì tổng giữ nguyên), `OrderDelivered` (0.5.186: đơn giao hết — `fulfillment_status` → `delivered`), `OrderStatusOverridden` (0.3.99: đổi trạng thái ngoài trình tự). Plugin dùng được (`#[PluginApi]`): `OrderPlaced`, `OrderConfirmed` (0.5.200), `OrderCompleted`, `OrderCancelled`, `OrderLinesCancelled`, `OrderLineVariantChanged`, `OrderAmountChanged`, `OrderDelivered` |
-| Payment | `PaymentInstructed`, `PaymentCaptured`, `PaymentFailed`, `RefundCreated`, `RefundAwaitingPayout`, `RefundCompleted`, `PaymentAuthorized` (**Implemented**; `PaymentAuthorized` từ 0.3.5 — cổng `CapturesLater`). Plugin dùng được: `PaymentCaptured` (0.5.200) |
-| Fulfillment | `ShipmentCreated`, `ShipmentStatusChanged` (**Implemented**; giao thành công = `ShipmentStatusChanged` với `to = delivered`) |
-| Returns | `ReturnRequested`, `ReturnResolved` (**Implemented**; `ReturnResolved` mở cho plugin và mang `lines` từ 0.5.186; `ReturnRequested` mở cho plugin từ 0.5.200) |
-| Shared | `PageCacheTagsInvalidated` (**Implemented**, experimental: lô tag vừa hết hiệu lực — plugin CDN nghe để xoá bản ở edge); `SettingChanged` (**Implemented**, 0.5.29 — `Settings::set`/`forget`; giá trị cấu hình `secret` không đi kèm event) |
+Plugin chỉ nghe được event ở cột "Plugin nghe được" (có `#[PluginApi]`); cột còn lại chỉ dùng giữa module Core.
+
+| Context | Plugin nghe được | Chỉ giữa module |
+|---|---|---|
+| Catalog | `ProductCreated`, `ProductUpdated` (thử nghiệm); `ProductViewed` (lượt xem đã lọc trùng) và `ProductsSearched` (từ khoá khách tìm đã lọc trùng, kèm số sản phẩm): phát ngoài transaction trong request beacon, listener phải nhẹ; tham chiếu `vani.product-views`, `vani.search-terms` | `ProductArchived`, `ProductDuplicated`, `ProductListingProjected`, `VariantCreated` |
+| Pricing | `PriceChanged` | — |
+| Inventory | `StockAdjusted`, `AvailabilityChanged`; `StockTransferCreated`, `StockTransferShipped`, `StockTransferReceived`, `StockTransferCancelled` (phát từ plugin `vani.warehouse`) | `StockReserved`, `StockReleased`, `StockCommitted`, `StockRanLow` |
+| Cart | `CartAbandoned` (giỏ của khách không hoạt động quá ngưỡng) | `CartUpdated` |
+| Customer | `CustomerRegistered`, `CustomerMerged`, `CustomerAnonymized` | `ConsentChanged` |
+| Checkout | `OrderPlacing` (**`InTransactionEvent`**): đơn vừa tạo, transaction đặt hàng chưa commit; plugin ghi dữ liệu của mình cùng đơn (vd. trừ điểm), ném lỗi thì đơn rollback | — |
+| Ordering | `OrderPlaced`, `OrderConfirmed`, `OrderCancelled`, `OrderLinesCancelled`, `OrderCompleted` (hết hạn đổi trả sau giao), `OrderDelivered` (đơn giao hết), `UndeliveredLinesSettled` (chốt đơn theo phần đã giao), `OrderLineVariantChanged` (đổi size/màu cùng mẫu trước khi giao, tổng không đổi), `OrderAmountChanged` (tổng đổi trước khi giao, `kind` = `shipping_fee`, `lines_added` hoặc `line_replaced`; đổi mẫu cùng giá thì tổng giữ nguyên) | `OrderStatusOverridden` (đổi trạng thái ngoài trình tự); `OrderAmountChangeRecorded`, `OrderCancellationRecorded`, `OrderRecipientChangeRecorded` (**`InTransactionEvent`**) |
+| Payment | `PaymentInstructed`, `PaymentCaptured` | `PaymentAuthorized` (cổng `CapturesLater`), `PaymentFailed`, `RefundCreated`, `RefundAwaitingPayout`, `RefundCompleted`; `LateTransferRecorded` (**`InTransactionEvent`**) |
+| Fulfillment | `ShipmentStatusChanged` (giao thành công: `to = delivered`) | `ShipmentCreated` |
+| Returns | `ReturnRequested`, `ReturnResolved` (mang `lines`) | `ReturnStatusChanged` |
+| Shared | `PageCacheTagsInvalidated` (thử nghiệm): lô tag vừa hết hiệu lực, plugin CDN nghe để xoá bản ở edge | `SettingChanged` (`Settings::set`/`forget`; giá trị `secret` không đi kèm) |
 
 ## 4. Hooks public
 
-Hook có ba loại: `filter` (sửa giá trị), `validate` (chặn thao tác, trả list lỗi), `slot` (giao diện). Loại `action` đã bỏ ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): việc "đã xảy ra" dùng Domain Event (§3). Hook chưa có plugin dùng mà trùng cơ chế khác đã gỡ; thêm lại khi có plugin thật cần ([plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)).
+Ba loại `filter`, `validate`, `slot` và luật chạy: [extension-model §4](extension-model.md). Việc "đã xảy ra" dùng Domain Event (§3). Hook chưa có plugin dùng mà trùng cơ chế khác đã gỡ; thêm lại khi có plugin thật cần ([plugin-system §10a](../05-plugin/plugin-system.md#10a-thiếu-điểm-mở-rộng--đề-xuất-sửa-core)).
 
 | Hook | Loại | Chạy trong transaction | Mục đích |
 |---|---|---|---|
@@ -185,10 +192,10 @@ Hook có ba loại: `filter` (sửa giá trị), `validate` (chặn thao tác, t
 | `vani.pricing.unit_costs` | filter | không | Giá vốn đơn vị theo variant id (vd. `vani.cost-price`). Từ 0.5.71, đọc theo lô trong transaction tạo đơn để chụp vào dòng đơn. Trả số nguyên không âm, bỏ khoá của SKU chưa có giá vốn. |
 | `vani.storefront.structured_data.product` | filter | không | Thêm khoá vào JSON-LD `Product` (`aggregateRating`, `review`) ở trang sản phẩm và `seo.json_ld` của Storefront API; tham số `(data, product)`; khoá Core dựng (`name`, `offers`…) không đổi được, lỗi listener bị bỏ qua. **Implemented** (tham chiếu `vani.product-reviews`) |
 | `vani.integration.order_payload` | filter | không | Bổ sung payload canonical gửi đối tác; tham số `(payload, OrderData)`; chỉ được **thêm** khoá. **Implemented** (0.3) |
-| `vani.admin.dashboard.tasks` | slot | 0.3.101 | Ô "Việc cần làm" đầu trang tổng quan; trả `list<{key, label, count, url, tone?, hint?, order?}>`. **Implemented** (Ordering, Returns, Fulfillment, Payment, Inventory) |
-| `vani.admin.order.sidebar` | slot | — | Panel trên trang đơn Admin; tham số `OrderDetail`, trả `{title, rows[{label, value}], link?, actions?}` — `actions` (0.3.96): `{key, label, url, data?, fields?, confirm?, tone?, primary?}`, hoặc `{key, label, copy}` để chép một chuỗi. `link` là `{label, url, new_tab?}`. **Implemented** (Payment, Fulfillment, Returns, Customer, Notification) |
-| `vani.admin.order.timeline` | slot | 0.3.96 | Sự kiện gộp vào lịch sử trang đơn Admin; tham số `OrderDetail`, trả `list<{ts, at, title, detail?, source?, kind?}>` — `kind` (`status`/`payment`/`shipping`/`note`/`other`, chưa phát hành) là nút lọc của lịch sử, thiếu → `other`; `source` = người hoặc nguồn đã làm (`staff`, `customer`, `system`, `carrier`… được đổi thành nhãn), không phải mã module. **Implemented** (Fulfillment `shipping`, Payment `payment`, `vani.einvoice` `payment`) |
-| `vani.admin.order.payment_methods` | slot | 0.3.96 | Nhãn cách thanh toán cho danh sách đơn; trả `array<mã, nhãn>`. **Implemented** (Payment) **Internal** từ 0.5.146: chỉ Payment góp (bảng nhãn, không phải phần mở rộng màn hình; Payment đứng sau Ordering). Cột, thao tác hàng loạt, công cụ tải file của danh sách đơn/sản phẩm — của module Core lẫn plugin — đi qua registry `AdminScreen` (§5; module Core: `moduleColumn/moduleActions/moduleTools`, 0.5.149). |
+| `vani.admin.dashboard.tasks` | slot | không | Ô "Việc cần làm" đầu trang tổng quan; trả `list<{key, label, count, url, tone?, hint?, order?}>`. **Implemented** (Ordering, Returns, Fulfillment, Payment, Inventory) |
+| `vani.admin.order.sidebar` | slot | không | Panel trên trang đơn Admin; tham số `OrderDetail`, trả `{title, rows[{label, value}], link?, actions?}` — `actions` (0.3.96): `{key, label, url, data?, fields?, confirm?, tone?, primary?}`, hoặc `{key, label, copy}` để chép một chuỗi. `link` là `{label, url, new_tab?}`. **Implemented** (Payment, Fulfillment, Returns, Customer, Notification) |
+| `vani.admin.order.timeline` | slot | không | Sự kiện gộp vào lịch sử trang đơn Admin; tham số `OrderDetail`, trả `list<{ts, at, title, detail?, source?, kind?}>` — `kind` (`status`/`payment`/`shipping`/`note`/`other`, chưa phát hành) là nút lọc của lịch sử, thiếu → `other`; `source` = người hoặc nguồn đã làm (`staff`, `customer`, `system`, `carrier`… được đổi thành nhãn), không phải mã module. **Implemented** (Fulfillment `shipping`, Payment `payment`, `vani.einvoice` `payment`) |
+| `vani.admin.order.payment_methods` | slot | không | Nhãn cách thanh toán cho danh sách đơn; trả `array<mã, nhãn>`. **Implemented** (Payment) **Internal** từ 0.5.146: chỉ Payment góp (bảng nhãn, không phải phần mở rộng màn hình; Payment đứng sau Ordering). Cột, thao tác hàng loạt, công cụ tải file của danh sách đơn/sản phẩm — của module Core lẫn plugin — đi qua registry `AdminScreen` (§5; module Core: `moduleColumn/moduleActions/moduleTools`, 0.5.149). |
 
 ### 4.1 Slot storefront (Implemented, khai báo ở `modules/Storefront/hooks.php`)
 
@@ -277,39 +284,75 @@ Tiền chỉ đổi qua `vani.service.checkout.totals`, `PricingStrategy`/bảng
 
 ## 5. Registry (qua `PluginServiceProvider`)
 
-| Registry | Ví dụ |
-|---|---|
-| `adminMenu()` | Mục menu Admin + permission — Implemented |
-| `adminMenuTab()` | Trang của plugin thành tab dưới mục menu có sẵn (`AdminNavigation::tab()`) — Implemented, chưa phát hành |
-| `operationTasks(list<OperationTask>)` | Tác vụ vận hành của plugin hiện ở Admin → Hệ thống → Tác vụ vận hành (lịch, lượt chạy gần nhất, chạy ngay); contract `Shared\Contracts\OperationTasks` — Implemented, chưa phát hành ([production §14](../18-operations/production.md#14-danh-mục-lệnh-vani)) |
-| `prunableModels(list<class-string<Model>>)` | Model của plugin cần dọn định kỳ: dùng `MassPrunable`/`Prunable` của Laravel, `model:prune` của Core (03:30) dọn khi plugin đang bật. Core module dùng `ModuleServiceProvider::prunableModels()` |
-| `adminPages($namespace, $path)` | Trang Inertia của plugin (`'Promotion::Rules/Index'`) — Implemented. Trang dùng `@admin/Components`, gồm `AdminButton`, `AdminPanel`, `PageHeader`, `DataTable`, `Pagination`, các ô chọn và hộp thoại dùng chung. Chỉ component dùng chung import `reka-ui` ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) |
-| `permissions()` | Khai báo permission — Implemented (gán vai trò mẫu bằng `presets`: `order_ops`, `marketing`, `content`, `analyst`) |
-| `settings()` | Khai báo cấu hình toàn cửa hàng → form tự sinh ở trang cấu hình của plugin (Admin → Plugin → `plugins/{plugin}/settings`); secret được mã hoá — Implemented |
-| `storefrontRoutes()` | Storefront API của plugin dưới `/api/storefront/v1/x/{slug}/…` (không ghi đè route Core) — Implemented (0.3.3) |
-| `accountPage(key, label, route)` | Mục menu tài khoản khách native trỏ tới trang của plugin — Implemented (0.3.9). Storefront ngoài đọc mục qua `GET /store` → `account_pages[{plugin, key, label, order}]` (0.5.163) |
-| `storefrontToast(key, message, type, duration)` | Khai báo toast storefront; JS của plugin phát `vani:toast` `{ id: '<plugin id>:<key>', params }`, theme hiện theo ngôn ngữ trang — Implemented (0.5.241, tham chiếu `vani.wishlist`). Cách dùng: [storefront §Toast](../14-storefront/storefront.md) |
-| `contentSources(script, connect)` | Khai origin HTTPS ngoài mà JS của plugin nạp hoặc gửi dữ liệu tới, để CSP của storefront cho phép; chỉ khi plugin đang bật, không áp cho Admin; ảnh, video, iframe HTTPS đã được phép sẵn — Implemented (tham chiếu `vani.tracking-pixels`). [security §5.1](../15-security/security.md) |
-| `storefrontPages(file, prefix, cacheable)` theo ngôn ngữ | `prefix` nhận mảng `['vi' => 'tin-tuc', 'en' => 'news']` → thêm `/en/news/…` (tên `storefront.en.p.{slug}.…`); chuỗi = chỉ ngôn ngữ mặc định. Sinh URL bằng `LocalizedUrls::route()` — Implemented (0.3.59, ADR-038) |
-| `storefrontPages()` + `storefrontViews()` | Trang native `/p/{slug}/…` trong layout theme; theme override view plugin tại `custom/theme/<theme>/plugins/{slug}/` — Implemented (0.3.3). `prefix:` (0.3.14): URL đẹp `/{prefix}/…` (vd. `/tin-tuc`), không trùng route Core (`StorefrontPrefixes::RESERVED`, arch test) hay plugin khác — tham chiếu `vani.cms`. `cacheable: true` (0.3.34): trang không phiên, CDN cache được ([storefront §5](../14-storefront/storefront.md)) |
-| Tiện ích cho plugin ([ADR-037](../19-adr/ADR-037-vani-helpers.md)) | Cấu hình: `Shared\Contracts\Settings`; tiền: `MoneyFormatter`; URL storefront: `LocalizedUrls::route()`, trong view Blade `vani_route()`; SĐT trong view: `vani_phone()`; số nguyên (điểm, số lượng): `MoneyFormatter::number()`, trong view `vani_number()`; ngày giờ theo múi giờ cửa hàng: `StoreClock::format()`, trong view `vani_date()`; ảnh: `Catalog\Contracts\MediaUrls`, cặp ảnh desktop/mobile theo lô: `Catalog\Contracts\ContentImages`; tài nguyên tĩnh và thông tin plugin: `$this->asset()` / `Extension\Contracts\PluginDirectory`; khách đang đăng nhập: `Storefront\Contracts\CurrentCart::customerId()`; nhân viên đang thao tác: `Identity\Contracts\CurrentStaff::id()` — Implemented |
-| Origin storefront ngoài (0.5.164, G35/G36) | `vanishop.storefront.url` / `.mode` (`VANI_STOREFRONT_URL`, `VANI_STOREFRONT_MODE`): URL tuyệt đối của mọi route `storefront.*` (Core và plugin, qua `route()`, `LocalizedUrls`) dùng origin storefront ngoài, cùng đường dẫn; `headless` → route web `storefront.*` trả 404 (`Shared\Http\Middleware\StorefrontWebMode`, cuối nhóm `web`). `Shared\Support\StorefrontOrigin`. Không phải hook — plugin không cần làm gì nếu sinh URL bằng route. **Implemented** |
-| `accountRoutes(file, segment)` | Trang plugin dưới `/tai-khoan/{segment}` (`/en/account/…`), bắt buộc đăng nhập — Implemented (0.3.76, tham chiếu `vani.wishlist`). Gắn menu bằng `accountPage()` |
-| `webhookRoutes()` | `/api/integrations/{slug}/…` — Implemented |
-| `adminRoutes()` | `/{đường dẫn Admin}/plugins/{slug}/…` (Inertia): Implemented |
-| `publishHooks(file)` | Plugin công bố hook cho plugin khác (cùng định dạng `hooks.php` của Core, tên bắt đầu bằng id plugin); plugin dùng khai `requires.plugins` — Implemented, tham chiếu `vani.bundles` |
-| `schedule(fn (Schedule $s) => …)` | Tác vụ định kỳ, chỉ chạy khi plugin bật ở ít nhất một phạm vi — Implemented (0.3) |
-| `NotificationCatalog::define()` (contract Notification) | Loại tin + biến + mẫu mặc định theo kênh; mẫu trong DB thắng — Implemented (0.3). `NotificationType::$relevance` (tuỳ chọn): class `RelevanceCheck`, Core gọi ngay trước mỗi lần gửi để bỏ tin không còn đúng; plugin: `vani.abandoned-cart`, `vani.wishlist`, `vani.loyalty` |
-| `adminFormSection(resource, key, label, fields, load, save)` | Phần form của plugin trên form tạo/sửa của Core (`product`); `save` trong transaction lưu của Core; input `extensions.<id-plugin-dạng-slug>.<key>.<field>` — Implemented (0.3.2) |
-| `adminColumn(resource, key, label, resolve)` | Cột trên danh sách (`product`, `order`, `customer`; từ 0.4.59: `shipment`, `return`, `payment`, `promotion`, `stock`, `price_list_item`), `resolve` nhận cả trang id — Implemented (0.3.2) |
-| `adminFilter(resource, key, label, options, apply)` | Bộ lọc danh sách, `apply` trả id thoả (giao nhau giữa các bộ lọc) — Implemented (0.3.2) |
-| `adminTool(resource, key, label, permission, handle, accept, maxKb, help, fields)` | Công cụ tải file ở đầu danh sách (`shipment`, `return`, `payment`, `promotion`, `stock`, `price_list_item`; từ 0.5.149 cả `order`…); Core kiểm quyền/file + audit — Implemented (0.4.59, EP v3 X1) |
-| `adminAction(resource, key, label, permission, handle, scope, fields)` | Nút trên trang chi tiết / chọn nhiều (danh sách đơn); Core kiểm tra quyền + audit — Implemented (0.3.2). Từ 0.5.203: nút chỉ hiện với nhân viên có `permission`; `fields` (`key, label, required?, placeholder?, max?, options?`) hỏi giá trị trước khi chạy, Core kiểm rồi truyền `handle(id, values)`, audit ghi giá trị (vd. cộng/trừ điểm khách của `vani.loyalty` trên trang khách) |
-| `adminTab(resource, key, label, rows)` | Tab nhãn/giá trị trên trang chi tiết (`order`, `customer`) — Implemented (0.3.2) |
-| `permission:` (tham số tuỳ chọn của `adminFormSection`/`adminColumn`/`adminFilter`/`adminTab`, 0.5.65) | Chỉ nhân viên có quyền mới thấy phần đó (vd. cột giá vốn); không có quyền thì phần form không bị validate/lưu. Plugin không tự kiểm `Gate` trong closure — Implemented |
-| `checkoutFields(list<FieldDefinition>)` | Trường khách nhập ở checkout (0.5.159, G25): kiểu string/text/int/bool/select/date, tối đa 20. Core kiểm `extra[<plugin id>][<khoá>]` theo khai báo khi đặt hàng, `quote` trả `extra_fields`, trang checkout Blade dựng ô nhập — không cần slot. Plugin lưu giá trị qua `vani.order.before_create`. Khoá không khai báo vẫn được chuyển tiếp như trước (plugin tự kiểm qua `vani.checkout.before_validate`, Implemented 0.3) — Implemented Từ 0.5.203: truyền **closure** nhận `CheckoutFieldContext` (khách đang đăng nhập, `Totals`) để ẩn trường (`[]`), đặt `help` và giới hạn `int` (`FieldDefinition::int(..., min, max)`) theo từng lần; quote, Blade, Storefront API (`extra_fields[].min/max`) và phép kiểm khi đặt hàng dùng cùng kết quả (`Checkout\Contracts\CheckoutFields`); closure lỗi → bỏ trường của plugin đó. Trường chỉ cần khi khách tích một ô: `->onlyWhen('<khoá ô bool cùng plugin>')`, API trả `extra_fields[].show_when`; chưa tích thì ô ẩn, không bắt buộc và không bị kiểm (giá trị gửi kèm vẫn chuyển tới plugin, plugin tự bỏ qua). |
+Danh sách đủ helper của `modules/Extension/PluginServiceProvider.php`; gọi trong `boot()`. Tất cả **Implemented**. Trừ khi ghi khác, phần đăng ký chỉ có hiệu lực khi plugin đang bật. `{slug}` là plugin id đổi `.` thành `-` (`vani.promotion-rules` → `vani-promotion-rules`). Nhãn truyền **khoá dịch**, Core dịch lúc hiển thị.
 
-Cột, thao tác hàng loạt và công cụ tải file của **module Core** trên danh sách của module khác (giá, tồn ở danh sách sản phẩm; vận đơn ở danh sách đơn) cũng đi qua registry này: `AdminScreen::moduleColumn/moduleActions/moduleTools` (0.5.149, thay các slot `vani.admin.{order,product}.list_*`/`bulk_actions`). Phần của module luôn bật, đứng trước phần của plugin; cột có thêm `edit_values`/`urls` (ô sửa nhanh, liên kết theo dòng), thao tác dùng route riêng của module. Thẻ số liệu trên trang chi tiết của module khác đi qua `AdminScreen::moduleInsights` (chưa phát hành): `Closure(int $id): list<Metric|Series>`, đọc bằng `insights($resource, $id)`, trang tải sau khung (Ordering góp "Đã bán / Doanh thu 30 ngày" cho trang sửa sản phẩm). Plugin không dùng các method này (dùng `adminColumn`/`adminAction`/`adminTool`).
+### 5.1 Hợp đồng, hook, event
+
+| Helper | Tác dụng |
+|---|---|
+| `contribute($tag, $implementation)` | Góp implementation cho extension contract (§1). `$tag` là hằng `TAG` của interface |
+| `onFilter` / `onValidate` / `onSlot($hook, $callback, $priority = 100)` | Nghe hook public (§4) |
+| `onEvent($event, $handler)` | Nghe domain event (§3). `$handler`: closure, class có `handle($event)`, hoặc `[class, method]` |
+| `publishHooks($file)` | Công bố hook cho plugin khác: cùng định dạng `hooks.php` của Core, tên bắt đầu bằng id plugin; plugin dùng khai `requires.plugins`. Tham chiếu `vani.bundles` |
+
+### 5.2 Cấu hình và quyền
+
+| Helper | Tác dụng |
+|---|---|
+| `settings($definitions, $presets = [])` | Khai cấu hình toàn cửa hàng (`key`, `label`, `type`, `default`, `options`, `help`, `rules`) → trang cấu hình của plugin sinh form. Kiểu: `string`, `secret` (mã hoá), `text`, `rich_text`, `int`, `money`, `bool`, `select`, `media`. Đọc bằng `Settings::get($pluginId, $key, $default)`. Tự đăng ký quyền `settings.plugin.<plugin id>`; `$presets` là vai trò mẫu được sửa |
+| `storefrontSettings($keys)` | Cài đặt (đã khai ở `settings()`) mà storefront ngoài được đọc: `GET /store` → `plugins.<plugin id>`. Không nhận kiểu `secret`, `media`. Plugin đang bật có `storefrontRoutes()`, `storefrontPages()`, slot `vani.storefront.*` hay `StorefrontEnricher` luôn có mặt ở `plugins` (cài đặt rỗng) để headless biết tính năng nào đang bật |
+| `permissions($permissions, $presets = [])` | Khai quyền vào `PermissionRegistry`; `$presets`: `order_ops`, `marketing`, `content`, `analyst` |
+
+### 5.3 Admin
+
+| Helper | Tác dụng |
+|---|---|
+| `adminRoutes($file)` | Route `/{đường dẫn Admin}/plugins/{slug}/…`, tên `admin.plugins.{slug}.…`; plugin tắt → 404 |
+| `adminPages($namespace, $path)` | Trang Inertia của plugin (`'Promotion::Rules/Index'`). Trang dùng `@admin/Components`, gồm `AdminButton`, `AdminPanel`, `PageHeader`, `DataTable`, `Pagination`, các ô chọn và hộp thoại dùng chung. Chỉ component dùng chung import `reka-ui` ([ADR-039](../19-adr/ADR-039-admin-ui-reka.md)) |
+| `adminMenu($key, $label, $route, $permission, $order = 900, $group)` | Mục menu, ẩn khi thiếu quyền. `$group`: `sales`, `catalog`, `customers`, `marketing`, `content`, `system`, mặc định `extensions` ("Mở rộng"); `$order` chỉ xếp trong nhóm |
+| `adminMenuTab($menuKey, $key, $label, $route, $permission, $order, $routes)` | Trang của plugin thành **tab** dưới mục menu có sẵn (vd. `vani.warehouse` dưới `inventory`). Thanh tab hiện khi mục có từ 2 tab xem được. `$routes`: mẫu tên route thuộc tab, mặc định suy từ `$route` (`x.index` → `x.*`) |
+| `adminFormSection($resource, $key, $label, $fields, $load, $save)` | Phần form của plugin trên form tạo/sửa của Core (`product`, `category`, `brand`, `collection`); `save` trong transaction lưu của Core; input `extensions.<id-plugin-dạng-slug>.<key>.<field>` (0.3.2) |
+| `adminColumn($resource, $key, $label, $resolve)` | Cột trên danh sách (`product`, `order`, `customer`, `shipment`, `return`, `payment`, `promotion`, `stock`, `price_list_item`); `resolve` nhận id của cả trang |
+| `adminFilter($resource, $key, $label, $options, $apply)` | Bộ lọc danh sách (như `adminColumn`, thêm `variant`); `apply` trả id thoả, nhiều bộ lọc thì lấy phần giao |
+| `adminAction($resource, $key, $label, $permission, $handle, $scope, $confirm, $order, $fields)` | Nút trên trang chi tiết / chọn nhiều (danh sách đơn); Core kiểm tra quyền + audit (0.3.2). Từ 0.5.203: nút chỉ hiện với nhân viên có `permission`; `fields` (`key, label, required?, placeholder?, max?, options?`) hỏi giá trị trước khi chạy, Core kiểm rồi truyền `handle(id, values)`, audit ghi giá trị (vd. cộng/trừ điểm khách của `vani.loyalty` trên trang khách) |
+| `adminTool($resource, $key, $label, $permission, $handle, $accept, $maxKb, $help, $fields)` | Công cụ tải file ở đầu danh sách (`shipment`, `return`, `payment`, `promotion`, `stock`, `price_list_item`, `order`); Core kiểm quyền, file và ghi audit |
+| `adminTab($resource, $key, $label, $rows)` | Tab nhãn/giá trị trên trang chi tiết (`order`, `customer`, `return`, `campaign`) |
+
+`$permission` tuỳ chọn của `adminFormSection`, `adminColumn`, `adminFilter`, `adminTab`: chỉ nhân viên có quyền mới thấy phần đó; không có quyền thì phần form không bị kiểm hay lưu. Plugin không tự kiểm `Gate` trong closure.
+
+### 5.4 Storefront
+
+Tính năng storefront có API trước, trang Blade sau ([plugin-system §10b](../05-plugin/plugin-system.md#10b-storefront-api-first-cho-plugin-adr-044)).
+
+| Helper | Tác dụng |
+|---|---|
+| `storefrontRoutes($file)` | Storefront API `/api/storefront/v1/x/{slug}/…`, tên `api.storefront.x.{slug}.…`, cùng middleware với API của Core; plugin tắt → 404. Khách đăng nhập luôn được nhận diện; bắt buộc đăng nhập thì thêm `vani.customer` trong file route. GET chạy trong phạm vi chỉ đọc của Core (giỏ, khuyến mãi, voucher tra một lần mỗi request) nên không được ghi giỏ hay khuyến mãi |
+| `storefrontPages($file, $prefix = null, $cacheable = false)` | Trang Blade `/p/{slug}/…` trong layout theme. `$prefix`: URL đẹp (`tin-tuc`), hoặc theo ngôn ngữ (`['vi' => 'tin-tuc', 'en' => 'news']` → thêm `/en/news/…`); chuỗi = chỉ ngôn ngữ mặc định; không trùng route Core (`StorefrontPrefixes::RESERVED`) hay plugin khác. `$cacheable: true`: trang không phiên, CDN cache được ([storefront §5](../14-storefront/storefront.md)). `VANI_STOREFRONT_MODE=headless`: trang trả 404, URL trỏ sang storefront ngoài |
+| `storefrontViews($path, $namespace)` | View của plugin; theme override tại `custom/theme/<theme>/plugins/{slug}/` |
+| `accountRoutes($file, $segment)` | Trang plugin dưới `/tai-khoan/{segment}` (`/en/account/…`), bắt buộc đăng nhập (0.3.76, tham chiếu `vani.wishlist`). Gắn menu bằng `accountPage()` |
+| `accountPage($key, $label, $route, $order = 500)` | Mục menu tài khoản khách native trỏ tới trang của plugin (0.3.9). Storefront ngoài đọc mục qua `GET /store` → `account_pages[{plugin, key, label, order}]` (0.5.163) |
+| `checkoutFields($fields)` | Trường khách nhập ở checkout (0.5.159, G25): kiểu string/text/int/bool/select/date, tối đa 20. Core kiểm `extra[<plugin id>][<khoá>]` theo khai báo khi đặt hàng, `quote` trả `extra_fields`, trang checkout Blade dựng ô nhập — không cần slot. Plugin lưu giá trị qua `vani.order.before_create`. Khoá không khai báo vẫn được chuyển tiếp như trước (plugin tự kiểm qua `vani.checkout.before_validate`). Từ 0.5.203: truyền **closure** nhận `CheckoutFieldContext` (khách đang đăng nhập, `Totals`) để ẩn trường (`[]`), đặt `help` và giới hạn `int` (`FieldDefinition::int(..., min, max)`) theo từng lần; quote, Blade, Storefront API (`extra_fields[].min/max`) và phép kiểm khi đặt hàng dùng cùng kết quả (`Checkout\Contracts\CheckoutFields`); closure lỗi → bỏ trường của plugin đó. Trường chỉ cần khi khách tích một ô: `->onlyWhen('<khoá ô bool cùng plugin>')`, API trả `extra_fields[].show_when`; chưa tích thì ô ẩn, không bắt buộc và không bị kiểm (giá trị gửi kèm vẫn chuyển tới plugin, plugin tự bỏ qua). |
+| `storefrontToast($key, $message, $type, $duration)` | Khai báo toast storefront; JS của plugin phát `vani:toast` `{ id: '<plugin id>:<key>', params }`, theme hiện theo ngôn ngữ trang (0.5.241, tham chiếu `vani.wishlist`). Cách dùng: [storefront §Toast](../14-storefront/storefront.md) |
+| `contentSources($script, $connect = [])` | Khai origin HTTPS ngoài mà JS của plugin nạp hoặc gửi dữ liệu tới, để CSP của storefront cho phép; chỉ khi plugin đang bật, không áp cho Admin; ảnh, video, iframe HTTPS đã được phép sẵn (tham chiếu `vani.tracking-pixels`). [security §5.1](../15-security/security.md) |
+| `pageCacheModels($models, $tags = null)` | Model có dữ liệu hiện trên trang công khai: lưu hoặc xoá bản ghi thì cache trang hết hiệu lực (~1 phút, [ADR-051](../19-adr/ADR-051-tagged-page-cache.md)). Mặc định xoá mọi trang; `$tags` trả tag riêng để xoá hẹp hơn |
+
+### 5.5 Tác vụ nền, dữ liệu, tài nguyên
+
+| Helper | Tác dụng |
+|---|---|
+| `schedule(fn (Schedule $s) => …)` | Tác vụ định kỳ |
+| `operationTasks([new OperationTask(…)])` | Đưa lệnh vận hành của plugin lên Admin → Hệ thống → Tác vụ vận hành: lịch, lượt chạy gần nhất, lịch sử, nút "Chạy ngay". `run`: `RUN_BACKGROUND` (mặc định, queue `bulk`, tối đa 600 giây) hoặc `RUN_NOW` (trong request, tối đa 30 giây); `unlimited: true` chỉ cho tác vụ ngầm không có lịch. Không khai lệnh quản trị hay lệnh cần tham số nhập tay ([production §14](../18-operations/production.md#14-danh-mục-lệnh-vani)) |
+| `prunableModels([Model::class])` | Model dùng `MassPrunable`/`Prunable` của Laravel; `model:prune` của Core (03:30) dọn. Không tự viết lệnh `vani:*:prune` |
+| `webhookRoutes($file)` | `/api/integrations/{slug}/…`. **Luôn đăng ký**, kể cả khi plugin tắt: plugin tự kiểm tra |
+| `migrations($path)`, `translations($path, $namespace)` | Nạp migration, bản dịch; không phụ thuộc trạng thái bật |
+| `asset($path)`, `pluginPath($path)` | URL tài nguyên tĩnh; đường dẫn trong thư mục plugin |
+
+### 5.6 Liên quan
+
+- **Loại tin nhắn** đăng ký qua contract `NotificationCatalog::define()`, không qua helper. Loại tin + biến + mẫu mặc định theo kênh; mẫu trong DB thắng (0.3). `NotificationType::$relevance` (tuỳ chọn): class `RelevanceCheck`, Core gọi ngay trước mỗi lần gửi để bỏ tin không còn đúng; plugin: `vani.abandoned-cart`, `vani.wishlist`, `vani.loyalty`
+- **Tiện ích** ([ADR-037](../19-adr/ADR-037-vani-helpers.md)). Cấu hình: `Shared\Contracts\Settings`; tiền: `MoneyFormatter`; URL storefront: `LocalizedUrls::route()`, trong view Blade `vani_route()`; SĐT trong view: `vani_phone()`; số nguyên (điểm, số lượng): `MoneyFormatter::number()`, trong view `vani_number()`; ngày giờ theo múi giờ cửa hàng: `StoreClock::format()`, trong view `vani_date()`; ảnh: `Catalog\Contracts\MediaUrls`, cặp ảnh desktop/mobile theo lô: `Catalog\Contracts\ContentImages`; tài nguyên tĩnh và thông tin plugin: `$this->asset()` / `Extension\Contracts\PluginDirectory`; khách đang đăng nhập: `Storefront\Contracts\CurrentCart::customerId()`; nhân viên đang thao tác: `Identity\Contracts\CurrentStaff::id()`
+- **Storefront ngoài.** `vanishop.storefront.url` / `.mode` (`VANI_STOREFRONT_URL`, `VANI_STOREFRONT_MODE`): URL tuyệt đối của mọi route `storefront.*` (Core và plugin, qua `route()`, `LocalizedUrls`) dùng origin storefront ngoài, cùng đường dẫn; `headless` → route web `storefront.*` trả 404 (`Shared\Http\Middleware\StorefrontWebMode`, cuối nhóm `web`). `Shared\Support\StorefrontOrigin`. Không phải hook — plugin không cần làm gì nếu sinh URL bằng route.
+- **Module Core.** Cột, thao tác hàng loạt và công cụ tải file của **module Core** trên danh sách của module khác (giá, tồn ở danh sách sản phẩm; vận đơn ở danh sách đơn) cũng đi qua registry này: `AdminScreen::moduleColumn/moduleActions/moduleTools` (0.5.149, thay các slot `vani.admin.{order,product}.list_*`/`bulk_actions`). Phần của module luôn bật, đứng trước phần của plugin; cột có thêm `edit_values`/`urls` (ô sửa nhanh, liên kết theo dòng), thao tác dùng route riêng của module. Thẻ số liệu trên trang chi tiết của module khác đi qua `AdminScreen::moduleInsights` (chưa phát hành): `Closure(int $id): list<Metric|Series>`, đọc bằng `insights($resource, $id)`, trang tải sau khung (Ordering góp "Đã bán / Doanh thu 30 ngày" cho trang sửa sản phẩm). Plugin không dùng các method này (dùng `adminColumn`/`adminAction`/`adminTool`).
 
 ## 6. Dữ liệu của plugin
 
