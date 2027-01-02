@@ -15,6 +15,8 @@ return [
     ],
     'customer_service_provider' => [
         'anonymise_customers_deletion_requests' => 'Ẩn danh hoá khách hàng theo yêu cầu xoá',
+        'customer_list' => 'Danh sách khách hàng',
+        'customer_groups' => 'Nhóm khách hàng',
         'customers' => 'Khách hàng',
         'export_customer_personal_data' => 'Xuất dữ liệu cá nhân của khách ra file',
         'manage_customer_groups_assign_groups' => 'Quản lý nhóm khách và gán nhóm/tag cho khách',
@@ -87,9 +89,5 @@ return [
     'operations' => [
         'replay' => ['label' => 'Chuyển nốt dữ liệu hồ sơ đã gộp', 'description' => 'Chuyển điểm, voucher, lượt dùng mã còn kẹt ở hồ sơ khách đã gộp sang hồ sơ được giữ, và huỷ phần của khách đã ẩn danh. Hằng đêm xét 7 ngày qua; chạy ngay xét 90 ngày.'],
         'prune_tokens' => ['label' => 'Dọn phiên đăng nhập hết hạn', 'description' => 'Xoá mã đăng nhập API của khách đã hết hạn hơn 24 giờ. Không đăng xuất phiên còn hạn.'],
-    ],
-    'tabs' => [
-        'customers_customers' => 'Khách hàng',
-        'customers_groups' => 'Nhóm khách hàng',
     ],
 ];

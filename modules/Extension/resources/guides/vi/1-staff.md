@@ -62,7 +62,7 @@ Khách mở link, xem món rồi tự bấm thêm vào giỏ và tự đặt. Li
 
 ### Tìm nhóm khách để chăm sóc
 
-Ở **Khách hàng**, lọc theo số đơn, tổng chi tiêu và lần mua gần nhất, rồi lưu bộ lọc để dùng lại. Ví dụ "Số đơn từ 2" cùng "Quá 90 ngày chưa mua lại" là khách quen đã lâu không quay lại; danh sách tự cập nhật mỗi lần mở. Tổng chi tiêu không tính đơn huỷ và không trừ tiền đã hoàn.
+Ở **Khách hàng → Danh sách khách hàng**, lọc theo số đơn, tổng chi tiêu và lần mua gần nhất, rồi lưu bộ lọc để dùng lại. Ví dụ "Số đơn từ 2" cùng "Quá 90 ngày chưa mua lại" là khách quen đã lâu không quay lại; danh sách tự cập nhật mỗi lần mở. Tổng chi tiêu không tính đơn huỷ và không trừ tiền đã hoàn.
 
 ## 3. Đơn COD — từ đặt hàng đến thu tiền
 

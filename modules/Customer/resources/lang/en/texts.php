@@ -15,6 +15,8 @@ return [
     ],
     'customer_service_provider' => [
         'anonymise_customers_deletion_requests' => 'Anonymise customers on deletion requests',
+        'customer_list' => 'Customer list',
+        'customer_groups' => 'Customer groups',
         'customers' => 'Customers',
         'export_customer_personal_data' => 'Export a customer’s personal data to a file',
         'manage_customer_groups_assign_groups' => 'Manage customer groups and assign groups/tags to customers',
@@ -87,9 +89,5 @@ return [
     'operations' => [
         'replay' => ['label' => 'Finish moving merged profiles', 'description' => 'Moves points, vouchers and code usage left on merged customer profiles to the kept profile, and clears what remains for anonymised customers. Nightly runs cover the last 7 days; run now covers 90 days.'],
         'prune_tokens' => ['label' => 'Prune expired sign-ins', 'description' => 'Deletes customer API sign-in tokens that expired more than 24 hours ago. Active sessions stay signed in.'],
-    ],
-    'tabs' => [
-        'customers_customers' => 'Customers',
-        'customers_groups' => 'Customer groups',
     ],
 ];

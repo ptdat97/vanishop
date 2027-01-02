@@ -143,9 +143,9 @@ final class CustomerServiceProvider extends ModuleServiceProvider
         $permissions->register('customers.export', 'customer::texts.customer_service_provider.export_customer_personal_data');
         $permissions->register('customers.segment', 'customer::texts.customer_service_provider.manage_customer_groups_assign_groups', [PermissionRegistry::PRESET_MARKETING]);
 
-        $navigation->add('customers', 'customer::texts.customer_service_provider.customers', 'admin.customers.index', 'customers.view', 110);
-        $navigation->tab('customers', 'customers', 'customer::texts.tabs.customers_customers', 'admin.customers.index', 'customers.view', 10);
-        $navigation->tab('customers', 'groups', 'customer::texts.tabs.customers_groups', 'admin.customer-groups.index', 'customers.view', 20);
+        $navigation->group('customers', 'customer::texts.customer_service_provider.customers', 110);
+        $navigation->add('customers', 'customer::texts.customer_service_provider.customer_list', 'admin.customers.index', 'customers.view', 10, group: 'customers');
+        $navigation->add('customer-groups', 'customer::texts.customer_service_provider.customer_groups', 'admin.customer-groups.index', 'customers.view', 20, group: 'customers');
 
         // Phiên khách = personal access token của Sanctum (ADR-057): Bearer, hoặc token trong phiên web cùng nguồn (ADR-044).
         Relation::morphMap(['customer' => Customer::class]);

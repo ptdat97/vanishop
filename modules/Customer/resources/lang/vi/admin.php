@@ -33,7 +33,7 @@ return [
         'customer' => 'Khách',
         'customer_groups' => 'Nhóm khách',
         'customer_tag' => 'Tag khách hàng',
-        'customers' => 'Khách hàng',
+        'customers' => 'Danh sách khách hàng',
         'group' => 'Nhóm',
         'guest' => 'Khách vãng lai',
         'last_order' => 'Mua gần nhất',

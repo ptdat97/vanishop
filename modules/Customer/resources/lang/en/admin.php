@@ -33,7 +33,7 @@ return [
         'customer' => 'Customer',
         'customer_groups' => 'Customer groups',
         'customer_tag' => 'Customer tag',
-        'customers' => 'Customers',
+        'customers' => 'Customer list',
         'group' => 'Group',
         'guest' => 'Guest',
         'last_order' => 'Last order',

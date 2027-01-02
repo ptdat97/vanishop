@@ -21,14 +21,13 @@ it('mặc định tắt: nhân viên không có customers.view không mở đư�
     $this->get('/admin/customers')->assertForbidden();
 });
 
-it('bật: nhân viên thấy mục Khách hàng với đủ tab, không có thêm quyền nào khác', function () {
+it('bật: nhân viên thấy mục Khách hàng với đủ các trang con, không có thêm quyền nào khác', function () {
     app(Settings::class)->set('core', SharedCustomerViewAuthorizer::SETTING, true);
     $staff = StaffUser::factory()->withPermissions(['admin.access', 'storefront.cart_links'])->create();
     $this->actingAs($staff, 'staff');
 
     $this->get('/admin/customers')->assertOk()->assertInertia(fn (Assert $page) => $page
-        ->where('navigation', fn (mixed $items) => collect($items)->pluck('key')->contains('customers'))
-        ->where('navigationTabs.tabs', fn (mixed $tabs) => collect($tabs)->pluck('key')->all() === ['customers', 'groups', 'cart-links']));
+        ->where('navigation', fn (mixed $items) => collect($items)->where('group', 'customers')->pluck('key')->values()->all() === ['customers', 'customer-groups', 'cart-links']));
     foreach (['customers.pii', 'customers.merge', 'customers.export', 'orders.view'] as $permission) {
         expect($staff->can($permission))->toBeFalse($permission);
     }

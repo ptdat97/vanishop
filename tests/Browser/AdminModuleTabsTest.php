@@ -4,21 +4,36 @@ use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 
 /*
 | Thanh tab trang con (AdminNavigation::tab): layout vẽ ở đầu trang, tab đang mở có aria-current, sidebar sáng mục chứa
-| trang kể cả khi đường dẫn khác mục menu (Nhóm khách hàng → Khách hàng); bấm tab chuyển trang. Trang tạo/sửa không có
+| trang kể cả khi đường dẫn khác mục menu (Vai trò → Nhân viên); bấm tab chuyển trang. Trang tạo/sửa không có
 | thanh tab: quay lại bằng mũi tên ở PageHeader, lưu bằng FormSaveBar.
 */
 
-it('Nhóm khách hàng: tab đang mở, sidebar sáng "Khách hàng", bấm tab về danh sách khách', function () {
-    $this->actingAs(T::staff(['admin.access', 'customers.view']), 'staff');
+it('Vai trò: tab đang mở, sidebar sáng "Nhân viên", bấm tab về danh sách nhân viên', function () {
+    $this->actingAs(T::staff(['admin.access', 'staff.manage']), 'staff');
+
+    $page = visit('/admin/staff/roles')
+        ->assertPresent('[data-module-tab="roles"][aria-current="page"]')
+        ->assertPresent('#admin-navigation a[aria-current="page"][href$="/admin/staff"]');
+
+    $page->click('[data-module-tab="staff"]')
+        ->assertPathIs('/admin/staff')
+        ->assertPresent('[data-module-tab="staff"][aria-current="page"]')
+        ->assertNoJavaScriptErrors();
+});
+
+it('nhóm Khách hàng trên sidebar tự mở ở trang con và chỉ sáng đúng trang đang xem', function () {
+    $this->actingAs(T::staff(['admin.access', 'customers.view', 'storefront.cart_links']), 'staff');
 
     $page = visit('/admin/customer-groups')
-        ->assertPresent('[data-module-tab="groups"][aria-current="page"]')
-        ->assertPresent('#admin-navigation a[aria-current="page"][href$="/admin/customers"]');
+        ->assertNotPresent('[data-module-tabs]')
+        ->assertVisible('#nav-group-customers a[aria-current="page"][href$="/admin/customer-groups"]')
+        ->assertNotPresent('#nav-group-customers a[aria-current="page"][href$="/admin/customers"]');
 
-    $page->click('[data-module-tab="customers"]')
-        ->assertPathIs('/admin/customers')
-        ->assertPresent('[data-module-tab="customers"][aria-current="page"]')
+    $page->click('#nav-group-customers a[href$="/admin/storefront/cart-links"]')
+        ->assertPathIs('/admin/storefront/cart-links')
+        ->assertVisible('#nav-group-customers a[aria-current="page"][href$="/admin/storefront/cart-links"]')
         ->assertNoJavaScriptErrors();
+    $page->screenshot(filename: 'admin-customers-group');
 });
 
 it('mục chỉ có một trang không có thanh tab', function () {
