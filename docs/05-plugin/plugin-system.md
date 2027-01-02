@@ -315,4 +315,12 @@ Thao tác `PATCH`/`PUT` nhận ảnh: khai thêm `post` cùng path, multipart, `
 
 **Schema dữ liệu `extensions` (G47).** Plugin có `StorefrontEnricher` công bố hình dạng `extensions.<plugin id>` của từng tài nguyên: `openapi.json` khai `components.schemas["extension.<resource>"]` (`product`, `product_card`, `cart`, `order`, `brand`, `category`, `collection`, `store`) với `$ref` tới file trong `schemas/extensions/`; plugin không có route API đặt `paths: {}`. `StorefrontEnricherContract::define()` đối chiếu dữ liệu thật với schema ở chế độ đóng, nên phần tử mẫu phải làm enricher trả dữ liệu (tạo cài đặt, bản ghi trong closure `items`). Map theo id (vd. `low_stock`) khai bằng `additionalProperties`. Arch test `StorefrontApiFirstTest` đỏ khi enricher thiếu schema, schema thừa, hoặc enricher chưa chạy bộ contract test.
 
+**Ghép vào tài liệu chung ([ADR-065](../19-adr/ADR-065-unified-storefront-api.md)).** `php artisan vani:api:spec <file>` ghép `openapi.json` của plugin vào OpenAPI của Core:
+
+- Đường dẫn của plugin vào `paths`; schema có tên `<slug>.<đường dẫn trong schemas/>`, ví dụ `vani-wishlist.items`.
+- `block.<type>` và `extension.<resource>` vào đúng chỗ Core đánh dấu `x-vani-slot` trong schema. Tài nguyên mới nhận dữ liệu plugin thì thêm dấu này ở schema của Core.
+- Lệnh báo lỗi khi trùng đường dẫn, trùng loại khối, tài nguyên không có chỗ nhận, hoặc `$ref` hỏng.
+
+Đổi `openapi.json` hoặc `schemas/` của Core hay plugin thì chạy `php artisan vani:api:spec custom/plugin/api/storefront-v1.json` rồi commit ở repo plugin. `custom/plugin/tests/Architecture/StorefrontApiSpecTest.php` đỏ khi file cũ và liệt kê phần phá vỡ.
+
 Arch test `tests/Architecture/StorefrontApiFirstTest.php` đỏ khi plugin có `storefrontRoutes()` mà thiếu `openapi.json` hoặc test không gọi hai hàm trên, và đỏ khi plugin khai báo `storefrontPages()`/`accountRoutes()` mà không có `storefrontRoutes()`. Ngoại lệ ghi kèm lý do trong `PLUGIN_PAGES_WITHOUT_API`; hiện không có mục nào. Plugin không có trang (vd. `vani.tracking-pixels` chỉ chèn script) không thuộc diện này.

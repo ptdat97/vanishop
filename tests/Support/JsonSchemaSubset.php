@@ -13,12 +13,14 @@ use InvalidArgumentException;
  * một nhánh — vd. khối trang chủ theo `type`), not (vd. nhánh mặc định cho loại khối Core không biết). Từ khoá ngoài tập này → lỗi, để schema không âm thầm
  * dùng tính năng mà test không kiểm.
  *
+ * `x-vani-slot` chỉ đánh dấu chỗ plugin gắn dữ liệu khi ghép tài liệu (ADR-065), không kiểm gì.
+ *
  * `$closed`: object có `properties` mà không khai `additionalProperties` thì trường ngoài `properties` là lỗi
  * ("không được mô tả") — response thật không được có trường mà hợp đồng không ghi (G17).
  */
 final class JsonSchemaSubset
 {
-    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf', 'oneOf', 'not'];
+    private const KEYWORDS = ['$schema', '$id', 'title', 'description', 'type', 'required', 'properties', 'additionalProperties', 'items', 'enum', 'const', 'pattern', 'minimum', 'maxLength', 'format', '$ref', 'anyOf', 'oneOf', 'not', 'x-vani-slot'];
 
     /**
      * @return list<string> lỗi; rỗng = hợp lệ

@@ -1,6 +1,7 @@
 # ADR-030 — Bề mặt mở rộng v2: plugin bổ sung capability qua registry có kiểu
 
 - Trạng thái: Accepted · Ngày: 2026-10-02 · Người quyết định: Owner
+- Sửa đổi bởi: [ADR-065](ADR-065-unified-storefront-api.md) — §4.B: client gọi theo tên tính năng thay cho id plugin (chưa code).
 - Mở rộng: [ADR-004](ADR-004-extension-points.md), [ADR-029](ADR-029-commerce-microkernel.md). Liên quan: [ADR-025](ADR-025-native-storefront-ssr-slots.md), [ADR-027](ADR-027-plugin-data-no-core-columns.md).
 - Tài liệu gốc: `docs/04-extension/extension-surface-v2.md` (đã gỡ khỏi docs 2026-11-18 — xem lịch sử git); danh mục hiện hành: [extension-point-catalog](../04-extension/extension-point-catalog.md).
 

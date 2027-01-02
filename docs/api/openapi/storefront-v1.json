@@ -3,7 +3,7 @@
     "info": {
         "title": "VaniShop Storefront API",
         "version": "1",
-        "description": "Hợp đồng của mọi tính năng storefront (ADR-044): storefront Blade, app, Zalo Mini App, headless dùng chung. Chi tiết tham số và quy tắc: docs/06-api/api.md §3. Response khớp các schema tham chiếu — kiểm bằng modules/Storefront/Tests/Feature/StorefrontApiContractTest.php trên response thật. Route API của plugin (`/x/<plugin>/…`) do plugin mô tả."
+        "description": "Hợp đồng của mọi tính năng storefront (ADR-044): storefront Blade, app, Zalo Mini App, headless dùng chung. Chi tiết tham số và quy tắc: docs/06-api/api.md §3. Response khớp các schema tham chiếu — kiểm bằng modules/Storefront/Tests/Feature/StorefrontApiContractTest.php trên response thật. Phần của plugin nằm trong `openapi.json` của từng plugin; `php artisan vani:api:spec` ghép tất cả thành một tài liệu tự chứa cho client (ADR-065)."
     },
     "servers": [
         {

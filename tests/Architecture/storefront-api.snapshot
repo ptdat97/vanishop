@@ -5897,9 +5897,449 @@ GET /pages/home security[none,customerBearer,firstPartySession]
   200
     $: object
     $.data: array|null
-    $.data[]: object
-    $.data[].data: object
-    $.data[].type: string
+    $.data[]: any
+    $.data[]^brand_grid: object
+    $.data[]^brand_grid.data: object
+    $.data[]^brand_grid.data.brands: array
+    $.data[]^brand_grid.data.brands[]: object
+    $.data[]^brand_grid.data.brands[].code: string
+    $.data[]^brand_grid.data.brands[].description: string|null
+    $.data[]^brand_grid.data.brands[].id: integer
+    $.data[]^brand_grid.data.brands[].logo_srcset: string optional
+    $.data[]^brand_grid.data.brands[].logo_url: string|null
+    $.data[]^brand_grid.data.brands[].name: string
+    $.data[]^brand_grid.data.brands[].slug: string
+    $.data[]^brand_grid.data.title: string
+    $.data[]^brand_grid.type: string const["brand_grid"]
+    $.data[]^cms_latest_posts: object
+    $.data[]^cms_latest_posts.data: object
+    $.data[]^cms_latest_posts.data.posts: array
+    $.data[]^cms_latest_posts.data.posts[]: object
+    $.data[]^cms_latest_posts.data.posts[].category: object|null
+    $.data[]^cms_latest_posts.data.posts[].category.description: string|null optional
+    $.data[]^cms_latest_posts.data.posts[].category.description_html: string optional
+    $.data[]^cms_latest_posts.data.posts[].category.meta_description: string|null optional
+    $.data[]^cms_latest_posts.data.posts[].category.meta_title: string|null optional
+    $.data[]^cms_latest_posts.data.posts[].category.name: string
+    $.data[]^cms_latest_posts.data.posts[].category.slug: string
+    $.data[]^cms_latest_posts.data.posts[].category.url: string
+    $.data[]^cms_latest_posts.data.posts[].cover_height: integer|null optional
+    $.data[]^cms_latest_posts.data.posts[].cover_srcset: string|null optional
+    $.data[]^cms_latest_posts.data.posts[].cover_url: string|null optional
+    $.data[]^cms_latest_posts.data.posts[].cover_width: integer|null optional
+    $.data[]^cms_latest_posts.data.posts[].excerpt: string|null optional
+    $.data[]^cms_latest_posts.data.posts[].published_at: string|null (date-time)
+    $.data[]^cms_latest_posts.data.posts[].published_date: string|null optional
+    $.data[]^cms_latest_posts.data.posts[].slug: string
+    $.data[]^cms_latest_posts.data.posts[].title: string
+    $.data[]^cms_latest_posts.data.posts[].url: string
+    $.data[]^cms_latest_posts.data.title: string
+    $.data[]^cms_latest_posts.type: string const["cms_latest_posts"]
+    $.data[]^extras_category_tiles: object
+    $.data[]^extras_category_tiles.data: object
+    $.data[]^extras_category_tiles.data.layout: string enum[rail,grid,mosaic]
+    $.data[]^extras_category_tiles.data.tiles: array
+    $.data[]^extras_category_tiles.data.tiles[]: object
+    $.data[]^extras_category_tiles.data.tiles[].children: array
+    $.data[]^extras_category_tiles.data.tiles[].children[]: object
+    $.data[]^extras_category_tiles.data.tiles[].children[].id: integer
+    $.data[]^extras_category_tiles.data.tiles[].children[].name: string
+    $.data[]^extras_category_tiles.data.tiles[].children[].slug: string
+    $.data[]^extras_category_tiles.data.tiles[].id: integer
+    $.data[]^extras_category_tiles.data.tiles[].image: object|null
+    $.data[]^extras_category_tiles.data.tiles[].image.height: integer|null
+    $.data[]^extras_category_tiles.data.tiles[].image.srcset: string
+    $.data[]^extras_category_tiles.data.tiles[].image.url: string
+    $.data[]^extras_category_tiles.data.tiles[].image.width: integer|null
+    $.data[]^extras_category_tiles.data.tiles[].image_mobile: object|null
+    $.data[]^extras_category_tiles.data.tiles[].image_mobile.height: integer|null
+    $.data[]^extras_category_tiles.data.tiles[].image_mobile.srcset: string
+    $.data[]^extras_category_tiles.data.tiles[].image_mobile.url: string
+    $.data[]^extras_category_tiles.data.tiles[].image_mobile.width: integer|null
+    $.data[]^extras_category_tiles.data.tiles[].name: string
+    $.data[]^extras_category_tiles.data.tiles[].slug: string
+    $.data[]^extras_category_tiles.data.title: string
+    $.data[]^extras_category_tiles.type: string const["extras_category_tiles"]
+    $.data[]^extras_collection_rail: object
+    $.data[]^extras_collection_rail.data: object
+    $.data[]^extras_collection_rail.data.collections: array
+    $.data[]^extras_collection_rail.data.collections[]: object
+    $.data[]^extras_collection_rail.data.collections[].id: integer
+    $.data[]^extras_collection_rail.data.collections[].image: object|null
+    $.data[]^extras_collection_rail.data.collections[].image.height: integer|null
+    $.data[]^extras_collection_rail.data.collections[].image.srcset: string
+    $.data[]^extras_collection_rail.data.collections[].image.url: string
+    $.data[]^extras_collection_rail.data.collections[].image.width: integer|null
+    $.data[]^extras_collection_rail.data.collections[].image_mobile: object|null
+    $.data[]^extras_collection_rail.data.collections[].image_mobile.height: integer|null
+    $.data[]^extras_collection_rail.data.collections[].image_mobile.srcset: string
+    $.data[]^extras_collection_rail.data.collections[].image_mobile.url: string
+    $.data[]^extras_collection_rail.data.collections[].image_mobile.width: integer|null
+    $.data[]^extras_collection_rail.data.collections[].name: string
+    $.data[]^extras_collection_rail.data.collections[].slug: string
+    $.data[]^extras_collection_rail.data.layout: string enum[rail,grid,mosaic]
+    $.data[]^extras_collection_rail.data.links: array
+    $.data[]^extras_collection_rail.data.links[]: object
+    $.data[]^extras_collection_rail.data.links[].label: string
+    $.data[]^extras_collection_rail.data.links[].url: string
+    $.data[]^extras_collection_rail.data.title: string
+    $.data[]^extras_collection_rail.type: string const["extras_collection_rail"]
+    $.data[]^extras_featured_collection: object
+    $.data[]^extras_featured_collection.data: object
+    $.data[]^extras_featured_collection.data.alt: string
+    $.data[]^extras_featured_collection.data.description: string
+    $.data[]^extras_featured_collection.data.description_html: string optional
+    $.data[]^extras_featured_collection.data.image: any
+    $.data[]^extras_featured_collection.data.image|0: object
+    $.data[]^extras_featured_collection.data.image|0.height: integer|null
+    $.data[]^extras_featured_collection.data.image|0.srcset: string|null
+    $.data[]^extras_featured_collection.data.image|0.url: string
+    $.data[]^extras_featured_collection.data.image|0.width: integer|null
+    $.data[]^extras_featured_collection.data.image|1: null
+    $.data[]^extras_featured_collection.data.products: array
+    $.data[]^extras_featured_collection.data.products[]: object
+    $.data[]^extras_featured_collection.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^extras_featured_collection.data.products[].brand: object|null
+    $.data[]^extras_featured_collection.data.products[].brand.id: integer
+    $.data[]^extras_featured_collection.data.products[].brand.name: string
+    $.data[]^extras_featured_collection.data.products[].brand.slug: string
+    $.data[]^extras_featured_collection.data.products[].colors: array
+    $.data[]^extras_featured_collection.data.products[].colors[]: object
+    $.data[]^extras_featured_collection.data.products[].colors[].code: string
+    $.data[]^extras_featured_collection.data.products[].colors[].family: string
+    $.data[]^extras_featured_collection.data.products[].colors[].hex: string|null optional
+    $.data[]^extras_featured_collection.data.products[].colors[].image_url: string|null optional
+    $.data[]^extras_featured_collection.data.products[].colors[].name: string|null optional
+    $.data[]^extras_featured_collection.data.products[].colors[].sku: string|null optional
+    $.data[]^extras_featured_collection.data.products[].extensions: object optional
+    $.data[]^extras_featured_collection.data.products[].extensions.vani.storefront-extras: object optional
+    $.data[]^extras_featured_collection.data.products[].extensions.vani.storefront-extras.bestseller: boolean
+    $.data[]^extras_featured_collection.data.products[].hover_image: object optional closed
+    $.data[]^extras_featured_collection.data.products[].hover_image.srcset: string|null optional
+    $.data[]^extras_featured_collection.data.products[].hover_image.url: string
+    $.data[]^extras_featured_collection.data.products[].id: integer
+    $.data[]^extras_featured_collection.data.products[].image_srcset: string|null optional
+    $.data[]^extras_featured_collection.data.products[].image_url: string|null
+    $.data[]^extras_featured_collection.data.products[].in_stock: boolean
+    $.data[]^extras_featured_collection.data.products[].locales: array optional
+    $.data[]^extras_featured_collection.data.products[].locales[]: string
+    $.data[]^extras_featured_collection.data.products[].name: string|null
+    $.data[]^extras_featured_collection.data.products[].price: object|null
+    $.data[]^extras_featured_collection.data.products[].price.compare_at: object|null
+    $.data[]^extras_featured_collection.data.products[].price.compare_at.amount: integer
+    $.data[]^extras_featured_collection.data.products[].price.compare_at.currency: string
+    $.data[]^extras_featured_collection.data.products[].price.compare_at.formatted: string
+    $.data[]^extras_featured_collection.data.products[].price.discount_percent: integer|null
+    $.data[]^extras_featured_collection.data.products[].price.max: object
+    $.data[]^extras_featured_collection.data.products[].price.max.amount: integer
+    $.data[]^extras_featured_collection.data.products[].price.max.currency: string
+    $.data[]^extras_featured_collection.data.products[].price.max.formatted: string
+    $.data[]^extras_featured_collection.data.products[].price.min: object
+    $.data[]^extras_featured_collection.data.products[].price.min.amount: integer
+    $.data[]^extras_featured_collection.data.products[].price.min.currency: string
+    $.data[]^extras_featured_collection.data.products[].price.min.formatted: string
+    $.data[]^extras_featured_collection.data.products[].price.price_list_codes: array optional
+    $.data[]^extras_featured_collection.data.products[].price.price_list_codes[]: string
+    $.data[]^extras_featured_collection.data.products[].price_hidden: boolean
+    $.data[]^extras_featured_collection.data.products[].product_code: string
+    $.data[]^extras_featured_collection.data.products[].slug: string
+    $.data[]^extras_featured_collection.data.responsive_image: object|null optional
+    $.data[]^extras_featured_collection.data.responsive_image.desktop: object
+    $.data[]^extras_featured_collection.data.responsive_image.desktop.height: integer|null
+    $.data[]^extras_featured_collection.data.responsive_image.desktop.srcset: string
+    $.data[]^extras_featured_collection.data.responsive_image.desktop.url: string
+    $.data[]^extras_featured_collection.data.responsive_image.desktop.width: integer|null
+    $.data[]^extras_featured_collection.data.responsive_image.mobile: object optional
+    $.data[]^extras_featured_collection.data.responsive_image.mobile.height: integer|null
+    $.data[]^extras_featured_collection.data.responsive_image.mobile.srcset: string
+    $.data[]^extras_featured_collection.data.responsive_image.mobile.url: string
+    $.data[]^extras_featured_collection.data.responsive_image.mobile.width: integer|null
+    $.data[]^extras_featured_collection.data.title: string
+    $.data[]^extras_featured_collection.data.url: string|null
+    $.data[]^extras_featured_collection.type: string const["extras_featured_collection"]
+    $.data[]^extras_features: object
+    $.data[]^extras_features.data: object
+    $.data[]^extras_features.data.items: array
+    $.data[]^extras_features.data.items[]: object
+    $.data[]^extras_features.data.items[].icon: string
+    $.data[]^extras_features.data.items[].icon_path: string
+    $.data[]^extras_features.data.items[].link: string
+    $.data[]^extras_features.data.items[].text: string
+    $.data[]^extras_features.data.items[].title: string
+    $.data[]^extras_features.type: string const["extras_features"]
+    $.data[]^extras_product_rail: object
+    $.data[]^extras_product_rail.data: object
+    $.data[]^extras_product_rail.data.layout: string enum[rail,grid,mosaic]
+    $.data[]^extras_product_rail.data.links: array
+    $.data[]^extras_product_rail.data.links[]: object
+    $.data[]^extras_product_rail.data.links[].label: string
+    $.data[]^extras_product_rail.data.links[].url: string
+    $.data[]^extras_product_rail.data.overline: string
+    $.data[]^extras_product_rail.data.products: array
+    $.data[]^extras_product_rail.data.products[]: object
+    $.data[]^extras_product_rail.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^extras_product_rail.data.products[].brand: object|null
+    $.data[]^extras_product_rail.data.products[].brand.id: integer
+    $.data[]^extras_product_rail.data.products[].brand.name: string
+    $.data[]^extras_product_rail.data.products[].brand.slug: string
+    $.data[]^extras_product_rail.data.products[].colors: array
+    $.data[]^extras_product_rail.data.products[].colors[]: object
+    $.data[]^extras_product_rail.data.products[].colors[].code: string
+    $.data[]^extras_product_rail.data.products[].colors[].family: string
+    $.data[]^extras_product_rail.data.products[].colors[].hex: string|null optional
+    $.data[]^extras_product_rail.data.products[].colors[].image_url: string|null optional
+    $.data[]^extras_product_rail.data.products[].colors[].name: string|null optional
+    $.data[]^extras_product_rail.data.products[].colors[].sku: string|null optional
+    $.data[]^extras_product_rail.data.products[].extensions: object optional
+    $.data[]^extras_product_rail.data.products[].extensions.vani.storefront-extras: object optional
+    $.data[]^extras_product_rail.data.products[].extensions.vani.storefront-extras.bestseller: boolean
+    $.data[]^extras_product_rail.data.products[].hover_image: object optional closed
+    $.data[]^extras_product_rail.data.products[].hover_image.srcset: string|null optional
+    $.data[]^extras_product_rail.data.products[].hover_image.url: string
+    $.data[]^extras_product_rail.data.products[].id: integer
+    $.data[]^extras_product_rail.data.products[].image_srcset: string|null optional
+    $.data[]^extras_product_rail.data.products[].image_url: string|null
+    $.data[]^extras_product_rail.data.products[].in_stock: boolean
+    $.data[]^extras_product_rail.data.products[].locales: array optional
+    $.data[]^extras_product_rail.data.products[].locales[]: string
+    $.data[]^extras_product_rail.data.products[].name: string|null
+    $.data[]^extras_product_rail.data.products[].price: object|null
+    $.data[]^extras_product_rail.data.products[].price.compare_at: object|null
+    $.data[]^extras_product_rail.data.products[].price.compare_at.amount: integer
+    $.data[]^extras_product_rail.data.products[].price.compare_at.currency: string
+    $.data[]^extras_product_rail.data.products[].price.compare_at.formatted: string
+    $.data[]^extras_product_rail.data.products[].price.discount_percent: integer|null
+    $.data[]^extras_product_rail.data.products[].price.max: object
+    $.data[]^extras_product_rail.data.products[].price.max.amount: integer
+    $.data[]^extras_product_rail.data.products[].price.max.currency: string
+    $.data[]^extras_product_rail.data.products[].price.max.formatted: string
+    $.data[]^extras_product_rail.data.products[].price.min: object
+    $.data[]^extras_product_rail.data.products[].price.min.amount: integer
+    $.data[]^extras_product_rail.data.products[].price.min.currency: string
+    $.data[]^extras_product_rail.data.products[].price.min.formatted: string
+    $.data[]^extras_product_rail.data.products[].price.price_list_codes: array optional
+    $.data[]^extras_product_rail.data.products[].price.price_list_codes[]: string
+    $.data[]^extras_product_rail.data.products[].price_hidden: boolean
+    $.data[]^extras_product_rail.data.products[].product_code: string
+    $.data[]^extras_product_rail.data.products[].slug: string
+    $.data[]^extras_product_rail.data.title: string
+    $.data[]^extras_product_rail.data.tone: string enum[plain,light,warm,accent,dark]
+    $.data[]^extras_product_rail.type: string const["extras_product_rail"]
+    $.data[]^extras_product_tabs: object
+    $.data[]^extras_product_tabs.data: object
+    $.data[]^extras_product_tabs.data.layout: string enum[rail,grid,mosaic]
+    $.data[]^extras_product_tabs.data.tabs: array
+    $.data[]^extras_product_tabs.data.tabs[]: object
+    $.data[]^extras_product_tabs.data.tabs[].label: string
+    $.data[]^extras_product_tabs.data.tabs[].products: array
+    $.data[]^extras_product_tabs.data.tabs[].products[]: object
+    $.data[]^extras_product_tabs.data.tabs[].products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^extras_product_tabs.data.tabs[].products[].brand: object|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].brand.id: integer
+    $.data[]^extras_product_tabs.data.tabs[].products[].brand.name: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].brand.slug: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors: array
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors[]: object
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors[].code: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors[].family: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors[].hex: string|null optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors[].image_url: string|null optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors[].name: string|null optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].colors[].sku: string|null optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].extensions: object optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].extensions.vani.storefront-extras: object optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].extensions.vani.storefront-extras.bestseller: boolean
+    $.data[]^extras_product_tabs.data.tabs[].products[].hover_image: object optional closed
+    $.data[]^extras_product_tabs.data.tabs[].products[].hover_image.srcset: string|null optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].hover_image.url: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].id: integer
+    $.data[]^extras_product_tabs.data.tabs[].products[].image_srcset: string|null optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].image_url: string|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].in_stock: boolean
+    $.data[]^extras_product_tabs.data.tabs[].products[].locales: array optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].locales[]: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].name: string|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].price: object|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.compare_at: object|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.compare_at.amount: integer
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.compare_at.currency: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.compare_at.formatted: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.discount_percent: integer|null
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.max: object
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.max.amount: integer
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.max.currency: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.max.formatted: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.min: object
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.min.amount: integer
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.min.currency: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.min.formatted: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.price_list_codes: array optional
+    $.data[]^extras_product_tabs.data.tabs[].products[].price.price_list_codes[]: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].price_hidden: boolean
+    $.data[]^extras_product_tabs.data.tabs[].products[].product_code: string
+    $.data[]^extras_product_tabs.data.tabs[].products[].slug: string
+    $.data[]^extras_product_tabs.data.title: string
+    $.data[]^extras_product_tabs.type: string const["extras_product_tabs"]
+    $.data[]^extras_slideshow: object
+    $.data[]^extras_slideshow.data: object
+    $.data[]^extras_slideshow.data.interval: integer
+    $.data[]^extras_slideshow.data.layout: string enum[split,cover]
+    $.data[]^extras_slideshow.data.multiple: boolean
+    $.data[]^extras_slideshow.data.slides: array
+    $.data[]^extras_slideshow.data.slides[]: object
+    $.data[]^extras_slideshow.data.slides[].image: string
+    $.data[]^extras_slideshow.data.slides[].label: string
+    $.data[]^extras_slideshow.data.slides[].link: string
+    $.data[]^extras_slideshow.data.slides[].responsive_image: object|null optional
+    $.data[]^extras_slideshow.data.slides[].responsive_image.desktop: object
+    $.data[]^extras_slideshow.data.slides[].responsive_image.desktop.height: integer|null
+    $.data[]^extras_slideshow.data.slides[].responsive_image.desktop.srcset: string
+    $.data[]^extras_slideshow.data.slides[].responsive_image.desktop.url: string
+    $.data[]^extras_slideshow.data.slides[].responsive_image.desktop.width: integer|null
+    $.data[]^extras_slideshow.data.slides[].responsive_image.mobile: object optional
+    $.data[]^extras_slideshow.data.slides[].responsive_image.mobile.height: integer|null
+    $.data[]^extras_slideshow.data.slides[].responsive_image.mobile.srcset: string
+    $.data[]^extras_slideshow.data.slides[].responsive_image.mobile.url: string
+    $.data[]^extras_slideshow.data.slides[].responsive_image.mobile.width: integer|null
+    $.data[]^extras_slideshow.data.slides[].srcset: string
+    $.data[]^extras_slideshow.data.slides[].text: string
+    $.data[]^extras_slideshow.data.slides[].title: string
+    $.data[]^extras_slideshow.type: string const["extras_slideshow"]
+    $.data[]^extras_story_grid: object
+    $.data[]^extras_story_grid.data: object
+    $.data[]^extras_story_grid.data.layout: string enum[rail,grid,mosaic]
+    $.data[]^extras_story_grid.data.links: array
+    $.data[]^extras_story_grid.data.links[]: object
+    $.data[]^extras_story_grid.data.links[].label: string
+    $.data[]^extras_story_grid.data.links[].url: string
+    $.data[]^extras_story_grid.data.overline: string
+    $.data[]^extras_story_grid.data.stories: array
+    $.data[]^extras_story_grid.data.stories[]: object
+    $.data[]^extras_story_grid.data.stories[].image: object|null
+    $.data[]^extras_story_grid.data.stories[].image.height: integer|null
+    $.data[]^extras_story_grid.data.stories[].image.srcset: string
+    $.data[]^extras_story_grid.data.stories[].image.url: string
+    $.data[]^extras_story_grid.data.stories[].image.width: integer|null
+    $.data[]^extras_story_grid.data.stories[].image_mobile: object|null
+    $.data[]^extras_story_grid.data.stories[].image_mobile.height: integer|null
+    $.data[]^extras_story_grid.data.stories[].image_mobile.srcset: string
+    $.data[]^extras_story_grid.data.stories[].image_mobile.url: string
+    $.data[]^extras_story_grid.data.stories[].image_mobile.width: integer|null
+    $.data[]^extras_story_grid.data.stories[].link: string
+    $.data[]^extras_story_grid.data.stories[].text: string
+    $.data[]^extras_story_grid.data.stories[].title: string
+    $.data[]^extras_story_grid.data.title: string
+    $.data[]^extras_story_grid.data.tone: string enum[plain,light,warm,accent,dark]
+    $.data[]^extras_story_grid.type: string const["extras_story_grid"]
+    $.data[]^extras_video_hero: object
+    $.data[]^extras_video_hero.data: object
+    $.data[]^extras_video_hero.data.autoplay: boolean
+    $.data[]^extras_video_hero.data.ctaLabel: string
+    $.data[]^extras_video_hero.data.ctaUrl: string
+    $.data[]^extras_video_hero.data.loop: boolean
+    $.data[]^extras_video_hero.data.poster: string
+    $.data[]^extras_video_hero.data.responsive_image: object|null optional
+    $.data[]^extras_video_hero.data.responsive_image.desktop: object
+    $.data[]^extras_video_hero.data.responsive_image.desktop.height: integer|null
+    $.data[]^extras_video_hero.data.responsive_image.desktop.srcset: string
+    $.data[]^extras_video_hero.data.responsive_image.desktop.url: string
+    $.data[]^extras_video_hero.data.responsive_image.desktop.width: integer|null
+    $.data[]^extras_video_hero.data.responsive_image.mobile: object optional
+    $.data[]^extras_video_hero.data.responsive_image.mobile.height: integer|null
+    $.data[]^extras_video_hero.data.responsive_image.mobile.srcset: string
+    $.data[]^extras_video_hero.data.responsive_image.mobile.url: string
+    $.data[]^extras_video_hero.data.responsive_image.mobile.width: integer|null
+    $.data[]^extras_video_hero.data.text: string
+    $.data[]^extras_video_hero.data.title: string
+    $.data[]^extras_video_hero.data.video: object
+    $.data[]^extras_video_hero.data.video.src: string
+    $.data[]^extras_video_hero.data.video.type: string
+    $.data[]^extras_video_hero.data.videoMobile: any
+    $.data[]^extras_video_hero.data.videoMobile|0: object
+    $.data[]^extras_video_hero.data.videoMobile|0.src: string
+    $.data[]^extras_video_hero.data.videoMobile|0.type: string
+    $.data[]^extras_video_hero.data.videoMobile|1: null
+    $.data[]^extras_video_hero.type: string const["extras_video_hero"]
+    $.data[]^hero: object
+    $.data[]^hero.data: object
+    $.data[]^hero.data.imageSrcset: string
+    $.data[]^hero.data.imageUrl: string
+    $.data[]^hero.data.linkLabel: string
+    $.data[]^hero.data.linkUrl: string
+    $.data[]^hero.data.responsive_image: object|null optional
+    $.data[]^hero.data.responsive_image.desktop: object
+    $.data[]^hero.data.responsive_image.desktop.height: integer|null
+    $.data[]^hero.data.responsive_image.desktop.srcset: string
+    $.data[]^hero.data.responsive_image.desktop.url: string
+    $.data[]^hero.data.responsive_image.desktop.width: integer|null
+    $.data[]^hero.data.responsive_image.mobile: object optional
+    $.data[]^hero.data.responsive_image.mobile.height: integer|null
+    $.data[]^hero.data.responsive_image.mobile.srcset: string
+    $.data[]^hero.data.responsive_image.mobile.url: string
+    $.data[]^hero.data.responsive_image.mobile.width: integer|null
+    $.data[]^hero.data.subtitle: string
+    $.data[]^hero.data.title: string
+    $.data[]^hero.type: string const["hero"]
+    $.data[]^product_grid: object
+    $.data[]^product_grid.data: object
+    $.data[]^product_grid.data.layout: string enum[rail,grid,mosaic]
+    $.data[]^product_grid.data.products: array
+    $.data[]^product_grid.data.products[]: object
+    $.data[]^product_grid.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data[]^product_grid.data.products[].brand: object|null
+    $.data[]^product_grid.data.products[].brand.id: integer
+    $.data[]^product_grid.data.products[].brand.name: string
+    $.data[]^product_grid.data.products[].brand.slug: string
+    $.data[]^product_grid.data.products[].colors: array
+    $.data[]^product_grid.data.products[].colors[]: object
+    $.data[]^product_grid.data.products[].colors[].code: string
+    $.data[]^product_grid.data.products[].colors[].family: string
+    $.data[]^product_grid.data.products[].colors[].hex: string|null optional
+    $.data[]^product_grid.data.products[].colors[].image_url: string|null optional
+    $.data[]^product_grid.data.products[].colors[].name: string|null optional
+    $.data[]^product_grid.data.products[].colors[].sku: string|null optional
+    $.data[]^product_grid.data.products[].extensions: object optional
+    $.data[]^product_grid.data.products[].extensions.vani.storefront-extras: object optional
+    $.data[]^product_grid.data.products[].extensions.vani.storefront-extras.bestseller: boolean
+    $.data[]^product_grid.data.products[].hover_image: object optional closed
+    $.data[]^product_grid.data.products[].hover_image.srcset: string|null optional
+    $.data[]^product_grid.data.products[].hover_image.url: string
+    $.data[]^product_grid.data.products[].id: integer
+    $.data[]^product_grid.data.products[].image_srcset: string|null optional
+    $.data[]^product_grid.data.products[].image_url: string|null
+    $.data[]^product_grid.data.products[].in_stock: boolean
+    $.data[]^product_grid.data.products[].locales: array optional
+    $.data[]^product_grid.data.products[].locales[]: string
+    $.data[]^product_grid.data.products[].name: string|null
+    $.data[]^product_grid.data.products[].price: object|null
+    $.data[]^product_grid.data.products[].price.compare_at: object|null
+    $.data[]^product_grid.data.products[].price.compare_at.amount: integer
+    $.data[]^product_grid.data.products[].price.compare_at.currency: string
+    $.data[]^product_grid.data.products[].price.compare_at.formatted: string
+    $.data[]^product_grid.data.products[].price.discount_percent: integer|null
+    $.data[]^product_grid.data.products[].price.max: object
+    $.data[]^product_grid.data.products[].price.max.amount: integer
+    $.data[]^product_grid.data.products[].price.max.currency: string
+    $.data[]^product_grid.data.products[].price.max.formatted: string
+    $.data[]^product_grid.data.products[].price.min: object
+    $.data[]^product_grid.data.products[].price.min.amount: integer
+    $.data[]^product_grid.data.products[].price.min.currency: string
+    $.data[]^product_grid.data.products[].price.min.formatted: string
+    $.data[]^product_grid.data.products[].price.price_list_codes: array optional
+    $.data[]^product_grid.data.products[].price.price_list_codes[]: string
+    $.data[]^product_grid.data.products[].price_hidden: boolean
+    $.data[]^product_grid.data.products[].product_code: string
+    $.data[]^product_grid.data.products[].slug: string
+    $.data[]^product_grid.data.title: string
+    $.data[]^product_grid.type: string const["product_grid"]
+    $.data[]^rich_text: object
+    $.data[]^rich_text.data: object
+    $.data[]^rich_text.data.bodyHtml: string
+    $.data[]^rich_text.data.title: string
+    $.data[]^rich_text.type: string const["rich_text"]
+    $.data[]^*: object
+    $.data[]^*.data: object
+    $.data[]^*.type: string not-enum[brand_grid,cms_latest_posts,extras_category_tiles,extras_collection_rail,extras_featured_collection,extras_features,extras_product_rail,extras_product_tabs,extras_slideshow,extras_story_grid,extras_video_hero,hero,product_grid,rich_text]
     $.meta: object
     $.meta.configured: boolean
   401
@@ -5985,6 +6425,8 @@ GET /products security[none,customerBearer,firstPartySession]
     $.data[].colors[].name: string|null optional
     $.data[].colors[].sku: string|null optional
     $.data[].extensions: object optional
+    $.data[].extensions.vani.storefront-extras: object optional
+    $.data[].extensions.vani.storefront-extras.bestseller: boolean
     $.data[].hover_image: object optional closed
     $.data[].hover_image.srcset: string|null optional
     $.data[].hover_image.url: string
@@ -6110,6 +6552,8 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.description: string|null optional
     $.data.description_html: string optional
     $.data.extensions: object optional
+    $.data.extensions.vani.storefront-extras: object optional
+    $.data.extensions.vani.storefront-extras.bestseller: boolean
     $.data.id: integer
     $.data.image_srcset: string|null optional
     $.data.image_url: string|null optional
@@ -6136,6 +6580,8 @@ GET /products/{slug} security[none,customerBearer,firstPartySession]
     $.data.links[].products[].colors[].name: string|null optional
     $.data.links[].products[].colors[].sku: string|null optional
     $.data.links[].products[].extensions: object optional
+    $.data.links[].products[].extensions.vani.storefront-extras: object optional
+    $.data.links[].products[].extensions.vani.storefront-extras.bestseller: boolean
     $.data.links[].products[].hover_image: object optional closed
     $.data.links[].products[].hover_image.srcset: string|null optional
     $.data.links[].products[].hover_image.url: string
@@ -6474,6 +6920,227 @@ GET /store/theme-settings/schema security[none,customerBearer,firstPartySession]
     $.data.schema.required[]: string
     $.data.schema.type: any const["object"]
     $.data.theme: string|null
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /x/vani-cms/categories security[]
+  200
+    $: object
+    $.data: array
+    $.data[]: object
+    $.data[].description: string|null optional
+    $.data[].description_html: string optional
+    $.data[].locales: array
+    $.data[].locales[]: string
+    $.data[].meta_description: string|null optional
+    $.data[].meta_title: string|null optional
+    $.data[].name: string
+    $.data[].slug: string
+    $.data[].slugs: object
+    $.data[].slugs{}: string
+    $.data[].url: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /x/vani-cms/pages/{slug} security[]
+  200
+    $: object
+    $.data: object
+    $.data.html: string
+    $.data.locales: array
+    $.data.locales[]: string
+    $.data.meta_description: string|null
+    $.data.meta_title: string|null
+    $.data.slug: string
+    $.data.slugs: object
+    $.data.slugs{}: string
+    $.data.title: string
+    $.data.updated_at: string|null (date-time)
+    $.data.url: string
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /x/vani-cms/pages/{slug}/versions/{number} security[]
+  200
+    $: object
+    $.data: object
+    $.data.html: string
+    $.data.latest_url: string|null
+    $.data.published_at: string|null (date-time)
+    $.data.slug: string
+    $.data.title: string
+    $.data.url: string
+    $.data.urls: object
+    $.data.urls{}: string
+    $.data.version: integer
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /x/vani-cms/posts security[]
+  200
+    $: object
+    $.data: array
+    $.data[]: object
+    $.data[].category: object|null
+    $.data[].category.description: string|null optional
+    $.data[].category.description_html: string optional
+    $.data[].category.meta_description: string|null optional
+    $.data[].category.meta_title: string|null optional
+    $.data[].category.name: string
+    $.data[].category.slug: string
+    $.data[].category.url: string
+    $.data[].cover_height: integer|null optional
+    $.data[].cover_srcset: string|null optional
+    $.data[].cover_url: string|null optional
+    $.data[].cover_width: integer|null optional
+    $.data[].excerpt: string|null optional
+    $.data[].published_at: string|null (date-time)
+    $.data[].published_date: string|null optional
+    $.data[].slug: string
+    $.data[].title: string
+    $.data[].url: string
+    $.meta: object
+    $.meta.page: integer
+    $.meta.per_page: integer
+    $.meta.total: integer
+  422
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+  429
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
+GET /x/vani-cms/posts/{slug} security[]
+  200
+    $: object
+    $.data: object
+    $.data.category: object|null optional
+    $.data.category.description: string|null optional
+    $.data.category.description_html: string optional
+    $.data.category.meta_description: string|null optional
+    $.data.category.meta_title: string|null optional
+    $.data.category.name: string
+    $.data.category.slug: string
+    $.data.category.url: string
+    $.data.cover_height: integer|null optional
+    $.data.cover_srcset: string|null optional
+    $.data.cover_url: string|null optional
+    $.data.cover_width: integer|null optional
+    $.data.excerpt: string|null optional
+    $.data.html: string
+    $.data.locales: array
+    $.data.locales[]: string
+    $.data.meta_description: string|null optional
+    $.data.meta_title: string|null optional
+    $.data.products: array
+    $.data.products[]: object
+    $.data.products[].availability_status: string|null enum[in_stock,out_of_stock,not_in_market,]
+    $.data.products[].brand: object|null
+    $.data.products[].brand.id: integer
+    $.data.products[].brand.name: string
+    $.data.products[].brand.slug: string
+    $.data.products[].colors: array
+    $.data.products[].colors[]: object
+    $.data.products[].colors[].code: string
+    $.data.products[].colors[].family: string
+    $.data.products[].colors[].hex: string|null optional
+    $.data.products[].colors[].image_url: string|null optional
+    $.data.products[].colors[].name: string|null optional
+    $.data.products[].colors[].sku: string|null optional
+    $.data.products[].extensions: object optional
+    $.data.products[].extensions.vani.storefront-extras: object optional
+    $.data.products[].extensions.vani.storefront-extras.bestseller: boolean
+    $.data.products[].hover_image: object optional closed
+    $.data.products[].hover_image.srcset: string|null optional
+    $.data.products[].hover_image.url: string
+    $.data.products[].id: integer
+    $.data.products[].image_srcset: string|null optional
+    $.data.products[].image_url: string|null
+    $.data.products[].in_stock: boolean
+    $.data.products[].locales: array optional
+    $.data.products[].locales[]: string
+    $.data.products[].name: string|null
+    $.data.products[].price: object|null
+    $.data.products[].price.compare_at: object|null
+    $.data.products[].price.compare_at.amount: integer
+    $.data.products[].price.compare_at.currency: string
+    $.data.products[].price.compare_at.formatted: string
+    $.data.products[].price.discount_percent: integer|null
+    $.data.products[].price.max: object
+    $.data.products[].price.max.amount: integer
+    $.data.products[].price.max.currency: string
+    $.data.products[].price.max.formatted: string
+    $.data.products[].price.min: object
+    $.data.products[].price.min.amount: integer
+    $.data.products[].price.min.currency: string
+    $.data.products[].price.min.formatted: string
+    $.data.products[].price.price_list_codes: array optional
+    $.data.products[].price.price_list_codes[]: string
+    $.data.products[].price_hidden: boolean
+    $.data.products[].product_code: string
+    $.data.products[].slug: string
+    $.data.published_at: string|null (date-time)
+    $.data.published_date: string|null optional
+    $.data.responsive_image: object|null optional
+    $.data.responsive_image.desktop: object
+    $.data.responsive_image.desktop.height: integer|null
+    $.data.responsive_image.desktop.srcset: string
+    $.data.responsive_image.desktop.url: string
+    $.data.responsive_image.desktop.width: integer|null
+    $.data.responsive_image.mobile: object optional
+    $.data.responsive_image.mobile.height: integer|null
+    $.data.responsive_image.mobile.srcset: string
+    $.data.responsive_image.mobile.url: string
+    $.data.responsive_image.mobile.width: integer|null
+    $.data.slug: string
+    $.data.slugs: object
+    $.data.slugs{}: string
+    $.data.title: string
+    $.data.url: string
+  404
+    $: object closed
+    $.error: object closed
+    $.error.code: string
+    $.error.correlation_id: string|null optional
+    $.error.details: object|array optional
+    $.error.message: string
   429
     $: object closed
     $.error: object closed

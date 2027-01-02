@@ -60,6 +60,7 @@ use Modules\Extension\Application\Storefront\PluginViewRegistry;
 use Modules\Extension\Application\Storefront\StorefrontFeatureRegistry;
 use Modules\Extension\Application\Storefront\StorefrontPrefixes;
 use Modules\Extension\Application\Storefront\StorefrontToastRegistry;
+use Modules\Extension\Console\ApiSpecCommand;
 use Modules\Extension\Console\FlowsCommand;
 use Modules\Extension\Console\InstallCommand;
 use Modules\Extension\Console\PluginCacheCommand;
@@ -289,6 +290,7 @@ final class ExtensionServiceProvider extends ModuleServiceProvider
                 }
             });
             $this->commands([
+                ApiSpecCommand::class,
                 InstallCommand::class,
                 SetupCommand::class,
                 PluginCacheCommand::class,

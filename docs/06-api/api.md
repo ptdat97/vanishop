@@ -12,6 +12,8 @@
 
 Hợp đồng **OpenAPI 3.1**: Storefront API ở [`docs/api/openapi/storefront-v1.json`](../api/openapi/storefront-v1.json) — cả request (tham số path/query, header `X-Vani-Locale`/`X-Vani-Source`/`Idempotency-Key`, `requestBody` theo luật validate thật; từ 0.5.151) lẫn response (schema `docs/api/schemas/storefront/*.json`). `StorefrontApiContractTest` kiểm response thật khớp schema và khoá đầu vào route validate khớp đầu vào OpenAPI khai báo (ADR-044), Integration API ở [`docs/api/openapi/integration-v1.json`](../api/openapi/integration-v1.json). Admin API chưa triển khai.
 
+**Client ngoài dùng một file duy nhất:** `custom/plugin/api/storefront-v1.json` (repo `vanishop-plugins`), gồm Storefront API của Core và mọi plugin, không có `$ref` ra ngoài. File do `php artisan vani:api:spec` ghép, không sửa tay ([ADR-065](../19-adr/ADR-065-unified-storefront-api.md)). Cách plugin đóng góp: [plugin-system §10b](../05-plugin/plugin-system.md#10b-storefront-api-first-cho-plugin-adr-044).
+
 ## 2. Quy ước chung
 
 - JSON, `snake_case`, UTF-8. Thời gian ISO-8601 theo múi giờ cửa hàng, có offset (`2026-09-28T10:15:00+07:00`); client tự định dạng hiển thị. Map theo khoá (id → giá trị) luôn là object, rỗng là `{}`.

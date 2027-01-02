@@ -895,6 +895,7 @@
         },
         "extensions": {
             "type": "object",
+            "x-vani-slot": "extension.order",
             "description": "Dữ liệu do plugin bổ sung qua StorefrontEnricher (resource `order`): `<plugin id>` → dữ liệu của plugin (schema: `components.schemas[\"extension.<resource>\"]` trong `openapi.json` của plugin). Không có plugin nào bổ sung thì không có khoá này.",
             "additionalProperties": true
         },

@@ -1,6 +1,7 @@
 # ADR-054 — `vanishop-nextjs`: storefront Next.js làm client kiểm chứng Storefront API
 
 - Trạng thái: **Accepted** · Ngày: 2026-12-04 · Người đề xuất: AI agent · Người quyết định: Owner (duyệt D1, 2026-12-04)
+- Sửa đổi bởi: [ADR-065](ADR-065-unified-storefront-api.md) — Next đọc một tài liệu API; việc kiểm chứng hợp đồng chuyển dần về `vanishop`.
 - Sửa đổi: [ADR-044](ADR-044-storefront-api-first.md) §8 ("không làm app/headless mẫu"). Giữ nguyên: [ADR-009](ADR-009-storefront-architecture.md), [ADR-025](ADR-025-native-storefront-ssr-slots.md), [ADR-028](ADR-028-single-store-brand-as-catalog.md), [ADR-044](ADR-044-storefront-api-first.md) §1–§7.
 
 ## Context
