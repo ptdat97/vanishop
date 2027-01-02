@@ -66,6 +66,11 @@
     flex-direction: column;
 }
 
+/* Nhãn của plugin nằm thẳng trong hàng của trang: tự xuống dòng và rút gọn theo chỗ trống. */
+.vani-slot.contents {
+    display: contents;
+}
+
 .vani-slot.flex-row {
     flex-direction: row;
 }

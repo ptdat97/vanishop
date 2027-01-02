@@ -10,6 +10,7 @@ Plugin khai báo `requires.vanishop` theo Composer semver. Ở giai đoạn `0.x
 
 Giai đoạn dev ([ADR-055](../19-adr/ADR-055-laravel-first-simplification.md)): thay đổi hợp đồng ghi ở đây, không tăng `vanishop.version`, `extension_api` hay version plugin. Khi phát hành, mục này thành mục version ([contract-changes — Phát hành](../../.ai/workflows/contract-changes.md#phát-hành)).
 
+- **Mới, tuỳ chọn — `suffix` của `<x-vani::product-card-label>`**: phần ngắn nối sau dấu "·", luôn hiện đủ. Nhãn nay luôn một dòng, `text` dài bị rút gọn bằng dấu ba chấm; đưa số liệu cần đọc đủ vào `suffix` thay vì nối vào `text`. Dùng: `vani.pricing-campaign`.
 - **Đổi hành vi — giao diện `vani-base`** ([storefront](../14-storefront/storefront.md)): CSS tách thành `css/parts/*.css`, tên lớp `vani-*` giữ nguyên. `vani-button-secondary` cao 48px như nút chính; ô chọn và nút chọn mặc định 18px; khối con trực tiếp của slot trên trang thanh toán bị bỏ lề trên/dưới. Plugin không cần sửa.
 - **Mới — vị trí menu `search`** ([storefront §4](../14-storefront/storefront.md)): liên kết nhanh ở khung tìm kiếm của `vani-base`; `$shell['menus']['search']`, `GET /menus/search`. Plugin không cần sửa.
 - **Mới, tuỳ chọn — banner và chữ huy hiệu của menu** ([storefront §4](../14-storefront/storefront.md)): `theme.json` `menus.<vị trí>.banners` (số banner tối đa của mỗi mục cấp 1, không cần mega-menu); `GET /menus/{location}` thêm `badge_label` và trả `banners` cả ở mục không phải mega-menu. Plugin không cần sửa.

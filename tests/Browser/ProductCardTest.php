@@ -1,10 +1,13 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 use Modules\Catalog\Application\Products\VariantImages;
 use Modules\Catalog\Tests\Feature\CatalogTestHelpers as T;
 use Modules\Checkout\Tests\Feature\CheckoutTestHelpers as C;
+use Modules\Extension\Application\Hooks\HookManager;
 use Modules\Inventory\Tests\Feature\InventoryTestHelpers as I;
 use Modules\Pricing\Tests\Feature\PricingTestHelpers as P;
 
@@ -80,3 +83,20 @@ it('sản phẩm hết hàng không có nút thêm nhanh', function () {
         ->assertPresent("[data-vani-product=\"{$product->slug}\"]")
         ->assertNotPresent("[data-vani-product=\"{$product->slug}\"] [data-vani-quick-add]");
 });
+
+it('nhãn dài trên thẻ hai cột luôn một dòng, phần số liệu nối sau hiện đủ', function (int $width) {
+    $hooks = app(HookManager::class);
+    $hooks->onSlot('vani.storefront.plp.card_badges', fn () => new HtmlString(Blade::render(
+        '<x-vani::product-card-label text="ƯU ĐÃI CUỐI NĂM CHO THÀNH VIÊN" suffix="còn 120" class="bg-primary text-surface" data-test-label />',
+    )));
+    $hooks->onSlot('vani.storefront.plp.card_badges.right', fn () => new HtmlString('<span style="width:44px;height:44px"></span>'));
+
+    visit($this->path)->resize($width, 844)->assertScript(<<<JS
+        (() => {
+            const label = document.querySelector('{$this->card} [data-test-label]');
+            const suffix = label.querySelector('[data-vani-label-suffix]');
+            const [box, tail, frame] = [label, suffix, label.closest('.vani-product-card-media')].map((node) => node.getBoundingClientRect());
+            return box.height < 24 && suffix.scrollWidth <= suffix.clientWidth + 1 && tail.right <= box.right && box.right <= frame.right - 44;
+        })()
+        JS, true);
+})->with([360, 390]);

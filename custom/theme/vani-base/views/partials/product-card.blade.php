@@ -11,7 +11,7 @@
                     @include('theme::partials.image', ['src' => $product['hover_image']['url'], 'srcset' => $product['hover_image']['srcset'] ?? null, 'layout' => $layout ?? [null, 4, 2], 'width' => $productFrame['card']['width'], 'height' => $productFrame['card']['height'], 'class' => 'h-full w-full object-cover', 'hoverOnly' => true])
                 @endif
             @endif
-            <div @class(['pointer-events-none absolute inset-x-1 top-1 z-10 flex items-start gap-1.5 sm:inset-x-2 sm:top-2', 'flex-col-reverse' => $isList])>
+            <div @class(['pointer-events-none absolute inset-x-1 top-1 z-10 flex items-start sm:inset-x-2 sm:gap-1.5 sm:top-2', 'flex-col-reverse' => $isList])>
                 <div class="hidden min-w-0 max-w-full flex-wrap items-start gap-1.5 has-[>*]:flex">
                     @unless ($product['in_stock'])
                         <x-vani::product-card-label :text="($product['availability_status'] ?? null) === 'not_in_market' ? __('theme::product.not_in_market') : __('theme::product.out_of_stock')" data-vani-stock-label="out-of-stock" />
