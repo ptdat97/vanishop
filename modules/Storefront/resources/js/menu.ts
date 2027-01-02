@@ -18,6 +18,8 @@ export interface MenuItem {
     link: LinkValue | null;
     label: Record<string, string>;
     badge: 'new' | 'sale' | null;
+    /** Chữ thay cho "Mới"/"Sale", vd. "-50%"; chỉ lưu khi có `badge`. */
+    badge_label?: Record<string, string>;
     image_media_id: number | null;
     image_mobile_media_id?: number | null;
     enabled: boolean;
@@ -25,6 +27,7 @@ export interface MenuItem {
     visible_to: string | null;
     /** Chỉ có ở mục cấp 1 của vị trí hỗ trợ mega-menu; không có = kiểu thường. */
     display?: 'dropdown' | 'mega';
+    /** Mega-menu, hoặc mục cấp 1 của vị trí khai `banners` trong theme.json. */
     banners?: MenuBanner[];
     children: MenuItem[];
 }

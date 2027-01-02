@@ -155,6 +155,8 @@ export function createSession({ urls, cartPage, t }) {
         document.querySelectorAll('[data-vani-account]').forEach((account) => {
             account.setAttribute('aria-label', session.account.label);
             account.setAttribute('title', session.account.label);
+            const label = account.querySelector('[data-vani-account-label]');
+            if (label) label.textContent = session.account.label;
             account.setAttribute('href', session.account.url);
             if (session.signed_in) {
                 account.removeAttribute('data-vani-account-login-open');

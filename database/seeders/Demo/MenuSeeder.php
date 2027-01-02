@@ -26,7 +26,7 @@ use RuntimeException;
  * - đầu trang: link thẳng có huy hiệu ("Hàng mới về"), mega-menu có cột và hai banner ("Nữ"), mega-menu ba banner
  *   ("Bộ sưu tập"), danh sách thả xuống ba cấp ("Thương hiệu"), tiêu đề nhóm không link ("Khám phá"), mục hẹn giờ
  *   ("Ưu đãi sắp mở") và mục đang tắt ("Mục đang tắt") chỉ thấy trong Admin, một bản xuất bản trước để khôi phục;
- * - di động: ảnh mọi cấp, ảnh riêng cho điện thoại;
+ * - di động: nhóm mở tầng con có ảnh, banner có chữ, huy hiệu có chữ riêng;
  * - chân trang: bốn cột có tiêu đề; cột 4 có thay đổi chưa xuất bản;
  * - thanh toán: link chính sách.
  *
@@ -67,9 +67,8 @@ final class MenuSeeder extends Seeder
     }
 
     /**
-     * Menu di động (tab danh mục của vani-base, 3 cấp, ảnh mọi cấp): cấp 1 = tab (ảnh = banner), cấp 2 có con =
-     * tiêu đề nhóm, mục lá = ô lưới có ảnh; cấp 1 không con (Lookbook, Tin tức) = link thẳng. Ảnh lấy từ sản phẩm demo.
-     * "Nữ" có ảnh riêng cho điện thoại.
+     * Menu di động của vani-base (3 cấp): cấp 1 = tab kèm banner, cấp 2 có con = dòng mở tầng con, cấp 3 = dòng có ảnh;
+     * cấp 1 không con (Ưu đãi, Lookbook, Tin tức) = link thẳng. Ảnh lấy từ sản phẩm demo.
      *
      * @return list<array<string, mixed>>
      */
@@ -112,17 +111,21 @@ final class MenuSeeder extends Seeder
                 $cover(fn ($query) => $query->where('brand_id', $brand->id)) ?? $anyCover()))->all();
 
         $women = $categoryId('nu');
+        $sets = $categoryId('set-do');
+        $banners = $this->present(ProductCollection::query()->where('status', 'active')->orderBy('position')->limit(3)->get()
+            ->map(fn (ProductCollection $collection): ?array => $this->banner($anyCover(), ['type' => 'collection', 'value' => (string) $collection->id], $collection->translate('name')))->all());
         $newArrivals = $categoryId(CatalogSeeder::NEW_ARRIVALS);
         $content = $this->contentLinks();
 
         return array_values(array_filter([
-            $newArrivals === null ? null : $item(['type' => 'category', 'value' => (string) $newArrivals], null, $newest, $anyCover(), 'new'),
+            $newArrivals === null ? null : $item(['type' => 'category', 'value' => (string) $newArrivals], null, $newest, null, 'new'),
             $women === null ? null : [...$item(['type' => 'category', 'value' => (string) $women], null, array_values(array_filter([
                 $clothing === [] ? null : $item(['type' => 'category', 'value' => (string) $women], 'Trang phục', $clothing),
                 $collections === [] ? null : $item(null, 'Theo bộ sưu tập', $collections),
-            ])), $anyCover()), 'image_mobile_media_id' => $anyCover()],
-            $collections === [] ? null : $item(null, 'Bộ sưu tập', array_map(fn (array $entry): array => [...$entry, 'id' => (string) Str::ulid(), 'image_media_id' => $anyCover() ?? $entry['image_media_id']], $collections), $anyCover()),
-            $brands === [] ? null : $item(['type' => 'route', 'value' => 'storefront.brands'], 'Thương hiệu', $brands, $anyCover()),
+            ]))), 'banners' => $banners],
+            $collections === [] ? null : $item(['type' => 'route', 'value' => 'storefront.collections'], 'Bộ sưu tập', array_map(fn (array $entry): array => [...$entry, 'id' => (string) Str::ulid(), 'image_media_id' => $anyCover() ?? $entry['image_media_id']], $collections)),
+            $brands === [] ? null : $item(['type' => 'route', 'value' => 'storefront.brands'], 'Thương hiệu', $brands),
+            $sets === null ? null : [...$item(['type' => 'category', 'value' => (string) $sets], 'Ưu đãi', badge: 'sale'), 'badge_label' => [StoreLocale::default() => '-10%']],
             isset($content['lookbook']) ? $item($content['lookbook'], 'Lookbook') : null,
             isset($content['news']) ? $item($content['news'], 'Tin tức') : null,
         ]));

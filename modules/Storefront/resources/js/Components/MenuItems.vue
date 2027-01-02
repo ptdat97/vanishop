@@ -27,6 +27,8 @@ const props = defineProps<{
     imageDepth?: number;
     /** Mục cấp 1 được chọn kiểu mega-menu (theme.json `menus.<vị trí>.mega`). */
     mega?: boolean;
+    /** Số banner tối đa của mỗi mục cấp 1 không cần mega-menu (theme.json `menus.<vị trí>.banners`, 0 = không có). */
+    maxBanners?: number;
     errors: Record<string, string | undefined>;
     /** Tiền tố khoá lỗi validate của cây, vd. `items` → `items.0.children.1.link`. */
     path: string;
@@ -72,6 +74,15 @@ function setDisplay(item: MenuItem, display: MenuItem['display']): void {
     item.banners ??= [];
 }
 
+/** Ô chữ huy hiệu theo ngôn ngữ; mục lưu trước khi có ô này chưa có `badge_label`. */
+function setBadgeLabel(item: MenuItem, locale: string, text: string): void {
+    item.badge_label = { ...item.badge_label, [locale]: text };
+}
+
+function badgeText(item: MenuItem): string {
+    return Object.values(item.badge_label ?? {}).find((text) => text) ?? (item.badge === 'new' ? t('storefront::admin.menu_items.new') : t('storefront::admin.menu_items.sale'));
+}
+
 function pickImage(items: MediaItem[]): void {
     if (picking.value && items[0]) {
         picking.value.image_media_id = items[0].id;
@@ -103,7 +114,7 @@ const fieldError = (path: number[], field: string): string | undefined => props.
                     <span v-if="item.children.length" class="ml-1 text-xs text-slate-400">{{ t('storefront::admin.menu_items.count_sub_items', { count: item.children.length }) }}</span>
                 </button>
                 <StatusBadge v-if="!item.enabled" :label="t('storefront::admin.menu_items.off')" />
-                <StatusBadge v-if="item.badge" :label="item.badge === 'new' ? t('storefront::admin.menu_items.new') : t('storefront::admin.menu_items.sale')" :tone="item.badge === 'new' ? 'success' : 'danger'" />
+                <StatusBadge v-if="item.badge" :label="badgeText(item)" :tone="item.badge === 'new' ? 'success' : 'danger'" />
                 <StatusBadge v-if="context.linkLabels[item.id]?.exists === false" :label="t('storefront::admin.menu_items.broken_link')" tone="danger" />
                 <button type="button" class="px-2 text-red-600 hover:underline" @click="remove(siblings, index)">{{ t('storefront::admin.menu_items.delete') }}</button>
             </div>
@@ -126,6 +137,11 @@ const fieldError = (path: number[], field: string): string | undefined => props.
                     <Select v-model="item.badge" :options="badgeOptions" :empty-label="t('storefront::admin.menu_items.no')" :empty-value="null" />
                 </label>
                 <label class="flex items-center gap-2 self-end"><input v-model="item.enabled" type="checkbox" /> {{ t('storefront::admin.menu_items.display') }}</label>
+                <div v-if="item.badge" class="grid gap-3 md:col-span-2 md:grid-cols-2">
+                    <FormField v-for="option in locales" :key="option.code" :label="t('storefront::admin.menu_items.badge_label', { label: option.label })" :hint="t('storefront::admin.menu_items.badge_label_hint')">
+                        <input :value="item.badge_label?.[option.code] ?? ''" :class="inputClass" maxlength="12" @input="setBadgeLabel(item, option.code, ($event.target as HTMLInputElement).value)" />
+                    </FormField>
+                </div>
                 <label class="block">
                     <span class="mb-1 block text-slate-700">{{ t('storefront::admin.menu_items.show_from_store_time') }}</span>
                     <DateInput v-model="item.visible_from" with-time />
@@ -135,7 +151,8 @@ const fieldError = (path: number[], field: string): string | undefined => props.
                     <DateInput v-model="item.visible_to" with-time />
                     <span v-if="fieldError(itemPath, 'visible_to')" class="text-xs text-red-600">{{ fieldError(itemPath, 'visible_to') }}</span>
                 </label>
-                <div v-if="level <= (imageDepth ?? 1)" class="flex items-center gap-3 md:col-span-2">
+                <!-- Vị trí có banner thì cấp 1 dùng banner; ô ảnh chỉ còn để gỡ ảnh đã gắn từ trước. -->
+                <div v-if="level <= (imageDepth ?? 1) && (level > 1 || !maxBanners || item.image_media_id)" class="flex items-center gap-3 md:col-span-2">
                     <img v-if="item.image_media_id && context.images[item.image_media_id]" :src="context.images[item.image_media_id]" alt="" class="h-12 w-12 rounded object-cover" />
                     <button type="button" :class="secondaryButton" @click="picking = item">{{ item.image_media_id ? t('storefront::admin.menu_items.change_image') : level === 1 ? t('storefront::admin.menu_items.image_mega_menu_banner') : t('storefront::admin.menu_items.image_category_tile') }}</button>
                     <button v-if="item.image_media_id" type="button" class="text-red-600 hover:underline" @click="item.image_media_id = null; item.image_mobile_media_id = null">{{ t('storefront::admin.menu_items.remove_image') }}</button>
@@ -147,8 +164,9 @@ const fieldError = (path: number[], field: string): string | undefined => props.
                     <FormField :label="t('storefront::admin.menu_items.display_style')" :hint="t('storefront::admin.menu_items.display_mega_hint')" :error="fieldError(itemPath, 'display')">
                         <Select :model-value="item.display ?? 'dropdown'" :options="displayOptions" @update:model-value="setDisplay(item, $event as MenuItem['display'])" />
                     </FormField>
-                    <MenuBanners v-if="item.display === 'mega'" v-model="item.banners" :item-id="item.id" :errors="errors" :path="`${path}.${itemPath.join('.children.')}.banners`" />
+                    <MenuBanners v-if="item.display === 'mega'" v-model="item.banners" :item-id="item.id" :max="context.maxBanners" :hint="t('storefront::admin.menu_items.banners_hint', { max: context.maxBanners })" :errors="errors" :path="`${path}.${itemPath.join('.children.')}.banners`" />
                 </div>
+                <MenuBanners v-if="maxBanners && level === 1 && item.display !== 'mega'" v-model="item.banners" class="md:col-span-2" :item-id="item.id" :max="maxBanners" :hint="t('storefront::admin.menu_items.banners_mobile_hint', { max: maxBanners })" :errors="errors" :path="`${path}.${itemPath.join('.children.')}.banners`" />
                 <div v-if="level < maxDepth" class="md:col-span-2">
                     <button type="button" :class="secondaryButton" @click="addChild(item)">{{ t('storefront::admin.menu_items.sub_item') }}</button>
                 </div>

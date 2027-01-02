@@ -20,7 +20,8 @@
         "mobile": {
             "label": "Menu di động",
             "depth": 3,
-            "image_depth": 3
+            "image_depth": 3,
+            "banners": 6
         },
         "footer_1": {
             "label": "Chân trang — cột 1",

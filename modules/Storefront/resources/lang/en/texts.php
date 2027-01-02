@@ -35,7 +35,7 @@ return [
         'location_allows_most_max_depth' => 'This location allows at most :max_depth levels.',
         'most' => 'At most',
         'theme_has_no_such_menu' => 'The theme has no such menu location.',
-        'too_many_banners' => 'At most :max banners per mega menu.',
+        'too_many_banners' => 'At most :max banners per item.',
         'version_does_not_exist' => 'This version does not exist.',
     ],
     'page_blocks' => [

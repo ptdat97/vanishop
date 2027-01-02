@@ -6,20 +6,20 @@ import Sortable from '@admin/Components/Sortable.vue';
 import SortHandle from '@admin/Components/SortHandle.vue';
 import { useStoreLocales } from '@admin/locales';
 import { inputClass, secondaryButton } from '@admin/styles';
-import { inject } from 'vue';
-import { type MenuBanner, menuEditorKey, newMenuBanner } from '../menu';
+import { type MenuBanner, newMenuBanner } from '../menu';
 import LinkPicker from './LinkPicker.vue';
 
-/** Banner ảnh của một mục mega-menu: ảnh, link, chữ dưới ảnh; kéo-thả để đổi thứ tự. */
+/** Banner ảnh của một mục menu cấp 1 (mega-menu, menu di động): ảnh, link, chữ dưới ảnh; kéo-thả để đổi thứ tự. */
 const props = defineProps<{
     itemId: string;
+    max: number;
+    hint: string;
     errors: Record<string, string | undefined>;
     /** Tiền tố khoá lỗi, vd. `items.0.banners` → `items.0.banners.1.image_media_id`. */
     path: string;
 }>();
 const banners = defineModel<MenuBanner[]>({ default: () => [] });
 
-const context = inject(menuEditorKey)!;
 const { locales } = useStoreLocales();
 const name = (banner: MenuBanner): string => t('storefront::admin.menu_items.banner_number', { number: banners.value.indexOf(banner) + 1 });
 </script>
@@ -28,7 +28,7 @@ const name = (banner: MenuBanner): string => t('storefront::admin.menu_items.ban
     <div class="space-y-3 rounded-md border border-slate-200 bg-slate-50 p-3" data-menu-banners>
         <div>
             <p class="font-medium text-slate-700">{{ t('storefront::admin.menu_items.banners') }}</p>
-            <p class="text-xs text-slate-500">{{ t('storefront::admin.menu_items.banners_hint', { max: context.maxBanners }) }}</p>
+            <p class="text-xs text-slate-500">{{ hint }}</p>
             <p v-if="props.errors[path]" class="text-xs text-red-600">{{ props.errors[path] }}</p>
         </div>
         <Sortable v-model="banners" v-slot="{ item: banner, index, handle }" :item-key="(item) => item.id" :item-label="name">
@@ -56,6 +56,6 @@ const name = (banner: MenuBanner): string => t('storefront::admin.menu_items.ban
                 </div>
             </div>
         </Sortable>
-        <button v-if="banners.length < context.maxBanners" type="button" :class="secondaryButton" @click="banners = [...banners, newMenuBanner()]">{{ t('storefront::admin.menu_items.add_banner') }}</button>
+        <button v-if="banners.length < max" type="button" :class="secondaryButton" @click="banners = [...banners, newMenuBanner()]">{{ t('storefront::admin.menu_items.add_banner') }}</button>
     </div>
 </template>

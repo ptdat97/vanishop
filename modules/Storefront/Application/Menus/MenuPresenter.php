@@ -18,8 +18,9 @@ use Modules\Storefront\Contracts\SharedPageData;
  * Menu đã xuất bản để theme render: phân giải mọi link của menu một lần (một truy vấn mỗi loại), bỏ mục tắt, ngoài
  * khung giờ hiển thị, hoặc trỏ tới đối tượng đã xoá/ẩn (kèm cả nhánh con của nó). Ghi nhớ trong request.
  *
- * Mục trả về: `{label, url (null = tiêu đề nhóm), badge, image_url, children}`; mục cấp 1 kiểu mega-menu có thêm
- * `display: 'mega'` và `banners: list<{label, alt, url, image: {url, srcset, width, height}}>`. Cache trang (ADR-051): tag `menu:{vị trí}`,
+ * Mục trả về: `{label, url (null = tiêu đề nhóm), badge, image_url, children}`, thêm `badge_label` khi huy hiệu có chữ riêng;
+ * mục cấp 1 kiểu mega-menu có thêm `display: 'mega'` và `banners: list<{label, alt, url, image: {url, srcset, width, height}}>`;
+ * mục cấp 1 của vị trí khai `banners` trong theme.json có `banners` khi đã gắn banner. Cache trang (ADR-051): tag `menu:{vị trí}`,
  * hạn bản cache tới mốc hiện/ẩn sớm nhất của mục có khung giờ.
  */
 final class MenuPresenter
@@ -36,7 +37,7 @@ final class MenuPresenter
     ) {}
 
     /**
-     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null null = vị trí chưa có menu xuất bản
+     * @return list<array{label: string, url: ?string, badge: ?string, badge_label?: string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null null = vị trí chưa có menu xuất bản
      */
     public function items(string $location, string $locale): ?array
     {
@@ -83,7 +84,7 @@ final class MenuPresenter
 
     /**
      * @param  list<string>  $locations
-     * @return array<string, list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null> vị trí => mục
+     * @return array<string, list<array{label: string, url: ?string, badge: ?string, badge_label?: string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>|null> vị trí => mục
      */
     private function build(array $locations, string $locale): array
     {
@@ -168,7 +169,7 @@ final class MenuPresenter
      * @param  list<array<string, mixed>>  $items
      * @param  array<string, ResolvedLink>  $resolved
      * @param  array<int, MediaData>  $images
-     * @return list<array{label: string, url: ?string, badge: ?string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>
+     * @return list<array{label: string, url: ?string, badge: ?string, badge_label?: string, image_url: ?string, display?: string, banners?: list<array<string, mixed>>, children: list<mixed>}>
      */
     private function present(array $items, array $resolved, array $images, string $locale, string $now): array
     {
@@ -200,9 +201,11 @@ final class MenuPresenter
                 'label' => $label,
                 'url' => $url,
                 'badge' => $item['badge'] ?? null,
+                ...(($badgeLabel = $item['badge_label'][$locale] ?? array_values($item['badge_label'] ?? [])[0] ?? null) !== null ? ['badge_label' => $badgeLabel] : []),
                 'image_url' => $image?->urlFor(480),
                 ...($image !== null && $mobile !== null ? ['image_mobile_url' => $mobile->urlFor(480)] : []),
-                ...(($item['display'] ?? null) === MenuRepository::DISPLAY_MEGA ? ['display' => MenuRepository::DISPLAY_MEGA, 'banners' => $this->banners($item, $resolved, $images, $locale)] : []),
+                ...(($item['display'] ?? null) === MenuRepository::DISPLAY_MEGA ? ['display' => MenuRepository::DISPLAY_MEGA] : []),
+                ...(isset($item['banners']) ? ['banners' => $this->banners($item, $resolved, $images, $locale)] : []),
                 'children' => $this->present((array) ($item['children'] ?? []), $resolved, $images, $locale, $now),
             ];
         }
@@ -211,7 +214,7 @@ final class MenuPresenter
     }
 
     /**
-     * Banner của mega-menu; bỏ banner có ảnh đã xoá hoặc trỏ tới đối tượng đã ẩn. `label` = chữ in dưới ảnh (null = không in),
+     * Banner của mục cấp 1; bỏ banner có ảnh đã xoá hoặc trỏ tới đối tượng đã ẩn. `label` = chữ in dưới ảnh (null = không in),
      * `alt` = chữ thay ảnh (không nhập thì lấy tên đối tượng của link).
      *
      * @param  array<string, mixed>  $item

@@ -99,6 +99,8 @@ return [
     'menu_items' => [
         'add_banner' => '+ Banner',
         'badge' => 'Huy hiệu',
+        'badge_label' => 'Chữ trên huy hiệu (:label)',
+        'badge_label_hint' => 'Ví dụ -50%. Để trống = Mới hoặc Sale',
         'banner_caption' => 'Chữ dưới ảnh (:label)',
         'banner_caption_hint' => 'Để trống = chỉ hiện ảnh',
         'banner_image' => 'ảnh banner',
@@ -106,6 +108,7 @@ return [
         'banner_number' => 'Banner :number',
         'banners' => 'Banner ảnh',
         'banners_hint' => 'Tối đa :max banner, hiện bên phải các mục con. Ảnh hiện nguyên tỉ lệ, cao tối đa 320 px.',
+        'banners_mobile_hint' => 'Tối đa :max banner, xếp dọc dưới các mục con trong menu di động. Nên dùng ảnh ngang tỉ lệ 2:1.',
         'broken_link' => 'Link hỏng',
         'change_image' => 'Đổi ảnh',
         'count_sub_items' => '(:count mục con)',

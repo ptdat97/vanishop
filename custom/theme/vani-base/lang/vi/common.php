@@ -24,7 +24,6 @@ return [
     'recipient' => 'Người nhận',
     'remove' => 'Xoá',
     'search' => 'Tìm kiếm',
-    'search_products' => 'Tìm sản phẩm…',
     'search_division' => 'Tìm :name',
     'search_division_hint' => 'Tìm :name (gõ không dấu được)',
     'select_division' => '— Chọn :name —',

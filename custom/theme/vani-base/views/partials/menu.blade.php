@@ -50,7 +50,7 @@
       ])>{{ $item['label'] }}</span>
       @if ($item['badge'])
         <span
-          @class(['rounded-theme bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted', 'max-lg:hidden' => $level === 1])>{{ $item['badge'] === 'new' ? __('theme::catalog.new') : __('theme::catalog.sale') }}</span>
+          @class(['rounded-theme bg-subtle px-1.5 text-[10px] tracking-[0.12em] uppercase text-muted', 'max-lg:hidden' => $level === 1])>{{ $item['badge_label'] ?? ($item['badge'] === 'new' ? __('theme::catalog.new') : __('theme::catalog.sale')) }}</span>
       @endif
       @if ($opensPanel)
         </button>

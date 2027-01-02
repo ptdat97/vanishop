@@ -3604,6 +3604,7 @@ GET /menus/{location} security[]
     $.data: array
     $.data[]: object
     $.data[].badge: string|null
+    $.data[].badge_label: string optional
     $.data[].banners: array optional
     $.data[].banners[]: object
     $.data[].banners[].alt: string

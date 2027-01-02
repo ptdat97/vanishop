@@ -1,7 +1,9 @@
-{{-- Ảnh của danh mục cấp 1: khung ngang để danh mục con còn nằm trong màn hình đầu; ảnh dọc lấy phần
-    trên (giữ mặt người mẫu). Không có ảnh → không dựng. --}}
+{{-- Banner của mục cấp 1: khung ngang 2:1 rộng hết cột, chữ bên dưới. Ảnh dọc lấy phần trên (giữ mặt người mẫu). --}}
 <template data-cnav-template="banner">
-    <a class="mb-2 block aspect-video overflow-hidden rounded-theme bg-subtle sm:aspect-3/1" data-cnav-banner>
-        <img alt="" decoding="async" class="size-full object-cover object-[50%_10%]" data-cnav-image>
-    </a>
+    <li>
+        <a class="block active:opacity-80" data-cnav-link>
+            <img alt="" loading="lazy" decoding="async" sizes="100vw" class="aspect-2/1 w-full rounded-theme bg-subtle object-cover object-[50%_20%]" data-cnav-image>
+            <span class="mt-3 block text-base font-semibold text-primary" data-cnav-name></span>
+        </a>
+    </li>
 </template>

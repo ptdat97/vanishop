@@ -99,6 +99,8 @@ return [
     'menu_items' => [
         'add_banner' => '+ Banner',
         'badge' => 'Badge',
+        'badge_label' => 'Badge text (:label)',
+        'badge_label_hint' => 'For example -50%. Leave empty = New or Sale',
         'banner_caption' => 'Text below the image (:label)',
         'banner_caption_hint' => 'Leave empty = image only',
         'banner_image' => 'banner image',
@@ -106,6 +108,7 @@ return [
         'banner_number' => 'Banner :number',
         'banners' => 'Image banners',
         'banners_hint' => 'Up to :max banners, shown to the right of the sub-items. Images keep their ratio, at most 320 px tall.',
+        'banners_mobile_hint' => 'Up to :max banners, stacked below the sub-items in the mobile menu. Landscape 2:1 images work best.',
         'broken_link' => 'Broken link',
         'change_image' => 'Change image',
         'count_sub_items' => '(:count sub-items)',

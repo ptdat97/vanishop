@@ -26,6 +26,10 @@
                 "null"
             ]
         },
+        "badge_label": {
+            "type": "string",
+            "description": "Chữ riêng của huy hiệu, vd. \"-50%\". Không có khoá này = chữ mặc định theo `badge`."
+        },
         "image_url": {
             "type": [
                 "string",
@@ -51,7 +55,7 @@
         },
         "banners": {
             "type": "array",
-            "description": "Banner ảnh của mega-menu, chỉ có khi `display` là `mega`.",
+            "description": "Banner ảnh của mục cấp 1: luôn có khi `display` là `mega`, hoặc khi mục của vị trí hỗ trợ banner (menu di động) đã gắn banner.",
             "items": {
                 "type": "object",
                 "required": [

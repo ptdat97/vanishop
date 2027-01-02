@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'account_hint' => 'Đơn hàng, đổi trả',
+    'back_to_menu' => 'Quay lại menu',
     'back_to_top' => 'Lên đầu trang',
     'social' => 'Mạng xã hội',
     'contact' => 'Liên hệ',

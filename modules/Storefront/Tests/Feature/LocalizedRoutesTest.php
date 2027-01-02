@@ -51,7 +51,7 @@ it('thêm vào giỏ ở trang tiếng Anh quay về giỏ tiếng Anh', functio
 
 it('giao diện theme theo ngôn ngữ trang: /en tiếng Anh, / tiếng Việt', function () {
     $en = $this->get('/en/cart')->assertOk()->getContent();
-    expect($en)->toContain('Your cart is empty.')->toContain('Search products…')->not->toContain('Giỏ hàng trống.')
+    expect($en)->toContain('Your cart is empty.')->toContain('Orders, returns')->not->toContain('Giỏ hàng trống.')
         ->toContain('Loading');
 
     $this->get('/gio-hang')->assertOk()->assertSee('Giỏ hàng trống.')->assertDontSee('Your cart is empty.');

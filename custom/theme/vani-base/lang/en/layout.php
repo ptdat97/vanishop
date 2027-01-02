@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'account_hint' => 'Orders, returns',
+    'back_to_menu' => 'Back to menu',
     'back_to_top' => 'Back to top',
     'social' => 'Social media',
     'contact' => 'Contact',

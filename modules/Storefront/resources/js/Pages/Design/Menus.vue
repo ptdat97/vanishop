@@ -16,7 +16,7 @@ import { type LinkTypeOption, type MenuItem, menuEditorKey, newMenuItem } from '
 const props = defineProps<{
     baseUrl: string;
     searchUrl: string;
-    locations: Array<{ code: string; label: string; depth: number; image_depth: number; mega: boolean }>;
+    locations: Array<{ code: string; label: string; depth: number; image_depth: number; mega: boolean; banners: number }>;
     location: string | null;
     menu: null | { items: MenuItem[]; title: Record<string, string> | null; published_at: string | null; has_changes: boolean; versions: Array<{ published_at: string | null; count: number }> };
     maxBanners: number;
@@ -138,7 +138,7 @@ async function restore(version: number): Promise<void> {
                 </FormField>
             </div>
 
-            <MenuItems v-model:items="items" :max-depth="current.depth" :image-depth="current.image_depth" :mega="current.mega" :errors="errors" path="items" />
+            <MenuItems v-model:items="items" :max-depth="current.depth" :image-depth="current.image_depth" :mega="current.mega" :max-banners="current.banners" :errors="errors" path="items" />
             <p v-if="!items.length" class="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">{{ t('storefront::admin.design_menus.no_items_yet') }}</p>
             <button type="button" :class="secondaryButton" @click="add">{{ t('storefront::admin.design_menus.add_item') }}</button>
 

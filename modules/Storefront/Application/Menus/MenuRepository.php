@@ -41,7 +41,10 @@ final class MenuRepository
 
     public const string DISPLAY_MEGA = 'mega';
 
+    /** Số banner tối đa của một mega-menu; vị trí khai `banners` trong theme.json có giới hạn riêng. */
     public const int MAX_BANNERS = 3;
+
+    public const int MAX_BADGE_LABEL = 12;
 
     private const string SETTING = 'storefront.menu.';
 
@@ -53,7 +56,7 @@ final class MenuRepository
     ) {}
 
     /**
-     * @return array<string, array{label: string, depth: int, image_depth: int, mega: bool}>
+     * @return array<string, array{label: string, depth: int, image_depth: int, mega: bool, banners: int}>
      */
     public function locations(): array
     {
@@ -114,9 +117,9 @@ final class MenuRepository
      */
     public function saveDraft(string $location, array $items, ?array $title = null): void
     {
-        ['depth' => $depth, 'image_depth' => $imageDepth, 'mega' => $mega] = $this->location($location);
+        ['depth' => $depth, 'image_depth' => $imageDepth, 'mega' => $mega, 'banners' => $maxBanners] = $this->location($location);
         $count = 0;
-        $clean = $this->normalize($items, 1, $depth, $imageDepth, $mega, 'items', $count);
+        $clean = $this->normalize($items, 1, $depth, $imageDepth, $mega, $maxBanners, 'items', $count);
 
         $changes = ['draft' => $clean, 'updated_at' => now()->toIso8601String()];
         if ($title !== null && self::supportsTitle($location)) {
@@ -191,7 +194,7 @@ final class MenuRepository
     }
 
     /**
-     * @return array{label: string, depth: int, image_depth: int, mega: bool}
+     * @return array{label: string, depth: int, image_depth: int, mega: bool, banners: int}
      */
     private function location(string $location): array
     {
@@ -202,7 +205,7 @@ final class MenuRepository
      * @param  array<array-key, mixed>  $items  dữ liệu gửi lên (JSON object/mảng bất kỳ) — chuẩn hoá về danh sách
      * @return list<array<string, mixed>>
      */
-    private function normalize(array $items, int $level, int $maxDepth, int $imageDepth, bool $mega, string $path, int &$count): array
+    private function normalize(array $items, int $level, int $maxDepth, int $imageDepth, bool $mega, int $maxBanners, string $path, int &$count): array
     {
         $clean = [];
         foreach (array_values($items) as $index => $item) {
@@ -251,18 +254,23 @@ final class MenuRepository
             if (! in_array($display, [self::DISPLAY_DROPDOWN, self::DISPLAY_MEGA], true)) {
                 throw ValidationException::withMessages(["{$key}.display" => __('storefront::texts.menu_repository.invalid_display')]);
             }
+            $badgeLabel = $badge === null || $badge === '' ? [] : $this->label($item['badge_label'] ?? null, self::MAX_BADGE_LABEL);
+            $isMega = $mega && $display === self::DISPLAY_MEGA;
+            $banners = $isMega || $maxBanners > 0 ? $this->banners((array) ($item['banners'] ?? []), $isMega ? self::MAX_BANNERS : $maxBanners, "{$key}.banners") : [];
             $clean[] = [
                 'id' => $this->id($item['id'] ?? null),
                 'link' => $link?->toArray(),
                 'label' => $label,
                 'badge' => $badge === '' ? null : $badge,
+                ...($badgeLabel !== [] ? ['badge_label' => $badgeLabel] : []),
                 'image_media_id' => $level <= $imageDepth && is_numeric($media) && (int) $media > 0 ? (int) $media : null,
                 ...($level <= $imageDepth && $mobile !== null ? ['image_mobile_media_id' => (int) $mobile] : []),
                 'enabled' => (bool) ($item['enabled'] ?? true),
                 'visible_from' => $from,
                 'visible_to' => $to,
-                ...($mega && $display === self::DISPLAY_MEGA ? ['display' => $display, 'banners' => $this->banners((array) ($item['banners'] ?? []), "{$key}.banners")] : []),
-                'children' => $this->normalize($children, $level + 1, $maxDepth, $imageDepth, false, "{$key}.children", $count),
+                ...($isMega ? ['display' => $display] : []),
+                ...($isMega || $banners !== [] ? ['banners' => $banners] : []),
+                'children' => $this->normalize($children, $level + 1, $maxDepth, $imageDepth, false, 0, "{$key}.children", $count),
             ];
         }
 
@@ -273,10 +281,10 @@ final class MenuRepository
      * @param  array<array-key, mixed>  $banners
      * @return list<array{id: string, image_media_id: int, link: array<string, mixed>|null, label: array<string, string>}>
      */
-    private function banners(array $banners, string $path): array
+    private function banners(array $banners, int $max, string $path): array
     {
-        if (count($banners) > self::MAX_BANNERS) {
-            throw ValidationException::withMessages([$path => __('storefront::texts.menu_repository.too_many_banners', ['max' => self::MAX_BANNERS])]);
+        if (count($banners) > $max) {
+            throw ValidationException::withMessages([$path => __('storefront::texts.menu_repository.too_many_banners', ['max' => $max])]);
         }
 
         $banners = array_map(fn (mixed $banner): array => is_array($banner) ? $banner : [], array_values($banners));
@@ -307,9 +315,9 @@ final class MenuRepository
     /**
      * @return array<string, string>
      */
-    private function label(mixed $label): array
+    private function label(mixed $label, int $max = 80): array
     {
-        return array_filter(array_map(fn (mixed $text): string => mb_substr(trim((string) $text), 0, 80), (array) $label), fn (string $text): bool => $text !== '');
+        return array_filter(array_map(fn (mixed $text): string => mb_substr(trim((string) $text), 0, $max), (array) $label), fn (string $text): bool => $text !== '');
     }
 
     private function link(mixed $data, string $key): ?LinkTarget

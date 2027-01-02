@@ -1,5 +1,3 @@
-import { mountMobileCategoryNav } from './mobile-category-nav.js';
-
 /**
  * Menu trang tài khoản (<details>, mở / đóng không cần JS): trên điện thoại bấm ra ngoài thì đóng, Escape đóng và trả focus về
  * <summary>. Máy tính luôn mở bằng CSS; trình duyệt chưa có ::details-content thì mở sẵn ở đây.
@@ -86,9 +84,15 @@ export function mountDialogs() {
                 event.preventDefault();
                 dialogOpeners.set(dialog, opener);
                 dialog.showModal();
-                // Menu di động: tải danh mục (Storefront API) ở lần mở đầu; lỗi thì lần mở sau thử lại.
+                // Menu di động: mã và danh mục (Storefront API) tải ở lần mở đầu, khung chờ hiện trong lúc đó. Mã không tải được
+                // thì đóng lại để khách bấm lần nữa; danh mục lỗi có nút thử lại trong menu.
                 if (dialog.matches('[data-vani-mobile-menu-dialog]')) {
-                    mountMobileCategoryNav(dialog.querySelector('[data-vani-category-nav]'));
+                    import('./mobile-category-nav.js')
+                        .then(({ mountMobileCategoryNav }) => mountMobileCategoryNav(dialog.querySelector('[data-vani-category-nav]')))
+                        .catch((error) => {
+                            console.error('Không tải được menu di động.', error);
+                            dialog.close();
+                        });
                 }
             }
             return;

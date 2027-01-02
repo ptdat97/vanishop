@@ -24,7 +24,6 @@ return [
     'recipient' => 'Recipient',
     'remove' => 'Remove',
     'search' => 'Search',
-    'search_products' => 'Search products…',
     'search_division' => 'Search :name',
     'search_division_hint' => 'Search :name (accents optional)',
     'select_division' => '— Select :name —',

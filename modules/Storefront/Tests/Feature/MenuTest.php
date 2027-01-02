@@ -191,6 +191,48 @@ it('ảnh mục menu header không hiện ở menu desktop, vẫn có trong dữ
         ->toMatch('/data-cnav-items>[^<]*'.$image->checksum.'/');
 });
 
+describe('banner và chữ huy hiệu của menu di động', function () {
+    beforeEach(function () {
+        Storage::fake('public');
+        $this->banner = app(MediaLibrary::class)->store(UploadedFile::fake()->image('banner.jpg', 800, 400));
+        $this->entry = fn (array $overrides = []): array => ($this->item)([
+            'label' => ['vi' => 'Bộ sưu tập'],
+            'banners' => [['id' => 'b1', 'image_media_id' => $this->banner->id, 'link' => ['type' => 'category', 'value' => (string) $this->category->id], 'label' => ['vi' => 'Thu Đông']]],
+            ...$overrides,
+        ]);
+    });
+
+    it('mục cấp 1 gắn banner không cần mega-menu; API trả banner và chữ huy hiệu, ảnh được ghi nhận đang dùng', function () {
+        $this->put("{$this->url}/mobile", ['items' => [
+            ($this->entry)(['children' => [($this->entry)(['label' => ['vi' => 'Con']])]]),
+            ($this->item)(['label' => ['vi' => 'Outlet'], 'badge' => 'sale', 'badge_label' => ['vi' => '-50%']]),
+            ($this->item)(['label' => ['vi' => 'Thường'], 'badge' => null, 'badge_label' => ['vi' => '-10%']]),
+        ]])->assertSessionHasNoErrors();
+        $this->post("{$this->url}/mobile/publish")->assertSessionHasNoErrors();
+
+        $response = $this->getJson('/api/storefront/v1/menus/mobile')->assertOk()->json();
+        $menu = $response['data'];
+        expect(JsonSchemaSubset::validate($response, base_path('docs/api/schemas/storefront/responses/menu.json'), closed: true))->toBe([])
+            ->and($menu[0])->not->toHaveKey('display')
+            ->and($menu[0]['banners'])->toHaveCount(1)
+            ->and($menu[0]['banners'][0])->toMatchArray(['label' => 'Thu Đông', 'url' => route('storefront.category', 'dam-vay')])
+            ->and($menu[0]['children'][0])->not->toHaveKey('banners')
+            ->and($menu[1])->toMatchArray(['badge' => 'sale', 'badge_label' => '-50%'])
+            ->and($menu[2])->not->toHaveKey('badge_label');
+        $this->assertDatabaseHas('mediables', ['mediable_type' => 'storefront.menu', 'role' => 'mobile', 'media_id' => $this->banner->id]);
+    });
+
+    it('giới hạn số banner theo theme.json; vị trí không khai banner thì bỏ', function () {
+        $max = app(MenuRepository::class)->locations()['mobile']['banners'];
+        $banner = ['image_media_id' => $this->banner->id];
+        $this->put("{$this->url}/mobile", ['items' => [($this->entry)(['banners' => array_fill(0, $max, $banner)])]])->assertSessionHasNoErrors();
+        $this->put("{$this->url}/mobile", ['items' => [($this->entry)(['banners' => array_fill(0, $max + 1, $banner)])]])->assertSessionHasErrors('items.0.banners');
+
+        $this->put("{$this->url}/header", ['items' => [($this->entry)()]])->assertSessionHasNoErrors();
+        expect(app(MenuRepository::class)->state('header')['draft'][0])->not->toHaveKey('banners');
+    });
+});
+
 describe('mega-menu', function () {
     beforeEach(function () {
         Storage::fake('public');
@@ -238,7 +280,7 @@ describe('mega-menu', function () {
     it('chỉ giữ kiểu mega ở cấp 1 của vị trí hỗ trợ; đổi về kiểu thường thì bỏ banner', function () {
         $draft = fn (string $location): array => app(MenuRepository::class)->state($location)['draft'][0];
         $this->put("{$this->url}/mobile", ['items' => [($this->mega)()]])->assertSessionHasNoErrors();
-        expect($draft('mobile'))->not->toHaveKeys(['display', 'banners']);
+        expect($draft('mobile'))->not->toHaveKey('display');
 
         $this->put("{$this->url}/header", ['items' => [($this->item)(['label' => ['vi' => 'Cha'], 'children' => [($this->mega)(['children' => []])]])]])->assertSessionHasNoErrors();
         expect($draft('header')['children'][0])->not->toHaveKeys(['display', 'banners']);

@@ -35,7 +35,7 @@ return [
         'location_allows_most_max_depth' => 'Vị trí này tối đa :max_depth cấp.',
         'most' => 'Tối đa ',
         'theme_has_no_such_menu' => 'Theme không có vị trí menu này.',
-        'too_many_banners' => 'Tối đa :max banner mỗi mega-menu.',
+        'too_many_banners' => 'Tối đa :max banner mỗi mục.',
         'version_does_not_exist' => 'Không có phiên bản này.',
     ],
     'page_blocks' => [
