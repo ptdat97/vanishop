@@ -221,7 +221,7 @@
                     "items": {
                         "type": "string"
                     },
-                    "description": "Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client/plugin gắn nhãn theo bảng giá."
+                    "description": "Mã bảng giá đã cho ra giá của các SKU (vd. bảng giá chiến dịch), để client gắn nhãn theo bảng giá."
                 }
             }
         },

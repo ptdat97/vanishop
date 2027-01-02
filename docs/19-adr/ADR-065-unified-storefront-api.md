@@ -1,7 +1,7 @@
 # ADR-065 — Một Storefront API thống nhất: client thấy tính năng, không thấy plugin
 
 - Trạng thái: **Accepted** · Ngày: 2027-01-02 · Người quyết định: Owner
-- Code: đợt 1 (một tài liệu API), đợt 2 (kiểm chứng ở `vanishop`), đợt 3 (tên tính năng), đợt 4 (nhãn và thông báo chung) **Implemented**; đợt 5 **chưa làm**. Tiến độ: [kế hoạch](../../.ai/plans/2027-01-02-unified-storefront-api.md).
+- Code: đợt 1 (một tài liệu API), đợt 2 (kiểm chứng ở `vanishop`), đợt 3 (tên tính năng), đợt 4 (nhãn và thông báo chung), đợt 5 (gọn Next) **Implemented**. Tiến độ: [kế hoạch](../../.ai/plans/2027-01-02-unified-storefront-api.md).
 - Sửa đổi: [ADR-030](ADR-030-extension-surface-v2.md) §4.B (đường dẫn `/x/<plugin>`, khoá `extensions.<plugin id>`), [ADR-044](ADR-044-storefront-api-first.md) (plugin tự mô tả OpenAPI riêng), [ADR-054](ADR-054-headless-contract-client.md) (vai trò kiểm chứng của `vanishop-nextjs`). Bổ sung: [ADR-063](ADR-063-optional-plugins-separate.md).
 
 ## Context
@@ -24,7 +24,7 @@ Core có 78 route Storefront API, plugin có 32 route dưới `/x/<plugin>`. Mô
 2. **Client thấy tính năng, không thấy plugin.** Mỗi plugin có mặt trên storefront khai một tên tính năng trung tính: `/reviews/…` thay `/x/vani-product-reviews/…`, `extensions.reviews` thay `extensions["vani.product-reviews"]`. Áp dụng cho cả `store`, `account_pages`, `extra` ở checkout và webhook làm mới cache. Core giữ bảng tính năng → plugin lúc chạy, không ghi sẵn tên nào. Hai plugin đã cài không được trùng tên (route của plugin đang tắt vẫn được đăng ký), và không được trùng đoạn đường dẫn của Core.
 3. **Đổi thẳng trong `v1`**, không giữ đường dẫn cũ. Chuyển từng plugin một; plugin chưa khai tên vẫn ở `/x/<plugin>`.
 4. **Khuôn hiển thị chung** `badges[]` và `notices[]` cho dữ liệu chỉ để hiện, để plugin thêm nhãn mà client không phải sửa. Plugin khai qua `StorefrontDisplay`; thông báo theo SKU mang `variant_ids`.
-5. **Kiểm chứng hợp đồng nằm ở `vanishop`:** snapshot cho bản đã ghép, nguồn API cho slot của plugin, nguồn của tham số id, test luồng chỉ dùng HTTP, bảng endpoint sinh từ OpenAPI.
+5. **Kiểm chứng hợp đồng nằm ở `vanishop`:** snapshot cho bản đã ghép, nguồn API cho slot của plugin, nguồn của tham số id, test luồng chỉ dùng HTTP, test gọi mọi thao tác GET trên cửa hàng demo đủ plugin, bảng endpoint sinh từ OpenAPI. Chữ trong tài liệu cho client cũng không nhắc tới plugin.
 6. **`vanishop-nextjs` là một client bình thường.** Nó đồng bộ một file, sinh kiểu, chạy typecheck. Chỉ kiểm cả hai repo khi có thay đổi phá vỡ hoặc khi làm giao diện cho tính năng mới. Nguyên tắc của ADR-054 giữ nguyên: thiếu gì thì sửa Core, client không vòng qua.
 
 ## Alternatives

@@ -1,7 +1,7 @@
 # Một Storefront API thống nhất cho headless
 
 - Ngày: 2027-01-02 · Yêu cầu: "thiết kế lại nguồn api ở vanishop, cung cấp api thống nhất cho headless; nextjs không biết có plugin nào, chỉ biết api trả dữ liệu; phát triển vanishop độc lập, hạn chế mỗi đợt phải kiểm chứng từ hai thư mục"
-- Trạng thái: Owner duyệt hướng 2027-01-02 ([ADR-065](../../docs/19-adr/ADR-065-unified-storefront-api.md)). Đợt 0–2 đã code; đợt 3–5 chưa làm, nghiệm thu từng đợt
+- Trạng thái: Owner duyệt hướng 2027-01-02 ([ADR-065](../../docs/19-adr/ADR-065-unified-storefront-api.md)). Cả năm đợt đã code 2027-01-02
 
 ## Phân tích
 
@@ -125,7 +125,7 @@ Nói thẳng giới hạn: tính năng có tương tác riêng (viết đánh gi
 | 3a | **Tên trung tính, cơ chế.** Khai tính năng, kiểm trùng, `store.features`, `extensions.<tính năng>`, `extra`, `account_pages.url`, webhook `resources` | `modules/Extension`, `modules/Storefront` | Plugin giả: trùng tên bị chặn; plugin chưa khai tên vẫn chạy ở `/x/` | ✅ |
 | 3b | Chuyển plugin, làm thử `wishlist` và `reviews` trước, rồi phần còn lại; Next chuyển cùng từng lượt | 19 plugin, Next `lib/vanishop` | Sau lượt cuối: không còn route `/x/` của plugin trong repo, bỏ `store.plugins` | ✅ |
 | 4 | **Khuôn hiển thị chung.** `badges[]`, `notices[]`; chuyển StorefrontExtras, ScarcitySignals, PricingCampaign, Loyalty, Preorder; Blade đọc cùng dữ liệu | `modules/Storefront`, `vani-base`, 5 plugin, Next | Plugin giả thêm nhãn: hiện ở Blade và Next mà không sửa Next | ✅ |
-| 5 | **Gọn Next.** Chuyển ca hợp đồng về vanishop, test cấm chuỗi plugin, viết lại quy trình đồng bộ | Next `tests/`, `README.md`, `docs/` | 0 file nhắc tới plugin (hiện 53); đợt chỉ thêm trường không cần sửa Next | ⬜ |
+| 5 | **Gọn Next.** Chuyển ca hợp đồng về vanishop, test cấm chuỗi plugin, viết lại quy trình đồng bộ | Next `tests/`, `README.md`, `docs/` | 0 file nhắc tới plugin (hiện 53); đợt chỉ thêm trường không cần sửa Next | ✅ |
 
 Thứ tự 1 → 2 → 3 là có chủ đích: có một tài liệu và lưới kiểm trước, rồi mới đổi tên. Dừng sau đợt nào hệ thống cũng chạy được. Đợt 4 không phụ thuộc đợt 5.
 
@@ -170,3 +170,13 @@ Ngoài phạm vi: giao diện Next cho bảng size, hoá đơn, `highlights`, `p
 - Năm plugin bỏ 7 view và 2 file JS. Khung ưu đãi có đếm ngược của PricingCampaign vẫn là slot.
 - Thông báo ở giỏ có cơ chế, chưa plugin nào dùng. Thanh tiến độ miễn phí giao giữ khuôn riêng.
 - Lỗi cũ được sửa theo: sản phẩm chỉ có một SKU trước đây không hiện "Chỉ còn N" hay "Đặt trước" ở Blade.
+
+Đợt 5 (2027-01-02):
+
+- 13 file ca hợp đồng của Next được đối chiếu từng ca: phần lớn đã có test tương ứng ở `vanishop`. Phần còn thiếu thành `custom/plugin/tests/Feature/DemoStoreApiTest.php`: gọi mọi thao tác GET trên cửa hàng demo đủ plugin, kiểm schema ở chế độ đóng, kiểm dữ liệu giữa các API khớp nhau, chạy cả tiếng Anh và storefront ngoài.
+- Thao tác GET mới mà demo chưa gọi tới làm test này đỏ. Ngoại lệ ghi lý do ngay trong test.
+- Next còn `tests/smoke` (3 ca cho chỗ nối với mã Next) và `tests/unit/boundary.test.ts` (cấm chuỗi plugin). Mã Next còn một ngoại lệ: khoá trình duyệt `vani.wishlist` dùng chung với Blade.
+- Test cấm chuỗi tìm ra hơn mười mô tả trong tài liệu API còn nói về plugin. Đã viết lại ở nguồn, `StorefrontApiSourcesTest` giữ từ nay.
+- Thử thêm một trường bắt buộc vào 5 tài nguyên và một thao tác mới: Next qua `typecheck` và test mà không sửa gì. Bỏ một trường đang dùng: `typecheck` đỏ đúng chỗ.
+- Còn nhắc tới plugin: `docs/PLAN.md` và `docs/api-gaps.md` của Next, vì là hồ sơ đã qua.
+- Chưa làm: giá trị plugin id trong `lines[].options`, `quote.fees[].source`, `sections[].code`. Tài liệu API nay ghi client coi chúng là chuỗi không có nghĩa.

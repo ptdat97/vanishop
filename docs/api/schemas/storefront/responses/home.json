@@ -19,7 +19,7 @@
                     "type",
                     "data"
                 ],
-                "description": "Mọi khối do plugin khai: schema trong `components.schemas[\"block.<type>\"]` của `openapi.json` plugin. Client gặp loại không biết thì bỏ qua.",
+                "description": "Loại khối chưa có trong tài liệu này. Client gặp loại không biết thì bỏ qua.",
                 "properties": {
                     "type": {
                         "type": "string",

@@ -10,6 +10,8 @@
 |
 | 4. Tài liệu endpoint sinh từ OpenAPI còn khớp.
 |
+| 5. Tài liệu đưa cho client không nhắc tới plugin hay đường dẫn nội bộ: client chỉ biết tính năng.
+|
 | Nguồn viết theo `Modules\Extension\Testing\StorefrontApiSource` và được đối chiếu với tài liệu đã ghép, nên xoá một trường mà nơi
 | khác cần thì test đỏ.
 */
@@ -147,4 +149,18 @@ it('cài đặt của plugin có mặt trên storefront được công bố cho 
 
 it('tài liệu endpoint của Storefront API khớp OpenAPI', function () {
     $this->artisan('vani:docs:api', ['--check' => true])->assertSuccessful();
+});
+
+it('tài liệu Storefront API cho client không nhắc tới plugin, plugin id hay đường dẫn nội bộ', function () {
+    $document = json_decode((string) json_encode(StorefrontApiDocument::compose(base_path(), array_values(pluginPaths()))), true);
+    $found = [];
+    array_walk_recursive($document, function (mixed $value, string|int $key) use (&$found): void {
+        foreach ([(string) $key, $value] as $text) {
+            if (is_string($text) && preg_match('~plugin|\bvani\.[a-z]|/x/|/_vani/~i', $text) === 1) {
+                $found[] = mb_substr($text, 0, 160);
+            }
+        }
+    });
+
+    expect(array_values(array_unique($found)))->toBe([]);
 });

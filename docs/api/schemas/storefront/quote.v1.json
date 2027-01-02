@@ -152,7 +152,7 @@
                             "object",
                             "array"
                         ],
-                        "description": "Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`.",
+                        "description": "Tuỳ chọn khách đã chọn cho dòng (gói quà, khắc tên…): nhóm → {trường: giá trị vô hướng}; rỗng có thể là `[]`. Coi khoá nhóm là chuỗi không có nghĩa.",
                         "items": {},
                         "additionalProperties": {
                             "type": "object",
@@ -602,7 +602,7 @@
                             "string",
                             "null"
                         ],
-                        "description": "Plugin cung cấp phí."
+                        "description": "Nơi tạo ra khoản phí; coi là chuỗi không có nghĩa, dùng `label` để hiện."
                     }
                 }
             }
@@ -674,7 +674,7 @@
         },
         "extra_fields": {
             "type": "array",
-            "description": "Trường plugin cần khách nhập (0.5.159, G25): gửi giá trị trong `extra[<tính năng>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<tính năng>.<key>`). Nhãn theo ngôn ngữ của request. Từ 0.5.203 danh sách tính theo khách đang đăng nhập và giỏ hiện tại: trường có thể vắng (khách vãng lai), `help`/`min`/`max` có thể đổi theo lần quote — dựng lại ô nhập theo mỗi quote.",
+            "description": "Trường khách cần nhập thêm (0.5.159, G25): gửi giá trị trong `extra[<tính năng>][<key>]` khi đặt hàng; Core kiểm theo khai báo (`checkout.invalid`, `field` = `extra.<tính năng>.<key>`). Nhãn theo ngôn ngữ của request. Từ 0.5.203 danh sách tính theo khách đang đăng nhập và giỏ hiện tại: trường có thể vắng (khách vãng lai), `help`/`min`/`max` có thể đổi theo lần quote — dựng lại ô nhập theo mỗi quote.",
             "items": {
                 "type": "object",
                 "required": [

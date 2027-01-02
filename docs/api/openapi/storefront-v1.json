@@ -3,7 +3,7 @@
     "info": {
         "title": "VaniShop Storefront API",
         "version": "1",
-        "description": "Hợp đồng của mọi tính năng storefront (ADR-044): storefront Blade, app, Zalo Mini App, headless dùng chung. Chi tiết tham số và quy tắc: docs/06-api/api.md §3. Response khớp các schema tham chiếu — kiểm bằng modules/Storefront/Tests/Feature/StorefrontApiContractTest.php trên response thật. Phần của plugin nằm trong `openapi.json` của từng plugin; `php artisan vani:api:spec` ghép tất cả thành một tài liệu tự chứa cho client (ADR-065)."
+        "description": "Hợp đồng của mọi tính năng storefront (ADR-044): storefront Blade, app, Zalo Mini App, headless dùng chung. Chi tiết tham số và quy tắc: docs/06-api/api.md §3."
     },
     "servers": [
         {
@@ -1410,7 +1410,7 @@
                         "firstPartySession": []
                     }
                 ],
-                "description": "Cộng dồn nếu biến thể đã có trong giỏ. Gửi `items` để thêm cả bộ: tất cả hoặc không món nào. Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 409 `cart.insufficient_stock`; 422 `cart.variant_unavailable`, `cart.quantity_limit`, `cart.too_many_lines`, `cart.line_rejected` (plugin từ chối)."
+                "description": "Cộng dồn nếu biến thể đã có trong giỏ. Gửi `items` để thêm cả bộ: tất cả hoặc không món nào. Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 409 `cart.insufficient_stock`; 422 `cart.variant_unavailable`, `cart.quantity_limit`, `cart.too_many_lines`, `cart.line_rejected` (cửa hàng từ chối món này)."
             }
         },
         "/carts/{cart}/lines/{line}": {
@@ -3133,7 +3133,7 @@
                         "name": "gateway",
                         "in": "path",
                         "required": true,
-                        "description": "Mã cổng thanh toán (plugin).",
+                        "description": "Mã cổng thanh toán.",
                         "schema": {
                             "type": "string",
                             "pattern": "^[a-z0-9_.-]+$"
@@ -5383,7 +5383,7 @@
                         "firstPartySession": []
                     }
                 ],
-                "description": "`sections` do module và plugin đang bật góp."
+                "description": "`sections` do các tính năng đang bật góp."
             }
         },
         "/me/delete": {
@@ -5508,7 +5508,7 @@
                 "tags": [
                     "Tài khoản"
                 ],
-                "summary": "Gửi mã một lần xác nhận xoá tài khoản (email trên hồ sơ, hoặc SMS/ZNS của plugin khi chưa có email)",
+                "summary": "Gửi mã một lần xác nhận xoá tài khoản (email trên hồ sơ, hoặc SMS/ZNS khi chưa có email)",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/Locale"

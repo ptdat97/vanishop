@@ -364,6 +364,9 @@ return [$product['id'] => [
 
 Đổi `openapi.json` hoặc `schemas/` của Core hay plugin thì chạy `php artisan vani:api:spec custom/plugin/api/storefront-v1.json` rồi commit ở repo plugin. `custom/plugin/tests/Architecture/StorefrontApiSpecTest.php` đỏ khi file cũ và liệt kê phần phá vỡ.
 
+- `summary`, `description` và ví dụ viết cho client: nói về tính năng, không nhắc tới plugin, plugin id hay `/_vani/*` (`StorefrontApiSourcesTest`).
+- Thao tác GET mới phải được gọi trong `custom/plugin/tests/Feature/DemoStoreApiTest.php` trên cửa hàng demo, hoặc ghi lý do ở `DEMO_API_SKIPPED`.
+
 **Client chỉ dùng HTTP phải làm được như Blade (ADR-065 §5).** `tests/Architecture/StorefrontApiSourcesTest.php` kiểm ba khai báo, đối chiếu từng nguồn với tài liệu đã ghép:
 
 | Khai ở | Nội dung |

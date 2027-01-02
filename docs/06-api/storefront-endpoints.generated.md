@@ -181,7 +181,7 @@ Xem giỏ.
 
 Thêm dòng.
 
-Cộng dồn nếu biến thể đã có trong giỏ. Gửi `items` để thêm cả bộ: tất cả hoặc không món nào. Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 409 `cart.insufficient_stock`; 422 `cart.variant_unavailable`, `cart.quantity_limit`, `cart.too_many_lines`, `cart.line_rejected` (plugin từ chối).
+Cộng dồn nếu biến thể đã có trong giỏ. Gửi `items` để thêm cả bộ: tất cả hoặc không món nào. Lỗi: 404 `cart.not_found`, 409 `cart.closed`. Thêm: 409 `cart.insufficient_stock`; 422 `cart.variant_unavailable`, `cart.quantity_limit`, `cart.too_many_lines`, `cart.line_rejected` (cửa hàng từ chối món này).
 
 - Gửi: `variant_id`, `items[]{variant_id, quantity}`, `quantity`, `buy_now`, `axis`
 - 200 → `data`: `id`, `status`, `currency`, `item_count`, `subtotal{amount, currency, formatted}`, `selected_subtotal{amount, currency, formatted}`, `selected_count`, `checkout_ready`, `voucher_codes[]`, `payable_line_ids[]`, `lines[]{id, variant_id, quantity, selected, sku, product, unit_price, compare_at, price_when_added, line_total, issues[], options[], components[]}`, `discount_summary{code, discount, total}`, `promotion_hints[]{name, target, shortfall, message}`, `shipping_discount{amount, currency, formatted}`, `skipped_promotions[]{name, reason, message}`, `notices[]{code, text, tone, variant_ids[]}`, `extensions`
@@ -617,7 +617,7 @@ Dùng cho trang dựng sẵn hoặc cache chung, nơi luôn hiện giá chung. `
 
 Xuất dữ liệu cá nhân.
 
-`sections` do module và plugin đang bật góp.
+`sections` do các tính năng đang bật góp.
 
 - 200 → `data`: `exported_at`, `profile{id, phone, email, full_name, birth_date, gender, registered, has_password, preferred_locale, email_verified, phone_verified, registered_at, created_at}`, `addresses[]{id, label, full_name, phone, street_line, is_default, country_code, region_code, region, city_code, city, postal_code, formatted}`, `orders[]{number, placed_at, status, total, currency, contact, note, shipping_address, lines[]}`, `consents[]{channel, purpose, granted, granted_at, revoked_at, source}`, `linked_accounts[]{provider, linked_at}`, `consent_history[]{channel, purpose, action, policy_version, source, created_at}`, `sections[]{code, label, entries[]}`
 
@@ -638,7 +638,7 @@ Xoá tài khoản (nhập lại mật khẩu hoặc mã một lần từ POST /m
 
 ### `POST /me/delete/code`
 
-Gửi mã một lần xác nhận xoá tài khoản (email trên hồ sơ, hoặc SMS/ZNS của plugin khi chưa có email).
+Gửi mã một lần xác nhận xoá tài khoản (email trên hồ sơ, hoặc SMS/ZNS khi chưa có email).
 
 Không có kênh gửi mã → 422 `customer.otp_unavailable`.
 

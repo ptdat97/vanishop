@@ -49,6 +49,35 @@ final class JsonSchemaSubset
     }
 
     /**
+     * Kiểm theo một schema trong tài liệu OpenAPI đã ghép: mọi `$ref` dạng `#/components/…` nằm trong chính tài liệu (ADR-065).
+     *
+     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $schema
+     * @return list<string> lỗi; rỗng = hợp lệ
+     */
+    public static function validateInDocument(mixed $data, array $document, array $schema, bool $closed = false): array
+    {
+        $errors = [];
+        self::check($data, $schema, $document, '$', $errors, $closed);
+
+        return $errors;
+    }
+
+    /**
+     * @param  array<string, mixed>  $document
+     * @return array<string, mixed>
+     */
+    private static function pointer(array $document, string $ref): array
+    {
+        $schema = str_starts_with($ref, '#/') ? data_get($document, explode('/', substr($ref, 2))) : null;
+        if (! is_array($schema)) {
+            throw new InvalidArgumentException("Tài liệu không có {$ref}.");
+        }
+
+        return $schema;
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private static function load(string $file): array
@@ -63,12 +92,18 @@ final class JsonSchemaSubset
 
     /**
      * @param  array<string, mixed>  $schema
+     * @param  string|array<string, mixed>  $dir  thư mục của file schema, hoặc tài liệu chứa mọi `$ref`
      * @param  list<string>  $errors
      */
-    private static function check(mixed $data, array $schema, string $dir, string $path, array &$errors, bool $closed): void
+    private static function check(mixed $data, array $schema, string|array $dir, string $path, array &$errors, bool $closed): void
     {
         if ($unknown = array_diff(array_keys($schema), self::KEYWORDS)) {
             throw new InvalidArgumentException("Từ khoá schema chưa hỗ trợ tại {$path}: ".implode(', ', $unknown));
+        }
+        if (isset($schema['$ref']) && is_array($dir)) {
+            self::check($data, self::pointer($dir, $schema['$ref']), $dir, $path, $errors, $closed);
+
+            return;
         }
         if (isset($schema['$ref'])) {
             $file = $dir.'/'.$schema['$ref'];

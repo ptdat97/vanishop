@@ -8,7 +8,7 @@
     "properties": {
         "data": {
             "type": "array",
-            "description": "Nhà cung cấp đăng nhập đang bật (AuthProvider của plugin), `[]` khi không có (0.5.162, G32).",
+            "description": "Nhà cung cấp đăng nhập đang bật, `[]` khi không có (0.5.162, G32).",
             "items": {
                 "type": "object",
                 "required": [

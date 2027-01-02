@@ -309,7 +309,7 @@
                                                 "object",
                                                 "array"
                                             ],
-                                            "description": "Tuỳ chọn dòng do plugin thêm (CartLineOption): plugin id → {trường: giá trị vô hướng}; rỗng có thể là `[]`.",
+                                            "description": "Tuỳ chọn khách đã chọn cho dòng (gói quà, khắc tên…): nhóm → {trường: giá trị vô hướng}; rỗng có thể là `[]`. Coi khoá nhóm là chuỗi không có nghĩa.",
                                             "items": {},
                                             "additionalProperties": {
                                                 "type": "object",
@@ -437,7 +437,7 @@
                 },
                 "sections": {
                     "type": "array",
-                    "description": "Phần do module và plugin đang bật góp (đổi trả, tài khoản nhận hoàn tiền, tin đã gửi, ghi chú, điểm thưởng…); phần không có dữ liệu thì vắng mặt.",
+                    "description": "Phần do các tính năng đang bật góp (đổi trả, tài khoản nhận hoàn tiền, tin đã gửi, ghi chú, điểm thưởng…); phần không có dữ liệu thì vắng mặt.",
                     "items": {
                         "type": "object",
                         "required": [
@@ -448,7 +448,7 @@
                         "properties": {
                             "code": {
                                 "type": "string",
-                                "description": "Mã ổn định; plugin dùng id của mình."
+                                "description": "Mã ổn định của phần; coi là chuỗi không có nghĩa."
                             },
                             "label": {
                                 "type": "string",
