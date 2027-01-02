@@ -51,6 +51,7 @@ final class CartPresenter
                 'selected' => $line->selected,
                 'sku' => $line->variant?->sku,
                 'product' => $line->variant === null ? null : [
+                    'id' => $line->variant->productId,
                     'slug' => $line->variant->slug,
                     'name' => $line->variant->name,
                     // Tổ hợp tuỳ chọn của SKU (ADR-045): {type, name, code, value} theo thứ tự trục; `variant_label` = "Trắng ngà / M".

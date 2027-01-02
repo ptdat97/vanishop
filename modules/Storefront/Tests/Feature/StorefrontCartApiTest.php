@@ -37,6 +37,7 @@ it('tạo giỏ, thêm/sửa/xoá dòng qua API', function () {
         ->assertJsonPath('data.subtotal.amount', 1_180_000)
         ->assertJsonPath('data.subtotal.formatted', '1.180.000 ₫')
         ->assertJsonPath('data.checkout_ready', true)
+        ->assertJsonPath('data.lines.0.product.id', $this->product->id)
         ->assertJsonPath('data.lines.0.product.name', 'Đầm lụa')
         ->assertJsonPath('data.lines.0.issues', []);
 

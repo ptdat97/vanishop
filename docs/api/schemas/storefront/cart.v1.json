@@ -125,12 +125,16 @@
                             "null"
                         ],
                         "required": [
+                            "id",
                             "slug",
                             "name",
                             "variant_options",
                             "variant_label"
                         ],
                         "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
                             "slug": {
                                 "type": "string"
                             },

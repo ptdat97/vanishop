@@ -613,6 +613,7 @@ POST /carts security[none,customerBearer,firstPartySession]
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -720,6 +721,7 @@ GET /carts/{cart} security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -839,6 +841,7 @@ POST /carts/{cart}/lines security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -972,6 +975,7 @@ DELETE /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySe
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -1091,6 +1095,7 @@ PATCH /carts/{cart}/lines/{line} security[cartToken,customerBearer,firstPartySes
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -1224,6 +1229,7 @@ PUT /carts/{cart}/market security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -1350,6 +1356,7 @@ PUT /carts/{cart}/selection security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -1476,6 +1483,7 @@ PUT /carts/{cart}/vouchers security[cartToken,customerBearer,firstPartySession]
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
@@ -2262,6 +2270,7 @@ GET /me/cart security[customerBearer,firstPartySession]
     $.data.lines[].price_when_added.currency: string
     $.data.lines[].price_when_added.formatted: string
     $.data.lines[].product: object|null
+    $.data.lines[].product.id: integer
     $.data.lines[].product.image_url: string|null optional
     $.data.lines[].product.name: string|null
     $.data.lines[].product.slug: string
