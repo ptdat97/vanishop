@@ -207,7 +207,7 @@ Hai event `ProductCreated` và `ConsentChanged` được phát nhưng không ai 
 **b. R26 có lỗ hổng.** Luật yêu cầu mỗi điểm mở rộng có một cài đặt tham chiếu thật. `ModuleBoundaryTest` chỉ kiểm bộ contract test *có được chạy*, nên bản giả trong test cũng qua. Mười một điểm mở rộng hiện **không có cài đặt nào ngoài test**, ở cả hai repo:
 
 - Đơn và tiền: `ConfirmationChannel`, `OrderStatusAction`, `PackingSlipTemplate`, `RefundPayout`, `FeeProvider`, `CartLineOption`.
-- Giao hàng, đăng nhập, cảnh báo: `CarrierAssignment`, `AuthProvider`, `AlertChannel`.
+- Giao hàng, đăng nhập, cảnh báo: `CarrierAssignment` (gỡ 2027-01-02), `AuthProvider`, `AlertChannel`.
 - Kết nối ngoài: `Connector`, `InboundHandler` (kèm `Inbox`, chạy lệnh xử lý mỗi phút dù không có message).
 
 Nhóm interface năng lực của cổng online (`ReceivesCallbacks`, `QueriesStatus`, `RefundsPayments`, `TracksRefunds`, `CapturesLater`, `HandlesReturn`, `CallbackResponder`) cũng chưa có plugin dùng, nhưng cần cho cổng C ([modernization-roadmap §2](modernization-roadmap.md#2-bốn-cổng)): giữ.

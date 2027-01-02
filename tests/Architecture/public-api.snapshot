@@ -867,17 +867,10 @@ interface Modules\Extension\Contracts\StorefrontToasts
   active(): array
 class Modules\Extension\Facades\Hook extends Illuminate\Support\Facades\Facade
 abstract class Modules\Extension\PluginServiceProvider extends Illuminate\Support\ServiceProvider
-interface Modules\Fulfillment\Contracts\CarrierAssignment
-  const TAG = 'vani.fulfillment.carrier_assignments'
-  assign(Modules\Fulfillment\Contracts\Data\CarrierAssignmentContext $context): ?Modules\Fulfillment\Contracts\Data\CarrierChoice
 class Modules\Fulfillment\Contracts\Data\AllocationProposal
   __construct(int $locationId, array $lines)
-class Modules\Fulfillment\Contracts\Data\CarrierAssignmentContext
-  __construct(int $orderId, string $orderNumber, array $address, int $codAmount, int $totalAmount, int $itemCount, array $shippingMethod)
 class Modules\Fulfillment\Contracts\Data\CarrierCapabilities
   __construct(bool $autoBooking = false, bool $webhooks = false, bool $cancel = false)
-class Modules\Fulfillment\Contracts\Data\CarrierChoice
-  __construct(string $carrierCode, ?string $serviceCode = NULL, ?string $reason = NULL)
 class Modules\Fulfillment\Contracts\Data\CarrierEvent
   __construct(string $trackingNumber, string $status, string $eventId, DateTimeImmutable $occurredAt, ?string $description = NULL, array $maskedPayload = array (
 ), array $acknowledgement = array (
@@ -885,8 +878,6 @@ class Modules\Fulfillment\Contracts\Data\CarrierEvent
 ))
 class Modules\Fulfillment\Contracts\Data\CarrierShipment
   __construct(string $trackingNumber, ?string $labelUrl = NULL, ?string $serviceCode = NULL)
-class Modules\Fulfillment\Contracts\Data\ReturnPickupData
-  __construct(string $returnNumber, string $orderNumber, int $locationId, array $pickupAddress, array $contact, int $itemCount)
 class Modules\Fulfillment\Contracts\Data\ShipmentData
   __construct(string $publicId, string $orderNumber, int $locationId, ?string $serviceCode, array $items, array $recipient, array $address, Modules\Shared\Domain\Money\Money $codAmount, ?string $trackingNumber = NULL)
 class Modules\Fulfillment\Contracts\Data\ShipmentView
@@ -903,7 +894,6 @@ class Modules\Fulfillment\Contracts\FulfillmentRejected extends Modules\Shared\D
   static alreadyHasShipments(): self
   static allocationMismatch(): self
   static pushBlocked(array $reasons): self
-  static returnPickupUnavailable(): self
   static trackingTaken(): self
   static nothingToSettle(): self
   static splitInvalid(): self
@@ -914,11 +904,6 @@ class Modules\Fulfillment\Contracts\FulfillmentRejected extends Modules\Shared\D
   status(): int
   details(): array
 class Modules\Fulfillment\Contracts\InvalidCarrierEvent extends RuntimeException
-interface Modules\Fulfillment\Contracts\ReturnPickup
-  bookReturn(Modules\Fulfillment\Contracts\Data\ReturnPickupData $data): Modules\Fulfillment\Contracts\Data\CarrierShipment
-interface Modules\Fulfillment\Contracts\ReturnPickups
-  carrierLabel(int $orderId): ?string
-  book(int $orderId, string $returnNumber, int $itemCount): string
 interface Modules\Fulfillment\Contracts\ShipmentFees
   record(int $shipmentId, int $fee): bool
   adjust(int $shipmentId, int $fee, string $reason, string $source): bool

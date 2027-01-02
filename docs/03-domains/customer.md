@@ -12,7 +12,7 @@
 |---|---|
 | Tài khoản hợp nhất của cửa hàng, hồ sơ, sổ địa chỉ, nhóm khách, tag | Loyalty, wishlist, size advisor, phân khúc RFM |
 | Consent theo kênh gửi × mục đích | Kênh gửi mã tới SĐT (`OtpSender`): `vani.zalo-zns` (`vanishop-plugins/ZaloZns/README.md`) |
-| Xác thực: email + mật khẩu (mặc định), mã gửi tới SĐT (tuỳ chọn), xác minh đăng ký, xác minh SĐT | Phương thức đăng nhập khác (`AuthProvider`): hiện không có |
+| Xác thực: email + mật khẩu (mặc định), mã gửi tới SĐT (tuỳ chọn), xác minh đăng ký, xác minh SĐT | Phương thức đăng nhập khác (`AuthProvider`): chưa có; dự kiến Google, Facebook, Zalo |
 | Hợp nhất trùng lặp (merge) có audit | |
 | Quyền của chủ thể dữ liệu (xuất, rút consent, xoá/ẩn danh) | |
 

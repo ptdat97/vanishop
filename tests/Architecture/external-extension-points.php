@@ -13,7 +13,6 @@ return [
         'Modules\\Cart\\Contracts\\CartLineOption' => 'Tuỳ chọn riêng của dòng giỏ (gói quà, khắc tên)',
         'Modules\\Checkout\\Contracts\\FeeProvider' => 'Phụ phí ở checkout (phí thu hộ COD, gói quà)',
         'Modules\\Customer\\Contracts\\AuthProvider' => 'Khách đăng nhập bằng tài khoản ngoài',
-        'Modules\\Fulfillment\\Contracts\\CarrierAssignment' => 'Tự chọn hãng khi cửa hàng dùng nhiều hãng',
         'Modules\\Integration\\Contracts\\Connector' => 'Khung gửi đi của outbox, chờ kết nối ngoài đầu tiên',
         'Modules\\Integration\\Contracts\\InboundHandler' => 'Khung nhận về của inbox, chờ kết nối ngoài đầu tiên',
         'Modules\\Ordering\\Contracts\\ConfirmationChannel' => 'Xác nhận đơn COD qua kênh tin nhắn (ADR-046 chốt ①)',

@@ -7,8 +7,8 @@
 | Số liệu | Giá trị | Lệnh đếm lại |
 |---|---|---|
 | Module Core | 17 | `ls modules` hoặc `config/modules.php` |
-| Route (không tính vendor, gồm 190 route của plugin, 40 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 769 | `php artisan route:list --except-vendor --json` |
-| Route thuộc module Core | 576 | nhóm theo namespace `Modules\<Tên>\` của `action` |
+| Route (không tính vendor, gồm 190 route của plugin, 40 plugin đang bật; cửa hàng bật cả `vi` và `en`) | 768 | `php artisan route:list --except-vendor --json` |
+| Route thuộc module Core | 575 | nhóm theo namespace `Modules\<Tên>\` của `action` |
 | Job theo lịch | 57 (gồm backup, metrics, 16 job của plugin) | `php artisan schedule:list` |
 | Plugin trong `custom/plugin-base/` (hệ thống) và `custom/plugin/` (tuỳ chọn) | 6 + 33 | `php artisan vani:plugin:list` |
 
@@ -218,7 +218,6 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 | Mã vận đơn | Nhập mã theo file cho hãng không có API (xem trước rồi ghi), xuất danh sách | `shipments/import-tracking(/{token})`, `shipments/export` |
 | Webhook hãng | Nhận trạng thái, chỉ đi tiến (webhook cũ không làm lùi) | `api/shipping/{carrier}/webhook` |
 | Phí hãng | Ghi và sửa phí hãng theo kiện, sửa tay trên trang đơn. Nhập bảng kê COD: plugin `vani.cod-statement` | `shipments/{id}/carrier-fee` |
-| Lấy hàng trả | Gọi hãng lấy hàng trả (`ReturnPickup`) cho Returns | — |
 | Lịch | Hoàn tất đơn đã giao hết và hết hạn đổi trả (mỗi giờ) | `vani:orders:complete-delivered` |
 | Phản ứng event | `OrderConfirmed` → tạo vận đơn nháp; `OrderCancellationRecorded` (huỷ cả đơn hoặc một phần) → huỷ, dựng lại vận đơn; `OrderAmountChangeRecorded`, `OrderLineVariantChanged` → dựng lại vận đơn; `OrderRecipientChangeRecorded` → từ chối khi vận đơn đã đặt ở hãng; `OrderStatusOverridden` → tất toán | — |
 
@@ -228,7 +227,7 @@ Kho nhiều nơi và chuyển kho (`/inventory/locations`, `/inventory/transfers
 |---|---|---|
 | Khách gửi yêu cầu | Chọn dòng đã giao trong hạn, lý do, ảnh; huỷ; báo đã gửi hàng về (token đơn + `Idempotency-Key`) | `POST /orders/{order}/returns`, `…/returns/{return}/cancel|photos|shipped`; Blade `don-hang/{order}/doi-tra*` |
 | CSKH tạo hộ | Tạo yêu cầu từ trang đơn, không giới hạn ngày | `returns/returns/create/{order}` |
-| Xử lý | Duyệt/từ chối/chuyển trạng thái, gọi hãng lấy hàng, nhận hàng ghi tình trạng (bán được → nhập lại kho), hoàn tất bằng hoàn tiền hoặc đơn thay thế; thao tác hàng loạt (duyệt, nhận hàng có xem trước) | `returns/{return}/transition|pickup|receive|resolve`, `returns/bulk-approve|bulk-receive` |
+| Xử lý | Duyệt/từ chối/chuyển trạng thái, nhận hàng ghi tình trạng (bán được → nhập lại kho), hoàn tất bằng hoàn tiền hoặc đơn thay thế; thao tác hàng loạt (duyệt, nhận hàng có xem trước) | `returns/{return}/transition|receive|resolve`, `returns/bulk-approve|bulk-receive` |
 | Tiền hoàn | Từ thành tiền dòng đã phân bổ giảm giá, không hoàn phí giao; phí ship trả hàng và bên chịu | — |
 | Lý do | CRUD lý do, cờ "lỗi do cửa hàng" | `returns/reasons*` |
 | Ảnh đính kèm | Phục vụ ảnh có kiểm soát; xoá ảnh cũ theo hạn, xoá ảnh của khách bị ẩn danh | `_vani/doi-tra/anh/{attachment}`, `vani:returns:purge-attachments` (20:45) |

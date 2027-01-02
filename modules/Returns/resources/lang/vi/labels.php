@@ -9,5 +9,5 @@ return [
     'reason' => ['wrong_size' => 'Sai size', 'not_as_described' => 'Không đúng mô tả', 'defective' => 'Lỗi sản phẩm', 'changed_mind' => 'Đổi ý', 'other' => 'Khác'],
     'condition' => ['sellable' => 'Bán lại được (nhập kho)', 'damaged' => 'Hư hỏng (không nhập kho)', 'partial' => 'Hỏng một phần (nhập món còn tốt)'],
     // Ghi chú dạng mã do hệ thống ghi trong lịch sử yêu cầu (ReturnController::events).
-    'event_note' => ['auto_approved' => 'Tự duyệt theo chính sách', 'exchange' => 'Đơn thay thế', 'shipped_by_customer' => 'Khách đã gửi', 'carrier_pickup' => 'Hãng tới lấy hàng'],
+    'event_note' => ['auto_approved' => 'Tự duyệt theo chính sách', 'exchange' => 'Đơn thay thế', 'shipped_by_customer' => 'Khách đã gửi'],
 ];

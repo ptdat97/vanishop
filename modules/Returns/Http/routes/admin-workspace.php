@@ -17,6 +17,5 @@ Route::post('returns/bulk-receive', [ReturnController::class, 'bulkReceive'])->n
 Route::post('returns/bulk-receive/preview', [ReturnController::class, 'previewBulkReceive'])->name('returns.bulk-receive.preview');
 Route::get('returns/{return}', [ReturnController::class, 'show'])->name('returns.show');
 Route::post('returns/{return}/transition', [ReturnController::class, 'transition'])->name('returns.transition');
-Route::post('returns/{return}/pickup', [ReturnController::class, 'pickup'])->name('returns.pickup');
 Route::post('returns/{return}/receive', [ReturnController::class, 'receive'])->name('returns.receive');
 Route::post('returns/{return}/resolve', [ReturnController::class, 'resolve'])->name('returns.resolve');

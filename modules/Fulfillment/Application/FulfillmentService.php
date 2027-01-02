@@ -71,17 +71,17 @@ final class FulfillmentService
      * Tạo shipment cho đơn đã xác nhận theo SourcingStrategy, chỉ cho phần hàng chưa nằm trong vận đơn nào còn hiệu lực
      * (cả đơn, hoặc phần của kiện đã huỷ). Trả các shipment id vừa tạo.
      *
-     * Carrier: chỉ định tường minh (nhân viên) → quy tắc `CarrierAssignment` của plugin (EP v3 X3) → carrier của phương thức giao khách chọn (`shippingMethod.source`,
+     * Carrier: chỉ định tường minh (nhân viên) → carrier của phương thức giao khách chọn (`shippingMethod.source`,
      * dịch vụ = `shippingMethod.code`) nếu carrier đó đang bật → carrier mặc định (FulfillmentSettings::DEFAULT_CARRIER).
      *
      * @return list<int>
      */
     public function createForOrder(int $orderId, ?string $carrierCode = null): array
     {
-        [$carrierCode, $serviceCode, $assignedBy] = $this->carriers->choose($orderId, $carrierCode);
+        [$carrierCode, $serviceCode] = $this->carriers->choose($orderId, $carrierCode);
         $carrier = $this->registry->carrier($carrierCode) ?? throw new \InvalidArgumentException("Carrier [{$carrierCode}] chưa đăng ký.");
 
-        $ids = DB::transaction(function () use ($orderId, $carrierCode, $serviceCode, $assignedBy): array {
+        $ids = DB::transaction(function () use ($orderId, $carrierCode, $serviceCode): array {
             // Khoá đơn theo khoá chính rồi mới đọc: các lần tạo song song (listener xác nhận, nhân viên bấm, hàng loạt) xếp
             // hàng — lần sau thấy vận đơn đã có — và không tạo vận đơn cho đơn vừa bị huỷ. Không khoá bằng locking read trên
             // index `order_id` khi chưa có dòng (khoá khoảng trống → deadlock thay vì từ chối).
@@ -135,7 +135,7 @@ final class FulfillmentService
                 foreach ($proposal->lines as $lineId => $quantity) {
                     ShipmentLine::query()->create(['shipment_id' => $shipment->id, 'order_line_id' => $lineId, 'variant_id' => $orderLines[$lineId]['variant'], 'quantity' => $quantity]);
                 }
-                $this->recordEvent($shipment, ShipmentStatus::PendingBooking, "created:{$shipment->public_id}", 'system', $assignedBy, []);
+                $this->recordEvent($shipment, ShipmentStatus::PendingBooking, "created:{$shipment->public_id}", 'system', null, []);
                 event(new ShipmentCreated($shipment->id, $orderId, $carrierCode));
                 $ids[] = $shipment->id;
             }

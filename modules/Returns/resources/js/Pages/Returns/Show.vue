@@ -50,16 +50,8 @@ const props = defineProps<{
     /** Thao tác + tab của plugin (EP v3 X1). */
     extensions: ExtensionDetail & { id: number };
     can: { approve: boolean; reject: boolean; in_transit: boolean; receive: boolean; resolve: boolean };
-    /** Hãng đã giao đơn có thể đến lấy hàng trả (EP v3 X3). */
-    pickupCarrier: string | null;
     returnShipping: { store_fault: boolean; fee: number; payer: 'customer' | 'store' | null };
 }>();
-
-async function bookPickup(): Promise<void> {
-    if ((await confirmAction({ title: t('returns::admin.returns_show.ask_pickup_carrier_collect_return', { pickup_carrier: props.pickupCarrier }), message: t('returns::admin.returns_show.carrier_goes_order_s_delivery'), confirmLabel: t('returns::admin.returns_show.call_carrier') })) !== false) {
-        router.post(`${props.baseUrl}/${props.return.id}/pickup`, {}, { preserveScroll: true });
-    }
-}
 
 // Mọi số tiền trên trang theo tiền tệ của đơn (ADR-061).
 provideCurrency(() => props.return.currencyCode);
@@ -119,7 +111,6 @@ function resolve(): void {
         <Link :href="orderUrl" :class="secondaryButton">{{ t('returns::admin.returns_show.order_order_number', { order_number: orderNumber }) }}</Link>
         <button v-if="can.approve" type="button" :class="primaryButton" @click="transition('approved')">{{ t('returns::admin.returns_show.approve') }}</button>
         <button v-if="can.in_transit" type="button" :class="secondaryButton" @click="transition('in_transit')">{{ t('returns::admin.returns_show.customer_shipped') }}</button>
-        <button v-if="pickupCarrier" type="button" :class="secondaryButton" data-pickup @click="bookPickup">{{ t('returns::admin.returns_show.ask_pickup_carrier_collect_return_2', { pickup_carrier: pickupCarrier }) }}</button>
         <button v-if="can.reject" type="button" :class="dangerButton" @click="transition('rejected')">{{ t('returns::admin.returns_show.reject') }}</button>
         <ExtensionActions :actions="extensions.actions" :ids="[extensions.id]" />
     </PageHeader>

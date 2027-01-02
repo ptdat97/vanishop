@@ -72,6 +72,13 @@ Không bị ảnh hưởng: Zalo Mini App và app dùng Storefront API (`source 
     - **Cách làm thay:** công ty khác cần cửa hàng riêng thì cài một bản mới với tên miền, cơ sở dữ liệu và file `.env` riêng.
     - Không thuộc danh sách ScopeTest chặn. Mở lại cần ADR mới do Owner quyết định.
 
+### Bổ sung 2027-01-02 — Đăng nhập mạng xã hội, chọn hãng, lấy hàng trả (Owner)
+
+11. **Sửa mục 8:**
+    - **Đăng nhập bằng mạng xã hội không còn thuộc diện không làm**: dự kiến Google, Facebook và Zalo, làm ở plugin qua `AuthProvider` ([core-plugin-extraction N6](../20-roadmap/core-plugin-extraction.md#4-plugin-tính-năng-mới)).
+    - **Gỡ `CarrierAssignment`** (tự chọn hãng vận chuyển) và **`ReturnPickup`** (gọi hãng lấy hàng trả): cửa hàng không nối API hãng nên không có plugin nào dùng. Vận đơn mới dùng hãng nhân viên chọn, rồi hãng của phương thức giao, rồi hãng mặc định. Khách tự gửi hàng trả, hoặc nhân viên tự đặt hãng tới lấy.
+    - Không thuộc danh sách ScopeTest chặn. Mở lại hai phần đã gỡ cần Owner quyết định.
+
 ## Alternatives
 - **Giữ ở trạng thái đóng băng** (hiện trạng từ 2026-10-08): vẫn phải đọc, vẫn gợi ý chừa chỗ trong thiết kế. Loại.
 - **Gắn nhãn "ngoài phạm vi" trên từng tài liệu cũ**: tài liệu vẫn được tìm thấy và trích dẫn. Loại.

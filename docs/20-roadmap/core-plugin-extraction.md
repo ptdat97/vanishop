@@ -135,11 +135,17 @@ Done: không còn mâu thuẫn trên; arch test `AgentGuidelinesTest` pass.
 | N3 ✅ | `vani.product-reviews` | Đánh giá có ảnh, chỉ khách đã mua; sao trên thẻ sản phẩm; `aggregateRating` trong JSON-LD | Kiểm tra "đã mua variant/sản phẩm" qua `OrderReader`; `StorefrontEnricher`; hook bổ sung dữ liệu cấu trúc SEO | Đã kiểm 2026-12-09 — thiếu 2 điểm R1, R2, đã thêm vào Core 2026-12-25 (đặc tả `vanishop-plugins/ProductReviews/SPEC.md` §7) | Xong 2026-12-25 |
 | N4 ⛔ | `vani.feed-export` | Feed Google Merchant / Meta / TikTok | `CatalogReader`, `schedule()` | — | Không làm (Owner, 2026-12-25) |
 | N5 ✔ duyệt (khung trước) | `vani.einvoice` + nhà cung cấp | Hoá đơn điện tử | `checkoutFields()`, event đơn/đổi trả; plugin công bố `EInvoiceProvider` | Thiếu → đã thêm 0.5.186 (C1–C5, đặc tả `vanishop-plugins/EInvoice/SPEC.md`); khung `vani.einvoice` 1.0.0 xong 0.5.187 | Khung: xong. Nhà cung cấp: khi Owner chọn |
-| N6 ⛔ | Nhà cung cấp cho `SocialLogin` (Google, Zalo…) | Đăng nhập nhanh | Auth provider registry (Core đã có `SocialLogin`) | — | Không làm (Owner, 2026-12-25) |
+| N6 | Khách đăng nhập bằng Google, Facebook, Zalo | Đăng nhập nhanh, không phải nhớ mật khẩu | `AuthProvider` (Core đã có `SocialLogin`) | Chưa đủ, xem ghi chú dưới bảng | Dự kiến (Owner, 2027-01-02); chưa có lịch |
 | N7 ✔ duyệt — EP ✅ 0.5.185 | Khắc tên / gói quà | Phụ thu theo tuỳ chọn dòng | `FeeProvider` ([extension-point-catalog](../04-extension/extension-point-catalog.md)) | Đủ (0.5.185) | Plugin: khi có nhu cầu |
 
+**N6 cần thêm trước khi viết đặc tả** (đối chiếu code 2027-01-02):
+
+- Giao diện Blade chưa có nút đăng nhập mạng xã hội; Core mới có Storefront API `/auth/social*`.
+- Core chỉ mở tài khoản mới khi nhà cung cấp trả **email đã xác minh**; SĐT đã xác minh chỉ ghép được vào khách đang có. Nhà cung cấp không trả email thì khách mới nhận lỗi `customer.social_email_required`. Cần kiểm tài liệu từng nhà cung cấp xem trả những gì, và chốt bước hỏi, xác minh email khi thiếu.
+- Plugin chỉ đặt `emailVerified` khi nhà cung cấp thật sự xác nhận, vì Core ghép tài khoản theo email đó.
+
 **Quyết định của Owner (2026-12-09):**
-- N2, N3, N4, N6: đưa vào kế hoạch làm. **Cập nhật 2026-12-25: không làm N4 và N6** ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Mỗi plugin viết đặc tả trong `custom/plugin/<Tên>/SPEC.md` trước khi code. N3 kiểm 2 điểm mở rộng (`OrderReader` "đã mua", hook dữ liệu cấu trúc SEO) trước khi viết đặc tả.
+- N2, N3, N4, N6: đưa vào kế hoạch làm. **Cập nhật 2026-12-25: không làm N4 và N6** ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8); **2027-01-02: dự kiến làm lại N6** (mục 11). Mỗi plugin viết đặc tả trong `custom/plugin/<Tên>/SPEC.md` trước khi code. N3 kiểm 2 điểm mở rộng (`OrderReader` "đã mua", hook dữ liệu cấu trúc SEO) trước khi viết đặc tả.
 - N5: làm khung trước: plugin `vani.einvoice` công bố `EInvoiceProvider`, chưa có nhà cung cấp cụ thể. Plugin nhà cung cấp làm khi Owner chọn được nhà cung cấp.
 - N7: thêm điểm mở rộng "dòng phí trong totals" vào Core ngay, sau đó làm plugin khắc tên / gói quà. **EP xong 0.5.185** (`FeeProvider`): khuyến mãi không giảm vào phí, mặc định không hoàn phí khi trả hàng, phí cả đơn theo thuế suất chung (Owner duyệt 3 mặc định 2026-12-09). Còn: plugin khắc tên / gói quà (đặc tả trước).
 
@@ -169,7 +175,7 @@ Mỗi plugin mới: đặc tả trong `custom/plugin/<Tên>/SPEC.md` (plugin tu�
 | Nhóm | Hạng mục | Tiêu chí |
 |---|---|---|
 | Bất biến | Reservation/ATS, `BackorderService` + `IncomingStock` (ADR-047), `PriceQuotaService` (kiểm tra trong transaction checkout), `PromotionClawback`, `OrderTransitions`, totals pipeline, idempotency, outbox | 1 |
-| Khung | `CampaignService` (dùng bởi `vani.pricing-campaign`), `ReconciliationLedger`, `OrderRiskService`, `CustomerNotes`, `SocialLogin`, `ReturnPickup`, `MemberPrices`, `LinkRegistry`, Builder, Menus, SEO | 2 |
+| Khung | `CampaignService` (dùng bởi `vani.pricing-campaign`), `ReconciliationLedger`, `OrderRiskService`, `CustomerNotes`, `SocialLogin`, `MemberPrices`, `LinkRegistry`, Builder, Menus, SEO | 2 |
 | Mặc định trung lập | `NoTax`, `international`, `manual`, `mail`, `email` OTP, `days_window`, `reserved_locations`, action `percent_off_*`/`amount_off*` | 3 |
 | Kết nối ngoài | Module `Integration` (Owner, 2026-12-30). Tách ra chỉ bớt khoảng 4.000 dòng không module nào phụ thuộc, nhưng khi mở rộng (nối ERP, kho ngoài, sàn đối tác) phải dựng lại outbox, ký webhook và quyền của client | 1–2 |
 | Vận hành cốt lõi | Import/export sản phẩm, tồn, bảng giá; kiểm kê; phân khúc khách (Pricing chọn bảng giá thành viên); chế độ bảo trì | 1–2 |

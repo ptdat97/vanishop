@@ -4,7 +4,7 @@
 
 ## Trách nhiệm
 
-Vận đơn theo kho, chọn hãng, đẩy lên hãng, webhook trạng thái, thu COD, phí hãng theo kiện (đọc bảng kê COD: plugin `vani.cod-statement`), chốt tồn khi rời kho, hãng lấy hàng trả.
+Vận đơn theo kho, chọn hãng, đẩy lên hãng, webhook trạng thái, thu COD, phí hãng theo kiện (đọc bảng kê COD: plugin `vani.cod-statement`), chốt tồn khi rời kho.
 
 ## Bất biến
 
@@ -24,12 +24,9 @@ Bất biến thương mại: [danh mục](../../docs/07-database/database.md#2-d
 
 | Contract | Loại | Ghi chú |
 |---|---|---|
-| `CarrierAssignment` | interface | tag `vani.fulfillment.carrier_assignments`, plugin (experimental) |
 | `DeliveryStatistics` | interface | plugin (số liệu COD giao thất bại cho báo cáo) |
 | `FulfillmentRejected` | class | giữa module |
 | `InvalidCarrierEvent` | class | plugin |
-| `ReturnPickup` | interface tuỳ chọn của `ShippingCarrier` | API cho plugin (`#[PluginApi]`) |
-| `ReturnPickups` | interface | giữa module |
 | `ShipmentReader` | interface | giữa module |
 | `ShippingCarrier` | interface | plugin |
 | `SourcingStrategy` | interface | tag `vani.fulfillment.sourcing`, plugin |

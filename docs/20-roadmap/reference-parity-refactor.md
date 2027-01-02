@@ -428,7 +428,7 @@ Mỗi hạng mục đi theo [Definition of Done chung](roadmap.md) (feature test
 
 Thứ tự trong một đợt theo nguyên tắc của roadmap: **Correctness → Consistency → Extensibility → Integration → Observability → Feature**.
 
-> Kết nối dịch vụ ngoài (vận chuyển, đăng nhập mạng xã hội, OTP, dịch máy…): **không làm** từ 2026-12-25 ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Admin API (§3.19) vẫn đóng băng.
+> Kết nối dịch vụ ngoài (vận chuyển, SMS, dịch máy…): **không làm** từ 2026-12-25 ([ADR-033](../19-adr/ADR-033-out-of-scope.md) mục 8). Đăng nhập bằng Google, Facebook, Zalo: dự kiến làm (mục 11). Admin API (§3.19) vẫn đóng băng.
 
 ## 6b. Việc cửa hàng còn cần, và việc không làm
 
