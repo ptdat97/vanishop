@@ -27,6 +27,7 @@ Cập nhật snapshot/baseline **chỉ sau khi đã cố ý đổi hợp đồng
 ```bash
 vendor/bin/pint --dirty --format agent      # sau mọi thay đổi PHP
 php -d memory_limit=2G vendor/bin/phpstan analyse --no-progress   # Larastan level 6, không baseline; plugin tuỳ chọn: thêm -c custom/plugin/phpstan.neon
+npx vue-tsc --noEmit -p tsconfig.json       # sau mọi thay đổi .vue/.ts; `npm run build` không kiểm kiểu
 scripts/ci/clean-room-check.sh              # clean-room
 scripts/ci/secret-scan.sh                   # khoá lộ trong lịch sử git (cần gitleaks, hoặc đặt GITLEAKS_BIN)
 php artisan vani:docs:schema --check        # schema.generated.md khớp migration
